@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.hunt.Pulse;
+import com.halcyon.hunt.Prompts;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
 import com.halcyon.network.HearingPayload;
@@ -13,7 +14,6 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -65,6 +65,7 @@ public class Echo extends Monster {
     public static final double TOO_LOUD = 9;
     private static final double HANG = 2.15; // from the ceiling down to the bottom of it. Also in echo_anim.py
     private static final int SCREECH_TICKS = 40, BLAST = 11, RAKE_TICKS = 16, RAKE_HITS = 7, DEAF_TICKS = 75;
+    private static final float GRIP = 30;
     private static final double SCREECH_REACH = 15, LIFT = 16;
     private static final DustParticleOptions BLOOD = new DustParticleOptions(new Vector3f(0.30f, 0.01f, 0.02f), 1.2f);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Echo.class, EntityDataSerializers.INT);
@@ -72,10 +73,15 @@ public class Echo extends Monster {
 
     private final EchoPart[] parts;
     private int stateTicks, quiet, searching, untilListen = 120;
-    private int rakeCooldown, screechCooldown, swoopCooldown = 60, deafCooldown, flinchCooldown, lastStruggle;
+    private int rakeCooldown, screechCooldown, swoopCooldown = 60, deafCooldown, flinchCooldown;
     private float grip, alarm;
     private double liftedFrom;
     private boolean lettingGo;
+    /** Whoever crouched under the swoop, and how long it climbs before it comes down. */
+    @Nullable private Player ducked;
+    private int climb;
+    private enum Hang { NOT_YET, REACHING, ON, SLIPPED }
+    private Hang hang = Hang.NOT_YET;
     /** The only thing it knows about anyone. */
     @Nullable private Vec3 heard;
 
@@ -469,18 +475,21 @@ public class Echo extends Monster {
         /** Off the ground and at the last sound, feet first. It does not steer by sight, so stepping aside quietly works. */
         private void swoop() {
             getNavigation().stop();
+            if (stateTicks == 1) warn();
             if (stateTicks % 11 == 1) playSound(ModSounds.ECHO_WING.get(), 1.6f, 0.95f + random.nextFloat() * 0.1f);
             if (heard == null || !canFly() || isInWater()) {
                 land();
                 return;
             }
-            Vec3 to = heard.add(0, 0.7, 0).subtract(position());
+            boolean over = ducked != null && ducked.position().subtract(position()).horizontalDistance() < 4;
+            Vec3 to = heard.add(0, over ? 2.7 : 0.7, 0).subtract(position());
             face(heard, 14);
-            Vec3 want = stateTicks < 9 ? new Vec3(to.x, 0, to.z).normalize().scale(0.18).add(0, 0.30, 0) : to.normalize().scale(0.85);
+            Vec3 want = stateTicks < climb ? new Vec3(to.x, 0, to.z).normalize().scale(0.18).add(0, stateTicks < 9 ? 0.30 : 0.04, 0) : to.normalize().scale(0.85);
             setDeltaMovement(getDeltaMovement().lerp(want, 0.28));
             hasImpulse = true;
             if (stateTicks > 6) for (Player p : level().players()) {
-                if (!prey(p) || !getBoundingBox().inflate(0.45, 0.6, 0.45).intersects(p.getBoundingBox())) continue;
+                if (!prey(p) || p == ducked || !getBoundingBox().inflate(0.45, 0.6, 0.45).intersects(p.getBoundingBox())) continue;
+                Prompts.miss(Echo.this);
                 notice(p.position(), p);
                 if (!p.isPassenger() && open(p.blockPosition().above(), 7)) take(p);
                 else {
@@ -491,10 +500,26 @@ public class Echo extends Monster {
                 }
                 return;
             }
-            if (stateTicks > 12 && (to.lengthSqr() < 1.5 || horizontalCollision || onGround()) || stateTicks > 60) land();
+            if (stateTicks > climb + 3 && (to.lengthSqr() < 1.5 || horizontalCollision || onGround()) || stateTicks > climb + 51) land();
+        }
+
+        /** Whoever it is coming for hears it, and has until it gets there to be lower than its feet. */
+        private void warn() {
+            ducked = null;
+            climb = 9;
+            if (!(getTarget() instanceof Player p) || heard == null || p.position().distanceToSqr(heard) > 9 || !Prompts.free(p)) return;
+            int flight = (int) (position().distanceTo(heard) / 0.85), need = Prompts.window(p, 16);
+            climb = Math.max(9, need - flight);
+            Prompts.press(p, Echo.this, Prompts.Action.SNEAK, climb + flight, false, "duck", ok -> {
+                if (!ok || state() != State.SWOOP) return;
+                ducked = p;
+                Vec3 on = p.position().subtract(position()).multiply(1, 0, 1).normalize();
+                heard = p.position().add(on.scale(9)); // the air it felt move went that way
+            });
         }
 
         private void land() {
+            Prompts.cancel(Echo.this);
             swoopCooldown = 130 + random.nextInt(80);
             enter(State.DROP);
         }
@@ -507,8 +532,16 @@ public class Echo extends Monster {
                 land();
                 return;
             }
-            if (stateTicks == 4 && target instanceof ServerPlayer player)
-                player.displayClientMessage(Component.translatable("halcyon.struggle", Component.keybind("key.jump")), true);
+            if (hang == Hang.ON) { // it cannot stay up with someone on its leg
+                setDeltaMovement(getDeltaMovement().lerp(new Vec3(0, -0.34, 0), 0.2));
+                hasImpulse = true;
+                if (stateTicks % 10 == 1) playSound(ModSounds.ECHO_WING.get(), 1.8f, 1.1f + random.nextFloat() * 0.1f);
+                if (getY() > liftedFrom + 0.2 && !verticalCollision && ++quiet < 120) return;
+                heard = target.position();
+                letGo();
+                land();
+                return;
+            }
             if (stateTicks % 10 == 1) playSound(ModSounds.ECHO_WING.get(), 1.8f, 0.85f + random.nextFloat() * 0.1f);
             boolean top = getY() - liftedFrom >= LIFT || stateTicks > 10 && !open(blockPosition().above(), 2) || stateTicks > 130;
             setDeltaMovement(getDeltaMovement().lerp(new Vec3(0, top ? 0.02 : 0.36, 0), 0.2));
@@ -519,7 +552,15 @@ public class Echo extends Monster {
                 return;
             }
             if (++quiet == 4) playSound(ModSounds.ECHO_CHITTER.get(), 1.3f, 0.8f);
-            if (quiet < 16) return;
+            if (hang == Hang.NOT_YET) {
+                hang = Hang.REACHING;
+                Prompts.press(target, Echo.this, Prompts.Action.USE, Prompts.window(target, 16), false, "hang", ok -> {
+                    if (state() != State.CARRY) return;
+                    hang = ok ? Hang.ON : Hang.SLIPPED;
+                    quiet = ok ? 0 : quiet;
+                });
+            }
+            if (hang == Hang.REACHING ? quiet < 90 : quiet < 16) return;
             heard = target.position().add(0, liftedFrom - getY(), 0);
             letGo();
             land();
@@ -601,16 +642,19 @@ public class Echo extends Monster {
         setPos(p.getX(), p.getY() + 1.25, p.getZ());
         setDeltaMovement(getDeltaMovement().multiply(0.3, 0, 0.3));
         liftedFrom = getY();
-        grip = 30;
+        grip = GRIP;
+        hang = Hang.NOT_YET;
         enter(State.CARRY);
         p.stopSleeping();
         p.stopUsingItem();
         p.startRiding(this, true);
         playSound(ModSounds.ECHO_CHITTER.get(), 1.8f, 1.2f);
         wound(p, 3, 0.25f);
+        Prompts.mash(p, this, Prompts.Action.JUMP, "loose", () -> 1 - grip / GRIP, () -> grip -= 4);
     }
 
     private void letGo() {
+        Prompts.cancel(this);
         lettingGo = true;
         ejectPassengers();
         lettingGo = false;
@@ -642,13 +686,6 @@ public class Echo extends Monster {
     @Nullable
     public LivingEntity getControllingPassenger() {
         return null;
-    }
-
-    /** The one in its feet is fighting. Called for each press, so it is limited here. */
-    public void struggle(ServerPlayer player) {
-        if (state() != State.CARRY || player.getVehicle() != this || lastStruggle + 2 > tickCount) return;
-        lastStruggle = Math.max(lastStruggle + 2, tickCount - 8); // a few late ones may arrive together
-        grip -= 4;
     }
 
     // ------------------------------------------------------------------ being hurt

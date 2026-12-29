@@ -1,0 +1,29 @@
+# The Moth: the same hug as before, broken with the prompt.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+hud off
+time set 18000
+halcyon infection 0
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+summon halcyon:moth ~ ~ ~7 {Rotation:[180f,0f]}
+until HOLD 900
+wait 8
+play right
+log
+wait 20
+shot q_moth
+until VEIL 200
+log
+quit

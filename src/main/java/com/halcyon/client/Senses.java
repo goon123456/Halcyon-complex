@@ -5,7 +5,6 @@ import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Inkhound.State;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Seeper;
-import com.halcyon.network.StrugglePayload;
 import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
 import net.minecraft.client.Minecraft;
@@ -20,7 +19,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /** What the player feels: fear, infection, blood in the eyes, and being held down. */
 public final class Senses {
@@ -29,7 +27,6 @@ public final class Senses {
     private static float threat, gore, goreOld;
     private static int pin = -1;
     private static float inside, insideOld, wrapped, wrappedOld;
-    private static boolean jumped;
     private static int muffled;
     private static int beat, whisper = 300;
     private static float pulse, ringing, ringingOld;
@@ -199,9 +196,6 @@ public final class Senses {
     static void onInput(MovementInputUpdateEvent event) {
         LivingEntity holder = holder();
         var in = event.getInput();
-        if ((holder instanceof Seeper || holder instanceof Moth) && in.jumping && !jumped) PacketDistributor.sendToServer(new StrugglePayload());
-        if (Minecraft.getInstance().player.getVehicle() instanceof Echo && in.jumping && !jumped) PacketDistributor.sendToServer(new StrugglePayload());
-        jumped = in.jumping;
         if (holder == null) return;
         in.forwardImpulse = in.leftImpulse = 0;
         in.up = in.down = in.left = in.right = in.jumping = in.shiftKeyDown = false;

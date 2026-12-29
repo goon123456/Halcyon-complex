@@ -25,7 +25,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "log", "fps", "gun ID", "fire ZONE TICKS",
- * "mash TICKS" (keep pressing jump), "watch TICKS" (keep facing the nearest hound), "use TICKS", "view first|back|front", "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "watch TICKS" (keep facing the nearest hound), "use TICKS", "view first|back|front", "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
@@ -35,6 +35,8 @@ final class DevShots {
     private static int aimTicks, useTicks, mashTicks, untilTicks;
     private static String until;
     private static boolean shooting;
+    private static String play = "off";
+    private static int answered = -1, pressing = -1, lastPrompt = -1;
 
     private DevShots() {}
 
@@ -45,6 +47,36 @@ final class DevShots {
             throw new java.io.UncheckedIOException(e);
         }
         NeoForge.EVENT_BUS.addListener(DevShots::tick);
+    }
+
+    /** Answers prompts through the real keyboard handler, so that the whole way there and back is checked. */
+    private static void play(Minecraft mc) {
+        if (pressing >= 0) {
+            mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), pressing, 0, org.lwjgl.glfw.GLFW.GLFW_RELEASE, 0);
+            pressing = -1;
+        }
+        mc.options.keyAttack.setDown(false);
+        mc.options.keyUse.setDown(false);
+        var p = PromptHud.current();
+        if (lastPrompt >= 0 && (p == null || p.id() != lastPrompt)) {
+            Halcyon.LOGGER.info("CHECK prompt ended {}", PromptHud.outcome());
+            lastPrompt = -1;
+        }
+        if (p == null) return;
+        if (p.id() != lastPrompt) {
+            lastPrompt = p.id();
+            Halcyon.LOGGER.info("CHECK prompt {} {} {} ticks {}", p.look().caption(), p.look().kind(), p.look().action(), p.ticks());
+        }
+        if (play.equals("off")) return;
+        boolean mash = p.look().kind() == com.halcyon.hunt.Prompts.Kind.MASH;
+        float when = p.look().kind() == com.halcyon.hunt.Prompts.Kind.TIMING ? (play.equals("wrong") ? 0.3f : (p.from() + p.to()) / 2) * p.ticks() : 7;
+        if (mash ? PromptHud.age() % 3 != 0 : p.id() == answered || PromptHud.age() < when) return;
+        answered = p.id();
+        var action = p.look().action();
+        if (play.equals("wrong") && p.look().kind() == com.halcyon.hunt.Prompts.Kind.PRESS) action = action == com.halcyon.hunt.Prompts.Action.BACK ? com.halcyon.hunt.Prompts.Action.JUMP : com.halcyon.hunt.Prompts.Action.BACK;
+        var key = PromptHud.key(action);
+        if (key.getKey().getType() == com.mojang.blaze3d.platform.InputConstants.Type.MOUSE) key.setDown(true);
+        else mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), pressing = key.getKey().getValue(), 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0);
     }
 
     private static void tick(ClientTickEvent.Post event) {
@@ -63,6 +95,7 @@ final class DevShots {
         }
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null || mc.level == null) return;
+        play(mc);
         if (aimTicks > 0) {
             aimTicks--;
             mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(60)).stream()
@@ -76,6 +109,8 @@ final class DevShots {
         if (untilTicks > 0) {
             untilTicks--;
             if (mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state().name().equals(until))
+                    || PromptHud.current() != null && PromptHud.current().look().caption().equals(until)
+                    || mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(h -> h.state().name().equals(until))
                     || mc.level.getEntitiesOfClass(Moth.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> m.state().name().equals(until))
                     || mc.level.getEntitiesOfClass(Echo.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(e -> e.state().name().equals(until))) untilTicks = 0;
             return;
@@ -109,13 +144,14 @@ final class DevShots {
                     aimTicks = Integer.parseInt(w[1].split(" ")[1]);
                     return;
                 }
+                case "play" -> play = w[1];
                 case "watch" -> {
                     shooting = false;
                     aim = com.halcyon.hunt.BodyZone.CHEST;
                     aimTicks = Integer.parseInt(w[1]);
                     return;
                 }
-                case "until" -> { // until STATE TICKS: wait for a Seeper or a Moth to be doing that
+                case "until" -> { // until STATE TICKS: wait for a creature to be doing that, or for the prompt with that caption
                     until = w[1].split(" ")[0];
                     untilTicks = Integer.parseInt(w[1].split(" ")[1]);
                     return;

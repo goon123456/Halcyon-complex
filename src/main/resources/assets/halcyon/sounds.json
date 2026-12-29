@@ -245,5 +245,32 @@
     "sounds": [
       "halcyon:echo_ringing"
     ]
+  },
+  "prompt.ask": {
+    "subtitle": "subtitles.halcyon.prompt.ask",
+    "sounds": [
+      "halcyon:prompt_ask1",
+      "halcyon:prompt_ask2"
+    ]
+  },
+  "prompt.good": {
+    "subtitle": "subtitles.halcyon.prompt.good",
+    "sounds": [
+      "halcyon:prompt_good1",
+      "halcyon:prompt_good2"
+    ]
+  },
+  "prompt.bad": {
+    "subtitle": "subtitles.halcyon.prompt.bad",
+    "sounds": [
+      "halcyon:prompt_bad1",
+      "halcyon:prompt_bad2"
+    ]
+  },
+  "prompt.kick": {
+    "subtitle": "subtitles.halcyon.prompt.kick",
+    "sounds": [
+      "halcyon:prompt_kick"
+    ]
   }
 }

@@ -1,5 +1,6 @@
 package com.halcyon.entity;
 
+import com.halcyon.hunt.Prompts;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.PinPayload;
 import com.halcyon.registry.ModParticles;
@@ -10,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -59,6 +59,7 @@ public class Moth extends Monster {
     /** With this much of its wings shot away it can no longer vanish. */
     public static final float TATTERED = 0.75f;
     private static final float HEIGHT = 2.0f;
+    private static final float GRIP = 28;
     private static final int HUG_CLOSES = 13, HOLD_TICKS = 100, VEIL_TICKS = 20, GONE_TICKS = 110;
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Moth.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> WINGS = SynchedEntityData.defineId(Moth.class, EntityDataSerializers.FLOAT);
@@ -66,7 +67,6 @@ public class Moth extends Monster {
     private final MothPart[] parts;
     private int stateTicks, lostSight, quiet, watched;
     private int hugCooldown, veilCooldown, flinchCooldown, speakCooldown = 200, flutter;
-    private int lastStruggle;
     private float grip, sting;
     @Nullable private Vec3 heard, hiding, cloud;
     private int cloudTicks;
@@ -479,17 +479,18 @@ public class Moth extends Monster {
     }
 
     private void take(LivingEntity target) {
-        grip = 28;
+        grip = GRIP;
         enter(State.HOLD);
         if (target instanceof ServerPlayer player) {
             player.stopSleeping();
             player.stopUsingItem();
             PacketDistributor.sendToPlayer(player, new PinPayload(getId()));
-            player.displayClientMessage(Component.translatable("halcyon.struggle", Component.keybind("key.jump")), true);
+            Prompts.mash(player, this, Prompts.Action.JUMP, "loose", () -> 1 - grip / GRIP, () -> grip -= 2);
         }
     }
 
     private void letGo(LivingEntity target) {
+        Prompts.cancel(this);
         if (state() == State.HOLD && target instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new PinPayload(-1));
     }
 
@@ -500,13 +501,6 @@ public class Moth extends Monster {
         setDeltaMovement(dir.x * -0.3, 0.12, dir.z * -0.3);
         dust(ModParticles.HAZE.get(), target.getX(), target.getY() + 1.2, target.getZ(), 4, 0.4, 0.4, 0.01);
         enter(tornWings() < TATTERED ? State.VEIL : State.STALK);
-    }
-
-    /** The player inside is fighting. Called for each press, so it is limited here. */
-    public void struggle(ServerPlayer player) {
-        if (state() != State.HOLD || getTarget() != player || lastStruggle + 2 > tickCount) return;
-        lastStruggle = Math.max(lastStruggle + 2, tickCount - 8); // a few late ones may arrive together
-        grip -= 2f;
     }
 
     private void maybeSpeak(LivingEntity target) {

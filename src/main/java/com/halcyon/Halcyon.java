@@ -7,13 +7,17 @@ import com.halcyon.entity.Moth;
 import com.halcyon.entity.Seeper;
 import com.halcyon.hunt.GunHits;
 import com.halcyon.hunt.Noise;
+import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pulse;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
+import com.halcyon.network.GripPayload;
 import com.halcyon.network.HearingPayload;
 import com.halcyon.network.InfectionPayload;
 import com.halcyon.network.PinPayload;
-import com.halcyon.network.StrugglePayload;
+import com.halcyon.network.PressPayload;
+import com.halcyon.network.PromptEndPayload;
+import com.halcyon.network.PromptPayload;
 import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModItems;
@@ -24,7 +28,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
@@ -36,7 +42,8 @@ public class Halcyon {
     public static final String MODID = "halcyon";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public Halcyon(IEventBus modBus) {
+    public Halcyon(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ModEntities.ENTITIES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModParticles.PARTICLES.register(modBus);
@@ -54,6 +61,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Noise::onGameEvent);
         NeoForge.EVENT_BUS.addListener(Noise::onChat);
         NeoForge.EVENT_BUS.addListener(Pulse::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Prompts::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Prompts::onLogout);
         NeoForge.EVENT_BUS.addListener(Echo::onMount);
         NeoForge.EVENT_BUS.addListener(GunHits::onFire);
         NeoForge.EVENT_BUS.addListener(GunHits::onHit);
@@ -92,6 +101,12 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.gore(p.amount())));
         registrar.playToClient(HearingPayload.TYPE, HearingPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.hearing(p.pulse(), p.ringing())));
-        registrar.playToServer(StrugglePayload.TYPE, StrugglePayload.CODEC, StrugglePayload::handle);
+        registrar.playToClient(PromptPayload.TYPE, PromptPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.show(p)));
+        registrar.playToClient(PromptEndPayload.TYPE, PromptEndPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.end(p.id(), p.outcome())));
+        registrar.playToClient(GripPayload.TYPE, GripPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.loose(p.loose())));
+        registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
     }
 }

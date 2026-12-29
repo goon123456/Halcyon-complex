@@ -1,18 +1,20 @@
 package com.halcyon.entity;
 
 import com.halcyon.Halcyon;
+import com.halcyon.hunt.Prompts;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.PinPayload;
 import com.halcyon.registry.ModSounds;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -70,6 +72,7 @@ public class Seeper extends Monster {
     public static final byte EVENT_SPEAK = 72;
     /** How much of a bullet is left after it has gone into the gel and missed everything. */
     private static final float GEL = 0.2f;
+    private static final float GRIP = 34;
     private static final int RISE_TICKS = 24, ENGULF_REACH = 12, SLAM_LANDS = 19, SEEP_FLAT = 14, SEEP_END = 40;
     private static final DustParticleOptions SLIME = new DustParticleOptions(new Vector3f(0.10f, 0.24f, 0.32f), 0.8f);
     private static final DustParticleOptions CLOT = new DustParticleOptions(new Vector3f(0.20f, 0.01f, 0.01f), 0.8f);
@@ -78,8 +81,10 @@ public class Seeper extends Monster {
     private final SeeperPart[] parts;
     private int stateTicks, quiet, lostSight, engulfCooldown, slamCooldown, flinchCooldown;
     private int speakCooldown = 160;
-    private int lastStruggle;
     private float grip;
+    private boolean reached, reaching;
+    /** Those who jumped over the wave that is coming. */
+    private final Set<LivingEntity> clear = new HashSet<>();
     private int breath;
     @Nullable private Vec3 heard;
     private Vec3 seepFrom = Vec3.ZERO, seepTo = Vec3.ZERO;
@@ -361,12 +366,13 @@ public class Seeper extends Monster {
                 spit(target);
                 return;
             }
+            if (!reached && grip <= GRIP / 2) reach(target);
             Vec3 at = target.position().subtract(Vec3.directionFromRotation(0, getYRot()).scale(1.0));
             setDeltaMovement(Mth.clamp(at.x - getX(), -0.5, 0.5), getDeltaMovement().y, Mth.clamp(at.z - getZ(), -0.5, 0.5));
             setYBodyRot(getYRot());
             setYHeadRot(getYRot());
             target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
-            breath = Math.max(0, breath - 4);
+            if (!reaching) breath = Math.max(0, breath - 4);
             target.setAirSupply(breath);
             boolean drowning = breath == 0;
             if (stateTicks % (drowning ? 10 : 20) == 0) {
@@ -388,6 +394,14 @@ public class Seeper extends Monster {
 
         private void slam(LivingEntity target) {
             getNavigation().stop();
+            if (stateTicks == 1) {
+                clear.clear();
+                for (Player p : level().players())
+                    if (prey(p) && gap(p) < 5.5 && hasLineOfSight(p) && Prompts.free(p))
+                        Prompts.timing(p, Seeper.this, Prompts.Action.JUMP, SLAM_LANDS - 1, 0.44f, 0.86f, "wave", ok -> {
+                            if (ok) clear.add(p);
+                        });
+            }
             if (stateTicks == 2) playSound(ModSounds.SEEPER_RISE.get(), 1.4f, 1.15f);
             if (stateTicks < SLAM_LANDS - 5) faceTarget(target, 10);
             if (stateTicks == SLAM_LANDS) wave();
@@ -452,18 +466,41 @@ public class Seeper extends Monster {
     }
 
     private void take(LivingEntity target) {
-        grip = 34;
+        grip = GRIP;
+        reached = reaching = false;
         breath = target.getMaxAirSupply();
         enter(State.HOLD);
         if (target instanceof ServerPlayer player) {
             player.stopSleeping();
             player.stopUsingItem();
             PacketDistributor.sendToPlayer(player, new PinPayload(getId()));
-            player.displayClientMessage(Component.translatable("halcyon.struggle", Component.keybind("key.jump")), true);
         }
+        struggle(target);
+    }
+
+    private void struggle(LivingEntity target) {
+        Prompts.mash(target, this, Prompts.Action.JUMP, "loose", () -> 1 - grip / GRIP, () -> grip -= 1.9f);
+    }
+
+    /** Half way out there is one chance to reach the air. Missing it costs breath, and it closes again. */
+    private void reach(LivingEntity target) {
+        reached = reaching = true;
+        Prompts.press(target, this, Prompts.Action.FORWARD, Prompts.window(target, 18), false, "air", ok -> {
+            reaching = false;
+            if (state() != State.HOLD || getTarget() != target) return;
+            if (ok) {
+                grip = 0;
+                return;
+            }
+            grip = Math.min(GRIP, grip + 5);
+            breath = Math.max(0, breath - 20);
+            playSound(ModSounds.SEEPER_GURGLE.get(), 1.4f, 0.7f);
+            struggle(target);
+        });
     }
 
     private void letGo(LivingEntity target) {
+        Prompts.cancel(this);
         if (state() == State.HOLD && target instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new PinPayload(-1));
     }
 
@@ -480,14 +517,8 @@ public class Seeper extends Monster {
         enter(State.PURSUE);
     }
 
-    /** The player inside is fighting. Called for each press, so it is limited here. */
-    public void struggle(ServerPlayer player) {
-        if (state() != State.HOLD || getTarget() != player || lastStruggle + 2 > tickCount) return;
-        lastStruggle = Math.max(lastStruggle + 2, tickCount - 8); // a few late ones may arrive together
-        grip -= 1.9f;
-    }
-
     private void wave() {
+        Prompts.miss(this);
         playSound(ModSounds.SEEPER_SLAM.get(), 2.2f, 0.95f + random.nextFloat() * 0.1f);
         if (level() instanceof ServerLevel server) {
             Vec3 at = position().add(Vec3.directionFromRotation(0, getYRot()).scale(0.6));
@@ -501,7 +532,7 @@ public class Seeper extends Monster {
         for (LivingEntity e : near) {
             double d = gap(e);
             // The wave runs along the floor, so a well timed jump clears it.
-            if (e == this || e instanceof Seeper || d > 4.2 || !e.onGround() || !hasLineOfSight(e)) continue;
+            if (e == this || e instanceof Seeper || clear.contains(e) || d > 4.2 || !e.onGround() || !hasLineOfSight(e)) continue;
             if (!e.hurt(damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * (1 - d / 8)))) continue;
             Vec3 away = e.position().subtract(position()).multiply(1, 0, 1).normalize();
             e.setDeltaMovement(away.x * 0.65, 0.38, away.z * 0.65);
