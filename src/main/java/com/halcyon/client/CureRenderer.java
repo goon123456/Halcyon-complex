@@ -12,9 +12,6 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.LayerDefinition;
-import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -46,11 +43,10 @@ import org.joml.Vector3f;
 public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
     private static final ResourceLocation TEXTURE = Halcyon.id("textures/entity/cure.png"), VEINS = Halcyon.id("textures/entity/lacquer_veins.png");
     private static final RenderType FLESH = InkhoundRenderer.Types.flesh("cure"), PACK = InkhoundRenderer.Types.pack("cure", TEXTURE);
-    /** How long the injector is in the hands, and how far the fingers reach around it. */
-    private static final float LENGTH = 0.60f, GRIP = 0.055f;
+    /** How long the injector is in the hands. */
+    private static final float LENGTH = 0.60f;
     private static HoundMesh mesh;
     private static HoundPose pose;
-    private static ModelPart fingerRight, fingerLeft;
 
     public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
         private CureRenderer renderer;
@@ -74,15 +70,6 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
         }
         pose = new HoundPose(mesh);
         for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/cure" + map), Halcyon.id("textures/entity/cure" + map + ".png"));
-        fingerRight = finger(40, 30);
-        fingerLeft = finger(32, 62);
-    }
-
-    /** One stiff piece of a finger, wearing the skin of the hand it belongs to. */
-    private static ModelPart finger(int u, int v) {
-        MeshDefinition m = new MeshDefinition();
-        m.getRoot().addOrReplaceChild("finger", CubeListBuilder.create().texOffs(u, v).addBox(0, -0.5f, 0, 4, 1, 1), PartPose.ZERO);
-        return LayerDefinition.create(m, 64, 64).bakeRoot().getChild("finger");
     }
 
     // ------------------------------------------------------------------ the thing itself
@@ -356,32 +343,14 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             poses.scale(right ? size : -size, size, size); // the print on it is never mirrored
         }
 
-        /** A fist around the injector, this far up it, with the arm going back towards the elbow. */
+        /** A hand closed around the injector, this far up it, with the arm going back towards the elbow. The one that holds it has it right through the middle; the other has the cap against its palm. */
         void fist(boolean holding, Place around, float height, Vector3f elbow) {
-            PlayerSkin skin = player.getSkin();
-            float px = ARM / 16, wide = skin.model() == PlayerSkin.Model.SLIM ? 3 : 4, finger = wide * px / 4;
+            float px = ARM / 16;
             Vector3f axis = around.up(), grip = new Vector3f(axis).mul(height * LENGTH).add(around.at), reach = new Vector3f(grip).sub(elbow).normalize();
             Vector3f across = new Vector3f(reach).sub(new Vector3f(axis).mul(reach.dot(axis))).normalize(), palm = new Vector3f(axis).cross(across);
             if (palm.z < 0) palm.negate(); // it is held on the side of the hand that can be seen
-            Vector3f end = new Vector3f(grip).add(new Vector3f(across).mul(GRIP + finger)).sub(new Vector3f(palm).mul(GRIP + 2 * px));
-            Vector3f along = new Vector3f(across).add(new Vector3f(axis).mul(reach.dot(axis) * 0.55f)).normalize();
-            arm(holding, end, along, palm, ARM, 1.35f, 0);
-            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(skin.texture()));
-            for (int i = 0; i < 4; i++) {
-                Vector3f knuckle = new Vector3f(grip).add(new Vector3f(axis).mul((i - 1.5f) * finger)).add(new Vector3f(across).mul(GRIP + finger)).sub(new Vector3f(palm).mul(GRIP));
-                float deep = 2 * GRIP + finger * 0.9f, length = 2 * GRIP + finger * (i == 0 || i == 3 ? 0.55f : 0.9f);
-                box(holding, out, knuckle, palm, new Vector3f(across).negate(), deep, finger);
-                box(holding, out, new Vector3f(knuckle).add(new Vector3f(palm).mul(deep + 0.0012f)).add(new Vector3f(across).mul(0.0012f)), new Vector3f(across).negate(), new Vector3f(palm).negate(), length, finger);
-            }
-        }
-
-        /** A piece of finger from a point, as long as this, one finger thick towards `thick`. */
-        private void box(boolean holding, VertexConsumer out, Vector3f from, Vector3f along, Vector3f thick, float length, float size) {
-            poses.pushPose();
-            basis(from, along, new Vector3f(thick).cross(along), thick);
-            poses.scale(length * 4, size * 16 * 0.94f, size * 16);
-            (holding == right ? fingerRight : fingerLeft).render(poses, out, light, OverlayTexture.NO_OVERLAY);
-            poses.popPose();
+            Vector3f end = new Vector3f(grip).add(new Vector3f(across).mul(2 * px)).sub(new Vector3f(palm).mul(holding ? 0 : 1.6f * px));
+            arm(holding, end, new Vector3f(across).add(new Vector3f(axis).mul(reach.dot(axis) * 0.55f)).normalize(), palm, ARM, 1.35f, 0);
         }
 
         void forearm(Vector3f wrist, Vector3f elbow, Vector3f up, float veins) {
