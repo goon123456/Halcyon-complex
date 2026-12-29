@@ -54,6 +54,20 @@ public final class Gloom {
         Camera camera = event.getCamera();
         if (event.getType() != FogType.NONE || camera.getFluidInCamera() != FogType.NONE) return;
         if (camera.getEntity() instanceof LocalPlayer p && (p.isSpectator() || p.hasEffect(MobEffects.BLINDNESS) || p.hasEffect(MobEffects.DARKNESS))) return;
+        float inside = Senses.inside((float) event.getPartialTick());
+        if (inside > 0.02f) { // nothing to see but what else is in there with you
+            event.setFarPlaneDistance(Mth.lerp(inside, Math.min(event.getFarPlaneDistance(), 24), 2.6f));
+            event.setNearPlaneDistance(Mth.lerp(inside, 4, -0.4f));
+            event.setCanceled(true);
+            return;
+        }
+        float wrapped = Senses.wrapped((float) event.getPartialTick());
+        if (wrapped > 0.02f) { // nothing past the wings
+            event.setFarPlaneDistance(Mth.lerp(wrapped, Math.min(event.getFarPlaneDistance(), 24), 3.4f));
+            event.setNearPlaneDistance(Mth.lerp(wrapped, 4, 0.2f));
+            event.setCanceled(true);
+            return;
+        }
         float k = ClientConfig.FOG.get().floatValue() * Math.max(dread, 0.10f);
         float hunted = Senses.threat() * ClientConfig.FOG.get().floatValue();
         float far = Mth.lerp(k, event.getFarPlaneDistance(), Math.min(event.getFarPlaneDistance(), 46));
@@ -69,5 +83,13 @@ public final class Gloom {
         event.setRed(Mth.lerp(k, event.getRed(), 0.013f));
         event.setGreen(Mth.lerp(k, event.getGreen(), 0.016f));
         event.setBlue(Mth.lerp(k, event.getBlue(), 0.020f));
+        float inside = Senses.inside((float) event.getPartialTick());
+        event.setRed(Mth.lerp(inside, event.getRed(), 0.022f));
+        event.setGreen(Mth.lerp(inside, event.getGreen(), 0.105f));
+        event.setBlue(Mth.lerp(inside, event.getBlue(), 0.145f));
+        float wrapped = Senses.wrapped((float) event.getPartialTick());
+        event.setRed(Mth.lerp(wrapped, event.getRed(), 0.115f));
+        event.setGreen(Mth.lerp(wrapped, event.getGreen(), 0.092f));
+        event.setBlue(Mth.lerp(wrapped, event.getBlue(), 0.088f));
     }
 }

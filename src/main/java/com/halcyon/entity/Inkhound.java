@@ -2,6 +2,7 @@ package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
 import com.halcyon.hunt.BodyZone;
+import com.halcyon.hunt.Prompts;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
 import com.halcyon.network.PinPayload;
@@ -55,6 +56,9 @@ public class Inkhound extends Monster {
     private static final EntityDataAccessor<Byte> SEVERED = SynchedEntityData.defineId(Inkhound.class, EntityDataSerializers.BYTE);
     /** Damage a leg takes before it comes off. */
     private static final float LEG_HEALTH = 16f;
+    /** One turn of the maul clip, in ticks. Its jaws close on the ninth. */
+    private static final int MAUL_LOOP = 17, MAUL_SNAP = 9;
+    private static final int HOLDS_TO_KICK = 3;
 
     private final HoundPart[] parts;
     private final float[] legDamage = new float[4];
@@ -66,6 +70,14 @@ public class Inkhound extends Monster {
     private int lostSight;
     private int gripDamage;
     private int flinchCooldown;
+    /** Ticks until it leaps, and ticks it stands there after missing or being kicked. */
+    private int coil, dazed;
+    /** Where it was going to land when its target got out of the way. */
+    @Nullable private Vec3 dodged;
+    /** The next bite while it has someone down, how many they have held off, and whether they are holding this one. */
+    private int biteAt, held;
+    private boolean holding;
+    private Prompts.Action lastSide = Prompts.Action.BACK;
     @Nullable private Vec3 heard;
     @Nullable private String formerName;
 
@@ -130,6 +142,8 @@ public class Inkhound extends Monster {
     private void enter(State state) {
         entityData.set(STATE, state.ordinal());
         stateTicks = 0;
+        coil = 0;
+        if (state != State.POUNCE) dodged = null;
         if (state == State.STALK) patience = 240 + random.nextInt(260);
     }
 
@@ -322,6 +336,17 @@ public class Inkhound extends Monster {
             }
             double d = reach(target);
             getLookControl().setLookAt(target, 60, 60);
+            if (dazed > 0) {
+                getNavigation().stop();
+                if (--dazed % 11 == 6) level().broadcastEntityEvent(Inkhound.this, EVENT_FLINCH);
+                return;
+            }
+            if (coil > 0) { // it goes low and quite still first
+                getNavigation().stop();
+                faceTarget(target, 30);
+                if (--coil == 0) enter(State.POUNCE);
+                return;
+            }
             boolean sees = hasLineOfSight(target);
             lostSight = sees ? 0 : lostSight + 1;
             if (lostSight > 140) {
@@ -331,7 +356,30 @@ public class Inkhound extends Monster {
             go(target.position(), 1.62 * (1 - 0.2 * legsLost()));
             if (stateTicks % 26 == 0) playSound(ModSounds.GROWL.get(), 1.3f, 1.1f + random.nextFloat() * 0.15f);
             if (d < 1.5 && biteCooldown == 0) enter(State.BITE);
-            else if (sees && onGround() && pounceCooldown == 0 && legsLost() < 2 && d > 2.6 && d < 6.5 && Math.abs(target.getY() - getY()) < 2.5) enter(State.POUNCE);
+            else if (sees && onGround() && pounceCooldown == 0 && legsLost() < 2 && d > 2.6 && d < 6.5 && Math.abs(target.getY() - getY()) < 2.5) coil(target);
+        }
+
+        private void coil(LivingEntity target) {
+            int time = Prompts.window(target, 18);
+            coil = Math.max(1, time - 14); // the leap itself takes the rest
+            dodged = null;
+            if (!Prompts.free(target)) return;
+            Vec3 left = Vec3.directionFromRotation(0, target.getYRot() - 90);
+            boolean roomLeft = room(target, left), roomRight = room(target, left.scale(-1));
+            boolean goLeft = roomLeft == roomRight ? random.nextBoolean() : roomLeft;
+            Prompts.press(target, Inkhound.this, goLeft ? Prompts.Action.LEFT : Prompts.Action.RIGHT, time, false, "dodge", ok -> {
+                if (!ok || state() != State.POUNCE && coil == 0) return;
+                dodged = target.position();
+                Vec3 line = target.position().subtract(position()).multiply(1, 0, 1).normalize(), side = new Vec3(-line.z, 0, line.x);
+                Vec3 wish = Vec3.directionFromRotation(0, target.getYRot() + (goLeft ? -90 : 90));
+                if (side.dot(wish) < 0) side = side.scale(-1);
+                target.setDeltaMovement(side.x * 0.8, 0.2, side.z * 0.8);
+                target.hurtMarked = true;
+            });
+        }
+
+        private boolean room(LivingEntity target, Vec3 way) {
+            return level().noCollision(target, target.getBoundingBox().expandTowards(way.scale(1.6)).move(0, 0.6, 0));
         }
 
         private void pounce(LivingEntity target) {
@@ -339,14 +387,15 @@ public class Inkhound extends Monster {
                 getNavigation().stop();
                 faceTarget(target, 40);
             } else if (stateTicks == 5) {
-                Vec3 to = target.position().add(target.getDeltaMovement().multiply(5, 0, 5)).subtract(position());
+                Vec3 to = (dodged != null ? dodged : target.position().add(target.getDeltaMovement().multiply(5, 0, 5))).subtract(position());
                 double flat = Math.min(to.horizontalDistance(), 7.5);
                 Vec3 dir = new Vec3(to.x, 0, to.z).normalize();
                 setDeltaMovement(dir.x * (0.35 + flat * 0.13), 0.40 + Math.max(0, to.y) * 0.12, dir.z * (0.35 + flat * 0.13));
                 hasImpulse = true;
                 playSound(ModSounds.GROWL.get(), 1.8f, 1.35f);
             } else {
-                if (reach(target) < 1.05 && getBoundingBox().inflate(0.6).intersects(target.getBoundingBox())) {
+                if (dodged == null && reach(target) < 1.05 && getBoundingBox().inflate(0.6).intersects(target.getBoundingBox())) {
+                    Prompts.miss(Inkhound.this);
                     pounceCooldown = 110;
                     wound(target, 3f, 0.08f);
                     if (target.isAlive() && !target.isPassenger() && !(target instanceof Player p && p.isBlocking())) pin(target);
@@ -354,7 +403,13 @@ public class Inkhound extends Monster {
                     return;
                 }
                 if (stateTicks > 8 && onGround() || stateTicks > 34) {
+                    Prompts.cancel(Inkhound.this);
                     pounceCooldown = 70;
+                    if (dodged != null) { // it was sure of that one
+                        pounceCooldown = 130;
+                        dazed = 26;
+                        level().broadcastEntityEvent(Inkhound.this, EVENT_FLINCH);
+                    }
                     enter(State.CHASE);
                 }
             }
@@ -363,14 +418,8 @@ public class Inkhound extends Monster {
         /** On top of the player. It lets go if it is hurt enough. */
         private void maul(LivingEntity target) {
             getNavigation().stop();
-            if (gripDamage <= 0 || distanceToSqr(target) > 16 || stateTicks > 200) {
-                release();
-                pounceCooldown = 120;
-                biteCooldown = 25;
-                Vec3 away = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-                setDeltaMovement(away.x * 0.55, 0.3, away.z * 0.55);
-                level().broadcastEntityEvent(Inkhound.this, EVENT_FLINCH);
-                enter(State.CHASE);
+            if (gripDamage <= 0 || distanceToSqr(target) > 16 || stateTicks > 260) {
+                thrownOff(target, 0.55);
                 return;
             }
             Vec3 dir = target.position().subtract(position()).multiply(1, 0, 1);
@@ -382,12 +431,59 @@ public class Inkhound extends Monster {
             setYBodyRot(yaw);
             setYHeadRot(yaw);
             target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
-            if (stateTicks > 6 && stateTicks % 17 == 9) {
-                playSound(ModSounds.BITE.get(), 1.6f, 0.8f + random.nextFloat() * 0.2f);
-                wound(target, 3.5f, 0.05f);
-                if (!target.isAlive()) release();
+            if (stateTicks == biteAt) {
+                if (holding) playSound(ModSounds.BITE.get(), 0.9f, 1.25f + random.nextFloat() * 0.1f); // on nothing
+                else {
+                    Prompts.miss(Inkhound.this);
+                    held = Math.max(0, held - 1);
+                    playSound(ModSounds.BITE.get(), 1.6f, 0.8f + random.nextFloat() * 0.2f);
+                    wound(target, 3.5f, 0.05f);
+                    if (!target.isAlive()) {
+                        release();
+                        return;
+                    }
+                }
+                holding = false;
             }
+            if (stateTicks == biteAt + 2) brace(target);
         }
+    }
+
+    /** The jaws come down on one side or another, and have to be pushed the right way. After enough of those there is room for a kick. */
+    private void brace(LivingEntity target) {
+        boolean kick = held >= HOLDS_TO_KICK;
+        int need = Prompts.window(target, kick ? 24 : 14);
+        biteAt = MAUL_SNAP;
+        while (biteAt < stateTicks + need + 1) biteAt += MAUL_LOOP;
+        int time = Math.min(need + 5, biteAt - stateTicks - 1);
+        if (kick) {
+            Prompts.timing(target, this, Prompts.Action.ATTACK, time, 0.55f, 0.82f, "kick", ok -> {
+                if (!ok || state() != State.MAUL || getTarget() != target) return;
+                thrownOff(target, 0.9);
+                dazed = 40;
+                target.playSound(ModSounds.PROMPT_KICK.get(), 1.2f, 0.95f + random.nextFloat() * 0.1f);
+                hurt(target instanceof Player p ? damageSources().playerAttack(p) : damageSources().mobAttack(target), 8);
+            });
+            return;
+        }
+        Prompts.Action side;
+        do side = Prompts.Action.values()[random.nextInt(4)]; while (side == lastSide); // left, right, forward or back
+        lastSide = side;
+        Prompts.press(target, this, side, time, true, "jaws", ok -> {
+            if (!ok || state() != State.MAUL) return;
+            holding = true;
+            held++;
+        });
+    }
+
+    private void thrownOff(LivingEntity target, double force) {
+        release();
+        pounceCooldown = 120;
+        biteCooldown = 25;
+        Vec3 away = position().subtract(target.position()).multiply(1, 0, 1).normalize();
+        setDeltaMovement(away.x * force, 0.3, away.z * force);
+        level().broadcastEntityEvent(this, EVENT_FLINCH);
+        enter(State.CHASE);
     }
 
     /** Distance from the hound's shoulders to the edge of its target. */
@@ -420,15 +516,19 @@ public class Inkhound extends Monster {
 
     private void pin(LivingEntity target) {
         gripDamage = 14;
+        held = 0;
+        holding = false;
         enter(State.MAUL);
         if (target instanceof ServerPlayer player) {
             player.stopSleeping();
             player.setForcedPose(Pose.SWIMMING);
             PacketDistributor.sendToPlayer(player, new PinPayload(getId()));
         }
+        brace(target);
     }
 
     private void release() {
+        Prompts.cancel(this);
         if (state() == State.MAUL && getTarget() instanceof ServerPlayer player) {
             player.setForcedPose(null);
             PacketDistributor.sendToPlayer(player, new PinPayload(-1));

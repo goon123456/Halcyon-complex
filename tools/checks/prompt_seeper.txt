@@ -1,0 +1,41 @@
+# The Seeper: jumping its wave, then fighting out half way and reaching for air. Then missing that.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+# the first one drawn takes the computer a moment, so it is not the one that counts
+summon halcyon:seeper ~ ~ ~5 {NoAI:1b,Rotation:[180f,0f]}
+wait 40
+kill @e[type=halcyon:seeper]
+play right
+summon halcyon:seeper ~ ~ ~7 {Rotation:[180f,0f]}
+until SLAM 400
+wait 11
+shot q_wave
+log
+wait 12
+log
+until HOLD 600
+wait 12
+shot q_inside
+log
+until PURSUE 200
+log
+play wrong
+until HOLD 600
+until PURSUE 260
+log
+quit

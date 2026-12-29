@@ -1,0 +1,53 @@
+# Bullets: hidden, which brings its colour back; into the open head, which shuts it; and until it dies.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 6000
+summon halcyon:rosemaw ~ ~ ~5 {NoAI:1b,Rotation:[180f,0f],Tags:["a"]}
+gun tacz:ak47
+wait 40
+log
+fire CHEST 14
+log
+wait 10
+shot g_colour
+fire HEAD 14
+log
+kill @e[tag=a]
+wait 20
+summon halcyon:rosemaw ~ ~ ~5 {NoAI:1b,Rotation:[180f,0f],Pose:"OPEN",Tags:["b"]}
+wait 30
+log
+fire HEAD 6
+log
+tp @e[tag=b] ~ 0 ~-60
+kill @e[tag=b]
+wait 20
+gamemode survival @s
+gun tacz:ak47
+summon halcyon:rosemaw ~ ~ ~7 {Rotation:[180f,0f]}
+look 180 0
+until BREATHE 400
+wait 20
+look 0 0
+until OPEN 100
+fire HEAD 8
+log
+wait 6
+log
+fire CHEST 60
+log
+wait 20
+log
+quit

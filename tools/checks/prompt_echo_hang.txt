@@ -1,0 +1,47 @@
+# The Echo: lifted and hanging on to its leg, then lifted again and let fall.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+gamerule fallDamage true
+effect give @s resistance 1000 1 true
+gun tacz:ak47
+summon halcyon:echo ~ ~ ~15 {Rotation:[180f,0f]}
+wait 20
+fire CHEST 4
+until CARRY 1500
+look 0 40
+until hang 300
+wait 10
+shot q_hang
+log
+play right
+wait 14
+log
+until DROP 200
+log
+wait 30
+log
+kill @e[type=halcyon:echo]
+play off
+wait 5
+summon halcyon:echo ~ ~ ~15 {Rotation:[180f,0f]}
+wait 20
+fire CHEST 4
+until hang 1500
+wait 60
+log
+quit

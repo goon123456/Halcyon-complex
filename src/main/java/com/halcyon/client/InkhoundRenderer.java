@@ -29,9 +29,9 @@ public class InkhoundRenderer extends EntityRenderer<Inkhound> {
     public static ShaderInstance fleshShader;
 
     /** Without a shader pack: the mod's own wet, per-pixel lighting. */
-    private static final RenderType FLESH = Types.flesh();
+    private static final RenderType FLESH = Types.flesh("inkhound");
     /** With a shader pack: the ordinary entity path, so the pack lights it using the _n and _s textures. */
-    private static final RenderType PACK = Types.pack();
+    private static final RenderType PACK = Types.pack("inkhound", TEXTURE);
 
     private final HoundMesh mesh;
 
@@ -76,26 +76,27 @@ public class InkhoundRenderer extends EntityRenderer<Inkhound> {
         return TEXTURE;
     }
 
-    private static final class Types extends RenderStateShard {
+    static final class Types extends RenderStateShard {
         private Types() {
             super("halcyon", () -> {}, () -> {});
         }
 
-        static RenderType flesh() {
-            return RenderType.create("halcyon_flesh", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES, 1 << 21, true, false,
+        static RenderType flesh(String name) {
+            ResourceLocation normal = Halcyon.id("hd/" + name + "_n"), surface = Halcyon.id("hd/" + name + "_s");
+            return RenderType.create("halcyon_flesh_" + name, DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES, 1 << 21, true, false,
                     RenderType.CompositeState.builder().setShaderState(new ShaderStateShard(() -> fleshShader))
-                            .setTextureState(new TextureStateShard(COLOR, false, false))
-                            .setTexturingState(new TexturingStateShard("halcyon_maps", () -> {
-                                RenderSystem.setShaderTexture(3, NORMAL);
-                                RenderSystem.setShaderTexture(4, SURFACE);
+                            .setTextureState(new TextureStateShard(Halcyon.id("hd/" + name), false, false))
+                            .setTexturingState(new TexturingStateShard("halcyon_flesh_" + name + "_maps", () -> {
+                                RenderSystem.setShaderTexture(3, normal);
+                                RenderSystem.setShaderTexture(4, surface);
                             }, () -> {}))
                             .setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true));
         }
 
-        static RenderType pack() {
-            return RenderType.create("halcyon_pack", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES, 1 << 21, true, false,
+        static RenderType pack(String name, ResourceLocation texture) {
+            return RenderType.create("halcyon_pack_" + name, DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES, 1 << 21, true, false,
                     RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER)
-                            .setTextureState(new TextureStateShard(TEXTURE, false, false))
+                            .setTextureState(new TextureStateShard(texture, false, false))
                             .setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true));
         }
     }

@@ -1,0 +1,22 @@
+package com.halcyon.registry;
+
+import com.halcyon.Halcyon;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModParticles {
+    public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, Halcyon.MODID);
+
+    /** One scale off a wing, turning as it falls. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MOTE = PARTICLES.register("mote", () -> new SimpleParticleType(false));
+    /** A soft bank of dust. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HAZE = PARTICLES.register("haze", () -> new SimpleParticleType(false));
+
+    /** Something that came off a Rosemaw. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PETAL = PARTICLES.register("petal", () -> new SimpleParticleType(false));
+
+    private ModParticles() {}
+}

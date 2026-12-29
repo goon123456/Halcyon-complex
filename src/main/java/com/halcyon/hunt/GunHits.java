@@ -1,7 +1,16 @@
 package com.halcyon.hunt;
 
+import com.halcyon.entity.Echo;
+import com.halcyon.entity.EchoPart;
 import com.halcyon.entity.HoundPart;
 import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Moth;
+import com.halcyon.entity.MothPart;
+import com.halcyon.entity.Rosemaw;
+import com.halcyon.entity.Seeper;
+import com.halcyon.entity.SeeperPart;
+import com.halcyon.entity.Viper;
+import com.halcyon.entity.ViperPart;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.GunFireEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -22,10 +31,47 @@ public final class GunHits {
         if (event.getLogicalSide() != LogicalSide.SERVER) return;
         Entity hurt = event.getHurtEntity();
         Inkhound hound = hurt instanceof Inkhound h ? h : hurt instanceof HoundPart p ? p.getParent() : null;
-        if (hound == null) return;
+        Seeper seeper = hurt instanceof Seeper s ? s : hurt instanceof SeeperPart p ? p.getParent() : null;
+        Moth moth = hurt instanceof Moth m ? m : hurt instanceof MothPart p ? p.getParent() : null;
+        Echo echo = hurt instanceof Echo e ? e : hurt instanceof EchoPart p ? p.getParent() : null;
+        Viper viper = hurt instanceof Viper v ? v : hurt instanceof ViperPart p ? p.getParent() : null;
+        Rosemaw rose = hurt instanceof Rosemaw r ? r : null;
+        if (rose == null && hound == null && seeper == null && moth == null && echo == null && viper == null) return;
         Entity bullet = event.getBullet();
         Vec3 dir = bullet.getDeltaMovement();
         if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
+        if (seeper != null) { // most of it is not there to be hit
+            event.setBaseAmount(event.getBaseAmount() * seeper.shot(bullet.position(), dir.normalize(), event.getAttacker()));
+            event.setHeadshot(false);
+            return;
+        }
+        if (moth != null) { // a hole in a wing does not hurt it much, but it cannot vanish on torn wings
+            Moth.Zone zone = moth.shot(event.getBaseAmount(), bullet.position(), dir.normalize(), event.getAttacker());
+            event.setHeadshot(zone == Moth.Zone.HEAD);
+            if (zone == Moth.Zone.WING) event.setBaseAmount(event.getBaseAmount() * 0.15f);
+            return;
+        }
+        if (echo != null) { // torn wings keep it on the ground, and a hit in the ear leaves it deaf for a while
+            Echo.Zone zone = echo.shot(event.getBaseAmount(), bullet.position(), dir.normalize(), event.getAttacker());
+            event.setHeadshot(zone == Echo.Zone.HEAD);
+            if (zone == Echo.Zone.WING) event.setBaseAmount(event.getBaseAmount() * 0.2f);
+            else if (zone == Echo.Zone.EAR) event.setBaseAmount(event.getBaseAmount() * 0.6f);
+            return;
+        }
+        if (viper != null) { // there is a great deal of it, and not much of that matters. Shot in the head as it strikes, it drops
+            Viper.Zone zone = viper.shot(bullet.position(), dir.normalize());
+            event.setHeadshot(zone == Viper.Zone.HEAD);
+            if (zone != Viper.Zone.HEAD) event.setBaseAmount(event.getBaseAmount() * (zone == Viper.Zone.HOOD ? 0.8f : 0.55f));
+            return;
+        }
+        if (rose != null) { // closed, its head is only petals. Open, that is the inside of it, and it lets go of whatever it was doing
+            boolean open = rose.isOpen();
+            Rosemaw.Zone zone = rose.shot(bullet.position(), dir.normalize(), event.getAttacker());
+            event.setHeadshot(zone == Rosemaw.Zone.HEAD && open);
+            if (zone != Rosemaw.Zone.HEAD) event.setBaseAmount(event.getBaseAmount() * 0.8f);
+            else if (open) rose.shotOpen();
+            return;
+        }
         BodyZone zone = BodyZone.along(hound, bullet.position(), dir.normalize());
         event.setHeadshot(zone == BodyZone.HEAD);
         event.setBaseAmount(event.getBaseAmount() * zone.damage);

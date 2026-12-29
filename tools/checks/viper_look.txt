@@ -1,0 +1,68 @@
+# Clean pictures of the Viper: rearing by day, from the side and behind, coiled, face, striking, wrapped, by night, dead.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 6000
+summon halcyon:viper ~ ~ ~2.6 {NoAI:1b,Rotation:[180f,0f],Pose:"REAR",Tags:["a"]}
+wait 50
+look 0 6
+shot v_rear
+fps look
+tp @e[tag=a] ~ ~ ~2.6 100 0
+wait 30
+shot v_side
+tp @e[tag=a] ~ ~ ~2.6 0 0
+wait 30
+shot v_back
+tp @e[tag=a] ~ ~ ~1.3 180 0
+look 0 -4
+wait 30
+shot v_face
+tp @e[tag=a] ~ ~ ~0.75 180 0
+wait 25
+shot v_close
+tp @e[tag=a] ~ 0 ~-60
+wait 5
+summon halcyon:viper ~ ~ ~2.4 {NoAI:1b,Rotation:[180f,0f],Pose:"COIL",Tags:["b"]}
+look 0 32
+wait 30
+shot v_coil
+tp @e[tag=b] ~ 0 ~-60
+summon halcyon:viper ~2.2 ~ ~3.4 {NoAI:1b,Rotation:[90f,0f],Pose:"STRIKE",Tags:["c"]}
+look -10 8
+wait 30
+shot v_strike
+tp @e[tag=c] ~ 0 ~-60
+summon halcyon:viper ~ ~ ~3 {NoAI:1b,Rotation:[140f,0f],Pose:"SQUEEZE",Tags:["d"]}
+look 0 8
+wait 30
+shot v_wrap
+tp @e[tag=d] ~ 0 ~-60
+summon halcyon:viper ~1.4 ~ ~3 {NoAI:1b,Rotation:[120f,0f],Pose:"STALK",Tags:["f"]}
+look -15 18
+wait 30
+shot v_stalk
+tp @e[tag=f] ~ 0 ~-60
+time set 18000
+setblock ~2 ~ ~2 torch
+setblock ~-2 ~ ~1 torch
+summon halcyon:viper ~ ~ ~2.8 {NoAI:1b,Rotation:[190f,0f],Pose:"REAR",Tags:["e"]}
+look 0 4
+wait 60
+shot v_night
+kill @e[tag=e]
+look 0 20
+wait 50
+shot v_dead
+quit

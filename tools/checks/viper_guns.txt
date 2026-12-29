@@ -1,0 +1,45 @@
+# Bullets in the head, hood and body, and one in the head as it draws back.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 6000
+summon halcyon:viper ~ ~ ~5 {NoAI:1b,Rotation:[180f,0f],Pose:"REAR",Tags:["a"]}
+gun tacz:ak47
+wait 40
+log
+fire CHEST 20
+log
+fire HEAD 20
+log
+fire BELLY 20
+log
+shot g_hood
+kill @e[tag=a]
+wait 30
+gamemode survival @s
+effect give @s resistance 1000 4 true
+gun tacz:ak47
+summon halcyon:viper ~ ~ ~5.5 {Rotation:[180f,0f]}
+# seen, so it rears up; then it has their back, which it takes
+until REAR 200
+wait 20
+look 180 0
+until DRAW 300
+fire HEAD 20
+until STUNNED 20
+log
+shot g_dropped
+wait 80
+log
+quit

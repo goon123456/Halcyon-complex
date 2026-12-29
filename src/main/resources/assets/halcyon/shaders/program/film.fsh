@@ -7,6 +7,9 @@ uniform float Dread;
 uniform float Threat;
 uniform float Infection;
 uniform float Gore;
+uniform float Ringing;
+uniform float Venom;
+uniform float Scent;
 uniform float Clock;
 
 in vec2 texCoord;
@@ -44,6 +47,47 @@ void main() {
 
     float split = (0.0012 + 0.0045 * r2 + 0.004 * fear * r2 + 0.006 * Infection * r2) * Strength + 0.004 * Gore;
     vec3 col = vec3(texture(DiffuseSampler, uv + c * split).r, texture(DiffuseSampler, uv).g, texture(DiffuseSampler, uv - c * split).b);
+
+    // After a screech nothing holds still: everything is there twice, sliding apart and back.
+    if (Ringing > 0.004) {
+        vec2 off = vec2(sin(Clock * 9.0), cos(Clock * 7.0)) * 0.016 * Ringing + c * 0.05 * Ringing;
+        vec3 twice = vec3(0.0);
+        for (int i = 1; i <= 4; i++) twice += texture(DiffuseSampler, uv + off * float(i) * 0.5).rgb + texture(DiffuseSampler, uv - off * float(i) * 0.5).rgb;
+        col = mix(col, twice / 8.0, min(1.0, Ringing * 1.3) * 0.8);
+        col *= 1.0 + 0.25 * Ringing * sin(Clock * 40.0);
+    }
+
+    // Venom: the edges go first. They swim and double, the colour goes sour, and then the dark comes in with each heartbeat.
+    if (Venom > 0.004) {
+        float edge = smoothstep(0.02, 0.45, r2), beat = 0.5 + 0.5 * sin(Clock * 3.4);
+        vec2 swim = vec2(sin(uv.y * 9.0 + Clock * 1.3), cos(uv.x * 8.0 - Clock * 1.1)) * 0.012 * Venom;
+        vec3 soft = vec3(0.0);
+        for (int i = 0; i < 8; i++) {
+            float t = float(i) * 0.7854;
+            soft += texture(DiffuseSampler, uv + swim + vec2(cos(t), sin(t) * aspect) * 0.011 * Venom * (0.4 + edge)).rgb;
+        }
+        vec3 twin = texture(DiffuseSampler, uv - swim * 1.6 + vec2(0.014 * Venom, 0.0)).rgb;
+        col = mix(col, mix(soft / 8.0, twin, 0.3), clamp(Venom * (0.35 + edge), 0.0, 0.92));
+        float g = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, g * vec3(0.95, 1.06, 0.62), 0.55 * Venom);
+        col *= 1.0 - Venom * (0.80 + 0.15 * beat) * smoothstep(0.42 - 0.34 * Venom, 0.62 - 0.22 * Venom, sqrt(r2) + 0.03 * beat);
+    }
+
+    // Roses: nothing hurts. The far parts go soft and pink, light spreads, and it is hard to care about the edges.
+    if (Scent > 0.004) {
+        float edge = smoothstep(0.0, 0.40, r2), breath = 0.5 + 0.5 * sin(Clock * 1.7);
+        vec3 soft = vec3(0.0);
+        for (int i = 0; i < 12; i++) {
+            float t = float(i) * 2.3999, r = sqrt((float(i) + 0.5) / 12.0);
+            soft += texture(DiffuseSampler, uv + vec2(cos(t), sin(t) * aspect) * r * 0.013 * Scent * (0.35 + edge)).rgb;
+        }
+        soft /= 12.0;
+        col = mix(col, max(soft, col * 0.75), clamp(Scent * (0.45 + edge), 0.0, 0.95));
+        float g = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, mix(vec3(g), col, 0.55) * vec3(1.20, 0.90, 0.98), 0.75 * Scent);
+        float veil = fbm(c * vec2(aspect, 1.0) * 2.4 + vec2(Clock * 0.05, -Clock * 0.08));
+        col += vec3(0.105, 0.022, 0.040) * Scent * edge * (0.35 + 0.9 * veil + 0.35 * breath);
+    }
 
     // Bright things bleed a little into the dark around them.
     vec3 halo = vec3(0.0);

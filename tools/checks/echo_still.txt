@@ -1,0 +1,55 @@
+# Standing still and crouched it walks past. A thrown snowball sends it away. A run brings it back.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+hud off
+halcyon infection 0
+time set 18000
+setblock ~2 ~ ~1 torch
+key sneak on
+wait 160
+summon halcyon:echo ~ ~ ~8 {Rotation:[180f,0f]}
+wait 100
+log
+wait 100
+log
+shot s_near
+wait 100
+log
+item replace entity @s weapon.mainhand with snowball 4
+look 90 15
+wait 6
+use 3
+wait 24
+log
+wait 45
+look 45 5
+shot s_away
+log
+key sneak off
+tp @s ~-9 ~ ~
+look -90 5
+wait 4
+key sprint on
+key forward on
+wait 30
+key forward off
+key sprint off
+look 0 5
+log
+until RAKE 700
+wait 5
+shot s_rake
+wait 6
+log
+quit

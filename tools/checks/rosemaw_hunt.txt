@@ -1,0 +1,50 @@
+# The Rosemaw's hunt: it follows unseen, breathes on someone, opens when they turn round, is let have its way, and then is answered.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+summon halcyon:rosemaw ~ ~ ~10 {Rotation:[180f,0f]}
+look 180 0
+until FOLLOW 200
+log
+until BREATHE 400
+wait 60
+view front
+wait 6
+shot h_behind
+log
+view first
+wait 50
+log
+play wrong
+look 0 0
+until BLOOM 60
+wait 22
+shot h_bloom
+until OPEN 100
+wait 4
+log
+shot h_scent
+until HOLD 300
+wait 30
+shot h_hold
+log
+until LEAVE 200
+log
+wait 30
+shot h_leave
+wait 100
+log
+quit

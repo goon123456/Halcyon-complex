@@ -1,0 +1,60 @@
+# The Inkhound: getting out of the way of its leap, then pinned, holding it off and kicking it away. Then again, getting everything wrong.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+effect give @s resistance 1000 2 true
+play right
+summon halcyon:inkhound ~ ~ ~9 {Rotation:[180f,0f]}
+until CHASE 400
+until POUNCE 400
+shot q_dodge
+log
+wait 9
+log
+shot q_dodged
+wait 14
+log
+kill @e[type=halcyon:inkhound]
+play off
+wait 5
+summon halcyon:inkhound ~ ~ ~9 {Rotation:[180f,0f]}
+until MAUL 700
+wait 4
+shot q_jaws
+play right
+log
+until kick 400
+wait 9
+shot q_kick
+wait 6
+shot q_kick2
+log
+until CHASE 200
+wait 6
+shot q_kicked
+log
+kill @e[type=halcyon:inkhound]
+effect give @s instant_health 1 5
+wait 5
+play wrong
+summon halcyon:inkhound ~ ~ ~9 {Rotation:[180f,0f]}
+until MAUL 700
+wait 13
+shot q_wrong
+wait 80
+log
+quit

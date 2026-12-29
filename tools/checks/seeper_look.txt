@@ -1,0 +1,46 @@
+# Clean pictures of the Seeper, by day and night, and with a shape behind it.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 6000
+setblock ~-2 ~ ~8 gold_block
+setblock ~-2 ~1 ~8 redstone_block
+setblock ~1 ~ ~8 emerald_block
+summon halcyon:seeper ~ ~ ~3.6 {NoAI:1b,Rotation:[180f,0f],Tags:["a"]}
+wait 60
+shot s_front
+tp @e[tag=a] ~ ~ ~3.4 115 0
+wait 20
+shot s_side
+tp @e[tag=a] ~ ~ ~3.6 20 0
+wait 20
+shot s_back
+tp @e[tag=a] ~-0.2 ~ ~2.1 200 0
+wait 20
+shot s_close
+time set 18000
+setblock ~2 ~ ~2 torch
+setblock ~-2 ~ ~1 torch
+tp @e[tag=a] ~ ~ ~3.2 190 0
+wait 60
+shot s_night
+fps look
+kill @e[tag=a]
+wait 30
+shot s_dead1
+wait 25
+shot s_dead2
+wait 30
+shot s_dead3
+quit
