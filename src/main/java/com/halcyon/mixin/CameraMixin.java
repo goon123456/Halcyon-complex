@@ -1,5 +1,6 @@
 package com.halcyon.mixin;
 
+import com.halcyon.client.LastMoments;
 import com.halcyon.client.Torn;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
@@ -11,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Someone who has been pulled in half goes on seeing from the upper half for a while. */
+/** Someone who has been pulled in half goes on seeing from the upper half for a while, and a death has its own views. */
 @Mixin(Camera.class)
 public abstract class CameraMixin {
     @Shadow protected abstract void setRotation(float yaw, float pitch, float roll);
@@ -21,6 +22,10 @@ public abstract class CameraMixin {
     @Inject(method = "setup", at = @At("TAIL"))
     private void halcyon$torn(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partial, CallbackInfo ci) {
         if (!detached) Torn.camera(entity, partial, (at, yaw, pitch, roll) -> {
+            setRotation(yaw, pitch, roll);
+            setPosition(at);
+        });
+        LastMoments.camera(entity, partial, (Camera) (Object) this, (at, yaw, pitch, roll) -> {
             setRotation(yaw, pitch, roll);
             setPosition(at);
         });

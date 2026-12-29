@@ -1,0 +1,312 @@
+package com.halcyon.entity;
+
+import com.halcyon.blood.Blood;
+import com.halcyon.network.GorePayload;
+import com.halcyon.registry.ModEntities;
+import com.halcyon.registry.ModParticles;
+import com.halcyon.registry.ModSounds;
+import java.util.Optional;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * How someone's death goes on after the blow that killed them, and what lies there afterwards. They are already dead when it
+ * begins, so nothing in it can save them and nothing is lost if it is cut short. The server keeps the one that did it in its
+ * place, bleeds and makes the noise; where everything is at each moment is in client/LastMoments.java, which has the same times.
+ */
+public class Ending extends Entity {
+    /** length: ticks until it is over. far: from the middle of the body to the middle of the one that did it. */
+    public enum Kind {
+        /** The Seeper: skin, then flesh, then what held it together. */
+        MELT(186, 0.52),
+        /** The Viper: round all of them, tighter with every breath, until everything in there gives way. */
+        CRUSH(164, Viper.WRAPPED),
+        /** The Echo: one blow, and their head goes on seeing for a while. */
+        BEHEAD(114, 1.75),
+        /** The Inkhound: an arm, the throat, a leg. */
+        MAUL(160, 1.45);
+
+        public final int length;
+        private final double far;
+
+        Kind(int length, double far) {
+            this.length = length;
+            this.far = far;
+        }
+
+        private double far(int age) {
+            return this == MELT ? age < 54 ? 0.95 : far : this != MAUL ? far : age < 52 ? far : age < 70 ? 1.2 : age < 112 ? 2.0 : 2.0 + 0.7 * Math.min(1, (age - 112) / 20.0);
+        }
+    }
+
+    // CRUSH: when it tightens, when the back breaks, when it lets go, and when they reach the floor
+    public static final int[] SQUEEZES = {6, 28, 50, 70};
+    public static final int SNAP = 92, UNWIND = 114, SLUMPED = 134;
+    // MAUL: the arm, the throat, taking hold of the leg, the leg
+    public static final int ARM_BITE = 6, ARM = 34, THROAT = 62, LEG_BITE = 74, LEG = 102;
+    // BEHEAD: the body going down, and what it does to the body
+    public static final int KNEES = 28, DOWN = 56, AGAIN = 62;
+    // MELT: when the skin and the flesh start to go, and when nothing joins the bones any more
+    public static final int SKIN = 14, FLESH = 74, LOOSE = 134;
+
+    private static final int LASTS = 20 * 60 * 5;
+    private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BY = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.OPTIONAL_UUID);
+
+    private int age;
+    @Nullable private Mob by;
+    @Nullable private ServerPlayer who;
+
+    /** On the client: ticks since it began, and everything client/LastMoments.java knows about it. */
+    public int clock = -1;
+    public Object clientScene;
+
+    public Ending(EntityType<? extends Ending> type, Level level) {
+        super(type, level);
+        noCulling = true;
+    }
+
+    /** Call this right after the blow. Gives null if they are not dead after all. */
+    @Nullable
+    static Ending begin(Kind kind, Mob by, @Nullable Entity victim) {
+        if (!(victim instanceof ServerPlayer who) || who.isAlive() || !(by.level() instanceof ServerLevel level)) return null;
+        Ending e = new Ending(ModEntities.ENDING.get(), level);
+        Vec3 from = who.position().add(0, 0.3, 0);
+        HitResult floor = level.clip(new ClipContext(from, from.add(0, -4.3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
+        Vec3 at = floor.getType() == HitResult.Type.MISS ? who.position() : floor.getLocation(), to = by.position().subtract(at);
+        float yaw = to.horizontalDistanceSqr() < 0.01 ? by.getYRot() + 180 : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+        e.moveTo(at.x, at.y, at.z, yaw, 0);
+        e.entityData.set(KIND, kind.ordinal());
+        e.entityData.set(BY, by.getId());
+        e.entityData.set(OWNER, Optional.of(who.getUUID()));
+        e.by = by;
+        e.who = who;
+        level.addFreshEntity(e);
+        return e;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(KIND, 0);
+        builder.define(BY, -1);
+        builder.define(AGE, 0);
+        builder.define(OWNER, Optional.empty());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (AGE.equals(key) && level().isClientSide && (clock < 0 || Math.abs(clock - entityData.get(AGE)) > 6)) clock = entityData.get(AGE);
+    }
+
+    public Kind kind() {
+        return Kind.values()[Mth.clamp(entityData.get(KIND), 0, Kind.values().length - 1)];
+    }
+
+    @Nullable
+    public UUID owner() {
+        return entityData.get(OWNER).orElse(null);
+    }
+
+    /** The id of the one that did it. */
+    public int by() {
+        return entityData.get(BY);
+    }
+
+    /** On the server: how far it is, for the one that did it. */
+    int age() {
+        return age;
+    }
+
+    /** Nothing left for the one that did it to do here. Whoever it was may also have had enough and gone. */
+    boolean over() {
+        return age >= kind().length || who == null || isRemoved();
+    }
+
+    /** A point given as left, up, forward from where they stood. Forward is where the one that did it is. */
+    public Vec3 out(double x, double y, double z) {
+        return position().add(new Vec3(x, y, z).yRot(-getYRot() * Mth.DEG_TO_RAD));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(level() instanceof ServerLevel server)) {
+            clock++;
+            return;
+        }
+        age++;
+        if (age % 20 == 0 && age < kind().length + 60) entityData.set(AGE, age);
+        if (who != null) {
+            if (who.isRemoved() || who.isAlive()) who = null;
+            else who.deathTime = Math.min(who.deathTime, 8); // the game takes the dead away after a second, and everything they can see with them
+        }
+        if (by != null && (over() || !by.isAlive() || by.isRemoved())) by = null;
+        if (by != null) keep();
+        if (age <= kind().length + 20) switch (kind()) {
+            case MELT -> melt(server);
+            case CRUSH -> crush(server);
+            case BEHEAD -> behead(server);
+            case MAUL -> maul(server);
+        }
+        if (age > LASTS) discard();
+    }
+
+    /** Holds it where it has to be. */
+    private void keep() {
+        Vec3 at = out(0, 0, kind().far(age));
+        by.getNavigation().stop();
+        double most = kind() == Kind.MELT ? 0.05 : 0.22;
+        by.setDeltaMovement(Mth.clamp(at.x - by.getX(), -most, most), Math.min(0, by.getDeltaMovement().y), Mth.clamp(at.z - by.getZ(), -most, most));
+        by.setYRot(getYRot() + 180);
+        by.setYBodyRot(by.getYRot());
+        by.setYHeadRot(by.getYRot());
+        by.setXRot(0);
+    }
+
+    private void sound(SoundEvent sound, float volume, float pitch) {
+        playSound(sound, volume, pitch * (0.97f + random.nextFloat() * 0.06f));
+    }
+
+    private void gore(float amount) {
+        if (who != null) PacketDistributor.sendToPlayer(who, new GorePayload(amount));
+    }
+
+    private void bleed(ServerLevel server, Vec3 at, double x, double y, double z, float amount) {
+        Blood.burst(server, at, new Vec3(x, y, z).yRot(-getYRot() * Mth.DEG_TO_RAD), amount, Blood.Kind.RED);
+    }
+
+    private void melt(ServerLevel server) {
+        if (age == 2) sound(ModSounds.ENDING_MELT.get(), 1.5f, 1);
+        if (age == 40 || age == 78 || age == 112) sound(ModSounds.ENDING_SLOUGH.get(), 1.4f, age == 112 ? 0.8f : 1);
+        if (age == LOOSE + 26) sound(ModSounds.ENDING_BONES.get(), 1.3f, 1);
+    }
+
+    private void crush(ServerLevel server) {
+        for (int i = 0; i < SQUEEZES.length; i++) if (age == SQUEEZES[i]) {
+            sound(ModSounds.VIPER_CRUSH.get(), 1.5f, 1 + 0.04f * i);
+            if (i < 3) sound(ModSounds.ENDING_GASP.get(), 1.3f, 1 - 0.08f * i);
+            gore(0.05f);
+        }
+        for (int i = 1; i < SQUEEZES.length; i++) if (age == SQUEEZES[i] + 3) sound(ModSounds.ENDING_SNAP.get(), 0.8f + 0.2f * i, 1.35f - 0.1f * i); // ribs
+        if (age == 1) sound(ModSounds.VIPER_WRAP.get(), 1.6f, 1.1f);
+        if (age == SQUEEZES[3] + 4) bleed(server, out(0, 1.72, 0.28), 0, 0.1, 0.5, 6);
+        if (age == SNAP) {
+            sound(ModSounds.ENDING_SNAP.get(), 2f, 0.9f);
+            sound(ModSounds.GORE_CRUNCH.get(), 1.8f, 0.8f);
+            bleed(server, out(0, 1.72, 0.28), 0, 0.35, 0.8, 22);
+            bleed(server, out(0.3, 1.1, 0), 0.6, 0.1, 0, 8);
+            bleed(server, out(-0.3, 1.1, 0), -0.6, 0.1, 0, 8);
+        }
+        if (age > SNAP && age < UNWIND && age % 5 == 0) bleed(server, out(0.05, 1.6, 0.28), 0, -0.1, 0.15, 3);
+        if (age == UNWIND) sound(ModSounds.VIPER_SLIDE.get(), 1.2f, 0.9f);
+        if (age == SLUMPED) sound(ModSounds.GORE_DROP.get(), 1.0f, 1.1f);
+    }
+
+    private void behead(ServerLevel server) {
+        Vec3 neck = out(0, 1.42, 0);
+        if (age == 1) {
+            sound(ModSounds.ENDING_SLICE.get(), 2f, 1);
+            bleed(server, neck, -0.7, 0.5, -0.2, 26);
+            bleed(server, neck, 0.3, 0.9, 0, 16);
+            gore(0.35f);
+        }
+        if (age > 1 && age < KNEES + 6 && age % 2 == 0) { // for as long as the heart does not know
+            float beat = 0.4f + 0.6f * Math.abs(Mth.sin(age * 0.42f)), left = 1 - age / (float) (KNEES + 10);
+            bleed(server, age < KNEES ? neck : out(0, Mth.lerp((age - KNEES) / 8f, 1.42f, 1.05f), 0), random.nextGaussian() * 0.12, 0.95, random.nextGaussian() * 0.12 + 0.1, 11 * beat * left + 1);
+        }
+        if (age == KNEES + 9) sound(ModSounds.GORE_DROP.get(), 0.9f, 1.25f);
+        if (age == DOWN) {
+            sound(ModSounds.GORE_DROP.get(), 1.3f, 0.95f);
+            bleed(server, out(0, 0.15, 0.85), 0, 0.3, 0.6, 10);
+        }
+        if (age == AGAIN + 7 || age == AGAIN + 29) {
+            sound(ModSounds.GORE_CRUNCH.get(), 1.2f, 1.1f);
+            bleed(server, out(0, 0.25, 0.45), random.nextGaussian() * 0.4, 0.8, -0.4, 14);
+        }
+    }
+
+    private void maul(ServerLevel server) {
+        if (age == ARM_BITE) {
+            sound(ModSounds.BITE.get(), 1.7f, 0.85f);
+            bleed(server, out(0.3, 0.7, 0.35), 0, 0.4, 0, 9);
+            gore(0.14f);
+        }
+        if (age == ARM_BITE + 6 || age == LEG_BITE + 8) sound(ModSounds.GORE_STRETCH.get(), 1.5f, 1.1f);
+        if (age > ARM_BITE + 8 && age < ARM && age % 4 == 0) bleed(server, out(0.30, 0.35, -0.1), 0.2, 0.4, 0.2, 3);
+        if (age == ARM) {
+            sound(ModSounds.GORE_TEAR.get(), 2f, 1.1f);
+            bleed(server, out(0.30, 0.35, -0.2), 0.3, 0.7, 0.5, 28);
+            gore(0.2f);
+        }
+        if (age > ARM && age < THROAT && age % 4 == 0) bleed(server, out(0.30, 0.25, -0.2), 0.7, 0.35, 0.1, 9 - (age - ARM) * 0.2f);
+        if (age == THROAT) {
+            sound(ModSounds.GORE_CRUNCH.get(), 2f, 0.9f);
+            bleed(server, out(0, 0.30, -0.34), 0, 0.8, 0.3, 30);
+            gore(0.62f);
+        }
+        if (age > THROAT && age < LEG && age % 5 == 0) bleed(server, out(0, 0.28, -0.34), random.nextGaussian() * 0.2, 0.5, 0.2, 5);
+        if (age == LEG_BITE) {
+            sound(ModSounds.BITE.get(), 1.6f, 0.8f);
+            bleed(server, out(-0.12, 0.3, 0.75), 0, 0.5, 0.2, 10);
+        }
+        if (age == LEG) {
+            sound(ModSounds.GORE_TEAR.get(), 2.2f, 0.95f);
+            bleed(server, out(-0.12, 0.25, 0.55), 0, 0.5, 0.9, 36);
+        }
+        if (age > LEG && age < kind().length && age % 6 == 0) bleed(server, out(-0.12, 0.15, 0.50), 0, 0.15, 0.5, 4);
+        if (age == kind().length - 30) sound(ModSounds.GROWL.get(), 1.4f, 0.85f);
+    }
+
+    /** Afterwards only a little haze shows that it is not for ever. */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason == RemovalReason.DISCARDED && level() instanceof ServerLevel server) server.sendParticles(ModParticles.HAZE.get(), getX(), getY() + 0.2, getZ(), 6, 0.4, 0.1, 0.4, 0.01);
+        super.remove(reason);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return false;
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(3, 2, 3);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        entityData.set(KIND, tag.getInt("Kind"));
+        if (tag.hasUUID("Owner")) entityData.set(OWNER, Optional.of(tag.getUUID("Owner")));
+        age = Math.max(tag.getInt("Age"), kind().length + 60); // whoever was watching is not any more
+        entityData.set(AGE, age);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.putInt("Kind", entityData.get(KIND));
+        tag.putInt("Age", age);
+        if (owner() != null) tag.putUUID("Owner", owner());
+    }
+}

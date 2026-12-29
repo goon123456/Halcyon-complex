@@ -69,7 +69,8 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
     }
 
     @Override
-    public void render(Seeper seeper, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+    public void render(Seeper seeper, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int dim) {
+        int light = LastMoments.light(seeper, dim);
         SeeperAnimator animator = SeeperAnimator.of(seeper, mesh);
         animator.update(seeper, partial);
         mesh.skin(animator.pose, HERE, UPRIGHT);
@@ -83,7 +84,7 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
         place(v, stack.last().pose(), stack.last().normal());
         stack.popPose();
 
-        boolean around = Senses.heldBy(seeper) && distance(seeper) < 1.3 && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        boolean around = (LastMoments.inGel() || Senses.heldBy(seeper) && distance(seeper) < 1.3) && Minecraft.getInstance().options.getCameraType().isFirstPerson();
         if (around) light = LightTexture.pack(Math.max(11, LightTexture.block(light)), LightTexture.sky(light)); // so you can see who else is in here
         boolean pack = ShaderPacks.active() || gelShader == null || InkhoundRenderer.fleshShader == null;
         if (animator.body > 0.35f) mesh.draw("core", buffers.getBuffer(pack ? CORE_PACK : CORE), light);

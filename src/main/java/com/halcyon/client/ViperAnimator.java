@@ -38,6 +38,8 @@ public final class ViperAnimator {
     private State state;
     private float stateStart, clock, up, ahead, tilt, hood, gape, coil, coilYaw, wrap, bitten, death, tongue, speed, rest;
     private float look, lookDown;
+    /** How far into crushing someone it is, in ticks, and 0 to 1 for being round all of them. */
+    private float crush, throttle;
 
     // One curve from the neck to the tail: position, which way its back is, and how far along
     private final Vector3f[] line = vectors(LIFTED + GROUND + 1), back = vectors(LIFTED + GROUND + 1);
@@ -157,6 +159,9 @@ public final class ViperAnimator {
         gape += ((dead ? 0.6f : state.gape) - gape) * ease(state == State.STRIKE ? 0.9f : 0.35f, dt);
         bitten += ((state == State.HOLD ? 1 : 0) - bitten) * ease(0.5f, dt);
         wrap += Mth.clamp((state == State.SQUEEZE && !dead ? 1 : 0) - wrap, -0.055f * dt, 0.055f * dt);
+        LastMoments.Scene scene = LastMoments.with(viper);
+        if (scene != null) crush = scene.time(partial);
+        throttle += ((scene != null ? 1 : 0) - throttle) * ease(0.22f, dt);
         if (coil <= 0.001f) coilYaw = yaw;
         boolean gather = !dead && state != State.STRIKE && state != State.STUNNED && state != State.HOLD && state != State.SQUEEZE && rest > 8;
         coil = gather ? Math.min(1, coil + dt / 30f) : Math.max(0, coil - moved / 1.3f);
@@ -264,7 +269,7 @@ public final class ViperAnimator {
             line[m].lerp(line[m + 1], u, at[n]);
             back[m].lerp(back[m + 1], Math.min(u, 1), spineBack[n]);
         }
-        if (wrap > 0) around(fx, fz, t);
+        if (wrap > 0) around(fx, fz);
         for (int n = 1; n < SPINES; n++) { // it never stretches, whatever it is in the middle of
             a.set(at[n]).sub(at[n - 1]);
             float len = a.length();
@@ -278,15 +283,17 @@ public final class ViperAnimator {
     }
 
     /** Twice around whoever stands in front of it, from their face to the ground. */
-    private void around(float fx, float fz, float t) {
+    private void around(float fx, float fz) {
         float lx = fz, lz = -fx, mid = (float) Viper.WRAPPED, start = 0.75f, breath = 0.02f * Mth.sin(clock * 0.22f);
+        // killing someone, it is round all of them, and the tighter it gets the more often it goes round
+        float neck = 1.36f + LastMoments.Scene.lifted(crush), ring = Mth.lerp(LastMoments.Scene.crush(crush), 0.45f, 0.33f) - 0.012f * LastMoments.Scene.squeeze(crush), falls = (neck - 0.50f) * ring / (SPINES * STEP - start);
         for (int n = 0; n < SPINES; n++) {
             float s = n * STEP, w = smooth(wrap * 2.2f - (1 - n / (float) SPINES) * 1.2f), h, f, l, bx, by, bz;
             if (s < start) { // down from the head, past their shoulder
                 float u = s / start;
-                f = Mth.lerp(u, -0.06f, mid - 0.44f);
+                f = Mth.lerp(u, -0.06f, mid - Mth.lerp(throttle, 0.44f, ring * 0.81f));
                 l = 0.30f * Mth.sin(u * 1.5f) * u;
-                h = Mth.lerp(u * u, 1.70f, 1.20f);
+                h = Mth.lerp(u * u, 1.70f + (neck - 1.24f) * throttle, Mth.lerp(throttle, 1.20f, neck));
                 bx = -fx;
                 by = 0.4f;
                 bz = -fz;
@@ -296,6 +303,13 @@ public final class ViperAnimator {
                 f = mid - r * Mth.cos(ang) - out * 0.7f;
                 l = r * Mth.sin(ang) + out * 0.7f;
                 h = Math.max(thick(s) * 0.88f, 1.20f - 0.115f * turn);
+                if (throttle > 0) {
+                    float round = (s - start) / ring;
+                    ang = Mth.lerp(throttle, turn, round) + 0.62f;
+                    f = Mth.lerp(throttle, f, mid - ring * Mth.cos(ang));
+                    l = Mth.lerp(throttle, l, ring * Mth.sin(ang));
+                    h = Mth.lerp(throttle, h, neck - falls * round);
+                }
                 bx = (-fx * Mth.cos(ang) + lx * Mth.sin(ang));
                 bz = (-fz * Mth.cos(ang) + lz * Mth.sin(ang));
                 by = 0.35f;

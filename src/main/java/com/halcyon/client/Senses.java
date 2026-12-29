@@ -60,7 +60,7 @@ public final class Senses {
 
     /** 0 to 1: how much of the Viper's venom is at work. */
     public static float venom(float partial) {
-        return Mth.lerp(partial, venomOld, venom);
+        return Mth.lerp(partial, venomOld, venom) * (LastMoments.outside() ? 0 : LastMoments.dying() ? 0.35f : 1);
     }
 
     /** 0 to 1: how much of what the Rosemaw breathes out the player has breathed in. */
@@ -138,7 +138,8 @@ public final class Senses {
         infectionShown += (infection - infectionShown) * 0.03f;
         goreOld = gore;
         if (player.isAlive()) gore = Math.max(0, gore - 0.008f);
-        else if (Torn.dying()) gore = Math.max(0.16f, gore - 0.03f); // enough of it runs off to see what happened
+        else if (LastMoments.outside()) gore = goreOld = 0;
+        else if (Torn.dying() || LastMoments.dying()) gore = Math.max(0.16f, gore - 0.03f); // enough of it runs off to see what happened
 
         venomOld = venom;
         venom += (Venom.doses(player) / (float) Venom.FULL - venom) * 0.025f;
@@ -171,7 +172,8 @@ public final class Senses {
             h = null;
         }
         insideOld = inside;
-        inside += ((h instanceof Seeper ? 1 : 0) - inside) * 0.3f;
+        inside += ((h instanceof Seeper || LastMoments.inGel() ? 1 : 0) - inside) * 0.3f;
+        if (LastMoments.outside()) inside = insideOld = 0;
         if (h instanceof Seeper) {
             if (--muffled <= 0) {
                 muffled = 68;
@@ -251,7 +253,7 @@ public final class Senses {
     }
 
     static void onCamera(ViewportEvent.ComputeCameraAngles event) {
-        if (!ClientConfig.SHAKE.get()) return;
+        if (!ClientConfig.SHAKE.get() || LastMoments.outside()) return;
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         float t = player.tickCount + (float) event.getPartialTick(), partial = (float) event.getPartialTick();

@@ -533,5 +533,54 @@
       "halcyon:gore_drop1",
       "halcyon:gore_drop2"
     ]
+  },
+  "ending.melt": {
+    "subtitle": "subtitles.halcyon.ending.melt",
+    "sounds": [
+      "halcyon:ending_melt"
+    ]
+  },
+  "ending.slough": {
+    "subtitle": "subtitles.halcyon.ending.slough",
+    "sounds": [
+      "halcyon:ending_slough"
+    ]
+  },
+  "ending.gasp": {
+    "subtitle": "subtitles.halcyon.ending.gasp",
+    "sounds": [
+      "halcyon:ending_gasp1",
+      "halcyon:ending_gasp2"
+    ]
+  },
+  "ending.snap": {
+    "subtitle": "subtitles.halcyon.ending.snap",
+    "sounds": [
+      "halcyon:ending_snap"
+    ]
+  },
+  "ending.slice": {
+    "subtitle": "subtitles.halcyon.ending.slice",
+    "sounds": [
+      "halcyon:ending_slice"
+    ]
+  },
+  "ending.thud": {
+    "subtitle": "subtitles.halcyon.ending.thud",
+    "sounds": [
+      "halcyon:ending_thud1",
+      "halcyon:ending_thud2"
+    ]
+  },
+  "ending.bones": {
+    "subtitle": "subtitles.halcyon.ending.bones",
+    "sounds": [
+      "halcyon:ending_bones"
+    ]
+  },
+  "ending.under": {
+    "sounds": [
+      "halcyon:ending_under"
+    ]
   }
 }

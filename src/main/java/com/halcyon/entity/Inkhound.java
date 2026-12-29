@@ -206,6 +206,20 @@ public class Inkhound extends Monster {
         return to.lengthSqr() < 28 * 28 && to.normalize().dot(e.getViewVector(1f)) > 0.86 && e.hasLineOfSight(this);
     }
 
+    /** Somebody it has killed, for as long as it is still busy with them. */
+    @Nullable private Ending ending;
+
+    private boolean busy() {
+        if (ending == null) return false;
+        getNavigation().stop();
+        if (ending.age() == Ending.Kind.MAUL.length - 34) enter(State.ROAM); // it stands there with the leg
+        if (!ending.over()) return true;
+        ending = null;
+        heard = null;
+        enter(State.ROAM);
+        return true;
+    }
+
     /** The whole hunt, as one goal, so nothing else moves the hound. */
     private final class Hunt extends Goal {
         private int repath;
@@ -227,6 +241,7 @@ public class Inkhound extends Monster {
         @Override
         public void tick() {
             stateTicks++;
+            if (busy()) return;
             if (pounceCooldown > 0) pounceCooldown--;
             if (biteCooldown > 0) biteCooldown--;
             LivingEntity target = getTarget();
@@ -293,7 +308,7 @@ public class Inkhound extends Monster {
                     faceTarget(target, 25);
                     if (stateTicks == 4 && reach(target) < 1.7) {
                         playSound(ModSounds.BITE.get(), 1.2f, 0.9f + random.nextFloat() * 0.2f);
-                        wound(target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE), 0.12f);
+                        wound(target, sparing(target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE)), 0.12f);
                         if (target.isAlive() && target.getHealth() <= target.getMaxHealth() * 0.35f && !target.isPassenger()) {
                             pin(target);
                             return;
@@ -397,7 +412,7 @@ public class Inkhound extends Monster {
                 if (dodged == null && reach(target) < 1.05 && getBoundingBox().inflate(0.6).intersects(target.getBoundingBox())) {
                     Prompts.miss(Inkhound.this);
                     pounceCooldown = 110;
-                    wound(target, 3f, 0.08f);
+                    wound(target, sparing(target, 3f), 0.08f);
                     if (target.isAlive() && !target.isPassenger() && !(target instanceof Player p && p.isBlocking())) pin(target);
                     else enter(State.CHASE);
                     return;
@@ -440,6 +455,7 @@ public class Inkhound extends Monster {
                     wound(target, 3.5f, 0.05f);
                     if (!target.isAlive()) {
                         release();
+                        if ((ending = Ending.begin(Ending.Kind.MAUL, Inkhound.this, target)) != null) setTarget(null);
                         return;
                     }
                 }
@@ -498,6 +514,11 @@ public class Inkhound extends Monster {
         float yaw = (float) (Mth.atan2(target.getZ() - getZ(), target.getX() - getX()) * Mth.RAD_TO_DEG) - 90f;
         setYRot(Mth.approachDegrees(getYRot(), yaw, max));
         yBodyRot = getYRot();
+    }
+
+    /** It finishes people on the ground, where it can take its time. */
+    private static float sparing(LivingEntity target, float damage) {
+        return target.isPassenger() ? damage : Math.max(0.01f, Math.min(damage, target.getHealth() + target.getAbsorptionAmount() - 1));
     }
 
     private void wound(LivingEntity target, float damage, float infection) {

@@ -142,6 +142,20 @@ public final class HoundMesh {
         draw(group, skinned, out, light, color);
     }
 
+    /** The mesh as it was made, eight numbers a vertex: position, normal, place in the texture. */
+    float[] made() {
+        return vertex;
+    }
+
+    /** For the melt shader, which is told where on the body each vertex is and what has happened to it. */
+    void draw(String group, VertexConsumer out, int light, Hide.Look look) {
+        for (int i : groups.get(group)) {
+            int s = i * 6, v = i * 8;
+            float x = vertex[v], y = vertex[v + 1], z = vertex[v + 2];
+            out.addVertex(skinned[s], skinned[s + 1], skinned[s + 2], look.color(x, y, z), vertex[v + 6], vertex[v + 7], look.mark(x, y, z), light, skinned[s + 3], skinned[s + 4], skinned[s + 5]);
+        }
+    }
+
     void draw(String group, float[] skinned, VertexConsumer out, int light, int color) {
         for (int i : groups.get(group)) {
             int s = i * 6, v = i * 8;

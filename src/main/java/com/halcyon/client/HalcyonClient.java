@@ -39,6 +39,7 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.NOCTURNAL.get(), c -> new ButcherRenderer<>(c, "nocturnal", 0.6f)));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.REEF.get(), c -> new ButcherRenderer<>(c, "reef", 0.9f)));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.REMAINS.get(), RemainsRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ENDING.get(), EndingRenderer::new));
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
             e.registerSpriteSet(ModParticles.HAZE.get(), sprites -> new DustParticle.Provider(sprites, true));
@@ -62,6 +63,11 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Torn::onHand);
         NeoForge.EVENT_BUS.addListener(Torn::onScreen);
         NeoForge.EVENT_BUS.addListener(Torn::onPlayer);
+        NeoForge.EVENT_BUS.addListener(LastMoments::onTick);
+        NeoForge.EVENT_BUS.addListener(LastMoments::onGui);
+        NeoForge.EVENT_BUS.addListener(LastMoments::onHand);
+        NeoForge.EVENT_BUS.addListener(LastMoments::onScreen);
+        NeoForge.EVENT_BUS.addListener(LastMoments::onPlayer);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
         NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
         String shots = System.getProperty("halcyon.shots");
@@ -78,6 +84,10 @@ public class HalcyonClient {
                     shader -> MothRenderer.velvetShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("rose"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> RosemawRenderer.roseShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("hide"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> EndingRenderer.hideShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("melt"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> EndingRenderer.meltShader = shader);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

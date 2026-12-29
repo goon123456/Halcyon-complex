@@ -47,7 +47,8 @@ public class EchoRenderer extends EntityRenderer<Echo> {
     }
 
     @Override
-    public void render(Echo echo, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+    public void render(Echo echo, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int dim) {
+        int light = LastMoments.light(echo, dim);
         EchoAnimator animator = EchoAnimator.of(echo, mesh);
         animator.update(echo, partial);
         mesh.skin(animator.pose, HERE, UPRIGHT);

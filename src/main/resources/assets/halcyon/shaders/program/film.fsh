@@ -10,6 +10,7 @@ uniform float Gore;
 uniform float Ringing;
 uniform float Venom;
 uniform float Scent;
+uniform float Faint;
 uniform float Clock;
 
 in vec2 texCoord;
@@ -87,6 +88,22 @@ void main() {
         col = mix(col, mix(vec3(g), col, 0.55) * vec3(1.20, 0.90, 0.98), 0.75 * Scent);
         float veil = fbm(c * vec2(aspect, 1.0) * 2.4 + vec2(Clock * 0.05, -Clock * 0.08));
         col += vec3(0.105, 0.022, 0.040) * Scent * edge * (0.35 + 0.9 * veil + 0.35 * breath);
+    }
+
+    // Going under: the colour drains, everything doubles, and what is left is a hole that gets smaller with each beat.
+    if (Faint > 0.004) {
+        float beat = 0.5 + 0.5 * sin(Clock * 5.0), edge = smoothstep(0.0, 0.35, r2);
+        vec3 soft = vec3(0.0);
+        for (int i = 0; i < 10; i++) {
+            float t = float(i) * 2.3999, r = sqrt((float(i) + 0.5) / 10.0);
+            soft += texture(DiffuseSampler, uv + vec2(cos(t), sin(t) * aspect) * r * 0.014 * Faint * (0.3 + edge)).rgb;
+        }
+        col = mix(col, soft / 10.0, clamp(Faint * (0.4 + edge), 0.0, 0.95));
+        float g = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, g * vec3(1.10, 0.90, 0.88), 0.70 * Faint);
+        col *= mix(vec3(1.0), vec3(0.42, 0.02, 0.03), Faint * edge * 0.7);
+        float hole = mix(0.95, 0.16, Faint) - 0.05 * beat * Faint;
+        col *= 1.0 - smoothstep(hole - 0.22, hole + 0.05, sqrt(r2)) * min(1.0, Faint * 1.6);
     }
 
     // Bright things bleed a little into the dark around them.

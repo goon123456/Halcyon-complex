@@ -16,7 +16,7 @@ public final class ClientConfig {
         SHAKE = b.comment("Camera shake.").define("shake", true);
         PROMPT_SIZE = b.comment("How large the timed prompts are.").defineInRange("promptSize", 1.0, 0.5, 2);
         HOLD_TO_STRUGGLE = b.comment("Hold the key down to struggle, and do not press it again and again.").define("holdToStruggle", false);
-        DEATH_VIEW = b.comment("When something pulls you in half, see it from where your head is. Off, the death screen comes at once.").define("deathView", true);
+        DEATH_VIEW = b.comment("See what the creatures do to you when they kill you. Off, the death screen comes at once.").define("deathView", true);
         SPRINT_BAR = b.comment("Show how much running you have left. Off, you still run out of breath.").define("sprintBar", true);
         SPEC = b.build();
     }

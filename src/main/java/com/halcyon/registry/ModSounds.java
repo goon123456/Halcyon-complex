@@ -94,6 +94,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> GORE_TEAR = register("gore.tear");
     public static final DeferredHolder<SoundEvent, SoundEvent> GORE_DROP = register("gore.drop");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_MELT = register("ending.melt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SLOUGH = register("ending.slough");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_GASP = register("ending.gasp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SNAP = register("ending.snap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SLICE = register("ending.slice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_THUD = register("ending.thud");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_BONES = register("ending.bones");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_UNDER = register("ending.under");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT = register("prompt.ask");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_GOOD = register("prompt.good");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_BAD = register("prompt.bad");

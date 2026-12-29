@@ -1,0 +1,58 @@
+# The Viper: wrapped up and crushed.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+setblock ~-3 ~ ~-2 torch
+play off
+damage @s 16
+wait 20
+summon halcyon:viper ~ ~ ~5 {Rotation:[180f,0f]}
+look 150 5
+until ENDING 1500
+log
+until ENDING3 200
+shot ending_crush_003
+until ENDING20 200
+shot ending_crush_020
+until ENDING32 200
+shot ending_crush_032
+until ENDING46 200
+shot ending_crush_046
+until ENDING58 200
+shot ending_crush_058
+until ENDING66 200
+shot ending_crush_066
+until ENDING74 200
+shot ending_crush_074
+until ENDING86 200
+shot ending_crush_086
+until ENDING95 200
+shot ending_crush_095
+until ENDING108 200
+shot ending_crush_108
+until ENDING122 200
+shot ending_crush_122
+until ENDING136 200
+shot ending_crush_136
+until ENDING150 200
+shot ending_crush_150
+until ENDING999 40
+log
+shot ending_crush_end
+respawn
+wait 30
+log
+shot ending_crush_after
+quit

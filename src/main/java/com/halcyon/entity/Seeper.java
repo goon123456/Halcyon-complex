@@ -228,6 +228,20 @@ public class Seeper extends Monster {
         return best;
     }
 
+    /** Somebody it has killed, for as long as it is still busy with them. */
+    @Nullable private Ending ending;
+
+    private boolean busy() {
+        if (ending == null) return false;
+        getNavigation().stop();
+        if (stateTicks % 45 == 5) playSound(ModSounds.SEEPER_GURGLE.get(), 1.3f, 0.8f + random.nextFloat() * 0.1f);
+        if (!ending.over()) return true;
+        ending = null;
+        engulfCooldown = 60;
+        enter(State.ROAM);
+        return true;
+    }
+
     /** The whole hunt, as one goal, so nothing else moves it. */
     private final class Hunt extends Goal {
         private int repath;
@@ -249,6 +263,7 @@ public class Seeper extends Monster {
         @Override
         public void tick() {
             stateTicks++;
+            if (busy()) return;
             if (engulfCooldown > 0) engulfCooldown--;
             if (slamCooldown > 0) slamCooldown--;
             LivingEntity target = getTarget();
@@ -386,7 +401,7 @@ public class Seeper extends Monster {
                     letGo(target);
                     heal(40);
                     setTarget(null);
-                    enter(State.ROAM);
+                    if ((ending = Ending.begin(Ending.Kind.MELT, Seeper.this, target)) == null) enter(State.ROAM);
                     return;
                 }
             }
@@ -534,7 +549,9 @@ public class Seeper extends Monster {
             double d = gap(e);
             // The wave runs along the floor, so a well timed jump clears it.
             if (e == this || e instanceof Seeper || clear.contains(e) || d > 4.2 || !e.onGround() || !hasLineOfSight(e)) continue;
-            if (!e.hurt(damageSources().mobAttack(this), (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * (1 - d / 8)))) continue;
+            float damage = (float) (getAttributeValue(Attributes.ATTACK_DAMAGE) * (1 - d / 8));
+            if (e instanceof Player) damage = Math.max(0.01f, Math.min(damage, e.getHealth() + e.getAbsorptionAmount() - 1)); // it wants them whole
+            if (!e.hurt(damageSources().mobAttack(this), damage)) continue;
             Vec3 away = e.position().subtract(position()).multiply(1, 0, 1).normalize();
             e.setDeltaMovement(away.x * 0.65, 0.38, away.z * 0.65);
             e.hurtMarked = true;

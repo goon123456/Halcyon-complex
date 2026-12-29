@@ -33,6 +33,8 @@ public class InkhoundRenderer extends EntityRenderer<Inkhound> {
     /** With a shader pack: the ordinary entity path, so the pack lights it using the _n and _s textures. */
     private static final RenderType PACK = Types.pack("inkhound", TEXTURE);
 
+    /** The skeleton its animations are for. */
+    static HoundMesh shape;
     private final HoundMesh mesh;
 
     public InkhoundRenderer(EntityRendererProvider.Context context) {
@@ -43,13 +45,15 @@ public class InkhoundRenderer extends EntityRenderer<Inkhound> {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        shape = mesh;
         HdTexture.register(COLOR, TEXTURE);
         HdTexture.register(NORMAL, Halcyon.id("textures/entity/inkhound_n.png"));
         HdTexture.register(SURFACE, Halcyon.id("textures/entity/inkhound_s.png"));
     }
 
     @Override
-    public void render(Inkhound hound, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+    public void render(Inkhound hound, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int dim) {
+        int light = LastMoments.light(hound, dim);
         HoundAnimator animator = HoundAnimator.of(hound, mesh);
         animator.update(hound, partial);
         stack.pushPose();

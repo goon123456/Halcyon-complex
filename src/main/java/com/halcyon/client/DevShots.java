@@ -112,6 +112,7 @@ final class DevShots {
         if (untilTicks > 0) {
             untilTicks--;
             if (mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state().name().equals(until))
+                    || until.startsWith("ENDING") && LastMoments.clock() >= Integer.parseInt("0" + until.substring(6))
                     || PromptHud.current() != null && PromptHud.current().look().caption().equals(until)
                     || mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(h -> h.state().name().equals(until))
                     || mc.level.getEntitiesOfClass(Moth.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> m.state().name().equals(until))
@@ -157,7 +158,7 @@ final class DevShots {
                     aimTicks = Integer.parseInt(w[1]);
                     return;
                 }
-                case "until" -> { // until STATE TICKS: wait for a creature to be doing that, or for the prompt with that caption
+                case "until" -> { // until STATE TICKS: wait for a creature to be doing that, or for the prompt with that caption, or, with ENDING40, for 40 ticks into their death
                     until = w[1].split(" ")[0];
                     untilTicks = Integer.parseInt(w[1].split(" ")[1]);
                     return;
@@ -201,6 +202,8 @@ final class DevShots {
                         Halcyon.LOGGER.info("CHECK {} {} hp {} dist {} at {}", b.getType().toShortString(), b.state(), b.getHealth(), String.format("%.1f", b.distanceTo(mc.player)), b.position());
                     for (com.halcyon.entity.Remains r : mc.level.getEntitiesOfClass(com.halcyon.entity.Remains.class, mc.player.getBoundingBox().inflate(64)))
                         Halcyon.LOGGER.info("CHECK remains upper {} at {} ground {} screen {}", r.upper(), r.position(), r.onGround(), mc.screen);
+                    for (com.halcyon.entity.Ending e : mc.level.getEntitiesOfClass(com.halcyon.entity.Ending.class, mc.player.getBoundingBox().inflate(64)))
+                        Halcyon.LOGGER.info("CHECK ending {} clock {} at {} by {} screen {}", e.kind(), e.clock, e.position(), e.by(), mc.screen);
                     server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK pulse {} riding {} y {}", String.format("%.2f", com.halcyon.hunt.Pulse.get(p)), p.getVehicle() != null, String.format("%.1f", p.getY())));
                     server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK stamina {} winded {} shown {} winded {} sprinting {} there {} z {}", String.format("%.2f", com.halcyon.hunt.Stamina.get(p)), com.halcyon.hunt.Stamina.winded(p), String.format("%.2f", SprintBar.left()), SprintBar.winded(), mc.player.isSprinting(), p.isSprinting(), String.format("%.1f", p.getZ())));
                     Halcyon.LOGGER.info("CHECK player hp {} infection {} alive {} pose {}", mc.player.getHealth(),

@@ -1,0 +1,61 @@
+# The Inkhound: an arm, the throat, a leg.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+setblock ~-3 ~ ~-2 torch
+play off
+damage @s 16
+wait 20
+summon halcyon:inkhound ~ ~ ~6 {Rotation:[180f,0f]}
+until ENDING 1500
+log
+until ENDING3 200
+shot ending_maul_003
+until ENDING10 200
+shot ending_maul_010
+until ENDING24 200
+shot ending_maul_024
+until ENDING33 200
+shot ending_maul_033
+until ENDING38 200
+shot ending_maul_038
+until ENDING44 200
+shot ending_maul_044
+until ENDING56 200
+shot ending_maul_056
+until ENDING64 200
+shot ending_maul_064
+until ENDING70 200
+shot ending_maul_070
+until ENDING80 200
+shot ending_maul_080
+until ENDING96 200
+shot ending_maul_096
+until ENDING104 200
+shot ending_maul_104
+until ENDING118 200
+shot ending_maul_118
+until ENDING136 200
+shot ending_maul_136
+until ENDING150 200
+shot ending_maul_150
+until ENDING999 40
+log
+shot ending_maul_end
+respawn
+wait 30
+log
+shot ending_maul_after
+quit

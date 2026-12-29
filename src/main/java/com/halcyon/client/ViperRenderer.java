@@ -37,7 +37,8 @@ public class ViperRenderer extends EntityRenderer<Viper> {
     }
 
     @Override
-    public void render(Viper viper, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+    public void render(Viper viper, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int dim) {
+        int light = LastMoments.light(viper, dim);
         ViperAnimator animator = ViperAnimator.of(viper, mesh);
         animator.update(viper, partial);
         mesh.skin(animator.pose, HERE, UPRIGHT); // already turned: the body lies where it lies, whichever way the front looks

@@ -28,7 +28,7 @@ public final class Film {
         float strength = ClientConfig.FILM.get().floatValue();
         float partial = delta.getGameTimeDeltaPartialTick(false);
         float infection = Senses.infectionShown(partial), gore = Senses.goreShown(partial);
-        if (strength <= 0 && infection < 0.01f && gore < 0.01f && Senses.ringing(partial) < 0.01f && Senses.venom(partial) < 0.01f && Senses.scent(partial) < 0.01f) return;
+        if (strength <= 0 && infection < 0.01f && gore < 0.01f && Senses.ringing(partial) < 0.01f && Senses.venom(partial) < 0.01f && Senses.scent(partial) < 0.01f && LastMoments.faint(partial) < 0.01f) return;
         RenderTarget main = mc.getMainRenderTarget();
         try {
             if (chain == null) {
@@ -53,6 +53,7 @@ public final class Film {
         chain.setUniform("Ringing", Senses.ringing(partial));
         chain.setUniform("Venom", Senses.venom(partial));
         chain.setUniform("Scent", Senses.scent(partial));
+        chain.setUniform("Faint", LastMoments.faint(partial));
         chain.setUniform("Clock", (mc.player.tickCount % 24000 + partial) / 20f);
         RenderSystem.disableBlend();
         RenderSystem.disableDepthTest();

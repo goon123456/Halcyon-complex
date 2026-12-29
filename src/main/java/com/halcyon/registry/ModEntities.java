@@ -2,6 +2,7 @@ package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Echo;
+import com.halcyon.entity.Ending;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Nocturnal;
@@ -57,6 +58,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Remains>> REMAINS = ENTITIES.register("remains",
             () -> EntityType.Builder.<Remains>of(Remains::new, MobCategory.MISC)
                     .sized(0.5f, 0.25f).fireImmune().clientTrackingRange(6).updateInterval(1).build("remains"));
+
+    /** Someone's last seconds, and what is left of them. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Ending>> ENDING = ENTITIES.register("ending",
+            () -> EntityType.Builder.<Ending>of(Ending::new, MobCategory.MISC)
+                    .sized(0.6f, 0.4f).fireImmune().clientTrackingRange(6).updateInterval(20).build("ending"));
 
     private ModEntities() {}
 }

@@ -1,5 +1,6 @@
 package com.halcyon.entity;
 
+import com.halcyon.Halcyon;
 import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Pulse;
 import com.halcyon.hunt.Prompts;
@@ -13,10 +14,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -26,6 +29,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -57,6 +61,7 @@ public class Echo extends Monster {
     /** Where a bullet lands. */
     public enum Zone { HEAD, EAR, BODY, WING }
 
+    public static final ResourceKey<DamageType> BEHEADED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("beheaded"));
     public static final byte EVENT_FLINCH = 74;
     /** With this much of its wings shot away it cannot fly. */
     public static final float GROUNDED = 0.6f;
@@ -277,6 +282,23 @@ public class Echo extends Monster {
 
     // ------------------------------------------------------------------ hunting
 
+    /** Somebody it has killed, for as long as it is still busy with them. */
+    @Nullable private Ending ending;
+
+    private boolean busy() {
+        if (ending == null) return false;
+        getNavigation().stop();
+        int age = ending.age();
+        if (age == Ending.AGAIN || age == Ending.AGAIN + 22) enter(State.RAKE);
+        else if (state() != State.CHASE && (age > 14 && age < Ending.AGAIN || age == Ending.AGAIN + 17 || age == Ending.AGAIN + 39)) enter(State.CHASE);
+        if (!ending.over()) return true;
+        ending = null;
+        rakeCooldown = 40;
+        alarm = 0;
+        enter(State.LISTEN);
+        return true;
+    }
+
     /** The whole hunt, as one goal, so nothing else moves it. */
     private final class Hunt extends Goal {
         private int repath;
@@ -298,6 +320,7 @@ public class Echo extends Monster {
         @Override
         public void tick() {
             stateTicks++;
+            if (busy()) return;
             if (rakeCooldown > 0) rakeCooldown--;
             if (screechCooldown > 0) screechCooldown--;
             if (swoopCooldown > 0) swoopCooldown--;
@@ -600,7 +623,12 @@ public class Echo extends Monster {
 
     private void wound(LivingEntity target, float damage, float gore) {
         target.invulnerableTime = 0;
-        if (!target.hurt(damageSources().mobAttack(this), damage)) return;
+        if (target.getVehicle() == this) damage = Math.max(0.01f, Math.min(damage, target.getHealth() + target.getAbsorptionAmount() - 1)); // the floor does that
+        if (!target.hurt(new DamageSource(level().registryAccess().holderOrThrow(BEHEADED), this), damage)) return;
+        if (!target.isAlive() && ending == null && (ending = Ending.begin(Ending.Kind.BEHEAD, this, target)) != null) {
+            setTarget(null);
+            heard = null;
+        }
         if (target instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new GorePayload(gore));
     }
 
@@ -614,7 +642,7 @@ public class Echo extends Monster {
             Vec3 away = e.position().add(0, 0.9, 0).subtract(mouth).normalize();
             e.push(away.x * (0.3 + 0.8 * k), 0.14 + 0.22 * k, away.z * (0.3 + 0.8 * k));
             e.hurtMarked = true;
-            if (e instanceof Player p && prey(p)) e.hurt(damageSources().mobAttack(this), 1 + 4 * k);
+            if (e instanceof Player p && prey(p)) e.hurt(damageSources().mobAttack(this), Math.max(0.01f, Math.min(1 + 4 * k, p.getHealth() + p.getAbsorptionAmount() - 1))); // nobody dies of the noise
             if (e instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new HearingPayload(Pulse.get(player), 0.45f + 0.55f * k));
         }
     }

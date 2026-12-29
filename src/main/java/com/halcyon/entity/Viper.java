@@ -234,6 +234,20 @@ public class Viper extends Monster {
 
     // ------------------------------------------------------------------ hunting
 
+    /** Somebody it has killed, for as long as it is still busy with them. */
+    @Nullable private Ending ending;
+
+    private boolean busy() {
+        if (ending == null) return false;
+        getNavigation().stop();
+        if (ending.age() == Ending.UNWIND) enter(State.REAR);
+        if (!ending.over()) return true;
+        ending = null;
+        alert = 0;
+        enter(State.COIL);
+        return true;
+    }
+
     /** The whole hunt, as one goal, so nothing else moves it. */
     private final class Hunt extends Goal {
         private int repath;
@@ -255,6 +269,7 @@ public class Viper extends Monster {
         @Override
         public void tick() {
             stateTicks++;
+            if (busy()) return;
             if (strikeCooldown > 0) strikeCooldown--;
             if (alert > 0) alert--;
             LivingEntity target = getTarget();
@@ -451,7 +466,7 @@ public class Viper extends Monster {
             strikeCooldown = 80;
             unwatched = 0;
             patience = 160;
-            if (!wound(p, damageSources().mobAttack(Viper.this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE), 0.35f)) { // a shield, for one
+            if (!wound(p, damageSources().mobAttack(Viper.this), sparing(p, (float) getAttributeValue(Attributes.ATTACK_DAMAGE)), 0.35f)) { // a shield, for one
                 enter(State.REAR);
                 return;
             }
@@ -483,7 +498,7 @@ public class Viper extends Monster {
             stay(target, 1.05);
             if (stateTicks == 24 || stateTicks == 48) Venom.inject(target, Viper.this);
             if (stateTicks % 12 == 0) {
-                wound(target, damageSources().mobAttack(Viper.this), 1, 0.08f);
+                wound(target, damageSources().mobAttack(Viper.this), sparing(target, 1), 0.08f);
                 if (level() instanceof ServerLevel server) server.sendParticles(SPIT, target.getX(), target.getY() + 1.35, target.getZ(), 5, 0.12, 0.08, 0.12, 0);
             }
         }
@@ -571,6 +586,9 @@ public class Viper extends Monster {
             askAt = stateTicks + 14;
             playSound(ModSounds.VIPER_CRUSH.get(), 1.5f, 0.95f + random.nextFloat() * 0.1f);
             wound(target, new DamageSource(level().registryAccess().holderOrThrow(SWALLOWED), Viper.this), 5, 0.25f);
+            if (target.isAlive()) return;
+            letGo(target);
+            if ((ending = Ending.begin(Ending.Kind.CRUSH, Viper.this, target)) != null) setTarget(null);
         }
     }
 
@@ -600,6 +618,11 @@ public class Viper extends Monster {
     private void letGo(LivingEntity target) {
         Prompts.cancel(this);
         if ((state() == State.HOLD || state() == State.SQUEEZE) && target instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new PinPayload(-1));
+    }
+
+    /** Its teeth leave enough of them for the rest of it. */
+    private static float sparing(LivingEntity target, float damage) {
+        return target.isPassenger() ? damage : Math.max(0.01f, Math.min(damage, target.getHealth() + target.getAbsorptionAmount() - 1));
     }
 
     private boolean wound(LivingEntity target, DamageSource source, float damage, float gore) {

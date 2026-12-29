@@ -1,0 +1,57 @@
+# The Seeper: melting in it, until only bones are left.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+setblock ~-3 ~ ~-2 torch
+play off
+damage @s 16
+wait 20
+summon halcyon:seeper ~ ~ ~4 {Rotation:[180f,0f]}
+until ENDING 1500
+log
+until ENDING4 200
+shot ending_melt_004
+until ENDING20 200
+shot ending_melt_020
+until ENDING36 200
+shot ending_melt_036
+until ENDING52 200
+shot ending_melt_052
+until ENDING63 200
+shot ending_melt_063
+until ENDING74 200
+shot ending_melt_074
+until ENDING90 200
+shot ending_melt_090
+until ENDING106 200
+shot ending_melt_106
+until ENDING122 200
+shot ending_melt_122
+until ENDING136 200
+shot ending_melt_136
+until ENDING152 200
+shot ending_melt_152
+until ENDING168 200
+shot ending_melt_168
+until ENDING192 200
+shot ending_melt_192
+until ENDING999 40
+log
+shot ending_melt_end
+respawn
+wait 30
+log
+shot ending_melt_after
+quit
