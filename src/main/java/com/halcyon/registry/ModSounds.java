@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -113,6 +113,17 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_GOOD = register("prompt.good");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_BAD = register("prompt.bad");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_KICK = register("prompt.kick");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_REVEAL = register("guise.reveal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_GROWL = register("guise.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_CALL = register("guise.call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_STRIKE = register("guise.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_HURT = register("guise.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_DEATH = register("guise.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_STEP = register("guise.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_DRESS = register("guise.dress");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_UNZIP = register("ending.unzip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_PEEL = register("ending.peel");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));

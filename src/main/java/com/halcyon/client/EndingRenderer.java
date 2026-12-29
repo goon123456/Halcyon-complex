@@ -55,6 +55,10 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        flayed.part((a, b) -> {
+            boolean arms = Math.abs(a.x) > Hide.U * 4 && a.y < Hide.U * 8, other = Math.abs(b.x) > Hide.U * 4 && b.y < Hide.U * 8; // hands were sculpted resting on the hips, and legs on each other
+            return arms != other && Math.min(a.y, b.y) < 0.24f || !arms && !other && Math.max(a.y, b.y) < -Hide.U * 4 && a.x * b.x < 0;
+        });
         stumpPose = new HoundPose(stump);
         HIDES[0] = HIDES[1] = null;
         for (String name : new String[] {"bones", "flayed", "stump"}) for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/" + name + map), texture(name + map));
@@ -79,20 +83,22 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         stack.mulPose(Axis.YP.rotationDegrees(-ending.getYRot()));
         Matrix4f view = stack.last().pose();
         Matrix3f normal = stack.last().normal();
-        if (!melting || t < Ending.SKIN + 90) {
+        boolean flaying = scene.kind == Kind.FLAY;
+        if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
             hide.skin(pose, bones);
             Hide.Look look = pack ? plain(scene.look(t, false)) : scene.look(t, false);
             if (melting) scene.run(hide.rest, hide.skinned, t, false);
+            if (flaying) scene.peel(hide.rest, hide.skinned, t);
             SeeperRenderer.place(hide.skinned, view, normal);
             VertexConsumer out = pack ? cut(buffers.getBuffer(PACK.apply(skin.texture()))) : buffers.getBuffer(HIDE.apply(skin.texture()));
             for (var layer : new java.util.Map[] {hide.under, hide.over}) for (String part : Hide.PARTS)
                 if (!headless || !part.equals("head")) hide.draw((int[]) layer.get(part), out, light, look);
             if (out instanceof Cut c) c.flush();
         }
-        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82) {
+        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT) {
             flayed.skin(pose, HERE, UPRIGHT);
-            scene.run(flayed.made(), flayed.skinned(), t, true);
+            if (melting) scene.run(flayed.made(), flayed.skinned(), t, true);
             SeeperRenderer.place(flayed.skinned(), view, normal);
             VertexConsumer out = pack ? cut(buffers.getBuffer(FLAYED_PACK)) : buffers.getBuffer(FLAYED);
             Hide.Look look = pack ? plain(scene.look(t, true)) : scene.look(t, true);

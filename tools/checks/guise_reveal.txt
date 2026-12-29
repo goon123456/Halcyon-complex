@@ -1,0 +1,54 @@
+# The Guise stands with the cows, copies one, comes closer while nobody looks, and comes out. Nobody answers the prompt.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 grass_block
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 6000
+play off
+effect give @s resistance 1000 3 true
+summon cow ~5 ~ ~11
+summon cow ~3 ~ ~14
+summon halcyon:guise ~ ~ ~12
+wait 30
+log
+shot guise_among_cows
+wait 60
+log
+look 180 5
+until REVEAL 900
+look 0 8
+wait 3
+shot guise_reveal_1
+wait 5
+shot guise_reveal_2
+wait 5
+shot guise_reveal_3
+wait 5
+shot guise_reveal_4
+wait 6
+shot guise_reveal_5
+log
+wait 40
+view back
+shot guise_reveal_6
+log
+view first
+gamemode creative
+until ROAM 700
+wait 20
+log
+until DRESS 300
+wait 20
+shot guise_dress
+wait 60
+log
+shot guise_dressed
+quit

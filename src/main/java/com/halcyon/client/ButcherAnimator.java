@@ -2,11 +2,12 @@ package com.halcyon.client;
 
 import com.halcyon.entity.Butcher;
 import com.halcyon.entity.Butcher.State;
+import com.halcyon.entity.Guise;
 import com.halcyon.entity.Nocturnal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
-/** Picks and blends the clips for the Nocturnal and the Reef, which have the same names. */
+/** Picks and blends the clips for the Nocturnal, the Reef and the Guise, which have the same names. */
 public final class ButcherAnimator {
     private final HoundMesh mesh;
     public final HoundPose pose;
@@ -67,7 +68,12 @@ public final class ButcherAnimator {
             case STRIKE -> play("strike", t, 1);
             case SNATCH -> play("snatch", t, 1);
             case HOLD -> play("hold", t, 1);
-            case KILL -> play("kill", t, 1);
+            case KILL -> {
+                LastMoments.Scene scene = b instanceof Guise ? LastMoments.with(b) : null;
+                play("kill", scene != null ? scene.time(partial) : t, 1);
+            }
+            case REVEAL -> play("rise", t, 1);
+            case DRESS -> play("rise", Guise.REVEAL_TICKS * (1 - Math.min(1, t / Guise.DRESS_TICKS)), 1);
             case SLAM -> play("slam", t, 1);
             default -> {
                 pose.clip("idle", idlePhase, 1);
@@ -91,7 +97,7 @@ public final class ButcherAnimator {
             float flinch = b.clientFlinchAge + partial, length = mesh.clips.get("flinch").seconds() * 20f;
             if (flinch < length && state != State.KILL && state != State.HOLD)
                 pose.clip("flinch", flinch / length, 0.8f * Mth.sin(Mth.PI * Math.min(1, flinch / length + 0.12f)));
-            if (state != State.KILL && state != State.STRIKE && state != State.SLAM) {
+            if (state != State.KILL && state != State.STRIKE && state != State.SLAM && state != State.REVEAL && state != State.DRESS) {
                 float yaw = -Mth.clamp(Mth.wrapDegrees(Mth.rotLerp(partial, b.yHeadRotO, b.yHeadRot) - Mth.rotLerp(partial, b.yBodyRotO, b.yBodyRot)), -65, 65);
                 float pitch = Mth.clamp(Mth.lerp(partial, b.xRotO, b.getXRot()), -35, 35);
                 pose.turn("neck", pitch * 0.4f, yaw * 0.45f, 0);
@@ -100,7 +106,7 @@ public final class ButcherAnimator {
         }
         // It is taller than a mine tunnel, so it goes through one bent over.
         BlockPos over = BlockPos.containing(b.getX(), b.getY() + 2.2, b.getZ());
-        boolean low = b instanceof Nocturnal && !dead && state != State.KILL && !b.level().getBlockState(over).getCollisionShape(b.level(), over).isEmpty();
+        boolean low = (b instanceof Nocturnal || b instanceof Guise && state != State.REVEAL && state != State.DRESS) && !dead && state != State.KILL && !b.level().getBlockState(over).getCollisionShape(b.level(), over).isEmpty();
         stoop += ((low ? 1 : 0) - stoop) * (1 - (float) Math.exp(-dt * 0.25f));
         if (stoop > 0.01f) {
             pose.turn("spine", 22 * stoop, 0, 0);

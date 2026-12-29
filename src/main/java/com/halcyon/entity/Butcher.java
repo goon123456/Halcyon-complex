@@ -55,7 +55,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public abstract class Butcher extends Monster {
     /** From STALK on it is after someone. */
-    public enum State { ROAM, SEARCH, DAZED, WATCH, STALK, SLIP, CHASE, CHARGE, STRIKE, SNATCH, HOLD, KILL, SLAM }
+    public enum State { ROAM, SEARCH, DAZED, DRESS, WATCH, STALK, SLIP, CHASE, CHARGE, STRIKE, SNATCH, HOLD, KILL, SLAM, REVEAL }
 
     public static final byte EVENT_FLINCH = 74;
     /** Someone with less than this much of their health left can be taken. */
@@ -88,6 +88,8 @@ public abstract class Butcher extends Monster {
 
     // ------------------------------------------------------------------ what is different about each
 
+    /** Null for one that does not take people apart, which then has its own finish(). */
+    @Nullable
     public abstract Tearing tearing();
 
     /** How long the strike takes, and when it lands. */
@@ -332,7 +334,7 @@ public abstract class Butcher extends Monster {
     }
 
     /** A blow never finishes anyone. It leaves them for its hands. */
-    private void wound(Player p) {
+    protected void wound(Player p) {
         float damage = Math.min((float) getAttributeValue(Attributes.ATTACK_DAMAGE), p.getHealth() + p.getAbsorptionAmount() - 1);
         if (damage < 0.5f) return;
         p.invulnerableTime = 0;
@@ -343,7 +345,7 @@ public abstract class Butcher extends Monster {
         gore(p, 0.3f);
     }
 
-    private static void gore(Player p, float amount) {
+    protected static void gore(Player p, float amount) {
         if (p instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new GorePayload(amount));
     }
 
@@ -393,7 +395,7 @@ public abstract class Butcher extends Monster {
         enter(State.KILL);
     }
 
-    private void throwOff(Player p) {
+    protected void throwOff(Player p) {
         letGo();
         Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
         p.push(ahead.x * 0.55, 0.2, ahead.z * 0.55);
@@ -407,7 +409,8 @@ public abstract class Butcher extends Monster {
 
     // ------------------------------------------------------------------ the end of it
 
-    private void finish() {
+    /** Every tick from the moment nothing helps any more. */
+    protected void finish() {
         getNavigation().stop();
         Tearing how = tearing();
         ServerLevel server = (ServerLevel) level();
@@ -496,7 +499,7 @@ public abstract class Butcher extends Monster {
         }
     }
 
-    private void letGo() {
+    protected final void letGo() {
         Prompts.cancel(this);
         lettingGo = true;
         ejectPassengers();
@@ -566,7 +569,7 @@ public abstract class Butcher extends Monster {
         if (!hit || level().isClientSide || !isAlive() || isNoAi()) return hit;
         State s = state();
         if (s == State.HOLD) grip -= amount * 1.2f;
-        if (s == State.KILL && stateTicks < tearing().tear && (pain += amount) > 32 && getTarget() instanceof Player p) throwOff(p); // a friend can still stop it
+        if (s == State.KILL && tearing() != null && stateTicks < tearing().tear && (pain += amount) > 32 && getTarget() instanceof Player p) throwOff(p); // a friend can still stop it
         if (flinchCooldown == 0 && amount >= 3 && s != State.KILL) {
             flinchCooldown = 24;
             level().broadcastEntityEvent(this, EVENT_FLINCH);

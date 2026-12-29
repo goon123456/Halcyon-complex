@@ -3,6 +3,7 @@ package com.halcyon.client;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Ending;
 import com.halcyon.entity.Ending.Kind;
+import com.halcyon.entity.Guise;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.Tearing;
@@ -121,6 +122,7 @@ public final class LastMoments {
                 case CRUSH -> 62;
                 case BEHEAD -> 1e9f;
                 case MAUL -> Ending.THROAT + 4;
+                case FLAY -> Ending.PEEL + 3;
             };
         }
 
@@ -152,6 +154,7 @@ public final class LastMoments {
                 case CRUSH -> crushed(t);
                 case BEHEAD -> behead(t);
                 case MAUL -> maul(t);
+                case FLAY -> flayed(t);
             }
             return pose;
         }
@@ -428,6 +431,78 @@ public final class LastMoments {
             loose(upper, lower, end, at, new Quaternionf(held).slerp(lies, ramp(u, 0, 1)), 14 * (1 - u) + 6);
         }
 
+        // ---- the Guise
+
+        /** How far down their back it is open. */
+        private static float slitY(float t) {
+            return Mth.lerp(ramp(t, Ending.SLIT, Ending.PEEL - 6), 0.62f, -0.30f);
+        }
+
+        private static float slit(float t, float x, float y, float z) {
+            if (t < Ending.SLIT || z > -0.08f || y < slitY(t)) return 0;
+            return Mth.clamp(1.3f - Math.abs(x) / 0.055f, 0, 1) * ramp(y - slitY(t), 0, 0.12f);
+        }
+
+        private void flayed(float t) {
+            float lift = 0.22f * ramp(t, 0, 10), arch = ramp(t, Ending.SLIT - 1, Ending.SLIT + 4) * (1 - ramp(t, Ending.PEEL + 20, Ending.OFF)), pull = ramp(t, Ending.PEEL, Ending.PEEL + 14) * (1 - ramp(t, Ending.OFF - 4, Ending.OFF + 4));
+            float fall = Math.min(1, (float) Math.pow(ramp(t, Ending.OFF, Ending.DROPPED + 1), 1.5)), knees = Mth.sin(fall * Mth.PI), alive = 1 - ramp(t, kind.length - 34, kind.length - 14), shiver = alive * Mth.sin(t * 2.4f), jerk = arch * Mth.sin(t * 0.9f), over = Math.signum(angle);
+            pose.root.y = Mth.lerp(fall, WAIST + lift, 0.135f) + 0.012f * pull * Mth.sin(t * 1.9f);
+            pose.root.z = 0.06f * pull - 0.34f * fall;
+            pose.root.x = 0.012f * arch * Mth.sin(t * 1.7f);
+            float heave = fall * alive * Math.max(0, Mth.sin(t * 0.38f));
+            turn("hips", -8 * arch + 9 * pull - 85 * fall, 5 * jerk + 9 * fall * over, 4 * jerk);
+            turn("chest", -12 * arch + 12 * pull - 7 * heave + 1.2f * shiver * fall, 0, 3 * jerk);
+            // afterwards they look at who has it
+            float see = ramp(t, Ending.DROPPED + 12, Ending.DROPPED + 26) * alive;
+            turn("head", -26 * arch * (1 - pull) + 14 * pull + 30 * see + 2 * shiver * fall, 9 * jerk + 22 * fall * over * (1 - see), 6 * jerk);
+            turn("jaw", 0, 0, 0);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                boolean near = s * over > 0;
+                turn("leg" + l, -8 * arch + 16 * arch * Mth.sin(t * 0.75f + (s > 0 ? 0 : 2.7f)) - 46 * knees + 1.5f * shiver * fall, 0, (3 + (near ? 16 : 6) * fall) * s);
+                turn("shin" + l, 24 * arch - 14 * arch * Mth.sin(t * 0.75f + (s > 0 ? 0.9f : 3.6f)) + 80 * knees + (near ? 0 : 12) * fall, 0, 0);
+                // the sleeves take the arms along with them until they are off
+                turn("arm" + l, 12 * arch * (1 - pull) - 78 * pull - (near ? 0 : 22) * fall, 0, (22 * arch * (1 - pull) + 8 * pull + (near ? 58 : 24) * fall) * s);
+                turn("fore" + l, -34 * arch * (1 - pull) - 12 * pull - (near ? 30 : 62) * fall - 5 * shiver * fall, 0, 0);
+            }
+            pose.solve();
+        }
+
+        /** The hide comes off from the neck down, over the front, and hangs from its hands. Moves skinned vertices in this space. */
+        void peel(float[] rest, float[] v, float t) {
+            float off = ramp(t, Ending.PEEL + 2, Ending.OFF), show = ramp(t, Ending.OFF, Ending.DROPPED + 18), wear = ramp(t, kind.length - 24, kind.length);
+            // between its hands, which are where grip() in art/creatures/guise.py has them
+            float gy = 1.88f - 0.02f * off + 0.22f * show + 0.18f * wear, gz = Mth.lerp(wear, Mth.lerp(off, -0.21f, 0.28f) - 0.10f * show, 0.62f), wide = 0.85f + 0.12f * wear;
+            for (int i = 0; i < v.length / 6; i++) {
+                float x = rest[i * 8], y = rest[i * 8 + 1], z = rest[i * 8 + 2], side = Math.signum(x), start = Ending.PEEL + Math.max(0, 0.94f - y) * 18;
+                int s = i * 6;
+                float open = ramp(t, Ending.SLIT, Ending.PEEL) * (z < -0.05f && y > slitY(t) ? 1 : 0) * Mth.clamp(1.2f - Math.abs(x) / 0.17f, 0, 1);
+                v[s] += side * 0.045f * open;
+                v[s + 2] -= 0.045f * open;
+                float k = ramp(t, start, start + 13);
+                if (k <= 0) continue;
+                float sway = 0.05f * Mth.sin(t * 0.11f + y * 1.8f) * Mth.clamp(0.5f - y, 0, 1.3f), fold = 0.030f * Mth.sin(x * 23 + 1.5f * Mth.sin(y * 9)) + 0.018f * Mth.sin(y * 17 + x * 11);
+                float hx, hy, hz;
+                if (y > 0.4687f) { // the face, over the back of its hands
+                    float up = y - 0.4687f;
+                    hx = x * 0.92f;
+                    hy = gy + 0.05f * Mth.sin(up * 6.5f) - up * 0.62f;
+                    hz = gz - 0.075f - 0.10f * Mth.sin(up * 5) - z * 0.10f - fold * 0.4f;
+                } else {
+                    float drop = 0.4687f - y, narrow = 1 - 0.22f * Mth.clamp(drop * 1.6f, 0, 1);
+                    boolean sleeve = Math.abs(x) > 0.2350f;
+                    hx = (sleeve ? side * (0.235f + (Math.abs(x) - 0.235f) * 0.55f) : x) * wide * narrow;
+                    hy = gy - drop * 0.97f - (sleeve ? 0.05f : 0.06f * Mth.cos(x * 7));
+                    hz = gz + z * 0.20f + fold + sway;
+                }
+                float round = Mth.sin(k * Mth.PI) * (z < 0 ? 0.17f : 0.05f);
+                v[s] = Mth.lerp(k, v[s], hx) + side * round;
+                v[s + 1] = Mth.lerp(k, v[s + 1], hy) + 0.04f * Mth.sin(k * Mth.PI);
+                v[s + 2] = Mth.lerp(k, v[s + 2], hz);
+                v[s + 3] = Mth.lerp(k * 0.7f, v[s + 3], 0.4f * Mth.cos(x * 23));
+            }
+        }
+
         // -------------------------------------------------------------- what has happened to it
 
         private static float near(float x, float y, float z, float px, float py, float pz, float r) {
@@ -446,11 +521,12 @@ public final class LastMoments {
                 case MAUL -> ramp(t, Ending.ARM_BITE, Ending.ARM + 14);
                 case CRUSH -> 0.35f * ramp(t, 70, 76) + 0.65f * ramp(t, Ending.SNAP, Ending.SNAP + 12);
                 case MELT -> 0;
+                case FLAY -> ramp(t, Ending.SLIT, Ending.PEEL);
             }, wet1 = ramp(t, Ending.THROAT, Ending.THROAT + 16), wet2 = ramp(t, Ending.LEG_BITE, Ending.LEG + 14), blue = kind == Kind.CRUSH ? 0.95f * ramp(t, 10, 86) : 0;
             return new Hide.Look() {
                 @Override
                 public int color(float x, float y, float z) {
-                    float gone = kind != Kind.MELT ? 0 : flesh ? (t - Ending.FLESH - late(x, y) * 0.8f) / 50 : (t - Ending.SKIN - late(x, y)) / 46;
+                    float gone = kind == Kind.FLAY ? flesh ? 0 : slit(t, x, y, z) : kind != Kind.MELT ? 0 : flesh ? (t - Ending.FLESH - late(x, y) * 0.8f) / 50 : (t - Ending.SKIN - late(x, y)) / 46;
                     return (int) (255 * Mth.clamp(gone, 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
                 }
 
@@ -461,6 +537,7 @@ public final class LastMoments {
                         case MAUL -> 1.5f * Math.max(wet0 * near(x, y, z, 0.26f, 0.32f, 0, 0.17f), Math.max(wet1 * near(x, y, z, 0, 0.45f, 0.10f, 0.20f), wet2 * near(x, y, z, -0.117f, -0.26f, 0, 0.17f)));
                         case CRUSH -> 1.6f * wet0 * near(x, y, z, 0, 0.54f, 0.235f, 0.085f);
                         case MELT -> 0;
+                        case FLAY -> flesh ? 0 : 1.6f * wet0 * near(x * 0.6f, 0, z, 0, 0, -0.14f, 0.13f) * (y > slitY(t) - 0.1f ? 1 : 0);
                     };
                     return (int) (255 * Mth.clamp(wet, 0, 1)) | (int) (255 * (y > 0.4687f ? blue : blue * 0.35f * Mth.clamp((y - 0.25f) * 5, 0, 1))) << 16;
                 }
@@ -517,6 +594,7 @@ public final class LastMoments {
                 case MELT -> new Vector3f(0, 1.52f, 0.85f).lerp(new Vector3f(0, 1.36f, 0.60f), ramp(t, 14, 24) * (1 - ramp(t, 50, 60)));
                 case CRUSH -> killer() instanceof Viper ? new Vector3f(0.34f, 1.95f, 0.80f) : new Vector3f(0, 1.7f, 1);
                 case BEHEAD -> new Vector3f(0, 1, 1);
+                case FLAY -> new Vector3f(0.05f * Mth.sin(t * 0.13f), 2.02f, 0.45f);
                 case MAUL -> t > Ending.ARM + 2 && t < Ending.ARM + 14 ? new Vector3f(0.55f, 0.30f, -0.05f) : new Vector3f(mouth).add(0, 0.12f, 0);
             };
             return ending.out(to.x, to.y, to.z);
@@ -549,7 +627,7 @@ public final class LastMoments {
             } else if (within(t)) {
                 at = eyes(partial);
                 dir = look == null ? at(t).subtract(at) : lookOld.lerp(look, partial);
-                float hard = kind == Kind.CRUSH ? 2.2f * squeeze(t) : kind == Kind.MAUL ? 2.6f : 0.5f;
+                float hard = kind == Kind.FLAY ? 0.6f + 2.4f * ramp(t, Ending.SLIT, Ending.SLIT + 6) : kind == Kind.CRUSH ? 2.2f * squeeze(t) : kind == Kind.MAUL ? 2.6f : 0.5f;
                 roll = shaky * hard * Mth.sin(t * 1.9f) + (kind == Kind.MAUL ? 9 : 0);
                 dir = dir.normalize().add(new Vec3(Mth.sin(t * 2.3f), Mth.sin(t * 2.7f + 1), Mth.sin(t * 2.1f + 2)).scale(shaky * hard * 0.009));
                 float in = ramp(t, 0, 6);
@@ -574,6 +652,13 @@ public final class LastMoments {
                         up = 1.55f - 0.25f * slow;
                         round = 22 * slow;
                     }
+                    case FLAY -> { // then down to what is left, and up again to what has the rest
+                        float down = ramp(t, Ending.OFF, Ending.DROPPED + 4), up2 = ramp(t, Ending.DROPPED + 12, Ending.DROPPED + 34);
+                        focus = ending.out(0, 1.45 - 0.75 * down + 0.45 * up2, 0.30 - 0.25 * down + 0.45 * up2);
+                        away = 2.8f + 0.7f * ramp(t, Ending.OFF, Ending.DROPPED + 20);
+                        up = 1.5f - 0.2f * slow;
+                        round = -26 * slow;
+                    }
                     default -> {
                         focus = ending.out(0, 0.50, 0.65);
                         away = 2.9f - 0.5f * slow;
@@ -597,6 +682,7 @@ public final class LastMoments {
                 case MELT -> within(t) ? 0.62f * ramp(t, 34, 66) : 0;
                 case CRUSH -> within(t) ? 0.60f * ramp(t, 6, 62) + 0.15f * squeeze(t) : 0;
                 case BEHEAD -> 0.8f * ramp(t, 48, 104);
+                case FLAY -> within(t) ? 0.45f * ramp(t, Ending.SLIT, Ending.PEEL) : 0;
                 case MAUL -> within(t) ? 0.25f * ramp(t, 8, Ending.ARM) + 0.35f * ramp(t, Ending.ARM, Ending.THROAT) : 0;
             };
         }
@@ -755,7 +841,7 @@ public final class LastMoments {
         if (letThrough || event.isCanceled() || !(event.getNewScreen() instanceof DeathScreen screen) || !ClientConfig.DEATH_VIEW.get()) return;
         Minecraft mc = Minecraft.getInstance();
         Scene s = mine();
-        if (s != null ? s.over() : mc.player == null || kept == null && mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(6), e -> e instanceof Seeper || e instanceof Viper || e instanceof Echo || e instanceof Inkhound).isEmpty()) return;
+        if (s != null ? s.over() : mc.player == null || kept == null && mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(6), e -> e instanceof Guise || e instanceof Seeper || e instanceof Viper || e instanceof Echo || e instanceof Inkhound).isEmpty()) return;
         if (kept == null) {
             kept = screen;
             waited = 0;

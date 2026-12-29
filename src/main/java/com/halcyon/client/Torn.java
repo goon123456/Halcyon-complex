@@ -95,7 +95,7 @@ public final class Torn {
             t.apart = true;
             if (!known) t.clock = 1000; // it was over before anyone here saw it
         }
-        for (Entity e : mc.level.entitiesForRendering()) if (e instanceof Butcher b && b.isAlive() && b.state() == Butcher.State.KILL && b.victim() != null) {
+        for (Entity e : mc.level.entitiesForRendering()) if (e instanceof Butcher b && b.isAlive() && b.state() == Butcher.State.KILL && b.victim() != null && b.tearing() != null) {
             Torn t = ALL.computeIfAbsent(b.victim(), u -> new Torn());
             if (t.by != b || b.clientStateAge < t.clock - 20) t.begin(b);
             t.clock = b.clientStateAge - 1;
