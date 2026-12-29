@@ -1,0 +1,48 @@
+package com.halcyon.client;
+
+import com.halcyon.Halcyon;
+import com.halcyon.registry.ModEntities;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterShadersEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
+
+/** Client-only setup. Never loaded on a dedicated server. */
+@Mod(value = Halcyon.MODID, dist = Dist.CLIENT)
+public class HalcyonClient {
+    public HalcyonClient(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.INKHOUND.get(), InkhoundRenderer::new));
+        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
+        modBus.addListener(HalcyonClient::onShaders);
+        NeoForge.EVENT_BUS.addListener(Senses::onTick);
+        NeoForge.EVENT_BUS.addListener(Senses::onInput);
+        NeoForge.EVENT_BUS.addListener(Senses::onCamera);
+        NeoForge.EVENT_BUS.addListener(Gloom::onFog);
+        NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
+        String shots = System.getProperty("halcyon.shots");
+        if (shots != null) DevShots.start(shots);
+    }
+
+    private static void onShaders(RegisterShadersEvent event) {
+        try {
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("flesh"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> InkhoundRenderer.fleshShader = shader);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

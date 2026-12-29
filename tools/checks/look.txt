@@ -1,0 +1,31 @@
+# How the Inkhound and the dark look.
+wait 60
+gamemode creative @s
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+time set 6000
+gamerule doDaylightCycle false
+weather clear
+execute positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 8
+wait 60
+hud off
+summon halcyon:inkhound ~-0.6 ~ ~3.4 {NoAI:1b,Rotation:[215f,0f],Tags:["a"]}
+wait 30
+shot day_front
+log
+kill @e[tag=a]
+summon halcyon:inkhound ~ ~ ~3.2 {NoAI:1b,Rotation:[90f,0f],Tags:["b"]}
+wait 30
+shot day_side
+fps one hound
+time set 18000
+wait 120
+shot night_dark
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~1 torch
+wait 40
+shot night_torch
+tp @s ~ ~ ~ 180 5
+wait 20
+shot night_empty
+quit

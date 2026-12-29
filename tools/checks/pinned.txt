@@ -1,0 +1,101 @@
+# The pinned view, the infection by torchlight, and four hounds at once.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+execute positioned over motion_blocking_no_leaves run tp @s ~ 150 ~ 0 5
+wait 2
+fill ~-20 ~-1 ~-14 ~20 ~-1 ~20 deepslate_tiles
+fill ~-20 ~ ~20 ~20 ~4 ~20 polished_andesite
+tp @s ~ ~ ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~2 torch
+setblock ~2 ~ ~4 torch
+effect give @s resistance 1000 3
+summon halcyon:inkhound ~ ~ ~8 {Rotation:[180f,0f]}
+hud off
+wait 110
+wait 6
+log
+shot pin_00
+wait 6
+log
+shot pin_01
+wait 6
+log
+shot pin_02
+wait 6
+log
+shot pin_03
+wait 6
+log
+shot pin_04
+wait 6
+log
+shot pin_05
+wait 6
+log
+shot pin_06
+wait 6
+log
+shot pin_07
+wait 6
+log
+shot pin_08
+wait 6
+log
+shot pin_09
+wait 6
+log
+shot pin_10
+wait 6
+log
+shot pin_11
+wait 6
+log
+shot pin_12
+wait 6
+log
+shot pin_13
+wait 6
+log
+shot pin_14
+wait 6
+log
+shot pin_15
+wait 6
+log
+shot pin_16
+wait 6
+log
+shot pin_17
+kill @e[type=halcyon:inkhound]
+gamemode creative @s
+wait 160
+tp @s ~ ~ ~ 0 5
+halcyon infection 20
+wait 50
+shot inf_20
+halcyon infection 50
+wait 50
+shot inf_50
+halcyon infection 80
+wait 50
+shot inf_80
+halcyon infection 97
+wait 50
+shot inf_97
+halcyon infection 0
+summon halcyon:inkhound ~-5 ~ ~7 {Rotation:[180f,0f]}
+summon halcyon:inkhound ~-2 ~ ~7 {Rotation:[180f,0f]}
+summon halcyon:inkhound ~2 ~ ~7 {Rotation:[180f,0f]}
+summon halcyon:inkhound ~5 ~ ~7 {Rotation:[180f,0f]}
+wait 60
+fps four hounds
+shot four
+quit

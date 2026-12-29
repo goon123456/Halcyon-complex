@@ -1,0 +1,17 @@
+{
+  "targets": [
+    "halcyon_film"
+  ],
+  "passes": [
+    {
+      "name": "halcyon:film",
+      "intarget": "minecraft:main",
+      "outtarget": "halcyon_film"
+    },
+    {
+      "name": "blit",
+      "intarget": "halcyon_film",
+      "outtarget": "minecraft:main"
+    }
+  ]
+}

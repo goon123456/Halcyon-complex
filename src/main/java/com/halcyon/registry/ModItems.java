@@ -1,0 +1,28 @@
+package com.halcyon.registry;
+
+import com.halcyon.Halcyon;
+import com.halcyon.infection.SolventItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModItems {
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Halcyon.MODID);
+
+    public static final DeferredItem<Item> LACQUER_SAMPLE = ITEMS.registerSimpleItem("lacquer_sample", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<SolventItem> SOLVENT = ITEMS.registerItem("solvent", SolventItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<DeferredSpawnEggItem> INKHOUND_EGG = ITEMS.register("inkhound_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.INKHOUND, 0x0B0B10, 0x7A1714, new Item.Properties()));
+
+    public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) event.accept(INKHOUND_EGG);
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);
+    }
+
+    private ModItems() {}
+}

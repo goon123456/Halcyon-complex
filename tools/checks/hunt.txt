@@ -1,0 +1,143 @@
+# The hunt, from being followed to being killed, then the infection.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+execute positioned over motion_blocking_no_leaves run tp @s ~ 150 ~ 0 5
+wait 2
+fill ~-20 ~-1 ~-14 ~20 ~-1 ~20 deepslate_tiles
+fill ~-20 ~ ~20 ~20 ~4 ~20 polished_andesite
+tp @s ~ ~ ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+summon halcyon:inkhound ~ ~ ~15 {Rotation:[180f,0f]}
+watch 15
+log
+shot hunt_00
+watch 15
+log
+watch 15
+log
+shot hunt_02
+watch 15
+log
+watch 15
+log
+shot hunt_04
+watch 15
+log
+watch 15
+log
+shot hunt_06
+watch 15
+log
+watch 15
+log
+shot hunt_08
+watch 15
+log
+watch 15
+log
+shot hunt_10
+watch 15
+log
+watch 15
+log
+shot hunt_12
+watch 15
+log
+watch 15
+log
+shot hunt_14
+watch 15
+log
+watch 15
+log
+shot hunt_16
+watch 15
+log
+watch 15
+log
+shot hunt_18
+watch 15
+log
+watch 15
+log
+shot hunt_20
+watch 15
+log
+watch 15
+log
+shot hunt_22
+watch 15
+log
+watch 15
+log
+shot hunt_24
+watch 15
+log
+watch 15
+log
+shot hunt_26
+watch 15
+log
+watch 15
+log
+shot hunt_28
+watch 15
+log
+watch 15
+log
+shot hunt_30
+watch 15
+log
+watch 15
+log
+shot hunt_32
+watch 15
+log
+watch 15
+log
+shot hunt_34
+watch 15
+log
+watch 15
+log
+shot hunt_36
+watch 15
+log
+watch 15
+log
+shot hunt_38
+watch 15
+log
+wait 60
+kill @e[type=halcyon:inkhound]
+wait 60
+log
+effect give @s resistance 1000 4
+halcyon infection 45
+wait 60
+shot infection_45
+halcyon infection 80
+wait 60
+shot infection_80
+log
+item replace entity @s weapon.mainhand with halcyon:solvent
+wait 20
+use 80
+wait 20
+log
+shot after_solvent
+effect clear @s
+halcyon infection 99
+wait 175
+log
+shot turned
+wait 40
+log
+quit

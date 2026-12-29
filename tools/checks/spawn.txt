@@ -1,0 +1,16 @@
+# Do they turn up on their own at night? Mob spawning stays on.
+wait 40
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+execute positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 5
+effect give @s resistance 1000 4
+time set 18000
+kill @e[type=!player]
+wait 300
+log
+wait 300
+log
+wait 300
+log
+shot spawn
+quit

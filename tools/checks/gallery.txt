@@ -1,0 +1,72 @@
+# Clean pictures of the creature for looking at.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+execute positioned over motion_blocking_no_leaves run tp @s ~ 150 ~ 0 5
+wait 2
+fill ~-20 ~-1 ~-14 ~20 ~-1 ~20 deepslate_tiles
+fill ~-20 ~ ~20 ~20 ~4 ~20 polished_andesite
+tp @s ~ ~ ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 6000
+summon halcyon:inkhound ~ ~ ~2.6 {NoAI:1b,Rotation:[100f,0f],Tags:["a"]}
+wait 40
+shot g_side
+tp @e[tag=a] ~-0.3 ~ ~2.3 205 0
+wait 30
+shot g_front
+time set 18000
+setblock ~1 ~ ~1 torch
+setblock ~-2 ~ ~2 torch
+wait 60
+shot g_night
+kill @e[tag=a]
+wait 50
+shot g_dead
+effect give @s resistance 1000 3 true
+gamemode survival @s
+summon halcyon:inkhound ~ ~ ~7 {Rotation:[180f,0f]}
+wait 135
+wait 5
+shot g_pin00
+wait 5
+shot g_pin01
+wait 5
+shot g_pin02
+wait 5
+shot g_pin03
+wait 5
+shot g_pin04
+wait 5
+shot g_pin05
+wait 5
+shot g_pin06
+wait 5
+shot g_pin07
+wait 5
+shot g_pin08
+wait 5
+shot g_pin09
+wait 5
+shot g_pin10
+wait 5
+shot g_pin11
+wait 5
+shot g_pin12
+wait 5
+shot g_pin13
+wait 5
+shot g_pin14
+wait 5
+shot g_pin15
+wait 5
+shot g_pin16
+wait 5
+shot g_pin17
+quit

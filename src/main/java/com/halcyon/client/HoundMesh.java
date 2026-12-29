@@ -1,0 +1,139 @@
+package com.halcyon.client;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** A sculpted, skinned mesh with its animation clips, read from the .hmdl files made by art/creatures/export.py. */
+public final class HoundMesh {
+    /** One animation: per frame a root offset and a rotation for every bone. */
+    public record Clip(float seconds, boolean loops, float distance, int frames, float[] data) {}
+
+    public final int boneCount;
+    public final String[] boneNames;
+    public final int[] parent;
+    public final Vector3f[] rest;
+    public final Map<String, Integer> bone = new HashMap<>();
+    public final Map<String, int[]> groups = new HashMap<>();
+    public final Map<String, Clip> clips = new HashMap<>();
+
+    private final int vertexCount;
+    private final float[] vertex; // x y z nx ny nz u v
+    private final byte[] influence;
+    private final float[] weight;
+    private final float[] skinned;
+
+    private HoundMesh(ByteBuffer in) throws IOException {
+        if (in.getInt() != 0x4C444D48) throw new IOException("not a creature file");
+        boneCount = in.getInt();
+        boneNames = new String[boneCount];
+        parent = new int[boneCount];
+        rest = new Vector3f[boneCount];
+        for (int i = 0; i < boneCount; i++) {
+            boneNames[i] = string(in);
+            bone.put(boneNames[i], i);
+            parent[i] = in.getShort();
+            rest[i] = new Vector3f(in.getFloat(), in.getFloat(), in.getFloat());
+        }
+        vertexCount = in.getInt();
+        vertex = new float[vertexCount * 8];
+        influence = new byte[vertexCount * 4];
+        weight = new float[vertexCount * 4];
+        skinned = new float[vertexCount * 6];
+        for (int i = 0; i < vertexCount; i++) {
+            for (int k = 0; k < 8; k++) vertex[i * 8 + k] = in.getFloat();
+            in.get(influence, i * 4, 4);
+            for (int k = 0; k < 4; k++) weight[i * 4 + k] = (in.get() & 255) / 255f;
+        }
+        for (int g = in.getInt(); g > 0; g--) {
+            String name = string(in);
+            int[] index = new int[in.getInt() * 3];
+            for (int i = 0; i < index.length; i++) index[i] = in.getInt();
+            groups.put(name, index);
+        }
+        for (int c = in.getInt(); c > 0; c--) {
+            String name = string(in);
+            float seconds = in.getFloat();
+            boolean loops = in.get() != 0;
+            float distance = in.getFloat();
+            int frames = in.getInt();
+            float[] data = new float[frames * (3 + boneCount * 4)];
+            for (int i = 0; i < data.length; i++) data[i] = in.getFloat();
+            clips.put(name, new Clip(seconds, loops, distance, frames, data));
+        }
+    }
+
+    public static HoundMesh load(ResourceManager resources, ResourceLocation file) throws IOException {
+        try (InputStream in = resources.open(file)) {
+            return new HoundMesh(ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN));
+        }
+    }
+
+    private static String string(ByteBuffer in) {
+        byte[] b = new byte[in.getShort()];
+        in.get(b);
+        return new String(b, StandardCharsets.UTF_8);
+    }
+
+    /** Works out where every vertex is for this pose, already in the space the pose stack describes. */
+    public void skin(HoundPose pose, Matrix4f view, Matrix3f viewNormal) {
+        float[] m = new float[boneCount * 12];
+        float[] n = new float[boneCount * 9];
+        Matrix4f bm = new Matrix4f();
+        Matrix3f nm = new Matrix3f();
+        for (int b = 0; b < boneCount; b++) {
+            Quaternionf q = pose.globalRotation[b];
+            Vector3f p = pose.globalPosition[b];
+            bm.set(view).translate(p.x, p.y, p.z).rotate(q).translate(-rest[b].x, -rest[b].y, -rest[b].z);
+            nm.set(viewNormal).rotate(q);
+            int o = b * 12;
+            m[o] = bm.m00(); m[o + 1] = bm.m10(); m[o + 2] = bm.m20(); m[o + 3] = bm.m30();
+            m[o + 4] = bm.m01(); m[o + 5] = bm.m11(); m[o + 6] = bm.m21(); m[o + 7] = bm.m31();
+            m[o + 8] = bm.m02(); m[o + 9] = bm.m12(); m[o + 10] = bm.m22(); m[o + 11] = bm.m32();
+            o = b * 9;
+            n[o] = nm.m00; n[o + 1] = nm.m10; n[o + 2] = nm.m20;
+            n[o + 3] = nm.m01; n[o + 4] = nm.m11; n[o + 5] = nm.m21;
+            n[o + 6] = nm.m02; n[o + 7] = nm.m12; n[o + 8] = nm.m22;
+        }
+        for (int i = 0; i < vertexCount; i++) {
+            int v = i * 8;
+            float x = vertex[v], y = vertex[v + 1], z = vertex[v + 2], a = vertex[v + 3], b = vertex[v + 4], c = vertex[v + 5];
+            float px = 0, py = 0, pz = 0, nx = 0, ny = 0, nz = 0;
+            for (int k = i * 4; k < i * 4 + 4; k++) {
+                float w = weight[k];
+                if (w == 0) break; // sorted, the rest are zero too
+                int o = influence[k] * 12, q = influence[k] * 9;
+                px += w * (m[o] * x + m[o + 1] * y + m[o + 2] * z + m[o + 3]);
+                py += w * (m[o + 4] * x + m[o + 5] * y + m[o + 6] * z + m[o + 7]);
+                pz += w * (m[o + 8] * x + m[o + 9] * y + m[o + 10] * z + m[o + 11]);
+                nx += w * (n[q] * a + n[q + 1] * b + n[q + 2] * c);
+                ny += w * (n[q + 3] * a + n[q + 4] * b + n[q + 5] * c);
+                nz += w * (n[q + 6] * a + n[q + 7] * b + n[q + 8] * c);
+            }
+            int s = i * 6;
+            float len = 1f / Math.max(1e-6f, (float) Math.sqrt(nx * nx + ny * ny + nz * nz));
+            skinned[s] = px; skinned[s + 1] = py; skinned[s + 2] = pz;
+            skinned[s + 3] = nx * len; skinned[s + 4] = ny * len; skinned[s + 5] = nz * len;
+        }
+    }
+
+    public void draw(String group, VertexConsumer out, int light) {
+        for (int i : groups.get(group)) {
+            int s = i * 6, v = i * 8;
+            out.addVertex(skinned[s], skinned[s + 1], skinned[s + 2], -1, vertex[v + 6], vertex[v + 7],
+                    OverlayTexture.NO_OVERLAY, light, skinned[s + 3], skinned[s + 4], skinned[s + 5]);
+        }
+    }
+}

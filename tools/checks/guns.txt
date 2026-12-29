@@ -1,0 +1,41 @@
+# Gun damage: a leg comes off, then the rest of it dies.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+execute positioned over motion_blocking_no_leaves run tp @s ~ 150 ~ 0 5
+wait 2
+fill ~-20 ~-1 ~-14 ~20 ~-1 ~20 deepslate_tiles
+fill ~-20 ~ ~20 ~20 ~4 ~20 polished_andesite
+tp @s ~ ~ ~ 0 5
+wait 40
+gamemode creative @s
+time set 6000
+setblock ~3 ~ ~2 torch
+setblock ~-3 ~ ~4 torch
+summon halcyon:inkhound ~ ~ ~5 {NoAI:1b,Rotation:[120f,0f]}
+gun tacz:ak47
+wait 40
+log
+shot gun_before
+fire SHIN_L 25
+log
+shot gun_leg
+wait 40
+fire FORE_R 25
+log
+shot gun_leg2
+wait 20
+fire HEAD 70
+log
+wait 8
+shot gun_death1
+wait 40
+shot gun_death2
+log
+wait 130
+log
+quit

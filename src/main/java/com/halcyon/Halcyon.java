@@ -1,0 +1,75 @@
+package com.halcyon;
+
+import com.halcyon.command.HalcyonCommand;
+import com.halcyon.entity.Inkhound;
+import com.halcyon.hunt.GunHits;
+import com.halcyon.hunt.Noise;
+import com.halcyon.infection.Infection;
+import com.halcyon.network.GorePayload;
+import com.halcyon.network.InfectionPayload;
+import com.halcyon.network.PinPayload;
+import com.halcyon.registry.ModAttachments;
+import com.halcyon.registry.ModEntities;
+import com.halcyon.registry.ModItems;
+import com.halcyon.registry.ModSounds;
+import com.mojang.logging.LogUtils;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import org.slf4j.Logger;
+
+@Mod(Halcyon.MODID)
+public class Halcyon {
+    public static final String MODID = "halcyon";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    public Halcyon(IEventBus modBus) {
+        ModEntities.ENTITIES.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
+        ModAttachments.ATTACHMENTS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        modBus.addListener(ModItems::onCreativeTabs);
+        modBus.addListener(Halcyon::onAttributes);
+        modBus.addListener(Halcyon::onSpawnPlacements);
+        modBus.addListener(Halcyon::onPayloads);
+
+        NeoForge.EVENT_BUS.addListener(Infection::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Infection::onLogin);
+        NeoForge.EVENT_BUS.addListener(Infection::onRespawn);
+        NeoForge.EVENT_BUS.addListener(Infection::onChangeDimension);
+        NeoForge.EVENT_BUS.addListener(Noise::onGameEvent);
+        NeoForge.EVENT_BUS.addListener(Noise::onChat);
+        NeoForge.EVENT_BUS.addListener(GunHits::onFire);
+        NeoForge.EVENT_BUS.addListener(GunHits::onHit);
+        NeoForge.EVENT_BUS.addListener(HalcyonCommand::register);
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+
+    private static void onAttributes(EntityAttributeCreationEvent event) {
+        event.put(ModEntities.INKHOUND.get(), Inkhound.createAttributes().build());
+    }
+
+    private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(ModEntities.INKHOUND.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Inkhound::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
+    private static void onPayloads(RegisterPayloadHandlersEvent event) {
+        var registrar = event.registrar("1");
+        registrar.playToClient(InfectionPayload.TYPE, InfectionPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.infection(p.level())));
+        registrar.playToClient(PinPayload.TYPE, PinPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.pinned(p.hound())));
+        registrar.playToClient(GorePayload.TYPE, GorePayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.gore(p.amount())));
+    }
+}

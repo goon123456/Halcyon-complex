@@ -1,0 +1,125 @@
+package com.halcyon.client;
+
+import com.halcyon.Halcyon;
+import com.halcyon.entity.Inkhound;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+/**
+ * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
+ * Each line of the script is "wait N", "shot name", "log", "fps", "gun ID", "fire ZONE TICKS",
+ * "watch TICKS" (keep facing the nearest hound), "use TICKS", "view first|back|front", "quit" or a server command.
+ */
+final class DevShots {
+    private static List<String> script = new ArrayList<>();
+    private static int line, wait = 60;
+    private static boolean started;
+    private static com.halcyon.hunt.BodyZone aim;
+    private static int aimTicks, useTicks;
+    private static boolean shooting;
+
+    private DevShots() {}
+
+    static void start(String file) {
+        try {
+            script = java.nio.file.Files.readAllLines(java.nio.file.Path.of(file));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        NeoForge.EVENT_BUS.addListener(DevShots::tick);
+    }
+
+    private static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.pauseOnLostFocus = false;
+        if (!started) {
+            if (!(mc.screen instanceof TitleScreen) && !(mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen)) return;
+            started = true;
+            mc.options.onboardAccessibility = false;
+            mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
+            GameRules rules = new GameRules();
+            mc.createWorldOpenFlows().createFreshLevel("halcyon-check-" + System.currentTimeMillis() / 1000,
+                    new LevelSettings("Halcyon check", GameType.SURVIVAL, false, Difficulty.NORMAL, true, rules, WorldDataConfiguration.DEFAULT),
+                    new WorldOptions(4242L, true, false), WorldPresets::createNormalWorldDimensions, mc.screen);
+            return;
+        }
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null || mc.player == null || mc.level == null) return;
+        if (aimTicks > 0) {
+            aimTicks--;
+            mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(60)).stream().filter(Inkhound::isAlive)
+                    .min(java.util.Comparator.comparingDouble(h -> h.distanceTo(mc.player))).ifPresent(h -> {
+                        mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aim.center(h));
+                        if (shooting) com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot();
+                    });
+            return;
+        }
+        if (useTicks > 0) {
+            mc.options.keyUse.setDown(--useTicks > 0);
+            return;
+        }
+        if (wait-- > 0) return;
+        wait = 0;
+        while (line < script.size()) {
+            String s = script.get(line++).trim();
+            if (s.isEmpty() || s.startsWith("#")) continue;
+            String[] w = s.split(" ", 2);
+            switch (w[0]) {
+                case "wait" -> {
+                    wait = Integer.parseInt(w[1]);
+                    return;
+                }
+                case "shot" -> Screenshot.grab(mc.gameDirectory, w[1] + ".png", mc.getMainRenderTarget(), c -> {});
+                case "gun" -> server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                        com.tacz.guns.api.item.builder.GunItemBuilder.create().setId(net.minecraft.resources.ResourceLocation.parse(w[1]))
+                                .setAmmoCount(30).setAmmoInBarrel(true).setFireMode(com.tacz.guns.api.item.gun.FireMode.AUTO).build(server.registryAccess())));
+                case "fire" -> { // fire ZONE TICKS, always aimed at the nearest hound
+                    shooting = true;
+                    aim = com.halcyon.hunt.BodyZone.valueOf(w[1].split(" ")[0]);
+                    aimTicks = Integer.parseInt(w[1].split(" ")[1]);
+                    return;
+                }
+                case "watch" -> {
+                    shooting = false;
+                    aim = com.halcyon.hunt.BodyZone.CHEST;
+                    aimTicks = Integer.parseInt(w[1]);
+                    return;
+                }
+                case "use" -> {
+                    useTicks = Integer.parseInt(w[1]);
+                    return;
+                }
+                case "view" -> mc.options.setCameraType(w[1].equals("back") ? net.minecraft.client.CameraType.THIRD_PERSON_BACK
+                        : w[1].equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
+                case "fps" -> Halcyon.LOGGER.info("CHECK fps {} {}", mc.getFps(), w.length > 1 ? w[1] : "");
+                case "hud" -> mc.options.hideGui = w[1].equals("off");
+                case "respawn" -> mc.player.respawn();
+                case "log" -> {
+                    for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK hound {} hp {} dist {} legs lost {} y {}", h.state(), h.getHealth(),
+                                String.format("%.1f", h.distanceTo(mc.player)), h.legsLost(), String.format("%.1f", h.getY()));
+                    Halcyon.LOGGER.info("CHECK player hp {} infection {} alive {} pose {}", mc.player.getHealth(),
+                            String.format("%.3f", Senses.infectionShown(1)), mc.player.isAlive(), mc.player.getPose());
+                }
+                case "quit" -> mc.stop();
+                default -> server.execute(() -> server.getCommands().performPrefixedCommand(
+                        server.createCommandSourceStack().withSuppressedOutput().withEntity(server.getPlayerList().getPlayers().get(0))
+                                .withPosition(server.getPlayerList().getPlayers().get(0).position()).withLevel(server.getPlayerList().getPlayers().get(0).serverLevel()), s));
+            }
+        }
+    }
+}

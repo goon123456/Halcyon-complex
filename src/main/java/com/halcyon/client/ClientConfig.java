@@ -1,0 +1,21 @@
+package com.halcyon.client;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Mods > Halcyon Annex > Config. */
+public final class ClientConfig {
+    public static final ModConfigSpec SPEC;
+    public static final ModConfigSpec.DoubleValue DARKNESS, FOG, FILM;
+    public static final ModConfigSpec.BooleanValue SHAKE;
+
+    static {
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
+        DARKNESS = b.comment("How black unlit places get. 0 is the normal game.").defineInRange("darkness", 1.0, 0, 1);
+        FOG = b.comment("How close the fog comes in the dark. 0 is the normal game.").defineInRange("fog", 1.0, 0, 1);
+        FILM = b.comment("Strength of the film look: grain, dark edges, colour. 0 turns it off.").defineInRange("film", 1.0, 0, 1);
+        SHAKE = b.comment("Camera shake.").define("shake", true);
+        SPEC = b.build();
+    }
+
+    private ClientConfig() {}
+}
