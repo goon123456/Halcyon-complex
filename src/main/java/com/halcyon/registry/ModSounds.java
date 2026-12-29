@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -71,6 +71,28 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_WILT = register("rosemaw.wilt");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_HURT = register("rosemaw.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_DEATH = register("rosemaw.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_WATCH = register("nocturnal.watch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_HOWL = register("nocturnal.howl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_GROWL = register("nocturnal.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_STEP = register("nocturnal.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_STRIKE = register("nocturnal.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_HURT = register("nocturnal.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_DEATH = register("nocturnal.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_SNIFF = register("reef.sniff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_GROWL = register("reef.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_STEP = register("reef.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_BITE = register("reef.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_SLAM = register("reef.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_HURT = register("reef.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_DEATH = register("reef.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_GRAB = register("gore.grab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_STRETCH = register("gore.stretch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_CRUNCH = register("gore.crunch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_TEAR = register("gore.tear");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_DROP = register("gore.drop");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT = register("prompt.ask");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_GOOD = register("prompt.good");

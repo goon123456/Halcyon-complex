@@ -1,0 +1,43 @@
+# The Nocturnal watches from far off, is seen, slips away, comes back nearer, and in the end does not go.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+effect give @s resistance 1000 4 true
+look 180 0
+summon halcyon:nocturnal ~ ~ ~17 {Rotation:[180f,0f]}
+until WATCH 300
+log
+watch 12
+shot nocturnal_stalk_1
+watch 20
+log
+look 180 0
+until WATCH 900
+log
+watch 12
+shot nocturnal_stalk_2
+watch 30
+log
+look 180 0
+until WATCH 900
+log
+watch 45
+log
+until STRIKE 400
+wait 5
+shot nocturnal_stalk_3
+log
+quit

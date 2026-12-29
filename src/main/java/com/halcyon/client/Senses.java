@@ -1,5 +1,6 @@
 package com.halcyon.client;
 
+import com.halcyon.entity.Butcher;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Inkhound.State;
@@ -137,6 +138,7 @@ public final class Senses {
         infectionShown += (infection - infectionShown) * 0.03f;
         goreOld = gore;
         if (player.isAlive()) gore = Math.max(0, gore - 0.008f);
+        else if (Torn.dying()) gore = Math.max(0.16f, gore - 0.03f); // enough of it runs off to see what happened
 
         venomOld = venom;
         venom += (Venom.doses(player) / (float) Venom.FULL - venom) * 0.025f;
@@ -159,6 +161,8 @@ public final class Senses {
             if (v.isAlive() && v.state().ordinal() >= Viper.State.REAR.ordinal()) near = Math.max(near, 1 - v.distanceTo(player) / 24);
         for (Rosemaw r : mc.level.getEntitiesOfClass(Rosemaw.class, player.getBoundingBox().inflate(14))) // hidden, only its voice gives it away
             if (r.isAlive() && r.isOpen()) near = Math.max(near, 0.8f * (1 - r.distanceTo(player) / 16));
+        for (Butcher b : mc.level.getEntitiesOfClass(Butcher.class, player.getBoundingBox().inflate(32))) // being watched is felt too, a little
+            if (b.isAlive() && b.state().ordinal() >= Butcher.State.WATCH.ordinal()) near = Math.max(near, (b.state().ordinal() >= Butcher.State.CHASE.ordinal() ? 1 : 0.45f) * (1 - b.distanceTo(player) / 34));
         threat += (near - threat) * 0.05f;
 
         LivingEntity h = holder();
@@ -209,6 +213,11 @@ public final class Senses {
             player.setYRot(player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f - player.getYRot()) * 0.3f);
             player.setXRot(Mth.lerp(0.3f, player.getXRot(), (float) -(Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG)));
         }
+        if (player.getVehicle() instanceof Butcher b && b.state() == Butcher.State.HOLD) { // it holds you up to look at you
+            Vec3 to = b.headAt().subtract(player.getEyePosition());
+            player.setYRot(player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f - player.getYRot()) * 0.25f);
+            player.setXRot(Mth.lerp(0.25f, player.getXRot(), Mth.clamp((float) -(Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG), -15, 15)));
+        }
         if (h instanceof Inkhound) { // you can only look at it
             Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(1.0)).add(0, 0.8, 0).subtract(player.getEyePosition());
             float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f, pitch = (float) -(Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG);
@@ -246,7 +255,7 @@ public final class Senses {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         float t = player.tickCount + (float) event.getPartialTick(), partial = (float) event.getPartialTick();
-        float sway = infectionShown(partial) * 2.2f + venom(partial) * 3.4f, shake = goreShown(partial) * 2.4f + ringing(partial) * ringing(partial) * 2.6f + (player.getVehicle() instanceof Echo ? 0.8f : 0) + (holder() instanceof Viper ? 0.7f : 0) + (holder() instanceof Inkhound ? 2.2f : 0);
+        float sway = infectionShown(partial) * 2.2f + venom(partial) * 3.4f, shake = goreShown(partial) * 2.4f + ringing(partial) * ringing(partial) * 2.6f + (player.getVehicle() instanceof Echo || player.getVehicle() instanceof Butcher ? 0.8f : 0) + (holder() instanceof Viper ? 0.7f : 0) + (holder() instanceof Inkhound ? 2.2f : 0);
         event.setRoll(event.getRoll() + Mth.sin(t * 0.045f) * sway * 1.6f + Mth.sin(t * 0.11f) * inside(partial) * 7 + Mth.sin(t * 2.1f) * shake + (holder() instanceof Inkhound ? 11 : 0));
         event.setPitch(event.getPitch() + Mth.sin(t * 0.06f) * sway * 0.4f + Mth.sin(t * 2.7f + 1) * shake * 0.5f);
         event.setYaw(event.getYaw() + Mth.sin(t * 2.3f + 2) * shake * 0.5f);

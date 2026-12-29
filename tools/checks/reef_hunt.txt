@@ -1,0 +1,43 @@
+# The Reef charges, slams, and smells blood from behind a wall.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+effect give @s resistance 1000 4 true
+play right
+summon halcyon:reef ~ ~ ~12 {Rotation:[180f,0f]}
+until CHARGE 400
+watch 18
+shot reef_hunt_1
+log
+until SLAM 900
+log
+until CHASE 200
+log
+play off
+until SLAM 900
+watch 14
+shot reef_hunt_2
+kill @e[type=halcyon:reef]
+wait 60
+effect clear @s
+tp @s ~ 200 ~ 0 5
+damage @s 14
+setblock ~ ~ ~3 stone
+fill ~-20 200 ~8 ~20 204 ~8 polished_andesite
+summon halcyon:reef ~ ~ ~15 {Rotation:[180f,0f]}
+until WATCH 200
+log
+quit

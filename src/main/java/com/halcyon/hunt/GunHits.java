@@ -1,5 +1,6 @@
 package com.halcyon.hunt;
 
+import com.halcyon.entity.Butcher;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.EchoPart;
 import com.halcyon.entity.HoundPart;
@@ -36,6 +37,14 @@ public final class GunHits {
         Echo echo = hurt instanceof Echo e ? e : hurt instanceof EchoPart p ? p.getParent() : null;
         Viper viper = hurt instanceof Viper v ? v : hurt instanceof ViperPart p ? p.getParent() : null;
         Rosemaw rose = hurt instanceof Rosemaw r ? r : null;
+        if (hurt instanceof Butcher butcher) {
+            Vec3 dir = event.getBullet().getDeltaMovement();
+            if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
+            float share = butcher.shot(event.getBullet().position(), dir.normalize());
+            event.setHeadshot(share > 1);
+            event.setBaseAmount(event.getBaseAmount() * Math.min(1, share));
+            return;
+        }
         if (rose == null && hound == null && seeper == null && moth == null && echo == null && viper == null) return;
         Entity bullet = event.getBullet();
         Vec3 dir = bullet.getDeltaMovement();

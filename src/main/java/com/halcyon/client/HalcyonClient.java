@@ -36,6 +36,9 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ECHO.get(), EchoRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.VIPER.get(), ViperRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ROSEMAW.get(), RosemawRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.NOCTURNAL.get(), c -> new ButcherRenderer<>(c, "nocturnal", 0.6f)));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.REEF.get(), c -> new ButcherRenderer<>(c, "reef", 0.9f)));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.REMAINS.get(), RemainsRenderer::new));
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
             e.registerSpriteSet(ModParticles.HAZE.get(), sprites -> new DustParticle.Provider(sprites, true));
@@ -52,6 +55,11 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Senses::onCamera);
         NeoForge.EVENT_BUS.addListener(SeeperRenderer::onStage);
         NeoForge.EVENT_BUS.addListener(RosemawRenderer::onStage);
+        NeoForge.EVENT_BUS.addListener(Torn::onTick);
+        NeoForge.EVENT_BUS.addListener(Torn::onGui);
+        NeoForge.EVENT_BUS.addListener(Torn::onHand);
+        NeoForge.EVENT_BUS.addListener(Torn::onScreen);
+        NeoForge.EVENT_BUS.addListener(Torn::onPlayer);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
         NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
         String shots = System.getProperty("halcyon.shots");

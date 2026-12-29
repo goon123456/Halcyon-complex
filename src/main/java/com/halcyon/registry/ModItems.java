@@ -29,6 +29,11 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> ROSEMAW_EGG = ITEMS.register("rosemaw_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.ROSEMAW, 0xC9788A, 0xE8B83A, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> NOCTURNAL_EGG = ITEMS.register("nocturnal_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.NOCTURNAL, 0x0C0E1C, 0x4C5CFF, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> REEF_EGG = ITEMS.register("reef_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.REEF, 0x2C4854, 0xD9583F, new Item.Properties()));
+
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(INKHOUND_EGG);
@@ -37,6 +42,8 @@ public final class ModItems {
             event.accept(ECHO_EGG);
             event.accept(VIPER_EGG);
             event.accept(ROSEMAW_EGG);
+            event.accept(NOCTURNAL_EGG);
+            event.accept(REEF_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);

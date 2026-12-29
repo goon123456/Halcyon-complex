@@ -1,5 +1,6 @@
 package com.halcyon.hunt;
 
+import com.halcyon.entity.Butcher;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
@@ -43,6 +44,10 @@ public final class Noise {
         for (Rosemaw rose : level.getEntitiesOfClass(Rosemaw.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
             double d = rose.position().distanceTo(pos);
             if (d <= radius) rose.hear(pos, (float) (1 - d / radius), source);
+        }
+        for (Butcher butcher : level.getEntitiesOfClass(Butcher.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
+            double d = butcher.position().distanceTo(pos);
+            if (d <= radius) butcher.hear(pos, (float) (1 - d / radius), source);
         }
         echoes(level, pos, radius, source);
     }

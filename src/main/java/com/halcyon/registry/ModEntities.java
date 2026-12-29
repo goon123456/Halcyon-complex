@@ -4,6 +4,9 @@ import com.halcyon.Halcyon;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
+import com.halcyon.entity.Nocturnal;
+import com.halcyon.entity.Reef;
+import com.halcyon.entity.Remains;
 import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.Viper;
@@ -40,6 +43,20 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Rosemaw>> ROSEMAW = ENTITIES.register("rosemaw",
             () -> EntityType.Builder.of(Rosemaw::new, MobCategory.MONSTER)
                     .sized(0.65f, 1.95f).eyeHeight(1.75f).clientTrackingRange(8).updateInterval(1).build("rosemaw"));
+
+    /** Drawn taller than this. Under a low ceiling it bends over, so it can follow anyone through a mine. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Nocturnal>> NOCTURNAL = ENTITIES.register("nocturnal",
+            () -> EntityType.Builder.of(Nocturnal::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("nocturnal"));
+
+    /** Too big for a tunnel two blocks high or one block wide. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Reef>> REEF = ENTITIES.register("reef",
+            () -> EntityType.Builder.of(Reef::new, MobCategory.MONSTER)
+                    .sized(1.2f, 2.3f).eyeHeight(1.9f).clientTrackingRange(8).updateInterval(1).build("reef"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Remains>> REMAINS = ENTITIES.register("remains",
+            () -> EntityType.Builder.<Remains>of(Remains::new, MobCategory.MISC)
+                    .sized(0.5f, 0.25f).fireImmune().clientTrackingRange(6).updateInterval(1).build("remains"));
 
     private ModEntities() {}
 }

@@ -404,5 +404,134 @@
     "sounds": [
       "halcyon:rosemaw_death"
     ]
+  },
+  "nocturnal.watch": {
+    "subtitle": "subtitles.halcyon.nocturnal.watch",
+    "sounds": [
+      "halcyon:nocturnal_watch"
+    ]
+  },
+  "nocturnal.howl": {
+    "subtitle": "subtitles.halcyon.nocturnal.howl",
+    "sounds": [
+      "halcyon:nocturnal_howl"
+    ]
+  },
+  "nocturnal.growl": {
+    "subtitle": "subtitles.halcyon.nocturnal.growl",
+    "sounds": [
+      "halcyon:nocturnal_growl1",
+      "halcyon:nocturnal_growl2",
+      "halcyon:nocturnal_growl3"
+    ]
+  },
+  "nocturnal.step": {
+    "subtitle": "subtitles.halcyon.nocturnal.step",
+    "sounds": [
+      "halcyon:nocturnal_step1",
+      "halcyon:nocturnal_step2",
+      "halcyon:nocturnal_step3"
+    ]
+  },
+  "nocturnal.strike": {
+    "subtitle": "subtitles.halcyon.nocturnal.strike",
+    "sounds": [
+      "halcyon:nocturnal_strike1",
+      "halcyon:nocturnal_strike2"
+    ]
+  },
+  "nocturnal.hurt": {
+    "subtitle": "subtitles.halcyon.nocturnal.hurt",
+    "sounds": [
+      "halcyon:nocturnal_hurt1",
+      "halcyon:nocturnal_hurt2"
+    ]
+  },
+  "nocturnal.death": {
+    "subtitle": "subtitles.halcyon.nocturnal.death",
+    "sounds": [
+      "halcyon:nocturnal_death"
+    ]
+  },
+  "reef.sniff": {
+    "subtitle": "subtitles.halcyon.reef.sniff",
+    "sounds": [
+      "halcyon:reef_sniff"
+    ]
+  },
+  "reef.growl": {
+    "subtitle": "subtitles.halcyon.reef.growl",
+    "sounds": [
+      "halcyon:reef_growl1",
+      "halcyon:reef_growl2",
+      "halcyon:reef_growl3"
+    ]
+  },
+  "reef.step": {
+    "subtitle": "subtitles.halcyon.reef.step",
+    "sounds": [
+      "halcyon:reef_step1",
+      "halcyon:reef_step2",
+      "halcyon:reef_step3"
+    ]
+  },
+  "reef.bite": {
+    "subtitle": "subtitles.halcyon.reef.bite",
+    "sounds": [
+      "halcyon:reef_bite1",
+      "halcyon:reef_bite2"
+    ]
+  },
+  "reef.slam": {
+    "subtitle": "subtitles.halcyon.reef.slam",
+    "sounds": [
+      "halcyon:reef_slam"
+    ]
+  },
+  "reef.hurt": {
+    "subtitle": "subtitles.halcyon.reef.hurt",
+    "sounds": [
+      "halcyon:reef_hurt1",
+      "halcyon:reef_hurt2"
+    ]
+  },
+  "reef.death": {
+    "subtitle": "subtitles.halcyon.reef.death",
+    "sounds": [
+      "halcyon:reef_death"
+    ]
+  },
+  "gore.grab": {
+    "subtitle": "subtitles.halcyon.gore.grab",
+    "sounds": [
+      "halcyon:gore_grab"
+    ]
+  },
+  "gore.stretch": {
+    "subtitle": "subtitles.halcyon.gore.stretch",
+    "sounds": [
+      "halcyon:gore_stretch"
+    ]
+  },
+  "gore.crunch": {
+    "subtitle": "subtitles.halcyon.gore.crunch",
+    "sounds": [
+      "halcyon:gore_crunch1",
+      "halcyon:gore_crunch2"
+    ]
+  },
+  "gore.tear": {
+    "subtitle": "subtitles.halcyon.gore.tear",
+    "sounds": [
+      "halcyon:gore_tear1",
+      "halcyon:gore_tear2"
+    ]
+  },
+  "gore.drop": {
+    "subtitle": "subtitles.halcyon.gore.drop",
+    "sounds": [
+      "halcyon:gore_drop1",
+      "halcyon:gore_drop2"
+    ]
   }
 }

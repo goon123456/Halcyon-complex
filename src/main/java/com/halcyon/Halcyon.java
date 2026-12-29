@@ -1,9 +1,12 @@
 package com.halcyon;
 
 import com.halcyon.command.HalcyonCommand;
+import com.halcyon.entity.Butcher;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
+import com.halcyon.entity.Nocturnal;
+import com.halcyon.entity.Reef;
 import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.Viper;
@@ -68,6 +71,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Prompts::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onLogout);
         NeoForge.EVENT_BUS.addListener(Echo::onMount);
+        NeoForge.EVENT_BUS.addListener(Butcher::onMount);
+        NeoForge.EVENT_BUS.addListener(Butcher::onHurt);
         NeoForge.EVENT_BUS.addListener(GunHits::onFire);
         NeoForge.EVENT_BUS.addListener(GunHits::onHit);
         NeoForge.EVENT_BUS.addListener(HalcyonCommand::register);
@@ -84,6 +89,8 @@ public class Halcyon {
         event.put(ModEntities.ECHO.get(), Echo.createAttributes().build());
         event.put(ModEntities.VIPER.get(), Viper.createAttributes().build());
         event.put(ModEntities.ROSEMAW.get(), Rosemaw.createAttributes().build());
+        event.put(ModEntities.NOCTURNAL.get(), Nocturnal.createAttributes().build());
+        event.put(ModEntities.REEF.get(), Reef.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -99,6 +106,10 @@ public class Halcyon {
                 Viper::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.ROSEMAW.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Rosemaw::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.NOCTURNAL.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Butcher::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.REEF.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Butcher::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onPayloads(RegisterPayloadHandlersEvent event) {
