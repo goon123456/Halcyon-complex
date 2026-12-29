@@ -8,6 +8,7 @@ import com.halcyon.entity.Echo;
 import com.halcyon.entity.Ending;
 import com.halcyon.entity.Glutton;
 import com.halcyon.entity.Gullet;
+import com.halcyon.entity.Guise;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Nocturnal;
@@ -113,6 +114,7 @@ public class Halcyon {
         event.put(ModEntities.ANACONDA.get(), Anaconda.createAttributes().build());
         event.put(ModEntities.GULLET.get(), Gullet.createAttributes().build());
         event.put(ModEntities.GLUTTON.get(), Glutton.createAttributes().build());
+        event.put(ModEntities.GUISE.get(), Guise.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -138,6 +140,8 @@ public class Halcyon {
                 Swallower::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.GLUTTON.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Swallower::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.GUISE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Guise::canSpawnInTheOpen, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onPayloads(RegisterPayloadHandlersEvent event) {

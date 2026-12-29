@@ -298,6 +298,8 @@ final class DevShots {
                         Halcyon.LOGGER.info("CHECK swallower {} hp {} dist {} at {} player {} hp {}", w2.state(), w2.getHealth(), String.format("%.1f", w2.distanceTo(mc.player)), w2.position(), mc.player.position(), mc.player.getHealth());
                     for (Butcher b : mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK {} {} hp {} dist {} at {}", b.getType().toShortString(), b.state(), b.getHealth(), String.format("%.1f", b.distanceTo(mc.player)), b.position());
+                    for (com.halcyon.entity.Guise g : mc.level.getEntitiesOfClass(com.halcyon.entity.Guise.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK guise disguised {} look {} name {} box {} map {}", g.disguised(), g.look(), g.getName().getString(), g.getBoundingBox().getSize(), g.mapLook());
                     for (com.halcyon.entity.Remains r : mc.level.getEntitiesOfClass(com.halcyon.entity.Remains.class, mc.player.getBoundingBox().inflate(64)))
                         Halcyon.LOGGER.info("CHECK remains upper {} at {} ground {} screen {}", r.upper(), r.position(), r.onGround(), mc.screen);
                     for (com.halcyon.entity.Ending e : mc.level.getEntitiesOfClass(com.halcyon.entity.Ending.class, mc.player.getBoundingBox().inflate(64)))

@@ -804,5 +804,71 @@
     "sounds": [
       "halcyon:ending_digest"
     ]
+  },
+  "guise.reveal": {
+    "subtitle": "subtitles.halcyon.guise.reveal",
+    "sounds": [
+      "halcyon:guise_reveal"
+    ]
+  },
+  "guise.growl": {
+    "subtitle": "subtitles.halcyon.guise.growl",
+    "sounds": [
+      "halcyon:guise_growl1",
+      "halcyon:guise_growl2",
+      "halcyon:guise_growl3"
+    ]
+  },
+  "guise.call": {
+    "subtitle": "subtitles.halcyon.guise.call",
+    "sounds": [
+      "halcyon:guise_call"
+    ]
+  },
+  "guise.strike": {
+    "subtitle": "subtitles.halcyon.guise.strike",
+    "sounds": [
+      "halcyon:guise_strike1",
+      "halcyon:guise_strike2"
+    ]
+  },
+  "guise.hurt": {
+    "subtitle": "subtitles.halcyon.guise.hurt",
+    "sounds": [
+      "halcyon:guise_hurt1",
+      "halcyon:guise_hurt2"
+    ]
+  },
+  "guise.death": {
+    "subtitle": "subtitles.halcyon.guise.death",
+    "sounds": [
+      "halcyon:guise_death"
+    ]
+  },
+  "guise.step": {
+    "subtitle": "subtitles.halcyon.guise.step",
+    "sounds": [
+      "halcyon:guise_step1",
+      "halcyon:guise_step2",
+      "halcyon:guise_step3"
+    ]
+  },
+  "guise.dress": {
+    "subtitle": "subtitles.halcyon.guise.dress",
+    "sounds": [
+      "halcyon:guise_dress"
+    ]
+  },
+  "ending.unzip": {
+    "subtitle": "subtitles.halcyon.ending.unzip",
+    "sounds": [
+      "halcyon:ending_unzip"
+    ]
+  },
+  "ending.peel": {
+    "subtitle": "subtitles.halcyon.ending.peel",
+    "sounds": [
+      "halcyon:ending_peel"
+    ]
   }
 }

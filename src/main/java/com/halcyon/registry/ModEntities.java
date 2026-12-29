@@ -6,6 +6,7 @@ import com.halcyon.entity.Echo;
 import com.halcyon.entity.Ending;
 import com.halcyon.entity.Glutton;
 import com.halcyon.entity.Gullet;
+import com.halcyon.entity.Guise;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Nocturnal;
@@ -79,6 +80,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Glutton>> GLUTTON = ENTITIES.register("glutton",
             () -> EntityType.Builder.of(Glutton::new, MobCategory.MONSTER)
                     .sized(1.35f, 1.95f).eyeHeight(1.8f).clientTrackingRange(8).updateInterval(1).build("glutton"));
+    /** Its own size. While it is in something else's hide it has that one's. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Guise>> GUISE = ENTITIES.register("guise",
+            () -> EntityType.Builder.of(Guise::new, MobCategory.MONSTER)
+                    .sized(0.7f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("guise"));
 
     private ModEntities() {}
 }

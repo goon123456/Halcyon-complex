@@ -1,0 +1,45 @@
+# The Guise: as itself, and as what it pretends to be, with a real cow on the left of the row.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 grass_block
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 6000
+effect give @s resistance 1000 4 true
+summon halcyon:guise ~ ~ ~3 {NoAI:1b,Bare:1b,Rotation:[180f,0f]}
+wait 40
+shot guise_front
+look 0 -12
+tp @s ~ ~ ~1.3
+wait 10
+shot guise_face
+tp @s ~ ~ ~-1.3
+kill @e[type=halcyon:guise]
+wait 5
+summon halcyon:guise ~ ~ ~3 {NoAI:1b,Bare:1b,Rotation:[40f,0f],Pose:"WATCH"}
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+wait 40
+shot guise_back
+log
+tp @e[type=halcyon:guise] ~ 100 ~
+kill @e[type=halcyon:guise]
+time set 6000
+look 0 12
+summon cow ~4 ~ ~5 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:guise ~2 ~ ~5 {NoAI:1b,Look:{id:"minecraft:cow"},Rotation:[180f,0f]}
+summon halcyon:guise ~0 ~ ~5 {NoAI:1b,Look:{id:"minecraft:sheep",Color:15b},Rotation:[180f,0f]}
+summon halcyon:guise ~-2 ~ ~5 {NoAI:1b,Look:{id:"minecraft:pig"},Rotation:[180f,0f]}
+summon halcyon:guise ~-4 ~ ~5 {NoAI:1b,Look:{id:"minecraft:villager",VillagerData:{profession:"minecraft:farmer",level:2,type:"minecraft:plains"}},Rotation:[180f,0f]}
+wait 40
+shot guise_posing
+log
+quit

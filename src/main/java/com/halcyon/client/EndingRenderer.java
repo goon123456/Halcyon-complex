@@ -57,6 +57,10 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        flayed.part((a, b) -> {
+            boolean arms = Math.abs(a.x) > Hide.U * 4 && a.y < Hide.U * 8, other = Math.abs(b.x) > Hide.U * 4 && b.y < Hide.U * 8; // hands were sculpted resting on the hips, and legs on each other
+            return arms != other && Math.min(a.y, b.y) < 0.24f || !arms && !other && Math.max(a.y, b.y) < -Hide.U * 4 && a.x * b.x < 0;
+        });
         stumpPose = new HoundPose(stump);
         HIDES[0] = HIDES[1] = null;
         for (String name : new String[] {"bones", "flayed", "stump"}) for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/" + name + map), texture(name + map));
@@ -91,11 +95,16 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             super.render(ending, yaw, partial, stack, buffers, light);
             return;
         }
-        if (!melting || t < Ending.SKIN + 90) {
+        boolean flaying = scene.kind == Kind.FLAY;
+        if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
-            hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> { if (melting) scene.run(hide.rest, v, t, false); });
+            hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
+                if (melting) scene.run(hide.rest, v, t, false);
+                if (flaying) scene.peel(hide.rest, v, t);
+            });
         }
-        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82) flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> scene.run(flayed.made(), v, t, true));
+        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT)
+            flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> { if (melting) scene.run(flayed.made(), v, t, true); });
         if (melting && t > Ending.FLESH) bones(pose, at, buffers, light, headless);
         for (LastMoments.Stump s : scene.stumps(t)) {
             int bone = bones.bone.get(s.bone());

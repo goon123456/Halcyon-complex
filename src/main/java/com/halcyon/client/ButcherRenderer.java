@@ -48,7 +48,7 @@ public class ButcherRenderer<T extends Butcher> extends EntityRenderer<T> {
         mesh.draw("body", out, light);
         mesh.draw("eyes", out, LightTexture.pack(Math.max(LightTexture.block(light), b.isAlive() ? 14 : 0), LightTexture.sky(light)));
         Wounds.render(b, partial, light, 3, bare -> mesh.draw("body", bare, light));
-        if (b.state() == Butcher.State.KILL) Torn.draw(b.victim(), b, b.getPosition(partial), partial, stack, buffers);
+        if (b.state() == Butcher.State.KILL && b.tearing() != null) Torn.draw(b.victim(), b, b.getPosition(partial), partial, stack, buffers);
         super.render(b, yaw, partial, stack, buffers, light);
     }
 

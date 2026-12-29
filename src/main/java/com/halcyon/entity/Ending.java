@@ -54,7 +54,9 @@ public class Ending extends Entity {
         /** The Inkhound: an arm, the throat, a leg. */
         MAUL(160, 1.45),
         /** Whatever swallowed them: skin first, their face last, and then what is left comes up again. */
-        DIGEST(246, 2);
+        DIGEST(246, 2),
+        /** The Guise: down the back, and then off over the front, like a shirt. */
+        FLAY(172, 0.78);
 
         public final int length;
         private final double far;
@@ -81,6 +83,8 @@ public class Ending extends Entity {
 
     // DIGEST: when the view leaves their eyes, when they go under, when the view leaves the stomach, and when it brings up the bones
     public static final int STRIPPED = 70, UNDER = 128, OUT = 150, VOMIT = 190;
+    // FLAY: the claws go in at the neck, it starts to come away, it is off, and what is left reaches the floor. art/creatures/guise.py has the same
+    public static final int SLIT = 14, PEEL = 44, OFF = 92, DROPPED = 104;
 
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
@@ -198,6 +202,7 @@ public class Ending extends Entity {
             case BEHEAD -> behead(server);
             case MAUL -> maul(server);
             case DIGEST -> digest(server);
+            case FLAY -> flay(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -211,6 +216,7 @@ public class Ending extends Entity {
             case BEHEAD -> 0.18;
             case MAUL -> 0.5;
             case DIGEST -> 0.27;
+            case FLAY -> -0.35;
         };
         if (!Corpses.cover(corpse, this, out(0, 0, middle), getYRot())) corpse = null;
     }
@@ -354,6 +360,40 @@ public class Ending extends Entity {
         }
         if (age > LEG && age < kind().length && age % 6 == 0) bleed(server, out(-0.12, 0.15, 0.50), 0, 0.15, 0.5, 4);
         if (age == kind().length - 30) sound(ModSounds.GROWL.get(), 1.4f, 0.85f);
+    }
+
+    private void flay(ServerLevel server) {
+        if (age == 3) voice(this, ModSounds.ENDING_SCREAM.get(), 1.8f, 0.95f);
+        if (age == SLIT) {
+            sound(ModSounds.ENDING_UNZIP.get(), 2f, 1);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.4f, 1.1f);
+            voice(this, ModSounds.ENDING_SCREAM.get(), 2.5f, 1.12f);
+            bleed(server, out(0, 1.70, -0.14), 0, 0.3, -0.7, 14);
+            gore(0.4f);
+        }
+        if (age > SLIT && age < PEEL && age % 3 == 0) bleed(server, out(0, Mth.lerp((age - SLIT) / (float) (PEEL - SLIT), 1.65f, 0.95f), -0.14), random.nextGaussian() * 0.15, 0.1, -0.45, 6);
+        if (age == PEEL) {
+            sound(ModSounds.ENDING_PEEL.get(), 2.2f, 1);
+            voice(this, ModSounds.ENDING_SCREAM.get(), 2.8f, 1.2f);
+            gore(0.6f);
+        }
+        if (age > PEEL && age < OFF && age % 4 == 0) { // from wherever it is coming away
+            float y = Mth.lerp((age - PEEL) / (float) (OFF - PEEL), 2.0f, 0.4f);
+            for (int s = -1; s <= 1; s += 2) bleed(server, out(s * 0.22, y, 0.02), s * 0.35, -0.2, 0.15, 5);
+        }
+        if (age == PEEL + 16 || age == PEEL + 32) sound(ModSounds.GORE_STRETCH.get(), 1.5f, 1.15f);
+        if (age == OFF) {
+            sound(ModSounds.GORE_TEAR.get(), 1.9f, 1.15f);
+            voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1.05f);
+            bleed(server, out(0, 1.1, 0.12), 0, 0.2, 0.6, 24);
+        }
+        if (age == DROPPED) {
+            sound(ModSounds.GORE_DROP.get(), 1.4f, 0.95f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.7f, 0.85f);
+            bleed(server, out(0, 0.2, -0.3), 0, 0.3, -0.2, 20);
+        }
+        if (age == DROPPED + 16) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 1.05f); // they are not as dead as they should be
+        if (age == DROPPED + 24) sound(ModSounds.GUISE_CALL.get(), 1.5f, 1);
     }
 
     /** Afterwards only a little haze shows that it is not for ever. */

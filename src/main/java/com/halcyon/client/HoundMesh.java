@@ -6,8 +6,10 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiPredicate;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.resources.ResourceLocation;
@@ -79,6 +81,21 @@ public final class HoundMesh {
         try (InputStream in = resources.open(file)) {
             return new HoundMesh(ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN));
         }
+    }
+
+    /** Takes out every triangle with a side whose two ends, as they were made, should not be joined. */
+    void part(BiPredicate<Vector3f, Vector3f> apart) {
+        groups.replaceAll((name, index) -> {
+            int[] kept = new int[index.length];
+            int n = 0;
+            for (int i = 0; i < index.length; i += 3) {
+                Vector3f[] p = new Vector3f[3];
+                for (int k = 0; k < 3; k++) p[k] = new Vector3f(vertex[index[i + k] * 8], vertex[index[i + k] * 8 + 1], vertex[index[i + k] * 8 + 2]);
+                if (apart.test(p[0], p[1]) || apart.test(p[1], p[2]) || apart.test(p[2], p[0])) continue;
+                for (int k = 0; k < 3; k++) kept[n++] = index[i + k];
+            }
+            return Arrays.copyOf(kept, n);
+        });
     }
 
     private static String string(ByteBuffer in) {

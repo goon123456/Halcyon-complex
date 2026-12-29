@@ -42,6 +42,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.GULLET, 0x9C5A50, 0x5A0F14, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> GLUTTON_EGG = ITEMS.register("glutton_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.GLUTTON, 0xA58A62, 0xB84A44, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> GUISE_EGG = ITEMS.register("guise_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.GUISE, 0x6E1512, 0xD8CBB4, new Item.Properties()));
 
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
@@ -56,6 +58,7 @@ public final class ModItems {
             event.accept(ANACONDA_EGG);
             event.accept(GULLET_EGG);
             event.accept(GLUTTON_EGG);
+            event.accept(GUISE_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(CURE);
