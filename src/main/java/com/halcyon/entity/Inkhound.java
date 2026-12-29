@@ -145,7 +145,7 @@ public class Inkhound extends Monster {
         stateTicks = 0;
         coil = 0;
         if (state != State.POUNCE) dodged = null;
-        if (state == State.STALK) patience = 140 + random.nextInt(160);
+        if (state == State.STALK) patience = 100 + random.nextInt(120);
     }
 
     public boolean isSevered(int leg) {
@@ -310,7 +310,7 @@ public class Inkhound extends Monster {
                     faceTarget(target, 25);
                     if (stateTicks == 4 && reach(target) < 1.7) {
                         playSound(ModSounds.BITE.get(), 1.2f, 0.9f + random.nextFloat() * 0.2f);
-                        wound(target, sparing(target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE)), 0.12f);
+                        wound(target, sparing(target, (float) getAttributeValue(Attributes.ATTACK_DAMAGE)), 0.07f);
                         if (target.isAlive() && target.getHealth() <= target.getMaxHealth() * 0.35f && !target.isPassenger()) {
                             pin(target);
                             return;

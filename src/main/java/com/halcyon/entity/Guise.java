@@ -94,8 +94,8 @@ public class Guise extends Butcher implements Maps.Disguised {
     public static boolean canSpawnInTheOpen(EntityType<? extends Guise> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
         if (MobSpawnType.isSpawner(reason)) return true;
-        return Mob.checkMobSpawnRules(type, level, reason, pos, random) && level.canSeeSky(pos) && random.nextInt(3) == 0
-                && level.getLevel().getEntitiesOfClass(Butcher.class, new AABB(pos).inflate(96)).isEmpty();
+        return Mob.checkMobSpawnRules(type, level, reason, pos, random) && level.canSeeSky(pos)
+                && level.getLevel().getEntitiesOfClass(Guise.class, new AABB(pos).inflate(96)).isEmpty();
     }
 
     /** Other monsters shun the light, and the game will not spawn them where they shun to be. This one is out by day like any cow. */

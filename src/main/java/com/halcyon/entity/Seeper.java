@@ -357,8 +357,8 @@ public class Seeper extends Monster {
         /** Opens, then falls forward over whoever is standing there. */
         private void engulf(LivingEntity target) {
             getNavigation().stop();
+            if (stateTicks < ENGULF_REACH + 7) Pursuit.press(Seeper.this, target, 0.4);
             if (stateTicks < ENGULF_REACH) {
-                Pursuit.press(Seeper.this, target, 0.5);
                 faceTarget(target, 14);
                 return;
             }
