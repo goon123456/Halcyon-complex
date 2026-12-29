@@ -2,6 +2,7 @@ package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
 import java.util.HashSet;
@@ -117,11 +118,11 @@ public class Reef extends Butcher {
             enter(State.CHARGE);
             return;
         }
-        if (seen && level && slamCooldown == 0 && gap > 1.2 && gap < 5.5) {
+        if (seen && level && slamCooldown == 0 && gap > 1.2 && gap < 5.5 - 9 * Pursuit.leaving(this, target)) {
             enter(State.SLAM);
             return;
         }
-        go(target.position(), isInWater() ? 1.7 : 1.15);
+        go(Pursuit.cutOff(this, target, Pursuit.HEAVY), isInWater() ? 1.7 : Pursuit.pace(this, target, Pursuit.HEAVY));
     }
 
     /** A straight line, once it has started. Stepping out of the way works, and so does a wall. */
@@ -130,12 +131,12 @@ public class Reef extends Butcher {
         if (stateTicks <= RUN_UP) {
             face(target.position(), 14);
             if (stateTicks == 2) playSound(ModSounds.REEF_GROWL.get(), 2.4f, 1.15f);
-            aim = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+            aim = Pursuit.ahead(target, Math.min(20, gap(target) * 2)).subtract(position()).multiply(1, 0, 1).normalize();
             struck = false;
             return;
         }
         face(position().add(aim.scale(4)), 20);
-        setDeltaMovement(getDeltaMovement().multiply(0.4, 1, 0.4).add(aim.scale(0.36)));
+        setDeltaMovement(getDeltaMovement().multiply(0.4, 1, 0.4).add(aim.scale(0.42)));
         hasImpulse = true;
         for (Player p : level().players()) {
             if (struck || !prey(p) || !getBoundingBox().inflate(0.35, 0, 0.35).move(aim.scale(0.3)).intersects(p.getBoundingBox())) continue;
@@ -151,7 +152,7 @@ public class Reef extends Butcher {
             playSound(ModSounds.REEF_SLAM.get(), 1.8f, 0.9f);
             level().broadcastEntityEvent(this, EVENT_FLINCH);
         }
-        if (!wall && !struck && stateTicks < RUN_UP + 30) return;
+        if (!wall && !struck && stateTicks < RUN_UP + 38) return;
         chargeCooldown = 130 + random.nextInt(60);
         strikeCooldown = Math.max(strikeCooldown, 14);
         enter(wall || !struck ? State.DAZED : State.CHASE);
@@ -160,12 +161,13 @@ public class Reef extends Butcher {
     /** Both fists and all of its weight. What goes along the floor from there can be jumped. */
     private void slam() {
         getNavigation().stop();
+        if (stateTicks < SLAM_LANDS - 1 && getTarget() != null) Pursuit.press(this, getTarget(), 1);
         if (stateTicks == 1) {
             clear.clear();
             for (Player p : level().players()) {
                 double d = gap(p);
                 if (!prey(p) || d > WAVE_REACH || !hasLineOfSight(p) || !Prompts.free(p)) continue;
-                int arrives = SLAM_LANDS + (int) (d / WAVE);
+                int arrives = SLAM_LANDS + (int) (d / (WAVE - Math.min(0.3, Pursuit.leaving(this, p)))); // the wave has to catch up with them
                 Prompts.timing(p, this, Prompts.Action.JUMP, arrives, Mth.clamp((arrives - 10f) / arrives, 0.3f, 0.7f), 0.96f, "wave", ok -> {
                     if (ok) clear.add(p.getUUID());
                 });

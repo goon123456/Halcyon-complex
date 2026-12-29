@@ -2,6 +2,7 @@ package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.PinPayload;
 import com.halcyon.registry.ModParticles;
@@ -366,7 +367,7 @@ public class Moth extends Monster {
                 return;
             }
             if (hugCooldown > 0 && d < 6) getNavigation().stop(); // not yet
-            else go(target.position(), sees && d < 6 ? 1.25 : 1.0);
+            else go(Pursuit.cutOff(Moth.this, target, 5.4), Pursuit.pace(Moth.this, target, 5.4));
         }
 
         /** Being looked at. It stands with its wings closed and waits, and if that takes too long it leaves. */
@@ -375,16 +376,17 @@ public class Moth extends Monster {
             getLookControl().setLookAt(target, 6, 20);
             faceTarget(target, 3);
             watched = watchedBy(target) ? watched + 1 : Math.max(0, watched - 4);
-            if (watched > 110 && canVeil()) enter(State.VEIL);
+            if (watched > 60 && canVeil()) enter(State.VEIL);
             else if (stateTicks > 8 && watched == 0 || gap(target) < 3 || watched > 160) enter(State.STALK);
         }
 
         private void hug(LivingEntity target) {
             getNavigation().stop();
+            if (stateTicks < HUG_CLOSES - 3) Pursuit.press(Moth.this, target, 0.5);
             if (stateTicks < HUG_CLOSES) faceTarget(target, 14);
             if (stateTicks == HUG_CLOSES - 3) {
-                Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
-                setDeltaMovement(to.normalize().scale(Math.min(0.55, 0.12 + to.length() * 0.18)).add(0, getDeltaMovement().y, 0));
+                Vec3 to = Pursuit.ahead(target, 4).subtract(position()).multiply(1, 0, 1);
+                setDeltaMovement(to.normalize().scale(Math.min(0.62, 0.12 + to.length() * 0.18)).add(0, getDeltaMovement().y, 0));
                 hasImpulse = true;
             }
             if (stateTicks >= HUG_CLOSES && stateTicks < HUG_CLOSES + 5 && gap(target) < 0.95 && Math.abs(target.getY() - getY()) < 1.3 && ahead(target)) {

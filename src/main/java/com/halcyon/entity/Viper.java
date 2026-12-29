@@ -4,6 +4,7 @@ import com.halcyon.blood.Blood;
 import com.halcyon.Halcyon;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pulse;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.hunt.Venom;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
@@ -92,7 +93,7 @@ public class Viper extends Monster {
     private final Deque<Vec3> track = new ArrayDeque<>();
     private int still = 100;
 
-    private int stateTicks, alert, unseen, unwatched, patience, strikeCooldown, flinchCooldown;
+    private int stateTicks, alert, unseen, unwatched, patience, bold, strikeCooldown, flinchCooldown;
     private int drawFor, flight, askAt, breaths, asked;
     private boolean asking, parried;
     private float grip;
@@ -272,6 +273,7 @@ public class Viper extends Monster {
             if (busy()) return;
             if (strikeCooldown > 0) strikeCooldown--;
             if (alert > 0) alert--;
+            if (bold > 0) bold--;
             LivingEntity target = getTarget();
             if (target != null && !prey(target)) {
                 boolean had = state() == State.HOLD || state() == State.SQUEEZE;
@@ -325,7 +327,7 @@ public class Viper extends Monster {
             if (sees && d < 14) face(target.position(), 4);
             if (sees && d < 9 && watchedBy(target) && stateTicks > 10) startle();
             else if (sees && d < 5.5 && strikeCooldown == 0) wind(target);
-            else if (spent(target) || alert > 0 && d > REACH && stateTicks > 50 || stateTicks > 500) enter(State.STALK);
+            else if (spent(target) || (alert > 0 || Pulse.moving((Player) target)) && d > 5.5 && stateTicks > 15 || stateTicks > 500) enter(State.STALK);
         }
 
         private void roam(@Nullable LivingEntity target) {
@@ -350,7 +352,7 @@ public class Viper extends Monster {
                 wrap(target);
                 return;
             }
-            if (!weak && sees && d < 12 && watchedBy(target)) {
+            if (!weak && sees && bold == 0 && d < 12 && watchedBy(target)) {
                 startle();
                 return;
             }
@@ -358,7 +360,7 @@ public class Viper extends Monster {
                 wind(target);
                 return;
             }
-            go(target.position(), weak ? 1.0 : d > 12 ? 1.35 : 1.1);
+            go(Pursuit.cutOff(Viper.this, target, 6), Pursuit.pace(Viper.this, target, weak ? Pursuit.HEAVY : d > 12 ? 7 : 5.6));
             if (stateTicks % 26 == 3) playSound(ModSounds.VIPER_SLIDE.get(), 0.6f, 0.95f + random.nextFloat() * 0.1f);
         }
 
@@ -366,11 +368,11 @@ public class Viper extends Monster {
             getNavigation().stop();
             enter(State.REAR);
             unwatched = 0;
-            patience = 200 + random.nextInt(140);
+            patience = 80 + random.nextInt(60);
             playSound(ModSounds.VIPER_HOOD.get(), 1.4f, 0.95f + random.nextFloat() * 0.1f);
         }
 
-        /** Up, with its hood open, face to face. As long as they look at it and only back away, it lets them. */
+        /** Up, with its hood open, face to face. Looking at it holds it there for a while. Backing away brings it on. */
         private void rear(@Nullable LivingEntity target) {
             getNavigation().stop();
             if (target == null) {
@@ -382,8 +384,10 @@ public class Viper extends Monster {
             double d = distanceTo(target);
             boolean sees = hasLineOfSight(target);
             unwatched = watchedBy(target) ? 0 : unwatched + 1;
-            if (!sees || d > 12) {
-                if (stateTicks > 50 && unwatched > 15 || stateTicks > 160) enter(State.STALK);
+            if (!sees || d > REACH + 0.5) {
+                if (stateTicks < 30) return;
+                bold = 160; // being looked at does not stop it twice
+                enter(State.STALK);
                 return;
             }
             if (spent(target)) {
@@ -413,8 +417,10 @@ public class Viper extends Monster {
                 return;
             }
             face(target.position(), 14);
+            Pursuit.press(Viper.this, target, 3);
             if (stateTicks < drawFor) return;
-            aim = target.position().subtract(position());
+            flight = Math.max(2, Mth.ceil((flat(target) - BITE + 0.2) / SPEED));
+            aim = Pursuit.ahead(target, flight).subtract(position());
             double far = aim.horizontalDistance();
             if (far > REACH + 1.5) aim = aim.scale((REACH + 1.5) / far);
             enter(State.STRIKE);
@@ -511,7 +517,7 @@ public class Viper extends Monster {
             }
             double d = distanceTo(target);
             boolean weak = spent(target);
-            if (stateTicks > (weak ? 160 : 420) || stateTicks > 60 && Venom.doses(target) == 0) {
+            if (stateTicks > (weak ? 60 : 160) || stateTicks > 60 && Venom.doses(target) == 0) {
                 enter(State.STALK);
                 return;
             }

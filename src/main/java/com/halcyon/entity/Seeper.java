@@ -3,6 +3,7 @@ package com.halcyon.entity;
 import com.halcyon.blood.Blood;
 import com.halcyon.Halcyon;
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.PinPayload;
 import com.halcyon.registry.ModSounds;
@@ -342,7 +343,7 @@ public class Seeper extends Monster {
                 enter(State.SEARCH);
                 return;
             }
-            go(target.position(), 1.0);
+            go(Pursuit.cutOff(Seeper.this, target, Pursuit.HEAVY), Pursuit.pace(Seeper.this, target, Pursuit.HEAVY));
             maybeSpeak(target);
             double d = gap(target);
             boolean level = Math.abs(target.getY() - getY()) < 1.6;
@@ -357,12 +358,13 @@ public class Seeper extends Monster {
         private void engulf(LivingEntity target) {
             getNavigation().stop();
             if (stateTicks < ENGULF_REACH) {
+                Pursuit.press(Seeper.this, target, 0.5);
                 faceTarget(target, 14);
                 return;
             }
             if (stateTicks == ENGULF_REACH) {
-                Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
-                setDeltaMovement(to.normalize().scale(Math.min(0.62, 0.18 + to.length() * 0.2)).add(0, getDeltaMovement().y, 0));
+                Vec3 to = Pursuit.ahead(target, 4).subtract(position()).multiply(1, 0, 1);
+                setDeltaMovement(to.normalize().scale(Math.min(0.72, 0.18 + to.length() * 0.2)).add(0, getDeltaMovement().y, 0));
                 hasImpulse = true;
             }
             if (stateTicks <= ENGULF_REACH + 6 && gap(target) < 0.75 && Math.abs(target.getY() - getY()) < 1.4 && ahead(target)) {
@@ -419,6 +421,7 @@ public class Seeper extends Monster {
                         });
             }
             if (stateTicks == 2) playSound(ModSounds.SEEPER_RISE.get(), 1.4f, 1.15f);
+            if (stateTicks < SLAM_LANDS - 1) Pursuit.press(Seeper.this, target, 1.2);
             if (stateTicks < SLAM_LANDS - 5) faceTarget(target, 10);
             if (stateTicks == SLAM_LANDS) wave();
             if (stateTicks > 34) {
