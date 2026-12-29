@@ -4,8 +4,10 @@ import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Inkhound.State;
 import com.halcyon.entity.Moth;
+import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.Viper;
+import com.halcyon.hunt.Scent;
 import com.halcyon.hunt.Venom;
 import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
@@ -33,7 +35,7 @@ public final class Senses {
     private static int beat, whisper = 300;
     private static float pulse, ringing, ringingOld;
     private static int pulseAge = 100;
-    private static float venom, venomOld;
+    private static float venom, venomOld, scent, scentOld;
 
     private Senses() {}
 
@@ -58,6 +60,11 @@ public final class Senses {
     /** 0 to 1: how much of the Viper's venom is at work. */
     public static float venom(float partial) {
         return Mth.lerp(partial, venomOld, venom);
+    }
+
+    /** 0 to 1: how much of what the Rosemaw breathes out the player has breathed in. */
+    public static float scent(float partial) {
+        return Mth.lerp(partial, scentOld, scent);
     }
 
     private static void ear(Minecraft mc) {
@@ -106,14 +113,14 @@ public final class Senses {
 
     private static LivingEntity holder() {
         Minecraft mc = Minecraft.getInstance();
-        return pin >= 0 && mc.level != null && mc.level.getEntity(pin) instanceof LivingEntity h && h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth || h instanceof Viper) ? h : null;
+        return pin >= 0 && mc.level != null && mc.level.getEntity(pin) instanceof LivingEntity h && h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth || h instanceof Viper || h instanceof Rosemaw) ? h : null;
     }
 
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
-            infection = infectionShown = infectionOld = threat = gore = goreOld = inside = insideOld = wrapped = wrappedOld = venom = venomOld = 0;
+            infection = infectionShown = infectionOld = threat = gore = goreOld = inside = insideOld = wrapped = wrappedOld = venom = venomOld = scent = scentOld = 0;
             if (ringing > 0) { // put the volume back
                 ringing = 0.001f;
                 ear(mc);
@@ -133,6 +140,8 @@ public final class Senses {
 
         venomOld = venom;
         venom += (Venom.doses(player) / (float) Venom.FULL - venom) * 0.025f;
+        scentOld = scent;
+        scent += (Scent.depth(player) / (float) Scent.FULL - scent) * 0.03f;
 
         float near = 0;
         for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, player.getBoundingBox().inflate(40))) {
@@ -148,6 +157,8 @@ public final class Senses {
             if (e.isAlive() && e.state().ordinal() >= Echo.State.CHASE.ordinal()) near = Math.max(near, 1 - e.distanceTo(player) / 30);
         for (Viper v : mc.level.getEntitiesOfClass(Viper.class, player.getBoundingBox().inflate(20))) // coiled or waiting, it gives nothing away
             if (v.isAlive() && v.state().ordinal() >= Viper.State.REAR.ordinal()) near = Math.max(near, 1 - v.distanceTo(player) / 24);
+        for (Rosemaw r : mc.level.getEntitiesOfClass(Rosemaw.class, player.getBoundingBox().inflate(14))) // hidden, only its voice gives it away
+            if (r.isAlive() && r.isOpen()) near = Math.max(near, 0.8f * (1 - r.distanceTo(player) / 16));
         threat += (near - threat) * 0.05f;
 
         LivingEntity h = holder();
@@ -169,6 +180,11 @@ public final class Senses {
             }
             Vec3 eye = player.getEyePosition();
             for (int i = 0; i < 3; i++) mc.level.addParticle(ModParticles.MOTE.get(), eye.x + (RANDOM.nextFloat() - 0.5) * 1.2, eye.y + RANDOM.nextFloat() * 0.8 - 0.1, eye.z + (RANDOM.nextFloat() - 0.5) * 1.2, 0, -0.004, 0);
+        } else if (h instanceof Rosemaw) {
+            if (--muffled <= 0) {
+                muffled = 72;
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.ROSEMAW_INSIDE.get(), 1f, 1f));
+            }
         } else muffled = 0;
         wrappedOld = wrapped;
         wrapped += ((h instanceof Moth ? 1 : 0) - wrapped) * 0.18f;
@@ -181,6 +197,11 @@ public final class Senses {
             Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(0.5)).add(0, 1.4, 0).subtract(player.getEyePosition());
             player.setYRot(player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f - player.getYRot()) * 0.14f);
             player.setXRot(Mth.lerp(0.14f, player.getXRot(), 14f));
+        }
+        if (h instanceof Rosemaw) { // straight into it
+            Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(0.30)).add(0, 1.60, 0).subtract(player.getEyePosition());
+            player.setYRot(player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f - player.getYRot()) * 0.25f);
+            player.setXRot(Mth.lerp(0.25f, player.getXRot(), 2f));
         }
         if (h instanceof Viper v) { // face to face
             boolean end = v.state() == Viper.State.SQUEEZE;

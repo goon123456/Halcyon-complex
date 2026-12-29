@@ -1,0 +1,66 @@
+# Clean pictures of the Rosemaw: shut, open, face, from the side, reaching, hidden by day and by night, half hidden, dead.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 6000
+summon halcyon:rosemaw ~ ~ ~2.6 {NoAI:1b,Rotation:[180f,0f],Colour:1f,Tags:["a"]}
+look 0 4
+wait 50
+shot r_shut
+fps shut
+tp @e[tag=a] ~ ~ ~1.25 160 0
+look 0 -4
+wait 25
+shot r_face
+tp @e[tag=a] ~ 0 ~-60
+summon halcyon:rosemaw ~ ~ ~2.5 {NoAI:1b,Rotation:[180f,0f],Pose:"OPEN",Tags:["b"]}
+look 0 4
+wait 40
+shot r_open
+tp @e[tag=b] ~ ~ ~1.3 180 0
+look 0 0
+wait 25
+shot r_maw
+tp @e[tag=b] ~ ~ ~2.4 95 0
+look 0 6
+wait 25
+shot r_side
+tp @e[tag=b] ~ 0 ~-60
+summon halcyon:rosemaw ~ ~ ~2.6 {NoAI:1b,Rotation:[150f,0f],Tags:["c"]}
+look 0 4
+wait 40
+shot r_hidden
+data merge entity @e[tag=c,limit=1] {Colour:0.5f}
+wait 30
+shot r_half
+tp @e[tag=c] ~ 0 ~-60
+summon halcyon:rosemaw ~ ~ ~2.4 {NoAI:1b,Rotation:[100f,0f],Pose:"BREATHE",Colour:1f,Tags:["d"]}
+wait 30
+shot r_breathe
+tp @e[tag=d] ~ 0 ~-60
+time set 18000
+setblock ~2 ~ ~2 torch
+setblock ~-2 ~ ~1 torch
+summon halcyon:rosemaw ~ ~ ~2.8 {NoAI:1b,Rotation:[190f,0f],Tags:["e"]}
+look 0 6
+wait 60
+shot r_night_hidden
+data merge entity @e[tag=e,limit=1] {Colour:1f,Pose:"OPEN"}
+wait 40
+shot r_night
+kill @e[tag=e]
+look 0 20
+wait 55
+shot r_dead
+quit

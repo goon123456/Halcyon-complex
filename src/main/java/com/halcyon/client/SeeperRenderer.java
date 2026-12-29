@@ -126,7 +126,13 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
         WAITING.clear();
     }
 
-    private static void copyScreen() {
+    /** For shaders that paint in what is behind: samplers 5 and 6, colour and depth. */
+    static void bindBehind() {
+        RenderSystem.setShaderTexture(5, behind.getColorTextureId());
+        RenderSystem.setShaderTexture(6, behind.getDepthTextureId());
+    }
+
+    static void copyScreen() {
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         if (behind == null) {
             behind = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
@@ -182,8 +188,7 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
                     .setTextureState(new TextureStateShard(GEL_COLOR, false, false))
                     .setTexturingState(new TexturingStateShard("halcyon_seeper_gel_maps", () -> {
                         RenderSystem.setShaderTexture(3, GEL_NORMAL);
-                        RenderSystem.setShaderTexture(5, behind.getColorTextureId());
-                        RenderSystem.setShaderTexture(6, behind.getDepthTextureId());
+                        bindBehind();
                     }, () -> {}))
                     .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(false));
         }

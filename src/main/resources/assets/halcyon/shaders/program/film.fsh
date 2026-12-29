@@ -9,6 +9,7 @@ uniform float Infection;
 uniform float Gore;
 uniform float Ringing;
 uniform float Venom;
+uniform float Scent;
 uniform float Clock;
 
 in vec2 texCoord;
@@ -70,6 +71,22 @@ void main() {
         float g = dot(col, vec3(0.299, 0.587, 0.114));
         col = mix(col, g * vec3(0.95, 1.06, 0.62), 0.55 * Venom);
         col *= 1.0 - Venom * (0.80 + 0.15 * beat) * smoothstep(0.42 - 0.34 * Venom, 0.62 - 0.22 * Venom, sqrt(r2) + 0.03 * beat);
+    }
+
+    // Roses: nothing hurts. The far parts go soft and pink, light spreads, and it is hard to care about the edges.
+    if (Scent > 0.004) {
+        float edge = smoothstep(0.0, 0.40, r2), breath = 0.5 + 0.5 * sin(Clock * 1.7);
+        vec3 soft = vec3(0.0);
+        for (int i = 0; i < 12; i++) {
+            float t = float(i) * 2.3999, r = sqrt((float(i) + 0.5) / 12.0);
+            soft += texture(DiffuseSampler, uv + vec2(cos(t), sin(t) * aspect) * r * 0.013 * Scent * (0.35 + edge)).rgb;
+        }
+        soft /= 12.0;
+        col = mix(col, max(soft, col * 0.75), clamp(Scent * (0.45 + edge), 0.0, 0.95));
+        float g = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, mix(vec3(g), col, 0.55) * vec3(1.20, 0.90, 0.98), 0.75 * Scent);
+        float veil = fbm(c * vec2(aspect, 1.0) * 2.4 + vec2(Clock * 0.05, -Clock * 0.08));
+        col += vec3(0.105, 0.022, 0.040) * Scent * edge * (0.35 + 0.9 * veil + 0.35 * breath);
     }
 
     // Bright things bleed a little into the dark around them.

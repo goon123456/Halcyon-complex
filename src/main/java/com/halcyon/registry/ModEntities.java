@@ -4,6 +4,7 @@ import com.halcyon.Halcyon;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
+import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.Viper;
 import net.minecraft.core.registries.Registries;
@@ -35,6 +36,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Viper>> VIPER = ENTITIES.register("viper",
             () -> EntityType.Builder.of(Viper::new, MobCategory.MONSTER)
                     .sized(0.8f, 0.8f).eyeHeight(0.7f).clientTrackingRange(8).updateInterval(1).build("viper"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Rosemaw>> ROSEMAW = ENTITIES.register("rosemaw",
+            () -> EntityType.Builder.of(Rosemaw::new, MobCategory.MONSTER)
+                    .sized(0.65f, 1.95f).eyeHeight(1.75f).clientTrackingRange(8).updateInterval(1).build("rosemaw"));
 
     private ModEntities() {}
 }

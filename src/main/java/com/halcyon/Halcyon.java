@@ -4,6 +4,7 @@ import com.halcyon.command.HalcyonCommand;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
+import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.Viper;
 import com.halcyon.hunt.GunHits;
@@ -82,6 +83,7 @@ public class Halcyon {
         event.put(ModEntities.MOTH.get(), Moth.createAttributes().build());
         event.put(ModEntities.ECHO.get(), Echo.createAttributes().build());
         event.put(ModEntities.VIPER.get(), Viper.createAttributes().build());
+        event.put(ModEntities.ROSEMAW.get(), Rosemaw.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -95,6 +97,8 @@ public class Halcyon {
                 Echo::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.VIPER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Viper::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.ROSEMAW.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Rosemaw::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onPayloads(RegisterPayloadHandlersEvent event) {

@@ -345,5 +345,64 @@
     "sounds": [
       "halcyon:prompt_kick"
     ]
+  },
+  "rosemaw.whisper": {
+    "subtitle": "subtitles.halcyon.rosemaw.whisper",
+    "sounds": [
+      "halcyon:rosemaw_whisper1",
+      "halcyon:rosemaw_whisper2",
+      "halcyon:rosemaw_whisper3",
+      "halcyon:rosemaw_whisper4"
+    ]
+  },
+  "rosemaw.breath": {
+    "subtitle": "subtitles.halcyon.rosemaw.breath",
+    "sounds": [
+      "halcyon:rosemaw_breath1",
+      "halcyon:rosemaw_breath2"
+    ]
+  },
+  "rosemaw.bloom": {
+    "subtitle": "subtitles.halcyon.rosemaw.bloom",
+    "sounds": [
+      "halcyon:rosemaw_bloom"
+    ]
+  },
+  "rosemaw.puff": {
+    "subtitle": "subtitles.halcyon.rosemaw.puff",
+    "sounds": [
+      "halcyon:rosemaw_puff"
+    ]
+  },
+  "rosemaw.reach": {
+    "subtitle": "subtitles.halcyon.rosemaw.reach",
+    "sounds": [
+      "halcyon:rosemaw_reach"
+    ]
+  },
+  "rosemaw.inside": {
+    "subtitle": "subtitles.halcyon.rosemaw.inside",
+    "sounds": [
+      "halcyon:rosemaw_inside"
+    ]
+  },
+  "rosemaw.wilt": {
+    "subtitle": "subtitles.halcyon.rosemaw.wilt",
+    "sounds": [
+      "halcyon:rosemaw_wilt"
+    ]
+  },
+  "rosemaw.hurt": {
+    "subtitle": "subtitles.halcyon.rosemaw.hurt",
+    "sounds": [
+      "halcyon:rosemaw_hurt1",
+      "halcyon:rosemaw_hurt2"
+    ]
+  },
+  "rosemaw.death": {
+    "subtitle": "subtitles.halcyon.rosemaw.death",
+    "sounds": [
+      "halcyon:rosemaw_death"
+    ]
   }
 }

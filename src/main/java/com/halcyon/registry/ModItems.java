@@ -26,6 +26,9 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> VIPER_EGG = ITEMS.register("viper_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.VIPER, 0x2C3A20, 0xC4E035, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> ROSEMAW_EGG = ITEMS.register("rosemaw_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.ROSEMAW, 0xC9788A, 0xE8B83A, new Item.Properties()));
+
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(INKHOUND_EGG);
@@ -33,6 +36,7 @@ public final class ModItems {
             event.accept(MOTH_EGG);
             event.accept(ECHO_EGG);
             event.accept(VIPER_EGG);
+            event.accept(ROSEMAW_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);

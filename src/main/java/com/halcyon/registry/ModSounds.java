@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -61,6 +61,16 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_CRUSH = register("viper.crush");
     public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_HURT = register("viper.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_DEATH = register("viper.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_WHISPER = register("rosemaw.whisper");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_BREATH = register("rosemaw.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_BLOOM = register("rosemaw.bloom");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_PUFF = register("rosemaw.puff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_REACH = register("rosemaw.reach");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_INSIDE = register("rosemaw.inside");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_WILT = register("rosemaw.wilt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_HURT = register("rosemaw.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_DEATH = register("rosemaw.death");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT = register("prompt.ask");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_GOOD = register("prompt.good");

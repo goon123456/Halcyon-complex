@@ -6,6 +6,7 @@ import com.halcyon.entity.HoundPart;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.MothPart;
+import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.SeeperPart;
 import com.halcyon.entity.Viper;
@@ -34,7 +35,8 @@ public final class GunHits {
         Moth moth = hurt instanceof Moth m ? m : hurt instanceof MothPart p ? p.getParent() : null;
         Echo echo = hurt instanceof Echo e ? e : hurt instanceof EchoPart p ? p.getParent() : null;
         Viper viper = hurt instanceof Viper v ? v : hurt instanceof ViperPart p ? p.getParent() : null;
-        if (hound == null && seeper == null && moth == null && echo == null && viper == null) return;
+        Rosemaw rose = hurt instanceof Rosemaw r ? r : null;
+        if (rose == null && hound == null && seeper == null && moth == null && echo == null && viper == null) return;
         Entity bullet = event.getBullet();
         Vec3 dir = bullet.getDeltaMovement();
         if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
@@ -60,6 +62,14 @@ public final class GunHits {
             Viper.Zone zone = viper.shot(bullet.position(), dir.normalize());
             event.setHeadshot(zone == Viper.Zone.HEAD);
             if (zone != Viper.Zone.HEAD) event.setBaseAmount(event.getBaseAmount() * (zone == Viper.Zone.HOOD ? 0.8f : 0.55f));
+            return;
+        }
+        if (rose != null) { // closed, its head is only petals. Open, that is the inside of it, and it lets go of whatever it was doing
+            boolean open = rose.isOpen();
+            Rosemaw.Zone zone = rose.shot(bullet.position(), dir.normalize(), event.getAttacker());
+            event.setHeadshot(zone == Rosemaw.Zone.HEAD && open);
+            if (zone != Rosemaw.Zone.HEAD) event.setBaseAmount(event.getBaseAmount() * 0.8f);
+            else if (open) rose.shotOpen();
             return;
         }
         BodyZone zone = BodyZone.along(hound, bullet.position(), dir.normalize());
