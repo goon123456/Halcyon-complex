@@ -113,8 +113,11 @@ final class DevShots {
 
     /** One line for each sound: picture, file, how loud, how high, how far, and how much to the right. */
     private static void heard(net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent event) {
-        if (film == null) return;
         var s = event.getSound();
+        if (film == null) {
+            if (s.getSound().getLocation().getNamespace().equals(Halcyon.MODID)) Halcyon.LOGGER.info("CHECK heard {} volume {} pitch {}", s.getSound().getLocation().getPath(), String.format("%.2f", s.getVolume()), String.format("%.2f", s.getPitch()));
+            return;
+        }
         var ear = Minecraft.getInstance().gameRenderer.getMainCamera();
         net.minecraft.world.phys.Vec3 to = new net.minecraft.world.phys.Vec3(s.getX(), s.getY(), s.getZ()).subtract(ear.getPosition());
         boolean flat = s.isRelative() || s.getAttenuation() == net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE;

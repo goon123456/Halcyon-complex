@@ -111,7 +111,7 @@ public class Inkhound extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 130).add(Attributes.ARMOR, 3).add(Attributes.MOVEMENT_SPEED, 0.26)
+                .add(Attributes.MAX_HEALTH, 650).add(Attributes.ARMOR, 3).add(Attributes.MOVEMENT_SPEED, 0.26)
                 .add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1.1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.7).add(Attributes.SAFE_FALL_DISTANCE, 9);
     }

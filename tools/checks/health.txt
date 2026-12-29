@@ -1,0 +1,17 @@
+# How much each of them can take: all eight in a row, asked one at a time.
+wait 60
+gamerule doMobSpawning false
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+tp @s ~ 200 ~ 0 5
+wait 40
+summon halcyon:inkhound ~-9 ~ ~6 {NoAI:1b}
+summon halcyon:seeper ~-6 ~ ~6 {NoAI:1b}
+summon halcyon:moth ~-3 ~ ~6 {NoAI:1b}
+summon halcyon:echo ~ ~ ~6 {NoAI:1b}
+summon halcyon:viper ~3 ~ ~6 {NoAI:1b}
+summon halcyon:rosemaw ~6 ~ ~6 {NoAI:1b}
+summon halcyon:nocturnal ~9 ~ ~6 {NoAI:1b}
+summon halcyon:reef ~12 ~ ~6 {NoAI:1b}
+wait 40
+log
+quit
