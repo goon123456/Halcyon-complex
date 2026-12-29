@@ -2,8 +2,10 @@ package com.halcyon.client;
 
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Inkhound.State;
+import com.halcyon.entity.Moth;
 import com.halcyon.entity.Seeper;
 import com.halcyon.network.StrugglePayload;
+import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -24,7 +26,7 @@ public final class Senses {
     private static float infection, infectionShown, infectionOld;
     private static float threat, gore, goreOld;
     private static int pin = -1;
-    private static float inside, insideOld;
+    private static float inside, insideOld, wrapped, wrappedOld;
     private static boolean jumped;
     private static int muffled;
     private static int beat, whisper = 300;
@@ -63,20 +65,25 @@ public final class Senses {
         return Mth.lerp(partial, insideOld, inside);
     }
 
+    /** 0 to 1: how far a Moth's wings have closed around the player. */
+    public static float wrapped(float partial) {
+        return Mth.lerp(partial, wrappedOld, wrapped);
+    }
+
     static boolean heldBy(LivingEntity creature) {
         return pin >= 0 && creature.getId() == pin;
     }
 
     private static LivingEntity holder() {
         Minecraft mc = Minecraft.getInstance();
-        return pin >= 0 && mc.level != null && mc.level.getEntity(pin) instanceof LivingEntity h && h.isAlive() && (h instanceof Inkhound || h instanceof Seeper) ? h : null;
+        return pin >= 0 && mc.level != null && mc.level.getEntity(pin) instanceof LivingEntity h && h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth) ? h : null;
     }
 
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
-            infection = infectionShown = infectionOld = threat = gore = goreOld = inside = insideOld = 0;
+            infection = infectionShown = infectionOld = threat = gore = goreOld = inside = insideOld = wrapped = wrappedOld = 0;
             pin = -1;
             Gloom.reset();
             return;
@@ -96,6 +103,8 @@ public final class Senses {
         }
         for (Seeper s : mc.level.getEntitiesOfClass(Seeper.class, player.getBoundingBox().inflate(24)))
             if (s.isAlive() && s.state().ordinal() >= Seeper.State.PURSUE.ordinal()) near = Math.max(near, 1 - s.distanceTo(player) / 24);
+        for (Moth m : mc.level.getEntitiesOfClass(Moth.class, player.getBoundingBox().inflate(16))) // you hardly notice it until it is close
+            if (m.isAlive() && m.state().ordinal() >= Moth.State.STALK.ordinal()) near = Math.max(near, 0.6f * (1 - m.distanceTo(player) / 16));
         threat += (near - threat) * 0.05f;
 
         LivingEntity h = holder();
@@ -110,7 +119,21 @@ public final class Senses {
                 muffled = 68;
                 mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SEEPER_INSIDE.get(), 1f, 1f));
             }
+        } else if (h instanceof Moth) {
+            if (--muffled <= 0) {
+                muffled = 72;
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.MOTH_INSIDE.get(), 1f, 1f));
+            }
+            Vec3 eye = player.getEyePosition();
+            for (int i = 0; i < 3; i++) mc.level.addParticle(ModParticles.MOTE.get(), eye.x + (RANDOM.nextFloat() - 0.5) * 1.2, eye.y + RANDOM.nextFloat() * 0.8 - 0.1, eye.z + (RANDOM.nextFloat() - 0.5) * 1.2, 0, -0.004, 0);
         } else muffled = 0;
+        wrappedOld = wrapped;
+        wrapped += ((h instanceof Moth ? 1 : 0) - wrapped) * 0.18f;
+        if (h instanceof Moth) { // it lifts your face to its own
+            Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(0.25)).add(0, 1.72, 0).subtract(player.getEyePosition());
+            player.setYRot(player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f - player.getYRot()) * 0.2f);
+            player.setXRot(Mth.lerp(0.2f, player.getXRot(), -4f));
+        }
         if (h instanceof Seeper) { // it turns you towards the one who was here first, but you can fight it
             Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(0.5)).add(0, 1.4, 0).subtract(player.getEyePosition());
             player.setYRot(player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f - player.getYRot()) * 0.14f);
@@ -137,7 +160,7 @@ public final class Senses {
     static void onInput(MovementInputUpdateEvent event) {
         LivingEntity holder = holder();
         var in = event.getInput();
-        if (holder instanceof Seeper && in.jumping && !jumped) PacketDistributor.sendToServer(new StrugglePayload());
+        if ((holder instanceof Seeper || holder instanceof Moth) && in.jumping && !jumped) PacketDistributor.sendToServer(new StrugglePayload());
         jumped = in.jumping;
         if (holder == null) return;
         in.forwardImpulse = in.leftImpulse = 0;

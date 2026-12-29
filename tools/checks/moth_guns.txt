@@ -1,0 +1,51 @@
+# Bullets in the body and head, then in the wings until it can no longer vanish.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+gamemode creative @s
+time set 6000
+summon halcyon:moth ~ ~ ~5 {NoAI:1b,Rotation:[180f,0f],Tags:["a"]}
+gun tacz:ak47
+wait 40
+log
+fire CHEST 8
+log
+fire HEAD 8
+log
+fire BELLY 30
+log
+gun tacz:ak47
+wait 30
+fire BELLY 40
+log
+shot g_torn
+kill @e[tag=a]
+wait 130
+gamemode survival @s
+effect give @s resistance 1000 4 true
+summon halcyon:moth ~ ~ ~9 {Rotation:[180f,0f]}
+summon halcyon:moth ~6 ~ ~14 {Rotation:[180f,0f],TornWings:1f}
+gun tacz:ak47
+wait 20
+log
+fire CHEST 14
+log
+watch 12
+log
+shot g_veil
+watch 20
+log
+fire CHEST 60
+log
+wait 60
+log
+quit

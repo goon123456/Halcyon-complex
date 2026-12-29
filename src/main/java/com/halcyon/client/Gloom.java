@@ -61,6 +61,13 @@ public final class Gloom {
             event.setCanceled(true);
             return;
         }
+        float wrapped = Senses.wrapped((float) event.getPartialTick());
+        if (wrapped > 0.02f) { // nothing past the wings
+            event.setFarPlaneDistance(Mth.lerp(wrapped, Math.min(event.getFarPlaneDistance(), 24), 3.4f));
+            event.setNearPlaneDistance(Mth.lerp(wrapped, 4, 0.2f));
+            event.setCanceled(true);
+            return;
+        }
         float k = ClientConfig.FOG.get().floatValue() * Math.max(dread, 0.10f);
         float hunted = Senses.threat() * ClientConfig.FOG.get().floatValue();
         float far = Mth.lerp(k, event.getFarPlaneDistance(), Math.min(event.getFarPlaneDistance(), 46));
@@ -80,5 +87,9 @@ public final class Gloom {
         event.setRed(Mth.lerp(inside, event.getRed(), 0.022f));
         event.setGreen(Mth.lerp(inside, event.getGreen(), 0.105f));
         event.setBlue(Mth.lerp(inside, event.getBlue(), 0.145f));
+        float wrapped = Senses.wrapped((float) event.getPartialTick());
+        event.setRed(Mth.lerp(wrapped, event.getRed(), 0.115f));
+        event.setGreen(Mth.lerp(wrapped, event.getGreen(), 0.092f));
+        event.setBlue(Mth.lerp(wrapped, event.getBlue(), 0.088f));
     }
 }

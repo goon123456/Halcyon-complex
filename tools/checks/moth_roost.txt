@@ -1,0 +1,36 @@
+# Waiting under the ceiling, and dropping on someone who walks below with a light.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+halcyon infection 0
+time set 18000
+fill ~-6 ~6 ~-2 ~6 ~6 ~16 deepslate_tiles
+summon halcyon:moth ~ ~3.95 ~8 {Roost:1b,Rotation:[180f,0f]}
+wait 30
+log
+look 0 -10
+shot r_far
+item replace entity @s weapon.offhand with lantern
+look 180 0
+tp @s ~ ~ ~5 180 0
+until DROP 200
+log
+look 0 -8
+wait 7
+shot r_drop1
+wait 7
+shot r_drop2
+log
+until STALK 100
+log
+quit

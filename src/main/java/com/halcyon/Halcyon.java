@@ -2,6 +2,7 @@ package com.halcyon;
 
 import com.halcyon.command.HalcyonCommand;
 import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Moth;
 import com.halcyon.entity.Seeper;
 import com.halcyon.hunt.GunHits;
 import com.halcyon.hunt.Noise;
@@ -13,6 +14,7 @@ import com.halcyon.network.StrugglePayload;
 import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModItems;
+import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +36,7 @@ public class Halcyon {
     public Halcyon(IEventBus modBus) {
         ModEntities.ENTITIES.register(modBus);
         ModSounds.SOUNDS.register(modBus);
+        ModParticles.PARTICLES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
         modBus.addListener(ModItems::onCreativeTabs);
@@ -59,6 +62,7 @@ public class Halcyon {
     private static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.INKHOUND.get(), Inkhound.createAttributes().build());
         event.put(ModEntities.SEEPER.get(), Seeper.createAttributes().build());
+        event.put(ModEntities.MOTH.get(), Moth.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -66,6 +70,8 @@ public class Halcyon {
                 Inkhound::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.SEEPER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Seeper::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.MOTH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Moth::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onPayloads(RegisterPayloadHandlersEvent event) {

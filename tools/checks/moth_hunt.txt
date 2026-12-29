@@ -1,0 +1,54 @@
+# Coming to the light, standing still while watched, the wings closing, the dust, and coming back.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+halcyon infection 0
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+summon halcyon:moth ~ ~ ~11 {Rotation:[180f,0f]}
+watch 60
+log
+shot h_still
+until VEIL 200
+watch 10
+shot h_veil1
+watch 7
+shot h_veil2
+log
+until STALK 300
+log
+wait 30
+shot h_behind
+log
+until HUG 500
+watch 6
+shot h_hug1
+watch 5
+shot h_hug2
+until HOLD 200
+log
+wait 14
+shot h_hold1
+wait 30
+shot h_hold2
+log
+until GONE 200
+log
+until HOLD 700
+log
+wait 10
+mash 70
+log
+shot h_loose
+quit

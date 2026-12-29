@@ -136,5 +136,52 @@
     "sounds": [
       "halcyon:seeper_inside"
     ]
+  },
+  "moth.flutter": {
+    "subtitle": "subtitles.halcyon.moth.flutter",
+    "sounds": [
+      "halcyon:moth_flutter1",
+      "halcyon:moth_flutter2",
+      "halcyon:moth_flutter3"
+    ]
+  },
+  "moth.chirr": {
+    "subtitle": "subtitles.halcyon.moth.chirr",
+    "sounds": [
+      "halcyon:moth_chirr1",
+      "halcyon:moth_chirr2",
+      "halcyon:moth_chirr3"
+    ]
+  },
+  "moth.hug": {
+    "subtitle": "subtitles.halcyon.moth.hug",
+    "sounds": [
+      "halcyon:moth_hug"
+    ]
+  },
+  "moth.veil": {
+    "subtitle": "subtitles.halcyon.moth.veil",
+    "sounds": [
+      "halcyon:moth_veil"
+    ]
+  },
+  "moth.hurt": {
+    "subtitle": "subtitles.halcyon.moth.hurt",
+    "sounds": [
+      "halcyon:moth_hurt1",
+      "halcyon:moth_hurt2"
+    ]
+  },
+  "moth.death": {
+    "subtitle": "subtitles.halcyon.moth.death",
+    "sounds": [
+      "halcyon:moth_death"
+    ]
+  },
+  "moth.inside": {
+    "subtitle": "subtitles.halcyon.moth.inside",
+    "sounds": [
+      "halcyon:moth_inside"
+    ]
   }
 }
