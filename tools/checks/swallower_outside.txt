@@ -1,0 +1,70 @@
+# Somebody going down head first, seen from outside, and the shape of them further in.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+effect give @s resistance 1000 4 true
+view back
+summon halcyon:glutton ~ ~ ~5 {Rotation:[180f,0f]}
+until JAWS 400
+wait 20
+shot o_glutton_jaws
+until GULP 200
+wait 12
+shot o_glutton_gulp
+until DIGEST 200
+wait 20
+shot o_glutton_in
+kill @e[type=halcyon:glutton]
+tp @e[type=halcyon:glutton] ~ ~ ~100
+wait 30
+view first
+look 0 5
+wait 10
+view front
+summon halcyon:anaconda ~ ~ ~5 {Rotation:[180f,0f]}
+until JAWS 400
+wait 20
+shot o_anaconda_jaws
+until GULP 200
+wait 12
+shot o_anaconda_gulp
+until DIGEST 200
+wait 20
+shot o_anaconda_in
+kill @e[type=halcyon:anaconda]
+tp @e[type=halcyon:anaconda] ~ ~ ~100
+wait 30
+view first
+look 0 5
+wait 10
+view back
+summon halcyon:gullet ~ ~ ~5 {Rotation:[180f,0f]}
+key forward on
+until WIND 200
+key forward off
+until JAWS 400
+wait 20
+shot o_gullet_jaws
+until GULP 200
+wait 12
+shot o_gullet_gulp
+until DIGEST 200
+wait 20
+shot o_gullet_in
+kill @e[type=halcyon:gullet]
+tp @e[type=halcyon:gullet] ~ ~ ~100
+wait 30
+view first
+look 0 5
+wait 10
+quit
