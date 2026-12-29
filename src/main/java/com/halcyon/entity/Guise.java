@@ -45,6 +45,7 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -93,8 +94,14 @@ public class Guise extends Butcher implements Maps.Disguised {
     public static boolean canSpawnInTheOpen(EntityType<? extends Guise> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
         if (MobSpawnType.isSpawner(reason)) return true;
-        return Mob.checkMobSpawnRules(type, level, reason, pos, random) && level.canSeeSky(pos)
+        return Mob.checkMobSpawnRules(type, level, reason, pos, random) && level.canSeeSky(pos) && random.nextInt(3) == 0
                 && level.getLevel().getEntitiesOfClass(Butcher.class, new AABB(pos).inflate(96)).isEmpty();
+    }
+
+    /** Other monsters shun the light, and the game will not spawn them where they shun to be. This one is out by day like any cow. */
+    @Override
+    public float getWalkTargetValue(BlockPos pos, LevelReader level) {
+        return 0;
     }
 
     // ------------------------------------------------------------------ what it looks like

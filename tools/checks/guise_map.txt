@@ -1,5 +1,6 @@
 # A disguised Guise on a minimap. Run it with -Pmap=xaero, journeymap, voxelmap or ftb. Behind the player stands a real pig. In front, on the
-# left, stands a Guise posing as a cow, which must be on the map as a cow. The Guise on the right has nothing on and must not be there.
+# left, stands a Guise posing as a cow, which must be on the map as a cow. The Guise on the right has nothing on at first and
+# puts on the pig, so it must be on the map as well.
 wait 60
 gamemode creative @s
 gamerule doMobSpawning false
