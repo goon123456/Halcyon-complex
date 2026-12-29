@@ -1,0 +1,40 @@
+# Fresh puddles from straight above and from the side, at noon and under a torch: they must not turn white.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule fallDamage false
+weather clear
+gamemode creative @s
+execute positioned over motion_blocking_no_leaves run tp @s ~ 150 ~ 0 5
+wait 2
+fill ~-8 ~-1 ~-8 ~8 ~-1 ~8 smooth_stone
+fill ~-8 ~ ~5 ~8 ~4 ~5 white_concrete
+summon marker ~ ~ ~ {Tags:["o"]}
+time set 6000
+hud off
+wait 30
+execute as @p at @e[tag=o,limit=1] run summon villager ~ ~ ~3 {NoAI:1b,Rotation:[180f,0f],Tags:["a"],Health:20f}
+wait 20
+halcyon blood 14
+wait 5
+kill @e[tag=a]
+wait 160
+execute as @p at @e[tag=o,limit=1] run tp @s ~ ~ ~2.2 0 75
+wait 10
+shot n1_noon_above
+execute as @p at @e[tag=o,limit=1] run tp @s ~ ~ ~3 0 90
+wait 10
+shot n2_noon_straight
+execute as @p at @e[tag=o,limit=1] run tp @s ~ ~ ~0 0 30
+wait 10
+shot n3_noon_side
+time set 18000
+execute as @p at @e[tag=o,limit=1] run setblock ~ ~2 ~4 wall_torch[facing=north]
+wait 12
+shot n4_torch_side
+execute as @p at @e[tag=o,limit=1] run tp @s ~ ~ ~2.2 0 75
+wait 10
+shot n5_torch_above
+fps end
+quit

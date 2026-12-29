@@ -185,7 +185,15 @@ final class Decal {
         return true;
     }
 
+    private int seen;
+
+    /** Whether a lamp was lit or put out near it since it was last lit. One lookup, so it can be asked often. */
+    boolean lightChanged(Level level) {
+        return LevelRenderer.getLightColor(level, BlockPos.containing(at.add(n.scale(0.5)))) != seen;
+    }
+
     void relight(Level level) {
+        seen = LevelRenderer.getLightColor(level, BlockPos.containing(at.add(n.scale(0.5))));
         int count = vertex.length / 8;
         light = new int[count];
         for (int i = 0; i < count; i++) {
