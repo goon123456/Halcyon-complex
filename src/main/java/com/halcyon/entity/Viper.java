@@ -591,7 +591,7 @@ public class Viper extends Monster {
         private void tighten(LivingEntity target) {
             askAt = stateTicks + 14;
             playSound(ModSounds.VIPER_CRUSH.get(), 1.5f, 0.95f + random.nextFloat() * 0.1f);
-            wound(target, new DamageSource(level().registryAccess().holderOrThrow(SWALLOWED), Viper.this), 5, 0.25f);
+            wound(target, InnerHarm.of(SWALLOWED, Viper.this), 5, 0.25f);
             if (target.isAlive()) return;
             letGo(target);
             if ((ending = Ending.begin(Ending.Kind.CRUSH, Viper.this, target)) != null) setTarget(null);

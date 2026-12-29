@@ -59,7 +59,7 @@ public class EchoRenderer extends EntityRenderer<Echo> {
         SeeperRenderer.place(v, stack.last().pose(), stack.last().normal());
         stack.popPose();
 
-        if (ShaderPacks.active() || MothRenderer.velvetShader == null) {
+        if (ShaderPacks.plain() || MothRenderer.velvetShader == null) {
             mesh.draw("body", buffers.getBuffer(BODY_PACK), light);
             VertexConsumer out = buffers.getBuffer(WING_PACK);
             for (String part : new String[] {"strut", "wing_l", "wing_r"}) mesh.draw(part, out, light);
@@ -87,7 +87,7 @@ public class EchoRenderer extends EntityRenderer<Echo> {
             mesh.draw("wing_l", out, light, 0x400000FF | (int) (255 * torn) << 8);
             mesh.draw("wing_r", out, light, 0x400000FF | (int) (255 * Math.min(1, torn + 0.07f)) << 8); // no two alike
         }
-        Wounds.render(echo, partial, light, 3, ShaderPacks.active() ? 0.003f : HAIR * 0.75f, bare -> mesh.draw("body", bare, light));
+        Wounds.render(echo, partial, light, 3, ShaderPacks.plain() ? 0.003f : HAIR * 0.75f, bare -> mesh.draw("body", bare, light));
         super.render(echo, yaw, partial, stack, buffers, light);
     }
 

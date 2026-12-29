@@ -70,6 +70,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
     public void render(Ending ending, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
         if (ending.owner() == null || ending.clock < 0) return;
         LastMoments.Scene scene = LastMoments.of(ending);
+        buffers = Goggles.body(buffers, ending.tickCount);
         float t = scene.time(partial);
         light = LastMoments.light(ending, light);
         HoundPose pose = scene.pose(partial);
@@ -119,7 +120,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
     }
 
     private static boolean pack() {
-        return ShaderPacks.active() || hideShader == null || meltShader == null || InkhoundRenderer.fleshShader == null;
+        return ShaderPacks.plain() || hideShader == null || meltShader == null || InkhoundRenderer.fleshShader == null;
     }
 
     private static Hide hide(PlayerSkin skin) {

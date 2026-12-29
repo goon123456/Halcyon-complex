@@ -443,7 +443,7 @@ public abstract class Swallower extends Monster {
         if (stateTicks % 64 == 10) Ending.voice(this, ModSounds.STOMACH_SCREAM.get(), 1.9f, 0.96f + 0.1f * random.nextFloat());
         if (stateTicks % 17 != 0) return;
         p.invulnerableTime = 0;
-        p.hurt(new DamageSource(level().registryAccess().holderOrThrow(DIGESTED), this), Math.max(1.6f, p.getMaxHealth() * 0.08f) + Math.max(0, stateTicks - 240) * 0.05f); // and nothing they have eaten or drunk outlasts it
+        p.hurt(InnerHarm.of(DIGESTED, this), Math.max(1.6f, p.getMaxHealth() * 0.08f) + Math.max(0, stateTicks - 240) * 0.05f); // and nothing they have eaten or drunk outlasts it
         gore(p, 0.06f);
         if (p.isAlive()) return;
         letGo();

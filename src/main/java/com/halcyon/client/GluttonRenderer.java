@@ -53,7 +53,7 @@ public class GluttonRenderer extends EntityRenderer<Glutton> {
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(-turned));
         SeeperRenderer.place(mesh.skinned(), stack.last().pose(), stack.last().normal());
-        boolean pack = ShaderPacks.active() || InkhoundRenderer.fleshShader == null;
+        boolean pack = ShaderPacks.plain() || InkhoundRenderer.fleshShader == null;
         VertexConsumer out = buffers.getBuffer(pack ? PACK : FLESH);
         mesh.draw("body", out, light);
         mesh.draw("eyes", out, LightTexture.pack(Math.max(LightTexture.block(light), g.isAlive() ? 13 : 0), LightTexture.sky(light)));

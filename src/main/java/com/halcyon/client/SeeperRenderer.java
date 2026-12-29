@@ -42,7 +42,7 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
     private static final ResourceLocation COLOR = Halcyon.id("hd/seeper"), NORMAL = Halcyon.id("hd/seeper_n"), SURFACE = Halcyon.id("hd/seeper_s");
     private static final ResourceLocation GEL_COLOR = Halcyon.id("hd/seeper_gel"), GEL_NORMAL = Halcyon.id("hd/seeper_gel_n");
     public static ShaderInstance gelShader;
-    private static final RenderType CORE = Types.core(), CORE_PACK = Types.corePack(), GEL = Types.gel(), GEL_PACK = Types.gelPack();
+    private static final RenderType CORE = Types.core(), CORE_PACK = Types.corePack(), GEL = Types.gel(), GEL_PACK = Types.gelPack(), GEL_WARM = Types.gelWarm();
     private static final Matrix4f HERE = new Matrix4f();
     private static final Matrix3f UPRIGHT = new Matrix3f();
 
@@ -86,12 +86,13 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
 
         boolean around = (LastMoments.inGel() || Senses.heldBy(seeper) && distance(seeper) < 1.3) && Minecraft.getInstance().options.getCameraType().isFirstPerson();
         if (around) light = LightTexture.pack(Math.max(11, LightTexture.block(light)), LightTexture.sky(light)); // so you can see who else is in here
-        boolean pack = ShaderPacks.active() || gelShader == null || InkhoundRenderer.fleshShader == null;
+        boolean pack = ShaderPacks.plain() || gelShader == null || InkhoundRenderer.fleshShader == null;
         if (animator.body > 0.35f) mesh.draw("core", buffers.getBuffer(pack ? CORE_PACK : CORE), light);
         // Red carries how thick the gel is, alpha how much of it is left.
         int alpha = (int) (255 * animator.body), thick = (int) (255 * Mth.lerp(animator.flat, 1f, 0.22f));
         if (!around) {
-            if (pack) mesh.draw("gel", buffers.getBuffer(GEL_PACK), light, alpha << 24 | 0xFFFFFF);
+            if (Goggles.thermal()) mesh.draw("gel", buffers.getBuffer(GEL_WARM), light);
+            else if (pack) mesh.draw("gel", buffers.getBuffer(GEL_PACK), light, alpha << 24 | 0xFFFFFF);
             else WAITING.add(new Waiting(mesh, v.clone(), alpha << 24 | thick << 16 | 0xFFFF, light));
         }
         super.render(seeper, yaw, partial, stack, buffers, light);
@@ -192,6 +193,13 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
                         bindBehind();
                     }, () -> {}))
                     .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(false));
+        }
+
+        /** To thermal goggles it is one warm lump, and not see-through at all. */
+        static RenderType gelWarm() {
+            return make("halcyon_seeper_gel_warm", false, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_SOLID_SHADER)
+                    .setTextureState(new TextureStateShard(GEL_TEXTURE, false, false))
+                    .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true));
         }
 
         static RenderType gelPack() {

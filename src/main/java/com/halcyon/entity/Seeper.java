@@ -394,7 +394,7 @@ public class Seeper extends Monster {
             target.setAirSupply(breath);
             boolean drowning = breath == 0;
             if (stateTicks % (drowning ? 10 : 20) == 0) {
-                DamageSource source = new DamageSource(level().registryAccess().holderOrThrow(DISSOLVED), Seeper.this);
+                DamageSource source = InnerHarm.of(DISSOLVED, Seeper.this);
                 target.invulnerableTime = 0;
                 target.hurt(source, drowning ? 3f : 1.5f);
                 if (target instanceof ServerPlayer player) Infection.add(player, 0.012f);

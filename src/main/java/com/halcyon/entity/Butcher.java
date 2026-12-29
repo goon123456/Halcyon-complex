@@ -489,7 +489,7 @@ public abstract class Butcher extends Monster {
         letGo();
         p.moveTo(under.x, getY() + 0.05, under.z);
         p.invulnerableTime = 0;
-        p.hurt(new DamageSource(server.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(death()), this), Float.MAX_VALUE);
+        p.hurt(InnerHarm.of(death(), this), Float.MAX_VALUE);
         if (p.isAlive()) { // a totem, or something else that would not have it
             throwOff(p);
             return;

@@ -1,0 +1,32 @@
+# Fracture Point (needs -Pfracture). A braced shield: the hound comes down on it and does not get anyone under it. After that the shield is lowered, and it does.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a deep floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+play off
+item replace entity @s weapon.offhand with fracturepoint:fsb_shield
+wait 10
+key use on
+wait 10
+shot fp_shield_up
+track 10
+summon halcyon:inkhound ~ ~ ~9 {Rotation:[180f,0f]}
+watch 260
+log
+shot fp_shield_held
+key use off
+item replace entity @s weapon.offhand with air
+until MAUL 500
+log
+quit

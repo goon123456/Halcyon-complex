@@ -29,7 +29,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "film name|off", "log", "lights", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
- * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
@@ -266,6 +266,7 @@ final class DevShots {
                 case "view" -> mc.options.setCameraType(w[1].equals("back") ? net.minecraft.client.CameraType.THIRD_PERSON_BACK
                         : w[1].equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
                 case "film" -> film(mc, w[1]);
+                case "vision" -> Goggles.hold(w[1]); // vision nvg|thermal|digital|...|off: look through goggles from Fracture Point
                 case "fps" -> Halcyon.LOGGER.info("CHECK fps {} {}", mc.getFps(), w.length > 1 ? w[1] : "");
                 case "hud" -> mc.options.hideGui = w[1].equals("off");
                 case "look" -> { // look YAW PITCH

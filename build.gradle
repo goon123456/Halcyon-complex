@@ -153,6 +153,13 @@ dependencies {
     compileOnly "maven.modrinth:corpse:${corpse_version}"
     if (project.hasProperty('corpse')) localRuntime "maven.modrinth:corpse:${corpse_version}"
 
+    // Fracture Point (armour, plates, goggles), only to test with. Add -Pfracture to a run to have it in the game.
+    if (project.hasProperty('fracture')) {
+        localRuntime "curse.maven:fracture-point-1207137:${fracture_file}"
+        localRuntime "curse.maven:pack-engine-1570669:${packengine_file}"
+        localRuntime "maven.modrinth:curios:${curios_version}"
+    }
+
     // Minimaps, which must not show our creatures. Add -Pmap=xaero, journeymap, voxelmap or ftb to a run to have one in the game.
     switch (project.findProperty('map')) {
         case 'xaero':

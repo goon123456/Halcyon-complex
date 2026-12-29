@@ -285,7 +285,7 @@ public final class Torn {
             gorePose.globalRotation[bone].set(f.turn());
             if (half == 0) for (Rope r : t.ropes) r.pose(origin, partial);
             gore.skin(gorePose, stack.last().pose(), stack.last().normal());
-            VertexConsumer out = buffers.getBuffer(ShaderPacks.active() || InkhoundRenderer.fleshShader == null ? PACK : FLESH);
+            VertexConsumer out = buffers.getBuffer(ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? PACK : FLESH);
             gore.draw(half == 0 ? "upper" : "lower", out, light);
             if (half == 0) for (int i = 0; i < 3; i++) if (t.ropes[i].out) gore.draw("gut" + i, out, light);
         }

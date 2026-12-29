@@ -1,0 +1,44 @@
+# Fracture Point (needs -Pfracture). A kill in full gear, through thermal goggles: the armour is not left floating, and the halves are warm.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a deep floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+play off
+item replace entity @s armor.chest with packengine:fracturepoint_fsb_soldier_chestplate[custom_data={PlateData:{FrontPlate:{Tier:"fracturepoint:level_iv",Material:"fracturepoint:ceramic",CurrentDurability:61f,MaxDurability:61f},BackPlate:{Tier:"fracturepoint:level_iv",Material:"fracturepoint:ceramic",CurrentDurability:61f,MaxDurability:61f}}}]
+item replace entity @s armor.head with packengine:fracturepoint_fsb_soldier_helmet
+wait 20
+hud off
+view back
+look 60 10
+damage @s 12 minecraft:generic
+wait 20
+summon halcyon:nocturnal ~ ~ ~2.5 {Rotation:[180f,0f]}
+until HOLD 900
+wait 20
+look 300 8
+shot fp_body_hold
+until KILL 300
+wait 18
+shot fp_body_kill
+wait 12
+vision thermal
+wait 10
+shot fp_body_thermal
+wait 60
+shot fp_body_after
+vision off
+wait 5
+shot fp_body_eyes
+log
+quit

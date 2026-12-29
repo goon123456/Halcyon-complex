@@ -46,7 +46,7 @@ public class SerpentRenderer<T extends Serpent> extends EntityRenderer<T> {
         mesh.skin(animator.pose, HERE, UPRIGHT); // already turned: the body lies where it lies
         animator.swell(mesh.skinned());
         SeeperRenderer.place(mesh.skinned(), stack.last().pose(), stack.last().normal());
-        VertexConsumer out = buffers.getBuffer(ShaderPacks.active() || InkhoundRenderer.fleshShader == null ? pack : flesh);
+        VertexConsumer out = buffers.getBuffer(ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? pack : flesh);
         mesh.draw("body", out, light);
         if (mesh.groups.containsKey("eyes")) mesh.draw("eyes", out, LightTexture.pack(Math.max(LightTexture.block(light), s.isAlive() ? 13 : 0), LightTexture.sky(light)));
         Wounds.render(s, partial, light, 3, bare -> mesh.draw("body", bare, light));

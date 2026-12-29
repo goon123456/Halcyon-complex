@@ -43,7 +43,7 @@ public class ViperRenderer extends EntityRenderer<Viper> {
         animator.update(viper, partial);
         mesh.skin(animator.pose, HERE, UPRIGHT); // already turned: the body lies where it lies, whichever way the front looks
         SeeperRenderer.place(mesh.skinned(), stack.last().pose(), stack.last().normal());
-        VertexConsumer out = buffers.getBuffer(ShaderPacks.active() || InkhoundRenderer.fleshShader == null ? PACK : FLESH);
+        VertexConsumer out = buffers.getBuffer(ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? PACK : FLESH);
         mesh.draw("body", out, light);
         mesh.draw("eyes", out, LightTexture.pack(Math.max(LightTexture.block(light), viper.isAlive() ? 13 : 0), LightTexture.sky(light))); // they find light where there is none
         Wounds.render(viper, partial, light, 3, bare -> mesh.draw("body", bare, light));

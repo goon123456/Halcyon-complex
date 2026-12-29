@@ -73,7 +73,7 @@ public class RosemawRenderer extends EntityRenderer<Rosemaw> {
         if (Senses.heldBy(rose)) light = LightTexture.pack(Math.max(9, LightTexture.block(light)), LightTexture.sky(light)); // light comes red through the petals
 
         float shown = animator.shown;
-        if (ShaderPacks.active() || roseShader == null) { // the pack lights it, and cannot be told what is behind it
+        if (ShaderPacks.plain() || roseShader == null) { // the pack lights it, and cannot be told what is behind it
             boolean ghost = shown < 0.98f;
             int color = ghost ? (int) (255 * Mth.lerp(shown, 0.03f + 0.10f * animator.shimmer, 1f)) << 24 | 0xFFFFFF : -1;
             draw(mesh, v, buffers.getBuffer(ghost ? BODY_GHOST : BODY_PACK), true, light, color);

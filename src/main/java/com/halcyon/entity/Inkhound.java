@@ -416,8 +416,8 @@ public class Inkhound extends Monster {
                 if (dodged == null && reach(target) < 1.05 && getBoundingBox().inflate(0.6).intersects(target.getBoundingBox())) {
                     Prompts.miss(Inkhound.this);
                     pounceCooldown = 110;
-                    wound(target, sparing(target, 3f), 0.08f);
-                    if (target.isAlive() && !target.isPassenger() && !(target instanceof Player p && p.isBlocking())) pin(target);
+                    boolean landed = wound(target, sparing(target, 3f), 0.08f); // not on a shield, whichever mod it is from
+                    if (landed && target.isAlive() && !target.isPassenger()) pin(target);
                     else enter(State.CHASE);
                     return;
                 }
@@ -525,18 +525,20 @@ public class Inkhound extends Monster {
         return target.isPassenger() ? damage : Math.max(0.01f, Math.min(damage, target.getHealth() + target.getAbsorptionAmount() - 1));
     }
 
-    private void wound(LivingEntity target, float damage, float infection) {
+    /** False if something stopped it. */
+    private boolean wound(LivingEntity target, float damage, float infection) {
         boolean blocked = target instanceof Player p && p.isBlocking();
         DamageSource source = state() == State.MAUL
                 ? new DamageSource(level().registryAccess().holderOrThrow(Infection.MAULED), this) : damageSources().mobAttack(this);
         target.invulnerableTime = 0;
-        if (!target.hurt(source, damage) || blocked || !(level() instanceof ServerLevel server)) return;
+        if (!target.hurt(source, damage) || blocked) return false;
         // While pinned the camera is inside all this, so there is far less of it.
         boolean close = state() == State.MAUL;
         if (target instanceof ServerPlayer player) {
             Infection.add(player, infection);
             PacketDistributor.sendToPlayer(player, new GorePayload(state() == State.MAUL ? 0.28f : 0.35f));
         }
+        return true;
     }
 
     private void pin(LivingEntity target) {

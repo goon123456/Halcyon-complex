@@ -26,7 +26,7 @@ public class RemainsRenderer extends EntityRenderer<Remains> {
 
     @Override
     public void render(Remains r, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
-        Torn.draw(r.owner(), r, r.getPosition(partial), partial, stack, buffers);
+        Torn.draw(r.owner(), r, r.getPosition(partial), partial, stack, Goggles.body(buffers, r.tickCount));
         super.render(r, yaw, partial, stack, buffers, light);
     }
 

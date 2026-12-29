@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -366,7 +365,7 @@ public class Guise extends Butcher implements Maps.Disguised {
             Vec3 at = toWorld(0, 0, 0.78);
             p.moveTo(at.x, getY() + 0.05, at.z);
             p.invulnerableTime = 0;
-            p.hurt(new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(death()), this), Float.MAX_VALUE);
+            p.hurt(InnerHarm.of(death(), this), Float.MAX_VALUE);
             if (p.isAlive()) { // a totem, or something else that would not have it
                 throwOff(p);
                 return;

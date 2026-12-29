@@ -60,7 +60,7 @@ public class InkhoundRenderer extends EntityRenderer<Inkhound> {
         stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, hound.yBodyRotO, hound.yBodyRot)));
         mesh.skin(animator.pose, stack.last().pose(), stack.last().normal());
         stack.popPose();
-        VertexConsumer out = buffers.getBuffer(ShaderPacks.active() || fleshShader == null ? PACK : FLESH);
+        VertexConsumer out = buffers.getBuffer(ShaderPacks.plain() || fleshShader == null ? PACK : FLESH);
         mesh.draw("body", out, light);
         for (int i = 0; i < 4; i++) mesh.draw(hound.isSevered(i) ? "stump_" + LEGS[i] : LEGS[i], out, light);
         Wounds.render(hound, partial, light, 3, bare -> {
