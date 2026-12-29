@@ -2,6 +2,8 @@ package com.halcyon.hunt;
 
 import com.halcyon.entity.HoundPart;
 import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Seeper;
+import com.halcyon.entity.SeeperPart;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.GunFireEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -22,10 +24,16 @@ public final class GunHits {
         if (event.getLogicalSide() != LogicalSide.SERVER) return;
         Entity hurt = event.getHurtEntity();
         Inkhound hound = hurt instanceof Inkhound h ? h : hurt instanceof HoundPart p ? p.getParent() : null;
-        if (hound == null) return;
+        Seeper seeper = hurt instanceof Seeper s ? s : hurt instanceof SeeperPart p ? p.getParent() : null;
+        if (hound == null && seeper == null) return;
         Entity bullet = event.getBullet();
         Vec3 dir = bullet.getDeltaMovement();
         if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
+        if (seeper != null) { // most of it is not there to be hit
+            event.setBaseAmount(event.getBaseAmount() * seeper.shot(bullet.position(), dir.normalize(), event.getAttacker()));
+            event.setHeadshot(false);
+            return;
+        }
         BodyZone zone = BodyZone.along(hound, bullet.position(), dir.normalize());
         event.setHeadshot(zone == BodyZone.HEAD);
         event.setBaseAmount(event.getBaseAmount() * zone.damage);

@@ -2,6 +2,7 @@ package com.halcyon.client;
 
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Seeper;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -22,14 +23,15 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "log", "fps", "gun ID", "fire ZONE TICKS",
- * "watch TICKS" (keep facing the nearest hound), "use TICKS", "view first|back|front", "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "watch TICKS" (keep facing the nearest hound), "use TICKS", "view first|back|front", "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
     private static int line, wait = 60;
     private static boolean started;
     private static com.halcyon.hunt.BodyZone aim;
-    private static int aimTicks, useTicks;
+    private static int aimTicks, useTicks, mashTicks, untilTicks;
+    private static Seeper.State until;
     private static boolean shooting;
 
     private DevShots() {}
@@ -61,11 +63,21 @@ final class DevShots {
         if (server == null || mc.player == null || mc.level == null) return;
         if (aimTicks > 0) {
             aimTicks--;
-            mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(60)).stream().filter(Inkhound::isAlive)
+            mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(60)).stream()
+                    .filter(h -> h.isAlive() && (h instanceof Inkhound || h instanceof Seeper))
                     .min(java.util.Comparator.comparingDouble(h -> h.distanceTo(mc.player))).ifPresent(h -> {
-                        mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, aim.center(h));
+                        mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h instanceof Seeper s ? s.heart().add(aim == com.halcyon.hunt.BodyZone.BELLY ? 0.5 : 0, aim == com.halcyon.hunt.BodyZone.BELLY ? -0.75 : 0, 0) : aim.center((Inkhound) h));
                         if (shooting) com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot();
                     });
+            return;
+        }
+        if (untilTicks > 0) {
+            untilTicks--;
+            if (mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state() == until)) untilTicks = 0;
+            return;
+        }
+        if (mashTicks > 0) {
+            mc.options.keyJump.setDown(--mashTicks % 4 > 1);
             return;
         }
         if (useTicks > 0) {
@@ -87,7 +99,7 @@ final class DevShots {
                 case "gun" -> server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
                         com.tacz.guns.api.item.builder.GunItemBuilder.create().setId(net.minecraft.resources.ResourceLocation.parse(w[1]))
                                 .setAmmoCount(30).setAmmoInBarrel(true).setFireMode(com.tacz.guns.api.item.gun.FireMode.AUTO).build(server.registryAccess())));
-                case "fire" -> { // fire ZONE TICKS, always aimed at the nearest hound
+                case "fire" -> { // fire ZONE TICKS, always aimed at the nearest hound. On a Seeper, BELLY is the empty gel and the rest is its heart
                     shooting = true;
                     aim = com.halcyon.hunt.BodyZone.valueOf(w[1].split(" ")[0]);
                     aimTicks = Integer.parseInt(w[1].split(" ")[1]);
@@ -97,6 +109,15 @@ final class DevShots {
                     shooting = false;
                     aim = com.halcyon.hunt.BodyZone.CHEST;
                     aimTicks = Integer.parseInt(w[1]);
+                    return;
+                }
+                case "until" -> { // until STATE TICKS: wait for a Seeper to be doing that
+                    until = Seeper.State.valueOf(w[1].split(" ")[0]);
+                    untilTicks = Integer.parseInt(w[1].split(" ")[1]);
+                    return;
+                }
+                case "mash" -> {
+                    mashTicks = Integer.parseInt(w[1]);
                     return;
                 }
                 case "use" -> {
@@ -112,6 +133,8 @@ final class DevShots {
                     for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK hound {} hp {} dist {} legs lost {} y {}", h.state(), h.getHealth(),
                                 String.format("%.1f", h.distanceTo(mc.player)), h.legsLost(), String.format("%.1f", h.getY()));
+                    for (Seeper h : mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK seeper {} hp {} dist {} at {}", h.state(), h.getHealth(), String.format("%.1f", h.distanceTo(mc.player)), h.position());
                     Halcyon.LOGGER.info("CHECK player hp {} infection {} alive {} pose {}", mc.player.getHealth(),
                             String.format("%.3f", Senses.infectionShown(1)), mc.player.isAlive(), mc.player.getPose());
                 }

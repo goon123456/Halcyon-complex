@@ -129,10 +129,23 @@ public final class HoundMesh {
         }
     }
 
+    /** Position and normal of every vertex after the last skin(), six numbers each. */
+    float[] skinned() {
+        return skinned;
+    }
+
     public void draw(String group, VertexConsumer out, int light) {
+        draw(group, skinned, out, light, -1);
+    }
+
+    public void draw(String group, VertexConsumer out, int light, int color) {
+        draw(group, skinned, out, light, color);
+    }
+
+    void draw(String group, float[] skinned, VertexConsumer out, int light, int color) {
         for (int i : groups.get(group)) {
             int s = i * 6, v = i * 8;
-            out.addVertex(skinned[s], skinned[s + 1], skinned[s + 2], -1, vertex[v + 6], vertex[v + 7],
+            out.addVertex(skinned[s], skinned[s + 1], skinned[s + 2], color, vertex[v + 6], vertex[v + 7],
                     OverlayTexture.NO_OVERLAY, light, skinned[s + 3], skinned[s + 4], skinned[s + 5]);
         }
     }

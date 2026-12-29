@@ -2,17 +2,21 @@ package com.halcyon.client;
 
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Inkhound.State;
+import com.halcyon.entity.Seeper;
+import com.halcyon.network.StrugglePayload;
 import com.halcyon.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /** What the player feels: fear, infection, blood in the eyes, and being held down. */
 public final class Senses {
@@ -20,6 +24,9 @@ public final class Senses {
     private static float infection, infectionShown, infectionOld;
     private static float threat, gore, goreOld;
     private static int pin = -1;
+    private static float inside, insideOld;
+    private static boolean jumped;
+    private static int muffled;
     private static int beat, whisper = 300;
 
     private Senses() {}
@@ -35,7 +42,7 @@ public final class Senses {
     public static void pinned(int hound) {
         LocalPlayer player = Minecraft.getInstance().player;
         pin = hound;
-        if (player != null) player.setForcedPose(hound < 0 ? null : Pose.SWIMMING);
+        if (player != null) player.setForcedPose(holder() instanceof Inkhound ? Pose.SWIMMING : null);
     }
 
     public static float infectionShown(float partial) {
@@ -51,16 +58,25 @@ public final class Senses {
         return threat;
     }
 
-    private static Inkhound holder() {
+    /** 0 to 1: how far the player is inside a Seeper. */
+    public static float inside(float partial) {
+        return Mth.lerp(partial, insideOld, inside);
+    }
+
+    static boolean heldBy(LivingEntity creature) {
+        return pin >= 0 && creature.getId() == pin;
+    }
+
+    private static LivingEntity holder() {
         Minecraft mc = Minecraft.getInstance();
-        return pin >= 0 && mc.level != null && mc.level.getEntity(pin) instanceof Inkhound h && h.isAlive() ? h : null;
+        return pin >= 0 && mc.level != null && mc.level.getEntity(pin) instanceof LivingEntity h && h.isAlive() && (h instanceof Inkhound || h instanceof Seeper) ? h : null;
     }
 
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
-            infection = infectionShown = infectionOld = threat = gore = goreOld = 0;
+            infection = infectionShown = infectionOld = threat = gore = goreOld = inside = insideOld = 0;
             pin = -1;
             Gloom.reset();
             return;
@@ -78,14 +94,29 @@ public final class Senses {
             if (!h.isAlive() || s == State.ROAM) continue;
             near = Math.max(near, (float) (1 - h.distanceTo(player) / 40) * (s.ordinal() >= State.SCREAM.ordinal() ? 1f : 0.55f));
         }
+        for (Seeper s : mc.level.getEntitiesOfClass(Seeper.class, player.getBoundingBox().inflate(24)))
+            if (s.isAlive() && s.state().ordinal() >= Seeper.State.PURSUE.ordinal()) near = Math.max(near, 1 - s.distanceTo(player) / 24);
         threat += (near - threat) * 0.05f;
 
-        Inkhound h = holder();
+        LivingEntity h = holder();
         if (pin >= 0 && (h == null || !player.isAlive())) {
             pinned(-1);
             h = null;
         }
-        if (h != null) { // you can only look at it
+        insideOld = inside;
+        inside += ((h instanceof Seeper ? 1 : 0) - inside) * 0.3f;
+        if (h instanceof Seeper) {
+            if (--muffled <= 0) {
+                muffled = 68;
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SEEPER_INSIDE.get(), 1f, 1f));
+            }
+        } else muffled = 0;
+        if (h instanceof Seeper) { // it turns you towards the one who was here first, but you can fight it
+            Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(0.5)).add(0, 1.4, 0).subtract(player.getEyePosition());
+            player.setYRot(player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f - player.getYRot()) * 0.14f);
+            player.setXRot(Mth.lerp(0.14f, player.getXRot(), 14f));
+        }
+        if (h instanceof Inkhound) { // you can only look at it
             Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(1.0)).add(0, 0.8, 0).subtract(player.getEyePosition());
             float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f, pitch = (float) -(Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG);
             player.setYRot(player.getYRot() + Mth.wrapDegrees(yaw - player.getYRot()) * 0.45f);
@@ -104,8 +135,11 @@ public final class Senses {
     }
 
     static void onInput(MovementInputUpdateEvent event) {
-        if (holder() == null) return;
+        LivingEntity holder = holder();
         var in = event.getInput();
+        if (holder instanceof Seeper && in.jumping && !jumped) PacketDistributor.sendToServer(new StrugglePayload());
+        jumped = in.jumping;
+        if (holder == null) return;
         in.forwardImpulse = in.leftImpulse = 0;
         in.up = in.down = in.left = in.right = in.jumping = in.shiftKeyDown = false;
     }
@@ -115,8 +149,8 @@ public final class Senses {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         float t = player.tickCount + (float) event.getPartialTick(), partial = (float) event.getPartialTick();
-        float sway = infectionShown(partial) * 2.2f, shake = goreShown(partial) * 2.4f + (holder() != null ? 2.2f : 0);
-        event.setRoll(event.getRoll() + Mth.sin(t * 0.045f) * sway * 1.6f + Mth.sin(t * 2.1f) * shake + (holder() != null ? 11 : 0));
+        float sway = infectionShown(partial) * 2.2f, shake = goreShown(partial) * 2.4f + (holder() instanceof Inkhound ? 2.2f : 0);
+        event.setRoll(event.getRoll() + Mth.sin(t * 0.045f) * sway * 1.6f + Mth.sin(t * 0.11f) * inside(partial) * 7 + Mth.sin(t * 2.1f) * shake + (holder() instanceof Inkhound ? 11 : 0));
         event.setPitch(event.getPitch() + Mth.sin(t * 0.06f) * sway * 0.4f + Mth.sin(t * 2.7f + 1) * shake * 0.5f);
         event.setYaw(event.getYaw() + Mth.sin(t * 2.3f + 2) * shake * 0.5f);
     }

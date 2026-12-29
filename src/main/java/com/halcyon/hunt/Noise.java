@@ -1,6 +1,7 @@
 package com.halcyon.hunt;
 
 import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Seeper;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,11 +17,15 @@ import net.neoforged.neoforge.event.VanillaGameEvent;
 public final class Noise {
     private Noise() {}
 
-    /** Every hound within reach of the sound turns towards it. */
+    /** Every creature within reach of the sound turns towards it. */
     public static void emit(ServerLevel level, Vec3 pos, double radius, Entity source) {
         for (Inkhound hound : level.getEntitiesOfClass(Inkhound.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
             double d = hound.position().distanceTo(pos);
             if (d <= radius) hound.hear(pos, (float) (1 - d / radius), source);
+        }
+        for (Seeper seeper : level.getEntitiesOfClass(Seeper.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
+            double d = seeper.position().distanceTo(pos);
+            if (d <= radius) seeper.hear(pos, (float) (1 - d / radius), source);
         }
     }
 

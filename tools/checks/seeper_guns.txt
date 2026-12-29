@@ -1,0 +1,36 @@
+# Bullets in the gel, bullets in the remains.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+gamemode creative @s
+time set 6000
+summon halcyon:seeper ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+gun tacz:ak47
+wait 40
+log
+fire CHEST 25
+log
+shot gun_heart
+gun tacz:ak47
+wait 30
+fire BELLY 40
+log
+gun tacz:ak47
+wait 30
+fire CHEST 40
+log
+gun tacz:ak47
+wait 30
+fire CHEST 40
+log
+shot gun_after
+quit
