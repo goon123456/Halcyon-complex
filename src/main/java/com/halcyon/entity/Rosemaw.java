@@ -2,6 +2,8 @@ package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pulse;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.hunt.Scent;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.PinPayload;
@@ -316,18 +318,19 @@ public class Rosemaw extends Monster {
             if (d < 2.6 && sees && level(target)) { // a path ends a step too soon, so the last of the way is by hand
                 getNavigation().stop();
                 faceTarget(target, 12);
-                creep(spot);
-            } else go(d > 3 ? target.position().add(back.scale(1.6)) : spot, d > 11 ? 1.3 : d > 4 ? 1.0 : 0.8);
+                creep(target, spot);
+            } else go(d > 3 ? target.position().add(back.scale(1.6)) : spot, Pursuit.pace(Rosemaw.this, target, d > 11 ? 6.4 : d > 4 ? 5.6 : 5));
         }
 
-        private void creep(Vec3 spot) {
+        private void creep(LivingEntity target, Vec3 spot) {
             Vec3 to = spot.subtract(position()).multiply(1, 0, 1);
-            if (to.length() < 0.25) return;
-            Vec3 step = to.normalize().scale(Math.min(0.13, to.length() * 0.3));
+            Vec3 along = Pulse.velocity(target).multiply(1, 0, 1); // in step with them, and no faster than a walk
+            if (to.length() < 0.25 && along.length() < 0.02) return;
+            Vec3 step = along.scale(Math.min(1, 0.22 / Math.max(0.01, along.length()))).add(to.scale(Math.min(0.13 / Math.max(0.01, to.length()), 0.3)));
             setDeltaMovement(step.x, getDeltaMovement().y, step.z);
         }
 
-        /** Close enough to feel, for those who stand still long enough. */
+        /** Close enough to feel. It keeps step with them. */
         private void breathe(LivingEntity target) {
             getNavigation().stop();
             faceTarget(target, 12);
@@ -340,7 +343,7 @@ public class Rosemaw extends Monster {
                 enter(State.FOLLOW);
                 return;
             }
-            creep(target.position().add(Vec3.directionFromRotation(0, target.getYRot()).scale(-1.0)));
+            creep(target, target.position().add(Vec3.directionFromRotation(0, target.getYRot()).scale(-1.0)));
             if (stateTicks % 46 == 8) playSound(ModSounds.ROSEMAW_BREATH.get(), 0.32f, 0.95f + random.nextFloat() * 0.1f);
             if (stateTicks > 20 && stateTicks % 10 == 0 && target instanceof ServerPlayer player) {
                 Infection.add(player, 0.005f);
@@ -383,7 +386,7 @@ public class Rosemaw extends Monster {
             enter(State.OPEN);
         }
 
-        /** Out in the open now, with its arms out. It is not fast. */
+        /** Out in the open now, with its arms out. Only a run gets away from it. */
         private void open(LivingEntity target) {
             double d = gap(target);
             if (stateTicks > 180 || d > 14) {
@@ -398,11 +401,12 @@ public class Rosemaw extends Monster {
             if (d < 1) {
                 getNavigation().stop();
                 faceTarget(target, 14);
-            } else go(target.position(), 0.95);
+            } else go(Pursuit.cutOff(Rosemaw.this, target, Pursuit.HEAVY), Pursuit.pace(Rosemaw.this, target, Pursuit.HEAVY));
         }
 
         private void reach(LivingEntity target) {
             getNavigation().stop();
+            if (stateTicks < GRAB - 5) Pursuit.press(Rosemaw.this, target, 0.5);
             if (stateTicks < GRAB - 3) faceTarget(target, 14);
             if (stateTicks == 1) {
                 shoved = false;
@@ -417,8 +421,8 @@ public class Rosemaw extends Monster {
                 return;
             }
             if (stateTicks == GRAB - 5) {
-                Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
-                setDeltaMovement(to.normalize().scale(Math.min(0.5, to.length() * 0.2)).add(0, getDeltaMovement().y, 0));
+                Vec3 to = Pursuit.ahead(target, 5).subtract(position()).multiply(1, 0, 1);
+                setDeltaMovement(to.normalize().scale(Math.min(0.6, to.length() * 0.25)).add(0, getDeltaMovement().y, 0));
                 hasImpulse = true;
             }
             int late = target instanceof ServerPlayer p ? Math.min(6, p.connection.latency() / 50) : 0; // a push that is still on its way counts

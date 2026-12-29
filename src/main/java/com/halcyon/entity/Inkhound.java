@@ -3,6 +3,7 @@ package com.halcyon.entity;
 import com.halcyon.blood.Blood;
 import com.halcyon.hunt.BodyZone;
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
 import com.halcyon.network.PinPayload;
@@ -144,7 +145,7 @@ public class Inkhound extends Monster {
         stateTicks = 0;
         coil = 0;
         if (state != State.POUNCE) dodged = null;
-        if (state == State.STALK) patience = 240 + random.nextInt(260);
+        if (state == State.STALK) patience = 140 + random.nextInt(160);
     }
 
     public boolean isSevered(int leg) {
@@ -277,7 +278,7 @@ public class Inkhound extends Monster {
                     double d = distanceTo(target);
                     // Follow just outside comfortable distance, in the dark.
                     double keep = kin ? 5 : 12;
-                    if (d > keep + 2) go(target.position(), d > 24 ? 1.0 : 0.7);
+                    if (d > keep + 2) go(target.position(), Pursuit.pace(Inkhound.this, target, d > 20 ? 6.4 : 5));
                     else getNavigation().stop();
                     if (kin) {
                         maybeSpeak(target);
@@ -304,6 +305,7 @@ public class Inkhound extends Monster {
                 case CHASE -> chase(target, kin);
                 case BITE -> {
                     getNavigation().stop();
+                    if (stateTicks <= 5) Pursuit.press(Inkhound.this, target, 0.5);
                     getLookControl().setLookAt(target, 60, 60);
                     faceTarget(target, 25);
                     if (stateTicks == 4 && reach(target) < 1.7) {
@@ -359,16 +361,17 @@ public class Inkhound extends Monster {
             if (coil > 0) { // it goes low and quite still first
                 getNavigation().stop();
                 faceTarget(target, 30);
+                if (d > 2.6) Pursuit.press(Inkhound.this, target, 2.2);
                 if (--coil == 0) enter(State.POUNCE);
                 return;
             }
             boolean sees = hasLineOfSight(target);
             lostSight = sees ? 0 : lostSight + 1;
-            if (lostSight > 140) {
+            if (lostSight > 260) {
                 lose(target);
                 return;
             }
-            go(target.position(), 1.62 * (1 - 0.2 * legsLost()));
+            go(Pursuit.cutOff(Inkhound.this, target, 7.7), Pursuit.pace(Inkhound.this, target, 7.7) * (1 - 0.2 * legsLost()));
             if (stateTicks % 26 == 0) playSound(ModSounds.GROWL.get(), 1.3f, 1.1f + random.nextFloat() * 0.15f);
             if (d < 1.5 && biteCooldown == 0) enter(State.BITE);
             else if (sees && onGround() && pounceCooldown == 0 && legsLost() < 2 && d > 2.6 && d < 6.5 && Math.abs(target.getY() - getY()) < 2.5) coil(target);
@@ -401,8 +404,9 @@ public class Inkhound extends Monster {
             if (stateTicks < 5) {
                 getNavigation().stop();
                 faceTarget(target, 40);
+                Pursuit.press(Inkhound.this, target, 2.2);
             } else if (stateTicks == 5) {
-                Vec3 to = (dodged != null ? dodged : target.position().add(target.getDeltaMovement().multiply(5, 0, 5))).subtract(position());
+                Vec3 to = (dodged != null ? dodged : Pursuit.ahead(target, 9)).subtract(position());
                 double flat = Math.min(to.horizontalDistance(), 7.5);
                 Vec3 dir = new Vec3(to.x, 0, to.z).normalize();
                 setDeltaMovement(dir.x * (0.35 + flat * 0.13), 0.40 + Math.max(0, to.y) * 0.12, dir.z * (0.35 + flat * 0.13));

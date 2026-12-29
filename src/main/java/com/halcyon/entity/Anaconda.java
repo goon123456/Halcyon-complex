@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.registry.ModSounds;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -121,7 +122,8 @@ public class Anaconda extends Serpent {
         }
         double d = flat(target);
         getLookControl().setLookAt(target, 40, 30);
-        go(target.position(), d > 9 ? 1.24 : 1.04);
+        double speed = d > 9 ? 7.4 : Pursuit.HEAVY;
+        go(Pursuit.cutOff(this, target, speed), Pursuit.pace(this, target, speed));
         if (stateTicks % 30 == 5) playSound(ModSounds.ANACONDA_SLIDE.get(), 1.1f, pitch());
         if (seen && cooldown == 0 && d < 5.4 && Math.abs(target.getY() - getY()) < 2.2 && !target.isPassenger()) {
             enter(State.WIND);
@@ -135,11 +137,11 @@ public class Anaconda extends Serpent {
 
     private void wind(Player target) {
         face(target.position(), 14);
-        if (flat(target) > 2.6) go(target.position(), 1.02); // it does not stand still for this
-        else getNavigation().stop();
+        getNavigation().stop();
+        Pursuit.press(this, target, 1.6); // it does not stand still for this
         if (stateTicks < Prompts.window(target, 24) + 1) return;
         getNavigation().stop();
-        Vec3 to = target.position().subtract(position());
+        Vec3 to = (dodged ? target.position() : Pursuit.ahead(target, 4)).subtract(position());
         aim = to.multiply(1, 0, 1).normalize();
         if (dodged) { // out from under it as it comes
             Vec3 left = new Vec3(aim.z, 0, -aim.x).scale(side);

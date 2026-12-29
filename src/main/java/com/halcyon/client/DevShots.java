@@ -29,7 +29,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "film name|off", "log", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
- * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
@@ -39,6 +39,7 @@ final class DevShots {
     private static int aimTicks, useTicks, mashTicks, untilTicks;
     private static String until;
     private static boolean shooting, using;
+    private static int tracking, tracked;
     private static String play = "off";
     private static int answered = -1, pressing = -1, lastPrompt = -1;
 
@@ -156,6 +157,15 @@ final class DevShots {
         else mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), pressing = key.getKey().getValue(), 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0);
     }
 
+    private static void track(Minecraft mc) {
+        mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(100), m -> net.minecraft.world.entity.EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID)).stream()
+                .min(java.util.Comparator.comparingDouble(m -> m.distanceTo(mc.player))).ifPresent(m -> {
+                    Object state = m instanceof Inkhound h ? h.state() : m instanceof Seeper s ? s.state() : m instanceof Moth t ? t.state() : m instanceof Echo e ? e.state() : m instanceof Viper v ? v.state() : m instanceof Rosemaw r ? r.state() : m instanceof Butcher b ? b.state() : "";
+                    Halcyon.LOGGER.info("CHECK track {} {} {} dist {} hp {} infection {} z {} sprinting {}", tracked, m.getType().toShortString(), state, String.format("%.1f", m.distanceTo(mc.player)),
+                            String.format("%.1f", mc.player.getHealth()), String.format("%.3f", Senses.infectionShown(1)), String.format("%.1f", mc.player.getZ()), mc.player.isSprinting());
+                });
+    }
+
     private static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         mc.options.pauseOnLostFocus = false;
@@ -174,6 +184,7 @@ final class DevShots {
         if (server == null || mc.player == null || mc.level == null) return;
         play(mc);
         if (using) mc.options.keyUse.setDown(true); // it lets go of it every tick
+        if (tracking > 0 && ++tracked % tracking == 0) track(mc);
         if (aimTicks > 0) {
             aimTicks--;
             mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(60)).stream()
@@ -229,6 +240,10 @@ final class DevShots {
                     return;
                 }
                 case "play" -> play = w[1];
+                case "track" -> { // track N: a short line about the nearest creature every N ticks, 0 for none
+                    tracking = Integer.parseInt(w[1]);
+                    tracked = 0;
+                }
                 case "watch" -> {
                     shooting = false;
                     aim = com.halcyon.hunt.BodyZone.CHEST;

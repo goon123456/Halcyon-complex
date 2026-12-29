@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.hunt.Pulse;
 import com.halcyon.registry.ModSounds;
 import javax.annotation.Nullable;
@@ -122,7 +123,8 @@ public class Gullet extends Serpent {
             return;
         }
         double d = trail.subtract(position()).horizontalDistance();
-        if (d > 0.8) go(trail, d > 7 ? 1.24 : 1.08);
+        double speed = d > 7 ? 7.4 : Pursuit.HEAVY;
+        if (d > 0.8) go(lost < 3 ? Pursuit.cutOff(this, target, speed) : trail, Pursuit.pace(this, target, speed));
         if (stateTicks % 34 == 6) playSound(ModSounds.GULLET_RUMBLE.get(), 1.2f, pitch());
         if (cooldown > 0 || lost > 14 || flat(target) > 2.2 || Math.abs(target.getY() - getY()) > 2 || target.isPassenger()) return;
         enter(State.WIND);
@@ -134,8 +136,8 @@ public class Gullet extends Serpent {
     /** Right under them now, and still under them if they only walk. */
     private void wind(Player target) {
         int time = Prompts.window(target, 28);
-        if (stateTicks < time - 5 && flat(target) > 0.3) go(target.position(), 1.06);
-        else getNavigation().stop();
+        getNavigation().stop();
+        if (stateTicks < time - 1) Pursuit.press(this, target, -0.65);
         if (stateTicks <= time) return;
         under = position();
         if (leapt) {

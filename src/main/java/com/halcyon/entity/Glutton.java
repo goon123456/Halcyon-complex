@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.registry.ModSounds;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -75,8 +76,8 @@ public class Glutton extends Swallower {
             case HUNT -> after(target);
             case WIND -> {
                 face(target.position(), 14);
-                if (flat(target) > 3) go(target.position(), 1.02);
-                else getNavigation().stop();
+                getNavigation().stop();
+                Pursuit.press(this, target, 2);
                 if (stateTicks > Prompts.window(target, 22) - LICK) {
                     getNavigation().stop();
                     enter(State.LUNGE);
@@ -103,7 +104,8 @@ public class Glutton extends Swallower {
         }
         getLookControl().setLookAt(target, 40, 30);
         double d = distanceTo(target);
-        go(target.position(), d > 8 ? 1.24 : 1.04);
+        double speed = d > 8 ? 7.4 : Pursuit.HEAVY;
+        go(Pursuit.cutOff(this, target, speed), Pursuit.pace(this, target, speed));
         if (!seen || cooldown > 0 || d > 7 || target.isPassenger()) return;
         enter(State.WIND);
         ducked = false;
