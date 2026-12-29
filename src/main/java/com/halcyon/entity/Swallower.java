@@ -404,7 +404,6 @@ public abstract class Swallower extends Monster {
             enter(State.HUNT);
             return;
         }
-        slide(PULL);
         if (hauling > 0) {
             if (pushes >= PUSHES) {
                 hauling = 0;
@@ -423,7 +422,7 @@ public abstract class Swallower extends Monster {
             Prompts.miss(this);
             enter(State.GULP);
             playSound(ModSounds.STOMACH_GULP.get(), 2.0f, pitch());
-        }
+        } else slide(PULL);
     }
 
     private void gulp(Player p) {
