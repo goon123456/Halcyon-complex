@@ -146,7 +146,11 @@ void main() {
     float fresnel = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0) * (1.0 - rough);
     vec3 warm = mix(vec3(1.0), vec3(1.0, 0.80, 0.56), blockLight * 0.8);
     vec3 h = normalize(lamp1 + view);
-    float shine = min(ggx(max(dot(n, h), 0.0), pow(max(rough, 0.13), 3.0)) * f0 * toward, 3.0);
+    // One lamp direction holds for the whole mark, so on flat blood the highlight would be a white sheet. Daylight has
+    // no lamp at all and only glints on edges and drops; a torch still leaves a small spot.
+    float edge = smoothstep(0.08, 0.40, length(cross(n, face)));
+    float glint = mix(0.12 * blockLight, 1.0, edge);
+    float shine = min(ggx(max(dot(n, h), 0.0), pow(max(rough, 0.13), 3.0)) * f0 * toward * glint, 3.0);
 
     vec3 ray = reflect(-view, n);
     ray = normalize(ray + face * max(0.0, 0.02 - dot(ray, face)));

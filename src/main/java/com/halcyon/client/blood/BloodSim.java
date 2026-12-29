@@ -388,6 +388,7 @@ public final class BloodSim {
                 continue;
             }
             d.age++;
+            if ((ticks + i) % 4 == 0 && !d.gone && d.lightChanged(level)) d.relight(level);
             if ((ticks + i) % 20 == 0) {
                 if (!level.isLoaded(BlockPos.containing(d.at)) || !d.check(level)) d.gone = true;
                 else if (level.isRainingAt(BlockPos.containing(d.at.add(d.n.scale(0.5))))) d.age += life / 90f; // rain washes it off
