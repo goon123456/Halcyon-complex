@@ -122,7 +122,7 @@ public class Seeper extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 1000).add(Attributes.MOVEMENT_SPEED, 0.17).add(Attributes.ATTACK_DAMAGE, 7)
+                .add(Attributes.MAX_HEALTH, 220).add(Attributes.MOVEMENT_SPEED, 0.17).add(Attributes.ATTACK_DAMAGE, 7)
                 .add(Attributes.FOLLOW_RANGE, 40).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.SAFE_FALL_DISTANCE, 64);
     }
@@ -401,7 +401,7 @@ public class Seeper extends Monster {
                 if (level() instanceof ServerLevel server) server.sendParticles(CLOT, target.getX(), target.getY(0.25), target.getZ(), 2, 0.25, 0.4, 0.25, 0.01);
                 if (!target.isAlive()) {
                     letGo(target);
-                    heal(200);
+                    heal(44);
                     setTarget(null);
                     if ((ending = Ending.begin(Ending.Kind.MELT, Seeper.this, target)) == null) enter(State.ROAM);
                     return;

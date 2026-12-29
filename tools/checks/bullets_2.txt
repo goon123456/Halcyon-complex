@@ -1,0 +1,104 @@
+# How many bullets each of them takes: AK rounds into the body, one magazine and then another. Part 2 of 2.
+# The gun fires far slower here than in play, so work out the hits from what each one takes off, not from the magazines.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+effect give @s resistance 1000 4 true
+summon halcyon:nocturnal ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:nocturnal]
+wait 2
+tp @e[type=halcyon:nocturnal] ~ 0 ~-60
+wait 5
+summon halcyon:reef ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:reef]
+wait 2
+tp @e[type=halcyon:reef] ~ 0 ~-60
+wait 5
+summon halcyon:guise ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f],Bare:1b}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:guise]
+wait 2
+tp @e[type=halcyon:guise] ~ 0 ~-60
+wait 5
+summon halcyon:anaconda ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f],Pose:"HUNT"}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:anaconda]
+wait 2
+tp @e[type=halcyon:anaconda] ~ 0 ~-60
+wait 5
+summon halcyon:gullet ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f],Pose:"RECOVER"}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:gullet]
+wait 2
+tp @e[type=halcyon:gullet] ~ 0 ~-60
+wait 5
+summon halcyon:glutton ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f],Pose:"LURK"}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:glutton]
+wait 2
+tp @e[type=halcyon:glutton] ~ 0 ~-60
+wait 5
+quit
