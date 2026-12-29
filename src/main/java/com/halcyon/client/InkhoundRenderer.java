@@ -1,6 +1,7 @@
 package com.halcyon.client;
 
 import com.halcyon.Halcyon;
+import com.halcyon.client.blood.Wounds;
 import com.halcyon.entity.Inkhound;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -58,6 +59,10 @@ public class InkhoundRenderer extends EntityRenderer<Inkhound> {
         VertexConsumer out = buffers.getBuffer(ShaderPacks.active() || fleshShader == null ? PACK : FLESH);
         mesh.draw("body", out, light);
         for (int i = 0; i < 4; i++) mesh.draw(hound.isSevered(i) ? "stump_" + LEGS[i] : LEGS[i], out, light);
+        Wounds.render(hound, partial, light, 3, bare -> {
+            mesh.draw("body", bare, light);
+            for (int i = 0; i < 4; i++) mesh.draw(LEGS[i], hound.isSevered(i) ? Wounds.gone(bare) : bare, light);
+        });
         super.render(hound, yaw, partial, stack, buffers, light);
     }
 

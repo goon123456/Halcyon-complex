@@ -1,5 +1,6 @@
 package com.halcyon.entity;
 
+import com.halcyon.blood.Blood;
 import com.halcyon.hunt.BodyZone;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
@@ -9,7 +10,6 @@ import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -41,7 +41,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.joml.Vector3f;
 
 /**
  * Technician O. Brand, six feet of glossy black canine. Hunts by sound, follows at the edge of
@@ -54,8 +53,6 @@ public class Inkhound extends Monster {
     public static final byte EVENT_SPEAK = 72;
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Inkhound.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> SEVERED = SynchedEntityData.defineId(Inkhound.class, EntityDataSerializers.BYTE);
-    private static final DustParticleOptions BLOOD = new DustParticleOptions(new Vector3f(0.32f, 0.01f, 0.01f), 1.3f);
-    private static final DustParticleOptions LACQUER = new DustParticleOptions(new Vector3f(0.02f, 0.02f, 0.03f), 1.5f);
     /** Damage a leg takes before it comes off. */
     private static final float LEG_HEALTH = 16f;
 
@@ -415,9 +412,6 @@ public class Inkhound extends Monster {
         if (!target.hurt(source, damage) || blocked || !(level() instanceof ServerLevel server)) return;
         // While pinned the camera is inside all this, so there is far less of it.
         boolean close = state() == State.MAUL;
-        server.sendParticles(BLOOD, target.getX(), target.getY(0.6), target.getZ(), close ? 5 : 26, 0.25, 0.3, 0.25, 0.1);
-        if (!close) server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()),
-                target.getX(), target.getY(0.6), target.getZ(), 18, 0.2, 0.2, 0.2, 0.12);
         if (target instanceof ServerPlayer player) {
             Infection.add(player, infection);
             PacketDistributor.sendToPlayer(player, new GorePayload(state() == State.MAUL ? 0.28f : 0.35f));
@@ -454,10 +448,6 @@ public class Inkhound extends Monster {
     public void shot(BodyZone zone, float damage, Vec3 dir) {
         if (!(level() instanceof ServerLevel server) || !isAlive()) return;
         Vec3 at = zone.center(this);
-        server.sendParticles(BLOOD, at.x + dir.x * 0.3, at.y, at.z + dir.z * 0.3, 14, 0.08, 0.08, 0.08, 0.2);
-        server.sendParticles(LACQUER, at.x, at.y, at.z, 12, 0.12, 0.12, 0.12, 0.1);
-        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLACK_CONCRETE.defaultBlockState()),
-                at.x, at.y, at.z, 8, 0.1, 0.1, 0.1, 0.15);
         int leg = zone.limb();
         if (leg >= 0 && !isSevered(leg)) {
             legDamage[leg] += damage;
@@ -469,8 +459,7 @@ public class Inkhound extends Monster {
     public void sever(ServerLevel server, int leg, Vec3 at) {
         entityData.set(SEVERED, (byte) (entityData.get(SEVERED) | 1 << leg));
         playSound(ModSounds.SEVER.get(), 1.6f, 0.95f + random.nextFloat() * 0.1f);
-        server.sendParticles(BLOOD, at.x, at.y, at.z, 60, 0.15, 0.2, 0.15, 0.35);
-        server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, 40, 0.15, 0.2, 0.15, 0.3);
+        Blood.hit(this, at, new Vec3(0, 0.6, 0), 16, Blood.Style.BURST);
         server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, 10, 0.1, 0.1, 0.1, 0.25);
         gripDamage = 0;
         flinchCooldown = 0;
@@ -502,8 +491,6 @@ public class Inkhound extends Monster {
     public void die(DamageSource source) {
         release();
         super.die(source);
-        if (level() instanceof ServerLevel server)
-            server.sendParticles(LACQUER, getX(), getY() + 0.5, getZ(), 70, 0.7, 0.3, 0.7, 0.05);
     }
 
     @Override
@@ -517,7 +504,7 @@ public class Inkhound extends Monster {
     protected void tickDeath() {
         deathTime++;
         if (deathTime >= 160 && !level().isClientSide && !isRemoved()) {
-            ((ServerLevel) level()).sendParticles(LACQUER, getX(), getY() + 0.2, getZ(), 90, 0.8, 0.12, 0.8, 0.01);
+            Blood.burst((ServerLevel) level(), position().add(0, 0.25, 0), new Vec3(0, 0.3, 0), 8, Blood.Kind.LACQUER);
             remove(RemovalReason.KILLED);
         }
     }
@@ -539,11 +526,6 @@ public class Inkhound extends Monster {
         if (level().isClientSide) {
             clientFlinchAge++;
             if (clientSpeakTicks > 0) clientSpeakTicks--;
-            for (int i = 0; i < 4; i++) {
-                if (!isSevered(i) || random.nextInt(4) != 0 || !isAlive()) continue;
-                Vec3 at = BodyZone.values()[BodyZone.FORE_L.ordinal() + i].center(this);
-                level().addParticle(BLOOD, at.x, at.y + 0.2, at.z, 0, -0.1, 0);
-            }
         }
     }
 

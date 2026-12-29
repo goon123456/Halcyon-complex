@@ -1,0 +1,118 @@
+# How the blood looks: a shot against a wall, wounds, a death and its puddle, footprints, a real gun on the hound, torchlight.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule fallDamage false
+weather clear
+gamemode creative @s
+execute positioned over motion_blocking_no_leaves run tp @s ~ 150 ~ 0 5
+wait 2
+fill ~-14 ~-1 ~-10 ~14 ~-1 ~12 smooth_stone
+fill ~-14 ~ ~7 ~14 ~5 ~7 white_concrete
+summon marker ~ ~ ~ {Tags:["o"]}
+time set 6000
+hud off
+wait 40
+execute as @p at @e[tag=o,limit=1] run summon villager ~ ~ ~5 {NoAI:1b,Rotation:[180f,0f],Tags:["a"],Health:200f,attributes:[{id:"generic.max_health",base:200}]}
+execute as @p at @e[tag=o,limit=1] run tp @s ~0 ~0 ~1.8 0 6
+wait 30
+halcyon blood 14
+wait 1
+shot c01_tick1
+wait 1
+shot c02_tick2
+wait 3
+shot c03_tick5
+wait 40
+halcyon blood 14
+wait 5
+halcyon blood 14
+wait 20
+shot c04_front
+execute as @p at @e[tag=o,limit=1] run tp @s ~2.4 ~0 ~4.2 70 12
+wait 6
+shot c05_side
+execute as @p at @e[tag=o,limit=1] run tp @e[tag=a] ~4 ~ ~5 0 0
+execute as @p at @e[tag=o,limit=1] run tp @s ~0 ~0 ~3.6 0 8
+wait 8
+shot c06_wall
+wait 180
+shot c07_wall10s
+fps wall
+execute as @p at @e[tag=o,limit=1] run tp @s ~0.3 ~0 ~5.2 0 20
+wait 6
+shot c08_wallclose
+execute as @p at @e[tag=o,limit=1] run tp @s ~4 ~0 ~6.3999999999999995 180 10
+execute as @p at @e[tag=o,limit=1] run tp @e[tag=a] ~4 ~ ~2.6 0 0
+execute as @p at @e[tag=o,limit=1] run tp @s ~4 ~0 ~5.4 180 12
+wait 6
+shot c09_exit
+execute as @p at @e[tag=o,limit=1] run tp @e[tag=a] ~4 ~ ~5 180 0
+execute as @p at @e[tag=o,limit=1] run tp @s ~4 ~0 ~2.6 0 12
+wait 6
+shot c10_entry
+execute as @p at @e[tag=o,limit=1] run summon zombie ~-5 ~ ~4.6 {NoAI:1b,Tags:["z"],Rotation:[180f,0f],Silent:1b,DeathLootTable:"empty"}
+execute as @p at @e[tag=o,limit=1] run tp @s ~-5 ~0 ~1.6 0 10
+wait 20
+halcyon blood 12
+wait 2
+damage @e[tag=z,limit=1] 60 minecraft:mob_attack by @s
+wait 10
+shot c11_die
+wait 14
+shot c12_spurt
+wait 420
+execute as @p at @e[tag=o,limit=1] run tp @s ~-5 ~0 ~2.4 0 34
+wait 6
+shot c13_pool
+execute as @p at @e[tag=o,limit=1] run tp @s ~-5 ~0 ~4.6 90 30
+wait 6
+execute as @p at @e[tag=o,limit=1] run tp @s ~-5.8 ~0 ~4.6 90 30
+wait 4
+execute as @p at @e[tag=o,limit=1] run tp @s ~-6.6 ~0 ~4.6 90 30
+wait 4
+execute as @p at @e[tag=o,limit=1] run tp @s ~-7.4 ~0 ~4.6 90 30
+wait 4
+execute as @p at @e[tag=o,limit=1] run tp @s ~-8.2 ~0 ~4.6 90 30
+wait 4
+execute as @p at @e[tag=o,limit=1] run tp @s ~-9.0 ~0 ~4.6 90 30
+wait 4
+execute as @p at @e[tag=o,limit=1] run tp @s ~-9.8 ~0 ~4.6 90 30
+wait 4
+execute as @p at @e[tag=o,limit=1] run tp @s ~-10.6 ~0 ~4.6 90 30
+wait 4
+execute as @p at @e[tag=o,limit=1] run tp @s ~-10.8 ~0 ~4.2 -90 30
+wait 6
+shot c14_prints
+execute as @p at @e[tag=o,limit=1] run summon halcyon:inkhound ~9 ~ ~4.6 {NoAI:1b,Rotation:[90f,0f]}
+execute as @p at @e[tag=o,limit=1] run tp @s ~9 ~0 ~1 0 8
+gun tacz:ak47
+wait 30
+hud off
+fire CHEST 14
+wait 1
+shot c15_gun
+wait 40
+execute as @p at @e[tag=o,limit=1] run tp @s ~10.6 ~0 ~2.6 35 18
+wait 100
+log
+shot c16_hound
+execute as @p at @e[tag=o,limit=1] run tp @s ~9 ~0 ~3.6 0 10
+kill @e[type=halcyon:inkhound]
+wait 60
+execute as @p at @e[tag=o,limit=1] run tp @s ~9 ~0 ~3 0 14
+wait 160
+shot c17_houndafter
+time set 18000
+execute as @p at @e[tag=o,limit=1] run setblock ~10 ~2 ~6 wall_torch[facing=north]
+execute as @p at @e[tag=o,limit=1] run setblock ~-3 ~ ~5 torch
+wait 60
+shot c18_torch
+execute as @p at @e[tag=o,limit=1] run tp @s ~-5.4 ~0 ~2.4 0 24
+wait 30
+shot c19_torchpool
+execute as @p at @e[tag=o,limit=1] run tp @s ~9 ~ ~4.9 0 12
+wait 30
+shot c20_torchwall
+quit
