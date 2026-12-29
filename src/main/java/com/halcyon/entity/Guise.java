@@ -2,6 +2,7 @@ package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.registry.ModSounds;
 import java.util.List;
 import java.util.Map;
@@ -293,7 +294,7 @@ public class Guise extends Butcher {
             enter(State.REVEAL);
             return;
         }
-        if (person() || !watched) go(p.position(), d > 14 ? 1.0 : 0.72); // people walk up to each other. A cow has to be more careful
+        if (person() || !watched) go(p.position(), Pursuit.pace(this, p, d > 12 ? 6 : 4.8)); // faster than anyone walks. People walk up to each other. A cow has to be more careful
         else if (d > 9) wander(0.6);
         else getNavigation().stop();
     }
@@ -326,7 +327,7 @@ public class Guise extends Butcher {
 
     @Override
     protected void hunt(Player target, double gap, boolean seen) {
-        go(target.position(), 1.5);
+        go(Pursuit.cutOff(this, target, 7.6), Pursuit.pace(this, target, 7.6));
     }
 
     /** Leading it, feeding it, milking it or asking what it sells. */

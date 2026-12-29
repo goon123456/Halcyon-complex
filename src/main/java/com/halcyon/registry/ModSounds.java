@@ -22,6 +22,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> WHISPER = register("infection.whisper");
     public static final DeferredHolder<SoundEvent, SoundEvent> TURN = register("infection.turn");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_UNCAP = register("cure.uncap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_STAB = register("cure.stab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_FLOW = register("cure.flow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_PULL = register("cure.pull");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_RELIEF = register("cure.relief");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_MOVE = register("seeper.move");
     public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_GURGLE = register("seeper.gurgle");
     public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_RISE = register("seeper.rise");

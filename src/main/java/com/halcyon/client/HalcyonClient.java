@@ -2,6 +2,7 @@ package com.halcyon.client;
 
 import com.halcyon.Halcyon;
 import com.halcyon.registry.ModEntities;
+import com.halcyon.registry.ModItems;
 import com.halcyon.registry.ModParticles;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.IOException;
@@ -22,6 +23,7 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /** Client-only setup. Never loaded on a dedicated server. */
@@ -47,6 +49,8 @@ public class HalcyonClient {
             e.registerSpriteSet(ModParticles.PETAL.get(), PetalParticle.Provider::new);
         });
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
+        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) CureRenderer::reload));
+        modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get()));
         modBus.addListener(HalcyonClient::onShaders);
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("prompt"), PromptHud::draw));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.AIR_LEVEL, Halcyon.id("sprint"), SprintBar::draw));
@@ -69,6 +73,11 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(LastMoments::onHand);
         NeoForge.EVENT_BUS.addListener(LastMoments::onScreen);
         NeoForge.EVENT_BUS.addListener(LastMoments::onPlayer);
+        NeoForge.EVENT_BUS.addListener(CureRenderer::onTick);
+        NeoForge.EVENT_BUS.addListener(CureRenderer::onHand);
+        NeoForge.EVENT_BUS.addListener(CureRenderer::onCamera);
+        NeoForge.EVENT_BUS.addListener(CureRenderer::onPlayer);
+        NeoForge.EVENT_BUS.addListener(CureRenderer::afterPlayer);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
         NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
         String shots = System.getProperty("halcyon.shots");

@@ -30,6 +30,7 @@ import com.halcyon.network.PromptEndPayload;
 import com.halcyon.network.PromptPayload;
 import com.halcyon.network.StaminaPayload;
 import com.halcyon.registry.ModAttachments;
+import com.halcyon.registry.ModComponents;
 import com.halcyon.registry.ModEffects;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModItems;
@@ -63,6 +64,7 @@ public class Halcyon {
         ModParticles.PARTICLES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         ModItems.ITEMS.register(modBus);
+        ModComponents.COMPONENTS.register(modBus);
         modBus.addListener(ModItems::onCreativeTabs);
         modBus.addListener(Halcyon::onAttributes);
         modBus.addListener(Halcyon::onSpawnPlacements);

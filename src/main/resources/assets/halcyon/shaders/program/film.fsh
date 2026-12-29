@@ -11,6 +11,7 @@ uniform float Ringing;
 uniform float Venom;
 uniform float Scent;
 uniform float Faint;
+uniform float Rush;
 uniform float Clock;
 
 in vec2 texCoord;
@@ -104,6 +105,18 @@ void main() {
         col *= mix(vec3(1.0), vec3(0.42, 0.02, 0.03), Faint * edge * 0.7);
         float hole = mix(0.95, 0.16, Faint) - 0.05 * beat * Faint;
         col *= 1.0 - smoothstep(hole - 0.22, hole + 0.05, sqrt(r2)) * min(1.0, Faint * 1.6);
+    }
+
+    // The Cure: everything comes back at once, too bright and too sharp, and the pulse is in it.
+    if (Rush > 0.004) {
+        float beat = pow(0.5 + 0.5 * sin(Clock * 13.0), 3.0), edge = smoothstep(0.0, 0.40, r2);
+        vec3 pull = vec3(0.0);
+        for (int i = 1; i <= 8; i++) pull += texture(DiffuseSampler, uv - c * float(i) * 0.011 * Rush * (0.6 + 0.6 * beat)).rgb;
+        col = mix(col, max(col, pull / 8.0), clamp(Rush * (0.25 + edge), 0.0, 0.9));
+        float g = dot(col, vec3(0.299, 0.587, 0.114));
+        col = max(mix(vec3(g), col, 1.0 + 0.55 * Rush), 0.0);
+        col *= 1.0 + Rush * (0.35 + 0.20 * beat);
+        col += vec3(0.015, 0.105, 0.110) * Rush * edge * (0.5 + 0.5 * beat);
     }
 
     // Bright things bleed a little into the dark around them.
