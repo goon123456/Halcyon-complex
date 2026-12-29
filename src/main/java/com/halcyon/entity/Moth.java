@@ -382,11 +382,11 @@ public class Moth extends Monster {
 
         private void hug(LivingEntity target) {
             getNavigation().stop();
-            if (stateTicks < HUG_CLOSES - 3) Pursuit.press(Moth.this, target, 0.5);
+            if (stateTicks < HUG_CLOSES + 5) Pursuit.press(Moth.this, target, 0.5);
             if (stateTicks < HUG_CLOSES) faceTarget(target, 14);
             if (stateTicks == HUG_CLOSES - 3) {
                 Vec3 to = Pursuit.ahead(target, 4).subtract(position()).multiply(1, 0, 1);
-                setDeltaMovement(to.normalize().scale(Math.min(0.62, 0.12 + to.length() * 0.18)).add(0, getDeltaMovement().y, 0));
+                setDeltaMovement(to.normalize().scale(Mth.clamp((to.length() - 0.8) * 0.45, 0, 0.62)).add(0, getDeltaMovement().y, 0));
                 hasImpulse = true;
             }
             if (stateTicks >= HUG_CLOSES && stateTicks < HUG_CLOSES + 5 && gap(target) < 0.95 && Math.abs(target.getY() - getY()) < 1.3 && ahead(target)) {
