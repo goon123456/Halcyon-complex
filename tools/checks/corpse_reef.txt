@@ -20,11 +20,11 @@ wait 200
 log
 until KILL 1500
 wait 15
-shot reef_hard_1
+shot corpse_reef_1
 wait 25
-shot reef_hard_2
+shot corpse_reef_2
 wait 25
-shot reef_hard_3
+shot corpse_reef_3
 log
 log
 wait 60
