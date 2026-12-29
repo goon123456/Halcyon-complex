@@ -32,6 +32,14 @@ repositories {
         forRepository { maven { url = 'https://cursemaven.com' } }
         filter { includeGroup 'curse.maven' }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.maxhenkel.de/repository/public' } }
+        filter { includeGroup 'de.maxhenkel.voicechat' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 base {
@@ -128,6 +136,10 @@ configurations {
 dependencies {
     // Timeless and Classics Zero, required (guns)
     implementation "curse.maven:timeless-and-classics-zero-1028108:${tacz_file}"
+
+    // Simple Voice Chat, optional. Add -Pvoice to a run to have it in the game.
+    compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
+    if (project.hasProperty('voice')) localRuntime "maven.modrinth:simple-voice-chat:neoforge-${voicechat_version}"
 }
 
 tasks.register('showTacz') {

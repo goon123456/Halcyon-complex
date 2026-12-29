@@ -1,0 +1,29 @@
+# Run with AGC=false tools/checks/voice.sh. Talking softly, plainly and loudly should carry about 20, 40 and 48 blocks.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+weather clear
+fill ~-20 199 ~-14 ~20 199 ~24 deepslate_tiles
+fill ~-20 200 ~24 ~20 204 ~24 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+halcyon infection 0
+time set 18000
+key sneak on
+wait 140
+# a hound in a closed box, which can hear but not see
+fill ~-13 200 ~-13 ~-7 204 ~-7 polished_andesite hollow
+summon halcyon:inkhound ~-10 201 ~-10
+wait 40
+say quiet
+wait 100
+log
+say normal
+wait 100
+log
+say shout
+wait 100
+log
+quit
