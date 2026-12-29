@@ -1,0 +1,431 @@
+package com.halcyon.client;
+
+import com.halcyon.Halcyon;
+import com.halcyon.infection.CureItem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * The Cure wherever it is seen, and the two hands that use it. Times are ticks since the use began, the same as in CureItem.
+ * The hands are worked out for a right-handed player in the space of the eye (right +X, up +Y, away -Z) and mirrored for a left-handed one.
+ */
+public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
+    private static final ResourceLocation TEXTURE = Halcyon.id("textures/entity/cure.png"), VEINS = Halcyon.id("textures/entity/lacquer_veins.png");
+    private static final RenderType FLESH = InkhoundRenderer.Types.flesh("cure"), PACK = InkhoundRenderer.Types.pack("cure", TEXTURE);
+    /** How long the injector is in the hands, and how far the fingers reach around it. */
+    private static final float LENGTH = 0.60f, GRIP = 0.055f;
+    private static HoundMesh mesh;
+    private static HoundPose pose;
+    private static ModelPart fingerRight, fingerLeft;
+
+    public static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
+        private CureRenderer renderer;
+
+        @Override
+        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+            if (renderer == null) renderer = new CureRenderer();
+            return renderer;
+        }
+    };
+
+    private CureRenderer() {
+        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+    }
+
+    static void reload(ResourceManager resources) {
+        try {
+            mesh = HoundMesh.load(resources, Halcyon.id("creature/cure.hmdl"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        pose = new HoundPose(mesh);
+        for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/cure" + map), Halcyon.id("textures/entity/cure" + map + ".png"));
+        fingerRight = finger(40, 30);
+        fingerLeft = finger(32, 62);
+    }
+
+    /** One stiff piece of a finger, wearing the skin of the hand it belongs to. */
+    private static ModelPart finger(int u, int v) {
+        MeshDefinition m = new MeshDefinition();
+        m.getRoot().addOrReplaceChild("finger", CubeListBuilder.create().texOffs(u, v).addBox(0, -0.5f, 0, 4, 1, 1), PartPose.ZERO);
+        return LayerDefinition.create(m, 64, 64).bakeRoot().getChild("finger");
+    }
+
+    // ------------------------------------------------------------------ the thing itself
+
+    /** t: how far into the use, or -1 when it is only being carried. */
+    private static void draw(PoseStack stack, MultiBufferSource buffers, int light, float t, boolean spent, boolean capped) {
+        if (mesh == null) return;
+        float drained = spent || t > CureItem.DRAINED ? 1 : ramp(t, CureItem.STAB + 1, CureItem.DRAINED - 1);
+        float out = t < 0 ? spent ? 1 : 0 : ramp(t, CureItem.PULL, CureItem.PULL + 4), in = t < 0 ? 0 : ramp(t, CureItem.STAB - 1, CureItem.STAB) * (1 - ramp(t, CureItem.PULL - 1, CureItem.PULL + 1));
+        for (int i = 0; i < mesh.boneCount; i++) {
+            pose.globalRotation[i].identity();
+            pose.globalPosition[i].set(mesh.rest[i]);
+        }
+        move("piston", -0.245f * drained);
+        move("guard", 0.045f * in - 0.05f * out);              // pushed in by the skin, and afterwards further out than before, over the needle
+        move("needle", -0.12f * in);
+        if (!capped) pose.globalPosition[mesh.bone.get("cap")].set(0, -1000, 0);
+        mesh.skin(pose, stack.last().pose(), stack.last().normal());
+        mesh.draw("solid", buffers.getBuffer(type()), light);
+    }
+
+    private static void move(String bone, float up) {
+        pose.globalPosition[mesh.bone.get(bone)].y += up;
+    }
+
+    /** Only one part of it, held where its own origin is. */
+    private static void drawAlone(String bone, String group, PoseStack stack, MultiBufferSource buffers, int light) {
+        for (int i = 0; i < mesh.boneCount; i++) {
+            pose.globalRotation[i].identity();
+            pose.globalPosition[i].set(mesh.rest[i]);
+            if (i != mesh.bone.get(bone)) pose.globalPosition[i].set(0, -1000, 0);
+        }
+        mesh.skin(pose, stack.last().pose(), stack.last().normal());
+        mesh.draw(group, buffers.getBuffer(type()), light);
+    }
+
+    private static RenderType type() {
+        return ShaderPacks.active() || InkhoundRenderer.fleshShader == null ? PACK : FLESH;
+    }
+
+    static float ramp(float t, float a, float b) {
+        float k = Mth.clamp((t - a) / (b - a), 0, 1);
+        return k * k * (3 - 2 * k);
+    }
+
+    @Override
+    public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        boolean inHand = context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+        float t = inHand && seen != null && seen.getUseItem() == stack ? CureItem.progress(seen, seenPartial) : -1;
+        boolean spent = CureItem.spent(stack);
+        poses.pushPose();
+        poses.translate(0.5f, 0.5f, 0.5f);
+        draw(poses, buffers, light, t, spent, !spent && t < CureItem.UNCAP);
+        poses.popPose();
+    }
+
+    // ------------------------------------------------------------------ what others see
+
+    @Nullable private static LivingEntity seen;
+    private static float seenPartial;
+
+    static void onPlayer(RenderPlayerEvent.Pre event) {
+        seen = event.getEntity();
+        seenPartial = event.getPartialTick();
+    }
+
+    static void afterPlayer(RenderPlayerEvent.Post event) {
+        seen = null;
+    }
+
+    /** Arms for anyone in the middle of it: cap off, forearm out, needle in, and a moment to stand there. */
+    public static void pose(HumanoidModel<?> model, LivingEntity who, float partial) {
+        float t = CureItem.progress(who, partial);
+        if (t < 0) return;
+        boolean right = (who.getMainArm() == HumanoidArm.RIGHT) == (who.getUsedItemHand() == InteractionHand.MAIN_HAND);
+        ModelPart hold = right ? model.rightArm : model.leftArm, other = right ? model.leftArm : model.rightArm;
+        float s = right ? 1 : -1, out = ramp(t, CureItem.PULL, CureItem.LENGTH), up = ramp(t, 0, 7) * (1 - out), raise = ramp(t, 17, 24) * (1 - ramp(t, CureItem.STAB - 3, CureItem.STAB)), reach = ramp(t, 3, 9) * (1 - ramp(t, 14, 19)), arm = ramp(t, 18, 25) * (1 - out);
+        float shake = t > CureItem.STAB && t < CureItem.PULL ? 0.02f * Mth.sin(t * 2.6f) : 0;
+        hold.xRot = Mth.lerp(up, hold.xRot, -1.05f) - 1.0f * raise + shake;
+        hold.yRot = Mth.lerp(up, hold.yRot, -0.62f * s);
+        hold.zRot = Mth.lerp(up, hold.zRot, 0);
+        float k = Math.max(reach, arm);
+        other.xRot = Mth.lerp(k, other.xRot, reach > arm ? -1.25f : -0.92f) + shake * 0.6f;
+        other.yRot = Mth.lerp(k, other.yRot, (reach > arm ? 0.65f : 0.55f) * s);
+        other.zRot = Mth.lerp(k, other.zRot, 0);
+        model.head.xRot = Mth.lerp(0.7f * Math.max(up, 0), model.head.xRot, 0.42f);
+        model.hat.copyFrom(model.head);
+    }
+
+    // ------------------------------------------------------------------ what it does to the one using it
+
+    private static float last = -1, since = 100, sinceOld = 100;
+    private static int rushAge = 1000;
+
+    static void onTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            rushAge = 1000;
+            last = -1;
+            return;
+        }
+        if (mc.isPaused()) return;
+        rushAge++;
+        sinceOld = since;
+        float t = CureItem.progress(mc.player, 1);
+        if (t >= 0) {
+            if (last < CureItem.DRAINED && t >= CureItem.DRAINED) rushAge = 0;
+            last = t;
+            since = sinceOld = 0;
+        } else since++;
+    }
+
+    /** 0 to 1: how much of the dose is racing through them. */
+    static float rush(float partial) {
+        float a = rushAge + partial;
+        return a > 130 ? 0 : ramp(a, 0, 5) * (1 - ramp(a, 12, 130));
+    }
+
+    static void onCamera(ViewportEvent.ComputeCameraAngles event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || !ClientConfig.SHAKE.get() || LastMoments.outside()) return;
+        float partial = (float) event.getPartialTick(), t = CureItem.progress(player, partial);
+        if (t < CureItem.STAB) return;
+        float hit = t - CureItem.STAB, kick = (float) Math.exp(-hit * 0.35f), hold = 1 - ramp(t, CureItem.DRAINED, CureItem.PULL);
+        event.setPitch(event.getPitch() + kick * 2.6f * Mth.cos(hit * 1.1f) + hold * 0.12f * Mth.sin(t * 2.9f));
+        event.setRoll(event.getRoll() + kick * 1.8f * Mth.sin(hit * 1.4f) + hold * 0.15f * Mth.sin(t * 2.3f));
+    }
+
+    // ------------------------------------------------------------------ the two hands
+
+    /** Where the injector's middle is, then how it leans (degrees, pitch yaw roll), at each time. */
+    private static final float[][] INJECTOR = {
+            {0, 0.40f, -0.235f, -0.74f, 14, -34, -12}, {8, 0.10f, -0.13f, -0.62f, 10, -12, -8}, {12, 0.10f, -0.13f, -0.62f, 10, -12, -8}, {13.5f, 0.12f, -0.19f, -0.61f, 14, -12, -10},
+            {17, 0.16f, -0.10f, -0.62f, 10, -16, -12}, {24, 0.24f, 0.15f, -0.60f, 24, -20, -24}, {26, 0.245f, 0.165f, -0.60f, 25, -20, -25}};
+    /** The free hand: the middle of its fist, then where its elbow is. */
+    private static final float[][] FREE = {{3, -0.55f, -0.85f, -0.55f, -0.8f, -1.5f, -0.1f}, {9, 0, 0, 0, -0.75f, -0.75f, -0.10f}, {13, 0, 0, 0, -0.75f, -0.70f, -0.10f},
+            {16, -0.30f, 0.16f, -0.52f, -0.95f, -0.55f, -0.05f}, {20, -0.75f, -0.55f, -0.50f, -1.2f, -1.2f, 0}};
+    /** The forearm it goes into: from the elbow to the end of the hand, once it is there. */
+    private static final Vector3f WRIST = new Vector3f(0.33f, -0.235f, -0.70f), ELBOW = new Vector3f(-0.72f, -0.485f, -0.44f);
+
+    private static float[] at(float[][] keys, float t) {
+        int i = 0;
+        while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+        float[] a = keys[i], b = keys[i + 1], r = new float[6];
+        float k = ramp(t, a[0], b[0]);
+        for (int n = 0; n < 6; n++) r[n] = Mth.lerp(k, a[n + 1], b[n + 1]);
+        return r;
+    }
+
+    private record Place(Vector3f at, Quaternionf turn) {
+        Place towards(Place to, float k) {
+            return new Place(new Vector3f(at).lerp(to.at, k), new Quaternionf(turn).slerp(to.turn, k));
+        }
+
+        Vector3f up() {
+            return new Vector3f(0, 1, 0).rotate(turn);
+        }
+    }
+
+    private static Place injector(float[] k) {
+        return new Place(new Vector3f(k[0], k[1], k[2]), new Quaternionf().rotationYXZ(k[4] * Mth.DEG_TO_RAD, k[3] * Mth.DEG_TO_RAD, k[5] * Mth.DEG_TO_RAD));
+    }
+
+    private static final Place IDLE = injector(new float[] {0.40f, -0.235f, -0.74f, 14, -34, -12}), AWAY = injector(new float[] {0.52f, -0.95f, -0.62f, 30, -20, -30});
+
+    /** The skin's upward side, halfway along the forearm, and the way it faces. */
+    private static Vector3f skinNormal() {
+        Vector3f along = new Vector3f(WRIST).sub(ELBOW).normalize();
+        return new Vector3f(0, 1, 0.45f).sub(new Vector3f(along).mul(along.dot(0, 1, 0.45f))).normalize();
+    }
+
+    private static final float ARM = 0.72f, FOREARM = 0.90f;
+
+    private static Place place(float t) {
+        float tremble = t > CureItem.STAB && t < CureItem.PULL ? 0.0022f : 0;
+        Vector3f normal = skinNormal(), along = new Vector3f(WRIST).sub(ELBOW).normalize();
+        Vector3f spot = new Vector3f(WRIST).sub(along.mul(0.30f)).add(new Vector3f(normal).mul(FOREARM * 2 / 16f));
+        Quaternionf lean = new Quaternionf().rotationYXZ(-20 * Mth.DEG_TO_RAD, 20 * Mth.DEG_TO_RAD, -17 * Mth.DEG_TO_RAD);
+        Place in = new Place(new Vector3f(0, 0.45f * LENGTH, 0).rotate(lean).add(spot).add(tremble * Mth.sin(t * 2.6f), tremble * Mth.sin(t * 3.1f + 1), 0), lean);
+        if (t < CureItem.STAB) {
+            float k = Mth.clamp((t - 26) / (CureItem.STAB - 26), 0, 1);
+            return injector(at(INJECTOR, Math.min(t, 26))).towards(in, k * k);
+        }
+        if (t < CureItem.PULL) return in;
+        Place off = new Place(new Vector3f(in.at).add(0.05f, 0.20f, 0.02f), new Quaternionf().rotationYXZ(-22 * Mth.DEG_TO_RAD, 16 * Mth.DEG_TO_RAD, -24 * Mth.DEG_TO_RAD));
+        return in.towards(off, ramp(t, CureItem.PULL, CureItem.PULL + 4)).towards(AWAY, ramp(t, CureItem.PULL + 5, CureItem.LENGTH - 1));
+    }
+
+    static void onHand(RenderHandEvent event) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || event.isCanceled()) return;
+        float partial = event.getPartialTick(), t = CureItem.progress(player, partial);
+        if (t >= 0 && event.getHand() != player.getUsedItemHand()) { // that hand is busy
+            event.setCanceled(true);
+            return;
+        }
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof CureItem) || player.isScoping()) return;
+        event.setCanceled(true);
+        boolean right = (player.getMainArm() == HumanoidArm.RIGHT) == (event.getHand() == InteractionHand.MAIN_HAND), spent = CureItem.spent(stack);
+        PoseStack poses = event.getPoseStack();
+        poses.pushPose();
+        if (!right) poses.scale(-1, 1, 1);
+        poses.translate(0, -0.7f * event.getEquipProgress(), 0);
+        float swing = Mth.sin(Mth.sqrt(event.getSwingProgress()) * Mth.PI);
+        Place now;
+        if (t >= 0) now = place(t);
+        else { // back to only holding it, from wherever it was when they let go
+            float back = Mth.lerp(partial, sinceOld, since);
+            now = back < 9 && last >= 0 ? place(last).towards(IDLE, ramp(back, 0, 9)) : IDLE;
+            now = new Place(new Vector3f(now.at).add(-0.10f * swing, 0.03f * swing, -0.10f * swing), now.turn);
+        }
+        Hands hands = new Hands(player, poses, event.getMultiBufferSource(), event.getPackedLight(), right);
+        hands.injector(now, t, spent, !spent && t < CureItem.UNCAP);
+        hands.fist(true, now, 0.235f, new Vector3f(now.at).add(0.62f, -0.42f, 0.34f));
+        if (t >= 3) free(hands, now, t, partial);
+        poses.popPose();
+    }
+
+    private static void free(Hands hands, Place injector, float t, float partial) {
+        if (t < 20) {
+            float[] k = at(FREE, t);
+            Vector3f cap = injector.up().mul(0.43f * LENGTH).add(injector.at), fist = new Vector3f(k[0], k[1], k[2]);
+            if (t < 9) fist = new Vector3f(FREE[0][1], FREE[0][2], FREE[0][3]).lerp(cap, ramp(t, 3, 9));
+            else if (t < CureItem.UNCAP) fist = cap;
+            else {
+                Vector3f from = place(CureItem.UNCAP).up().mul(0.43f * LENGTH).add(place(CureItem.UNCAP).at);
+                fist = t < 16 ? from.lerp(new Vector3f(FREE[3][1], FREE[3][2], FREE[3][3]), ramp(t, CureItem.UNCAP, 16)) : fist;
+            }
+            Place grip = new Place(new Vector3f(fist).sub(injector.up().mul(0.43f * LENGTH)), new Quaternionf(injector.turn).rotateLocalZ(0.5f * ramp(t, CureItem.UNCAP, 17)));
+            grip = new Place(new Vector3f(fist).sub(grip.up().mul(0.43f * LENGTH)), grip.turn);
+            if (t >= CureItem.UNCAP) hands.part(grip.at, grip.turn, LENGTH, "cap", "solid");
+            hands.fist(false, grip, 0.44f, new Vector3f(k[3], k[4], k[5]));
+            return;
+        }
+        float in = ramp(t, 20, 26), out = ramp(t, CureItem.PULL + 5, CureItem.LENGTH - 1), hit = t - CureItem.STAB;
+        float give = hit > 0 ? -0.035f * (float) Math.exp(-hit * 0.4f) * Mth.cos(hit * 0.9f) : 0;
+        Vector3f move = new Vector3f(-0.35f, -0.75f, 0.05f).mul(1 - in + out).add(0, give, 0);
+        if (hit > 0 && t < CureItem.PULL) move.add(0.0018f * Mth.sin(t * 2.2f), 0.0018f * Mth.sin(t * 2.9f), 0);
+        float dose = ramp(t, CureItem.STAB + 4, CureItem.DRAINED + 6), sick = Math.max(sickness, 0);
+        hands.forearm(new Vector3f(WRIST).add(move), new Vector3f(ELBOW).add(move), skinNormal(), Mth.clamp(0.25f + sick * 1.6f, 0, 1) * (sick > 0.01f ? 1 - dose : 0));
+        if (t < CureItem.STAB) sickness = Senses.infectionShown(partial);
+        if (t > CureItem.PULL) {
+            Vector3f along = new Vector3f(WRIST).sub(ELBOW).normalize(), spot = new Vector3f(WRIST).add(move).sub(along.mul(0.30f)).add(skinNormal().mul(FOREARM * 2.25f / 16f));
+            hands.part(spot, new Quaternionf().rotationTo(new Vector3f(0, 1, 0), skinNormal()), 0.18f + 0.60f * ramp(t, CureItem.PULL, CureItem.LENGTH), "bead", "bead");
+        }
+    }
+
+    /** How ill they were when the needle went in. */
+    private static float sickness;
+
+    /** Draws hands in their owner's skin. The model's arms hang down +Y from the shoulder, and its hands are the last four pixels. */
+    private record Hands(LocalPlayer player, PoseStack poses, MultiBufferSource buffers, int light, boolean right) {
+        void injector(Place place, float t, boolean spent, boolean capped) {
+            poses.pushPose();
+            move(place.at, place.turn, LENGTH);
+            draw(poses, buffers, light, t, spent, capped);
+            poses.popPose();
+        }
+
+        void part(Vector3f at, Quaternionf turn, float size, String bone, String group) {
+            poses.pushPose();
+            move(at, turn, size);
+            drawAlone(bone, group, poses, buffers, light);
+            poses.popPose();
+        }
+
+        private void move(Vector3f at, Quaternionf turn, float size) {
+            poses.translate(at.x, at.y, at.z);
+            poses.mulPose(turn);
+            poses.scale(right ? size : -size, size, size); // the print on it is never mirrored
+        }
+
+        /** A fist around the injector, this far up it, with the arm going back towards the elbow. */
+        void fist(boolean holding, Place around, float height, Vector3f elbow) {
+            PlayerSkin skin = player.getSkin();
+            float px = ARM / 16, wide = skin.model() == PlayerSkin.Model.SLIM ? 3 : 4, finger = wide * px / 4;
+            Vector3f axis = around.up(), grip = new Vector3f(axis).mul(height * LENGTH).add(around.at), reach = new Vector3f(grip).sub(elbow).normalize();
+            Vector3f across = new Vector3f(reach).sub(new Vector3f(axis).mul(reach.dot(axis))).normalize(), palm = new Vector3f(axis).cross(across);
+            if (palm.z < 0) palm.negate(); // it is held on the side of the hand that can be seen
+            Vector3f end = new Vector3f(grip).add(new Vector3f(across).mul(GRIP + finger)).sub(new Vector3f(palm).mul(GRIP + 2 * px));
+            Vector3f along = new Vector3f(across).add(new Vector3f(axis).mul(reach.dot(axis) * 0.55f)).normalize();
+            arm(holding, end, along, palm, ARM, 1.35f, 0);
+            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(skin.texture()));
+            for (int i = 0; i < 4; i++) {
+                Vector3f knuckle = new Vector3f(grip).add(new Vector3f(axis).mul((i - 1.5f) * finger)).add(new Vector3f(across).mul(GRIP + finger)).sub(new Vector3f(palm).mul(GRIP));
+                float deep = 2 * GRIP + finger * 0.9f, length = 2 * GRIP + finger * (i == 0 || i == 3 ? 0.55f : 0.9f);
+                box(holding, out, knuckle, palm, new Vector3f(across).negate(), deep, finger);
+                box(holding, out, new Vector3f(knuckle).add(new Vector3f(palm).mul(deep + 0.0012f)).add(new Vector3f(across).mul(0.0012f)), new Vector3f(across).negate(), new Vector3f(palm).negate(), length, finger);
+            }
+        }
+
+        /** A piece of finger from a point, as long as this, one finger thick towards `thick`. */
+        private void box(boolean holding, VertexConsumer out, Vector3f from, Vector3f along, Vector3f thick, float length, float size) {
+            poses.pushPose();
+            basis(from, along, new Vector3f(thick).cross(along), thick);
+            poses.scale(length * 4, size * 16 * 0.94f, size * 16);
+            (holding == right ? fingerRight : fingerLeft).render(poses, out, light, OverlayTexture.NO_OVERLAY);
+            poses.popPose();
+        }
+
+        void forearm(Vector3f wrist, Vector3f elbow, Vector3f up, float veins) {
+            arm(false, wrist, new Vector3f(wrist).sub(elbow).normalize(), up, FOREARM, 1.75f, veins);
+        }
+
+        private void basis(Vector3f at, Vector3f x, Vector3f y, Vector3f z) {
+            poses.translate(at.x, at.y, at.z);
+            poses.mulPose(new Matrix4f(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1).getNormalizedRotation(new Quaternionf()));
+        }
+
+        /** An arm whose hand ends at a point. `front` is the way its inner side faces; veins, 0 to 1, how much lacquer shows through it. */
+        private void arm(boolean holding, Vector3f end, Vector3f along, Vector3f front, float size, float stretch, float veins) {
+            PlayerSkin skin = player.getSkin();
+            PlayerModel<?> model = ((PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap().get(skin.model())).getModel();
+            boolean rightArm = holding == right;
+            ModelPart arm = rightArm ? model.rightArm : model.leftArm, sleeve = rightArm ? model.rightSleeve : model.leftSleeve;
+            Vector3f z = new Vector3f(front).sub(new Vector3f(along).mul(front.dot(along))).normalize().negate();
+            poses.pushPose();
+            basis(end, new Vector3f(along).cross(z), along, z);
+            poses.scale(size, size * stretch, size);
+            float middle = (skin.model() == PlayerSkin.Model.SLIM ? 0.5f : 1) / 16;
+            poses.translate(rightArm ? middle : -middle, -10 / 16f, 0);
+            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(skin.texture()));
+            for (ModelPart part : new ModelPart[] {arm, sleeve}) {
+                boolean was = part.visible;
+                PartPose before = part.storePose();
+                part.loadPose(PartPose.ZERO);
+                part.visible = true;
+                if (part == arm || player.isModelPartShown(rightArm ? net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE : net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE)) part.render(poses, out, light, OverlayTexture.NO_OVERLAY);
+                part.loadPose(before);
+                part.visible = was;
+            }
+            if (veins > 0.01f) {
+                boolean was = sleeve.visible;
+                PartPose before = sleeve.storePose();
+                sleeve.loadPose(PartPose.ZERO);
+                sleeve.visible = true;
+                poses.scale(1.004f, 1, 1.004f);
+                sleeve.render(poses, buffers.getBuffer(RenderType.entityTranslucent(VEINS)), light, OverlayTexture.NO_OVERLAY, (int) (veins * 255) << 24 | 0xFFFFFF);
+                sleeve.loadPose(before);
+                sleeve.visible = was;
+            }
+            poses.popPose();
+        }
+    }
+}

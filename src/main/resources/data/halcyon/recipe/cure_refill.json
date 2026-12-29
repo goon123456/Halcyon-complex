@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "neoforge:components",
+      "items": "halcyon:cure",
+      "components": { "halcyon:spent": true }
+    },
+    { "item": "halcyon:solvent" },
+    { "item": "minecraft:golden_apple" }
+  ],
+  "result": {
+    "id": "halcyon:cure",
+    "count": 1
+  }
+}

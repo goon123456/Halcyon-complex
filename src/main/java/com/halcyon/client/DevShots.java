@@ -37,7 +37,7 @@ final class DevShots {
     private static com.halcyon.hunt.BodyZone aim;
     private static int aimTicks, useTicks, mashTicks, untilTicks;
     private static String until;
-    private static boolean shooting;
+    private static boolean shooting, using;
     private static String play = "off";
     private static int answered = -1, pressing = -1, lastPrompt = -1;
 
@@ -172,6 +172,7 @@ final class DevShots {
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null || mc.level == null) return;
         play(mc);
+        if (using) mc.options.keyUse.setDown(true); // it lets go of it every tick
         if (aimTicks > 0) {
             aimTicks--;
             mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(60)).stream()
@@ -254,9 +255,10 @@ final class DevShots {
                     mc.player.setYRot(Float.parseFloat(w[1].split(" ")[0]));
                     mc.player.setXRot(Float.parseFloat(w[1].split(" ")[1]));
                 }
-                case "key" -> { // key sneak|sprint|forward on|off
+                case "key" -> { // key sneak|sprint|forward|use on|off
                     boolean on = w[1].endsWith(" on");
-                    (w[1].startsWith("sneak") ? mc.options.keyShift : w[1].startsWith("sprint") ? mc.options.keySprint : mc.options.keyUp).setDown(on);
+                    if (w[1].startsWith("use")) using = on;
+                    else (w[1].startsWith("sneak") ? mc.options.keyShift : w[1].startsWith("sprint") ? mc.options.keySprint : mc.options.keyUp).setDown(on);
                 }
                 case "hold" -> Halcyon.LOGGER.info("CHECK hold {}", w[1]); // hold KEY down|up: voice.sh presses the real key, which some mods insist on
                 case "say" -> Halcyon.LOGGER.info("CHECK say {}", w[1]); // tools/checks/voice.sh plays that sound into the microphone
