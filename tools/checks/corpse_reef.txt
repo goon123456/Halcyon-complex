@@ -1,0 +1,43 @@
+# With the Corpse mod (-Pcorpse): the Reef on Hard. Its scene plays, and their things are in the halves.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+give @s diamond 7
+give @s bread 12
+item replace entity @s armor.chest with iron_chestplate
+summon halcyon:reef ~ ~ ~9 {Rotation:[180f,0f]}
+wait 200
+log
+until KILL 1500
+wait 15
+shot reef_hard_1
+wait 25
+shot reef_hard_2
+wait 25
+shot reef_hard_3
+log
+log
+wait 60
+kill @e[type=halcyon:reef]
+wait 5
+respawn
+wait 40
+gamemode creative
+execute at @e[type=corpse:corpse,limit=1] anchored eyes run tp @s ~1.7 ~ ~0.6 facing entity @e[type=corpse:corpse,limit=1] feet
+wait 30
+shot corpse_reef_body
+log
+use 4
+wait 20
+log
+quit

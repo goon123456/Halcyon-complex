@@ -50,7 +50,7 @@ wait 20
 log
 close
 wait 10
-tick sprint 40
+tick sprint 700
 wait 40
 log
 shot corpse_maul_taken
