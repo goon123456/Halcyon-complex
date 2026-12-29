@@ -9,6 +9,7 @@ weather clear
 # a deep floor in the open sky: the Gullet hangs down into it
 fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
 fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
 tp @s ~ 200 ~ 0 5
 wait 40
 time set 18000

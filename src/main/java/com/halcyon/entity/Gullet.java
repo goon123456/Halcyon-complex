@@ -137,7 +137,7 @@ public class Gullet extends Serpent {
     private void wind(Player target) {
         int time = Prompts.window(target, 28);
         getNavigation().stop();
-        if (stateTicks < time - 1) Pursuit.press(this, target, -0.65);
+        if (stateTicks < time - 1) Pursuit.press(this, target, -0.65, 6.0); // quicker than a walk, not than a run
         if (stateTicks <= time) return;
         under = position();
         if (leapt) {
