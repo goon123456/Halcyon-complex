@@ -2,6 +2,7 @@ package com.halcyon.client;
 
 import com.halcyon.Halcyon;
 import com.halcyon.registry.ModEntities;
+import com.halcyon.registry.ModParticles;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -14,6 +15,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -27,6 +29,11 @@ public class HalcyonClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.INKHOUND.get(), InkhoundRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SEEPER.get(), SeeperRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.MOTH.get(), MothRenderer::new));
+        modBus.addListener((RegisterParticleProvidersEvent e) -> {
+            e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
+            e.registerSpriteSet(ModParticles.HAZE.get(), sprites -> new DustParticle.Provider(sprites, true));
+        });
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
         modBus.addListener(HalcyonClient::onShaders);
         NeoForge.EVENT_BUS.addListener(Senses::onTick);
@@ -45,6 +52,8 @@ public class HalcyonClient {
                     shader -> InkhoundRenderer.fleshShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("gel"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> SeeperRenderer.gelShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("velvet"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> MothRenderer.velvetShader = shader);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

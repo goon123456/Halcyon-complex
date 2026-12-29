@@ -101,7 +101,7 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
         return entityRenderDispatcher.camera.getPosition().subtract(seeper.position()).horizontalDistance();
     }
 
-    private static void place(float[] v, Matrix4f m, Matrix3f n) {
+    static void place(float[] v, Matrix4f m, Matrix3f n) {
         Vector3f p = new Vector3f();
         for (int i = 0; i < v.length; i += 6) {
             m.transformPosition(p.set(v[i], v[i + 1], v[i + 2]));

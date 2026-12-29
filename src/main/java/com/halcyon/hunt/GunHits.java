@@ -2,6 +2,8 @@ package com.halcyon.hunt;
 
 import com.halcyon.entity.HoundPart;
 import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Moth;
+import com.halcyon.entity.MothPart;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.SeeperPart;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
@@ -25,13 +27,20 @@ public final class GunHits {
         Entity hurt = event.getHurtEntity();
         Inkhound hound = hurt instanceof Inkhound h ? h : hurt instanceof HoundPart p ? p.getParent() : null;
         Seeper seeper = hurt instanceof Seeper s ? s : hurt instanceof SeeperPart p ? p.getParent() : null;
-        if (hound == null && seeper == null) return;
+        Moth moth = hurt instanceof Moth m ? m : hurt instanceof MothPart p ? p.getParent() : null;
+        if (hound == null && seeper == null && moth == null) return;
         Entity bullet = event.getBullet();
         Vec3 dir = bullet.getDeltaMovement();
         if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
         if (seeper != null) { // most of it is not there to be hit
             event.setBaseAmount(event.getBaseAmount() * seeper.shot(bullet.position(), dir.normalize(), event.getAttacker()));
             event.setHeadshot(false);
+            return;
+        }
+        if (moth != null) { // a hole in a wing does not hurt it much, but it cannot vanish on torn wings
+            Moth.Zone zone = moth.shot(event.getBaseAmount(), bullet.position(), dir.normalize(), event.getAttacker());
+            event.setHeadshot(zone == Moth.Zone.HEAD);
+            if (zone == Moth.Zone.WING) event.setBaseAmount(event.getBaseAmount() * 0.15f);
             return;
         }
         BodyZone zone = BodyZone.along(hound, bullet.position(), dir.normalize());

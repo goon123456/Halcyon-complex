@@ -2,6 +2,7 @@ package com.halcyon.client;
 
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Moth;
 import com.halcyon.entity.Seeper;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +32,7 @@ final class DevShots {
     private static boolean started;
     private static com.halcyon.hunt.BodyZone aim;
     private static int aimTicks, useTicks, mashTicks, untilTicks;
-    private static Seeper.State until;
+    private static String until;
     private static boolean shooting;
 
     private DevShots() {}
@@ -64,16 +65,17 @@ final class DevShots {
         if (aimTicks > 0) {
             aimTicks--;
             mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(60)).stream()
-                    .filter(h -> h.isAlive() && (h instanceof Inkhound || h instanceof Seeper))
+                    .filter(h -> h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth))
                     .min(java.util.Comparator.comparingDouble(h -> h.distanceTo(mc.player))).ifPresent(h -> {
-                        mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h instanceof Seeper s ? s.heart().add(aim == com.halcyon.hunt.BodyZone.BELLY ? 0.5 : 0, aim == com.halcyon.hunt.BodyZone.BELLY ? -0.75 : 0, 0) : aim.center((Inkhound) h));
+                        mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h instanceof Moth m ? m.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Moth.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.BELLY ? Moth.Zone.WING : Moth.Zone.BODY) : h instanceof Seeper s ? s.heart().add(aim == com.halcyon.hunt.BodyZone.BELLY ? 0.5 : 0, aim == com.halcyon.hunt.BodyZone.BELLY ? -0.75 : 0, 0) : aim.center((Inkhound) h));
                         if (shooting) com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot();
                     });
             return;
         }
         if (untilTicks > 0) {
             untilTicks--;
-            if (mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state() == until)) untilTicks = 0;
+            if (mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state().name().equals(until))
+                    || mc.level.getEntitiesOfClass(Moth.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> m.state().name().equals(until))) untilTicks = 0;
             return;
         }
         if (mashTicks > 0) {
@@ -99,7 +101,7 @@ final class DevShots {
                 case "gun" -> server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
                         com.tacz.guns.api.item.builder.GunItemBuilder.create().setId(net.minecraft.resources.ResourceLocation.parse(w[1]))
                                 .setAmmoCount(30).setAmmoInBarrel(true).setFireMode(com.tacz.guns.api.item.gun.FireMode.AUTO).build(server.registryAccess())));
-                case "fire" -> { // fire ZONE TICKS, always aimed at the nearest hound. On a Seeper, BELLY is the empty gel and the rest is its heart
+                case "fire" -> { // fire ZONE TICKS, always aimed at the nearest hound. On a Seeper, BELLY is the empty gel and the rest is its heart. On a Moth, BELLY is a wing
                     shooting = true;
                     aim = com.halcyon.hunt.BodyZone.valueOf(w[1].split(" ")[0]);
                     aimTicks = Integer.parseInt(w[1].split(" ")[1]);
@@ -111,8 +113,8 @@ final class DevShots {
                     aimTicks = Integer.parseInt(w[1]);
                     return;
                 }
-                case "until" -> { // until STATE TICKS: wait for a Seeper to be doing that
-                    until = Seeper.State.valueOf(w[1].split(" ")[0]);
+                case "until" -> { // until STATE TICKS: wait for a Seeper or a Moth to be doing that
+                    until = w[1].split(" ")[0];
                     untilTicks = Integer.parseInt(w[1].split(" ")[1]);
                     return;
                 }
@@ -128,6 +130,10 @@ final class DevShots {
                         : w[1].equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
                 case "fps" -> Halcyon.LOGGER.info("CHECK fps {} {}", mc.getFps(), w.length > 1 ? w[1] : "");
                 case "hud" -> mc.options.hideGui = w[1].equals("off");
+                case "look" -> { // look YAW PITCH
+                    mc.player.setYRot(Float.parseFloat(w[1].split(" ")[0]));
+                    mc.player.setXRot(Float.parseFloat(w[1].split(" ")[1]));
+                }
                 case "respawn" -> mc.player.respawn();
                 case "log" -> {
                     for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(128)))
@@ -135,6 +141,8 @@ final class DevShots {
                                 String.format("%.1f", h.distanceTo(mc.player)), h.legsLost(), String.format("%.1f", h.getY()));
                     for (Seeper h : mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK seeper {} hp {} dist {} at {}", h.state(), h.getHealth(), String.format("%.1f", h.distanceTo(mc.player)), h.position());
+                    for (Moth m : mc.level.getEntitiesOfClass(Moth.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK moth {} hp {} dist {} wings torn {} at {}", m.state(), m.getHealth(), String.format("%.1f", m.distanceTo(mc.player)), String.format("%.2f", m.tornWings()), m.position());
                     Halcyon.LOGGER.info("CHECK player hp {} infection {} alive {} pose {}", mc.player.getHealth(),
                             String.format("%.3f", Senses.infectionShown(1)), mc.player.isAlive(), mc.player.getPose());
                 }
