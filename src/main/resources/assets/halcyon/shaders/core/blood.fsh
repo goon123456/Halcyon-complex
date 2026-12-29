@@ -1,5 +1,7 @@
 #version 150
 
+#moj_import <halcyon:lights.glsl>
+
 // Blood as a liquid film: light is lost on the way through it, so thin edges are bright red and deep blood is nearly
 // black. Wet, it mirrors the room. Drying, it dulls, browns and leaves a dark ring where the edge was.
 // Sampler0: normal.xy, thickness, when the spreading blood gets there. Sampler3 and 4: the scene behind, colour and depth.
@@ -81,8 +83,8 @@ void main() {
     vec4 map = texture(Sampler0, uv, -0.6);
     float mode = floor(tint.r * 3.0 + 0.002), kind = clamp((tint.r * 3.0 - mode) / 0.94, 0.0, 1.0);
     float wet = tint.g, spread = tint.b, opacity = tint.a * ColorModulator.a;
-    vec3 lit = pow(max(light, vec3(0.0)), vec3(2.2));
     vec3 view = normalize(-pos), face = normalize(nrm);
+    vec3 lit = pow(max(halcyon_add(light, tint.r > 0.6 ? vec3(0.0) : face), vec3(0.0)), vec3(2.2));
     float haze = smoothstep(FogStart, FogEnd, vertexDistance) * FogColor.a;
 
     if (mode > 1.5) { // mist

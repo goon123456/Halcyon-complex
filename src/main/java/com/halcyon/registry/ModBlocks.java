@@ -2,6 +2,8 @@ package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
 import com.halcyon.deco.AnnexSign;
+import com.halcyon.deco.Fan;
+import com.halcyon.deco.FanEntity;
 import com.halcyon.deco.Fixture;
 import com.halcyon.deco.Growth;
 import com.halcyon.deco.Lamp;
@@ -97,6 +99,19 @@ public final class ModBlocks {
             ALARM_LIGHT = lamp("alarm_light", box(.26, 0, .26, .74, .4, .74), Lamp.Kind.ALARM, 9);
     public static final DeferredBlock<Fixture> BROKEN_LIGHT = block("broken_fluorescent_light", p -> new Fixture(p, box(0, 0, .3, 1, .15, .7), true), metal().noOcclusion().noCollission());
 
+    // ---- air ducts, and what is fitted to them
+    public static final DeferredBlock<Pipe> VENT_DUCT = block("vent_duct", p -> new Pipe(p, Pipe.Kind.DUCT), metal().noOcclusion()), RUSTED_VENT_DUCT = block("rusted_vent_duct", p -> new Pipe(p, Pipe.Kind.DUCT), metal().noOcclusion()),
+            TORN_VENT_DUCT = block("torn_vent_duct", p -> new Pipe(p, Pipe.Kind.TORN_DUCT), metal().noOcclusion());
+    public static final DeferredBlock<Fan> VENT_FAN = block("vent_fan", p -> new Fan(p, box(0, 0, .2, 1, 1, .78)), metal().noOcclusion());
+    public static final DeferredBlock<Fixture> BROKEN_VENT_COVER = block("broken_vent_cover", p -> new Fixture(p, box(.06, 0, .06, .94, .07, .94), false), metal().noOcclusion().noCollission());
+
+    // ---- the store
+    public static final DeferredBlock<Prop> WOODEN_PALLET = prop("wooden_pallet", wood(), box(0, 0, 0, 1, .16, 1)), PALLET_STACK = prop("pallet_stack", wood(), box(.02, 0, .02, .98, .98, .98)), LEANING_PALLET = prop("leaning_pallet", wood(), box(0, 0, .72, 1, 1, 1)),
+            LOADED_PALLET = prop("loaded_pallet", wood(), box(.01, 0, .01, .99, .93, .99)), CARDBOARD_BOXES = prop("cardboard_boxes", card(), Shapes.or(box(.05, 0, .1, .96, .3, .94), box(.05, .3, .38, .6, .42, .94), box(.12, .42, .46, .52, .72, .86)));
+    public static final DeferredBlock<Pair> METAL_SHELF = tall("metal_shelf", metal(), box(.02, 0, .16, .98, 1, .94), box(.02, 0, .16, .98, .96, .94)), GAS_CYLINDERS = tall("gas_cylinders", metal(), box(.08, 0, .08, .93, 1, .98), box(.08, 0, .1, .93, .6, .82));
+    public static final DeferredBlock<Prop> CABLE_SPOOL = prop("cable_spool", wood(), box(.03, 0, .03, .97, .73, .97)), CONCRETE_BARRIER = prop("concrete_barrier", stone(), Shapes.or(box(0, 0, .1, 1, .2, .9), box(0, .2, .25, 1, .92, .75))),
+            FUSE_BOX = prop("fuse_box", metal(), box(.2, .12, .78, .8, .94, 1)), TRASH_BAGS = prop("trash_bags", soft(), box(.05, 0, .05, .95, .6, .92)), WARNING_CONE = prop("warning_cone", Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(.4f).sound(SoundType.WOOL), Shapes.or(box(.22, 0, .22, .78, .04, .78), box(.36, .04, .36, .64, .7, .64)));
+
     // ---- the lab
     public static final DeferredBlock<SpecimenTank> SPECIMEN_TANK = block("specimen_tank", SpecimenTank::new, Properties.of().mapColor(MapColor.WARPED_WART_BLOCK).strength(2, 6).sound(SoundType.GLASS).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 8));
     public static final DeferredBlock<Prop> STEEL_TABLE = prop("steel_table", metal(), Shapes.or(box(0, .88, 0, 1, .94, 1), box(.05, .26, .05, .95, .29, .95), box(.04, 0, .04, .1, .88, .1), box(.9, 0, .04, .96, .88, .1), box(.04, 0, .9, .1, .88, .96), box(.9, 0, .9, .96, .88, .96)));
@@ -120,6 +135,8 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalEntity>> TERMINAL = ENTITIES.register("terminal", () -> BlockEntityType.Builder.of(TerminalEntity::new, DOOR_TERMINAL.get(), CONTROL_CONSOLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageEntity>> STORAGE = ENTITIES.register("storage", () -> BlockEntityType.Builder.of(StorageEntity::new, LOCKER.get(), SUPPLY_CRATE.get(), SPECIMEN_CRATE.get(), FILING_CABINET.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FanEntity>> FAN = ENTITIES.register("fan", () -> BlockEntityType.Builder.of(FanEntity::new, VENT_FAN.get()).build(null));
+
     /** Every block has an item, and they all stand in one tab in the order above. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("annex", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.halcyon.annex")).icon(() -> BLAST_DOOR.toStack())
             .displayItems((parameters, out) -> BLOCKS.getEntries().forEach(b -> out.accept(b.get()))).build());
@@ -134,6 +151,14 @@ public final class ModBlocks {
 
     private static Properties cloth() {
         return Properties.of().mapColor(MapColor.SAND).strength(1).sound(SoundType.WOOL);
+    }
+
+    private static Properties wood() {
+        return Properties.of().mapColor(MapColor.WOOD).strength(1.5f, 3).sound(SoundType.WOOD);
+    }
+
+    private static Properties card() {
+        return Properties.of().mapColor(MapColor.WOOD).strength(.6f).sound(SoundType.WOOL);
     }
 
     private static Properties soft() {

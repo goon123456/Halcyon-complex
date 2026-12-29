@@ -56,9 +56,18 @@
     "halcyon:alarm_light",
     "halcyon:broken_fluorescent_light",
     "halcyon:vent_cover",
+    "halcyon:broken_vent_cover",
+    "halcyon:concrete_barrier",
+    "halcyon:fuse_box",
+    "halcyon:metal_shelf",
+    "halcyon:gas_cylinders",
+    "halcyon:vent_fan",
     "halcyon:steel_pipe",
     "halcyon:rusted_pipe",
     "halcyon:burst_pipe",
+    "halcyon:vent_duct",
+    "halcyon:rusted_vent_duct",
+    "halcyon:torn_vent_duct",
     "halcyon:cell_bars"
   ]
 }

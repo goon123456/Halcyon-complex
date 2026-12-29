@@ -2,6 +2,7 @@ package com.halcyon.client;
 
 import com.halcyon.Halcyon;
 import com.halcyon.deco.Big;
+import com.halcyon.deco.FanEntity;
 import com.halcyon.deco.Prop;
 import com.halcyon.deco.SlidingDoor;
 import com.halcyon.deco.SlidingDoorEntity;
@@ -32,7 +33,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 
 /** The parts that move: the leaves of sliding doors, and the doors, lids and drawers of what holds things. The rest is ordinary block models. */
 final class DecoRenderers {
-    private static final String[] PARTS = {"lab_door_l", "lab_door_r", "lab_door_l_glass", "lab_door_r_glass", "blast_door_l", "blast_door_r", "blast_door_lamp", "cell_door_l", "locker_door", "supply_crate_lid", "specimen_crate_lid", "filing_cabinet_drawer"};
+    private static final String[] PARTS = {"lab_door_l", "lab_door_r", "lab_door_l_glass", "lab_door_r_glass", "blast_door_l", "blast_door_r", "blast_door_lamp", "cell_door_l", "locker_door", "supply_crate_lid", "specimen_crate_lid", "filing_cabinet_drawer", "vent_fan_blades"};
 
     static void register(IEventBus modBus) {
         modBus.addListener((ModelEvent.RegisterAdditional e) -> {
@@ -41,6 +42,7 @@ final class DecoRenderers {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerBlockEntityRenderer(ModBlocks.SLIDING_DOOR.get(), c -> new Doors());
             e.registerBlockEntityRenderer(ModBlocks.STORAGE.get(), c -> new Lids());
+            e.registerBlockEntityRenderer(ModBlocks.FAN.get(), c -> new Blades());
         });
     }
 
@@ -155,6 +157,22 @@ final class DecoRenderers {
         @Override
         public AABB getRenderBoundingBox(StorageEntity storage) {
             return new AABB(storage.getBlockPos()).inflate(1, 1.2, 1);
+        }
+    }
+
+    private static final class Blades implements BlockEntityRenderer<FanEntity> {
+        @Override
+        public void render(FanEntity fan, float partial, PoseStack pose, MultiBufferSource buffers, int packedLight, int overlay) {
+            BlockState state = fan.getBlockState();
+            Direction facing = state.getValue(Prop.FACING);
+            BlockPos at = fan.getBlockPos();
+            pose.pushPose();
+            turn(pose, facing);
+            pose.translate(0.5, 0.5, 0);
+            pose.mulPose(Axis.ZP.rotationDegrees(fan.degrees(partial)));
+            pose.translate(-0.5, -0.5, 0);
+            draw("vent_fan_blades", state, pose, buffers, Sheets.cutoutBlockSheet(), brightest(fan, at, at.relative(facing), at.relative(facing.getOpposite())));
+            pose.popPose();
         }
     }
 

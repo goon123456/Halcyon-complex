@@ -91,11 +91,17 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(CureRenderer::afterPlayer);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
         NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
+        NeoForge.EVENT_BUS.addListener(Lights::onTick);
+        NeoForge.EVENT_BUS.addListener(Lights::onStage);
+        NeoForge.EVENT_BUS.addListener(Lights::onFire);
+        NeoForge.EVENT_BUS.addListener(Lights::onSound);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, Lights::onHand);
         String shots = System.getProperty("halcyon.shots");
         if (shots != null) DevShots.start(shots);
     }
 
     private static void onShaders(RegisterShadersEvent event) {
+        Lights.init();
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("flesh"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> InkhoundRenderer.fleshShader = shader);

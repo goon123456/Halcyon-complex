@@ -1,0 +1,118 @@
+# The store room: pallets, boxes and shelves under vent ducts and a fan. Written by deco_rooms.py.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+effect give @s resistance 1000 4 true
+fill -7 199 0 7 206 14 halcyon:stained_annex_concrete
+fill -6 200 1 6 205 13 minecraft:air
+fill -6 199 1 6 199 13 halcyon:annex_concrete
+fill -6 206 1 6 206 13 halcyon:annex_ceiling
+setblock -4 205 3 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock -4 205 7 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock -4 205 11 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 2 205 3 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 2 205 7 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 2 205 11 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 4 205 3 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 4 205 7 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 4 205 11 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 0 204 1 halcyon:vent_duct
+setblock 0 204 2 halcyon:vent_duct
+setblock 0 204 3 halcyon:vent_duct
+setblock 0 204 4 halcyon:vent_duct
+setblock 0 204 5 halcyon:rusted_vent_duct
+setblock 0 204 6 halcyon:vent_duct
+setblock 0 204 7 halcyon:torn_vent_duct
+setblock 0 204 8 halcyon:vent_duct
+setblock 0 204 9 halcyon:vent_duct
+setblock 0 204 10 halcyon:rusted_vent_duct
+setblock 0 204 11 halcyon:vent_duct
+setblock 0 204 12 halcyon:vent_duct
+setblock 0 204 13 halcyon:vent_duct
+setblock 1 204 10 halcyon:vent_duct
+setblock 2 204 10 halcyon:vent_duct
+setblock 3 204 10 halcyon:vent_duct
+setblock 4 204 10 halcyon:vent_duct
+setblock 5 204 10 halcyon:vent_duct
+setblock 6 204 10 halcyon:vent_duct
+setblock -3 202 14 halcyon:vent_fan[facing=north]
+setblock -3 202 15 minecraft:air
+setblock 3 201 13 halcyon:broken_vent_cover[face=wall,facing=north]
+setblock 5 201 13 halcyon:vent_cover[face=wall,facing=north]
+setblock -5 200 12 halcyon:pallet_stack[facing=north]
+setblock -5 201 12 halcyon:pallet_stack[facing=east]
+setblock -4 200 12 halcyon:loaded_pallet[facing=north]
+setblock -2 200 13 halcyon:leaning_pallet[facing=north]
+setblock -3 200 10 halcyon:wooden_pallet[facing=east]
+setblock -5 200 10 halcyon:loaded_pallet[facing=east]
+setblock 0 200 13 halcyon:cardboard_boxes[facing=north]
+setblock 1 200 13 halcyon:cardboard_boxes[facing=west]
+setblock 6 200 11 halcyon:metal_shelf[facing=west,cell=0]
+setblock 6 201 11 halcyon:metal_shelf[facing=west,cell=1]
+setblock 6 200 10 halcyon:metal_shelf[facing=west,cell=0]
+setblock 6 201 10 halcyon:metal_shelf[facing=west,cell=1]
+setblock 6 200 8 halcyon:gas_cylinders[facing=west,cell=0]
+setblock 6 201 8 halcyon:gas_cylinders[facing=west,cell=1]
+setblock 5 200 6 halcyon:cable_spool[facing=west]
+setblock 2 200 11 halcyon:concrete_barrier[facing=north]
+setblock 3 200 11 halcyon:concrete_barrier[facing=north]
+setblock 4 200 11 halcyon:concrete_barrier[facing=north]
+setblock 6 201 5 halcyon:fuse_box[facing=west]
+setblock -6 200 7 halcyon:trash_bags[facing=east]
+setblock -6 200 6 halcyon:trash_bags[facing=north]
+setblock 1 200 9 halcyon:warning_cone[facing=north]
+setblock -2 200 8 halcyon:warning_cone[facing=north]
+wait 60
+fill -3 202 15 -3 202 15 air
+tp @s 0.5 200 1.4 0 -2
+wait 25
+shot deco_storeroom
+tp @s -2.2 200 7.6 25 8
+wait 25
+shot deco_pallets
+tp @s 1.6 200 7.2 -42 8
+wait 25
+shot deco_shelves
+tp @s 0.5 200 4.2 0 -48
+wait 25
+shot deco_ducts
+tp @s 3.2 200 4.6 -75 6
+wait 25
+shot deco_fuse
+tp @s -3.2 200 4.6 45 14
+wait 25
+shot deco_bags
+tp @s -2.5 200.6 11.2 0 -8
+wait 25
+shot deco_fan
+wait 6
+shot deco_fan2
+setblock -3 203 14 redstone_block
+wait 5
+execute if block -3 202 14 halcyon:vent_fan[powered=true] run say PASS redstone reaches the fan
+wait 110
+shot deco_fan_off1
+wait 8
+shot deco_fan_off2
+execute if block 0 204 9 halcyon:vent_duct[north=true,south=true,east=false,up=false] run say PASS ducts join in a line
+execute if block 0 204 10 halcyon:rusted_vent_duct[north=true,south=true,east=true,west=false] run say PASS ducts branch
+setblock 1 204 9 halcyon:steel_pipe
+wait 5
+execute if block 0 204 9 halcyon:vent_duct[east=false] run say PASS a pipe does not join a duct
+fill -4 205 3 4 205 11 air replace halcyon:fluorescent_light
+item replace entity @s weapon.mainhand with minecraft:torch
+wait 20
+tp @s 0.5 200 3.4 0 -2
+wait 30
+shot deco_storeroom_torch
+tp @s -1.8 200 7.4 30 8
+wait 30
+shot deco_pallets_torch
+quit

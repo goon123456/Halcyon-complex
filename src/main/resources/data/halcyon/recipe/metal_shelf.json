@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NPN",
+    "NPN",
+    "NPN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "P": {
+      "item": "halcyon:annex_plating"
+    }
+  },
+  "result": {
+    "id": "halcyon:metal_shelf",
+    "count": 1
+  }
+}

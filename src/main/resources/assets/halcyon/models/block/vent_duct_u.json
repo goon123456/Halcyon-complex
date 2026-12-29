@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/vent_duct_u.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/vent_duct",
+    "particle": "halcyon:block/vent_duct"
+  },
+  "render_type": "minecraft:cutout"
+}

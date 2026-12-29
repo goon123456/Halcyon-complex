@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/cardboard_boxes.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/cardboard_boxes",
+    "particle": "halcyon:block/cardboard_boxes"
+  },
+  "render_type": "minecraft:cutout"
+}

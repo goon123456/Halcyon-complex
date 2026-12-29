@@ -28,7 +28,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
- * Each line of the script is "wait N", "shot name", "film name|off", "log", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
+ * Each line of the script is "wait N", "shot name", "film name|off", "log", "lights", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
  * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "quit" or a server command.
  */
 final class DevShots {
@@ -312,6 +312,7 @@ final class DevShots {
                     Halcyon.LOGGER.info("CHECK player hp {} infection {} alive {} pose {}", mc.player.getHealth(),
                             String.format("%.3f", Senses.infectionShown(1)), mc.player.isAlive(), mc.player.getPose());
                 }
+                case "lights" -> Halcyon.LOGGER.info("CHECK lights {}", Lights.report());
                 case "press" -> { // press N: click the Nth button of the open screen, from 0
                     if (mc.screen != null && mc.screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton).skip(Integer.parseInt(w[1])).findFirst().orElse(null) instanceof net.minecraft.client.gui.components.AbstractButton b) {
                         Halcyon.LOGGER.info("CHECK press {} on {}", b.getMessage().getString(), mc.screen.getClass().getSimpleName());

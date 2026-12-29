@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/loaded_pallet"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/loaded_pallet.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/loaded_pallet",
+        "particle": "halcyon:block/loaded_pallet"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "film": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/loaded_pallet_film.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/loaded_pallet",
+        "particle": "halcyon:block/loaded_pallet"
+      },
+      "render_type": "minecraft:translucent"
+    }
+  }
+}

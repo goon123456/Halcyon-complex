@@ -930,5 +930,17 @@
     "sounds": [
       "halcyon:deco_steam"
     ]
+  },
+  "vent.fan": {
+    "subtitle": "subtitles.halcyon.vent.fan",
+    "sounds": [
+      "halcyon:deco_fan"
+    ]
+  },
+  "vent.scuttle": {
+    "subtitle": "subtitles.halcyon.vent.scuttle",
+    "sounds": [
+      "halcyon:deco_vent_scuttle"
+    ]
   }
 }

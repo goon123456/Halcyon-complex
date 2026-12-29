@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/trash_bags"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/trash_bags.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/trash_bags",
+        "particle": "halcyon:block/trash_bags"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "pool": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/trash_bags_pool.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/trash_bags",
+        "particle": "halcyon:block/trash_bags"
+      },
+      "render_type": "minecraft:translucent"
+    }
+  }
+}

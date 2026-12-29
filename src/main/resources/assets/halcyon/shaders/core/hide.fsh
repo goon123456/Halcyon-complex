@@ -1,6 +1,7 @@
 #version 150
 
 #moj_import <fog.glsl>
+#moj_import <halcyon:lights.glsl>
 #moj_import <halcyon:melt.glsl>
 
 // A player's own skin, lit the way the game lights it until something happens to it.
@@ -30,6 +31,8 @@ void main() {
     vec3 view = normalize(-pos), face = normalize(nrm);
     if (dot(face, view) < 0.0) face = -face;
 
+    vec3 lamps = halcyon_add(light, face);
+
     float hurt = smoothstep(0.0, 0.40, gone), raw = gone < 0.004 ? 0.0 : smoothstep(0.17, 0.02, left);
     float fine = melt_noise(at * 70.0), vein = 1.0 - smoothstep(0.0, 0.07, abs(melt_noise(at * 17.0 + 3.0) - 0.5));
     float blood = smoothstep(0.0, 0.22, mark.x * 1.35 - n) ;
@@ -50,12 +53,12 @@ void main() {
 
     float wet = max(max(raw, blood), hurt * 0.7), rough = mix(0.8, 0.22, wet), k = rough * rough;
     float l0 = max(dot(bump, normalize(Light0_Direction)), 0.0), l1 = max(dot(bump, normalize(Light1_Direction)), 0.0);
-    vec3 color = pow(albedo, vec3(1.0 / 2.2)) * min(1.0, (l0 + l1) * 0.6 + 0.4) * light;
+    vec3 color = pow(albedo, vec3(1.0 / 2.2)) * min(1.0, (l0 + l1) * 0.6 + 0.4) * lamps;
     vec3 half0 = normalize(normalize(Light0_Direction) + view), half1 = normalize(normalize(Light1_Direction) + view);
     float d0 = pow(max(dot(bump, half0), 0.0), 2.0), d1 = pow(max(dot(bump, half1), 0.0), 2.0);
     d0 = d0 * (k * k - 1.0) + 1.0;
     d1 = d1 * (k * k - 1.0) + 1.0;
     float shine = min(k * k / (d0 * d0) * l0 + k * k / (d1 * d1) * l1, 1.0) * 0.45 + 0.35 * pow(1.0 - max(dot(bump, view), 0.0), 4.0);
-    color += wet * shine * light * mix(vec3(1.0), vec3(1.0, 0.82, 0.62), blockLight * 0.6);
+    color += wet * shine * lamps * mix(vec3(1.0), vec3(1.0, 0.82, 0.62), blockLight * 0.6);
     fragColor = linear_fog(vec4(color, 1.0), vertexDistance, FogStart, FogEnd, FogColor);
 }

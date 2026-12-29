@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/metal_shelf_0_0_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/metal_shelf",
+    "particle": "halcyon:block/metal_shelf"
+  },
+  "render_type": "minecraft:cutout"
+}

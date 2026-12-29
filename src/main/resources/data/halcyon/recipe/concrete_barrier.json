@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    " C ",
+    "CYC"
+  ],
+  "key": {
+    "C": {
+      "item": "halcyon:annex_concrete"
+    },
+    "Y": {
+      "item": "minecraft:yellow_dye"
+    }
+  },
+  "result": {
+    "id": "halcyon:concrete_barrier",
+    "count": 2
+  }
+}

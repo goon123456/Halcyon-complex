@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/leaning_pallet.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/leaning_pallet",
+    "particle": "halcyon:block/leaning_pallet"
+  },
+  "render_type": "minecraft:cutout"
+}

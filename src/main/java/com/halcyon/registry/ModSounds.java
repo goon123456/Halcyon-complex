@@ -130,6 +130,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LAMP_HUM = register("lamp.hum");
     public static final DeferredHolder<SoundEvent, SoundEvent> LAMP_TICK = register("lamp.tick");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEAM = register("pipe.steam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAN = register("vent.fan");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VENT_SCUTTLE = register("vent.scuttle");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_HISS = register("anaconda.hiss");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_SLIDE = register("anaconda.slide");

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B",
+    "B",
+    "P"
+  ],
+  "key": {
+    "B": {
+      "item": "halcyon:cardboard_boxes"
+    },
+    "P": {
+      "item": "halcyon:wooden_pallet"
+    }
+  },
+  "result": {
+    "id": "halcyon:loaded_pallet",
+    "count": 1
+  }
+}

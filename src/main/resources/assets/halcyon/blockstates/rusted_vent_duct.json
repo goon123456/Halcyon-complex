@@ -1,0 +1,57 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "halcyon:block/rusted_vent_duct_hub"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "halcyon:block/rusted_vent_duct_n"
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "halcyon:block/rusted_vent_duct_s"
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "halcyon:block/rusted_vent_duct_w"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "halcyon:block/rusted_vent_duct_e"
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "halcyon:block/rusted_vent_duct_u"
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "halcyon:block/rusted_vent_duct_d"
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 #version 150
 
 #moj_import <fog.glsl>
+#moj_import <halcyon:lights.glsl>
 
 // The Moth: dry skin, dark shell, wet eyes, fur drawn as shells, and thin wings that light shines through.
 // tint: r height in the fur, g how torn the wings are or, on a body, how bare and wet it is (the Echo), b how much of it is there, a below half for wings.
@@ -82,7 +83,7 @@ void main() {
     if (wing) { if (dot(cross(dFdx(pos), dFdy(pos)), view) * dot(cross(dFdx(pos), dFdy(pos)), face) < 0.0) face = -face; }
     else if (dot(face, view) < -0.35) face = -face;
     vec3 dirs[2] = vec3[2](normalize(Light0_Direction), normalize(Light1_Direction));
-    vec3 lit = pow(max(light, vec3(0.0)), vec3(1.7));
+    vec3 lit = pow(max(halcyon_add(light, face), vec3(0.0)), vec3(1.7));
     vec3 warm = mix(vec3(1.0), vec3(1.0, 0.82, 0.62), blockLight * 0.6);
     vec3 color;
 

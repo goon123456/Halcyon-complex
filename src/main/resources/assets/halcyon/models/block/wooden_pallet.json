@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/wooden_pallet.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/wooden_pallet",
+    "particle": "halcyon:block/wooden_pallet"
+  },
+  "render_type": "minecraft:cutout"
+}

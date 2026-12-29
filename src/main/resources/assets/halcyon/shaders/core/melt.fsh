@@ -1,6 +1,7 @@
 #version 150
 
 #moj_import <fog.glsl>
+#moj_import <halcyon:lights.glsl>
 #moj_import <halcyon:melt.glsl>
 
 // The flesh shader, for flesh that is being dissolved: it goes in patches, dark and soft at the edges.
@@ -84,7 +85,7 @@ void main() {
         spec += ggx(max(dot(n, h), 0.0), a * a + 0.0008) * max(raw, 0.0) * 0.16 * f0 * 6.0;
     }
     vec3 bounce = reflect(-view, n);
-    vec3 lit = pow(max(light, vec3(0.0)), vec3(1.7));
+    vec3 lit = pow(max(halcyon_add(light, face), vec3(0.0)), vec3(1.7));
     vec3 color = albedo * diffuse * lit * 1.35;
     color += (min(spec, vec3(2.5)) + room(bounce, rough) * fres * 2.6 * mix(0.5, 1.0, ao)) * lit * mix(vec3(1.0), vec3(1.0, 0.82, 0.62), blockLight * 0.6);
 

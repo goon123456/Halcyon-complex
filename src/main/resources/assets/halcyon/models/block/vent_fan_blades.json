@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/vent_fan_blades.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/vent_fan",
+    "particle": "halcyon:block/vent_fan"
+  },
+  "render_type": "minecraft:cutout"
+}

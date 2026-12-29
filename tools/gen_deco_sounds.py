@@ -15,4 +15,9 @@ save("deco_terminal_yes", room(mix(beep(.07,880), at(beep(.12,1320),.09)), .06, 
 s = 2.6; t = T(s); save("deco_lamp_hum", (sum(g*np.sin(2*np.pi*120*k*t) for k, g in ((1,.5),(2,.4),(3,.12),(5,.10),(8,.05)))+bp(noise(s),3000,7000)*.10*np.clip(smooth(s,40),0,2))*env(s,.5,.6), .35, 1.0)
 save("deco_lamp_tick", room(mix(clang(.10,3100,60)*.8, bp(noise(.03),2500,9000)*env(.03,.001,.028), at(bp(noise(.06),1500,8000)*env(.06,.001,.055)*.5,.03)), .10, .3, 7500), .6, 1.4)
 s = 1.9; save("deco_steam", room(mix(bp(noise(s),1800,9000)*env(s,.25,.8)*(.75+.25*smooth(s,20)), bp(noise(s),250,900)*env(s,.3,.8)*.4), .12, .6, 7000), .6, 1.2)
+# a motor, five blades going by, and a bearing that wants oil. It fades at both ends, and the next one starts under it
+s = 2.7; t = T(s); save("deco_fan", room(mix(bp(noise(s),90,700)*(.55+.45*np.sin(2*np.pi*7.1*t))*env(s,.5,.7)*.9, sum(g*np.sin(2*np.pi*50*k*t) for k, g in ((1,.35),(2,.25),(3,.10)))*env(s,.5,.7)*.5, bp(noise(s),2200,3400)*np.clip(np.sin(2*np.pi*1.42*t)-.8,0,1)*env(s,.5,.7)*.8), .15, .7, 4500), .45, 1.0)
+# quick limbs over thin sheet metal, a stop, and then a few more, further off
+hit = lambda f, g: mix(clang(.16,f,26)*.45*g, bp(noise(.05),200,1600)*env(.05,.001,.045)*g); steps = [(.05+i*.082+rng.uniform(-.016,.016), rng.uniform(150,260), .5+.5*i/9) for i in range(10)]+[(1.75+i*.075+rng.uniform(-.015,.015), rng.uniform(170,290), .55-.05*i) for i in range(8)]
+save("deco_vent_scuttle", room(mix(*(at(hit(f, g), a) for a, f, g in steps), at(bp(noise(.5),900,2600)*env(.5,.15,.3)*.12,.95), at(clang(.5,118,9)*.5,.93)), .55, 1.9, 2600), .7, 1.6)
 print("done")

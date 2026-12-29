@@ -1,6 +1,7 @@
 #version 150
 
 #moj_import <fog.glsl>
+#moj_import <halcyon:lights.glsl>
 
 // Clear, dirty gel. What is behind it is read back from the screen, bent, and drowned in blue by however
 // much gel there really is in front of it, so a hand near the surface is clear and the far side is murk.
@@ -81,7 +82,7 @@ void main() {
     seen /= 5.0;
 
     vec3 clear = exp(-vec3(3.3, 1.55, 1.05) * through * (0.55 + 0.75 * murk));
-    vec3 lit = pow(max(light, vec3(0.0)), vec3(1.7));
+    vec3 lit = pow(max(halcyon_add(light, face), vec3(0.0)), vec3(1.7));
     vec3 body = pow(base.rgb, vec3(2.2)) * 0.95;
 
     float ao = map.b;

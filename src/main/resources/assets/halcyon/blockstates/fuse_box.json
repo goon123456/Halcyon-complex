@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/fuse_box"
+    },
+    "facing=east": {
+      "model": "halcyon:block/fuse_box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/fuse_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/fuse_box",
+      "y": 270
+    }
+  }
+}

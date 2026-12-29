@@ -2,6 +2,6 @@
   "required": true,
   "package": "com.halcyon.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["LightTextureMixin", "GameRendererMixin", "CameraMixin", "LocalPlayerMixin", "EntityRenderDispatcherMixin", "HumanoidModelMixin", "MapRadarMixin"],
+  "client": ["LightTextureMixin", "GameRendererMixin", "CameraMixin", "LocalPlayerMixin", "EntityRenderDispatcherMixin", "HumanoidModelMixin", "MapRadarMixin", "ProgramMixin", "SodiumShaderMixin"],
   "injectors": { "defaultRequire": 1 }
 }

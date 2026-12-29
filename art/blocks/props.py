@@ -418,12 +418,197 @@ def vent_cover(p):   # lies on the block below
     for x in (.095, .905):
         for z in (.095, .905): p.lathe([(.068, .001), (.068, .016), (.06, .018)], "steel", x, z, 6)
 
+# ======== storage and what is left standing about
+@mat
+def wood(P, N, U, W, o):
+    """Rough sawn pine gone grey. o: along, the way the grain runs; new, how yellow it still is."""
+    k = [1, 1, 1]; k[o.get("along", 0)] = .07; Q = P*np.array(k, float)+o.get("at", 0); t = noise(Q, 9, 111, 3); r = np.sin(noise(Q, 5, 112, 2)*7); c = mix(c3(.50,.39,.25), c3(.35,.305,.245), step(-1.2, 1.4, t+.4*noise(P, 3, 113)-o.get("new", 0))); c = c*(1+.13*r+.10*noise(Q, 34, 114, 2))[..., None]; c = mix(c, c3(.10,.075,.05), step(1.6, 2.1, noise(P*[1, 1, 1], 9, 115, 1))*.7)
+    c = c*mix(1., .62, edges(U, W, P, o, .03))[..., None]; g = .04; c = dirt(c, P, N, .55, 116)
+    if "bl" in o: c, g = blood(P, o["bl"](P)+.22*noise(P, 6, 117), c, g); g = g*.5
+    return c, r*.0016+noise(Q, 30, 118, 2)*.0012, g
+@mat
+def card(P, N, U, W, o):
+    """Cardboard, damp at the bottom, taped along the middle where tape is given."""
+    wet = step(.35, -.05, P[..., 1]-o.get("y", 0)+.06*noise(P, 5, 121)); c = one(o.get("col", (.44,.32,.19)), U)*(1+.05*noise(P, 6, 122)+.02*np.sin(P[..., 0]*260+P[..., 2]*260))[..., None]; c = mix(c, c*c3(.52,.48,.44), wet*.8); c = c*mix(1., .7, edges(U, W, P, o, .025))[..., None]; g = Z(U)+.05
+    if o.get("tape"): t = np.abs((U if o["tape"] == "v" else W)-.5) < .075; c = np.where(t[..., None], c3(.50,.40,.23)*(1+.08*noise(P, 20, 123))[..., None], c); g = np.where(t, .5, g)
+    return dirt(c, P, N, .45, 124), noise(P, 9, 125)*.0022+wet*noise(P, 16, 126)*.003, g
+@mat
+def zinc(P, N, U, W, o):
+    """Galvanised sheet, folded crosswise to keep it stiff."""
+    q = P*22; s = noise(np.floor(q+noise(P, 8, 131)[..., None]*.8), .37, 132, 1); c = one((.56,.585,.59), U)*(1+.09*s+.05*noise(P, 5, 133))[..., None]; k = o.get("rust", .16); t = step(2.6-2.3*k, 2.8-2.2*k, noise(P, 5, 134)+.55*noise(P, 18, 135)+edges(U, W, P, o)*.7); c = mix(c, rust(P, 136), t*.92); g = .60*(1-t); c = dirt(c, P, N, .5)
+    if "bl" in o: c, g = blood(P, o["bl"](P)+.18*noise(P, 7, 137), c, g)
+    x = np.minimum(np.abs(U-W), np.abs(U+W-1)) if o.get("cross") else 1+Z(U); return c, -step(.05, 0, x)*.004+noise(P, 4, 138)*.003-t*.001, g
+@mat
+def film(P, N, U, W, o): r = np.abs(np.sin(noise(P*[1, 2.2, 1], 4, 141, 3)*6))**6; return one((.60,.63,.62), U)*(1+.1*noise(P, 9, 142))[..., None], r*.01, .9, np.clip(.10+.5*r+.10*noise(P, 6, 143), .05, .7)
+@mat
+def concrete(P, N, U, W, o):
+    t = noise(P, 4, 151); pit = step(1.5, 1.9, noise(P, 24, 152, 1)); c = one((.40,.395,.37), U)*(1+.07*t+.06*noise(P, 40, 153, 2))[..., None]; c = c*(1-.55*pit-.35*edges(U, W, P, o, .02)*0)[..., None]; h = noise(P, 20, 154)*.002-pit*.006; g = .05
+    if o.get("band"): y = P[..., 1]; m = (np.abs(y-o["band"]) < .085)*(step(1.0, .8, noise(P, 11, 155)+.4*t)); s = ((P[..., 0]+y)*4 % 1) < .5; c = mix(c, np.where(s[..., None], c3(.60,.42,.06), c3(.05,.05,.05)), m*.9)
+    return dirt(c, P, N, .7, 156), h, g
+MATS_ALPHA.update(film=.5)
+
+def pallet(p, y=0, M=None, seed=1, skip=(), **k):
+    """1.14 long would be real. Here it fills its block: three bearers of three blocks each, boards over and under."""
+    g = np.random.default_rng(seed); f = M or (lambda q: q); w = lambda *b, along=0, **o: p.box(*b[:3], *b[3:], "wood", M=f, along=along, at=g.uniform(0, 40, 3), new=g.uniform(-.6, .5), **k, **o)
+    for i, z in enumerate((.02, .43, .84)):
+        if ("b", i) not in skip: w(.01, y, z, .99, y+.022, z+.14)
+        for x in (.01, .43, .85): w(x, y+.022, z, x+.14, y+.115, z+.14, along=2)
+    for x in (.01, .43, .85): w(x, y+.115, .01, x+.14, y+.137, .99, along=2)
+    for i, z in enumerate(np.linspace(.01, .87, 6)):
+        if ("t", i) in skip: continue
+        x1 = .99 if ("s", i) not in skip else g.uniform(.45, .62); w(.0, y+.137, z+g.uniform(-.008, .008), x1, y+.160, z+.12)
+        for x in (.08, .50, .92):
+            if x < x1: p.lathe([(y+.1625, .001), (y+.1615, .008)], "rusted", x, z+.06, 5) if M is None else None
+@prop(512)
+def wooden_pallet(p): pallet(p, seed=4, bl=lambda P: .35-np.hypot(P[..., 0]-.7, P[..., 2]-.35)*3.4)
+@prop(1024)
+def pallet_stack(p):
+    g = np.random.default_rng(8)
+    for i in range(6): a, dx, dz = g.uniform(-3.5, 3.5), *g.uniform(-.018, .018, 2); T = turn("y", a, (.5, 0, .5)); pallet(p, 0, lambda q, T=T, i=i, dx=dx, dz=dz: (T(q)-(.5, 0, .5))*(.96, 1, .96)+(.5+dx, i*.1635, .5+dz), 20+i, {(), ("s", 2)} if i == 5 else {("t", 4)} if i == 2 else ())
+@prop(512)
+def leaning_pallet(p):   # stood on its edge against the wall behind (south)
+    T = turn("x", -76, (0, 0, 0)); M = lambda q: T(np.array((q[0], q[1], q[2]), float))*(1, 1, 1)+(0, .035, .70); pallet(p, 0, M, 31, {("t", 1), ("s", 4)}, bl=lambda P: .4-np.hypot(P[..., 0]-.3, P[..., 1]-.75)*3)
+def carton(p, x0, y0, z0, x1, y1, z1, deg=0, label=None, **k):
+    T = turn("y", deg, ((x0+x1)/2, 0, (z0+z1)/2)); o = dict(M=T, y=y0, **k); p.box(x0, y0, z0, x1, y1, z1, "card", skip="ud", **o); p.box(x0, y0, z0, x1, y1, z1, "card", skip="nsewd", tape="v", **o); m = (x0+x1)/2; p.box(m-.022, y1-.09, z0-.0015, m+.022, y1, z0, "card", col=(.50,.40,.23), skip="sewud", **{**o, "y": -9})
+    if label: a, b = x0+(x1-x0)*.10, y0+(y1-y0)*.16; w = (x1-x0)*.34; q = [T(np.array(v, float)) for v in ((a+w, b+w*.55, z0-.002), (a, b+w*.55, z0-.002), (a, b, z0-.002), (a+w, b, z0-.002))]; p.quad(*q, "picture", noshadow=1, im=drawn(160, 88, lambda d: (d.rectangle([0,0,160,88], fill=(196,190,170)), tx(d, (80,28), label[0], 40, (30,28,26)), tx(d, (80,64), label[1], 28, (120,30,24)))))
+@prop(512)
+def loaded_pallet(p):
+    pallet(p, seed=41); y = .162
+    for a in ((.04, y, .04, .49, y+.40, .50, 1, ("ANNEX", "SALINE")), (.51, y, .05, .96, y+.40, .50, -1, ("ANNEX", "GLOVES")), (.04, y, .52, .49, y+.40, .96, 0, None), (.51, y, .52, .96, y+.40, .96, 1, None), (.05, y+.40, .05, .50, y+.76, .49, -2, ("ANNEX", "FRAGILE")), (.51, y+.40, .06, .95, y+.72, .50, 2, ("WARD 6", "LINEN")), (.06, y+.40, .52, .94, y+.74, .95, 1, None)): carton(p, *a[:6], a[6], a[7])
+    for x in (.27, .73): p.tube([(x, .14, .025), (x, y+.77, .035), (x, y+.775, .5), (x, y+.76, .965), (x, .14, .975)], .008, "rubber", n=4, col=(.06,.075,.10), cap=False)
+    R = lambda t: (.5+.485*np.sign(np.cos(t))*abs(np.cos(t))**.22, .5+.485*np.sign(np.sin(t))*abs(np.sin(t))**.22); G = np.array([[(R(t)[0], h, R(t)[1]) for t in np.linspace(TAU, 0, 21)] for h in (y+.52, y+.24, y+.02)]); p.grid(G, "film", both=True, part="film", noshadow=1)
+@prop(512)
+def cardboard_boxes(p):
+    carton(p, .05, 0, .38, .60, .42, .94, 4, ("ANNEX", "RECORDS")); carton(p, .60, 0, .10, .96, .30, .50, -11, ("CELL 9", "EFFECTS")); carton(p, .12, .42, .46, .52, .72, .86, -8, ("ANNEX", "GAUZE")); carton(p, .64, 0, .56, .95, .24, .92, 7)
+    x0, z0, x1, z1 = .10, .03, .46, .32; k = dict(y=0); p.box(x0, 0, z0, x1, .26, z1, "card", skip="ud", both=True, **k); p.box(x0, .0, z0, x1, .015, z1, "card", skip="nsewd", **k)   # an open one
+    for a, b, c, d in (((x0, .26, z0), (x1, .26, z0), (x1-.01, .23, z0-.03+.0), (x0+.01, .23, z0-.03)), ((x1, .26, z1), (x0, .26, z1), (x0+.01, .37, z1+.06), (x1-.01, .37, z1+.06)), ((x0, .26, z1), (x0, .26, z0), (x0-.08, .31, z0+.01), (x0-.08, .31, z1-.01)), ((x1, .26, z0), (x1, .26, z1), (x1+.10, .29, z1-.01), (x1+.10, .29, z0+.01))): p.quad(d, c, b, a, "card", both=True, y=0)
+    p.blob((.27, .12, .17), (.13, .10, .10), "cloth", n=10, m=6, bump=lambda D: .2*np.sin(D[..., 0]*6+D[..., 2]*4), col=(.40,.42,.40), bl=lambda P: .5-np.hypot(P[..., 0]-.3, P[..., 2]-.15)*4)
+@prop(512, True)
+def metal_shelf(p):
+    k = dict(col=(.36,.385,.385), rust=.42)
+    for x in (.02, .93):
+        for z in (.16, .88): p.box(x, 0, z, x+.05, 1.96, z+.05, "paint", **k)
+    for y in (.10, .70, 1.30, 1.90): p.box(.02, y, .16, .98, y+.035, .93, "paint", **k)
+    for z in (.90,): p.tube([(.05, .15, z+.02), (.95, 1.28, z+.02)], .009, "steel", n=4, cap=False, rust=.5); p.tube([(.95, .15, z+.015), (.05, 1.28, z+.015)], .009, "steel", n=4, cap=False, rust=.5)
+    carton(p, .08, .135, .24, .50, .47, .82, 3, ("ANNEX", "FILTERS")); carton(p, .55, .135, .28, .90, .40, .80, -6)
+    for x, z, h, c in ((.18, .40, .24, (.52,.40,.06)), (.36, .34, .20, (.32,.06,.05)), (.30, .62, .26, (.14,.20,.26)), (.80, .36, .22, (.45,.44,.38))): p.lathe([(.735+h, .001), (.735+h, .05), (.735+h-.03, .085), (.735, .085)], "paint", x, z, 10, col=c, rust=.35)
+    carton(p, .48, .735, .46, .90, 1.02, .86, 9, None)
+    p.lathe([(1.335+.34, .001), (1.335+.34, .06), (1.335+.30, .16), (1.335, .16)], "plastic", .26, .52, 14, col=(.40,.45,.46)); carton(p, .52, 1.335, .26, .92, 1.63, .78, -4, ("WARD 2", "MASKS"))
+    p.tube([(.58, 1.95, .5), (.70, 1.955, .3), (.84, 1.95, .46), (.78, 1.955, .70), (.60, 1.95, .66), (.56, 1.955, .46)], .018, "rubber", n=5)
+@prop(512, True)
+def gas_cylinders(p):   # chained to the wall behind (south)
+    for x, z, h, c, b in ((.27, .60, 1.52, (.13,.20,.15), (.50,.50,.46)), (.74, .62, 1.40, (.36,.085,.06), (.36,.085,.06)), (.50, .26, 1.28, (.42,.41,.36), (.08,.09,.10))):
+        r = .185; p.lathe([(h, .001), (h, .045), (h-.03, .06), (h-.09, .12), (h-.19, r-.012), (h-.28, r)], "paint", x, z, 16, col=b, rust=.22); p.lathe([(h-.28, r), (.03, r), (0, r-.02)], "paint", x, z, 16, col=c, rust=.30)
+        p.lathe([(h+.12, .001), (h+.12, .022), (h, .026)], "steel", x, z, 8, col=(.42,.34,.16)); p.tube([(x, h+.065, z), (x+.07, h+.065, z-.02)], .017, "steel", n=6, col=(.42,.34,.16)); a = np.linspace(0, TAU, 9); p.tube([(x+.055*np.cos(t), h+.13, z+.055*np.sin(t)) for t in a], .009, "paint", n=4, cap=False, col=(.30,.05,.04)); p.box(x-.05, h+.125, z-.006, x+.05, h+.135, z+.006, "paint", col=(.30,.05,.04))
+    for i in range(46): u = i/45*np.pi; q = np.array((.5-.46*np.cos(u), 1.02-.05*np.sin(u), .96-.915*np.sin(u)**.8)); a = np.linspace(0, TAU, 7); p.tube([q+(.026*np.cos(t), (.014 if i % 2 else 0)*np.sin(t), (0 if i % 2 else .014)*np.sin(t)) for t in a], .0055, "steel", n=4, cap=False, rust=.5)
+    p.quad((.355, .98, .4115), (.185, .98, .4115), (.185, .84, .4115), (.355, .84, .4115), "picture", noshadow=1, im=drawn(140, 116, lambda d: (d.rectangle([0,0,140,116], fill=(190,184,162)), tx(d, (70,36), "OXYGEN", 38, (30,28,26)), tx(d, (70,82), "NO FLAME", 30, (140,28,20)))))
+@prop(512)
+def cable_spool(p):   # a wooden drum of cable on its side
+    for y0, y1 in ((0, .055), (.665, .72)):
+        n = 6
+        for i in range(n):   # boards, cut to a circle
+            z0, z1 = -.47+.94*i/n, -.47+.94*(i+1)/n-.006; a, b = (np.sqrt(max(.475**2-min(abs(z0), abs(z1))**2*0-max(abs(z0), abs(z1))**2*.86, .01)),)*2; xa = np.sqrt(max(.48**2-z0*z0, .004)); xb = np.sqrt(max(.48**2-z1*z1, .004)); o = dict(along=0, at=i*7+y0*50, new=.2*(i % 3)-.3); q = [(.5-xa, .5+z0), (.5+xa, .5+z0), (.5+xb, .5+z1), (.5-xb, .5+z1)]
+            t = [np.array((x, y1, z)) for x, z in q]; d = [np.array((x, y0, z)) for x, z in q]; p.quad(t[0], t[1], t[2], t[3], "wood", **o); p.quad(d[3], d[2], d[1], d[0], "wood", **o)
+            for e in range(4): f = (e+1) % 4; p.quad(t[f], t[e], d[e], d[f], "wood", **o)
+    G = [(.66-.0, .33)]
+    for i in range(11): y = .64-i*.053; G += [(y, .372+.006*np.sin(i*2.3)), (y-.026, .345)]
+    p.lathe(G+[(.055, .33)], "rubber", n=20, col=(.05,.05,.055), gloss=.4); p.lathe([(.7215, .001), (.7215, .07)], "dark", n=10, noshadow=1)
+    for i in range(6): t = i*TAU/6; p.lathe([(.738, .001), (.738, .018), (.72, .02)], "rusted", .5+.17*np.cos(t), .5+.17*np.sin(t), 6)
+    p.tube([(.80, .30, .31), (.86, .20, .20), (.90, .06, .12), (.80, .025, .05), (.62, .025, .06), (.52, .03, .03)], .024, "rubber", n=6, col=(.05,.05,.055), gloss=.4); p.tube([(.53, .03, .032), (.49, .03, .022)], .012, "steel", n=5, col=(.50,.26,.12))
+@prop(512)
+def concrete_barrier(p):   # one block of a long one; its ends are flat so that they stand in a row
+    f = [(0, .10), (.09, .10), (.33, .30), (.92, .385), (.92, .615), (.33, .70), (.09, .90), (0, .90)]
+    for (y0, z0), (y1, z1) in zip(f[:3], f[1:4]): p.quad((1, y1, z1), (0, y1, z1), (0, y0, z0), (1, y0, z0), "concrete", band=.66)
+    for (y0, z0), (y1, z1) in zip(f[4:7], f[5:8]): p.quad((0, y0, z0), (1, y0, z0), (1, y1, z1), (0, y1, z1), "concrete", band=.66)
+    p.quad((0, .92, .385), (1, .92, .385), (1, .92, .615), (0, .92, .615), "concrete")
+    for x, s in ((0, 1), (1, -1)):
+        for (ya, a, b), (yb, c, d) in zip([(y0, z0, 1-z0) for y0, z0 in f[:4]], [(y0, z0, 1-z0) for y0, z0 in f[1:4]]):
+            if ya == yb: continue
+            q = [(x, yb, c), (x, yb, d), (x, ya, b), (x, ya, a)]; p.quad(*(q if s > 0 else [q[1], q[0], q[3], q[2]]), "concrete")
+    for x in (.25, .75): p.tube([(x, .92, .47), (x, .965, .48), (x, .965, .52), (x, .92, .53)], .010, "rusted", n=5, cap=False)
+@prop(256)
+def fuse_box(p):   # on the wall behind (south), its door hanging open
+    k = dict(col=(.33,.345,.33), rust=.30); x0, x1, y0, y1, z = .20, .80, .12, .92, .80; p.box(x0, y0, .975, x1, y1, 1, "paint", **k); p.box(x0, y0, z, x0+.02, y1, .975, "paint", **k); p.box(x1-.02, y0, z, x1, y1, .975, "paint", **k); p.box(x0, y1-.02, z, x1, y1, .975, "paint", **k); p.box(x0, y0, z, x1, y0+.02, .975, "paint", **k)
+    p.box(.24, .16, .93, .76, .88, .975, "plastic", col=(.10,.10,.105), skip="s"); g = np.random.default_rng(5)
+    for r in range(2):
+        for i in range(8): x = .275+i*.058; y = .60-.22*r; out_ = (r, i) in ((0, 5), (1, 2)); p.box(x, y, .90, x+.046, y+.15, .93, "plastic", col=(.05,.05,.05) if not out_ else (.24,.05,.04), skip="s"); p.box(x+.013, y+(.05 if out_ else .085), .882, x+.033, y+(.07 if out_ else .115), .90, "plastic", col=(.46,.44,.38), skip="s")
+    p.box(.30, .79, .915, .44, .86, .93, "steel", skip="s"); p.box(.47, .80, .905, .52, .85, .93, "plastic", col=(.42,.05,.03), skip="s")
+    for i, c in enumerate(((.42,.05,.03), (.06,.07,.30), (.42,.34,.05), (.05,.05,.05), (.42,.05,.03))): x = .30+i*.09; p.tube([(x, .37, .915), (x+.02*np.sin(i*2), .28, .87-.02*(i % 2)), (x+.04*np.sin(i*3+1), .20, .90), (x, .14, .92)], .007, "rubber", n=4, col=c, cap=False)
+    p.tube([(.70, .36, .91), (.74, .20, .80), (.70, .06, .76)], .007, "rubber", n=4, col=(.42,.05,.03)); p.tube([(.5, .92, .90), (.5, 1, .90)], .035, "steel", n=8, cap=False)
+    T = turn("y", 112, (x0, 0, z)); p.box(x0, y0, z-.02, x1, y1, z, "paint", M=T, bl=lambda P: .3-np.hypot(P[..., 1]-.5, P[..., 2]-.55)*3, **k); im = np.asarray(Image.open(path("textures/block/annex_sign5.png")).convert("RGB"))/255.; q = [T(np.array(v, float)) for v in ((.64, .70, z-.022), (.36, .70, z-.022), (.36, .42, z-.022), (.64, .42, z-.022))]; p.quad(*q, "picture", im=im, noshadow=1)
+@prop(512)
+def trash_bags(p):
+    g = np.random.default_rng(14)
+    def bag(x, y, z, r, h, s):
+        ph = g.uniform(0, 6, 4); f = lambda D: .10*np.sin(D[..., 0]*5+ph[0])*np.sin(D[..., 1]*4+ph[1])+.07*np.sin(np.arctan2(D[..., 0], D[..., 2])*7+ph[2])*np.clip(D[..., 1]+.4, 0, 1)-.30*step(.55, .98, D[..., 1])
+        flat = lambda q: np.array((q[0], max(q[1], .004), q[2])); p.blob((x, y+h*.42, z), (r, h*.55, r), "vinyl", n=18, m=12, bump=f, M=flat, **({"bl": lambda P: .55-np.hypot(P[..., 0]-x+.1, (P[..., 1]-.05))*3} if s else {})); a = np.linspace(0, TAU, 13); c = np.array((x, y+h*.80, z)); p.grid([[c+(rr*np.cos(t)*(1+.35*np.sin(3*t)), hh, rr*np.sin(t)*(1+.35*np.sin(3*t))) for t in a] for hh, rr in ((.12, .085), (.05, .022), (-.03, .05))], "vinyl", both=True)
+    bag(.32, 0, .62, .29, .62, 1); bag(.71, 0, .66, .26, .52, 0); bag(.60, 0, .28, .27, .46, 1); bag(.52, .36, .55, .23, .40, 0)
+    p.grid([[(.0, .005, .0), (1, .005, .0)], [(.0, .005, 1), (1, .005, 1)]], "pool", at=(.48, .32), r=.34, noshadow=1, part="pool")
+@prop(256)
+def warning_cone(p):
+    p.box(.22, 0, .22, .78, .035, .78, "rubber", col=(.06,.06,.062)); c = dict(col=(.62,.17,.035), dirt=.9)
+    pr = [(.70, .030), (.56, .064), (.42, .098), (.28, .132), (.035, .192)]; p.lathe([(.70, .018), (.705, .030)][::-1], "plastic", n=16, **c); p.lathe(pr[:2], "plastic", n=16, **c); p.lathe([(.56, .066), (.42, .100)], "plastic", n=16, col=(.60,.59,.54), dirt=.9); p.lathe(pr[2:], "plastic", n=16, **c); p.lathe([(.69, .001), (.69, .026)], "dark", n=10)
+
+# ======== air ducts: a square hub and an arm each way, and what is fitted to them
+def duct(p, torn=False, h=.31, **k):
+    S = dict(n=(0,0,-1), s=(0,0,1), w=(-1,0,0), e=(1,0,0), u=(0,1,0), d=(0,-1,0)); a, b = .5-h, .5+h
+    p.box(a, a, a, b, b, b, "zinc", part="hub", cross=1, skip="d" if torn else "", **k)
+    for n, d in S.items():
+        d = np.array(d, float); u = np.array((0, 1, 0) if d[1] == 0 else (0, 0, 1), float); v = np.cross(d, u); f = lambda t, x, y: np.array((.5, .5, .5))+d*t+v*x+u*y
+        C = [(-1, 1), (1, 1), (1, -1), (-1, -1)]
+        for i in range(4):
+            (x0, y0), (x1, y1) = C[i], C[(i+1) % 4]; sl = lambda t0, r0, t1, r1, m="zinc", **o: p.quad(f(t1, x0*r1, y0*r1), f(t1, x1*r1, y1*r1), f(t0, x1*r0, y1*r0), f(t0, x0*r0, y0*r0), m, part=n, **{**k, **o})
+            sl(h, h, .455, h); sl(.455, h, .455, h+.035, rust=.35); sl(.455, h+.035, .5, h+.035, rust=.35); sl(.5, h+.035, .5, h-.012, rust=.35); sl(.5, h-.012, .40, h-.012, "dark")
+            for q in (-.6, 0, .6): m = np.array((x0+x1, y0+y1))/2; s = np.array((x1-x0, y1-y0))/2; c = (m*(h+.012)+s*q*h); w = f(.455, *c); p.tube([w-d*.018, w], .013, "steel", part=n, n=5, density=.8)
+        p.quad(f(.40, h, h), f(.40, -h, h), f(.40, -h, -h), f(.40, h, -h), "dark", part=n)
+@prop(512)
+def vent_duct(p): duct(p)
+@prop(512)
+def rusted_vent_duct(p): duct(p, rust=.62)
+@prop(512)
+def torn_vent_duct(p):   # something came out of it, downwards
+    bl = lambda P: .9-(P[..., 1])*1.6-np.hypot(P[..., 0]-.55, P[..., 2]-.5)*.8; duct(p, True, rust=.30, bl=bl); a, b = .19, .81; g = np.random.default_rng(9); 
+    p.quad((a, .30, b), (b, .30, b), (b, .30, a), (a, .30, a), "dark", part="hub", noshadow=1)
+    for s in range(4):
+        T = turn("y", 90*s, (.5, 0, .5)); e = np.linspace(a, b, 6)
+        for i in range(5): x0, x1 = e[i], e[i+1]; d = g.uniform(.10, .24); o = g.uniform(-.06, .10); m = g.uniform(x0, x1); q = [(x1, a, a), (x0, a, a), (x0+.02, a-d*.5, a+o*.5-.01), (x1-.02, a-d*.5, a+o*.5-.01)]; q2 = [q[3], q[2], (m, a-d*.95, a+o), (m+.012, a-d, a+o)]; p.quad(*[T(np.array(v, float)) for v in q], "zinc", part="hub", both=True, rust=.3, bl=bl); p.quad(*[T(np.array(v, float)) for v in q2], "zinc", part="hub", both=True, rust=.3, bl=bl)
+    p.tube([(.42, .20, .5), (.43, .06, .5), (.42, -.0, .51), (.44, .012, .5)][:3], [.018, .015, .004], "meat", n=6, part="hub"); p.tube([(.60, .20, .42), (.61, .10, .42), (.60, .05, .43)], [.013, .012, .003], "meat", n=6, part="hub")
+@prop(512)
+def vent_fan(p):   # set into a wall, a block wide. Its blades are a part of their own
+    k = dict(col=(.39,.425,.41), rust=.40); r = .43; z0, z1 = .22, .78; a = np.linspace(0, TAU, 33); sq = lambda t: np.array((np.cos(t), np.sin(t)))/max(abs(np.cos(t)), abs(np.sin(t)))*.5
+    ring = lambda z, R: [(.5+R*np.cos(t), .5+R*np.sin(t), z) for t in a]; box = lambda z: [(.5+sq(t)[0], .5+sq(t)[1], z) for t in a]
+    p.grid([box(z0), ring(z0, r)], "paint", bl=lambda P: .35-np.hypot(P[..., 0]-.3, P[..., 1]-.08)*4, **k); p.grid([ring(z1, r), box(z1)], "paint", **k); p.grid([ring(z0, r), ring(z1, r)], "paint", col=(.13,.14,.14), rust=.5)
+    for f, q in (("u", ((0, 1, z0), (1, 1, z0), (1, 1, z1), (0, 1, z1))), ("d", ((0, 0, z1), (1, 0, z1), (1, 0, z0), (0, 0, z0))), ("w", ((0, 1, z0), (0, 1, z1), (0, 0, z1), (0, 0, z0))), ("e", ((1, 1, z1), (1, 1, z0), (1, 0, z0), (1, 0, z1)))): p.quad(*q, "paint", **k)
+    for R in (.14, .24, .34, .425): p.tube(ring(z0-.012, R), .0075, "steel", n=4, cap=False, rust=.5)
+    for i in range(4): t = i*np.pi/4; p.tube([(.5+.45*np.cos(t), .5+.45*np.sin(t), z0-.004), (.5-.45*np.cos(t), .5-.45*np.sin(t), z0-.004)], .008, "steel", n=4, rust=.5)
+    for s in (-1, 1): p.box(.5-.03, min(.5+s*.44, .5+s*.10), .66, .5+.03, max(.5+s*.44, .5+s*.10), .71, "paint", **k)
+    F = lambda q: np.array((q[0], .5+(q[2]-.5), q[1])); p.tube([(.5, .5, .60), (.5, .5, .76)], .10, "paint", n=12, **k)
+    for x in (.06, .94):
+        for y in (.06, .94): p.tube([(x, y, z0), (x, y, z0-.016)], .020, "steel", n=6)
+    for i in range(5):   # twisted from root to tip
+        t0 = i*TAU/5; rows = []
+        for R, w, tw in ((.06, .15, .95), (.20, .24, .70), (.32, .30, .52), (.405, .27, .42)):
+            row = []
+            for q in np.linspace(-.5, .5, 4): t = t0+q*w/max(R, .16)*.9; row.append((.5+R*np.cos(t), .5+R*np.sin(t), .44+q*w*tw*.75))
+            rows.append(row)
+        p.grid(np.array(rows), "steel", both=True, part="blades", rust=.45, col=(.40,.41,.41), bl=lambda P: .2-np.abs(np.hypot(P[..., 0]-.5, P[..., 1]-.5)-.36)*5)
+    p.tube([(.5, .5, .36), (.5, .5, .38), (.5, .5, .56)], [.03, .075, .075], "paint", n=12, part="blades", **k)
+@prop(256)
+def broken_vent_cover(p):   # lies on the block below: the frame, and its grille hanging from one screw. Blood where something was dragged in
+    k = dict(col=(.36,.37,.34), rust=.42); bl = lambda P: .75-np.hypot(P[..., 0]-.5, (P[..., 2]-.95)*.8)*2.0
+    for a in ((.06,.06,.94,.13), (.06,.87,.94,.94), (.06,.13,.13,.87), (.87,.13,.94,.87)): p.box(a[0], 0, a[1], a[2], .06, a[3], "paint", bl=bl, **k)
+    p.quad((.13, .004, .13), (.87, .004, .13), (.87, .004, .87), (.13, .004, .87), "dark"); B = turn("y", 13, (.86, 0, .86))
+    M = lambda q: B(turn("x", 30, (0, .06, .90))(q))
+    for x0, z0, x1, z1 in ((.12,.14,.88,.19), (.12,.83,.88,.88), (.12,.19,.17,.83), (.83,.19,.88,.83)): p.box(x0, .065, z0, x1, .085, z1, "paint", M=M, **k)
+    for i in range(7): z = .20+i*.09; d = .10 if i in (2, 3) else 0; G = [[M(np.array((x, .070+h-d*np.sin(np.pi*(x-.17)/.66), z+w))) for x in np.linspace(.17, .83, 6)] for h, w in ((.03, .06), (0, 0))]; p.grid(G, "paint", both=True, bl=bl, **k)
+
+
 def build(n):
     f, size, cells, k = PROPS[n]; p = Prop(); f(p); count = bake(n, p, size, cells=cells, **k)
     if not os.environ.get("SHEET"): return None
-    names = [t for t in count if t not in ("off", "idle", "open", "lacquer")]; long_ = n in ("gurney", "body_bag", "prison_bunk"); tall = n in ("cell_door", "server_rack", "locker", "specimen_tank", "iv_stand", "hanging_body_bag")
+    names = [t for t in count if t not in ("off", "idle", "open", "lacquer")]; long_ = n in ("gurney", "body_bag", "prison_bunk"); tall = n in ("metal_shelf", "gas_cylinders", "cell_door", "server_rack", "locker", "specimen_tank", "iv_stand", "hanging_body_bag")
     c, s = ((1, 1, .5), 2.9) if n == "lab_door" else ((1.5, 1.5, .5), 4.2) if n == "blast_door" else ((.5, 1, .5), 2.4) if tall else ((.5, .4, 1), 2.4) if long_ else ((.5, .5, .5), 1.5)
-    top = n in ("door_terminal", "vent_cover", "surgical_tray", "alarm_light", "fluorescent_light", "gurney", "body_bag", "prison_bunk", "gut_pile"); return preview(n, names, yaw=60 if long_ else 28, pitch=48 if top else 16, center=c, span=s)
+    top = n in ("wooden_pallet", "broken_vent_cover", "door_terminal", "vent_cover", "surgical_tray", "alarm_light", "fluorescent_light", "gurney", "body_bag", "prison_bunk", "gut_pile"); return preview(n, names, yaw=60 if long_ else 28, pitch=48 if top else 16, center=c, span=s)
 if __name__ == "__main__":
     from multiprocessing import Pool
     want = sys.argv[1:] or list(PROPS)

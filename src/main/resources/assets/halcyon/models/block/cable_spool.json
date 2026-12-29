@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/cable_spool.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/cable_spool",
+    "particle": "halcyon:block/cable_spool"
+  },
+  "render_type": "minecraft:cutout"
+}

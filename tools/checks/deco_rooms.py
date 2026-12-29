@@ -92,3 +92,20 @@ for k, its in enumerate((ITEMS, "supply_crate specimen_crate filing_cabinet cell
     for i, it in enumerate(its): c(f"item replace entity @s hotbar.{i} with halcyon:{it}")
     c("wait 8", f"shot deco_items{k}")
 save("deco_place", "Putting the bigger blocks down by hand, and how the items look.")
+
+# ---- the store: pallets, boxes, shelves and drums under a run of vent ducts, with a fan at the end of it
+def store_room():
+    room(-6, 1, 6, 13, "stained_annex_concrete", "annex_concrete", top=205)
+    for x in (-4, 0, 4):
+        for z in (3, 7, 11): on("fluorescent_light", x or 2, 205, z, "ceiling", "north")
+    for z in range(1, 14): b(0, 204, z, "torn_vent_duct" if z == 7 else "rusted_vent_duct" if z in (5, 10) else "vent_duct")
+    for x in range(1, 7): b(x, 204, 10, "vent_duct")
+    b(-3, 202, 14, "vent_fan[facing=north]"); b(-3, 202, 15, "minecraft:air"); on("broken_vent_cover", 3, 201, 13, "wall", "north"); on("vent_cover", 5, 201, 13, "wall", "north")
+    b(-5, 200, 12, "pallet_stack[facing=north]"); b(-5, 201, 12, "pallet_stack[facing=east]"); b(-4, 200, 12, "loaded_pallet[facing=north]"); b(-2, 200, 13, "leaning_pallet[facing=north]"); b(-3, 200, 10, "wooden_pallet[facing=east]"); b(-5, 200, 10, "loaded_pallet[facing=east]")
+    b(0, 200, 13, "cardboard_boxes[facing=north]"); b(1, 200, 13, "cardboard_boxes[facing=west]"); tall("metal_shelf", 6, 200, 11, "west"); tall("metal_shelf", 6, 200, 10, "west"); tall("gas_cylinders", 6, 200, 8, "west"); b(5, 200, 6, "cable_spool[facing=west]")
+    for x in (2, 3, 4): b(x, 200, 11, "concrete_barrier[facing=north]")
+    b(6, 201, 5, "fuse_box[facing=west]"); b(-6, 200, 7, "trash_bags[facing=east]"); b(-6, 200, 6, "trash_bags[facing=north]"); b(1, 200, 9, "warning_cone[facing=north]"); b(-2, 200, 8, "warning_cone[facing=north]")
+store_room(); c("wait 60", "fill -3 202 15 -3 202 15 air"); view(.5, 200, 1.4, 0, -2, "deco_storeroom"); view(-2.2, 200, 7.6, 25, 8, "deco_pallets"); view(1.6, 200, 7.2, -42, 8, "deco_shelves"); view(.5, 200, 4.2, 0, -48, "deco_ducts"); view(3.2, 200, 4.6, -75, 6, "deco_fuse"); view(-3.2, 200, 4.6, 45, 14, "deco_bags"); view(-2.5, 200.6, 11.2, 0, -8, "deco_fan"); c("wait 6", "shot deco_fan2", "setblock -3 203 14 redstone_block", "wait 5", "execute if block -3 202 14 halcyon:vent_fan[powered=true] run say PASS redstone reaches the fan", "wait 110", "shot deco_fan_off1", "wait 8", "shot deco_fan_off2")
+c("execute if block 0 204 9 halcyon:vent_duct[north=true,south=true,east=false,up=false] run say PASS ducts join in a line", "execute if block 0 204 10 halcyon:rusted_vent_duct[north=true,south=true,east=true,west=false] run say PASS ducts branch", "setblock 1 204 9 halcyon:steel_pipe", "wait 5", "execute if block 0 204 9 halcyon:vent_duct[east=false] run say PASS a pipe does not join a duct")
+c("fill -4 205 3 4 205 11 air replace halcyon:fluorescent_light", "item replace entity @s weapon.mainhand with minecraft:torch", "wait 20"); view(.5, 200, 3.4, 0, -2, "deco_storeroom_torch", 30); view(-1.8, 200, 7.4, 30, 8, "deco_pallets_torch", 30)
+save("deco_vents", "The store room: pallets, boxes and shelves under vent ducts and a fan.")
