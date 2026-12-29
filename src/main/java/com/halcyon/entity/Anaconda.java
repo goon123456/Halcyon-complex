@@ -68,7 +68,7 @@ public class Anaconda extends Serpent {
             case JAWS -> new Hold(1.15f, 0.90f, 6, 0.62f, 0.6f);
             case GULP -> new Hold(1.45f, 0.75f, 34, 0.50f, 0.2f);
             case DIGEST -> new Hold(1.05f, 0.85f, -6, 0.04f, 0.10f);
-            case SPIT -> new Hold(0.85f, 1.05f, -14, 1, 0.35f);
+            case SPIT -> new Hold(1.50f, 1.20f, 8, 1, 0.35f); // clear of its own coils, or its jaw opens into them
             case STUNNED -> new Hold(0.30f, 1.00f, -10, 0.40f, 0.4f);
         };
     }
