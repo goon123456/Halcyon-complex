@@ -55,7 +55,7 @@ public final class Pulse {
         h.at = player.position();
         h.moved = step > 0.02 ? 0 : h.moved + 1;
         boolean moving = h.moved < 5;
-        float want = moving && player.isSprinting() ? 0.85f : player.isCrouching() ? moving ? 0.16f : 0.06f : moving ? 0.38f : 0.16f;
+        float want = moving && player.isSprinting() ? 0.85f : player.isCrouching() || player.isShiftKeyDown() ? moving ? 0.16f : 0.06f : moving ? 0.38f : 0.16f;
         want = Math.max(want, 0.5f * (1 - player.getHealth() / player.getMaxHealth())); // a badly hurt person cannot be quite calm
         if (player.hurtTime > 0) h.rate += 0.03f;
         h.rate = Mth.clamp(h.rate + (want - h.rate) * (want > h.rate ? 0.022f : 0.010f), 0, 1);

@@ -14,5 +14,9 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SPENT = COMPONENTS.registerComponentType("spent",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** On a flashlight that is switched on. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> LIT = COMPONENTS.registerComponentType("lit",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     private ModComponents() {}
 }

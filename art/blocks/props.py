@@ -549,30 +549,50 @@ def warning_cone(p):
     p.box(.22, 0, .22, .78, .035, .78, "rubber", col=(.06,.06,.062)); c = dict(col=(.62,.17,.035), dirt=.9)
     pr = [(.70, .030), (.56, .064), (.42, .098), (.28, .132), (.035, .192)]; p.lathe([(.70, .018), (.705, .030)][::-1], "plastic", n=16, **c); p.lathe(pr[:2], "plastic", n=16, **c); p.lathe([(.56, .066), (.42, .100)], "plastic", n=16, col=(.60,.59,.54), dirt=.9); p.lathe(pr[2:], "plastic", n=16, **c); p.lathe([(.69, .001), (.69, .026)], "dark", n=10)
 
-# ======== air ducts: a square hub and an arm each way, and what is fitted to them
-def duct(p, torn=False, h=.31, **k):
-    S = dict(n=(0,0,-1), s=(0,0,1), w=(-1,0,0), e=(1,0,0), u=(0,1,0), d=(0,-1,0)); a, b = .5-h, .5+h
-    p.box(a, a, a, b, b, b, "zinc", part="hub", cross=1, skip="d" if torn else "", **k)
+# ======== air ducts: hollow, a block wide, with a frame at every joint. A part for each side that is shut
+def duct(p, torn=False, t=.06, **k):
+    e = {**k, "rust": min(1, k.get("rust", .16)+.2)}; u = 1-t
+    for a in (0, u):
+        for b in (0, u): p.box(0, a, b, 1, a+t, b+t, "zinc", part="hub", density=.6, **e); p.box(a, t, b, a+t, u, b+t, "zinc", part="hub", skip="ud", density=.6, **e); p.box(a, b, t, a+t, b+t, u, "zinc", part="hub", skip="ns", density=.6, **e)
+    S = dict(n=(0,0,-1), s=(0,0,1), w=(-1,0,0), e=(1,0,0), u=(0,1,0), d=(0,-1,0))
     for n, d in S.items():
-        d = np.array(d, float); u = np.array((0, 1, 0) if d[1] == 0 else (0, 0, 1), float); v = np.cross(d, u); f = lambda t, x, y: np.array((.5, .5, .5))+d*t+v*x+u*y
-        C = [(-1, 1), (1, 1), (1, -1), (-1, -1)]
-        for i in range(4):
-            (x0, y0), (x1, y1) = C[i], C[(i+1) % 4]; sl = lambda t0, r0, t1, r1, m="zinc", **o: p.quad(f(t1, x0*r1, y0*r1), f(t1, x1*r1, y1*r1), f(t0, x1*r0, y1*r0), f(t0, x0*r0, y0*r0), m, part=n, **{**k, **o})
-            sl(h, h, .455, h); sl(.455, h, .455, h+.035, rust=.35); sl(.455, h+.035, .5, h+.035, rust=.35); sl(.5, h+.035, .5, h-.012, rust=.35); sl(.5, h-.012, .40, h-.012, "dark")
-            for q in (-.6, 0, .6): m = np.array((x0+x1, y0+y1))/2; s = np.array((x1-x0, y1-y0))/2; c = (m*(h+.012)+s*q*h); w = f(.455, *c); p.tube([w-d*.018, w], .013, "steel", part=n, n=5, density=.8)
-        p.quad(f(.40, h, h), f(.40, -h, h), f(.40, -h, -h), f(.40, h, -h), "dark", part=n)
+        d = np.array(d, float); up = np.array((0, 1, 0) if d[1] == 0 else (0, 0, 1), float); v = np.cross(d, up); f = lambda r, x, y: np.array((.5, .5, .5))+d*r+v*x+up*y; h = .5-t
+        if torn and n == "d": tear(p, t, **k); continue
+        p.quad(f(.485, -h, h), f(.485, h, h), f(.485, h, -h), f(.485, -h, -h), "zinc", part=n, cross=1, **k)                       # from the room
+        p.quad(f(h+.002, h, h), f(h+.002, -h, h), f(h+.002, -h, -h), f(h+.002, h, -h), "zinc", part=n, **{**k, "rust": k.get("rust", .16)+(.22 if n == "d" else .08)})   # from inside
+        for q in (-.36, 0, .36):
+            for y in (-1, 1): c = f(.484, q, y*(h-.03)); p.tube([c, c+d*.012], .011, "steel", part=n, n=5, density=.8)
+def tear(p, t, **k):   # something went out through the floor, and bent the sheet with it
+    g = np.random.default_rng(9); a, b = .12, .88; n = 8; e = np.linspace(a, b, n+1)
+    for s in range(4):
+        T = turn("y", 90*s, (.5, 0, .5)); w = lambda q, **o: p.quad(*[T(np.array(v, float)) for v in q], "zinc", part="d", both=True, **{**k, **o}); r = g.uniform(-.02, .025, n+1); r[0] = r[-1] = 0
+        for i in range(n):
+            x0, x1 = e[i], e[i+1]; z0, z1 = a+r[i], a+r[i+1]; w([(x1, t-.012, t), (x0, t-.012, t), (x0, t-.016, z0), (x1, t-.016, z1)]); d = g.uniform(.05, .17); o = g.uniform(-.05, .06); m = g.uniform(x0, x1)
+            w([(x1, t-.016, z1), (x0, t-.016, z0), (x0+.012, t-d*.5, z0+o*.4+.015), (x1-.012, t-d*.5, z1+o*.4+.015)], rust=.3); w([(x1-.012, t-d*.5, z1+o*.4+.015), (x0+.012, t-d*.5, z0+o*.4+.015), (m, t-d, a+o), (m+.01, t-d-.006, a+o)], rust=.3)
+        w([(a, t-.012, t), (t, t-.012, t), (t, t-.012, a), (a, t-.012, a)])
+    for x, z, l in ((.17, .3, .17), (.80, .84, .12), (.6, .15, .21)): p.tube([(x, t-.01, z), (x+.01, t-l*.6, z), (x, t-l, z+.01)], [.016, .013, .003], "meat", n=6, part="d")
 @prop(512)
 def vent_duct(p): duct(p)
 @prop(512)
 def rusted_vent_duct(p): duct(p, rust=.62)
 @prop(512)
-def torn_vent_duct(p):   # something came out of it, downwards
-    bl = lambda P: .9-(P[..., 1])*1.6-np.hypot(P[..., 0]-.55, P[..., 2]-.5)*.8; duct(p, True, rust=.30, bl=bl); a, b = .19, .81; g = np.random.default_rng(9); 
-    p.quad((a, .30, b), (b, .30, b), (b, .30, a), (a, .30, a), "dark", part="hub", noshadow=1)
-    for s in range(4):
-        T = turn("y", 90*s, (.5, 0, .5)); e = np.linspace(a, b, 6)
-        for i in range(5): x0, x1 = e[i], e[i+1]; d = g.uniform(.10, .24); o = g.uniform(-.06, .10); m = g.uniform(x0, x1); q = [(x1, a, a), (x0, a, a), (x0+.02, a-d*.5, a+o*.5-.01), (x1-.02, a-d*.5, a+o*.5-.01)]; q2 = [q[3], q[2], (m, a-d*.95, a+o), (m+.012, a-d, a+o)]; p.quad(*[T(np.array(v, float)) for v in q], "zinc", part="hub", both=True, rust=.3, bl=bl); p.quad(*[T(np.array(v, float)) for v in q2], "zinc", part="hub", both=True, rust=.3, bl=bl)
-    p.tube([(.42, .20, .5), (.43, .06, .5), (.42, -.0, .51), (.44, .012, .5)][:3], [.018, .015, .004], "meat", n=6, part="hub"); p.tube([(.60, .20, .42), (.61, .10, .42), (.60, .05, .43)], [.013, .012, .003], "meat", n=6, part="hub")
+def torn_vent_duct(p): duct(p, True, rust=.30, bl=lambda P: .62-np.hypot(np.hypot(P[..., 0]-.62, P[..., 2]-.40)*.95, P[..., 1]*1.5)*1.15)
+@prop(256)
+def vent_cover_open(p):   # the same grille, swung up on the hinge along its west side
+    q = Prop(); vent_cover(q)
+    for a in q.patches:
+        if a["mat"] == "dark": continue
+        G = a["G"]; a["G"] = np.stack([.072-G[..., 1], G[..., 0]-.05, G[..., 2]], -1); p.patches.append(a)
+    for z in (.2, .8): p.tube([(.04, .02, z-.05), (.04, .02, z+.05)], .018, "steel", n=6)
+
+# ======== carried
+@prop(256)
+def flashlight(p):   # an old steel torch, its lens to the north
+    y = lambda q: np.array((q[0], .5-(q[2]-.5), q[1])); lay = lambda prof, m, part="main", **o: p.grid(np.array([[(.5+r*np.cos(t), .5+r*np.sin(t), z) for t in np.linspace(0, TAU, 17)] for z, r in prof]), m, wrap=True, part=part, **o)
+    k = dict(col=(.40,.43,.41), rust=.20); lay([(.12, .098), (.115, .108), (.17, .110), (.20, .104), (.30, .066), (.32, .064)], "paint", both=True, **k); lay([(.32, .064), (.325, .070), (.86, .070), (.865, .064)], "paint", **k); lay([(.865, .064), (.87, .072), (.915, .072), (.93, .060), (.93, .001)], "steel", rust=.3)
+    for i in range(9): z = .44+i*.040; lay([(z, .070), (z+.006, .0755), (z+.020, .0755), (z+.026, .070)], "rubber")
+    p.box(.478, .565, .345, .522, .590, .415, "rubber"); p.box(.484, .588, .352, .516, .600, .385, "plastic", col=(.45,.06,.04), dirt=.5); lay([(.12, .098), (.128, .092)], "steel")
+    for part, m, o in (("on", "glow", dict(col=(1,.96,.84), glow=1)), ("off", "deadglass", dict(col=(.42,.43,.41)))): lay([(.128, .092), (.140, .05), (.150, .001)], m, part, flat=True, noao=1, **o)
 @prop(512)
 def vent_fan(p):   # set into a wall, a block wide. Its blades are a part of their own
     k = dict(col=(.39,.425,.41), rust=.40); r = .43; z0, z1 = .22, .78; a = np.linspace(0, TAU, 33); sq = lambda t: np.array((np.cos(t), np.sin(t)))/max(abs(np.cos(t)), abs(np.sin(t)))*.5

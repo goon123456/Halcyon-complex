@@ -4,6 +4,8 @@ import com.halcyon.deco.Lamp;
 import com.halcyon.deco.SlidingDoor;
 import com.halcyon.deco.SpecimenTank;
 import com.halcyon.deco.Terminal;
+import com.halcyon.item.FlashlightItem;
+import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModBlocks;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.tacz.guns.api.event.common.GunFireEvent;
@@ -29,6 +31,7 @@ import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -63,7 +66,7 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class Lights {
     private static final int MOST = 16, W = 48, H = 40, HEAD = 64 + 16 + 16 + MOST * 48, SIZE = HEAD + W * H * W / 8;
-    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, VIOLET = {0.75f, 0.35f, 1}, GUN = {1, 0.74f, 0.42f};
+    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, VIOLET = {0.75f, 0.35f, 1}, GUN = {1, 0.74f, 0.42f}, LAMP = {1, 0.93f, 0.78f};
 
     private record Light(Vec3 at, float reach, float r, float g, float b, float size, Vec3 beam, float width, float score) {}
     /** A light that is over at once. It is always drawn once, however slow the game runs. */
@@ -238,6 +241,24 @@ public final class Lights {
         found.add(new Light(at, reach, colour[0] * power * edge, colour[1] * power * edge, colour[2] * power * edge, size, beam, width, power * reach / (4 + Math.max(0, (float) away - reach * 0.5f))));
     }
 
+    /** From the hand that holds it, or from the chest if it is only carried. It is aimed at what they look at, some way ahead. */
+    private static void flashlight(Player who, boolean own, Vec3 camera, float partial) {
+        Vec3 eye = own ? camera : who.getEyePosition(partial), look = own ? new Vec3(Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector()) : who.getViewVector(partial);
+        float yaw = who.getViewYRot(partial) * Mth.DEG_TO_RAD;
+        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
+        boolean main = FlashlightItem.lit(who.getMainHandItem()), off = !main && FlashlightItem.lit(who.getOffhandItem());
+        double side = (main ? 0.24 : off ? -0.24 : -0.10) * (who.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1);
+        boolean flat = who.getPose() == net.minecraft.world.entity.Pose.SWIMMING;
+        Vec3 at = eye.add(right.scale(side)).add(0, flat ? -0.10 : main || off ? -0.20 : -0.28, 0).add(look.scale(main || off ? 0.35 : 0.12));
+        if (wall(at)) at = eye;
+        beam(at, eye.add(look.scale(11)).subtract(at).normalize());
+    }
+
+    private static void beam(Vec3 at, Vec3 way) {
+        add(at, 38, 6.5f, LAMP, 0.03f, way, 0.915f);
+        add(at, 17, 1.0f, LAMP, 0.03f, way, 0.58f); // what spills past the edge of the reflector
+    }
+
     private static void collect(Minecraft mc, Vec3 camera, float partial) {
         found.clear();
         float now = (mc.level.getGameTime() % 24000) + partial;
@@ -259,11 +280,15 @@ public final class Lights {
                     item(stack, e, at, wet, now);
                 }
             }
+            if (e instanceof Player p && p.getData(ModAttachments.SHINING)) flashlight(p, e == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson(), camera, partial);
             if (e.isOnFire() && !e.isInvisible() && e.getType() != EntityType.BLAZE && !(e instanceof AbstractHurtingProjectile)) {
                 float t = now + e.getId() * 3.1f;
                 add(middle.add(0.05 * Mth.sin(t * 0.9f), 0.1 + 0.05 * Mth.sin(t * 1.6f), 0.05 * Mth.cos(t * 1.1f)), 8 + e.getBbWidth() * 2, 1.1f + 0.14f * Mth.sin(t * 1.3f) + 0.08f * Mth.sin(t * 2.7f), FIRE, 0.2f);
             }
-            if (e instanceof ItemEntity item) item(item.getItem(), e, feet.add(0, 0.35, 0), e.isInWater(), now);
+            if (e instanceof ItemEntity item && FlashlightItem.lit(item.getItem())) { // lies where it fell, and goes on shining
+                float yaw = e.getId() * 2.4f;
+                beam(feet.add(0, 0.12, 0), new Vec3(Mth.cos(yaw), 0.06, Mth.sin(yaw)).normalize());
+            } else if (e instanceof ItemEntity item) item(item.getItem(), e, feet.add(0, 0.35, 0), e.isInWater(), now);
             else if (e instanceof Creeper creeper && creeper.getSwelling(partial) > 0) add(middle, 7, creeper.getSwelling(partial) * 1.2f * (0.6f + 0.4f * Mth.sin(now * 2.2f)), WHITE, 0.2f);
             else if (e instanceof PrimedTnt tnt) add(middle.add(0, 0.6, 0), 6, tnt.getFuse() / 5 % 2 == 0 ? 1.1f : 0.35f, FIRE, 0.1f);
             else if (e instanceof AbstractHurtingProjectile) add(middle, 11, 1.2f, FIRE, 0.15f);

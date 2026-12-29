@@ -1,0 +1,127 @@
+# Getting into the ducts, about in them and out again, by every way there is.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+fill -9 199 0 9 207 26 halcyon:annex_concrete
+fill -8 200 1 8 206 25 minecraft:air
+fill -8 199 1 8 199 25 halcyon:annex_floor
+fill -8 200 8 8 206 8 halcyon:annex_concrete
+fill 0 200 8 0 200 10 halcyon:vent_duct
+fill 0 201 10 0 203 10 halcyon:vent_duct
+fill 0 203 11 0 203 13 halcyon:rusted_vent_duct
+fill 4 202 8 4 202 10 halcyon:vent_duct
+fill -4 201 8 -4 201 10 halcyon:vent_duct
+fill -7 200 8 -7 200 10 halcyon:vent_duct
+setblock -7 200 7 halcyon:vent_cover[face=wall,facing=north]
+fill 7 203 9 7 203 14 halcyon:vent_duct
+setblock 7 203 11 halcyon:torn_vent_duct
+fill -2 203 18 -2 204 18 halcyon:vent_duct
+fill -2 204 19 -2 204 21 halcyon:vent_duct
+item replace entity @s hotbar.8 with halcyon:flashlight[halcyon:lit=true]
+wait 40
+execute if block 0 200 8 halcyon:vent_duct[north=true,south=true,up=false] run say PASS a line of duct is open at its end
+execute if block -7 200 8 halcyon:vent_duct[north=true] if block -7 200 7 halcyon:vent_cover run say PASS a cover holds on to an open duct
+tp @s 0.8 200 4.4 0 4
+wait 12
+gamemode survival @s
+tp @s 0.8 200 4.4 0 4
+wait 30
+shot vent_mouth
+film vent_climb
+key forward on
+wait 40
+where walked into the opening at the floor
+execute as @s[x=0,y=200,z=8,dx=0,dy=1,dz=2] run say PASS walked in at the floor
+shot vent_inside
+wait 24
+look 0 -50
+key jump on
+wait 14
+where climbing
+wait 26
+look 0 8
+key jump off
+where top of the shaft
+execute as @s[x=0,y=202,z=10,dx=0,dy=1,dz=4] run say PASS climbed the shaft
+wait 70
+key forward off
+film off
+where out at the far end
+execute as @s[x=-1,y=199,z=13,dx=3,dy=1.5,dz=13] run say PASS came out at the far end
+tp @s 4.5 200 5.6 0 -20
+wait 20
+click
+wait 20
+where pulled up into the high one
+execute as @s[x=4,y=202,z=8,dx=0,dy=0.5,dz=1] run say PASS climbed into an opening above the head
+tp @s -3.7 200 5.0 0 0
+wait 20
+key forward on
+wait 6
+key jump on
+wait 30
+key jump off
+wait 10
+key forward off
+where jumped into the one at the chest
+execute as @s[x=-4,y=201,z=8,dx=0,dy=0.5,dz=3] run say PASS jumped into an opening a block up
+tp @s -6.5 200 5.2 0 14
+wait 20
+key forward on
+wait 30
+where at the shut cover
+execute as @s[x=-7,y=200,z=5,dx=0,dy=1,dz=2] run say PASS a shut cover keeps people out
+key forward off
+tp @s -6.5 200 5.6 0 30
+wait 12
+click
+wait 12
+shot vent_cover_open
+execute if block -7 200 7 halcyon:vent_cover[open=true] run say PASS the cover opens by hand
+key forward on
+wait 45
+key forward off
+where through the open cover
+execute as @s[x=-7,y=200,z=8,dx=0,dy=1,dz=2] run say PASS went in past the open cover
+look 180 10
+wait 10
+shot vent_look_out
+tp @s 7.5 203.07 11.3 0 20
+wait 30
+where over the torn piece
+execute as @s[x=6,y=199,z=9,dx=2,dy=1.5,dz=5] run say PASS the torn piece lets people fall
+tp @s -1.5 200 18.5 0 -90
+wait 20
+click
+wait 30
+where up in the shaft
+execute as @s[x=-2,y=203,z=18,dx=0,dy=0.5,dz=0] run say PASS holds on in a shaft
+look 0 0
+key jump on
+key forward on
+wait 30
+key jump off
+wait 15
+key forward off
+where in the upper duct
+execute as @s[x=-2,y=204,z=19,dx=0,dy=0.5,dz=3] run say PASS from the shaft into the duct above
+tp @s -1.5 204.06 19.2 180 0
+wait 10
+key forward on
+key sneak on
+wait 50
+key sneak off
+key forward off
+where slid down
+execute as @s[x=-4,y=199,z=12,dx=5,dy=1.5,dz=9] run say PASS slid down and out
+wait 10
+where standing
+quit

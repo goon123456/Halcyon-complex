@@ -942,5 +942,25 @@
     "sounds": [
       "halcyon:deco_vent_scuttle"
     ]
+  },
+  "vent.crawl": {
+    "subtitle": "subtitles.halcyon.vent.crawl",
+    "sounds": [
+      "halcyon:deco_vent_crawl0",
+      "halcyon:deco_vent_crawl1",
+      "halcyon:deco_vent_crawl2"
+    ]
+  },
+  "vent.cover": {
+    "subtitle": "subtitles.halcyon.vent.cover",
+    "sounds": [
+      "halcyon:deco_vent_cover"
+    ]
+  },
+  "flashlight": {
+    "subtitle": "subtitles.halcyon.flashlight",
+    "sounds": [
+      "halcyon:flashlight"
+    ]
   }
 }

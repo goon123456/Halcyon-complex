@@ -7,7 +7,7 @@
     },
     {
       "when": {
-        "north": "true"
+        "north": "false"
       },
       "apply": {
         "model": "halcyon:block/rusted_vent_duct_n"
@@ -15,7 +15,7 @@
     },
     {
       "when": {
-        "south": "true"
+        "south": "false"
       },
       "apply": {
         "model": "halcyon:block/rusted_vent_duct_s"
@@ -23,7 +23,7 @@
     },
     {
       "when": {
-        "west": "true"
+        "west": "false"
       },
       "apply": {
         "model": "halcyon:block/rusted_vent_duct_w"
@@ -31,7 +31,7 @@
     },
     {
       "when": {
-        "east": "true"
+        "east": "false"
       },
       "apply": {
         "model": "halcyon:block/rusted_vent_duct_e"
@@ -39,7 +39,7 @@
     },
     {
       "when": {
-        "up": "true"
+        "up": "false"
       },
       "apply": {
         "model": "halcyon:block/rusted_vent_duct_u"
@@ -47,7 +47,7 @@
     },
     {
       "when": {
-        "down": "true"
+        "down": "false"
       },
       "apply": {
         "model": "halcyon:block/rusted_vent_duct_d"

@@ -20,21 +20,15 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
-/** Joins on to the pipes beside it, or a duct to the ducts. With one neighbour or none it carries straight on, so that a line of pipe has no stumps. */
+/** Joins on to the pipes beside it. With one neighbour or none it carries straight on, so that a line of pipe has no stumps. */
 public class Pipe extends PipeBlock {
-    public enum Kind {
-        SOUND, DRIPPING, BURST, DUCT, TORN_DUCT;
-
-        boolean duct() {
-            return this == DUCT || this == TORN_DUCT;
-        }
-    }
+    public enum Kind { SOUND, DRIPPING, BURST }
 
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
-    private final Kind kind;
+    protected final Kind kind;
 
     public Pipe(Properties properties, Kind kind) {
-        super(kind.duct() ? 0.31f : 0.21f, properties);
+        super(0.21f, properties);
         this.kind = kind;
         BlockState state = defaultBlockState().setValue(AXIS, Direction.Axis.X);
         for (BooleanProperty side : PROPERTY_BY_DIRECTION.values()) state = state.setValue(side, false);
@@ -46,11 +40,15 @@ public class Pipe extends PipeBlock {
         builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, AXIS);
     }
 
+    protected boolean joins(BlockState other, Direction side) {
+        return other.getBlock() instanceof Pipe && !(other.getBlock() instanceof Duct);
+    }
+
     private BlockState joined(BlockState state, BlockGetter level, BlockPos pos) {
         int count = 0;
         Direction last = null;
         for (Map.Entry<Direction, BooleanProperty> side : PROPERTY_BY_DIRECTION.entrySet()) {
-            boolean on = level.getBlockState(pos.relative(side.getKey())).getBlock() instanceof Pipe pipe && pipe.kind.duct() == kind.duct();
+            boolean on = joins(level.getBlockState(pos.relative(side.getKey())), side.getKey());
             state = state.setValue(side.getValue(), on);
             if (on) { count++; last = side.getKey(); }
         }
@@ -78,8 +76,6 @@ public class Pipe extends PipeBlock {
             level.addParticle(ParticleTypes.DRIPPING_WATER, x + (random.nextDouble() - 0.5) * 0.7, y + 0.27, z + (random.nextDouble() - 0.5) * 0.1, 0, 0, 0);
             if (random.nextInt(4) == 0) level.playLocalSound(pos, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER, SoundSource.BLOCKS, 0.5f, 0.8f + random.nextFloat() * 0.3f, false);
         }
-        if (kind.duct() && random.nextInt(4000) == 0) level.playLocalSound(pos, com.halcyon.registry.ModSounds.VENT_SCUTTLE.get(), SoundSource.BLOCKS, 0.7f, 0.85f + random.nextFloat() * 0.3f, false); // something is in there
-        if (kind == Kind.TORN_DUCT && random.nextInt(7) == 0) level.addParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.FALLING_DUST, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()), x + (random.nextDouble() - 0.5) * 0.4, y + 0.1, z + (random.nextDouble() - 0.5) * 0.4, 0, 0, 0);
         if (kind == Kind.BURST) {
             for (int i = 0; i < 5; i++) level.addParticle(ParticleTypes.CLOUD, x + (random.nextDouble() - 0.5) * 0.12, y + 0.8, z + (random.nextDouble() - 0.5) * 0.12, (random.nextDouble() - 0.5) * 0.06, 0.16 + random.nextDouble() * 0.16, (random.nextDouble() - 0.5) * 0.06);
             if (random.nextInt(8) == 0) level.playLocalSound(pos, com.halcyon.registry.ModSounds.STEAM.get(), SoundSource.BLOCKS, 0.5f, 0.9f + random.nextFloat() * 0.2f, false);

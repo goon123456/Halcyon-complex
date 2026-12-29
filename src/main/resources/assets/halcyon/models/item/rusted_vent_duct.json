@@ -15,9 +15,9 @@
       },
       "render_type": "minecraft:cutout"
     },
-    "w": {
+    "n": {
       "loader": "neoforge:obj",
-      "model": "halcyon:models/block/rusted_vent_duct_w.obj",
+      "model": "halcyon:models/block/rusted_vent_duct_n.obj",
       "ambientocclusion": false,
       "textures": {
         "skin": "halcyon:block/rusted_vent_duct",
@@ -25,9 +25,29 @@
       },
       "render_type": "minecraft:cutout"
     },
-    "e": {
+    "s": {
       "loader": "neoforge:obj",
-      "model": "halcyon:models/block/rusted_vent_duct_e.obj",
+      "model": "halcyon:models/block/rusted_vent_duct_s.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/rusted_vent_duct",
+        "particle": "halcyon:block/rusted_vent_duct"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "u": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/rusted_vent_duct_u.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/rusted_vent_duct",
+        "particle": "halcyon:block/rusted_vent_duct"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "d": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/rusted_vent_duct_d.obj",
       "ambientocclusion": false,
       "textures": {
         "skin": "halcyon:block/rusted_vent_duct",
@@ -49,9 +69,9 @@
         0
       ],
       "scale": [
-        0.716,
-        0.716,
-        0.716
+        0.68,
+        0.68,
+        0.68
       ]
     },
     "ground": {
@@ -61,16 +81,16 @@
         0
       ],
       "scale": [
-        0.316,
-        0.316,
-        0.316
+        0.3,
+        0.3,
+        0.3
       ]
     },
     "fixed": {
       "scale": [
-        0.632,
-        0.632,
-        0.632
+        0.6,
+        0.6,
+        0.6
       ]
     },
     "thirdperson_righthand": {
@@ -85,9 +105,9 @@
         0
       ],
       "scale": [
-        0.442,
-        0.442,
-        0.442
+        0.42,
+        0.42,
+        0.42
       ]
     },
     "firstperson_righthand": {
@@ -97,9 +117,9 @@
         0
       ],
       "scale": [
-        0.474,
-        0.474,
-        0.474
+        0.45,
+        0.45,
+        0.45
       ]
     },
     "firstperson_lefthand": {
@@ -109,9 +129,9 @@
         0
       ],
       "scale": [
-        0.474,
-        0.474,
-        0.474
+        0.45,
+        0.45,
+        0.45
       ]
     }
   }

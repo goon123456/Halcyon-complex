@@ -200,6 +200,7 @@ public class Moth extends Monster {
         int light = level().getMaxLocalRawBrightness(BlockPos.containing(p.getEyePosition()));
         for (InteractionHand hand : InteractionHand.values())
             if (p.getItemInHand(hand).getItem() instanceof BlockItem item) light = Math.max(light, item.getBlock().defaultBlockState().getLightEmission());
+        if (p.getData(com.halcyon.registry.ModAttachments.SHINING)) light = Math.max(light, 14);
         return Math.min(light, 15) / 15f;
     }
 

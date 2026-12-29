@@ -317,5 +317,12 @@
   "block.halcyon.rusted_vent_duct": "Rusted Vent Duct",
   "block.halcyon.torn_vent_duct": "Torn Vent Duct",
   "subtitles.halcyon.vent.fan": "Fan turns",
-  "subtitles.halcyon.vent.scuttle": "Something moves in the vents"
+  "subtitles.halcyon.vent.scuttle": "Something moves in the vents",
+  "item.halcyon.flashlight": "Flashlight",
+  "item.halcyon.flashlight.about": "Press %s to switch it on, even with a gun in your hands",
+  "key.halcyon.flashlight": "Flashlight on or off",
+  "key.categories.halcyon": "Halcyon Annex",
+  "subtitles.halcyon.vent.crawl": "Metal booms",
+  "subtitles.halcyon.vent.cover": "Vent cover rattles",
+  "subtitles.halcyon.flashlight": "Flashlight clicks"
 }

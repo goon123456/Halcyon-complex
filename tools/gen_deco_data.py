@@ -100,7 +100,7 @@ for n, name, on_face in (("door_terminal", "Door Terminal", True), ("control_con
             else: v[f"facing={f},screen={s}"] = rot(H(f"{n}_{s}"), 0, a)
     state(n, {"variants": v}); shown(n, ["", "locked"], .8 if on_face else 1, (.5, .06, .5) if on_face else (.5, .5, .5), turn=45 if on_face else 225); NAMES[n] = name
 # lamps and what else is screwed to a face
-for n, src, name, lit in (("fluorescent_light", "fluorescent_light", "Fluorescent Light", 1), ("flickering_fluorescent_light", "fluorescent_light", "Flickering Fluorescent Light", 1), ("alarm_light", "alarm_light", "Alarm Light", 1), ("broken_fluorescent_light", "broken_fluorescent_light", "Broken Fluorescent Light", 0), ("vent_cover", "vent_cover", "Vent Cover", 0), ("broken_vent_cover", "broken_vent_cover", "Broken Vent Cover", 0)):
+for n, src, name, lit in (("fluorescent_light", "fluorescent_light", "Fluorescent Light", 1), ("flickering_fluorescent_light", "fluorescent_light", "Flickering Fluorescent Light", 1), ("alarm_light", "alarm_light", "Alarm Light", 1), ("broken_fluorescent_light", "broken_fluorescent_light", "Broken Fluorescent Light", 0)):
     v = {}
     for s in (("on", "off") if lit else ("",)):
         m = src+("_lit" if s == "on" else "_unlit" if s else ""); gather(m, {"main": raw(src, "", kind="cutout"), **({"bulb": raw(src, s, kind="cutout")} if s else {})})
@@ -109,16 +109,27 @@ for n, src, name, lit in (("fluorescent_light", "fluorescent_light", "Fluorescen
     state(n, {"variants": v}); shown(src, ["", "on"] if lit else [""], .7 if n == "alarm_light" else 1, (.5, .18 if n == "alarm_light" else .1, .5))
     if n != src: put(A, "models/item/"+n, {"parent": "halcyon:item/"+src})
     NAMES[n] = name
+for n, name, op in (("vent_cover", "Vent Cover", "vent_cover_open"), ("broken_vent_cover", "Broken Vent Cover", "broken_vent_cover")):
+    for m in (n, op): model(m, raw(m, "", kind="cutout"))
+    state(n, {"variants": {f"face={face},facing={f},open={o}": rot(H(m), x, y) for o, m in (("false", n), ("true", op)) for f, a in DIR.items() for face, x, y in (("floor", 0, a), ("wall", 270, a+180), ("ceiling", 180, a+180))}}); shown(n, [""], 1, (.5, .1, .5)); NAMES[n] = name
 # the store
 for n, name, mid in (("wooden_pallet", "Wooden Pallet", (.5, .08, .5)), ("pallet_stack", "Pallet Stack", (.5, .5, .5)), ("leaning_pallet", "Leaning Pallet", (.5, .5, .8)), ("loaded_pallet", "Loaded Pallet", (.5, .47, .5)), ("cardboard_boxes", "Cardboard Boxes", (.5, .33, .5)), ("cable_spool", "Cable Spool", (.5, .37, .5)), ("concrete_barrier", "Concrete Barrier", (.5, .46, .5)), ("fuse_box", "Fuse Box", (.5, .5, .75)), ("trash_bags", "Trash Bags", (.5, .35, .5)), ("warning_cone", "Warning Cone", (.5, .35, .5))): single(n, name, 1, mid)
 big("metal_shelf", "Metal Shelf", 1.7, (.5, 1, .5), TALL); big("gas_cylinders", "Gas Cylinders", 1.5, (.5, .8, .5), TALL)
 model("vent_fan", raw("vent_fan", "", kind="cutout")); model("vent_fan_blades", raw("vent_fan", "blades", kind="cutout")); state("vent_fan", {"variants": facing("vent_fan", "vent_fan")}); shown("vent_fan", ["", "blades"], 1, (.5, .5, .5)); NAMES["vent_fan"] = "Vent Fan"
 # pipes and bars, put together from arms
-for n, name in (("steel_pipe", "Steel Pipe"), ("rusted_pipe", "Dripping Pipe"), ("burst_pipe", "Burst Steam Pipe"), ("vent_duct", "Vent Duct"), ("rusted_vent_duct", "Rusted Vent Duct"), ("torn_vent_duct", "Torn Vent Duct")):
+for n, name in (("steel_pipe", "Steel Pipe"), ("rusted_pipe", "Dripping Pipe"), ("burst_pipe", "Burst Steam Pipe")):
     for p in ("hub", *"nsweud"): model(f"{n}_{p}", raw(n, p, kind="cutout"))
     state(n, {"multipart": [{"apply": rot(H(n+"_hub"))}]+[{"when": {d: "true"}, "apply": rot(H(f"{n}_{d[0]}"))} for d in ("north", "south", "west", "east", "up", "down")]}); shown(n, ["hub", "w", "e"], .95, (.5, .5, .5)); NAMES[n] = name
+# ducts are hollow: a part for each side that is shut
+for n, name in (("vent_duct", "Vent Duct"), ("rusted_vent_duct", "Rusted Vent Duct"), ("torn_vent_duct", "Torn Vent Duct")):
+    for p in ("hub", *"nsweud"): model(f"{n}_{p}", raw(n, p, kind="cutout"))
+    state(n, {"multipart": [{"apply": rot(H(n+"_hub"))}]+[{"when": {d: "false"}, "apply": rot(H(f"{n}_{d[0]}"))} for d in ("north", "south", "west", "east", "up", "down")]}); shown(n, ["hub", *"nsud"], 1, (.5, .5, .5)); NAMES[n] = name
 for p in ("post", *"nswe"): model(f"cell_bars_{p}", raw("cell_bars", p, kind="cutout"))
 state("cell_bars", {"multipart": [{"apply": rot(H("cell_bars_post"))}]+[{"when": {d: "true"}, "apply": rot(H(f"cell_bars_{d[0]}"))} for d in ("north", "south", "west", "east")]}); shown("cell_bars", ["post", "w", "e"], 1, (.5, .5, .5)); NAMES["cell_bars"] = "Cell Bars"
+
+# ---- the flashlight, which is carried and not built. Its lens looks north
+hold = {"gui": {"rotation": [25, 125, 0], "scale": [1.05]*3}, "ground": {"translation": [0, 2, 0], "scale": [.6]*3}, "fixed": {"rotation": [0, 90, 0], "scale": [1]*3}, "firstperson_righthand": {"rotation": [4, 4, 0], "translation": [-1.5, 4.5, 1.5], "scale": [.85]*3}, "firstperson_lefthand": {"rotation": [4, 4, 0], "translation": [-1.5, 4.5, 1.5], "scale": [.85]*3}, "thirdperson_righthand": {"rotation": [90, 0, 0], "translation": [0, 2.5, .5], "scale": [.75]*3}}
+for m, lens in (("flashlight", "off"), ("flashlight_on", "on")): item(m, {"parent": "minecraft:block/block", "loader": "neoforge:composite", "gui_light": "front", "textures": {"particle": H("flashlight")}, "children": {"main": raw("flashlight", "", kind="cutout"), "lens": raw("flashlight", lens, kind="cutout")}, "display": hold, **({"overrides": [{"predicate": {"halcyon:lit": 1}, "model": "halcyon:item/flashlight_on"}]} if lens == "off" else {})})
 
 # ---- what they drop, and with what they are dug
 def drop(n, cond=None, count=None):
@@ -160,12 +171,13 @@ shaped("vent_duct", 4, ["PPP", "   ", "PPP"], P=PLATE); cut("vent_duct", "rusted
 shaped("wooden_pallet", 2, ["SSS", "P P", "SSS"], S="#minecraft:wooden_slabs", P="#minecraft:planks"); shaped("pallet_stack", 1, ["PP", "PP", "PP"], P=h("wooden_pallet")); loose("leaning_pallet", 1, h("wooden_pallet"), "stick"); shaped("cardboard_boxes", 2, ["PPP", "PSP", "PPP"], P="paper", S="string"); shaped("loaded_pallet", 1, ["B", "B", "P"], B=h("cardboard_boxes"), P=h("wooden_pallet"))
 shaped("metal_shelf", 1, ["NPN", "NPN", "NPN"], N=NUG, P=PLATE); shaped("gas_cylinders", 1, ["NNN", "SSS", "SSS"], N=NUG, S=h("steel_pipe")); shaped("cable_spool", 1, ["SSS", "KRK", "SSS"], S="#minecraft:wooden_slabs", K="black_wool", R="redstone"); shaped("concrete_barrier", 2, [" C ", " C ", "CYC"], C=h("annex_concrete"), Y="yellow_dye")
 shaped("fuse_box", 1, ["PPP", "RLR", "PPP"], P=PLATE, R="redstone", L="lever"); shaped("trash_bags", 1, [" S ", "KRK", "KKK"], S="string", K="black_wool", R="rotten_flesh"); shaped("warning_cone", 2, [" O ", " W ", "KKK"], O="orange_dye", W="white_wool", K="black_wool")
+put(D, "recipe/flashlight", {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["G", "L", "P"], "key": {"G": IT("glass_pane"), "L": IT("redstone_lamp"), "P": IT(h("steel_pipe"))}, "result": {"id": "halcyon:flashlight", "count": 1}})
 missing = [n for n in NAMES if not any(json.load(open(f))["result"]["id"] == "halcyon:"+n for f in glob.glob(os.path.join(D, "recipe/*.json")))]; assert not missing, missing
 
 # ---- names, and what the sounds are called
 p = os.path.join(A, "lang/en_us.json"); L = json.load(open(p)); L.update({"block.halcyon."+n: v for n, v in NAMES.items()})
-L.update({"itemGroup.halcyon.annex": "Halcyon Annex", "halcyon.door.locked": "Locked. A terminal nearby opens it.", "halcyon.terminal.none": "No sliding door within %s blocks", "halcyon.terminal.picked": "This terminal now works the %s (%s of %s)"})
-SND = {"door.lab": ("deco_lab_door", "Lab door slides"), "door.blast": ("deco_blast_door", "Blast door grinds"), "door.blast_stop": ("deco_blast_stop", "Blast door slams home"), "door.cell": ("deco_cell_door", "Cell door rolls"), "door.cell_stop": ("deco_cell_stop", "Cell door clangs"), "terminal.yes": ("deco_terminal_yes", "Terminal accepts"), "terminal.no": ("deco_terminal_no", "Terminal refuses"), "lamp.hum": ("deco_lamp_hum", "Light hums"), "lamp.tick": ("deco_lamp_tick", "Light stutters"), "pipe.steam": ("deco_steam", "Steam escapes"), "vent.fan": ("deco_fan", "Fan turns"), "vent.scuttle": ("deco_vent_scuttle", "Something moves in the vents")}
+L.update({"itemGroup.halcyon.annex": "Halcyon Annex", "item.halcyon.flashlight": "Flashlight", "item.halcyon.flashlight.about": "Press %s to switch it on, even with a gun in your hands", "key.halcyon.flashlight": "Flashlight on or off", "key.categories.halcyon": "Halcyon Annex", "halcyon.door.locked": "Locked. A terminal nearby opens it.", "halcyon.terminal.none": "No sliding door within %s blocks", "halcyon.terminal.picked": "This terminal now works the %s (%s of %s)"})
+SND = {"door.lab": ("deco_lab_door", "Lab door slides"), "door.blast": ("deco_blast_door", "Blast door grinds"), "door.blast_stop": ("deco_blast_stop", "Blast door slams home"), "door.cell": ("deco_cell_door", "Cell door rolls"), "door.cell_stop": ("deco_cell_stop", "Cell door clangs"), "terminal.yes": ("deco_terminal_yes", "Terminal accepts"), "terminal.no": ("deco_terminal_no", "Terminal refuses"), "lamp.hum": ("deco_lamp_hum", "Light hums"), "lamp.tick": ("deco_lamp_tick", "Light stutters"), "pipe.steam": ("deco_steam", "Steam escapes"), "vent.fan": ("deco_fan", "Fan turns"), "vent.scuttle": ("deco_vent_scuttle", "Something moves in the vents"), "vent.crawl": (["deco_vent_crawl0", "deco_vent_crawl1", "deco_vent_crawl2"], "Metal booms"), "vent.cover": ("deco_vent_cover", "Vent cover rattles"), "flashlight": ("flashlight", "Flashlight clicks")}
 q = os.path.join(A, "sounds.json"); S = json.load(open(q))
-for k, (f, s) in SND.items(): L["subtitles.halcyon."+k] = s; S[k] = {"subtitle": "subtitles.halcyon."+k, "sounds": ["halcyon:"+f]}
+for k, (f, s) in SND.items(): L["subtitles.halcyon."+k] = s; S[k] = {"subtitle": "subtitles.halcyon."+k, "sounds": ["halcyon:"+g for g in ([f] if isinstance(f, str) else f)]}
 open(p, "w").write(json.dumps(L, indent=2, ensure_ascii=False)+"\n"); open(q, "w").write(json.dumps(S, indent=2)+"\n"); print(len(NAMES), "blocks")

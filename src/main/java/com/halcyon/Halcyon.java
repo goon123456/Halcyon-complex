@@ -29,6 +29,10 @@ import com.halcyon.network.GripPayload;
 import com.halcyon.network.HearingPayload;
 import com.halcyon.network.InfectionPayload;
 import com.halcyon.network.PinPayload;
+import com.halcyon.deco.Crawl;
+import com.halcyon.item.FlashlightItem;
+import com.halcyon.network.CrawlPayload;
+import com.halcyon.network.FlashlightPayload;
 import com.halcyon.network.PressPayload;
 import com.halcyon.network.PromptEndPayload;
 import com.halcyon.network.PromptPayload;
@@ -86,6 +90,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Noise::onGameEvent);
         NeoForge.EVENT_BUS.addListener(Noise::onChat);
         NeoForge.EVENT_BUS.addListener(Pulse::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Crawl::onTick);
+        NeoForge.EVENT_BUS.addListener(FlashlightItem::onTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onRespawn);
         NeoForge.EVENT_BUS.addListener(Voices::onPlayerTick);
@@ -168,5 +174,7 @@ public class Halcyon {
         registrar.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.SprintBar.set(p.left(), p.winded())));
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
+        registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);
+        registrar.playToServer(FlashlightPayload.TYPE, FlashlightPayload.CODEC, FlashlightItem::onKey);
     }
 }

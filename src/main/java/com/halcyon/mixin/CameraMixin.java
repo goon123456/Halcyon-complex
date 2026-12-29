@@ -21,6 +21,8 @@ public abstract class CameraMixin {
 
     @Inject(method = "setup", at = @At("TAIL"))
     private void halcyon$torn(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partial, CallbackInfo ci) {
+        Vec3 vent = detached ? null : com.halcyon.client.Vents.view(entity, ((Camera) (Object) this).getPosition(), partial);
+        if (vent != null) setPosition(vent);
         if (!detached) Torn.camera(entity, partial, (at, yaw, pitch, roll) -> {
             setRotation(yaw, pitch, roll);
             setPosition(at);

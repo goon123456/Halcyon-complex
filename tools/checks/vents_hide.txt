@@ -1,0 +1,40 @@
+# Hiding from an Inkhound three blocks into a duct, and the same hound with nothing in between.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+fill -9 199 0 9 207 26 halcyon:annex_concrete
+fill -8 200 1 8 206 25 minecraft:air
+fill -8 199 1 8 199 25 halcyon:annex_floor
+fill -8 200 8 8 206 8 halcyon:annex_concrete
+fill 0 200 8 0 200 14 halcyon:vent_duct
+fill -1 200 9 1 201 15 halcyon:annex_concrete replace air
+tp @s 0.5 200 4.5 0 0
+wait 20
+gamemode survival @s
+effect give @s resistance 1000 1 true
+key forward on
+wait 50
+key forward off
+look 180 0
+item replace entity @s hotbar.8 with halcyon:flashlight[halcyon:lit=true]
+where hidden
+summon halcyon:inkhound 0.5 200 3.5
+wait 20
+log
+wait 120
+shot hide_hound
+log
+where after seven seconds
+wait 120
+log
+where after thirteen seconds
+execute if entity @s[nbt={Health:20f}] run say PASS nothing reached them in the duct
+quit

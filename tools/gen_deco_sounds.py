@@ -20,4 +20,8 @@ s = 2.7; t = T(s); save("deco_fan", room(mix(bp(noise(s),90,700)*(.55+.45*np.sin
 # quick limbs over thin sheet metal, a stop, and then a few more, further off
 hit = lambda f, g: mix(clang(.16,f,26)*.45*g, bp(noise(.05),200,1600)*env(.05,.001,.045)*g); steps = [(.05+i*.082+rng.uniform(-.016,.016), rng.uniform(150,260), .5+.5*i/9) for i in range(10)]+[(1.75+i*.075+rng.uniform(-.015,.015), rng.uniform(170,290), .55-.05*i) for i in range(8)]
 save("deco_vent_scuttle", room(mix(*(at(hit(f, g), a) for a, f, g in steps), at(bp(noise(.5),900,2600)*env(.5,.15,.3)*.12,.95), at(clang(.5,118,9)*.5,.93)), .55, 1.9, 2600), .7, 1.6)
+# a knee or an elbow on sheet that gives and springs back, a grille on its hinge, and the click of a switch
+for i, f in enumerate((74, 88, 66)): s = .5; save(f"deco_vent_crawl{i}", room(mix(thud(f, .22, 17)*.9, clang(.45, f*1.9, 11)*.42, at(clang(.2, f*4.3, 30)*.10, .09+.02*i), bp(noise(.22), 500, 2600)*env(.22,.05,.14)*.10), .45, 1.0, 2400), .5, .9)
+save("deco_vent_cover", room(mix(clang(.35,610,20)*.4, *(at(clang(.1,rng.uniform(800,1500),45)*.16, .05+i*.06) for i in range(5)), at(bp(noise(.35),700,3200)*env(.35,.05,.2)*.25,.04), at(clang(.6,240,9)*.45,.38)), .3, 1.1, 5200), .7, 1.3)
+save("flashlight", room(mix(clang(.03,2300,120)*.5, bp(noise(.015),1500,8000)*env(.015,.0005,.013), at(bp(noise(.02),900,5000)*env(.02,.0005,.018)*.6,.035)), .04, .2, 8000), .5, .4)
 print("done")

@@ -2,6 +2,7 @@ package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
 import com.halcyon.deco.AnnexSign;
+import com.halcyon.deco.Duct;
 import com.halcyon.deco.Fan;
 import com.halcyon.deco.FanEntity;
 import com.halcyon.deco.Fixture;
@@ -18,6 +19,7 @@ import com.halcyon.deco.Storage;
 import com.halcyon.deco.StorageEntity;
 import com.halcyon.deco.Terminal;
 import com.halcyon.deco.TerminalEntity;
+import com.halcyon.deco.VentCover;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -94,16 +96,16 @@ public final class ModBlocks {
     // ---- pipes and lights
     public static final DeferredBlock<Pipe> STEEL_PIPE = block("steel_pipe", p -> new Pipe(p, Pipe.Kind.SOUND), metal().noOcclusion()), RUSTED_PIPE = block("rusted_pipe", p -> new Pipe(p, Pipe.Kind.DRIPPING), metal().noOcclusion()),
             BURST_PIPE = block("burst_pipe", p -> new Pipe(p, Pipe.Kind.BURST), metal().noOcclusion());
-    public static final DeferredBlock<Fixture> VENT_COVER = block("vent_cover", p -> new Fixture(p, box(.06, 0, .06, .94, .07, .94), false), metal().noOcclusion());
+    public static final DeferredBlock<VentCover> VENT_COVER = block("vent_cover", p -> new VentCover(p, false), metal().noOcclusion());
     public static final DeferredBlock<Lamp> FLUORESCENT_LIGHT = lamp("fluorescent_light", box(0, 0, .3, 1, .15, .7), Lamp.Kind.STEADY, 15), FLICKERING_LIGHT = lamp("flickering_fluorescent_light", box(0, 0, .3, 1, .15, .7), Lamp.Kind.FLICKERING, 14),
             ALARM_LIGHT = lamp("alarm_light", box(.26, 0, .26, .74, .4, .74), Lamp.Kind.ALARM, 9);
     public static final DeferredBlock<Fixture> BROKEN_LIGHT = block("broken_fluorescent_light", p -> new Fixture(p, box(0, 0, .3, 1, .15, .7), true), metal().noOcclusion().noCollission());
 
     // ---- air ducts, and what is fitted to them
-    public static final DeferredBlock<Pipe> VENT_DUCT = block("vent_duct", p -> new Pipe(p, Pipe.Kind.DUCT), metal().noOcclusion()), RUSTED_VENT_DUCT = block("rusted_vent_duct", p -> new Pipe(p, Pipe.Kind.DUCT), metal().noOcclusion()),
-            TORN_VENT_DUCT = block("torn_vent_duct", p -> new Pipe(p, Pipe.Kind.TORN_DUCT), metal().noOcclusion());
+    public static final DeferredBlock<Duct> VENT_DUCT = block("vent_duct", p -> new Duct(p, false), sheet().noOcclusion()), RUSTED_VENT_DUCT = block("rusted_vent_duct", p -> new Duct(p, false), sheet().noOcclusion()),
+            TORN_VENT_DUCT = block("torn_vent_duct", p -> new Duct(p, true), sheet().noOcclusion());
     public static final DeferredBlock<Fan> VENT_FAN = block("vent_fan", p -> new Fan(p, box(0, 0, .2, 1, 1, .78)), metal().noOcclusion());
-    public static final DeferredBlock<Fixture> BROKEN_VENT_COVER = block("broken_vent_cover", p -> new Fixture(p, box(.06, 0, .06, .94, .07, .94), false), metal().noOcclusion().noCollission());
+    public static final DeferredBlock<VentCover> BROKEN_VENT_COVER = block("broken_vent_cover", p -> new VentCover(p, true), metal().noOcclusion().noCollission());
 
     // ---- the store
     public static final DeferredBlock<Prop> WOODEN_PALLET = prop("wooden_pallet", wood(), box(0, 0, 0, 1, .16, 1)), PALLET_STACK = prop("pallet_stack", wood(), box(.02, 0, .02, .98, .98, .98)), LEANING_PALLET = prop("leaning_pallet", wood(), box(0, 0, .72, 1, 1, 1)),
@@ -140,6 +142,11 @@ public final class ModBlocks {
     /** Every block has an item, and they all stand in one tab in the order above. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("annex", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.halcyon.annex")).icon(() -> BLAST_DOOR.toStack())
             .displayItems((parameters, out) -> BLOCKS.getEntries().forEach(b -> out.accept(b.get()))).build());
+
+    /** Thin sheet that booms when somebody moves about in it. */
+    private static Properties sheet() {
+        return metal().sound(new net.neoforged.neoforge.common.util.DeferredSoundType(1, 1, () -> net.minecraft.sounds.SoundEvents.METAL_BREAK, ModSounds.VENT_CRAWL, () -> net.minecraft.sounds.SoundEvents.METAL_PLACE, () -> net.minecraft.sounds.SoundEvents.METAL_HIT, ModSounds.VENT_CRAWL));
+    }
 
     private static Properties metal() {
         return Properties.of().mapColor(MapColor.METAL).strength(3, 6).sound(SoundType.METAL).requiresCorrectToolForDrops();

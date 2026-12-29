@@ -4,10 +4,15 @@ import com.halcyon.Halcyon;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModItems;
 import com.halcyon.registry.ModParticles;
+import com.halcyon.item.FlashlightItem;
+import com.halcyon.network.FlashlightPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -15,7 +20,13 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.lwjgl.glfw.GLFW;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
@@ -29,6 +40,9 @@ import net.neoforged.neoforge.common.NeoForge;
 /** Client-only setup. Never loaded on a dedicated server. */
 @Mod(value = Halcyon.MODID, dist = Dist.CLIENT)
 public class HalcyonClient {
+    /** Works with a gun in the hands, when the flashlight itself is only carried. */
+    static final KeyMapping FLASHLIGHT = new KeyMapping("key.halcyon.flashlight", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.halcyon");
+
     public HalcyonClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
@@ -91,6 +105,14 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(CureRenderer::afterPlayer);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
         NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
+        NeoForge.EVENT_BUS.addListener(Vents::onInput);
+        NeoForge.EVENT_BUS.addListener(Vents::onMove);
+        NeoForge.EVENT_BUS.addListener(Vents::onTick);
+        modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(FLASHLIGHT));
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.FLASHLIGHT.get(), Halcyon.id("lit"), (stack, level, by, seed) -> FlashlightItem.lit(stack) ? 1 : 0)));
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            while (FLASHLIGHT.consumeClick()) PacketDistributor.sendToServer(new FlashlightPayload());
+        });
         NeoForge.EVENT_BUS.addListener(Lights::onTick);
         NeoForge.EVENT_BUS.addListener(Lights::onStage);
         NeoForge.EVENT_BUS.addListener(Lights::onFire);

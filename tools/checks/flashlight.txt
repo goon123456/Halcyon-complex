@@ -1,0 +1,65 @@
+# The flashlight: in the hand, carried with a gun, on the ground, off, and seen from outside.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+fill -9 199 0 9 207 26 halcyon:annex_concrete
+fill -8 200 1 8 206 25 minecraft:air
+fill -8 199 1 8 199 25 halcyon:annex_floor
+fill -3 200 12 -2 204 12 halcyon:annex_plating
+fill 3 200 9 3 204 9 halcyon:hazard_concrete
+fill -8 200 1 -8 203 25 halcyon:annex_tiles
+setblock 1 200 14 halcyon:pallet_stack
+summon halcyon:inkhound -0.5 200 16 {NoAI:1b,Rotation:[180f,0f]}
+tp @s 0.5 200 2.5 0 4
+item replace entity @s weapon.mainhand with halcyon:flashlight
+wait 50
+shot flash_off
+use 3
+wait 24
+lights
+shot flash_on
+look -20 6
+wait 14
+shot flash_side
+look 0 4
+gun tacz:ak47
+item replace entity @s hotbar.8 with halcyon:flashlight
+flashlight
+wait 40
+lights
+shot flash_gun
+flashlight
+wait 20
+lights
+shot flash_gun_off
+item replace entity @s weapon.mainhand with halcyon:flashlight[halcyon:lit=true]
+item replace entity @s hotbar.8 with air
+view back
+tp @s 0.5 200 5.5 20 0
+wait 24
+shot flash_back
+view front
+wait 14
+shot flash_front
+view first
+item replace entity @s weapon.mainhand with air
+summon minecraft:item 1.5 200.2 7.5 {Item:{id:"halcyon:flashlight",count:1,components:{"halcyon:lit":true}},NoGravity:1b,Age:-32768,PickupDelay:32767}
+tp @s 0.5 200 3.5 0 12
+wait 24
+lights
+shot flash_ground
+item replace entity @s weapon.mainhand with halcyon:flashlight
+kill @e[type=!player]
+effect give @s night_vision 1000 0 true
+hud on
+wait 30
+shot flash_item
+quit
