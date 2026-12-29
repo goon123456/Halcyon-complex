@@ -1,0 +1,26 @@
+# The Reef on Hard, from someone's own eyes: it comes from a distance, nobody fights back, and it has to end in its jaws.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+summon halcyon:reef ~ ~ ~9 {Rotation:[180f,0f]}
+wait 200
+log
+until KILL 1500
+wait 15
+shot reef_hard_1
+wait 25
+shot reef_hard_2
+wait 25
+shot reef_hard_3
+log
+quit
