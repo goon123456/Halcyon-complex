@@ -2,12 +2,14 @@ package com.halcyon;
 
 import com.halcyon.command.HalcyonCommand;
 import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Seeper;
 import com.halcyon.hunt.GunHits;
 import com.halcyon.hunt.Noise;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
 import com.halcyon.network.InfectionPayload;
 import com.halcyon.network.PinPayload;
+import com.halcyon.network.StrugglePayload;
 import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModItems;
@@ -56,11 +58,14 @@ public class Halcyon {
 
     private static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.INKHOUND.get(), Inkhound.createAttributes().build());
+        event.put(ModEntities.SEEPER.get(), Seeper.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         event.register(ModEntities.INKHOUND.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Inkhound::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.SEEPER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Seeper::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onPayloads(RegisterPayloadHandlersEvent event) {
@@ -71,5 +76,6 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.pinned(p.hound())));
         registrar.playToClient(GorePayload.TYPE, GorePayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.gore(p.amount())));
+        registrar.playToServer(StrugglePayload.TYPE, StrugglePayload.CODEC, StrugglePayload::handle);
     }
 }

@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** All sounds are made by tools/gen_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py and tools/gen_seeper_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -21,6 +21,16 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HEARTBEAT = register("infection.heartbeat");
     public static final DeferredHolder<SoundEvent, SoundEvent> WHISPER = register("infection.whisper");
     public static final DeferredHolder<SoundEvent, SoundEvent> TURN = register("infection.turn");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_MOVE = register("seeper.move");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_GURGLE = register("seeper.gurgle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_RISE = register("seeper.rise");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_ENGULF = register("seeper.engulf");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_SLAM = register("seeper.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_HURT = register("seeper.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_DEATH = register("seeper.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_SEEP = register("seeper.seep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_INSIDE = register("seeper.inside");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));

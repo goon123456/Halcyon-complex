@@ -1,0 +1,65 @@
+# From being noticed to being taken in, tearing loose, then not tearing loose.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+summon halcyon:seeper ~ ~ ~9 {Rotation:[180f,0f]}
+watch 40
+log
+shot h_near
+until SLAM 300
+watch 6
+shot h_slam0
+watch 6
+shot h_slam1
+watch 6
+shot h_slam2
+watch 6
+shot h_slam3
+watch 6
+shot h_slam4
+log
+until ENGULF 400
+watch 5
+shot h_engulf0
+watch 5
+shot h_engulf1
+watch 5
+shot h_engulf2
+until HOLD 200
+log
+wait 12
+shot h_inside1
+mash 80
+shot h_inside2
+log
+shot h_loose
+until HOLD 500
+log
+wait 30
+log
+wait 30
+log
+wait 30
+log
+wait 30
+log
+wait 30
+log
+wait 30
+log
+wait 30
+log
+quit

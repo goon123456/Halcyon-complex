@@ -76,5 +76,65 @@
     "sounds": [
       "halcyon:turn"
     ]
+  },
+  "seeper.move": {
+    "subtitle": "subtitles.halcyon.seeper.move",
+    "sounds": [
+      "halcyon:seeper_move1",
+      "halcyon:seeper_move2",
+      "halcyon:seeper_move3"
+    ]
+  },
+  "seeper.gurgle": {
+    "subtitle": "subtitles.halcyon.seeper.gurgle",
+    "sounds": [
+      "halcyon:seeper_gurgle1",
+      "halcyon:seeper_gurgle2",
+      "halcyon:seeper_gurgle3"
+    ]
+  },
+  "seeper.rise": {
+    "subtitle": "subtitles.halcyon.seeper.rise",
+    "sounds": [
+      "halcyon:seeper_rise"
+    ]
+  },
+  "seeper.engulf": {
+    "subtitle": "subtitles.halcyon.seeper.engulf",
+    "sounds": [
+      "halcyon:seeper_engulf"
+    ]
+  },
+  "seeper.slam": {
+    "subtitle": "subtitles.halcyon.seeper.slam",
+    "sounds": [
+      "halcyon:seeper_slam"
+    ]
+  },
+  "seeper.hurt": {
+    "subtitle": "subtitles.halcyon.seeper.hurt",
+    "sounds": [
+      "halcyon:seeper_hurt1",
+      "halcyon:seeper_hurt2"
+    ]
+  },
+  "seeper.death": {
+    "subtitle": "subtitles.halcyon.seeper.death",
+    "sounds": [
+      "halcyon:seeper_death"
+    ]
+  },
+  "seeper.seep": {
+    "subtitle": "subtitles.halcyon.seeper.seep",
+    "sounds": [
+      "halcyon:seeper_seep1",
+      "halcyon:seeper_seep2"
+    ]
+  },
+  "seeper.inside": {
+    "subtitle": "subtitles.halcyon.seeper.inside",
+    "sounds": [
+      "halcyon:seeper_inside"
+    ]
   }
 }

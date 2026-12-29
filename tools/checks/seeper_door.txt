@@ -1,0 +1,55 @@
+# Under a closed iron door, then down a corridor one block wide.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+gamemode creative @s
+fill ~-6 ~ ~5 ~6 ~3 ~5 stone_bricks
+setblock ~ ~ ~5 iron_door[half=lower,facing=north]
+setblock ~ ~1 ~5 iron_door[half=upper,facing=north]
+fill ~-6 ~ ~5 ~-6 ~3 ~14 stone_bricks
+fill ~6 ~ ~5 ~6 ~3 ~14 stone_bricks
+fill ~-6 ~ ~14 ~6 ~3 ~14 stone_bricks
+setblock ~2 ~ ~3 torch
+setblock ~-2 ~ ~3 torch
+time set 6000
+effect give @s resistance 1000 4 true
+summon halcyon:seeper ~ ~ ~9 {Rotation:[180f,0f]}
+gamemode survival @s
+halcyon infection 0
+hud off
+gun tacz:ak47
+wait 30
+fire CHEST 4
+until SEEP 300
+log
+watch 9
+shot d_0
+log
+watch 9
+shot d_1
+log
+watch 9
+shot d_2
+log
+watch 9
+shot d_3
+log
+watch 9
+shot d_4
+log
+watch 9
+shot d_5
+log
+watch 9
+shot d_6
+log
+quit

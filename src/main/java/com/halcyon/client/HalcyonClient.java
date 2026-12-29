@@ -26,11 +26,13 @@ public class HalcyonClient {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.INKHOUND.get(), InkhoundRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SEEPER.get(), SeeperRenderer::new));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
         modBus.addListener(HalcyonClient::onShaders);
         NeoForge.EVENT_BUS.addListener(Senses::onTick);
         NeoForge.EVENT_BUS.addListener(Senses::onInput);
         NeoForge.EVENT_BUS.addListener(Senses::onCamera);
+        NeoForge.EVENT_BUS.addListener(SeeperRenderer::onStage);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
         NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
         String shots = System.getProperty("halcyon.shots");
@@ -41,6 +43,8 @@ public class HalcyonClient {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("flesh"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> InkhoundRenderer.fleshShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("gel"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> SeeperRenderer.gelShader = shader);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

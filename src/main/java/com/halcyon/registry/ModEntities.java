@@ -2,6 +2,7 @@ package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Seeper;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -14,6 +15,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Inkhound>> INKHOUND = ENTITIES.register("inkhound",
             () -> EntityType.Builder.of(Inkhound::new, MobCategory.MONSTER)
                     .sized(0.95f, 1.45f).eyeHeight(1.3f).clientTrackingRange(8).updateInterval(1).build("inkhound"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Seeper>> SEEPER = ENTITIES.register("seeper",
+            () -> EntityType.Builder.of(Seeper::new, MobCategory.MONSTER)
+                    .sized(0.95f, 1.6f).eyeHeight(1.45f).clientTrackingRange(8).updateInterval(1).build("seeper"));
 
     private ModEntities() {}
 }
