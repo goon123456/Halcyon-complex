@@ -1,4 +1,4 @@
-# Bullets and wounds on all three, them dying, and a friend's bullets bringing somebody up again.
+# Bullets and wounds on all three, them dying.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
@@ -59,10 +59,14 @@ effect clear @s
 clear @s
 time set 18000
 summon halcyon:glutton ~ ~ ~7 {Rotation:[180f,0f]}
-until DIGEST 600
-wait 20
-damage @e[type=halcyon:glutton,limit=1,sort=nearest] 100
-until SPIT 100
-until STUNNED 200
+until JAWS 600
+wait 14
+damage @e[type=halcyon:glutton,limit=1,sort=nearest] 30
+until STUNNED 100
+log
+# whoever left the game in there comes back to where they were: it is loaded without its state
+until DIGEST 900
+data merge entity @e[type=halcyon:glutton,limit=1,sort=nearest] {Pose:"LURK"}
+wait 6
 log
 quit

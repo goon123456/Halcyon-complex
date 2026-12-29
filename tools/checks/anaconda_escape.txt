@@ -1,4 +1,4 @@
-# Every way out of the anaconda: out of the way of it, out of its mouth, and kicked up again from further down.
+# Every way out of the anaconda: out of the way of it, and out of its mouth by winning the fight there. Then some answers wrong, and no way out from further down.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
@@ -22,12 +22,20 @@ log
 play off
 until JAWS 600
 play right
+wait 30
+shot m_anaconda_1
+wait 30
+shot m_anaconda_2
 until STUNNED 200
 log
 play off
 until DIGEST 900
 play right
-until SPIT 300
-until STUNNED 200
+wait 40
+damage @e[type=halcyon:anaconda,limit=1,sort=nearest] 2000
+log
+until ENDING20 700
+log
+until ENDING230 400
 log
 quit

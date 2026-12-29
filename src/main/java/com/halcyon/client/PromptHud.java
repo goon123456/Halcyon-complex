@@ -1,6 +1,7 @@
 package com.halcyon.client;
 
 import com.halcyon.Halcyon;
+import com.halcyon.entity.Swallower;
 import com.halcyon.hunt.Prompts.Action;
 import com.halcyon.hunt.Prompts.Kind;
 import com.halcyon.hunt.Prompts.Outcome;
@@ -26,6 +27,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -157,7 +159,9 @@ public final class PromptHud {
     }
 
     static void draw(GuiGraphics g, DeltaTracker delta) {
-        if (now == null && last == null) return;
+        Player me = Minecraft.getInstance().player;
+        Swallower maw = me != null && me.getVehicle() instanceof Swallower w && w.state() == Swallower.State.JAWS && !me.isDeadOrDying() ? w : null;
+        if (now == null && last == null && maw == null) return;
         float partial = delta.getGameTimeDeltaPartialTick(true);
         PoseStack pose = g.pose();
         pose.pushPose();
@@ -166,6 +170,7 @@ public final class PromptHud {
         pose.scale(size, size, 1);
         if (last != null && outcome != Outcome.GONE) ending(g, (lastAge + partial) / FADE);
         if (now != null) prompt(g, partial);
+        if (maw != null) throat(g, maw, partial);
         pose.popPose();
     }
 
@@ -198,6 +203,39 @@ public final class PromptHud {
         chevron(g, now.look().action(), in, push);
         caption(g, now, BONE, in);
         pose.popPose();
+    }
+
+    /** How far down they are: the lips of it at the top, and at the bottom there is no more getting out. */
+    private static void throat(GuiGraphics g, Swallower maw, float partial) {
+        float t = maw.clientStateAge - 1 + partial, in = Mth.clamp(t / 5, 0, 1), deep = maw.deep(partial), bad = Mth.clamp((deep - 0.45f) / 0.35f, 0, 1);
+        int rgb = mixed(BONE, RED, bad);
+        PoseStack pose = g.pose();
+        pose.pushPose();
+        pose.translate(-74 + bad * 0.8f * Mth.sin(t * 3.1f), 0, 0);
+        VertexConsumer to = g.bufferSource().getBuffer(RenderType.gui());
+        Matrix4f m = pose.last().pose();
+        float top = -28, bottom = 28, y = Mth.lerp(deep, top, bottom);
+        disc(to, m, 40, 0.5f * in);
+        for (int i = 0; i < 14; i++) { // it narrows, and it is swallowing
+            float a = i / 14f, b = (i + 1) / 14f, wa = wide(a, t), wb = wide(b, t);
+            for (int s = -1; s <= 1; s += 2) line(to, m, s * wa, Mth.lerp(a, top, bottom), s * wb, Mth.lerp(b, top, bottom), 1.3f, BONE, 0.75f * in);
+        }
+        for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 2; i++) { // teeth
+            float x = s * (7.2f - 3.4f * i);
+            line(to, m, x + s * 1.3f, top - 1, x - s * 0.6f, top + 4.5f, 1.2f, BONE, 0.9f * in);
+        }
+        line(to, m, -4, bottom + 2, 4, bottom + 2, 1.6f, RED, in);
+        g.pose().translate(0, y, 0);
+        m = pose.last().pose();
+        for (float r = 0.5f; r < 2.6f; r++) arc(to, m, r, 1.2f, 0, 1, rgb, in); // whoever it is, feet last
+        line(to, m, 0, -2.5f, 0, -8, 2.6f, rgb, in);
+        line(to, m, -0.6f, -8, -2, -13, 1.4f, rgb, in);
+        line(to, m, 0.6f, -8, 2, -13, 1.4f, rgb, in);
+        pose.popPose();
+    }
+
+    private static float wide(float at, float t) {
+        return 9 - 4.5f * at + 0.9f * Mth.sin(at * 9 - t * 0.35f);
     }
 
     private static void ending(GuiGraphics g, float t) {

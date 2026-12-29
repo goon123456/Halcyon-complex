@@ -8,6 +8,7 @@ import java.util.Deque;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -65,7 +66,7 @@ public class Anaconda extends Serpent {
             case WIND, REEL -> new Hold(1.25f, 0.10f, 18, 0.80f, 0.22f);
             case LUNGE -> new Hold(0.95f, 1.40f, 0, 1, 0.9f);
             case RECOVER -> new Hold(0.38f, 1.10f, -6, 0.45f, 0.3f);
-            case JAWS -> new Hold(1.15f, 0.90f, 6, 0.62f, 0.6f);
+            case JAWS -> new Hold(1.15f, 0.90f, 14, 0.90f, 0.6f);
             case GULP -> new Hold(1.45f, 0.75f, 34, 0.50f, 0.2f);
             case DIGEST -> new Hold(1.05f, 0.85f, -6, 0.04f, 0.10f);
             case SPIT -> new Hold(1.50f, 1.20f, 8, 1, 0.35f); // clear of its own coils, or its jaw opens into them
@@ -74,7 +75,23 @@ public class Anaconda extends Serpent {
     }
 
     @Override protected Hold dead() { return new Hold(0.20f, 0.95f, -4, 0.55f, 0.12f); }
+    /** Whoever is in its mouth lies midway between the jaws. The upper one carries on where the neck points and only the lower one drops. */
+    private double between() {
+        return (neck[2] - (state() == State.JAWS || state() == State.GULP ? 28 * neck[3] : 0)) * Mth.DEG_TO_RAD;
+    }
+
+    @Override
+    public Vec3 mouth() {
+        return new Vec3(0, neck[0] + Math.sin(between()) * snout(), neck[1] + Math.cos(between()) * snout());
+    }
+
+    @Override
+    public Vec3 down() {
+        return new Vec3(0, -Math.sin(between()), -Math.cos(between()));
+    }
+
     @Override protected double snout() { return 0.55; }
+    @Override protected double eyes() { return -0.24; }
     @Override public boolean rooted() { return false; }
     @Override public double reach() { return 2.3; }
     @Override protected double headSize() { return 0.42; }

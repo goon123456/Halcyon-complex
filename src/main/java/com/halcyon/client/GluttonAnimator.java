@@ -75,11 +75,11 @@ final class GluttonAnimator {
                 pose.turn("head", 0, 5 * Mth.sin(time * 1.1f), 0);
             }
             case JAWS -> {
-                play("bite", Math.min(t + 6, 11), 1);
+                play("gulp", 14, 1); // head back, and both hands on them
                 pose.turn("head", 5 * Mth.sin(time * 0.9f), 9 * Mth.sin(time * 0.6f), 0);
                 pose.turn("jaw", 4 * Mth.sin(time * 1.3f), 0, 0);
             }
-            case GULP -> play("gulp", t, 1);
+            case GULP -> play("gulp", Math.max(t, 14), 1);
             case DIGEST -> pose.clip("digest", digestPhase, 1);
             case SPIT -> play("spit", t, 1);
             case STUNNED -> pose.clip("stun", idlePhase, 1);

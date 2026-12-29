@@ -48,8 +48,8 @@ import org.joml.Vector3f;
 
 /**
  * Whatever eats people whole. How each of them hunts is its own; from the moment its mouth is round someone it is the same for all:
- * a few seconds in the jaws to pull free, then down, and then they are in there alive while it digests them. Kicking hard enough
- * from the inside, or enough bullets from the outside, brings them up again. Otherwise the rest of it is Ending.Kind.DIGEST.
+ * a fight in its mouth, one thing asked after another, each hauling them out a little or losing them a little to the throat. Whoever
+ * wins it gets out. Whoever loses is swallowed, and nothing gets them out after that: it digests them alive, and the rest is Ending.Kind.DIGEST.
  */
 public abstract class Swallower extends Monster {
     public enum State {
@@ -79,16 +79,18 @@ public abstract class Swallower extends Monster {
     /** How long someone is on their way down, and when they come up again. The clips "gulp" and "spit" in glutton.py have the same times. */
     public static final int GULP = 60, RETCH = 22, SPIT = 40;
     public static final ResourceKey<DamageType> DIGESTED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("digested"));
-    private static final float GRIP = 26, KICK = 44, PAIN = 90;
+    /** How far one answer hauls somebody out of its mouth, how far a wrong one costs them, and how fast it swallows by itself. */
+    private static final float HAUL = 0.18f, SLIP = 0.23f, PULL = 0.002f;
+    private static final int PUSHES = 6;
     private static final int STUN = 80, SATED = 900;
     private static final DustParticleOptions SLIME = new DustParticleOptions(new Vector3f(0.60f, 0.44f, 0.16f), 1.1f);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Swallower.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> DEEP = SynchedEntityData.defineId(Swallower.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> PREY = SynchedEntityData.defineId(Swallower.class, EntityDataSerializers.INT);
 
     protected int stateTicks, cooldown, lost, sated;
-    private int flinchCooldown, holdFor, repath;
-    private float grip, pain;
-    private boolean lettingGo;
+    private int flinchCooldown, repath, round, rest, pushes, hauling;
+    private boolean lettingGo, down, killed;
     @Nullable protected Vec3 trail;
     /** Somebody it has digested, for as long as it is still busy with them. */
     @Nullable private Ending ending;
@@ -96,6 +98,7 @@ public abstract class Swallower extends Monster {
     /** Animation state, only used on the client. */
     public Object clientAnimation;
     public int clientFlinchAge = 1000, clientStateAge = 1000;
+    private float shownDeep, shownDeepOld;
 
     protected Swallower(EntityType<? extends Swallower> type, Level level) {
         super(type, level);
@@ -112,6 +115,9 @@ public abstract class Swallower extends Monster {
 
     /** Which way someone goes in there, in the same space. */
     public abstract Vec3 down();
+
+    /** How far past the middle of its mouth the eyes of someone halfway in are, for there to be a mouth to look at. */
+    protected abstract double eyes();
 
     /** From its middle to where what it brings up lands. */
     public abstract double reach();
@@ -131,6 +137,7 @@ public abstract class Swallower extends Monster {
         super.defineSynchedData(builder);
         builder.define(STATE, State.LURK.ordinal());
         builder.define(PREY, -1);
+        builder.define(DEEP, 0.5f);
     }
 
     @Override
@@ -143,12 +150,14 @@ public abstract class Swallower extends Monster {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Sated", sated);
+        tag.putBoolean("Down", holdsDown());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         sated = tag.getInt("Sated");
+        down = tag.getBoolean("Down");
         for (State s : State.values()) if (s.name().equals(tag.getString("Pose"))) enter(s); // to look at it with NoAI
     }
 
@@ -181,6 +190,20 @@ public abstract class Swallower extends Monster {
     @Nullable
     public Player victim() {
         return getFirstPassenger() instanceof Player p ? p : null;
+    }
+
+    /** Somebody alive is past its mouth, and stays there. */
+    private boolean holdsDown() {
+        return victim() != null && ending == null && (state() == State.GULP || state() == State.DIGEST);
+    }
+
+    /** How far down whoever is in its mouth has gone, from 0, out of it, to 1, swallowed. */
+    public float deep(float partial) {
+        return level().isClientSide ? Mth.lerp(partial, shownDeepOld, shownDeep) : entityData.get(DEEP);
+    }
+
+    private void slide(float by) {
+        entityData.set(DEEP, Mth.clamp(entityData.get(DEEP) + by, 0, 1));
     }
 
     /** It is still busy with somebody who is dead already. */
@@ -260,6 +283,13 @@ public abstract class Swallower extends Monster {
             if (cooldown > 0) cooldown--;
             if (sated > 0) sated--;
             State s = state();
+            if (victim() != null && !s.holding()) { // they left the game in there, and are back
+                if (down) {
+                    setTarget(victim());
+                    enter(s = State.DIGEST);
+                } else letGo();
+            }
+            down = false;
             Player target = getTarget() instanceof Player p ? p : null;
             if (target != null && (!prey(target) || distanceToSqr(target) > 72 * 72)) {
                 setTarget(null);
@@ -274,7 +304,7 @@ public abstract class Swallower extends Monster {
                 case JAWS -> jaws(target);
                 case GULP -> gulp(target);
                 case DIGEST -> digest(target);
-                case SPIT -> spit(victim());
+                case SPIT -> enter(State.LURK);
                 case STUNNED -> {
                     getNavigation().stop();
                     if (stateTicks > STUN) enter(target != null ? State.HUNT : State.LURK);
@@ -309,9 +339,9 @@ public abstract class Swallower extends Monster {
         setDeltaMovement(Vec3.ZERO);
         setTarget(p);
         face(p.position(), 180);
-        grip = GRIP;
-        pain = 0;
-        holdFor = Prompts.window(p, 64);
+        entityData.set(DEEP, 0.5f);
+        round = pushes = hauling = 0;
+        rest = 12;
         enter(State.JAWS);
         p.stopSleeping();
         p.stopUsingItem();
@@ -320,7 +350,37 @@ public abstract class Swallower extends Monster {
         playSound(ModSounds.GORE_GRAB.get(), 1.6f, 0.85f);
         Ending.voice(this, ModSounds.ENDING_SCREAM.get(), 1.9f, 1.04f);
         bite(p, 3);
-        Prompts.mash(p, this, Prompts.Action.JUMP, "maw", () -> 1 - grip / GRIP, () -> grip -= 2);
+    }
+
+    /** The next thing to do about it. Each time round there is less time. */
+    private void ask(Player p) {
+        float haste = Math.max(0.7f, 1 - 0.04f * round);
+        switch (round++ % 4) {
+            case 1 -> Prompts.timing(p, this, Prompts.Action.JUMP, Prompts.window(p, Math.round(32 * haste)), 0.52f, 0.78f, "brace", ok -> answer(p, ok));
+            case 3 -> {
+                pushes = 0;
+                hauling = Prompts.window(p, Math.round(42 * haste));
+                Prompts.mash(p, this, Prompts.Action.JUMP, "haul", () -> pushes / (float) PUSHES, () -> pushes++);
+            }
+            default -> {
+                boolean left = random.nextBoolean();
+                Prompts.press(p, this, left ? Prompts.Action.LEFT : Prompts.Action.RIGHT, Prompts.window(p, Math.round(25 * haste)), true, "teeth", ok -> answer(p, ok));
+            }
+        }
+    }
+
+    private void answer(Player p, boolean ok) {
+        if (state() != State.JAWS || p.getVehicle() != this) return;
+        rest = 7;
+        slide(ok ? -HAUL : SLIP);
+        if (ok) {
+            playSound(ModSounds.ENDING_SQUELCH.get(), 1.2f, pitch());
+            level().broadcastEntityEvent(this, EVENT_FLINCH);
+            return;
+        }
+        playSound(ModSounds.STOMACH_GULP.get(), 1.4f, 1.15f);
+        Ending.voice(this, ModSounds.ENDING_SCREAM.get(), 1.7f, pitch());
+        bite(p, 1);
     }
 
     /** Teeth. They never finish anyone. */
@@ -344,20 +404,26 @@ public abstract class Swallower extends Monster {
             enter(State.HUNT);
             return;
         }
-        if (grip <= 0) { // out again before it could close
+        slide(PULL);
+        if (hauling > 0) {
+            if (pushes >= PUSHES) {
+                hauling = 0;
+                Prompts.cancel(this);
+                answer(p, true);
+            } else if (--hauling == 0) {
+                Prompts.miss(this);
+                answer(p, false);
+            }
+        } else if (rest > 0 && --rest == 0) ask(p);
+        float deep = entityData.get(DEEP);
+        if (deep <= 0) { // out again before it could close
             release(p, 0.55);
             enter(State.STUNNED);
-            return;
+        } else if (deep >= 1) {
+            Prompts.miss(this);
+            enter(State.GULP);
+            playSound(ModSounds.STOMACH_GULP.get(), 2.0f, pitch());
         }
-        grip = Math.min(GRIP, grip + 0.05f);
-        if (stateTicks % 22 == 12) {
-            playSound(ModSounds.ENDING_SQUELCH.get(), 1.2f, pitch());
-            bite(p, 1);
-        }
-        if (stateTicks < holdFor) return;
-        Prompts.miss(this);
-        enter(State.GULP);
-        playSound(ModSounds.STOMACH_GULP.get(), 2.0f, pitch());
     }
 
     private void gulp(Player p) {
@@ -366,26 +432,19 @@ public abstract class Swallower extends Monster {
         if (stateTicks == 4) Ending.voice(this, ModSounds.STOMACH_SCREAM.get(), 1.7f, 1.05f);
         if (stateTicks == 32) playSound(ModSounds.STOMACH_GULP.get(), 1.7f, 0.86f);
         if (stateTicks < GULP) return;
-        grip = KICK;
         enter(State.DIGEST);
         playSound(ModSounds.STOMACH_GURGLE.get(), 1.8f, pitch());
-        Prompts.mash(p, this, Prompts.Action.ATTACK, "kick_out", () -> 1 - grip / KICK, () -> grip -= 2);
     }
 
-    /** Alive, and in the wet. */
+    /** Alive, and in the wet, for as long as they last. */
     private void digest(Player p) {
         getNavigation().stop();
         if (gone(p)) return;
-        if (grip <= 0) {
-            vomit();
-            return;
-        }
-        grip = Math.min(KICK, grip + 0.08f);
         if (stateTicks % 46 == 30) playSound(ModSounds.STOMACH_GURGLE.get(), 1.7f, pitch());
         if (stateTicks % 64 == 10) Ending.voice(this, ModSounds.STOMACH_SCREAM.get(), 1.9f, 0.96f + 0.1f * random.nextFloat());
         if (stateTicks % 17 != 0) return;
         p.invulnerableTime = 0;
-        p.hurt(new DamageSource(level().registryAccess().holderOrThrow(DIGESTED), this), 1.6f);
+        p.hurt(new DamageSource(level().registryAccess().holderOrThrow(DIGESTED), this), Math.max(1.6f, p.getMaxHealth() * 0.08f) + Math.max(0, stateTicks - 240) * 0.05f); // and nothing they have eaten or drunk outlasts it
         gore(p, 0.06f);
         if (p.isAlive()) return;
         letGo();
@@ -401,23 +460,6 @@ public abstract class Swallower extends Monster {
         Prompts.cancel(this);
         enter(State.STUNNED);
         return true;
-    }
-
-    /** Up it all comes. */
-    protected void vomit() {
-        Prompts.cancel(this);
-        enter(State.SPIT);
-        playSound(ModSounds.STOMACH_VOMIT.get(), 2.0f, pitch());
-    }
-
-    private void spit(@Nullable Player p) {
-        getNavigation().stop();
-        if (stateTicks == RETCH) {
-            slime(24);
-            if (p != null) release(p, 0.7);
-            playSound(ModSounds.ENDING_SQUELCH.get(), 1.6f, 0.8f);
-        }
-        if (stateTicks >= SPIT) enter(State.STUNNED);
     }
 
     private void slime(int n) {
@@ -470,11 +512,10 @@ public abstract class Swallower extends Monster {
     @Override
     protected void positionRider(Entity rider, MoveFunction move) {
         int age = level().isClientSide ? clientStateAge : stateTicks;
-        Vec3 mouth = toWorld(mouth().add(down().scale(-0.10))).add(0, -1.60, 0), belly = position().add(0, 0.15, 0);
+        Vec3 mouth = toWorld(mouth().add(down().scale(eyes() + 0.24 * ((state() == State.JAWS ? deep(1) : 1) - 0.5)))).add(0, -1.60, 0), belly = position().add(0, 0.15, 0);
         double in = switch (state()) {
             case GULP -> Mth.clamp((age - 8) / 40.0, 0, 1);
             case DIGEST -> 1;
-            case SPIT -> 1 - Mth.clamp(age / (double) RETCH, 0, 1);
             default -> 0;
         };
         Vec3 at = mouth.lerp(belly, in);
@@ -527,11 +568,12 @@ public abstract class Swallower extends Monster {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.IN_WALL)) return false;
+        killed = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         boolean hit = super.hurt(source, amount);
+        killed = false;
         if (!hit || level().isClientSide || !isAlive() || isNoAi()) return hit;
         State s = state();
-        if (s == State.JAWS) grip -= amount * 1.2f;
-        if ((s == State.GULP || s == State.DIGEST) && ending == null && (pain += amount) > PAIN) vomit(); // a friend can still bring them up
+        if (s == State.JAWS) slide(-amount * 0.02f); // a friend can still help
         if (flinchCooldown == 0 && amount >= 3) {
             flinchCooldown = 24;
             level().broadcastEntityEvent(this, EVENT_FLINCH);
@@ -544,6 +586,12 @@ public abstract class Swallower extends Monster {
             if (s == State.LURK || s == State.ROAM) enter(State.HUNT);
         }
         return hit;
+    }
+
+    /** It does not go down before it is done with whoever is in there, so shooting it is no way out for them either. */
+    @Override
+    public void setHealth(float health) {
+        super.setHealth(health < 1 && !killed && !level().isClientSide && holdsDown() ? 1 : health);
     }
 
     @Override
@@ -579,6 +627,8 @@ public abstract class Swallower extends Monster {
         if (!level().isClientSide) return;
         clientFlinchAge++;
         clientStateAge++;
+        shownDeepOld = shownDeep;
+        shownDeep = state() == State.JAWS ? clientStateAge < 2 ? shownDeepOld = entityData.get(DEEP) : shownDeep + (entityData.get(DEEP) - shownDeep) * 0.4f : shownDeep;
     }
 
     @Override

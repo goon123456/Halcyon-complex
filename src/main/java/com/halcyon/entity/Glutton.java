@@ -38,8 +38,7 @@ public class Glutton extends Swallower {
     @Override
     public Vec3 mouth() {
         return switch (state()) {
-            case JAWS -> new Vec3(0, 1.72, 0.75);
-            case GULP -> new Vec3(0, 2.05, 0.35);
+            case JAWS, GULP -> new Vec3(0, 2.05, 0.35);
             case SPIT -> new Vec3(0, 1.30, 0.95);
             case HUNT -> new Vec3(0, 1.45, 0.85);
             case STUNNED -> new Vec3(0, 1.35, 0.85);
@@ -49,9 +48,10 @@ public class Glutton extends Swallower {
 
     @Override
     public Vec3 down() {
-        return state() == State.GULP ? new Vec3(0, -0.90, -0.44) : new Vec3(0, -0.45, -0.89);
+        return state() == State.JAWS || state() == State.GULP ? new Vec3(0, -0.90, -0.44) : new Vec3(0, -0.45, -0.89);
     }
 
+    @Override protected double eyes() { return 0.05; }
     @Override public double reach() { return 2.1; }
     @Override protected double headSize() { return 0.48; }
     @Override public Vec3 bodyAt() { return toWorld(new Vec3(0, 1.0, 0.25)); }

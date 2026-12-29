@@ -103,7 +103,6 @@ public final class Gut {
         boolean now = s != null && switch (s.state()) {
             case GULP -> s.clientStateAge >= 14;
             case DIGEST -> true;
-            case SPIT -> s.clientStateAge < Swallower.RETCH - 4;
             default -> false;
         } || LastMoments.inGut();
         if (now) linger = 10;
@@ -143,9 +142,8 @@ public final class Gut {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), dark = 0;
         if (s != null) {
             float t = s.clientStateAge - 1 + partial;
-            if (s.state() == State.JAWS) dark = 0.35f * LastMoments.ramp(t, 0, 20);
-            if (s.state() == State.GULP) dark = Math.max(0.35f * (in ? 0 : 1), LastMoments.ramp(t, 4, 13)) * (1 - LastMoments.ramp(t, 15, 34));
-            if (s.state() == State.SPIT) dark = LastMoments.ramp(t, 10, 17);
+            if (s.state() == State.JAWS) dark = (0.08f + 0.55f * s.deep(partial) * s.deep(partial)) * LastMoments.ramp(t, 0, 20);
+            if (s.state() == State.GULP) dark = Math.max(0.63f * (in ? 0 : 1), LastMoments.ramp(t, 4, 13)) * (1 - LastMoments.ramp(t, 15, 34));
         } else if (!in && age < 14 && mc.player != null && mc.player.isAlive()) dark = 1 - LastMoments.ramp(age - 1 + partial, 3, 14);
         if (dark > 0.01f) event.getGuiGraphics().fill(0, 0, event.getGuiGraphics().guiWidth(), event.getGuiGraphics().guiHeight(), (int) (dark * 255) << 24);
     }
@@ -158,8 +156,8 @@ public final class Gut {
         if (!(event.getEntity().getVehicle() instanceof Swallower s) || !s.state().holding() || !event.getEntity().isAlive()) return;
         float partial = event.getPartialTick(), t = s.clientStateAge - 1 + partial;
         float h = switch (s.state()) { // how much of them is still outside
-            case JAWS -> 1.02f + 0.05f * Mth.sin(t * 0.7f);
-            case GULP -> Mth.lerp(Mth.clamp((t - 2) / 26, 0, 1), 1.02f, -0.35f);
+            case JAWS -> 1.45f - 0.80f * s.deep(partial) + 0.05f * Mth.sin(t * 0.7f);
+            case GULP -> Mth.lerp(Mth.clamp((t - 2) / 26, 0, 1), 0.65f, -0.35f);
             default -> -1;
         };
         if (h < -0.3f || event.getEntity() == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {

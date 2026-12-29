@@ -71,6 +71,7 @@ public class Gullet extends Serpent {
 
     @Override protected Hold dead() { return new Hold(0.42f, 1.9f, -14, 0.55f, 0.10f); }
     @Override protected double snout() { return 0.45; }
+    @Override protected double eyes() { return -0.12; }
     @Override public boolean rooted() { return true; }
     @Override public double reach() { return 2.6; }
     @Override protected double headSize() { return 0.55; }
