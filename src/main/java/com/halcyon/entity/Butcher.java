@@ -2,6 +2,7 @@ package com.halcyon.entity;
 
 import com.halcyon.Halcyon;
 import com.halcyon.blood.Blood;
+import com.halcyon.compat.Corpses;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
@@ -71,6 +72,8 @@ public abstract class Butcher extends Monster {
     /** Kept in the world a while after they die, so that they see the end of it. */
     @Nullable private ServerPlayer dying;
     private int dyingFor;
+    /** What the Corpse mod left of them, until the halves lie there. */
+    @Nullable private UUID corpse;
     /** Where it last saw, heard or smelt someone. */
     @Nullable protected Vec3 trail;
 
@@ -443,6 +446,7 @@ public abstract class Butcher extends Monster {
             enter(State.ROAM);
             return;
         }
+        if (t < how.drop) Corpses.cover(corpse, this, null, 0);
         if (t < how.drop + 6 && t % 3 == 0) // what was inside keeps coming out of both ends
             for (boolean upper : new boolean[] {true, false}) {
                 Tearing.Frame f = how.half(upper, t).in(position(), yBodyRot);
@@ -450,7 +454,7 @@ public abstract class Butcher extends Monster {
                 float left = 1 - (t - how.tear) / (float) (how.drop + 8 - how.tear);
                 Blood.burst(server, end, way.scale(0.3 + 0.5 * left).add(0, -0.3, 0), 3 + 9 * left, Blood.Kind.RED);
             }
-        if (t == how.drop) for (boolean upper : new boolean[] {true, false}) Remains.drop(this, victim(), upper, how.half(upper, t).in(position(), yBodyRot));
+        if (t == how.drop) for (boolean upper : new boolean[] {true, false}) Remains.drop(this, victim(), upper, how.half(upper, t).in(position(), yBodyRot), corpse);
         if (t == how.tear + 5 || t == how.tear + 16) playSound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.85f);
         if (t == how.drop + 8) playSound(growl(), 1.6f, 0.75f);
         if (t < how.length) return;
@@ -484,6 +488,8 @@ public abstract class Butcher extends Monster {
             throwOff(p);
             return;
         }
+        corpse = Corpses.of(p);
+        Corpses.cover(corpse, this, null, 0);
         if (p instanceof ServerPlayer player) {
             dying = player;
             dyingFor = 0;

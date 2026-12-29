@@ -1,0 +1,57 @@
+# With the Corpse mod (-Pcorpse): the Inkhound's kill leaves one body, it opens, it outlasts five minutes, and it goes once it is empty.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+give @s diamond 7
+give @s bread 12
+item replace entity @s armor.chest with iron_chestplate
+damage @s 16
+wait 10
+summon halcyon:inkhound ~ ~ ~6 {Rotation:[180f,0f]}
+until ENDING 1500
+until ENDING20 200
+log
+shot corpse_maul_020
+until ENDING999 40
+wait 170
+kill @e[type=halcyon:inkhound]
+respawn
+wait 40
+gamemode creative
+execute at @e[type=corpse:corpse,limit=1] anchored eyes run tp @s ~1.7 ~ ~0.6 facing entity @e[type=corpse:corpse,limit=1] feet
+wait 30
+shot corpse_maul_body
+log
+use 4
+wait 20
+log
+shot corpse_maul_open
+close
+wait 10
+# six minutes later it is still there
+tick sprint 7200
+wait 40
+log
+shot corpse_maul_six_minutes
+use 4
+wait 20
+press 0
+wait 20
+log
+close
+wait 10
+tick sprint 40
+wait 40
+log
+shot corpse_maul_taken
+quit

@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
+import com.halcyon.compat.Corpses;
 import com.halcyon.network.GorePayload;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModParticles;
@@ -80,6 +81,8 @@ public class Ending extends Entity {
     private int age;
     @Nullable private Mob by;
     @Nullable private ServerPlayer who;
+    /** The body the Corpse mod left, with their things in it, for as long as it lies under this one. */
+    @Nullable private UUID corpse;
 
     /** On the client: ticks since it began, and everything client/LastMoments.java knows about it. */
     public int clock = -1;
@@ -105,6 +108,8 @@ public class Ending extends Entity {
         e.entityData.set(OWNER, Optional.of(who.getUUID()));
         e.by = by;
         e.who = who;
+        e.corpse = Corpses.of(who);
+        e.cover();
         level.addFreshEntity(e);
         return e;
     }
@@ -173,7 +178,19 @@ public class Ending extends Entity {
             case BEHEAD -> behead(server);
             case MAUL -> maul(server);
         }
-        if (age > LASTS) discard();
+        cover();
+        if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
+    }
+
+    /** One body, and it lasts for as long as their things are in it. */
+    private void cover() {
+        double middle = switch (kind()) {
+            case MELT -> 0.27;
+            case CRUSH -> -0.42;
+            case BEHEAD -> 0.18;
+            case MAUL -> 0.5;
+        };
+        if (!Corpses.cover(corpse, this, out(0, 0, middle), getYRot())) corpse = null;
     }
 
     /** Holds it where it has to be. */
@@ -327,6 +344,7 @@ public class Ending extends Entity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         entityData.set(KIND, tag.getInt("Kind"));
         if (tag.hasUUID("Owner")) entityData.set(OWNER, Optional.of(tag.getUUID("Owner")));
+        if (tag.hasUUID("Corpse")) corpse = tag.getUUID("Corpse");
         age = Math.max(tag.getInt("Age"), kind().length + 60); // whoever was watching is not any more
         entityData.set(AGE, age);
     }
@@ -336,5 +354,6 @@ public class Ending extends Entity {
         tag.putInt("Kind", entityData.get(KIND));
         tag.putInt("Age", age);
         if (owner() != null) tag.putUUID("Owner", owner());
+        if (corpse != null) tag.putUUID("Corpse", corpse);
     }
 }

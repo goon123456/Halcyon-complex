@@ -1,6 +1,7 @@
 package com.halcyon;
 
 import com.halcyon.command.HalcyonCommand;
+import com.halcyon.compat.Corpses;
 import com.halcyon.entity.Butcher;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
@@ -81,6 +82,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Butcher::onHurt);
         NeoForge.EVENT_BUS.addListener(GunHits::onFire);
         NeoForge.EVENT_BUS.addListener(GunHits::onHit);
+        Corpses.register(NeoForge.EVENT_BUS);
         NeoForge.EVENT_BUS.addListener(HalcyonCommand::register);
     }
 

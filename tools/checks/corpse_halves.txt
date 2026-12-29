@@ -1,0 +1,54 @@
+# With the Corpse mod (-Pcorpse): two halves, their things in both, and what happens when ours is taken away or replaced.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+give @s diamond 7
+give @s bread 12
+item replace entity @s armor.chest with iron_chestplate
+damage @s 12
+wait 10
+summon halcyon:nocturnal ~ ~ ~2.5 {Rotation:[180f,0f]}
+until KILL 900
+wait 64
+log
+wait 110
+kill @e[type=halcyon:nocturnal]
+wait 5
+respawn
+wait 40
+gamemode creative
+execute at @e[type=corpse:corpse,limit=1] anchored eyes run tp @s ~1.7 ~ ~0.6 facing entity @e[type=corpse:corpse,limit=1] feet
+wait 30
+shot corpse_halves
+log
+use 4
+wait 20
+log
+shot corpse_halves_open
+close
+wait 10
+# the legs open it too
+execute as @e[type=halcyon:remains,nbt={Upper:0b}] at @s anchored eyes run tp @p ~ ~ ~1.3 facing entity @s feet
+wait 30
+log
+use 4
+wait 20
+log
+close
+wait 10
+# without ours, theirs is seen again
+kill @e[type=halcyon:remains]
+wait 50
+log
+shot corpse_halves_theirs
+quit

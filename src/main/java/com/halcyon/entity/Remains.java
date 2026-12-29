@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
+import com.halcyon.compat.Corpses;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModSounds;
 import java.util.Optional;
@@ -11,10 +12,14 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -31,13 +36,18 @@ public class Remains extends Entity {
     private static final EntityDataAccessor<Boolean> UPPER = SynchedEntityData.defineId(Remains.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Quaternionf> FELL = SynchedEntityData.defineId(Remains.class, EntityDataSerializers.QUATERNION);
 
+    /** Whether a click on it opens anything. */
+    private static final EntityDataAccessor<Boolean> OPENS = SynchedEntityData.defineId(Remains.class, EntityDataSerializers.BOOLEAN);
+
     private int age, landed;
+    /** The body the Corpse mod left, with their things in it, for as long as it lies under this one. */
+    @Nullable private UUID corpse;
 
     public Remains(EntityType<? extends Remains> type, Level level) {
         super(type, level);
     }
 
-    static void drop(Entity by, UUID owner, boolean upper, Tearing.Frame from) {
+    static void drop(Entity by, UUID owner, boolean upper, Tearing.Frame from, @Nullable UUID corpse) {
         Remains r = new Remains(ModEntities.REMAINS.get(), by.level());
         r.setPos(from.at().subtract(0, THICK, 0));
         r.entityData.set(OWNER, Optional.of(owner));
@@ -46,6 +56,8 @@ public class Remains extends Entity {
         Vec3 out = from.at().subtract(by.position()).multiply(1, 0, 1).normalize();
         double push = by instanceof Butcher b && b.tearing() == Tearing.BITE ? 0.11 : 0.05; // the one is dropped, the other flung out of a mouth
         r.setDeltaMovement(out.x * push, 0.02, out.z * push);
+        r.corpse = corpse;
+        r.cover();
         by.level().addFreshEntity(r);
     }
 
@@ -54,6 +66,7 @@ public class Remains extends Entity {
         builder.define(OWNER, Optional.empty());
         builder.define(UPPER, true);
         builder.define(FELL, new Quaternionf());
+        builder.define(OPENS, false);
     }
 
     @Nullable
@@ -95,7 +108,45 @@ public class Remains extends Entity {
             landed = 1;
         }
         if (landed > 0 && ++landed < 90 && landed % 12 == 0) Blood.burst(server, position().add(0, 0.12, 0), new Vec3(0, 0.1, 0), 3, Blood.Kind.RED);
-        if (++age > LASTS) discard();
+        cover();
+        if (++age > LASTS && (corpse == null || Corpses.bones(corpse, this)) || age % 20 == 0 && replaced(server)) discard();
+    }
+
+    /** One body, and it lasts for as long as their things are in it. The upper half is the one they are under. */
+    private void cover() {
+        Vec3 at = null;
+        float yaw = 0;
+        if (corpse != null && upper()) {
+            Vector3f along = frame(1).turn().transform(new Vector3f(0, 1, 0));
+            along.y = 0;
+            if (along.lengthSquared() > 0.01f) along.normalize();
+            at = position().add(along.x * 0.5, 0, along.z * 0.5);
+            yaw = (float) (Mth.atan2(along.z, along.x) * Mth.RAD_TO_DEG) - 90;
+        }
+        if (!Corpses.cover(corpse, this, at, yaw)) corpse = null;
+        entityData.set(OPENS, corpse != null);
+    }
+
+    /** Only the last halves of someone are ever drawn, so any before them make way for what the Corpse mod shows. */
+    private boolean replaced(ServerLevel server) {
+        for (Entity e : server.getAllEntities()) if (e instanceof Remains r && r != this && !r.isRemoved() && r.age < age && r.upper() == upper() && r.owner() != null && r.owner().equals(owner())) return true;
+        return false;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return entityData.get(OPENS);
+    }
+
+    @Override
+    public boolean skipAttackInteraction(Entity by) {
+        return true;
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        if (!entityData.get(OPENS)) return InteractionResult.PASS;
+        return level().isClientSide ? InteractionResult.SUCCESS : Corpses.open(corpse, this, player, hand);
     }
 
     @Override
@@ -112,6 +163,7 @@ public class Remains extends Entity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         age = tag.getInt("Age");
         landed = 100;
+        if (tag.hasUUID("Corpse")) corpse = tag.getUUID("Corpse");
         if (tag.hasUUID("Owner")) entityData.set(OWNER, Optional.of(tag.getUUID("Owner")));
         entityData.set(UPPER, tag.getBoolean("Upper"));
         if (tag.contains("Fell")) {
@@ -124,6 +176,7 @@ public class Remains extends Entity {
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("Age", age);
         if (owner() != null) tag.putUUID("Owner", owner());
+        if (corpse != null) tag.putUUID("Corpse", corpse);
         tag.putBoolean("Upper", upper());
         Quaternionf q = entityData.get(FELL);
         tag.put("Fell", newFloatList(q.x, q.y, q.z, q.w));

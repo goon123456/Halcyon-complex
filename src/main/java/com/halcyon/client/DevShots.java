@@ -27,7 +27,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
- * Each line of the script is "wait N", "shot name", "film name|off", "log", "fps", "gun ID", "fire ZONE TICKS",
+ * Each line of the script is "wait N", "shot name", "film name|off", "log", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
  * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "quit" or a server command.
  */
 final class DevShots {
@@ -203,6 +203,7 @@ final class DevShots {
             mc.options.keyUse.setDown(--useTicks > 0);
             return;
         }
+        if (server.tickRateManager().isSprinting()) return; // "tick sprint N" has to get there first
         if (wait-- > 0) return;
         wait = 0;
         while (line < script.size()) {
@@ -280,11 +281,21 @@ final class DevShots {
                         Halcyon.LOGGER.info("CHECK remains upper {} at {} ground {} screen {}", r.upper(), r.position(), r.onGround(), mc.screen);
                     for (com.halcyon.entity.Ending e : mc.level.getEntitiesOfClass(com.halcyon.entity.Ending.class, mc.player.getBoundingBox().inflate(64)))
                         Halcyon.LOGGER.info("CHECK ending {} clock {} at {} by {} screen {}", e.kind(), e.clock, e.position(), e.by(), mc.screen);
+                    for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) if (net.minecraft.world.entity.EntityType.getKey(e.getType()).getNamespace().equals("corpse"))
+                        Halcyon.LOGGER.info("CHECK corpse {} at {} yaw {} seen {} floats {} box {}", e.getId(), e.position(), e.getYRot(), mc.getEntityRenderDispatcher().shouldRender(e, new net.minecraft.client.renderer.culling.Frustum(new org.joml.Matrix4f(), new org.joml.Matrix4f()) { @Override public boolean isVisible(net.minecraft.world.phys.AABB box) { return true; } }, e.getX(), e.getY(), e.getZ()), e.isNoGravity(), e.getBoundingBox());
+                    Halcyon.LOGGER.info("CHECK time {} carries {} wears {} screen {} drops {}", server.overworld().getGameTime(), mc.player.getInventory().items.stream().filter(i -> !i.isEmpty()).toList(), mc.player.getInventory().armor.stream().filter(i -> !i.isEmpty()).toList(), mc.screen, mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, mc.player.getBoundingBox().inflate(64)).size());
                     server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK pulse {} riding {} y {}", String.format("%.2f", com.halcyon.hunt.Pulse.get(p)), p.getVehicle() != null, String.format("%.1f", p.getY())));
                     server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK stamina {} winded {} shown {} winded {} sprinting {} there {} z {}", String.format("%.2f", com.halcyon.hunt.Stamina.get(p)), com.halcyon.hunt.Stamina.winded(p), String.format("%.2f", SprintBar.left()), SprintBar.winded(), mc.player.isSprinting(), p.isSprinting(), String.format("%.1f", p.getZ())));
                     Halcyon.LOGGER.info("CHECK player hp {} infection {} alive {} pose {}", mc.player.getHealth(),
                             String.format("%.3f", Senses.infectionShown(1)), mc.player.isAlive(), mc.player.getPose());
                 }
+                case "press" -> { // press N: click the Nth button of the open screen, from 0
+                    if (mc.screen != null && mc.screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton).skip(Integer.parseInt(w[1])).findFirst().orElse(null) instanceof net.minecraft.client.gui.components.AbstractButton b) {
+                        Halcyon.LOGGER.info("CHECK press {} on {}", b.getMessage().getString(), mc.screen.getClass().getSimpleName());
+                        mc.screen.mouseClicked(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0, 0);
+                    } else Halcyon.LOGGER.info("CHECK press found nothing on {}", mc.screen);
+                }
+                case "close" -> { if (mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer(); }
                 case "quit" -> mc.stop();
                 default -> server.execute(() -> server.getCommands().performPrefixedCommand(
                         server.createCommandSourceStack().withSuppressedOutput().withEntity(server.getPlayerList().getPlayers().get(0))

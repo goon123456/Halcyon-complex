@@ -140,6 +140,10 @@ dependencies {
     // Simple Voice Chat, optional. Add -Pvoice to a run to have it in the game.
     compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
     if (project.hasProperty('voice')) localRuntime "maven.modrinth:simple-voice-chat:neoforge-${voicechat_version}"
+
+    // Corpse, optional. Add -Pcorpse to a run to have it in the game.
+    compileOnly "maven.modrinth:corpse:${corpse_version}"
+    if (project.hasProperty('corpse')) localRuntime "maven.modrinth:corpse:${corpse_version}"
 }
 
 tasks.register('showTacz') {
