@@ -68,6 +68,7 @@ public final class Pursuit {
         // not over an edge that it would not have walked over
         if (!mob.isInWater() && mob.level().noCollision(mob, mob.getBoundingBox().move(step.scale(2)).expandTowards(0, -2.5, 0))) return;
         Vec3 v = mob.getDeltaMovement();
+        if (v.dot(step.normalize()) > step.length()) return; // already lunging
         mob.setDeltaMovement(step.x, v.y, step.z);
         mob.hasImpulse = true;
     }

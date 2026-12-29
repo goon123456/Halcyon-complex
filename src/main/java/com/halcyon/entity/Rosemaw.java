@@ -315,11 +315,11 @@ public class Rosemaw extends Monster {
                 enter(State.BREATHE);
                 return;
             }
-            if (d < 2.6 && sees && level(target)) { // a path ends a step too soon, so the last of the way is by hand
+            if (d < 3.6 && sees && level(target)) { // a path ends a step too soon, so the last of the way is by hand
                 getNavigation().stop();
                 faceTarget(target, 12);
                 creep(target, spot);
-            } else go(d > 3 ? target.position().add(back.scale(1.6)) : spot, Pursuit.pace(Rosemaw.this, target, d > 11 ? 6.4 : d > 4 ? 5.6 : 5));
+            } else go(Pursuit.ahead(target, 8).add(back.scale(d > 3 ? 1.6 : 1)), Pursuit.pace(Rosemaw.this, target, d > 11 ? 6.4 : d > 4 ? 5.6 : 5));
         }
 
         private void creep(LivingEntity target, Vec3 spot) {
@@ -406,7 +406,7 @@ public class Rosemaw extends Monster {
 
         private void reach(LivingEntity target) {
             getNavigation().stop();
-            if (stateTicks < GRAB - 5) Pursuit.press(Rosemaw.this, target, 0.5);
+            if (stateTicks <= GRAB) Pursuit.press(Rosemaw.this, target, 0.5);
             if (stateTicks < GRAB - 3) faceTarget(target, 14);
             if (stateTicks == 1) {
                 shoved = false;
@@ -422,7 +422,7 @@ public class Rosemaw extends Monster {
             }
             if (stateTicks == GRAB - 5) {
                 Vec3 to = Pursuit.ahead(target, 5).subtract(position()).multiply(1, 0, 1);
-                setDeltaMovement(to.normalize().scale(Math.min(0.6, to.length() * 0.25)).add(0, getDeltaMovement().y, 0));
+                setDeltaMovement(to.normalize().scale(Mth.clamp((to.length() - 0.8) * 0.45, 0, 0.6)).add(0, getDeltaMovement().y, 0));
                 hasImpulse = true;
             }
             int late = target instanceof ServerPlayer p ? Math.min(6, p.connection.latency() / 50) : 0; // a push that is still on its way counts
