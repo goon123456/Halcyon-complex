@@ -35,7 +35,7 @@ import org.lwjgl.glfw.GLFW;
 /** Shows the timed prompt the server is asking for, and tells it which keys were pressed. */
 public final class PromptHud {
     private static final ResourceLocation FONT = Halcyon.id("prompt");
-    private static final int BONE = 0xE6DFCF, RED = 0xC2281C;
+    static final int BONE = 0xE6DFCF, RED = 0xC2281C;
     private static final int FADE = 9;
     private static final float RADIUS = 21;
 
@@ -297,7 +297,7 @@ public final class PromptHud {
 
     // ------------------------------------------------------------------ shapes, with soft edges
 
-    private static int mixed(int a, int b, float t) {
+    static int mixed(int a, int b, float t) {
         int r = (int) Mth.lerp(t, a >> 16 & 255, b >> 16 & 255), g = (int) Mth.lerp(t, a >> 8 & 255, b >> 8 & 255), l = (int) Mth.lerp(t, a & 255, b & 255);
         return r << 16 | g << 8 | l;
     }
@@ -362,7 +362,7 @@ public final class PromptHud {
         line(to, m, x * (RADIUS - 5), y * (RADIUS - 5), x * (RADIUS + 5), y * (RADIUS + 5), 1.8f, rgb, alpha);
     }
 
-    private static void line(VertexConsumer to, Matrix4f m, float x0, float y0, float x1, float y1, float wide, int rgb, float alpha) {
+    static void line(VertexConsumer to, Matrix4f m, float x0, float y0, float x1, float y1, float wide, int rgb, float alpha) {
         float dx = x1 - x0, dy = y1 - y0, l = (float) Math.sqrt(dx * dx + dy * dy);
         if (l < 1e-4f) return;
         float nx = -dy / l, ny = dx / l, h = wide / 2, s = h + 0.4f;

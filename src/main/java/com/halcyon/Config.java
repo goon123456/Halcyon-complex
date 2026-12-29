@@ -5,11 +5,12 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Settings that belong to the world and not to the screen. In multiplayer the server's copy counts. */
 public final class Config {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.DoubleValue REACTION_TIME;
+    public static final ModConfigSpec.DoubleValue REACTION_TIME, SPRINT_SECONDS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         REACTION_TIME = b.comment("How long you get for each timed prompt. 1 is normal, 2 is twice as long.").defineInRange("reactionTime", 1.0, 0.5, 3);
+        SPRINT_SECONDS = b.comment("How many seconds you can sprint before you are out of breath. 0 is no limit.").defineInRange("sprintSeconds", 10.0, 0, 120);
         SPEC = b.build();
     }
 

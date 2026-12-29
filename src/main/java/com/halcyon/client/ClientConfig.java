@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class ClientConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue DARKNESS, FOG, FILM, PROMPT_SIZE;
-    public static final ModConfigSpec.BooleanValue SHAKE, HOLD_TO_STRUGGLE, DEATH_VIEW;
+    public static final ModConfigSpec.BooleanValue SHAKE, HOLD_TO_STRUGGLE, DEATH_VIEW, SPRINT_BAR;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -17,6 +17,7 @@ public final class ClientConfig {
         PROMPT_SIZE = b.comment("How large the timed prompts are.").defineInRange("promptSize", 1.0, 0.5, 2);
         HOLD_TO_STRUGGLE = b.comment("Hold the key down to struggle, and do not press it again and again.").define("holdToStruggle", false);
         DEATH_VIEW = b.comment("When something pulls you in half, see it from where your head is. Off, the death screen comes at once.").define("deathView", true);
+        SPRINT_BAR = b.comment("Show how much running you have left. Off, you still run out of breath.").define("sprintBar", true);
         SPEC = b.build();
     }
 

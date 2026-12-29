@@ -202,6 +202,7 @@ final class DevShots {
                     for (com.halcyon.entity.Remains r : mc.level.getEntitiesOfClass(com.halcyon.entity.Remains.class, mc.player.getBoundingBox().inflate(64)))
                         Halcyon.LOGGER.info("CHECK remains upper {} at {} ground {} screen {}", r.upper(), r.position(), r.onGround(), mc.screen);
                     server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK pulse {} riding {} y {}", String.format("%.2f", com.halcyon.hunt.Pulse.get(p)), p.getVehicle() != null, String.format("%.1f", p.getY())));
+                    server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK stamina {} winded {} shown {} winded {} sprinting {} there {} z {}", String.format("%.2f", com.halcyon.hunt.Stamina.get(p)), com.halcyon.hunt.Stamina.winded(p), String.format("%.2f", SprintBar.left()), SprintBar.winded(), mc.player.isSprinting(), p.isSprinting(), String.format("%.1f", p.getZ())));
                     Halcyon.LOGGER.info("CHECK player hp {} infection {} alive {} pose {}", mc.player.getHealth(),
                             String.format("%.3f", Senses.infectionShown(1)), mc.player.isAlive(), mc.player.getPose());
                 }

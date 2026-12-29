@@ -14,6 +14,7 @@ import com.halcyon.hunt.GunHits;
 import com.halcyon.hunt.Noise;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pulse;
+import com.halcyon.hunt.Stamina;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
 import com.halcyon.network.GripPayload;
@@ -23,6 +24,7 @@ import com.halcyon.network.PinPayload;
 import com.halcyon.network.PressPayload;
 import com.halcyon.network.PromptEndPayload;
 import com.halcyon.network.PromptPayload;
+import com.halcyon.network.StaminaPayload;
 import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModEffects;
 import com.halcyon.registry.ModEntities;
@@ -68,6 +70,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Noise::onGameEvent);
         NeoForge.EVENT_BUS.addListener(Noise::onChat);
         NeoForge.EVENT_BUS.addListener(Pulse::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Stamina::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Stamina::onRespawn);
         NeoForge.EVENT_BUS.addListener(Prompts::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onLogout);
         NeoForge.EVENT_BUS.addListener(Echo::onMount);
@@ -128,6 +132,8 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.end(p.id(), p.outcome())));
         registrar.playToClient(GripPayload.TYPE, GripPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.loose(p.loose())));
+        registrar.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.SprintBar.set(p.left(), p.winded())));
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
     }
 }

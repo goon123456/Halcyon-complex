@@ -105,6 +105,8 @@
   "halcyon.configuration.promptSize": "Prompt size",
   "halcyon.configuration.holdToStruggle": "Hold to struggle",
   "halcyon.configuration.reactionTime": "Time to react",
+  "halcyon.configuration.sprintSeconds": "Seconds of sprinting",
+  "halcyon.configuration.sprintBar": "Sprint bar",
   "entity.halcyon.nocturnal": "Nocturnal",
   "entity.halcyon.reef": "Reef",
   "entity.halcyon.remains": "Remains",
