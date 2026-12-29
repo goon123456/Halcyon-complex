@@ -142,6 +142,12 @@
   "subtitles.halcyon.ending.slice": "Claws go all the way through",
   "subtitles.halcyon.ending.thud": "Something round lands",
   "subtitles.halcyon.ending.bones": "Bones fall",
+  "subtitles.halcyon.ending.scream": "Someone screams",
+  "subtitles.halcyon.ending.drown": "Someone screams inside the gel",
+  "subtitles.halcyon.ending.squeezed": "The air is pressed out of someone",
+  "subtitles.halcyon.ending.choke": "Someone chokes on blood",
+  "subtitles.halcyon.ending.breath": "A last breath",
+  "subtitles.halcyon.ending.squelch": "Something squelches",
   "death.attack.halcyon.beheaded": "%1$s lost their head to an %2$s",
   "entity.halcyon.ending": "Remains",
   "halcyon.skip": "%s  Skip"

@@ -5,16 +5,19 @@ import com.halcyon.network.GorePayload;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -26,6 +29,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * How someone's death goes on after the blow that killed them, and what lies there afterwards. They are already dead when it
@@ -188,6 +192,14 @@ public class Ending extends Entity {
         playSound(sound, volume, pitch * (0.97f + random.nextFloat() * 0.06f));
     }
 
+    /** Their voice. They only have the one, so whatever it was in the middle of stops. */
+    static void voice(Entity from, SoundEvent sound, float volume, float pitch) {
+        if (!(from.level() instanceof ServerLevel server)) return;
+        for (DeferredHolder<SoundEvent, SoundEvent> old : List.of(ModSounds.ENDING_SCREAM, ModSounds.ENDING_DROWN, ModSounds.ENDING_SQUEEZED, ModSounds.ENDING_CHOKE, ModSounds.ENDING_BREATH))
+            for (ServerPlayer p : server.players()) if (p.distanceToSqr(from) < 48 * 48) p.connection.send(new ClientboundStopSoundPacket(old.getId(), SoundSource.PLAYERS));
+        server.playSound(null, from.getX(), from.getY() + 1, from.getZ(), sound, SoundSource.PLAYERS, volume, pitch * (0.97f + from.getRandom().nextFloat() * 0.06f));
+    }
+
     private void gore(float amount) {
         if (who != null) PacketDistributor.sendToPlayer(who, new GorePayload(amount));
     }
@@ -198,6 +210,9 @@ public class Ending extends Entity {
 
     private void melt(ServerLevel server) {
         if (age == 2) sound(ModSounds.ENDING_MELT.get(), 1.5f, 1);
+        if (age == 8) voice(this, ModSounds.ENDING_DROWN.get(), 2.2f, 1);
+        if (age == 96) voice(this, ModSounds.ENDING_BREATH.get(), 1.6f, 0.9f);
+        if (age == 26 || age == 58 || age == 90 || age == 126) sound(ModSounds.ENDING_SQUELCH.get(), 1.3f, 0.85f);
         if (age == 40 || age == 78 || age == 112) sound(ModSounds.ENDING_SLOUGH.get(), 1.4f, age == 112 ? 0.8f : 1);
         if (age == LOOSE + 26) sound(ModSounds.ENDING_BONES.get(), 1.3f, 1);
     }
@@ -205,7 +220,9 @@ public class Ending extends Entity {
     private void crush(ServerLevel server) {
         for (int i = 0; i < SQUEEZES.length; i++) if (age == SQUEEZES[i]) {
             sound(ModSounds.VIPER_CRUSH.get(), 1.5f, 1 + 0.04f * i);
-            if (i < 3) sound(ModSounds.ENDING_GASP.get(), 1.3f, 1 - 0.08f * i);
+            if (i < 3) voice(this, ModSounds.ENDING_SQUEEZED.get(), 2f, 1.08f - 0.09f * i);
+            else sound(ModSounds.ENDING_GASP.get(), 1.3f, 0.85f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 0.7f + 0.2f * i, 0.8f);
             gore(0.05f);
         }
         for (int i = 1; i < SQUEEZES.length; i++) if (age == SQUEEZES[i] + 3) sound(ModSounds.ENDING_SNAP.get(), 0.8f + 0.2f * i, 1.35f - 0.1f * i); // ribs
@@ -214,6 +231,8 @@ public class Ending extends Entity {
         if (age == SNAP) {
             sound(ModSounds.ENDING_SNAP.get(), 2f, 0.9f);
             sound(ModSounds.GORE_CRUNCH.get(), 1.8f, 0.8f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.9f, 0.75f);
+            voice(this, ModSounds.ENDING_CHOKE.get(), 2f, 0.95f);
             bleed(server, out(0, 1.72, 0.28), 0, 0.35, 0.8, 22);
             bleed(server, out(0.3, 1.1, 0), 0.6, 0.1, 0, 8);
             bleed(server, out(-0.3, 1.1, 0), -0.6, 0.1, 0, 8);
@@ -227,6 +246,7 @@ public class Ending extends Entity {
         Vec3 neck = out(0, 1.42, 0);
         if (age == 1) {
             sound(ModSounds.ENDING_SLICE.get(), 2f, 1);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.6f, 1.1f);
             bleed(server, neck, -0.7, 0.5, -0.2, 26);
             bleed(server, neck, 0.3, 0.9, 0, 16);
             gore(0.35f);
@@ -235,6 +255,7 @@ public class Ending extends Entity {
             float beat = 0.4f + 0.6f * Math.abs(Mth.sin(age * 0.42f)), left = 1 - age / (float) (KNEES + 10);
             bleed(server, age < KNEES ? neck : out(0, Mth.lerp((age - KNEES) / 8f, 1.42f, 1.05f), 0), random.nextGaussian() * 0.12, 0.95, random.nextGaussian() * 0.12 + 0.1, 11 * beat * left + 1);
         }
+        if (age == 7) voice(this, ModSounds.ENDING_BREATH.get(), 1.8f, 1.15f); // what is left in the neck
         if (age == KNEES + 9) sound(ModSounds.GORE_DROP.get(), 0.9f, 1.25f);
         if (age == DOWN) {
             sound(ModSounds.GORE_DROP.get(), 1.3f, 0.95f);
@@ -242,6 +263,7 @@ public class Ending extends Entity {
         }
         if (age == AGAIN + 7 || age == AGAIN + 29) {
             sound(ModSounds.GORE_CRUNCH.get(), 1.2f, 1.1f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.7f, 1);
             bleed(server, out(0, 0.25, 0.45), random.nextGaussian() * 0.4, 0.8, -0.4, 14);
         }
     }
@@ -249,6 +271,8 @@ public class Ending extends Entity {
     private void maul(ServerLevel server) {
         if (age == ARM_BITE) {
             sound(ModSounds.BITE.get(), 1.7f, 0.85f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.4f, 1.05f);
+            voice(this, ModSounds.ENDING_SCREAM.get(), 2.2f, 0.95f);
             bleed(server, out(0.3, 0.7, 0.35), 0, 0.4, 0, 9);
             gore(0.14f);
         }
@@ -256,16 +280,20 @@ public class Ending extends Entity {
         if (age > ARM_BITE + 8 && age < ARM && age % 4 == 0) bleed(server, out(0.30, 0.35, -0.1), 0.2, 0.4, 0.2, 3);
         if (age == ARM) {
             sound(ModSounds.GORE_TEAR.get(), 2f, 1.1f);
+            voice(this, ModSounds.ENDING_SCREAM.get(), 2.6f, 1.1f);
             bleed(server, out(0.30, 0.35, -0.2), 0.3, 0.7, 0.5, 28);
             gore(0.2f);
         }
         if (age > ARM && age < THROAT && age % 4 == 0) bleed(server, out(0.30, 0.25, -0.2), 0.7, 0.35, 0.1, 9 - (age - ARM) * 0.2f);
         if (age == THROAT) {
             sound(ModSounds.GORE_CRUNCH.get(), 2f, 0.9f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.9f);
+            voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1);
             bleed(server, out(0, 0.30, -0.34), 0, 0.8, 0.3, 30);
             gore(0.62f);
         }
         if (age > THROAT && age < LEG && age % 5 == 0) bleed(server, out(0, 0.28, -0.34), random.nextGaussian() * 0.2, 0.5, 0.2, 5);
+        if (age == LEG_BITE + 14 || age == LEG + 1 || age == LEG + 18 || age == LEG + 30) sound(ModSounds.ENDING_SQUELCH.get(), 1.5f, 0.9f);
         if (age == LEG_BITE) {
             sound(ModSounds.BITE.get(), 1.6f, 0.8f);
             bleed(server, out(-0.12, 0.3, 0.75), 0, 0.5, 0.2, 10);

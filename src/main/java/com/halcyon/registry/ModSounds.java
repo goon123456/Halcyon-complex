@@ -101,6 +101,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SLICE = register("ending.slice");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_THUD = register("ending.thud");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_BONES = register("ending.bones");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SCREAM = register("ending.scream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_DROWN = register("ending.drown");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SQUEEZED = register("ending.squeezed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_CHOKE = register("ending.choke");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_BREATH = register("ending.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SQUELCH = register("ending.squelch");
     public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_UNDER = register("ending.under");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT = register("prompt.ask");

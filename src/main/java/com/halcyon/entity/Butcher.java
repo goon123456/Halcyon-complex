@@ -416,16 +416,18 @@ public abstract class Butcher extends Monster {
                 return;
             }
             if (t == 1) playSound(growl(), 1.8f, 0.7f);
+            if (t == 3) Ending.voice(this, ModSounds.ENDING_SCREAM.get(), 2.2f, 0.95f);
             Vec3 waist = how.half(true, t).in(position(), yBodyRot).at();
             if (how == Tearing.BITE && (t == 14 || t == 25)) { // the teeth go in
                 playSound(ModSounds.GORE_CRUNCH.get(), 1.8f, 0.95f + random.nextFloat() * 0.1f);
                 Blood.hit(p, waist, new Vec3(0, -0.4, 0).add(Vec3.directionFromRotation(0, yBodyRot).scale(0.5)), 14, Blood.Style.BURST);
-                p.playSound(net.minecraft.sounds.SoundEvents.PLAYER_HURT, 1.2f, 0.85f);
+                playSound(ModSounds.ENDING_SQUELCH.get(), 1.6f, 0.9f);
+                Ending.voice(this, ModSounds.ENDING_SCREAM.get(), 2.5f, t == 14 ? 1.04f : 1.14f);
                 gore(p, 0.3f);
             }
             if (how == Tearing.PULL && t == how.turn + 2) {
                 playSound(ModSounds.GORE_STRETCH.get(), 1.8f, 1f);
-                p.playSound(net.minecraft.sounds.SoundEvents.PLAYER_HURT, 1.2f, 0.8f);
+                Ending.voice(this, ModSounds.ENDING_SCREAM.get(), 2.6f, 1.12f);
             }
             if (how == Tearing.PULL && t > how.turn + 8 && t % 3 == 0) { // it starts to give
                 Blood.hit(p, waist, new Vec3(random.nextGaussian() * 0.3, -0.6, random.nextGaussian() * 0.3), 3 + 0.4f * (t - how.turn), Blood.Style.BURST);
@@ -449,6 +451,7 @@ public abstract class Butcher extends Monster {
                 Blood.burst(server, end, way.scale(0.3 + 0.5 * left).add(0, -0.3, 0), 3 + 9 * left, Blood.Kind.RED);
             }
         if (t == how.drop) for (boolean upper : new boolean[] {true, false}) Remains.drop(this, victim(), upper, how.half(upper, t).in(position(), yBodyRot));
+        if (t == how.tear + 5 || t == how.tear + 16) playSound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.85f);
         if (t == how.drop + 8) playSound(growl(), 1.6f, 0.75f);
         if (t < how.length) return;
         sated = 500;
@@ -466,6 +469,7 @@ public abstract class Butcher extends Monster {
         }
         Vec3 waist = how.half(true, how.tear).in(position(), yBodyRot).at(), side = new Vec3(1, 0, 0).yRot(-yBodyRot * Mth.DEG_TO_RAD);
         playSound(ModSounds.GORE_TEAR.get(), 2.4f, 0.97f + random.nextFloat() * 0.06f);
+        Ending.voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 0.95f);
         Blood.hit(p, waist, new Vec3(0, -1, 0), 40, Blood.Style.BURST);
         Blood.burst(server, waist, side.add(0, 0.25, 0), 26, Blood.Kind.RED);
         Blood.burst(server, waist, side.scale(-1).add(0, 0.25, 0), 26, Blood.Kind.RED);

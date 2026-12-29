@@ -697,7 +697,9 @@ public final class LastMoments {
     /** Behind their own eyes, in the gel. */
     static boolean inGel() {
         Scene s = mine();
-        return s != null && s.kind == Kind.MELT && s.within(s.time(1)) && s.killer() instanceof Seeper;
+        Player player = Minecraft.getInstance().player;
+        if (s == null) return kept != null && player != null && !player.level().getEntitiesOfClass(Seeper.class, player.getBoundingBox().inflate(1), Entity::isAlive).isEmpty(); // it has not begun yet
+        return s.kind == Kind.MELT && s.within(s.time(1)) && s.killer() instanceof Seeper;
     }
 
     static float faint(float partial) {

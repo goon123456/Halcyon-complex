@@ -27,7 +27,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
- * Each line of the script is "wait N", "shot name", "log", "fps", "gun ID", "fire ZONE TICKS",
+ * Each line of the script is "wait N", "shot name", "film name|off", "log", "fps", "gun ID", "fire ZONE TICKS",
  * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "watch TICKS" (keep facing the nearest hound), "use TICKS", "view first|back|front", "quit" or a server command.
  */
 final class DevShots {
@@ -50,6 +50,76 @@ final class DevShots {
             throw new java.io.UncheckedIOException(e);
         }
         NeoForge.EVENT_BUS.addListener(DevShots::tick);
+        NeoForge.EVENT_BUS.addListener(DevShots::frame);
+        NeoForge.EVENT_BUS.addListener(DevShots::heard);
+        net.minecraft.util.TimeSource.NanoTimeSource real = net.minecraft.Util.timeSource;
+        net.minecraft.Util.timeSource = () -> film == null ? real.getAsLong() + ahead : filmed;
+    }
+
+    // ---- "film NAME" to "film off": 30 pictures for every second of the game, however long each one takes. The game's own clock,
+    // the server's too, only moves when a picture has been taken. What was heard goes into a list beside it: tools/film.py puts them together.
+    private static java.io.OutputStream film;
+    private static java.io.PrintWriter heard;
+    private static Process encoder;
+    private static volatile long filmed, ahead;
+    private static int frames;
+
+    private static void film(Minecraft mc, String name) {
+        try {
+            if (film != null) {
+                long real = net.minecraft.Util.timeSource.getAsLong();
+                film.close();
+                heard.println(frames + " end");
+                heard.close();
+                encoder.waitFor();
+                film = null;
+                ahead = 0;
+                ahead = real - net.minecraft.Util.timeSource.getAsLong();
+            }
+            if (name.equals("off")) return;
+            java.io.File dir = new java.io.File(mc.gameDirectory, "film");
+            dir.mkdirs();
+            var target = mc.getMainRenderTarget();
+            filmed = net.minecraft.Util.timeSource.getAsLong();
+            frames = 0;
+            heard = new java.io.PrintWriter(new java.io.File(dir, name + ".txt"));
+            encoder = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", target.width + "x" + target.height, "-r", "30", "-i", "-",
+                    "-vf", "vflip", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", new java.io.File(dir, name + ".mkv").getPath()).redirectOutput(ProcessBuilder.Redirect.INHERIT).redirectError(ProcessBuilder.Redirect.INHERIT).start();
+            film = new java.io.BufferedOutputStream(encoder.getOutputStream(), 1 << 23);
+        } catch (java.io.IOException | InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void frame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
+        if (film == null) return;
+        var target = Minecraft.getInstance().getMainRenderTarget();
+        java.nio.ByteBuffer pixels = org.lwjgl.system.MemoryUtil.memAlloc(target.width * target.height * 4);
+        try {
+            com.mojang.blaze3d.systems.RenderSystem.bindTexture(target.getColorTextureId());
+            org.lwjgl.opengl.GL11.glPixelStorei(org.lwjgl.opengl.GL11.GL_PACK_ALIGNMENT, 1);
+            org.lwjgl.opengl.GL11.glGetTexImage(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11.GL_RGBA, org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE, pixels);
+            byte[] row = new byte[pixels.remaining()];
+            pixels.get(row);
+            film.write(row);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        } finally {
+            org.lwjgl.system.MemoryUtil.memFree(pixels);
+        }
+        frames++;
+        filmed += 1_000_000_000L / 30;
+    }
+
+    /** One line for each sound: picture, file, how loud, how high, how far, and how much to the right. */
+    private static void heard(net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent event) {
+        if (film == null) return;
+        var s = event.getSound();
+        var ear = Minecraft.getInstance().gameRenderer.getMainCamera();
+        net.minecraft.world.phys.Vec3 to = new net.minecraft.world.phys.Vec3(s.getX(), s.getY(), s.getZ()).subtract(ear.getPosition());
+        boolean flat = s.isRelative() || s.getAttenuation() == net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE;
+        double right = flat || to.length() < 0.01 ? 0 : -to.normalize().dot(new net.minecraft.world.phys.Vec3(ear.getLeftVector()));
+        heard.println(String.format(java.util.Locale.ROOT, "%d %s %.3f %.3f %.2f %.2f %d %s", frames, s.getSound().getLocation(), s.getVolume(), s.getPitch(), flat ? 0 : to.length(), right, s.getSound().getAttenuationDistance(), s.isLooping()));
     }
 
     /** Answers prompts through the real keyboard handler, so that the whole way there and back is checked. */
@@ -173,6 +243,7 @@ final class DevShots {
                 }
                 case "view" -> mc.options.setCameraType(w[1].equals("back") ? net.minecraft.client.CameraType.THIRD_PERSON_BACK
                         : w[1].equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
+                case "film" -> film(mc, w[1]);
                 case "fps" -> Halcyon.LOGGER.info("CHECK fps {} {}", mc.getFps(), w.length > 1 ? w[1] : "");
                 case "hud" -> mc.options.hideGui = w[1].equals("off");
                 case "look" -> { // look YAW PITCH
