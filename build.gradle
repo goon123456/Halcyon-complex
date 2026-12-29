@@ -40,6 +40,14 @@ repositories {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.ftb.dev/releases' } }
+        filter { includeGroup 'dev.ftb.mods' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.architectury.dev' } }
+        filter { includeGroup 'dev.architectury' }
+    }
 }
 
 base {
@@ -144,6 +152,27 @@ dependencies {
     // Corpse, optional. Add -Pcorpse to a run to have it in the game.
     compileOnly "maven.modrinth:corpse:${corpse_version}"
     if (project.hasProperty('corpse')) localRuntime "maven.modrinth:corpse:${corpse_version}"
+
+    // Minimaps, which must not show our creatures. Add -Pmap=xaero, journeymap, voxelmap or ftb to a run to have one in the game.
+    switch (project.findProperty('map')) {
+        case 'xaero':
+            localRuntime "maven.modrinth:xaeros-minimap:${xaero_minimap_version}"
+            localRuntime "maven.modrinth:xaeros-world-map:${xaero_worldmap_version}"
+            break
+        case 'journeymap':
+            localRuntime "maven.modrinth:journeymap:${journeymap_version}"
+            break
+        case 'voxelmap':
+            localRuntime "maven.modrinth:voxelmap-updated:${voxelmap_version}"
+            break
+        case 'ftb':
+            localRuntime "dev.ftb.mods:ftb-chunks-neoforge:${ftbchunks_version}"
+            break
+        case null:
+            break
+        default:
+            throw new GradleException('No such map')
+    }
 }
 
 tasks.register('showTacz') {
