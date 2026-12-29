@@ -172,7 +172,7 @@ if __name__ == "__main__":
     what, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True)
     if what == "build":
         L = make(float(os.environ.get("VOXEL", .0075))); at = A([t for t, _ in TEETH]); who = A([b for _, b in TEETH]); near = lambda p: (p[:,1] > 1.42) & (p[:,2] > .10)
-        build(NAME, O, L, 30000, paint, near, detail, int(os.environ.get("SIZE", 4096)), lambda q: np.maximum(.95*near(q), .55*((q[:,2] > .2) & (q[:,1] > .5) | (np.abs(q[:,0]) > .74))), .0030)
+        build(NAME, O, L, 30000, paint, near, detail, int(os.environ.get("SIZE", 2048)), lambda q: np.maximum(.95*near(q), .55*((q[:,2] > .2) & (q[:,1] > .5) | (np.abs(q[:,0]) > .74))), .0030)
         d = dict(np.load(f"{O}/{NAME}.npz")); from scipy.spatial import cKDTree
         V = np.stack([f.at(d["p"]) for f in L], 1).argmin(1); D, i = cKDTree(at).query(d["p"]); np.savez(f"{O}/{NAME}.npz", **d, tooth=np.where((V == 2) & (D < .06), i, -1), tooth_at=at, tooth_who=who, what=V)
     elif what == "export":

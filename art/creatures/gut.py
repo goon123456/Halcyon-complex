@@ -47,6 +47,6 @@ def paint(P, N, w, ao, s):
     col = w[:,:1]*ra+w[:,1:2]*bo+w[:,2:3]*sl; return col, np.clip(w@A([.13,.26,.07])+.09*n2,.04,1), np.clip(w@A([.95,.25,.9]),0,1), np.zeros(len(P))
 if __name__ == "__main__":
     what, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True); inner = lambda p: np.hypot(p[:,0]/wide(p[:,2]), (p[:,1]-mid(p[:,2]))/high(p[:,2])) < 1.05
-    if what == "build": build(NAME, O, make(float(os.environ.get("VOXEL", .0105))), 34000, paint, inner, detail, int(os.environ.get("SIZE", 4096)), lambda q: 1.*inner(q), .0040)
+    if what == "build": build(NAME, O, make(float(os.environ.get("VOXEL", .0105))), 34000, paint, inner, detail, int(os.environ.get("SIZE", 2048)), lambda q: 1.*inner(q), .0040)
     elif what == "export": d = dict(np.load(f"{O}/{NAME}.npz")); c = d["p"][d["t"]].mean(1); nn = np.cross(d["p"][d["t"][:,1]]-d["p"][d["t"][:,0]], d["p"][d["t"][:,2]]-d["p"][d["t"][:,0]]); out = ~inner(c); export(NAME, O, RIG, d, np.ones((len(d["p"]),1)), {"wall": ~out}, {})
     else: brute.VIEWS = {"q": ((.10,1.25,.30),(0,-.5,-.1),95), "r": ((.1,-.9,.15),(0,1.2,-.1),95)}; os.environ["LAMP"] = "1"; brute.sheet(NAME, O, RIG, {"rest": (lambda t: Pose(RIG),1,0,0)}, sys.argv[3], sys.argv[4], 640)

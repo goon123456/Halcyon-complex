@@ -176,7 +176,7 @@ if __name__ == "__main__":
     what, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True)
     if what == "build":
         H = float(os.environ.get("VOXEL", MAKE[4])); L = MAKE[0](H); at = A([t for t, _ in TEETH]); who = A([b for _, b in TEETH]); near = lambda p: p[:,2] > (-.02 if WHO == "anaconda" else -.10)
-        build(WHO, O, L, MAKE[5], MAKE[1], near, MAKE[2], int(os.environ.get("SIZE", 4096)), lambda q: np.maximum(.95*(q[:,2] > .02), .40*(q[:,2] > -7.2)), .0030, lambda q: np.floor((.05-q[:,2])/1.05))
+        build(WHO, O, L, MAKE[5], MAKE[1], near, MAKE[2], int(os.environ.get("SIZE", 2048)), lambda q: np.maximum(.95*(q[:,2] > .02), .40*(q[:,2] > -7.2)), .0030, lambda q: np.floor((.05-q[:,2])/1.05))
         d = dict(np.load(f"{O}/{WHO}.npz")); from scipy.spatial import cKDTree
         V = np.stack([f.at(d["p"]) for f in L], 1).argmin(1); D, i = cKDTree(at).query(d["p"]); np.savez(f"{O}/{WHO}.npz", **d, tooth=np.where((V == 2) & (D < .14), i, -1), tooth_at=at, tooth_who=who, what=V)
     elif what == "export":
