@@ -1,0 +1,24 @@
+# A disguised Guise on a minimap. Run it with -Pmap=xaero, journeymap, voxelmap or ftb. Behind the player stands a real pig. In front, on the
+# left, stands a Guise posing as a cow, which must be on the map as a cow. The Guise on the right has nothing on and must not be there.
+wait 60
+gamemode creative @s
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+time set 6000
+gamerule doDaylightCycle false
+weather clear
+execute positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 0
+wait 20
+kill @e[type=!player]
+fill ~-24 199 ~-24 ~24 199 ~24 minecraft:white_concrete
+tp @s ~ 200 ~ 180 0
+wait 60
+summon minecraft:pig ~ ~ ~8 {NoAI:1b}
+wait 100
+shot guise_map_before
+summon halcyon:guise ~-7 ~ ~-9 {NoAI:1b,Look:{id:"minecraft:cow"}}
+summon halcyon:guise ~7 ~ ~-9 {NoAI:1b}
+wait 200
+log
+shot guise_map
+quit

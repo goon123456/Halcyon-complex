@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
+import com.halcyon.compat.Maps;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pursuit;
 import com.halcyon.registry.ModSounds;
@@ -55,7 +56,7 @@ import net.minecraft.world.phys.Vec3;
  * nearer whenever nobody is looking. Close enough, it comes out. Whoever it kills is what it looks like next.
  * It can be told: real animals keep away from it, its voice is too low, it never grazes, and its head turns after you.
  */
-public class Guise extends Butcher {
+public class Guise extends Butcher implements Maps.Disguised {
     public static final ResourceKey<DamageType> FLAYED = damage("flayed");
     public static final int REVEAL_TICKS = 30, DRESS_TICKS = 44;
     /** What it wears, when nobody is around to be copied. */
@@ -92,7 +93,7 @@ public class Guise extends Butcher {
     public static boolean canSpawnInTheOpen(EntityType<? extends Guise> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
         if (MobSpawnType.isSpawner(reason)) return true;
-        return Mob.checkMobSpawnRules(type, level, reason, pos, random) && level.canSeeSky(pos) && random.nextInt(3) == 0
+        return Mob.checkMobSpawnRules(type, level, reason, pos, random) && level.canSeeSky(pos)
                 && level.getLevel().getEntitiesOfClass(Butcher.class, new AABB(pos).inflate(96)).isEmpty();
     }
 
@@ -122,6 +123,7 @@ public class Guise extends Butcher {
     }
 
     /** For maps: what should be shown in its place, on the client, or null once it has shown itself. */
+    @Override
     @Nullable
     public Entity mapLook() {
         return disguised() && state() != State.REVEAL ? clientLook : null;
