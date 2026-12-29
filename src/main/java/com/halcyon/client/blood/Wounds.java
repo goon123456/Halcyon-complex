@@ -119,6 +119,11 @@ public final class Wounds {
      * @param corners 4 for ordinary models, 3 for triangle meshes
      */
     public static void render(LivingEntity body, float partial, int light, int corners, Consumer<VertexConsumer> draw) {
+        render(body, partial, light, corners, 0.003f, draw);
+    }
+
+    /** @param lift how far off the skin the blood sits, for bodies with hair on them */
+    public static void render(LivingEntity body, float partial, int light, int corners, float lift, Consumer<VertexConsumer> draw) {
         List<Wound> wounds = bodies.get(body.getId());
         if (!inWorld || wounds == null || body.isInvisible()) return;
         capture.reset();
@@ -145,7 +150,7 @@ public final class Wounds {
                         out[i * 8 + 5 + j] += a * p[base + k * 6 + 3 + j];
                     }
                 }
-                for (int j = 0; j < 3; j++) out[i * 8 + j] += out[i * 8 + 5 + j] * 0.003f;
+                for (int j = 0; j < 3; j++) out[i * 8 + j] += out[i * 8 + 5 + j] * lift;
                 out[i * 8 + 3] = w.corner[i * 6 + 4];
                 out[i * 8 + 4] = w.corner[i * 6 + 5];
             }

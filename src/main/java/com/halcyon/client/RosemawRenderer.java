@@ -1,5 +1,6 @@
 package com.halcyon.client;
 
+import com.halcyon.client.blood.Wounds;
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Rosemaw;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -86,6 +87,11 @@ public class RosemawRenderer extends EntityRenderer<Rosemaw> {
                 draw(mesh, v, buffers.getBuffer(PETAL), false, light, -1);
             }
         }
+        int lit = light;
+        if (shown >= 0.99f) Wounds.render(rose, partial, lit, 3, bare -> {
+            draw(mesh, v, bare, true, lit, -1);
+            draw(mesh, v, bare, false, lit, -1);
+        });
         super.render(rose, yaw, partial, stack, buffers, light);
     }
 

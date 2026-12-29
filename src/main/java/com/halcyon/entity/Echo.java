@@ -1,5 +1,6 @@
 package com.halcyon.entity;
 
+import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Pulse;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.infection.Infection;
@@ -11,7 +12,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -45,7 +45,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.EntityMountEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.joml.Vector3f;
 
 /**
  * Blind. It hunts by sound alone: footsteps, doors, shots, and from close by the heart of whoever is hiding from it.
@@ -67,7 +66,6 @@ public class Echo extends Monster {
     private static final int SCREECH_TICKS = 40, BLAST = 11, RAKE_TICKS = 16, RAKE_HITS = 7, DEAF_TICKS = 75;
     private static final float GRIP = 30;
     private static final double SCREECH_REACH = 15, LIFT = 16;
-    private static final DustParticleOptions BLOOD = new DustParticleOptions(new Vector3f(0.30f, 0.01f, 0.02f), 1.2f);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Echo.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> WINGS = SynchedEntityData.defineId(Echo.class, EntityDataSerializers.FLOAT);
 
@@ -602,8 +600,7 @@ public class Echo extends Monster {
 
     private void wound(LivingEntity target, float damage, float gore) {
         target.invulnerableTime = 0;
-        if (!target.hurt(damageSources().mobAttack(this), damage) || !(level() instanceof ServerLevel server)) return;
-        server.sendParticles(BLOOD, target.getX(), target.getY(0.65), target.getZ(), 22, 0.25, 0.3, 0.25, 0.1);
+        if (!target.hurt(damageSources().mobAttack(this), damage)) return;
         if (target instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new GorePayload(gore));
     }
 
@@ -735,10 +732,7 @@ public class Echo extends Monster {
                 : miss(head[0].lerp(head[1], 0.3), head[1], from, dir) < 0.17 ? Zone.EAR
                 : miss(body.subtract(along), body.add(along), from, dir) < 0.25 ? Zone.BODY : Zone.WING;
         if (zone == Zone.WING) entityData.set(WINGS, Math.min(1, tornWings() + damage / (isSpread() ? 60f : 110f)));
-        if (level() instanceof ServerLevel server) {
-            Vec3 at = center(zone);
-            server.sendParticles(BLOOD, at.x, at.y, at.z, zone == Zone.WING ? 5 : 14, 0.1, 0.1, 0.1, 0.15);
-        }
+        Blood.aim(this, center(zone), from, dir, zone == Zone.WING ? 0.35f : 1);
         if (zone == Zone.EAR) deafen();
         return zone;
     }

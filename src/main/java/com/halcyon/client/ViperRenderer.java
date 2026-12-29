@@ -1,5 +1,6 @@
 package com.halcyon.client;
 
+import com.halcyon.client.blood.Wounds;
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Viper;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -44,6 +45,7 @@ public class ViperRenderer extends EntityRenderer<Viper> {
         VertexConsumer out = buffers.getBuffer(ShaderPacks.active() || InkhoundRenderer.fleshShader == null ? PACK : FLESH);
         mesh.draw("body", out, light);
         mesh.draw("eyes", out, LightTexture.pack(Math.max(LightTexture.block(light), viper.isAlive() ? 13 : 0), LightTexture.sky(light))); // they find light where there is none
+        Wounds.render(viper, partial, light, 3, bare -> mesh.draw("body", bare, light));
         super.render(viper, yaw, partial, stack, buffers, light);
     }
 

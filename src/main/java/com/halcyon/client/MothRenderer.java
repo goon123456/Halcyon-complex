@@ -1,5 +1,6 @@
 package com.halcyon.client;
 
+import com.halcyon.client.blood.Wounds;
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Moth;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -93,6 +94,8 @@ public class MothRenderer extends EntityRenderer<Moth> {
             mesh.draw("wing", out, light, 0x40000000 | torn << 8 | there);
             mesh.draw("plume", out, light, 0x40000000 | there);
         }
+        int lit = light;
+        if (animator.there > 0.97f) Wounds.render(moth, partial, lit, 3, ShaderPacks.active() ? 0.003f : FUR * 0.75f, bare -> mesh.draw("body", bare, lit));
         super.render(moth, yaw, partial, stack, buffers, light);
     }
 

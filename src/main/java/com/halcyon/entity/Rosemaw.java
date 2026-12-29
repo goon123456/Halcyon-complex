@@ -1,5 +1,6 @@
 package com.halcyon.entity;
 
+import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Scent;
 import com.halcyon.infection.Infection;
@@ -566,6 +567,7 @@ public class Rosemaw extends Monster {
         Zone zone = state() == State.HOLD && by != null && by == getTarget() || miss < (isOpen() ? 0.30 : 0.17) ? Zone.HEAD : Zone.BODY;
         Vec3 at = center(zone);
         dust(ModParticles.PETAL.get(), at.x, at.y, at.z, zone == Zone.HEAD ? 5 : 2, 0.12, 0.12, 0.06);
+        Blood.aim(this, at, from, dir, zone == Zone.HEAD ? 1 : 0.7f);
         return zone;
     }
 

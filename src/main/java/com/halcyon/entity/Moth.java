@@ -1,5 +1,6 @@
 package com.halcyon.entity;
 
+import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.PinPayload;
@@ -543,6 +544,7 @@ public class Moth extends Monster {
         Vec3 at = center(zone);
         if (zone == Zone.WING) entityData.set(WINGS, Math.min(1, tornWings() + damage / 70f));
         dust(ModParticles.MOTE.get(), at.x, at.y, at.z, zone == Zone.WING ? 14 : 9, 0.15, 0.15, 0.06);
+        Blood.aim(this, at, from, dir, zone == Zone.WING ? 0 : 0.4f); // there is not much left in it
         return zone;
     }
 

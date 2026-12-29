@@ -1,5 +1,6 @@
 package com.halcyon.entity;
 
+import com.halcyon.blood.Blood;
 import com.halcyon.Halcyon;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pulse;
@@ -83,7 +84,6 @@ public class Viper extends Monster {
     private static final double REACH = 8.5, SPEED = 1.35, BITE = 1.6;
     private static final int HOLD_TICKS = 52, STUN_TICKS = 60, BREATHS = 3;
     private static final float GRIP = 16;
-    private static final DustParticleOptions BLOOD = new DustParticleOptions(new Vector3f(0.36f, 0.01f, 0.01f), 1.2f);
     private static final DustParticleOptions SPIT = new DustParticleOptions(new Vector3f(0.66f, 0.76f, 0.16f), 0.7f);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Viper.class, EntityDataSerializers.INT);
 
@@ -605,7 +605,6 @@ public class Viper extends Monster {
     private boolean wound(LivingEntity target, DamageSource source, float damage, float gore) {
         target.invulnerableTime = 0;
         if (!target.hurt(source, damage)) return false;
-        if (level() instanceof ServerLevel server) server.sendParticles(BLOOD, target.getX(), target.getY(0.75), target.getZ(), (int) (6 + damage * 2), 0.2, 0.2, 0.2, 0.08);
         if (target instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new GorePayload(gore));
         return true;
     }
@@ -649,10 +648,7 @@ public class Viper extends Monster {
     /** Called for every bullet before its damage is dealt. */
     public Zone shot(Vec3 from, Vec3 dir) {
         Zone zone = miss(center(Zone.HEAD), from, dir) < 0.19 ? Zone.HEAD : isRaised() && miss(center(Zone.HOOD), from, dir) < 0.5 ? Zone.HOOD : Zone.BODY;
-        if (level() instanceof ServerLevel server) {
-            Vec3 at = center(zone);
-            server.sendParticles(BLOOD, at.x, at.y, at.z, zone == Zone.HEAD ? 14 : 8, 0.1, 0.1, 0.1, 0.12);
-        }
+        Blood.aim(this, center(zone), from, dir, 1);
         if (zone == Zone.HEAD && (state() == State.DRAW || state() == State.STRIKE) && !isNoAi()) { // that is the moment for it
             Prompts.cancel(this);
             setDeltaMovement(Vec3.ZERO);

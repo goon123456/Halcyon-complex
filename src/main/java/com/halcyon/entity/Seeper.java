@@ -1,5 +1,6 @@
 package com.halcyon.entity;
 
+import com.halcyon.blood.Blood;
 import com.halcyon.Halcyon;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.infection.Infection;
@@ -576,8 +577,8 @@ public class Seeper extends Monster {
         }
         if (level() instanceof ServerLevel server) {
             server.sendParticles(SLIME, hit.x - dir.x * 0.5, hit.y - dir.y * 0.5, hit.z - dir.z * 0.5, 8, 0.12, 0.12, 0.12, 0.12);
-            if (cored) server.sendParticles(CLOT, hit.x, hit.y, hit.z, 16, 0.12, 0.14, 0.12, 0.08);
         }
+        Blood.aim(this, hit, from, dir, cored ? 1 : 0); // only the people in it have any
         return cored ? 1f : GEL;
     }
 

@@ -1,5 +1,6 @@
 package com.halcyon.client;
 
+import com.halcyon.client.blood.Wounds;
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Echo;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -85,6 +86,7 @@ public class EchoRenderer extends EntityRenderer<Echo> {
             mesh.draw("wing_l", out, light, 0x400000FF | (int) (255 * torn) << 8);
             mesh.draw("wing_r", out, light, 0x400000FF | (int) (255 * Math.min(1, torn + 0.07f)) << 8); // no two alike
         }
+        Wounds.render(echo, partial, light, 3, ShaderPacks.active() ? 0.003f : HAIR * 0.75f, bare -> mesh.draw("body", bare, light));
         super.render(echo, yaw, partial, stack, buffers, light);
     }
 

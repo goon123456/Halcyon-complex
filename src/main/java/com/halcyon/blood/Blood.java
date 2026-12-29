@@ -1,6 +1,7 @@
 package com.halcyon.blood;
 
 import com.halcyon.Halcyon;
+import com.halcyon.entity.Seeper;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.EntityKillByGunEvent;
@@ -60,6 +61,20 @@ public final class Blood {
         PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64, new BloodPayload(-1, at, dir, amount, kind, Style.BURST));
     }
 
+    private static int aimed = -1;
+    private static Vec3 aimedAt = Vec3.ZERO;
+    private static float aimedShare;
+
+    /**
+     * For creatures that work out themselves what a bullet hit, called from their shot(): the middle of that part,
+     * and how freely it bleeds (0 for not at all). Holds for the bullet being dealt with now.
+     */
+    public static void aim(Entity entity, Vec3 part, Vec3 from, Vec3 dir, float share) {
+        aimed = entity.getId();
+        aimedAt = from.add(dir.scale(part.subtract(from).dot(dir) - 0.15)); // where the bullet passes it, on the near side
+        aimedShare = share;
+    }
+
     // ------------------------------------------------------------------ what makes things bleed
 
     @SubscribeEvent
@@ -80,7 +95,13 @@ public final class Blood {
         dir = dir.normalize();
         Vec3 near = bullet.position().add(dir.scale(hurt.position().subtract(bullet.position()).dot(dir)));
         Vec3 at = hurt.getBoundingBox().inflate(0.35).clip(near.subtract(dir.scale(4)), near.add(dir.scale(4))).orElse(hurt.getBoundingBox().getCenter());
-        hit(hurt, at, dir, damage * (head ? 1.6f : 1f), Style.SHOT);
+        float share = 1;
+        if (aimed == hurt.getId()) {
+            at = aimedAt;
+            share = aimedShare;
+        }
+        aimed = -1;
+        hit(hurt, at, dir, damage * share * (head ? 1.6f : 1f), Style.SHOT);
     }
 
     @SubscribeEvent
@@ -90,6 +111,7 @@ public final class Blood {
         float damage = event.getNewDamage();
         if (damage < 0.5f || !(hurt.level() instanceof ServerLevel)) return;
         if (source.typeHolder().unwrapKey().map(k -> k.location().getNamespace().equals("tacz")).orElse(false)) return; // handled above, with the bullet's path
+        if (hurt instanceof Seeper || source.is(Seeper.DISSOLVED)) return; // gel does not bleed, and what it dissolves stays in it
         if (source.is(DamageTypeTags.IS_FALL)) {
             if (damage > 3) hit(hurt, hurt.position().add(0, 0.15, 0), new Vec3(0, 0.2, 0), damage * 0.6f, Style.BURST);
         } else if (source.is(DamageTypeTags.IS_EXPLOSION)) {
