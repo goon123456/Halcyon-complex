@@ -52,7 +52,9 @@ public class Ending extends Entity {
         /** The Echo: one blow, and their head goes on seeing for a while. */
         BEHEAD(114, 1.75),
         /** The Inkhound: an arm, the throat, a leg. */
-        MAUL(160, 1.45);
+        MAUL(160, 1.45),
+        /** Whatever swallowed them: skin first, their face last, and then what is left comes up again. */
+        DIGEST(246, 2);
 
         public final int length;
         private final double far;
@@ -76,6 +78,9 @@ public class Ending extends Entity {
     public static final int KNEES = 28, DOWN = 56, AGAIN = 62;
     // MELT: when the skin and the flesh start to go, and when nothing joins the bones any more
     public static final int SKIN = 14, FLESH = 74, LOOSE = 134;
+
+    // DIGEST: when the view leaves their eyes, when they go under, when the view leaves the stomach, and when it brings up the bones
+    public static final int STRIPPED = 70, UNDER = 128, OUT = 150, VOMIT = 190;
 
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
@@ -192,6 +197,7 @@ public class Ending extends Entity {
             case CRUSH -> crush(server);
             case BEHEAD -> behead(server);
             case MAUL -> maul(server);
+            case DIGEST -> digest(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -204,13 +210,14 @@ public class Ending extends Entity {
             case CRUSH -> -0.42;
             case BEHEAD -> 0.18;
             case MAUL -> 0.5;
+            case DIGEST -> 0.27;
         };
         if (!Corpses.cover(corpse, this, out(0, 0, middle), getYRot())) corpse = null;
     }
 
     /** Holds it where it has to be. */
     private void keep() {
-        Vec3 at = out(0, 0, kind().far(age));
+        Vec3 at = out(0, 0, by instanceof Swallower s ? s.reach() : kind().far(age));
         by.getNavigation().stop();
         double most = kind() == Kind.MELT ? 0.05 : 0.22;
         by.setDeltaMovement(Mth.clamp(at.x - by.getX(), -most, most), Math.min(0, by.getDeltaMovement().y), Mth.clamp(at.z - by.getZ(), -most, most));
@@ -227,7 +234,7 @@ public class Ending extends Entity {
     /** Their voice. They only have the one, so whatever it was in the middle of stops. */
     static void voice(Entity from, SoundEvent sound, float volume, float pitch) {
         if (!(from.level() instanceof ServerLevel server)) return;
-        for (DeferredHolder<SoundEvent, SoundEvent> old : List.of(ModSounds.ENDING_SCREAM, ModSounds.ENDING_DROWN, ModSounds.ENDING_SQUEEZED, ModSounds.ENDING_CHOKE, ModSounds.ENDING_BREATH))
+        for (DeferredHolder<SoundEvent, SoundEvent> old : List.of(ModSounds.ENDING_SCREAM, ModSounds.ENDING_DROWN, ModSounds.ENDING_SQUEEZED, ModSounds.ENDING_CHOKE, ModSounds.ENDING_BREATH, ModSounds.STOMACH_SCREAM, ModSounds.ENDING_DIGEST))
             for (ServerPlayer p : server.players()) if (p.distanceToSqr(from) < 48 * 48) p.connection.send(new ClientboundStopSoundPacket(old.getId(), SoundSource.PLAYERS));
         server.playSound(null, from.getX(), from.getY() + 1, from.getZ(), sound, SoundSource.PLAYERS, volume, pitch * (0.97f + from.getRandom().nextFloat() * 0.06f));
     }
@@ -247,6 +254,17 @@ public class Ending extends Entity {
         if (age == 26 || age == 58 || age == 90 || age == 126) sound(ModSounds.ENDING_SQUELCH.get(), 1.3f, 0.85f);
         if (age == 40 || age == 78 || age == 112) sound(ModSounds.ENDING_SLOUGH.get(), 1.4f, age == 112 ? 0.8f : 1);
         if (age == LOOSE + 26) sound(ModSounds.ENDING_BONES.get(), 1.3f, 1);
+    }
+
+    private void digest(ServerLevel server) {
+        if (age == 1) voice(by == null ? this : by, ModSounds.ENDING_DIGEST.get(), 2.4f, 1);
+        if (age == 10 || age == 46 || age == 84 || age == 118 || age == 160) sound(ModSounds.STOMACH_GURGLE.get(), 1.9f, 1);
+        if (age == 34 || age == 72 || age == 108) sound(ModSounds.ENDING_SLOUGH.get(), 1.3f, age == 108 ? 0.8f : 1);
+        if (age == 24 || age == 60 || age == 96 || age == 134) sound(ModSounds.ENDING_SQUELCH.get(), 1.3f, 0.8f);
+        if (age == 12 || age == 40) gore(0.12f);
+        if (age == 172) sound(ModSounds.STOMACH_BELCH.get(), 2f, 1);
+        if (age == VOMIT - Swallower.RETCH) sound(ModSounds.STOMACH_VOMIT.get(), 2f, 1);
+        if (age == VOMIT + 13) sound(ModSounds.ENDING_BONES.get(), 1.4f, 1);
     }
 
     private void crush(ServerLevel server) {

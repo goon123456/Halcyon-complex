@@ -11,6 +11,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -70,40 +72,31 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         Minecraft mc = Minecraft.getInstance();
         PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(ending.owner());
         PlayerSkin skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(ending.owner());
-        int slim = skin.model() == PlayerSkin.Model.SLIM ? 1 : 0;
-        if (HIDES[slim] == null) HIDES[slim] = new Hide(slim == 1, bones);
-        Hide hide = HIDES[slim];
-        boolean pack = ShaderPacks.active() || hideShader == null || meltShader == null || InkhoundRenderer.fleshShader == null, melting = scene.kind == Kind.MELT, headless = LastMoments.ownEyes(scene, t);
+        Hide hide = hide(skin);
+        boolean pack = pack(), melting = scene.kind == Kind.MELT, headless = LastMoments.ownEyes(scene, t);
 
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(-ending.getYRot()));
-        Matrix4f view = stack.last().pose();
-        Matrix3f normal = stack.last().normal();
+        PoseStack.Pose at = stack.last();
+        Matrix4f view = at.pose();
+        Matrix3f normal = at.normal();
+        if (scene.kind == Kind.DIGEST) { // whoever is in there is drawn by Gut, for nobody but themselves
+            if (t >= Ending.VOMIT) {
+                bones.skin(pose, view, normal);
+                VertexConsumer out = buffers.getBuffer(pack ? BONES_PACK : BONES);
+                String[] of = {"torso", "torso", "head", "head", "arm_l", "arm_l", "leg_l", "leg_l", "arm_r", "arm_r", "leg_r", "leg_r"};
+                for (int i = 0; i < of.length; i += 2) if (scene.up(i, t)) bones.draw(of[i], out, light);
+            }
+            stack.popPose();
+            super.render(ending, yaw, partial, stack, buffers, light);
+            return;
+        }
         if (!melting || t < Ending.SKIN + 90) {
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
-            hide.skin(pose, bones);
-            Hide.Look look = pack ? plain(scene.look(t, false)) : scene.look(t, false);
-            if (melting) scene.run(hide.rest, hide.skinned, t, false);
-            SeeperRenderer.place(hide.skinned, view, normal);
-            VertexConsumer out = pack ? cut(buffers.getBuffer(PACK.apply(skin.texture()))) : buffers.getBuffer(HIDE.apply(skin.texture()));
-            for (var layer : new java.util.Map[] {hide.under, hide.over}) for (String part : Hide.PARTS)
-                if (!headless || !part.equals("head")) hide.draw((int[]) layer.get(part), out, light, look);
-            if (out instanceof Cut c) c.flush();
+            hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> { if (melting) scene.run(hide.rest, v, t, false); });
         }
-        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82) {
-            flayed.skin(pose, HERE, UPRIGHT);
-            scene.run(flayed.made(), flayed.skinned(), t, true);
-            SeeperRenderer.place(flayed.skinned(), view, normal);
-            VertexConsumer out = pack ? cut(buffers.getBuffer(FLAYED_PACK)) : buffers.getBuffer(FLAYED);
-            Hide.Look look = pack ? plain(scene.look(t, true)) : scene.look(t, true);
-            for (String part : Hide.PARTS) if (!headless || !part.equals("head")) flayed.draw(part, out, light, look);
-            if (out instanceof Cut c) c.flush();
-        }
-        if (melting && t > Ending.FLESH) {
-            bones.skin(pose, view, normal);
-            VertexConsumer out = buffers.getBuffer(pack ? BONES_PACK : BONES);
-            for (String part : Hide.PARTS) if (!headless || !part.equals("head")) bones.draw(part, out, light);
-        }
+        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82) flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> scene.run(flayed.made(), v, t, true));
+        if (melting && t > Ending.FLESH) bones(pose, at, buffers, light, headless);
         for (LastMoments.Stump s : scene.stumps(t)) {
             int bone = bones.bone.get(s.bone());
             Quaternionf turn = pose.globalRotation[bone];
@@ -114,6 +107,84 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         }
         stack.popPose();
         super.render(ending, yaw, partial, stack, buffers, light);
+    }
+
+    private static boolean pack() {
+        return ShaderPacks.active() || hideShader == null || meltShader == null || InkhoundRenderer.fleshShader == null;
+    }
+
+    private static Hide hide(PlayerSkin skin) {
+        int slim = skin.model() == PlayerSkin.Model.SLIM ? 1 : 0;
+        if (HIDES[slim] == null) HIDES[slim] = new Hide(slim == 1, bones);
+        return HIDES[slim];
+    }
+
+    private static void hide(Hide hide, PlayerSkin skin, HoundPose pose, Hide.Look look, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
+        boolean pack = pack();
+        hide.skin(pose, bones);
+        if (pack) look = plain(look);
+        run.accept(hide.skinned);
+        SeeperRenderer.place(hide.skinned, at.pose(), at.normal());
+        VertexConsumer out = pack ? cut(buffers.getBuffer(PACK.apply(skin.texture()))) : buffers.getBuffer(HIDE.apply(skin.texture()));
+        for (var layer : List.of(hide.under, hide.over)) for (String part : Hide.PARTS)
+            if (!headless || !part.equals("head")) hide.draw(layer.get(part), out, light, look);
+        if (out instanceof Cut c) c.flush();
+    }
+
+    private static void flesh(HoundPose pose, Hide.Look look, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
+        boolean pack = pack();
+        flayed.skin(pose, HERE, UPRIGHT);
+        run.accept(flayed.skinned());
+        SeeperRenderer.place(flayed.skinned(), at.pose(), at.normal());
+        VertexConsumer out = pack ? cut(buffers.getBuffer(FLAYED_PACK)) : buffers.getBuffer(FLAYED);
+        if (pack) look = plain(look);
+        for (String part : Hide.PARTS) if (!headless || !part.equals("head")) flayed.draw(part, out, light, look);
+        if (out instanceof Cut c) c.flush();
+    }
+
+    private static void bones(HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless) {
+        bones.skin(pose, at.pose(), at.normal());
+        VertexConsumer out = buffers.getBuffer(pack() ? BONES_PACK : BONES);
+        for (String part : Hide.PARTS) if (!headless || !part.equals("head")) bones.draw(part, out, light);
+    }
+
+    /** Whoever is dead and still in there. */
+    static void digested(LastMoments.Scene scene, float t, PlayerSkin skin, HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless) {
+        Hide hide = hide(skin);
+        hide.pressed = 0;
+        if (t < 100) hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> scene.run(hide.rest, v, t, false));
+        flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> scene.run(flayed.made(), v, t, true));
+        if (t > 95) bones(pose, at, buffers, light, headless);
+    }
+
+    /** Whoever is not dead yet, seen by themselves. Their hands go first. */
+    static void alive(float hurt, PlayerSkin skin, HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light) {
+        Hide.Look whole = new Hide.Look() {
+            @Override
+            public int color(float x, float y, float z) {
+                float gone = hurt * (15 - LastMoments.Scene.late(x, y) * 1.6f) / 62;
+                return (int) (255 * Math.max(0, gone)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+            }
+
+            @Override
+            public int mark(float x, float y, float z) {
+                return 0;
+            }
+        }, raw = new Hide.Look() {
+            @Override
+            public int color(float x, float y, float z) {
+                return (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+            }
+
+            @Override
+            public int mark(float x, float y, float z) {
+                return 0;
+            }
+        };
+        Hide hide = hide(skin);
+        hide.pressed = 0;
+        if (hurt > 0.05f) flesh(pose, raw, at, buffers, light, true, v -> {});
+        hide(hide, skin, pose, whole, at, buffers, light, true, v -> {});
     }
 
     /** With a shader pack there is only the ordinary look, so what is going goes a triangle at a time. */

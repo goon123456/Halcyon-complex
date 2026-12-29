@@ -6,6 +6,7 @@ import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
+import com.halcyon.entity.Swallower;
 import com.halcyon.entity.Viper;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -48,6 +49,10 @@ public final class Noise {
         for (Butcher butcher : level.getEntitiesOfClass(Butcher.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
             double d = butcher.position().distanceTo(pos);
             if (d <= radius) butcher.hear(pos, (float) (1 - d / radius), source);
+        }
+        for (Swallower s : level.getEntitiesOfClass(Swallower.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
+            double d = s.position().distanceTo(pos);
+            if (d <= radius) s.hear(pos, (float) (1 - d / radius), source);
         }
         echoes(level, pos, radius, source);
     }

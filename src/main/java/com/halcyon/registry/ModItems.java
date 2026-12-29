@@ -34,6 +34,13 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> REEF_EGG = ITEMS.register("reef_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.REEF, 0x2C4854, 0xD9583F, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> ANACONDA_EGG = ITEMS.register("anaconda_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.ANACONDA, 0x3A4020, 0xD98A1E, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> GULLET_EGG = ITEMS.register("gullet_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.GULLET, 0x9C5A50, 0x5A0F14, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> GLUTTON_EGG = ITEMS.register("glutton_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.GLUTTON, 0xA58A62, 0xB84A44, new Item.Properties()));
+
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(INKHOUND_EGG);
@@ -44,6 +51,9 @@ public final class ModItems {
             event.accept(ROSEMAW_EGG);
             event.accept(NOCTURNAL_EGG);
             event.accept(REEF_EGG);
+            event.accept(ANACONDA_EGG);
+            event.accept(GULLET_EGG);
+            event.accept(GLUTTON_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);

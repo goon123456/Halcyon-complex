@@ -114,6 +114,29 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_BAD = register("prompt.bad");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_KICK = register("prompt.kick");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_HISS = register("anaconda.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_SLIDE = register("anaconda.slide");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_STRIKE = register("anaconda.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_HURT = register("anaconda.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_DEATH = register("anaconda.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_RUMBLE = register("gullet.rumble");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_ERUPT = register("gullet.erupt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_ROAR = register("gullet.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_HURT = register("gullet.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_DEATH = register("gullet.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_CROAK = register("glutton.croak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_STEP = register("glutton.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_TONGUE = register("glutton.tongue");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_HURT = register("glutton.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_DEATH = register("glutton.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_GULP = register("stomach.gulp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_GURGLE = register("stomach.gurgle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_INSIDE = register("stomach.inside");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_SCREAM = register("stomach.scream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_VOMIT = register("stomach.vomit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_BELCH = register("stomach.belch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_DIGEST = register("ending.digest");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));
     }

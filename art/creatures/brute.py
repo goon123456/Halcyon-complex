@@ -69,13 +69,13 @@ def sample(clips, name):
 def par(fn, *A): return np.concatenate(list(ThreadPoolExecutor(4).map(lambda i: fn(*(a[i] for a in A)), np.array_split(np.arange(len(A[0])), 16))))
 def R_(t): t = np.clip(t, 0, 1); return t*t*(3-2*t)
 def mix(a, b, t): t = np.clip(t, 0, 1)[:,None]; return np.asarray(a)*(1-t)+np.asarray(b)*t
-def build(name, out, layers, tris, paint, near, detail, size=2048, keep=None, blend=.0014):
+def build(name, out, layers, tris, paint, near, detail, size=2048, keep=None, blend=.0014, cut=None):
     """layers: volumes. paint(P, N, w, ao) gives colour, roughness, softness and glow; detail(i, P) is the fine relief of layer i."""
     from bake import surface, lowpoly, raster, vertex_normals, chunks, settle, occlusion, image, bump
     from field import Field
     t0 = time.time(); say = lambda *a: print(round(time.time()-t0, 1), *a, flush=True)
     class All: lo, h = layers[0].lo, layers[0].h; d = np.minimum.reduce([f.d for f in layers]); at = Field.at; normal = Field.normal
-    f = All(); v, t = surface(f, 250); say("dense", len(t)); p, tri, uv = lowpoly(name, v, t, tris, keep, near); n = vertex_normals(f, p, tri); m, P, N, T, B = raster(p, n, tri, uv, size); say("low", len(tri), "texels", len(P))
+    f = All(); v, t = surface(f, 250); say("dense", len(t)); p, tri, uv = lowpoly(name, v, t, tris, keep, near, cut); n = vertex_normals(f, p, tri); m, P, N, T, B = raster(p, n, tri, uv, size); say("low", len(tri), "texels", len(P))
     P = chunks(lambda q: settle(f, q), P); s = np.stack([chunks(x.at, P) for x in layers], 1); w = np.exp(-(s-s.min(1, keepdims=True))/blend); w /= w.sum(1, keepdims=True); Q = 0
     for i in range(len(layers)): Q = Q+par(lambda q: bump(q, f.normal(q, f.h*1.1), lambda x: detail(i, x), .0016), P)*w[:,i:i+1]
     Q = np.where(np.isfinite(Q).all(1, keepdims=True) & (np.linalg.norm(Q, axis=1, keepdims=True) > .1), Q, N); Q /= np.linalg.norm(Q, axis=1, keepdims=True); ao = par(lambda q, k: occlusion(f, q, k, (.010,.028,.070), 1.0), P, Q); say("surface")
@@ -106,7 +106,7 @@ def put(rig, w, name, k): k = np.clip(k, 0, 1); w[:] = w*(1-k)[:,None]; w[:,rig.
 
 def export(name, out, rig, d, w, groups, clips):
     """groups: {name: mask over triangles}."""
-    V, n, tri, uv = d["p"], d["n"], d["t"], d["uv"].reshape(-1,2); nb = len(rig.names); top = np.argsort(-w, 1)[:,:4]; tw = np.take_along_axis(w, top, 1); tw /= tw.sum(1, keepdims=True); bw = np.floor(tw*255).astype(int); bw[:,0] += 255-bw.sum(1)
+    V, n, tri, uv = d["p"], d["n"], d["t"], d["uv"].reshape(-1,2); nb = len(rig.names); w = np.pad(w, ((0,0),(0,max(0,4-nb)))); top = np.argsort(-w, 1)[:,:4]; tw = np.take_along_axis(w, top, 1); top = np.minimum(top, nb-1); tw /= tw.sum(1, keepdims=True); bw = np.floor(tw*255).astype(int); bw[:,0] += 255-bw.sum(1)
     key = np.c_[tri.ravel(), np.round(uv*16384)].astype(np.int64); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); v = tri.ravel()[first]; inv = inv.reshape(-1,3)
     r = np.zeros(len(v), np.dtype([("f","<f4",8),("b","u1",4),("w","u1",4)])); r["f"] = np.c_[V[v], n[v], uv[first]]; r["b"] = top[v]; r["w"] = bw[v]
     b = bytearray(b"HMDL"); s_ = lambda t: struct.pack("<H", len(t))+t.encode(); b += struct.pack("<i", nb)
@@ -126,9 +126,10 @@ def sheet(name, out, rig, clips, shots, to, size=420, extra=None):
     def tex(e, data): t = N.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(TX+e+".png"); t.image.colorspace_settings.name = "Non-Color" if data else "sRGB"; t.image.alpha_mode = "CHANNEL_PACKED"; return t
     c = tex("", 0); K.new(c.outputs[0], b.inputs["Base Color"]); s = N.new("ShaderNodeSeparateColor"); K.new(tex("_s", 1).outputs[0], s.inputs[0]); i = N.new("ShaderNodeMath"); i.operation = "SUBTRACT"; i.inputs[0].default_value = 1; K.new(s.outputs[0], i.inputs[1]); K.new(i.outputs[0], b.inputs["Roughness"]); nm = N.new("ShaderNodeNormalMap"); nx = tex("_n", 1); sp = N.new("ShaderNodeSeparateColor"); K.new(nx.outputs[0], sp.inputs[0]); inv = N.new("ShaderNodeMath"); inv.operation = "SUBTRACT"; inv.inputs[0].default_value = 1; K.new(sp.outputs[1], inv.inputs[1]); cb = N.new("ShaderNodeCombineColor"); K.new(sp.outputs[0], cb.inputs[0]); K.new(inv.outputs[0], cb.inputs[1]); cb.inputs[2].default_value = 1; K.new(cb.outputs[0], nm.inputs["Color"]); K.new(nm.outputs[0], b.inputs["Normal"])
     me = bpy.data.meshes.new(name); me.from_pydata(np.zeros((len(d["p"]),3)).tolist(), [], d["tri"].tolist()); u = me.uv_layers.new(name="u"); q = d["uv"][d["tri"].ravel()].copy(); q[:,1] = 1-q[:,1]; u.data.foreach_set("uv", q.astype(np.float32).ravel()); me.shade_smooth(); me.materials.append(m); sc.collection.objects.link(bpy.data.objects.new(name, me))
-    bpy.ops.mesh.primitive_plane_add(size=30); g = bpy.data.materials.new("g"); g.use_nodes = True; g.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.12,.12,.12,1); bpy.context.object.data.materials.append(g); skin = bpy.data.materials.new("sk"); skin.use_nodes = True; skin.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.45,.25,.16,1)
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0,0,float(os.environ.get("FLOOR", 0)))); g = bpy.data.materials.new("g"); g.use_nodes = True; g.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.12,.12,.12,1); bpy.context.object.data.materials.append(g); skin = bpy.data.materials.new("sk"); skin.use_nodes = True; skin.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.45,.25,.16,1)
     def light(loc, e, s, c): l = bpy.data.lights.new("l","AREA"); l.energy = e; l.size = s; l.color = c; x = bpy.data.objects.new("l", l); x.location = loc; x.rotation_euler = (Vector((0,0,1.4))-Vector(loc)).to_track_quat("-Z","Y").to_euler(); sc.collection.objects.link(x)
     light((2.5,-3.5,3.8), 380, 1.2, (1,.95,.88)); light((-3.6,-1.8,2), 130, 1.6, (.7,.8,1)); light((.8,3.6,3.2), 330, 1.2, (.8,.9,1)); wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True; wd.node_tree.nodes["Background"].inputs[0].default_value = (.07,.075,.09,1)
+    if "LAMP" in os.environ: l = bpy.data.lights.new("p","POINT"); l.energy = 22; l.shadow_soft_size = .2; x = bpy.data.objects.new("p", l); x.location = (0,0,.25); sc.collection.objects.link(x)          # for the inside of something
     cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); sc.collection.objects.link(co); sc.camera = co; sc.render.engine = "CYCLES"; sc.cycles.samples = 8; sc.cycles.use_denoising = True; sc.view_settings.view_transform = "AgX"; sc.render.resolution_x = sc.render.resolution_y = size; ims = []; tmp = []
     for shot in shots.split(","):
         nm_, t, *vw = shot.split(":"); P = clips[nm_][0](float(t)); R, T = rig.solve(P.q, P.root); v = 0

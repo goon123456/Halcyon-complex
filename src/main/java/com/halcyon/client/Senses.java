@@ -7,6 +7,7 @@ import com.halcyon.entity.Inkhound.State;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
+import com.halcyon.entity.Swallower;
 import com.halcyon.entity.Viper;
 import com.halcyon.hunt.Scent;
 import com.halcyon.hunt.Venom;
@@ -164,6 +165,8 @@ public final class Senses {
             if (r.isAlive() && r.isOpen()) near = Math.max(near, 0.8f * (1 - r.distanceTo(player) / 16));
         for (Butcher b : mc.level.getEntitiesOfClass(Butcher.class, player.getBoundingBox().inflate(32))) // being watched is felt too, a little
             if (b.isAlive() && b.state().ordinal() >= Butcher.State.WATCH.ordinal()) near = Math.max(near, (b.state().ordinal() >= Butcher.State.CHASE.ordinal() ? 1 : 0.45f) * (1 - b.distanceTo(player) / 34));
+        for (Swallower s : mc.level.getEntitiesOfClass(Swallower.class, player.getBoundingBox().inflate(32)))
+            if (s.isAlive() && s.state().ordinal() >= Swallower.State.HUNT.ordinal()) near = Math.max(near, 1 - s.distanceTo(player) / 34);
         threat += (near - threat) * 0.05f;
 
         LivingEntity h = holder();
@@ -257,7 +260,7 @@ public final class Senses {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         float t = player.tickCount + (float) event.getPartialTick(), partial = (float) event.getPartialTick();
-        float sway = infectionShown(partial) * 2.2f + venom(partial) * 3.4f, shake = goreShown(partial) * 2.4f + ringing(partial) * ringing(partial) * 2.6f + (player.getVehicle() instanceof Echo || player.getVehicle() instanceof Butcher ? 0.8f : 0) + (holder() instanceof Viper ? 0.7f : 0) + (holder() instanceof Inkhound ? 2.2f : 0);
+        float sway = infectionShown(partial) * 2.2f + venom(partial) * 3.4f, shake = goreShown(partial) * 2.4f + ringing(partial) * ringing(partial) * 2.6f + (player.getVehicle() instanceof Echo || player.getVehicle() instanceof Butcher || player.getVehicle() instanceof Swallower ? 0.8f : 0) + (holder() instanceof Viper ? 0.7f : 0) + (holder() instanceof Inkhound ? 2.2f : 0);
         event.setRoll(event.getRoll() + Mth.sin(t * 0.045f) * sway * 1.6f + Mth.sin(t * 0.11f) * inside(partial) * 7 + Mth.sin(t * 2.1f) * shake + (holder() instanceof Inkhound ? 11 : 0));
         event.setPitch(event.getPitch() + Mth.sin(t * 0.06f) * sway * 0.4f + Mth.sin(t * 2.7f + 1) * shake * 0.5f);
         event.setYaw(event.getYaw() + Mth.sin(t * 2.3f + 2) * shake * 0.5f);

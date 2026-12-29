@@ -1,0 +1,77 @@
+# Pictures of the three that swallow people, and of a swallowed one from outside.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 6000
+summon halcyon:anaconda ~0 ~ ~5 {NoAI:1b,Rotation:[150f,0f],Pose:"LURK",Tags:["a1"]}
+look 0 14
+wait 45
+shot s_anaconda_l
+tp @e[tag=a1] ~ 0 ~-60
+wait 3
+summon halcyon:anaconda ~1.5 ~ ~4.5 {NoAI:1b,Rotation:[200f,0f],Pose:"HUNT",Tags:["a2"]}
+look 0 8
+wait 45
+shot s_anaconda_h
+tp @e[tag=a2] ~ 0 ~-60
+wait 3
+summon halcyon:anaconda ~0 ~ ~3 {NoAI:1b,Rotation:[180f,0f],Pose:"WIND",Tags:["a3"]}
+look 0 4
+wait 45
+shot s_anaconda_w
+tp @e[tag=a3] ~ 0 ~-60
+wait 3
+summon halcyon:anaconda ~0 ~ ~5 {NoAI:1b,Rotation:[120f,0f],Pose:"DIGEST",Tags:["a4"]}
+look 0 14
+wait 45
+shot s_anaconda_d
+tp @e[tag=a4] ~ 0 ~-60
+wait 3
+summon halcyon:gullet ~0 ~ ~3.6 {NoAI:1b,Rotation:[180f,0f],Pose:"LUNGE",Tags:["a5"]}
+look 0 -4
+wait 45
+shot s_gullet_l
+tp @e[tag=a5] ~ 0 ~-60
+wait 3
+summon halcyon:gullet ~0 ~ ~4 {NoAI:1b,Rotation:[200f,0f],Pose:"RECOVER",Tags:["a6"]}
+look 0 0
+wait 45
+shot s_gullet_r
+tp @e[tag=a6] ~ 0 ~-60
+wait 3
+summon halcyon:gullet ~1 ~ ~4 {NoAI:1b,Rotation:[230f,0f],Pose:"DIGEST",Tags:["a7"]}
+look 0 4
+wait 45
+shot s_gullet_d
+tp @e[tag=a7] ~ 0 ~-60
+wait 3
+summon halcyon:glutton ~0 ~ ~3 {NoAI:1b,Rotation:[180f,0f],Pose:"LURK",Tags:["a8"]}
+look 0 2
+wait 45
+shot s_glutton_l
+tp @e[tag=a8] ~ 0 ~-60
+wait 3
+summon halcyon:glutton ~2.4 ~ ~3 {NoAI:1b,Rotation:[90f,0f],Pose:"LUNGE",Tags:["a9"]}
+look 0 2
+wait 45
+shot s_glutton_t
+tp @e[tag=a9] ~ 0 ~-60
+wait 3
+summon halcyon:glutton ~0 ~ ~3 {NoAI:1b,Rotation:[215f,0f],Pose:"DIGEST",Tags:["a10"]}
+look 0 4
+wait 45
+shot s_glutton_d
+tp @e[tag=a10] ~ 0 ~-60
+wait 3
+quit

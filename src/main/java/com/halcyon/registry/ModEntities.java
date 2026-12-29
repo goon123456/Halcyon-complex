@@ -1,8 +1,11 @@
 package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
+import com.halcyon.entity.Anaconda;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Ending;
+import com.halcyon.entity.Glutton;
+import com.halcyon.entity.Gullet;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Nocturnal;
@@ -63,6 +66,19 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Ending>> ENDING = ENTITIES.register("ending",
             () -> EntityType.Builder.<Ending>of(Ending::new, MobCategory.MISC)
                     .sized(0.6f, 0.4f).fireImmune().clientTrackingRange(6).updateInterval(20).build("ending"));
+
+    /** Twelve blocks long, and all of it fits down a tunnel one block wide. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Anaconda>> ANACONDA = ENTITIES.register("anaconda",
+            () -> EntityType.Builder.of(Anaconda::new, MobCategory.MONSTER)
+                    .sized(0.95f, 0.9f).eyeHeight(0.7f).clientTrackingRange(8).updateInterval(1).build("anaconda"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Gullet>> GULLET = ENTITIES.register("gullet",
+            () -> EntityType.Builder.of(Gullet::new, MobCategory.MONSTER)
+                    .sized(0.95f, 0.9f).eyeHeight(0.7f).clientTrackingRange(8).updateInterval(1).build("gullet"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Glutton>> GLUTTON = ENTITIES.register("glutton",
+            () -> EntityType.Builder.of(Glutton::new, MobCategory.MONSTER)
+                    .sized(1.35f, 1.95f).eyeHeight(1.8f).clientTrackingRange(8).updateInterval(1).build("glutton"));
 
     private ModEntities() {}
 }

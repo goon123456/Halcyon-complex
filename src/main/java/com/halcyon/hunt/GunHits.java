@@ -10,6 +10,8 @@ import com.halcyon.entity.MothPart;
 import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.SeeperPart;
+import com.halcyon.entity.Swallower;
+import com.halcyon.entity.SwallowerPart;
 import com.halcyon.entity.Viper;
 import com.halcyon.entity.ViperPart;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
@@ -41,6 +43,14 @@ public final class GunHits {
             Vec3 dir = event.getBullet().getDeltaMovement();
             if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
             float share = butcher.shot(event.getBullet().position(), dir.normalize());
+            event.setHeadshot(share > 1);
+            event.setBaseAmount(event.getBaseAmount() * Math.min(1, share));
+            return;
+        }
+        if ((hurt instanceof SwallowerPart p ? p.getParent() : hurt) instanceof Swallower swallower) {
+            Vec3 dir = event.getBullet().getDeltaMovement();
+            if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
+            float share = swallower.shot(event.getBullet().position(), dir.normalize());
             event.setHeadshot(share > 1);
             event.setBaseAmount(event.getBaseAmount() * Math.min(1, share));
             return;

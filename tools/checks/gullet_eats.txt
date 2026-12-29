@@ -1,0 +1,57 @@
+# The gullet hunts, the player fails everything, and the whole scene is seen from inside and out.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+play off
+summon halcyon:gullet ~ ~ ~10 {Rotation:[180f,0f]}
+until HUNT 200
+key sprint on
+key forward on
+wait 8
+key forward off
+key sprint off
+until WIND 300
+shot e_gullet_wind
+until JAWS 400
+wait 8
+shot e_gullet_jaws
+until DIGEST 300
+wait 26
+shot e_gullet_in1
+log
+wait 60
+shot e_gullet_in2
+until ENDING30 700
+shot e_gullet_end030
+until ENDING55 200
+shot e_gullet_end055
+until ENDING90 200
+shot e_gullet_end090
+until ENDING120 200
+shot e_gullet_end120
+until ENDING142 200
+shot e_gullet_end142
+until ENDING160 200
+shot e_gullet_end160
+until ENDING182 200
+shot e_gullet_end182
+until ENDING196 200
+shot e_gullet_end196
+until ENDING225 200
+shot e_gullet_end225
+wait 60
+log
+quit

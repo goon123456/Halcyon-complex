@@ -38,6 +38,9 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ROSEMAW.get(), RosemawRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.NOCTURNAL.get(), c -> new ButcherRenderer<>(c, "nocturnal", 0.6f)));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.REEF.get(), c -> new ButcherRenderer<>(c, "reef", 0.9f)));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ANACONDA.get(), c -> new SerpentRenderer<>(c, "anaconda")));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.GULLET.get(), c -> new SerpentRenderer<>(c, "gullet")));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.GLUTTON.get(), GluttonRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.REMAINS.get(), RemainsRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ENDING.get(), EndingRenderer::new));
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
@@ -68,6 +71,12 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(LastMoments::onHand);
         NeoForge.EVENT_BUS.addListener(LastMoments::onScreen);
         NeoForge.EVENT_BUS.addListener(LastMoments::onPlayer);
+        NeoForge.EVENT_BUS.addListener(Gut::onStage);
+        NeoForge.EVENT_BUS.addListener(Gut::onTick);
+        NeoForge.EVENT_BUS.addListener(Gut::onHand);
+        NeoForge.EVENT_BUS.addListener(Gut::onGui);
+        NeoForge.EVENT_BUS.addListener(Gut::onPlayer);
+        NeoForge.EVENT_BUS.addListener(Gut::afterPlayer);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
         NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
         String shots = System.getProperty("halcyon.shots");
@@ -88,6 +97,8 @@ public class HalcyonClient {
                     shader -> EndingRenderer.hideShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("melt"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> EndingRenderer.meltShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("acid"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> Gut.acidShader = shader);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
