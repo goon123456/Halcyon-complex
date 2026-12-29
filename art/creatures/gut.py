@@ -33,9 +33,9 @@ def make(h):
     for i in range(6): c = f(-.10,-1.18+.075*i,.03); bone.chain([c+[np.cos(t)*.17,np.sin(t)*.13+.01*i,.05*np.sin(t*2)] for t in np.linspace(.15,2.6,12)], [.0105]*12, .006)
     for i in range(8): bone.ell(f(-.27+.004*i,-1.18+.055*i,.035), (.026,.022,.019), .008)
     # ---- ropes of it hanging from the roof
-    for i in range(30):
-        a = rng.normal(0,.75); zz = rng.uniform(-1.25,1.15); o, F = wall(a, zz, .99); L = rng.uniform(.10,.42)*high(zz); slime.chain([o-F[:,2]*.02,o+A([0,-L*.35,0]),o+A([rng.uniform(-.02,.02),-L*.8,0]),o+A([rng.uniform(-.02,.02),-L,0])], [.028,.009,.007,.013], .014)
-    for i in range(7): a = rng.uniform(.5,1.2); zz = rng.uniform(-1.1,.9); p, q = wall(a,zz,.99)[0], wall(-a+rng.uniform(-.3,.3),zz+rng.uniform(-.2,.2),.99)[0]; slime.chain([p*(1-t)+q*t-A([0,.42*np.sin(np.pi*t)*rng.uniform(.6,1),0]) for t in np.linspace(0,1,12)], [.026,.016,.010,.008,.007,.006,.006,.007,.008,.010,.016,.026], .014)
+    for i in range(18):
+        a = rng.normal(0,.75); zz = rng.uniform(-1.25,1.15); o, F = wall(a, zz, .99); L = rng.uniform(.07,.24)*high(zz); slime.chain([o-F[:,2]*.03,o+A([0,-L*.18,0]),o+A([0,-L*.45,0]),o+A([0,-L*.75,0]),o+A([0,-L,0])], [.060,.030,.016,.012,.020], .02)
+    for i in range(5): a = rng.uniform(.5,1.2); zz = rng.uniform(-1.1,.9); p, q = wall(a,zz,.99)[0], wall(-a+rng.uniform(-.3,.3),zz+rng.uniform(-.2,.2),.99)[0]; slime.chain([p*(1-t)+q*t-A([0,.42*np.sin(np.pi*t)*rng.uniform(.6,1),0]) for t in np.linspace(0,1,12)], [.060,.030,.017,.012,.010,.009,.009,.010,.012,.017,.030,.060], .02)
     i, p = raw.near(.09); a = np.arctan2(p[:,0]/wide(p[:,2]), (p[:,1]-mid(p[:,2]))/high(p[:,2])); inn = (np.hypot(p[:,0]/wide(p[:,2]), (p[:,1]-mid(p[:,2]))/high(p[:,2])) < 1.06)
     fold = 1-2*np.abs(fbm(np.stack([np.sin(a)*.62,np.cos(a)*.62,p[:,2]*.30+.10*fbm(p,.30,5)],1), .105, 280)); raw.d[i] -= inn*(.052*np.clip(fold+.25,0,1.25)+.012*fbm(p, .09, 282)+.004*fbm(p, .03, 283)); i, p = bone.near(.03); bone.d[i] -= .0022*fbm(p, .022, 75)
     return [raw, bone, slime]
@@ -43,7 +43,7 @@ def detail(i, q): return [lambda q: .0030*(1-2*np.abs(fbm(q, .024, 42)))+.0011*f
 def paint(P, N, w, ao, s):
     x, y, z = P.T; n1, n2, n3 = fbm(P, .34, 10), fbm(P, .018, 14), fbm(P, .070, 19); low = np.clip((-.28-y)/.35, 0, 1)
     ra = mix((.47,.135,.115), (.20,.022,.028), .45+.8*n1+.6*n3); vein = np.clip(1-np.abs(fbm(P, .13, 18))*14,0,1)*np.clip(fbm(P, .35, 22)*2+.7,0,1); ra = mix(ra, (.11,.008,.030), .65*vein); ra = mix(ra, (.60,.36,.24), .45*np.clip(fbm(P,.05,93)*3-.4,0,1)); ra = mix(ra, (.43,.33,.075), .55*np.clip(fbm(P,(.09,.20,.09),95)*2.4+low-.25,0,1)); ra = mix(ra, (.055,.006,.008), np.clip(1.15-ao*1.3,0,1)); ra = mix(ra, (.040,.003,.004), R_((z-1.38)/.25)); near = np.exp(-np.maximum(s[:,1],0)/.02); ra = mix(ra, (.20,.012,.010), .5*near)
-    bo = mix((.62,.52,.33), (.33,.17,.060), .35+.9*n2+.6*n3); bo = mix(bo, (.24,.025,.018), np.clip(fbm(P,.05,61)*3-.2,0,1)*.85); sl = mix((.50,.42,.17), (.42,.20,.12), .5+n3)
+    bo = mix((.62,.52,.33), (.33,.17,.060), .35+.9*n2+.6*n3); bo = mix(bo, (.24,.025,.018), np.clip(fbm(P,.05,61)*3-.2,0,1)*.85); sl = mix((.33,.13,.060), (.27,.050,.040), .5+n3)
     col = w[:,:1]*ra+w[:,1:2]*bo+w[:,2:3]*sl; return col, np.clip(w@A([.13,.26,.07])+.09*n2,.04,1), np.clip(w@A([.95,.25,.9]),0,1), np.zeros(len(P))
 if __name__ == "__main__":
     what, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True); inner = lambda p: np.hypot(p[:,0]/wide(p[:,2]), (p[:,1]-mid(p[:,2]))/high(p[:,2])) < 1.05

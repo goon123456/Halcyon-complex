@@ -48,6 +48,7 @@ until ENDING160 200
 shot e_glutton_end160
 until ENDING182 200
 shot e_glutton_end182
+log
 until ENDING196 200
 shot e_glutton_end196
 until ENDING225 200

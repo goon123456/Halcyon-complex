@@ -79,6 +79,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Gut::onTick);
         NeoForge.EVENT_BUS.addListener(Gut::onHand);
         NeoForge.EVENT_BUS.addListener(Gut::onGui);
+        NeoForge.EVENT_BUS.addListener(Gut::onLayer);
         NeoForge.EVENT_BUS.addListener(Gut::onPlayer);
         NeoForge.EVENT_BUS.addListener(Gut::afterPlayer);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onTick);

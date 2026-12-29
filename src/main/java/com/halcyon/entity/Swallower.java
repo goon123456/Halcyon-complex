@@ -79,9 +79,9 @@ public abstract class Swallower extends Monster {
     /** How long someone is on their way down, and when they come up again. The clips "gulp" and "spit" in glutton.py have the same times. */
     public static final int GULP = 60, RETCH = 22, SPIT = 40;
     public static final ResourceKey<DamageType> DIGESTED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("digested"));
-    private static final float GRIP = 26, KICK = 62, PAIN = 90;
+    private static final float GRIP = 26, KICK = 44, PAIN = 90;
     private static final int STUN = 80, SATED = 900;
-    private static final DustParticleOptions SLIME = new DustParticleOptions(new Vector3f(0.62f, 0.58f, 0.22f), 1.3f);
+    private static final DustParticleOptions SLIME = new DustParticleOptions(new Vector3f(0.60f, 0.44f, 0.16f), 1.1f);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Swallower.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PREY = SynchedEntityData.defineId(Swallower.class, EntityDataSerializers.INT);
 
@@ -380,7 +380,7 @@ public abstract class Swallower extends Monster {
             vomit();
             return;
         }
-        grip = Math.min(KICK, grip + 0.10f);
+        grip = Math.min(KICK, grip + 0.08f);
         if (stateTicks % 46 == 30) playSound(ModSounds.STOMACH_GURGLE.get(), 1.7f, pitch());
         if (stateTicks % 64 == 10) Ending.voice(this, ModSounds.STOMACH_SCREAM.get(), 1.9f, 0.96f + 0.1f * random.nextFloat());
         if (stateTicks % 17 != 0) return;
@@ -470,7 +470,7 @@ public abstract class Swallower extends Monster {
     @Override
     protected void positionRider(Entity rider, MoveFunction move) {
         int age = level().isClientSide ? clientStateAge : stateTicks;
-        Vec3 mouth = toWorld(mouth()).add(0, -0.95, 0), belly = position().add(0, 0.15, 0);
+        Vec3 mouth = toWorld(mouth().add(down().scale(-0.10))).add(0, -1.60, 0), belly = position().add(0, 0.15, 0);
         double in = switch (state()) {
             case GULP -> Mth.clamp((age - 8) / 40.0, 0, 1);
             case DIGEST -> 1;

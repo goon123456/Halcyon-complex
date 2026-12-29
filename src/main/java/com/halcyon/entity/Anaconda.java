@@ -59,7 +59,7 @@ public class Anaconda extends Serpent {
     @Override
     protected Hold hold(State s) {
         return switch (s) {
-            case LURK -> new Hold(0.42f, 0.55f, 0, 0, 0.12f);
+            case LURK -> new Hold(1.02f, 0.80f, -6, 0, 0.12f);
             case ROAM -> new Hold(0.40f, 0.85f, 2, 0, 0.15f);
             case HUNT -> new Hold(0.62f, 0.90f, 6, 0.06f, 0.18f);
             case WIND, REEL -> new Hold(1.25f, 0.10f, 18, 0.80f, 0.22f);
@@ -67,7 +67,7 @@ public class Anaconda extends Serpent {
             case RECOVER -> new Hold(0.38f, 1.10f, -6, 0.45f, 0.3f);
             case JAWS -> new Hold(1.15f, 0.90f, 6, 0.62f, 0.6f);
             case GULP -> new Hold(1.45f, 0.75f, 34, 0.50f, 0.2f);
-            case DIGEST -> new Hold(0.44f, 0.75f, 0, 0.04f, 0.10f);
+            case DIGEST -> new Hold(1.05f, 0.85f, -6, 0.04f, 0.10f);
             case SPIT -> new Hold(0.85f, 1.05f, -14, 1, 0.35f);
             case STUNNED -> new Hold(0.30f, 1.00f, -10, 0.40f, 0.4f);
         };
@@ -154,12 +154,14 @@ public class Anaconda extends Serpent {
 
     private void lunge() {
         getNavigation().stop();
-        Vec3 jaws = toWorld(mouth());
-        if (!dodged && stateTicks > 1) for (Player p : level().players())
-            if (prey(p) && !p.isPassenger() && p.getBoundingBox().inflate(0.55).contains(jaws.x, net.minecraft.util.Mth.clamp(jaws.y, p.getY(), p.getY() + 1.8), jaws.z) && Math.abs(p.getY() - getY()) < 2.2) {
+        if (!dodged && stateTicks > 1) for (Player p : level().players()) {
+            Vec3 to = p.position().subtract(position());
+            double along = to.dot(aim), beside = to.subtract(aim.scale(along)).horizontalDistance();
+            if (prey(p) && !p.isPassenger() && beside < 0.85 && along > -0.3 && along < mouth().z + 0.6 && Math.abs(to.y) < 2.2) {
                 take(p);
                 return;
             }
+        }
         if (stateTicks > 6 || horizontalCollision && stateTicks > 2) {
             Prompts.cancel(this);
             cooldown = dodged ? 60 : 30;

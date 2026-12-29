@@ -31,9 +31,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -108,6 +110,7 @@ public final class Gut {
         else if (player.isDeadOrDying() && !LastMoments.dying() && linger-- > 0) now = true; // the Ending has not reached us yet
         age = now == in ? age + 1 : 0;
         in = now;
+        if (s != null && s.state() == State.JAWS) mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false); // not how one gets off this
         if (s != null) { // it goes in head first, and there is not much to look at but the way out
             boolean down = s.state() == State.JAWS || s.state() == State.GULP && !in;
             Vec3 to = down ? s.down().yRot(-s.yBodyRot * Mth.DEG_TO_RAD) : Vec3.directionFromRotation(-6, s.yBodyRot + 180);
@@ -121,6 +124,11 @@ public final class Gut {
             sound = 74;
             mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.STOMACH_INSIDE.get(), 1f, 1f));
         }
+    }
+
+    /** Its hearts are no business of theirs. */
+    static void onLayer(RenderGuiLayerEvent.Pre event) {
+        if (event.getName().equals(VanillaGuiLayers.VEHICLE_HEALTH) && around() != null) event.setCanceled(true);
     }
 
     static void onHand(RenderHandEvent event) {
@@ -197,7 +205,7 @@ public final class Gut {
         pose.solve();
         for (int s = 1; s >= -1; s -= 2) {
             float up = 0.40f + 0.05f * Mth.sin(t * 0.9f + s), way = 0.05f * Mth.sin(t * 0.55f + s * 2);
-            LastMoments.hand(pose, s > 0, s * 0.27f, up, 0.02f + way, push);
+            LastMoments.hand(pose, s > 0, s * 0.37f, up, 0.16f + way, push);
             float tremble = 0.012f * Mth.sin(t * 2.1f + s);
             LastMoments.hand(pose, s > 0, s * 0.15f + tremble, 0.17f + tremble + 0.02f * Mth.sin(t * 0.13f + s), -0.13f, face);
         }
