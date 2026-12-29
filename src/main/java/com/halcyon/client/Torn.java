@@ -106,6 +106,8 @@ public final class Torn {
             t.apart = b.clientStateAge >= t.tear;
         }
         ALL.values().removeIf(t -> !t.tick(mc.level));
+        Torn before = ALL.get(mc.player.getUUID());
+        if (before != null && before.clock > before.tear + OVER && !mc.player.isDeadOrDying()) before.by = null; // that was another life, and the next death may be a different one
         Torn mine = mine();
         if (mine != null && mc.player.deathTime > 8 && mine.clock < mine.tear + OVER) mc.player.deathTime = 8;
         if (kept != null && (mine == null || mine.clock >= mine.tear + OVER)) {

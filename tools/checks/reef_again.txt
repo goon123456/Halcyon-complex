@@ -1,0 +1,33 @@
+# The Reef twice on Hard: once, then again next to what is left of the first time. Both have to be seen.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+gamerule spawnRadius 0
+fill ~-12 199 ~-12 ~12 204 ~12 deepslate_tiles hollow
+fill ~-11 204 ~-11 ~11 204 ~11 air
+tp @s ~ 200 ~ 0 5
+setworldspawn ~ 200 ~
+spawnpoint @s ~ 200 ~ 0
+wait 40
+time set 6000
+play off
+summon halcyon:reef ~ ~ ~7 {Rotation:[180f,0f]}
+until KILL 900
+wait 38
+shot reef_again_1
+log
+wait 110
+log
+kill @e[type=halcyon:reef]
+respawn
+wait 80
+summon halcyon:reef ~ ~ ~7 {Rotation:[180f,0f]}
+until KILL 900
+wait 38
+shot reef_again_2
+log
+quit

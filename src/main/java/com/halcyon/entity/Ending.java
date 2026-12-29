@@ -1,5 +1,6 @@
 package com.halcyon.entity;
 
+import com.halcyon.Halcyon;
 import com.halcyon.blood.Blood;
 import com.halcyon.network.GorePayload;
 import com.halcyon.registry.ModEntities;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -20,14 +22,17 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -88,6 +93,16 @@ public class Ending extends Entity {
     public Ending(EntityType<? extends Ending> type, Level level) {
         super(type, level);
         noCulling = true;
+    }
+
+    /**
+     * An ordinary blow from any of them leaves someone half a heart, so that what kills them is always the part that can be seen.
+     * They ask for that much themselves, but Hard difficulty and other mods add to it afterwards, so this has the last word.
+     */
+    public static void onBlow(LivingDamageEvent.Pre event) {
+        if (!(event.getEntity() instanceof Player p) || !event.getSource().is(DamageTypes.MOB_ATTACK) || !(event.getSource().getEntity() instanceof Mob by)) return;
+        if (!BuiltInRegistries.ENTITY_TYPE.getKey(by.getType()).getNamespace().equals(Halcyon.MODID) || p.isPassenger() && !(by instanceof Butcher)) return; // nothing else can be done to someone in a boat
+        event.setNewDamage(Math.min(event.getNewDamage(), Math.max(0, p.getHealth() + p.getAbsorptionAmount() - 1)));
     }
 
     /** Call this right after the blow. Gives null if they are not dead after all. */
