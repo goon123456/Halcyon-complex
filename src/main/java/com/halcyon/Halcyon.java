@@ -1,13 +1,16 @@
 package com.halcyon;
 
 import com.halcyon.command.HalcyonCommand;
+import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Seeper;
 import com.halcyon.hunt.GunHits;
 import com.halcyon.hunt.Noise;
+import com.halcyon.hunt.Pulse;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
+import com.halcyon.network.HearingPayload;
 import com.halcyon.network.InfectionPayload;
 import com.halcyon.network.PinPayload;
 import com.halcyon.network.StrugglePayload;
@@ -50,6 +53,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Infection::onChangeDimension);
         NeoForge.EVENT_BUS.addListener(Noise::onGameEvent);
         NeoForge.EVENT_BUS.addListener(Noise::onChat);
+        NeoForge.EVENT_BUS.addListener(Pulse::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Echo::onMount);
         NeoForge.EVENT_BUS.addListener(GunHits::onFire);
         NeoForge.EVENT_BUS.addListener(GunHits::onHit);
         NeoForge.EVENT_BUS.addListener(HalcyonCommand::register);
@@ -63,6 +68,7 @@ public class Halcyon {
         event.put(ModEntities.INKHOUND.get(), Inkhound.createAttributes().build());
         event.put(ModEntities.SEEPER.get(), Seeper.createAttributes().build());
         event.put(ModEntities.MOTH.get(), Moth.createAttributes().build());
+        event.put(ModEntities.ECHO.get(), Echo.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -72,6 +78,8 @@ public class Halcyon {
                 Seeper::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.MOTH.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Moth::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.ECHO.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Echo::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onPayloads(RegisterPayloadHandlersEvent event) {
@@ -82,6 +90,8 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.pinned(p.hound())));
         registrar.playToClient(GorePayload.TYPE, GorePayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.gore(p.amount())));
+        registrar.playToClient(HearingPayload.TYPE, HearingPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.hearing(p.pulse(), p.ringing())));
         registrar.playToServer(StrugglePayload.TYPE, StrugglePayload.CODEC, StrugglePayload::handle);
     }
 }

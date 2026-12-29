@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py and tools/gen_moth_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py and tools/gen_echo_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -39,6 +39,16 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MOTH_HURT = register("moth.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> MOTH_DEATH = register("moth.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> MOTH_INSIDE = register("moth.inside");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_STEP = register("echo.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_CHITTER = register("echo.chitter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_CLICK = register("echo.click");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_SCREECH = register("echo.screech");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_WING = register("echo.wing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_RAKE = register("echo.rake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_HURT = register("echo.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_DEATH = register("echo.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_RINGING = register("echo.ringing");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));

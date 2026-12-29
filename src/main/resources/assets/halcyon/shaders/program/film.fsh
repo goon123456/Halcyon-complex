@@ -7,6 +7,7 @@ uniform float Dread;
 uniform float Threat;
 uniform float Infection;
 uniform float Gore;
+uniform float Ringing;
 uniform float Clock;
 
 in vec2 texCoord;
@@ -44,6 +45,15 @@ void main() {
 
     float split = (0.0012 + 0.0045 * r2 + 0.004 * fear * r2 + 0.006 * Infection * r2) * Strength + 0.004 * Gore;
     vec3 col = vec3(texture(DiffuseSampler, uv + c * split).r, texture(DiffuseSampler, uv).g, texture(DiffuseSampler, uv - c * split).b);
+
+    // After a screech nothing holds still: everything is there twice, sliding apart and back.
+    if (Ringing > 0.004) {
+        vec2 off = vec2(sin(Clock * 9.0), cos(Clock * 7.0)) * 0.016 * Ringing + c * 0.05 * Ringing;
+        vec3 twice = vec3(0.0);
+        for (int i = 1; i <= 4; i++) twice += texture(DiffuseSampler, uv + off * float(i) * 0.5).rgb + texture(DiffuseSampler, uv - off * float(i) * 0.5).rgb;
+        col = mix(col, twice / 8.0, min(1.0, Ringing * 1.3) * 0.8);
+        col *= 1.0 + 0.25 * Ringing * sin(Clock * 40.0);
+    }
 
     // Bright things bleed a little into the dark around them.
     vec3 halo = vec3(0.0);

@@ -111,7 +111,7 @@ public class MothRenderer extends EntityRenderer<Moth> {
         return TEXTURE;
     }
 
-    private static final class Types extends RenderStateShard {
+    static final class Types extends RenderStateShard {
         private Types() {
             super("halcyon_moth", () -> {}, () -> {});
         }

@@ -1,0 +1,35 @@
+# Lifted to the top and dropped, with real fall damage.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage true
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+spawnpoint @s ~ 200 ~
+wait 40
+hud off
+hud off
+halcyon infection 0
+time set 18000
+summon halcyon:echo ~ ~ ~12 {Rotation:[180f,0f]}
+wait 20
+look 180 0
+key sprint on
+key forward on
+wait 16
+key forward off
+key sprint off
+until CARRY 500
+log
+until DROP 300
+log
+wait 12
+log
+wait 30
+log
+quit

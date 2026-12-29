@@ -1,5 +1,6 @@
 package com.halcyon.client;
 
+import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Inkhound.State;
 import com.halcyon.entity.Moth;
@@ -12,6 +13,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.phys.Vec3;
@@ -30,11 +32,34 @@ public final class Senses {
     private static boolean jumped;
     private static int muffled;
     private static int beat, whisper = 300;
+    private static float pulse, ringing, ringingOld;
+    private static int pulseAge = 100;
 
     private Senses() {}
 
     public static void infection(float level) {
         infection = level;
+    }
+
+    /** From the server while an Echo is about: your own heart, which it can hear, and a screech that has just hit you. */
+    public static void hearing(float rate, float ring) {
+        pulse = rate;
+        pulseAge = 0;
+        if (ring <= 0) return;
+        ringing = Math.max(ringing, ring);
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.ECHO_RINGING.get(), 1f, 1f));
+    }
+
+    /** 0 to 1: how much of the world is drowned out. */
+    public static float ringing(float partial) {
+        return Mth.lerp(partial, ringingOld, ringing);
+    }
+
+    private static void ear(Minecraft mc) {
+        ringingOld = ringing;
+        if (ringing <= 0) return;
+        ringing = Math.max(0, ringing - 0.0085f);
+        mc.getSoundManager().updateSourceVolume(SoundSource.MASTER, mc.options.getSoundSourceVolume(SoundSource.MASTER) * (1 - 0.6f * Math.min(1, ringing * 2)));
     }
 
     public static void gore(float amount) {
@@ -84,6 +109,12 @@ public final class Senses {
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
             infection = infectionShown = infectionOld = threat = gore = goreOld = inside = insideOld = wrapped = wrappedOld = 0;
+            if (ringing > 0) { // put the volume back
+                ringing = 0.001f;
+                ear(mc);
+            }
+            ringing = ringingOld = 0;
+            pulseAge = 100;
             pin = -1;
             Gloom.reset();
             return;
@@ -105,6 +136,8 @@ public final class Senses {
             if (s.isAlive() && s.state().ordinal() >= Seeper.State.PURSUE.ordinal()) near = Math.max(near, 1 - s.distanceTo(player) / 24);
         for (Moth m : mc.level.getEntitiesOfClass(Moth.class, player.getBoundingBox().inflate(16))) // you hardly notice it until it is close
             if (m.isAlive() && m.state().ordinal() >= Moth.State.STALK.ordinal()) near = Math.max(near, 0.6f * (1 - m.distanceTo(player) / 16));
+        for (Echo e : mc.level.getEntitiesOfClass(Echo.class, player.getBoundingBox().inflate(28)))
+            if (e.isAlive() && e.state().ordinal() >= Echo.State.CHASE.ordinal()) near = Math.max(near, 1 - e.distanceTo(player) / 30);
         threat += (near - threat) * 0.05f;
 
         LivingEntity h = holder();
@@ -147,7 +180,13 @@ public final class Senses {
         }
 
         float level = Math.max(infection, threat * 0.8f);
-        if (level > 0.35f && --beat <= 0) {
+        ear(mc);
+        if (++pulseAge < 25) { // it is listening for this, so you had better hear it too
+            if (--beat <= 0) {
+                beat = (int) Mth.lerp(pulse, 27, 8);
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.HEARTBEAT.get(), 0.92f + pulse * 0.2f, 0.30f + pulse * 0.6f));
+            }
+        } else if (level > 0.35f && --beat <= 0) {
             beat = (int) Mth.lerp(level, 34, 15);
             mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.HEARTBEAT.get(), 0.9f + level * 0.2f, 0.25f + level * 0.5f));
         }
@@ -161,6 +200,7 @@ public final class Senses {
         LivingEntity holder = holder();
         var in = event.getInput();
         if ((holder instanceof Seeper || holder instanceof Moth) && in.jumping && !jumped) PacketDistributor.sendToServer(new StrugglePayload());
+        if (Minecraft.getInstance().player.getVehicle() instanceof Echo && in.jumping && !jumped) PacketDistributor.sendToServer(new StrugglePayload());
         jumped = in.jumping;
         if (holder == null) return;
         in.forwardImpulse = in.leftImpulse = 0;
@@ -172,7 +212,7 @@ public final class Senses {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         float t = player.tickCount + (float) event.getPartialTick(), partial = (float) event.getPartialTick();
-        float sway = infectionShown(partial) * 2.2f, shake = goreShown(partial) * 2.4f + (holder() instanceof Inkhound ? 2.2f : 0);
+        float sway = infectionShown(partial) * 2.2f, shake = goreShown(partial) * 2.4f + ringing(partial) * ringing(partial) * 2.6f + (player.getVehicle() instanceof Echo ? 0.8f : 0) + (holder() instanceof Inkhound ? 2.2f : 0);
         event.setRoll(event.getRoll() + Mth.sin(t * 0.045f) * sway * 1.6f + Mth.sin(t * 0.11f) * inside(partial) * 7 + Mth.sin(t * 2.1f) * shake + (holder() instanceof Inkhound ? 11 : 0));
         event.setPitch(event.getPitch() + Mth.sin(t * 0.06f) * sway * 0.4f + Mth.sin(t * 2.7f + 1) * shake * 0.5f);
         event.setYaw(event.getYaw() + Mth.sin(t * 2.3f + 2) * shake * 0.5f);

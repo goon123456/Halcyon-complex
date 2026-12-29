@@ -1,5 +1,7 @@
 package com.halcyon.hunt;
 
+import com.halcyon.entity.Echo;
+import com.halcyon.entity.EchoPart;
 import com.halcyon.entity.HoundPart;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
@@ -28,7 +30,8 @@ public final class GunHits {
         Inkhound hound = hurt instanceof Inkhound h ? h : hurt instanceof HoundPart p ? p.getParent() : null;
         Seeper seeper = hurt instanceof Seeper s ? s : hurt instanceof SeeperPart p ? p.getParent() : null;
         Moth moth = hurt instanceof Moth m ? m : hurt instanceof MothPart p ? p.getParent() : null;
-        if (hound == null && seeper == null && moth == null) return;
+        Echo echo = hurt instanceof Echo e ? e : hurt instanceof EchoPart p ? p.getParent() : null;
+        if (hound == null && seeper == null && moth == null && echo == null) return;
         Entity bullet = event.getBullet();
         Vec3 dir = bullet.getDeltaMovement();
         if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
@@ -41,6 +44,13 @@ public final class GunHits {
             Moth.Zone zone = moth.shot(event.getBaseAmount(), bullet.position(), dir.normalize(), event.getAttacker());
             event.setHeadshot(zone == Moth.Zone.HEAD);
             if (zone == Moth.Zone.WING) event.setBaseAmount(event.getBaseAmount() * 0.15f);
+            return;
+        }
+        if (echo != null) { // torn wings keep it on the ground, and a hit in the ear leaves it deaf for a while
+            Echo.Zone zone = echo.shot(event.getBaseAmount(), bullet.position(), dir.normalize(), event.getAttacker());
+            event.setHeadshot(zone == Echo.Zone.HEAD);
+            if (zone == Echo.Zone.WING) event.setBaseAmount(event.getBaseAmount() * 0.2f);
+            else if (zone == Echo.Zone.EAR) event.setBaseAmount(event.getBaseAmount() * 0.6f);
             return;
         }
         BodyZone zone = BodyZone.along(hound, bullet.position(), dir.normalize());

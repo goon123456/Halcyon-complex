@@ -3,7 +3,7 @@
 #moj_import <fog.glsl>
 
 // The Moth: dry skin, dark shell, wet eyes, fur drawn as shells, and thin wings that light shines through.
-// tint: r height in the fur, g how torn the wings are, b how much of it is there, a below half for wings.
+// tint: r height in the fur, g how torn the wings are or, on a body, how bare and wet it is (the Echo), b how much of it is there, a below half for wings.
 // Sampler3: normal.xy, occlusion, 1 - fur length / 4. Sampler4: smoothness, reflectance, softness (wings: light let through), glow.
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler3;
@@ -61,7 +61,7 @@ float room(vec3 r, float rough) {
 
 void main() {
     bool wing = tint.a < 0.5;
-    float up = tint.r;
+    float up = tint.r, bare = wing ? 0.0 : tint.g;
     vec4 base = texture(Sampler0, uv) * ColorModulator;
     vec4 map = texture(Sampler3, uv);
     vec4 surf = texture(Sampler4, uv);
@@ -89,7 +89,7 @@ void main() {
     if (!wing && up > 0.0) {
         float len = (1.0 - map.a) * 4.0;
         // Hairs are cells in the texture. Far away, several become one so they do not flicker.
-        float cells = 940.0 / exp2(max(0.0, ceil(log2(max(grain * 940.0 * 1.4, 1e-4)))));
+        float many = mix(940.0, 1900.0, bare), cells = many / exp2(max(0.0, ceil(log2(max(grain * many * 1.4, 1e-4)))));
         vec2 g = uv * cells + 3.0 * vec2(noise(uv * 70.0), noise(uv * 70.0 + 31.0)), id = floor(g); // no rows
         float r = hash(id), tall = len * (0.45 + 0.55 * r) * (0.8 + 0.4 * noise(uv * 130.0));
         if (tall < 0.05 || up > tall) discard;
@@ -100,6 +100,7 @@ void main() {
         float nv = max(dot(n, view), 0.0), tone = noise(uv * 34.0);
         vec3 hair = mix(vec3(0.66, 0.52, 0.39), vec3(0.42, 0.28, 0.19), smoothstep(0.35, 0.85, tone)) * (0.72 + 0.5 * r);
         hair = mix(hair, vec3(0.40, 0.31, 0.36), 0.35 * smoothstep(0.5, 0.2, tone));
+        hair = mix(hair, vec3(0.055, 0.042, 0.050) * (0.6 + 0.9 * r), bare);
         hair = mix(hair * 0.20, hair, at * at * 0.4 + at * 0.6);
         float deep = mix(0.22, 1.0, clamp(up / max(len, 0.05), 0.0, 1.0));
         vec3 sum = vec3(0.34);
@@ -119,14 +120,14 @@ void main() {
         for (int i = 0; i < 2; i++) {
             float raw = dot(n, dirs[i]);
             if (wing) diffuse += (max(raw, 0.0) + vec3(0.95, 0.62, 0.42) * surf.b * max(-raw, 0.0)) * 0.9;
-            else diffuse += (max(raw, 0.0) + vec3(0.30, 0.08, 0.06) * surf.b * 0.6 * max(0.0, (raw + 0.6) / 1.6)) * 0.95;
+            else diffuse += (max(raw, 0.0) + vec3(0.30, 0.08, 0.06) * surf.b * mix(0.6, 1.1, bare) * max(0.0, (raw + 0.6) / 1.6)) * 0.95;
             vec3 h = normalize(dirs[i] + view);
             spec += ggx(max(dot(n, h), 0.0), a * a + 0.0008) * max(raw, 0.0) * f0;
         }
         color = albedo * diffuse * lit * 1.35;
         color += (min(spec, vec3(2.0)) + room(reflect(-view, n), rough) * fres * mix(1.1, 2.6, glow) * mix(0.5, 1.0, ao)) * lit * warm;
         // Down on the skin and scales on the wings both catch light at a slant.
-        color += (albedo * 0.8 + 0.05) * pow(1.0 - nv, 3.5) * (1.0 - glow) * (wing ? 0.55 : 0.8) * ao * lit * warm;
+        color += (albedo * 0.8 + 0.05) * pow(1.0 - nv, 3.5) * (1.0 - glow) * (wing ? 0.55 : mix(0.8, 0.3, bare)) * ao * lit * warm;
         // Its eyes give back light that is not there, a different facet each time you move.
         color += glow * vec3(0.34, 0.12, 0.17) * pow(max(dot(normalize(mix(face, n, 0.6)), view), 0.0), 10.0) * 0.36;
     }

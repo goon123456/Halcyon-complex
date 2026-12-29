@@ -183,5 +183,67 @@
     "sounds": [
       "halcyon:moth_inside"
     ]
+  },
+  "echo.step": {
+    "subtitle": "subtitles.halcyon.echo.step",
+    "sounds": [
+      "halcyon:echo_step1",
+      "halcyon:echo_step2",
+      "halcyon:echo_step3"
+    ]
+  },
+  "echo.chitter": {
+    "subtitle": "subtitles.halcyon.echo.chitter",
+    "sounds": [
+      "halcyon:echo_chitter1",
+      "halcyon:echo_chitter2",
+      "halcyon:echo_chitter3"
+    ]
+  },
+  "echo.click": {
+    "subtitle": "subtitles.halcyon.echo.click",
+    "sounds": [
+      "halcyon:echo_click1",
+      "halcyon:echo_click2"
+    ]
+  },
+  "echo.screech": {
+    "subtitle": "subtitles.halcyon.echo.screech",
+    "sounds": [
+      "halcyon:echo_screech1",
+      "halcyon:echo_screech2"
+    ]
+  },
+  "echo.wing": {
+    "subtitle": "subtitles.halcyon.echo.wing",
+    "sounds": [
+      "halcyon:echo_wing1",
+      "halcyon:echo_wing2"
+    ]
+  },
+  "echo.rake": {
+    "subtitle": "subtitles.halcyon.echo.rake",
+    "sounds": [
+      "halcyon:echo_rake"
+    ]
+  },
+  "echo.hurt": {
+    "subtitle": "subtitles.halcyon.echo.hurt",
+    "sounds": [
+      "halcyon:echo_hurt1",
+      "halcyon:echo_hurt2"
+    ]
+  },
+  "echo.death": {
+    "subtitle": "subtitles.halcyon.echo.death",
+    "sounds": [
+      "halcyon:echo_death"
+    ]
+  },
+  "echo.ringing": {
+    "subtitle": "subtitles.halcyon.echo.ringing",
+    "sounds": [
+      "halcyon:echo_ringing"
+    ]
   }
 }

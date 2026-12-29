@@ -21,12 +21,15 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.SEEPER, 0x1B3E52, 0x6FA6C0, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> MOTH_EGG = ITEMS.register("moth_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.MOTH, 0xCDBBA4, 0x5A3F4C, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> ECHO_EGG = ITEMS.register("echo_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.ECHO, 0x4A3A44, 0x9A4148, new Item.Properties()));
 
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(INKHOUND_EGG);
             event.accept(SEEPER_EGG);
             event.accept(MOTH_EGG);
+            event.accept(ECHO_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);
