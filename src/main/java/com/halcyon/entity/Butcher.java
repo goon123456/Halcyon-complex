@@ -4,6 +4,7 @@ import com.halcyon.Halcyon;
 import com.halcyon.blood.Blood;
 import com.halcyon.compat.Corpses;
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
 import com.halcyon.registry.ModEntities;
@@ -291,7 +292,7 @@ public abstract class Butcher extends Monster {
         boolean seen = hasLineOfSight(target);
         lostSight = seen ? 0 : lostSight + 1;
         if (seen) trail = target.position();
-        if (lostSight > 160) {
+        if (lostSight > 280) {
             setTarget(null);
             enter(State.SEARCH);
             return;
@@ -325,6 +326,7 @@ public abstract class Butcher extends Monster {
 
     private void strike(Player target) {
         getNavigation().stop();
+        if (stateTicks <= strikeLands()) Pursuit.press(this, target, 0.4);
         if (stateTicks < strikeLands() - 1) face(target.position(), 16);
         if (stateTicks == Math.max(1, strikeLands() - 4)) playSound(strikeSound(), 1.4f, 0.92f + random.nextFloat() * 0.16f);
         if (stateTicks == strikeLands()) for (Player p : level().players()) if (inFront(p, strikeReach() + 0.5)) wound(p);
@@ -349,9 +351,10 @@ public abstract class Butcher extends Monster {
         if (p instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new GorePayload(amount));
     }
 
-    /** Both hands. They take a moment to get there, and one step back is enough. */
+    /** Both hands. They take a moment to get there. Walking backwards is not enough, but a run is. */
     private void snatch(Player target) {
         getNavigation().stop();
+        if (stateTicks <= SNATCH_CLOSES) Pursuit.press(this, target, 0.4);
         if (stateTicks < SNATCH_CLOSES - 1) face(target.position(), 14);
         if (stateTicks == 2) playSound(growl(), 1.3f, 1.25f);
         if (stateTicks == SNATCH_CLOSES && inFront(target, strikeReach() - 0.25) && !target.isPassenger() && roomAbove()) {

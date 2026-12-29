@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -16,7 +17,7 @@ public final class Pulse {
     private static final class Heart {
         float rate = 0.2f;
         int moved = 100;
-        Vec3 at = Vec3.ZERO;
+        Vec3 at = Vec3.ZERO, velocity = Vec3.ZERO;
     }
 
     private static final Map<Player, Heart> HEARTS = new WeakHashMap<>();
@@ -39,10 +40,18 @@ public final class Pulse {
         return h != null && h.moved < 5;
     }
 
+    /** How far someone gets in a tick, smoothed. The game itself does not know this about players on the server. */
+    public static Vec3 velocity(LivingEntity who) {
+        if (!(who instanceof Player)) return who.getDeltaMovement();
+        Heart h = HEARTS.get(who);
+        return h == null ? Vec3.ZERO : h.velocity;
+    }
+
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Heart h = HEARTS.computeIfAbsent(player, p -> new Heart());
         double step = player.position().distanceTo(h.at);
+        h.velocity = step > 2 ? Vec3.ZERO : h.velocity.lerp(player.position().subtract(h.at), 0.4); // more than that is not walking
         h.at = player.position();
         h.moved = step > 0.02 ? 0 : h.moved + 1;
         boolean moving = h.moved < 5;

@@ -75,7 +75,7 @@ public final class Noise {
         }
         if (!(event.getCause() instanceof Player player) || player.isSpectator()) return;
         double radius = 0;
-        if (what.is(GameEvent.STEP)) radius = player.isCrouching() ? 0 : player.isSprinting() ? 14 : 6;
+        if (what.is(GameEvent.STEP)) radius = player.isCrouching() ? 0 : player.isSprinting() ? 14 : 8;
         else if (what.is(GameEvent.HIT_GROUND)) radius = 10;
         else if (what.is(GameEvent.BLOCK_DESTROY) || what.is(GameEvent.BLOCK_PLACE)) radius = 16;
         else if (what.is(GameEvent.BLOCK_OPEN) || what.is(GameEvent.CONTAINER_OPEN)) radius = 10;

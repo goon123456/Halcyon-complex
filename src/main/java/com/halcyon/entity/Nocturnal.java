@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.registry.ModSounds;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceKey;
@@ -79,7 +80,7 @@ public class Nocturnal extends Butcher {
                 if (seen && near || stateTicks > 60 && seen && watchedBy(p) && d < 40) {
                     looked = 0;
                     enter(State.WATCH);
-                } else go(p.position(), d > RINGS[ring] + 14 ? 1.15 : 0.8);
+                } else go(p.position(), Pursuit.pace(this, p, d > RINGS[ring] + 10 ? 7 : 5));
                 if (stateTicks > 1200) attack();
             }
             case WATCH -> {
@@ -96,7 +97,8 @@ public class Nocturnal extends Butcher {
                         enter(State.SLIP);
                     }
                 } else if (!seen && stateTicks > 30) enter(State.STALK);
-                else if (stateTicks > 220) { // nobody looks round. So much the better
+                else if (stateTicks > 40 && d > RINGS[ring] + 6) enter(State.STALK); // they are walking off
+                else if (stateTicks > 120) { // nobody looks round. So much the better
                     if (++ring >= RINGS.length) attack();
                     else enter(State.STALK);
                 }
@@ -116,7 +118,7 @@ public class Nocturnal extends Butcher {
 
     @Override
     protected void hunt(Player target, double gap, boolean seen) {
-        go(target.position(), 1.5);
+        go(Pursuit.cutOff(this, target, 7.6), Pursuit.pace(this, target, 7.6));
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.halcyon.Halcyon;
 import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Pulse;
 import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
 import com.halcyon.network.HearingPayload;
@@ -451,7 +452,7 @@ public class Echo extends Monster {
                 return;
             }
             getLookControl().setLookAt(heard.x, heard.y + 1, heard.z, 40, 30);
-            go(heard, 1.55);
+            go(heard, getTarget() == null ? Pursuit.pace(Echo.this, 7.6) : Pursuit.pace(Echo.this, getTarget(), 7.6));
             if (stateTicks % 34 == 10) playSound(ModSounds.ECHO_CHITTER.get(), 1.4f, 1f + random.nextFloat() * 0.15f);
             if (d < 1.6 && quiet > 12 || quiet > 130) { // here, and nobody is
                 alarm = 0.5f;
@@ -475,6 +476,7 @@ public class Echo extends Monster {
         private void rake() {
             getNavigation().stop();
             LivingEntity near = touching(2.4);
+            if (near != null && stateTicks <= RAKE_HITS) Pursuit.press(Echo.this, near, 0.4);
             if (near != null && stateTicks < RAKE_HITS) face(near.position(), 18);
             if (stateTicks == 4) playSound(ModSounds.ECHO_RAKE.get(), 1.3f, 0.9f + random.nextFloat() * 0.2f);
             if (stateTicks == RAKE_HITS) {
