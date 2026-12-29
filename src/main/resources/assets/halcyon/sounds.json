@@ -57,6 +57,36 @@
       "halcyon:sever"
     ]
   },
+  "cure.uncap": {
+    "subtitle": "subtitles.halcyon.cure.uncap",
+    "sounds": [
+      "halcyon:cure_uncap"
+    ]
+  },
+  "cure.stab": {
+    "subtitle": "subtitles.halcyon.cure.stab",
+    "sounds": [
+      "halcyon:cure_stab"
+    ]
+  },
+  "cure.flow": {
+    "subtitle": "subtitles.halcyon.cure.flow",
+    "sounds": [
+      "halcyon:cure_flow"
+    ]
+  },
+  "cure.pull": {
+    "subtitle": "subtitles.halcyon.cure.pull",
+    "sounds": [
+      "halcyon:cure_pull"
+    ]
+  },
+  "cure.relief": {
+    "subtitle": "subtitles.halcyon.cure.relief",
+    "sounds": [
+      "halcyon:cure_relief"
+    ]
+  },
   "infection.heartbeat": {
     "subtitle": "subtitles.halcyon.heartbeat",
     "sounds": [

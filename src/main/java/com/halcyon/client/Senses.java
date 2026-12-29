@@ -45,6 +45,11 @@ public final class Senses {
         infection = level;
     }
 
+    /** What the server last said, for things that only work on the ill. */
+    public static boolean infected() {
+        return infection > 0;
+    }
+
     /** From the server while an Echo is about: your own heart, which it can hear, and a screech that has just hit you. */
     public static void hearing(float rate, float ring) {
         pulse = rate;

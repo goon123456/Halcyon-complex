@@ -1,0 +1,41 @@
+# The Cure, through their own eyes and from outside.
+wait 40
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule fallDamage false
+weather clear
+execute positioned over motion_blocking_no_leaves run tp @s ~ 150 ~ 0 5
+wait 2
+fill ~-12 ~-1 ~-12 ~12 ~-1 ~12 deepslate_tiles
+fill ~-12 ~ ~8 ~12 ~4 ~8 polished_andesite
+tp @s ~ ~ ~ 0 5
+time set 6000
+item replace entity @s weapon.mainhand with halcyon:cure
+item replace entity @s hotbar.1 with halcyon:cure[halcyon:spent=true]
+item replace entity @s hotbar.2 with halcyon:solvent
+halcyon infection 60
+wait 60
+log
+shot cure_held
+film cure_eyes
+key use on
+wait 68
+key use off
+wait 30
+film off
+log
+shot cure_spent
+item replace entity @s weapon.mainhand with halcyon:cure
+halcyon infection 60
+view front
+wait 20
+shot cure_front_held
+film cure_front
+key use on
+wait 68
+key use off
+film off
+view first
+log
+quit

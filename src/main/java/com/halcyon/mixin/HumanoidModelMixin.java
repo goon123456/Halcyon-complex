@@ -1,0 +1,18 @@
+package com.halcyon.mixin;
+
+import com.halcyon.client.CureRenderer;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.world.entity.LivingEntity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** What others see of someone using a Cure. */
+@Mixin(HumanoidModel.class)
+public abstract class HumanoidModelMixin {
+    @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
+    private void halcyon$cure(LivingEntity who, float swing, float swingAmount, float age, float yaw, float pitch, CallbackInfo ci) {
+        CureRenderer.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
+    }
+}
