@@ -1,0 +1,42 @@
+# Run with tools/checks/voice.sh. Someone keeps still, then hisses, whispers and talks in Simple Voice Chat.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+weather clear
+fill ~-20 199 ~-14 ~20 199 ~24 deepslate_tiles
+fill ~-20 200 ~24 ~20 204 ~24 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+halcyon infection 0
+time set 18000
+key sneak on
+wait 140
+# a hound in a closed box, which can hear but not see
+fill ~-13 200 ~-13 ~-7 204 ~-7 polished_andesite hollow
+summon halcyon:inkhound ~-10 201 ~-10
+wait 40
+# nothing but the hiss of a room
+say hiss
+wait 90
+log
+# the whisper key, and out of reach of a whisper
+hold j down
+wait 10
+say normal
+wait 80
+log
+hold j up
+wait 20
+# plain talk
+summon halcyon:echo ~ ~ ~18 {Rotation:[180f,0f]}
+wait 20
+log
+say normal
+wait 30
+log
+shot voice_talk
+wait 40
+log
+quit

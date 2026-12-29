@@ -15,6 +15,7 @@ import com.halcyon.hunt.Noise;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pulse;
 import com.halcyon.hunt.Stamina;
+import com.halcyon.hunt.Voices;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
 import com.halcyon.network.GripPayload;
@@ -72,6 +73,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Pulse::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onRespawn);
+        NeoForge.EVENT_BUS.addListener(Voices::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onLogout);
         NeoForge.EVENT_BUS.addListener(Echo::onMount);
