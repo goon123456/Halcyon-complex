@@ -1,0 +1,173 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "halcyon:block/specimen_tank"
+  },
+  "children": {
+    "0_0_0": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_tank_0_0_0.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_tank",
+        "particle": "halcyon:block/specimen_tank"
+      },
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "translation": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      }
+    },
+    "0_1_0": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_tank_0_1_0.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_tank",
+        "particle": "halcyon:block/specimen_tank"
+      },
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "translation": [
+          0.0,
+          0.5,
+          0.0
+        ]
+      }
+    },
+    "lacquer": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_tank_lacquer.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_tank",
+        "particle": "halcyon:block/specimen_tank"
+      },
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "translation": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      }
+    },
+    "fluid": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_tank_fluid.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_tank",
+        "particle": "halcyon:block/specimen_tank"
+      },
+      "render_type": "minecraft:translucent",
+      "transform": {
+        "translation": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      }
+    },
+    "glass": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_tank_glass.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_tank",
+        "particle": "halcyon:block/specimen_tank"
+      },
+      "render_type": "minecraft:translucent",
+      "transform": {
+        "translation": [
+          0.0,
+          -0.5,
+          0.0
+        ]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.176,
+        0.176,
+        0.176
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.353,
+        0.353,
+        0.353
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.247,
+        0.247,
+        0.247
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.265,
+        0.265,
+        0.265
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.265,
+        0.265,
+        0.265
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/rusted_pipe_d.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/rusted_pipe",
+    "particle": "halcyon:block/rusted_pipe"
+  },
+  "render_type": "minecraft:cutout"
+}

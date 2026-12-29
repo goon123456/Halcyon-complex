@@ -870,5 +870,65 @@
     "sounds": [
       "halcyon:ending_peel"
     ]
+  },
+  "door.lab": {
+    "subtitle": "subtitles.halcyon.door.lab",
+    "sounds": [
+      "halcyon:deco_lab_door"
+    ]
+  },
+  "door.blast": {
+    "subtitle": "subtitles.halcyon.door.blast",
+    "sounds": [
+      "halcyon:deco_blast_door"
+    ]
+  },
+  "door.blast_stop": {
+    "subtitle": "subtitles.halcyon.door.blast_stop",
+    "sounds": [
+      "halcyon:deco_blast_stop"
+    ]
+  },
+  "door.cell": {
+    "subtitle": "subtitles.halcyon.door.cell",
+    "sounds": [
+      "halcyon:deco_cell_door"
+    ]
+  },
+  "door.cell_stop": {
+    "subtitle": "subtitles.halcyon.door.cell_stop",
+    "sounds": [
+      "halcyon:deco_cell_stop"
+    ]
+  },
+  "terminal.yes": {
+    "subtitle": "subtitles.halcyon.terminal.yes",
+    "sounds": [
+      "halcyon:deco_terminal_yes"
+    ]
+  },
+  "terminal.no": {
+    "subtitle": "subtitles.halcyon.terminal.no",
+    "sounds": [
+      "halcyon:deco_terminal_no"
+    ]
+  },
+  "lamp.hum": {
+    "subtitle": "subtitles.halcyon.lamp.hum",
+    "sounds": [
+      "halcyon:deco_lamp_hum"
+    ]
+  },
+  "lamp.tick": {
+    "subtitle": "subtitles.halcyon.lamp.tick",
+    "sounds": [
+      "halcyon:deco_lamp_tick"
+    ]
+  },
+  "pipe.steam": {
+    "subtitle": "subtitles.halcyon.pipe.steam",
+    "sounds": [
+      "halcyon:deco_steam"
+    ]
   }
 }

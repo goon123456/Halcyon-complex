@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "halcyon:annex_concrete"
+  },
+  "result": {
+    "id": "halcyon:stained_annex_concrete",
+    "count": 1
+  }
+}

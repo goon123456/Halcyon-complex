@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/shackles"
+    },
+    "facing=east": {
+      "model": "halcyon:block/shackles",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/shackles",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/shackles",
+      "y": 270
+    }
+  }
+}

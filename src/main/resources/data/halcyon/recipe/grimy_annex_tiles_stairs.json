@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "halcyon:grimy_annex_tiles"
+    }
+  },
+  "result": {
+    "id": "halcyon:grimy_annex_tiles_stairs",
+    "count": 4
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,sign=0": {
+      "model": "halcyon:block/annex_sign0"
+    },
+    "facing=north,sign=1": {
+      "model": "halcyon:block/annex_sign1"
+    },
+    "facing=north,sign=2": {
+      "model": "halcyon:block/annex_sign2"
+    },
+    "facing=north,sign=3": {
+      "model": "halcyon:block/annex_sign3"
+    },
+    "facing=north,sign=4": {
+      "model": "halcyon:block/annex_sign4"
+    },
+    "facing=north,sign=5": {
+      "model": "halcyon:block/annex_sign5"
+    },
+    "facing=north,sign=6": {
+      "model": "halcyon:block/annex_sign6"
+    },
+    "facing=north,sign=7": {
+      "model": "halcyon:block/annex_sign7"
+    },
+    "facing=east,sign=0": {
+      "model": "halcyon:block/annex_sign0",
+      "y": 90
+    },
+    "facing=east,sign=1": {
+      "model": "halcyon:block/annex_sign1",
+      "y": 90
+    },
+    "facing=east,sign=2": {
+      "model": "halcyon:block/annex_sign2",
+      "y": 90
+    },
+    "facing=east,sign=3": {
+      "model": "halcyon:block/annex_sign3",
+      "y": 90
+    },
+    "facing=east,sign=4": {
+      "model": "halcyon:block/annex_sign4",
+      "y": 90
+    },
+    "facing=east,sign=5": {
+      "model": "halcyon:block/annex_sign5",
+      "y": 90
+    },
+    "facing=east,sign=6": {
+      "model": "halcyon:block/annex_sign6",
+      "y": 90
+    },
+    "facing=east,sign=7": {
+      "model": "halcyon:block/annex_sign7",
+      "y": 90
+    },
+    "facing=south,sign=0": {
+      "model": "halcyon:block/annex_sign0",
+      "y": 180
+    },
+    "facing=south,sign=1": {
+      "model": "halcyon:block/annex_sign1",
+      "y": 180
+    },
+    "facing=south,sign=2": {
+      "model": "halcyon:block/annex_sign2",
+      "y": 180
+    },
+    "facing=south,sign=3": {
+      "model": "halcyon:block/annex_sign3",
+      "y": 180
+    },
+    "facing=south,sign=4": {
+      "model": "halcyon:block/annex_sign4",
+      "y": 180
+    },
+    "facing=south,sign=5": {
+      "model": "halcyon:block/annex_sign5",
+      "y": 180
+    },
+    "facing=south,sign=6": {
+      "model": "halcyon:block/annex_sign6",
+      "y": 180
+    },
+    "facing=south,sign=7": {
+      "model": "halcyon:block/annex_sign7",
+      "y": 180
+    },
+    "facing=west,sign=0": {
+      "model": "halcyon:block/annex_sign0",
+      "y": 270
+    },
+    "facing=west,sign=1": {
+      "model": "halcyon:block/annex_sign1",
+      "y": 270
+    },
+    "facing=west,sign=2": {
+      "model": "halcyon:block/annex_sign2",
+      "y": 270
+    },
+    "facing=west,sign=3": {
+      "model": "halcyon:block/annex_sign3",
+      "y": 270
+    },
+    "facing=west,sign=4": {
+      "model": "halcyon:block/annex_sign4",
+      "y": 270
+    },
+    "facing=west,sign=5": {
+      "model": "halcyon:block/annex_sign5",
+      "y": 270
+    },
+    "facing=west,sign=6": {
+      "model": "halcyon:block/annex_sign6",
+      "y": 270
+    },
+    "facing=west,sign=7": {
+      "model": "halcyon:block/annex_sign7",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "halcyon:flesh_block"
+    }
+  ],
+  "result": {
+    "id": "halcyon:flesh_growth",
+    "count": 4
+  }
+}

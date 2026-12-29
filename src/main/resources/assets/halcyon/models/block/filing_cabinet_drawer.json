@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/filing_cabinet_drawer.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/filing_cabinet",
+    "particle": "halcyon:block/filing_cabinet"
+  },
+  "render_type": "minecraft:cutout"
+}

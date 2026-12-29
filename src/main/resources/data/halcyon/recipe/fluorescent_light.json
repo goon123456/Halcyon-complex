@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "GDG"
+  ],
+  "key": {
+    "P": {
+      "item": "halcyon:annex_plating"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "D": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "id": "halcyon:fluorescent_light",
+    "count": 4
+  }
+}

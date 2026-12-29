@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/hazard_concrete"
+      },
+      {
+        "model": "halcyon:block/hazard_concrete1"
+      },
+      {
+        "model": "halcyon:block/hazard_concrete2"
+      }
+    ]
+  }
+}

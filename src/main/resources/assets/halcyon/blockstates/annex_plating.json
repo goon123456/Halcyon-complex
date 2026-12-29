@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/annex_plating"
+      },
+      {
+        "model": "halcyon:block/annex_plating1"
+      },
+      {
+        "model": "halcyon:block/annex_plating2"
+      }
+    ]
+  }
+}

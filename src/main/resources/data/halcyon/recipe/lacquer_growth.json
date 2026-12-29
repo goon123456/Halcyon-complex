@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "halcyon:lacquer_sample"
+    }
+  ],
+  "result": {
+    "id": "halcyon:lacquer_growth",
+    "count": 4
+  }
+}

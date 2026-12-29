@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/gut_pile"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/gut_pile.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/gut_pile",
+        "particle": "halcyon:block/gut_pile"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "pool": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/gut_pile_pool.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/gut_pile",
+        "particle": "halcyon:block/gut_pile"
+      },
+      "render_type": "minecraft:translucent"
+    }
+  }
+}

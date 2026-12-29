@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "halcyon:block/annex_door_bottom",
+    "top": "halcyon:block/annex_door_top"
+  }
+}

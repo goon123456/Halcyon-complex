@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/supply_crate_lid.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/supply_crate",
+    "particle": "halcyon:block/supply_crate"
+  },
+  "render_type": "minecraft:cutout"
+}

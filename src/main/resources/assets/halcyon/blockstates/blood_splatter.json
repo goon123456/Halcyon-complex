@@ -1,0 +1,138 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/blood_splatter"
+        },
+        {
+          "model": "halcyon:block/blood_splatter1"
+        },
+        {
+          "model": "halcyon:block/blood_splatter2"
+        },
+        {
+          "model": "halcyon:block/blood_splatter3"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/blood_splatter",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/blood_splatter1",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/blood_splatter2",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/blood_splatter3",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/blood_splatter",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/blood_splatter1",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/blood_splatter2",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/blood_splatter3",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/blood_splatter",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/blood_splatter1",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/blood_splatter2",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/blood_splatter3",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/blood_splatter",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/blood_splatter1",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/blood_splatter2",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/blood_splatter3",
+          "x": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/blood_splatter",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/blood_splatter1",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/blood_splatter2",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/blood_splatter3",
+          "x": 90
+        }
+      ]
+    }
+  ]
+}

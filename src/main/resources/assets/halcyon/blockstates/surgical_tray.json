@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/surgical_tray"
+    },
+    "facing=east": {
+      "model": "halcyon:block/surgical_tray",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/surgical_tray",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/surgical_tray",
+      "y": 270
+    }
+  }
+}

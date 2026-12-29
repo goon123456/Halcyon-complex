@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "PPP",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "P": {
+      "item": "halcyon:annex_plating"
+    }
+  },
+  "result": {
+    "id": "halcyon:vent_cover",
+    "count": 2
+  }
+}

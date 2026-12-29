@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -119,6 +119,17 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_GOOD = register("prompt.good");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_BAD = register("prompt.bad");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_KICK = register("prompt.kick");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAB_DOOR = register("door.lab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR = register("door.blast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR_STOP = register("door.blast_stop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CELL_DOOR = register("door.cell");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CELL_DOOR_STOP = register("door.cell_stop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERMINAL_YES = register("terminal.yes");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERMINAL_NO = register("terminal.no");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAMP_HUM = register("lamp.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAMP_TICK = register("lamp.tick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM = register("pipe.steam");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_HISS = register("anaconda.hiss");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_SLIDE = register("anaconda.slide");

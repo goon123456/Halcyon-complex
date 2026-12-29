@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "GDG",
+    "PRP"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:red_stained_glass_pane"
+    },
+    "D": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "P": {
+      "item": "halcyon:annex_plating"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "halcyon:alarm_light",
+    "count": 1
+  }
+}

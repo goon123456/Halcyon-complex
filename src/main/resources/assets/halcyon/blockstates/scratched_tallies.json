@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/scratched_tallies"
+        },
+        {
+          "model": "halcyon:block/scratched_tallies1"
+        },
+        {
+          "model": "halcyon:block/scratched_tallies2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/scratched_tallies",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/scratched_tallies1",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/scratched_tallies2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/scratched_tallies",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/scratched_tallies1",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/scratched_tallies2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/scratched_tallies",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/scratched_tallies1",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/scratched_tallies2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/scratched_tallies",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/scratched_tallies1",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/scratched_tallies2",
+          "x": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/scratched_tallies",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/scratched_tallies1",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/scratched_tallies2",
+          "x": 90
+        }
+      ]
+    }
+  ]
+}

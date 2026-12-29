@@ -1,0 +1,87 @@
+# Prison cells, and a terminal that picks which of two doors it works. Written by deco_rooms.py.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+effect give @s resistance 1000 4 true
+fill -7 199 0 7 204 10 halcyon:annex_concrete
+fill -6 200 1 6 203 9 minecraft:air
+fill -6 199 1 6 199 9 halcyon:annex_concrete
+fill -6 204 1 6 204 9 halcyon:annex_concrete
+fill -6 200 5 6 202 5 halcyon:cell_bars
+fill -6 203 5 6 203 5 halcyon:annex_plating
+fill 0 200 6 0 203 9 halcyon:stained_annex_concrete
+setblock -3 200 5 halcyon:cell_door[facing=north,cell=0]
+setblock -3 201 5 halcyon:cell_door[facing=north,cell=1]
+setblock -3 203 3 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 3 200 5 halcyon:cell_door[facing=north,cell=0]
+setblock 3 201 5 halcyon:cell_door[facing=north,cell=1]
+setblock 3 203 3 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock -3 203 7 halcyon:flickering_fluorescent_light[face=ceiling,facing=north]
+setblock 3 203 8 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock -5 203 2 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock -5 203 7 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 0 203 2 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 5 203 2 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 5 203 7 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 0 201 4 halcyon:door_terminal[face=wall,facing=north]
+setblock 0 201 5 halcyon:annex_concrete
+setblock 0 200 5 halcyon:annex_concrete
+setblock 0 202 5 halcyon:annex_concrete
+setblock -6 200 9 halcyon:prison_bunk[facing=south,cell=0]
+setblock -6 200 8 halcyon:prison_bunk[facing=south,cell=1]
+setblock -2 200 9 halcyon:prison_toilet[facing=north]
+setblock -4 201 9 halcyon:shackles[facing=north]
+setblock -6 201 9 halcyon:scratched_tallies[south=true]
+setblock -5 201 9 halcyon:scratched_tallies[south=true]
+setblock 6 200 9 halcyon:prison_bunk[facing=south,cell=0]
+setblock 6 200 8 halcyon:prison_bunk[facing=south,cell=1]
+setblock 2 200 9 halcyon:prison_toilet[facing=north]
+setblock 4 201 9 halcyon:shackles[facing=north]
+setblock 6 201 9 halcyon:scratched_tallies[south=true]
+setblock 5 201 9 halcyon:scratched_tallies[south=true]
+setblock -4 200 9 halcyon:bone_pile[facing=north]
+setblock 4 200 8 halcyon:gut_pile[facing=north]
+setblock 4 201 9 minecraft:air
+setblock 4 201 9 halcyon:bloody_handprints[south=true]
+fill 1 200 6 1 202 9 minecraft:air
+fill -7 200 6 -7 202 8 halcyon:clawed_padded_wall
+fill 7 200 6 7 202 8 halcyon:padded_wall
+setblock 1 201 8 halcyon:blood_splatter[west=true]
+setblock 1 200 7 halcyon:blood_splatter[down=true]
+wait 80
+tp @s -0.6 200 1.4 30 6
+wait 25
+shot deco_cells
+tp @s -3 200 6.3 0 14
+wait 25
+shot deco_cell_a
+tp @s 3 200 6.2 0 14
+wait 25
+shot deco_cell_b
+gamemode survival @s
+tp @s 0.5 200 2.6 0 2
+wait 10
+key sneak on
+wait 3
+use 2
+wait 5
+shot deco_pick
+key sneak off
+wait 3
+use 2
+wait 12
+tp @s 1.5 200 2 -42 6
+wait 5
+shot deco_cell_moving
+wait 25
+execute if block 3 201 5 halcyon:cell_door[open=true] run say PASS terminal opened the picked cell door
+execute if block -3 201 5 halcyon:cell_door[open=true] run say PASS terminal opened the picked cell door
+execute if block -3 201 5 halcyon:cell_door[open=false] run say one of them stayed shut
+quit

@@ -1,0 +1,99 @@
+# Lockers and crates opened, broken and emptied, and the room where the bags hang. Written by deco_rooms.py.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+effect give @s resistance 1000 4 true
+fill -5 199 0 5 204 10 halcyon:bloody_annex_tiles
+fill -4 200 1 4 203 9 minecraft:air
+fill -4 199 1 4 199 9 halcyon:bloody_annex_floor
+fill -4 204 1 4 204 9 halcyon:annex_ceiling
+fill -5 199 0 5 204 10 halcyon:grimy_annex_tiles replace halcyon:bloody_annex_tiles
+setblock -4 200 9 halcyon:locker[facing=north,cell=0]
+setblock -4 201 9 halcyon:locker[facing=north,cell=1]
+setblock -3 200 9 halcyon:locker[facing=north,cell=0]
+setblock -3 201 9 halcyon:locker[facing=north,cell=1]
+setblock -2 200 9 halcyon:locker[facing=north,cell=0]
+setblock -2 201 9 halcyon:locker[facing=north,cell=1]
+setblock 0 202 7 halcyon:hanging_body_bag[facing=north,cell=0]
+setblock 0 203 7 halcyon:hanging_body_bag[facing=north,cell=1]
+setblock 2 202 8 halcyon:hanging_body_bag[facing=west,cell=0]
+setblock 2 203 8 halcyon:hanging_body_bag[facing=west,cell=1]
+setblock 3 202 6 halcyon:hanging_body_bag[facing=east,cell=0]
+setblock 3 203 6 halcyon:hanging_body_bag[facing=east,cell=1]
+setblock 1 203 5 halcyon:meat_hook[facing=north]
+setblock -1 203 6 halcyon:meat_hook[facing=west]
+setblock 1 199 5 halcyon:bloody_floor_drain
+setblock 4 200 9 halcyon:gut_pile[facing=north]
+setblock 2 200 6 halcyon:bone_pile[facing=west]
+setblock 4 201 5 halcyon:bloody_handprints[east=true]
+setblock 4 201 4 halcyon:blood_splatter[east=true]
+setblock 0 200 9 halcyon:flesh_growth[south=true,down=true]
+setblock 1 201 9 halcyon:flesh_growth[south=true]
+setblock 1 200 9 halcyon:flesh_growth[south=true,down=true]
+setblock -2 203 5 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 2 203 4 halcyon:flickering_fluorescent_light[face=ceiling,facing=north]
+setblock -3 203 8 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 1 203 8 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock -4 200 6 halcyon:supply_crate[facing=east]
+setblock -4 200 5 halcyon:specimen_crate[facing=east]
+setblock -4 200 4 halcyon:filing_cabinet[facing=east]
+wait 60
+tp @s 1.5 200 1.4 5 -2
+wait 25
+shot deco_meat
+gamemode survival @s
+item replace block -4 200 9 container.4 with diamond 3
+tp @s -3.5 200 7.6 0 10
+wait 10
+use 2
+wait 14
+shot deco_locker_screen
+close
+wait 1
+tp @s -1 200 6 50 8
+wait 1
+shot deco_locker_open
+wait 20
+tp @s -2.2 200 6.5 90 30
+wait 10
+use 2
+wait 14
+close
+wait 1
+shot deco_supply_open
+wait 20
+tp @s -2.2 200 5.5 90 30
+wait 10
+use 2
+wait 14
+close
+wait 1
+shot deco_specimen_open
+wait 20
+tp @s -2.2 200 4.5 90 30
+wait 10
+use 2
+wait 14
+close
+wait 1
+shot deco_cabinet_open
+wait 20
+setblock -4 201 9 air destroy
+wait 5
+execute if block -4 200 9 air run say PASS the other half went too
+execute if entity @e[type=item,nbt={Item:{id:"minecraft:diamond",count:3}}] run say PASS the locker dropped what it held
+execute if entity @e[type=item,nbt={Item:{id:"halcyon:locker",count:1}}] run say PASS the locker dropped itself
+kill @e[type=item]
+setblock 4 200 2 hopper[facing=down]
+setblock 4 201 2 halcyon:supply_crate[facing=north]
+item replace block 4 201 2 container.0 with emerald 5
+wait 60
+execute if items block 4 200 2 container.* emerald run say PASS a hopper empties a crate
+quit

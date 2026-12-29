@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/bone_pile.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/bone_pile",
+    "particle": "halcyon:block/bone_pile"
+  },
+  "render_type": "minecraft:cutout"
+}

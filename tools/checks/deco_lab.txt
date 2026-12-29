@@ -1,0 +1,111 @@
+# The lab: how it looks, and a sliding door worked from its terminal. Written by deco_rooms.py.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+effect give @s resistance 1000 4 true
+fill -6 199 0 6 204 11 halcyon:grimy_annex_tiles
+fill -5 200 1 5 203 10 minecraft:air
+fill -5 199 1 5 199 10 halcyon:annex_floor
+fill -5 204 1 5 204 10 halcyon:annex_ceiling
+fill -6 200 0 6 200 11 halcyon:annex_tiles replace halcyon:grimy_annex_tiles
+setblock -6 202 5 halcyon:bloody_annex_tiles
+setblock 2 199 6 halcyon:bloody_annex_floor
+setblock -1 199 7 halcyon:bloody_annex_floor
+setblock 0 199 4 halcyon:bloody_floor_drain
+setblock -6 201 7 halcyon:broken_annex_tiles
+setblock 5 201 11 halcyon:broken_annex_tiles
+fill -4 199 11 5 204 18 halcyon:annex_concrete
+fill -3 200 12 4 203 17 minecraft:air
+fill -3 199 12 4 199 17 halcyon:annex_plating
+fill -3 204 12 4 204 17 halcyon:annex_ceiling
+setblock 0 203 15 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 0 200 11 halcyon:lab_door[facing=north,cell=0]
+setblock 1 200 11 halcyon:lab_door[facing=north,cell=1]
+setblock 0 201 11 halcyon:lab_door[facing=north,cell=2]
+setblock 1 201 11 halcyon:lab_door[facing=north,cell=3]
+setblock 3 201 10 halcyon:door_terminal[face=wall,facing=north]
+setblock -2 203 3 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock -2 203 9 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 2 203 3 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 2 203 9 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 5 203 7 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock -5 203 7 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock -3 203 6 halcyon:flickering_fluorescent_light[face=ceiling,facing=north]
+setblock 3 203 6 halcyon:broken_fluorescent_light[face=ceiling,facing=north]
+setblock -5 200 9 halcyon:specimen_tank[facing=east,cell=0,content=0]
+setblock -5 201 9 halcyon:specimen_tank[facing=east,cell=1,content=0]
+setblock -5 200 7 halcyon:specimen_tank[facing=east,cell=0,content=1]
+setblock -5 201 7 halcyon:specimen_tank[facing=east,cell=1,content=1]
+setblock -5 200 5 halcyon:specimen_tank[facing=east,cell=0,content=2]
+setblock -5 201 5 halcyon:specimen_tank[facing=east,cell=1,content=2]
+setblock 5 200 8 halcyon:steel_table[facing=west]
+setblock 5 200 7 halcyon:steel_table[facing=west]
+setblock 5 200 6 halcyon:steel_table[facing=west]
+setblock 5 201 8 halcyon:lab_monitor[facing=west]
+setblock 5 201 7 halcyon:lab_glassware[facing=west]
+setblock 5 201 6 halcyon:surgical_tray[facing=west]
+setblock 2 200 5 halcyon:gurney[facing=north,cell=0]
+setblock 2 200 6 halcyon:gurney[facing=north,cell=1]
+setblock 3 200 5 halcyon:iv_stand[facing=north,cell=0]
+setblock 3 201 5 halcyon:iv_stand[facing=north,cell=1]
+setblock -3 201 10 halcyon:annex_sign[facing=north,sign=2]
+setblock -2 201 10 halcyon:annex_sign[facing=north,sign=0]
+setblock 5 202 10 halcyon:annex_sign[facing=north,sign=6]
+setblock 4 200 10 halcyon:waste_drum[facing=north]
+setblock -3 200 9 halcyon:bloody_handprints[south=false,down=true]
+wait 60
+tp @s 0.5 200 1.4 0 6
+wait 25
+shot deco_lab
+tp @s -1.5 200 7.5 90 4
+wait 25
+shot deco_tanks
+tp @s 2.2 200 7.4 -90 22
+wait 25
+shot deco_bench
+tp @s 2.2 200 7.8 -20 2
+wait 25
+shot deco_terminal
+gamemode survival @s
+tp @s 3.5 200 8.3 0 -3
+wait 10
+use 2
+wait 4
+execute if block 0 200 11 halcyon:lab_door[open=false] run say PASS lab door still shut
+tp @s 1 200 6.5 0 2
+wait 3
+shot deco_lab_moving
+wait 20
+execute if block 1 201 11 halcyon:lab_door[open=true] run say PASS terminal opened the lab door
+shot deco_lab_open
+key forward on
+wait 45
+key forward off
+execute if entity @s[z=12,dz=8] run say PASS walked through the lab door
+tp @s 3.5 200 8.3 0 -3
+wait 5
+use 2
+wait 25
+execute if block 0 200 11 halcyon:lab_door[open=false] run say PASS terminal shut the lab door
+tp @s 1 200 8 0 0
+key forward on
+wait 40
+key forward off
+execute if entity @s[z=0,dz=11] run say PASS shut lab door stops people
+tp @s 3.5 200 8.3 0 -3
+wait 5
+use 2
+wait 25
+summon cow 1 200 11.5 {NoAI:1b}
+use 2
+wait 40
+execute if block 0 200 11 halcyon:lab_door[open=true] run say PASS lab door stays open for the cow
+kill @e[type=cow]
+quit

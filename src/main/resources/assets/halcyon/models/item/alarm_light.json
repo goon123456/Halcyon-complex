@@ -1,0 +1,122 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "halcyon:block/alarm_light"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/alarm_light.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/alarm_light",
+        "particle": "halcyon:block/alarm_light"
+      },
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "translation": [
+          0.0,
+          0.32,
+          0.0
+        ]
+      }
+    },
+    "on": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/alarm_light_on.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/alarm_light",
+        "particle": "halcyon:block/alarm_light"
+      },
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "translation": [
+          0.0,
+          0.32,
+          0.0
+        ]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.971,
+        0.971,
+        0.971
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.429,
+        0.429,
+        0.429
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.857,
+        0.857,
+        0.857
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.643,
+        0.643,
+        0.643
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.643,
+        0.643,
+        0.643
+      ]
+    }
+  }
+}

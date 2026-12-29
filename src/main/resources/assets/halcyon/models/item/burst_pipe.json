@@ -1,0 +1,118 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "halcyon:block/burst_pipe"
+  },
+  "children": {
+    "hub": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/burst_pipe_hub.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/burst_pipe",
+        "particle": "halcyon:block/burst_pipe"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "w": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/burst_pipe_w.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/burst_pipe",
+        "particle": "halcyon:block/burst_pipe"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "e": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/burst_pipe_e.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/burst_pipe",
+        "particle": "halcyon:block/burst_pipe"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.716,
+        0.716,
+        0.716
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.316,
+        0.316,
+        0.316
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.632,
+        0.632,
+        0.632
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.442,
+        0.442,
+        0.442
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.474,
+        0.474,
+        0.474
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.474,
+        0.474,
+        0.474
+      ]
+    }
+  }
+}

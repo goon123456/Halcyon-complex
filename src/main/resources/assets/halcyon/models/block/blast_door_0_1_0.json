@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/blast_door_0_1_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/blast_door",
+    "particle": "halcyon:block/blast_door"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BB",
+    "BR",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "halcyon:cell_bars"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "halcyon:cell_door",
+    "count": 1
+  }
+}

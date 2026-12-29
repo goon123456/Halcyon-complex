@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/specimen_crate.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/specimen_crate",
+    "particle": "halcyon:block/specimen_crate"
+  },
+  "render_type": "minecraft:cutout"
+}

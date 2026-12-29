@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/control_console"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/control_console.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/control_console",
+        "particle": "halcyon:block/control_console"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "screen": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/control_console_locked.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/control_console",
+        "particle": "halcyon:block/control_console"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

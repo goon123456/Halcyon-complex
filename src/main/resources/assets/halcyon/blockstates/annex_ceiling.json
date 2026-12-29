@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/annex_ceiling",
+        "weight": 6
+      },
+      {
+        "model": "halcyon:block/annex_ceiling1"
+      },
+      {
+        "model": "halcyon:block/annex_ceiling2"
+      }
+    ]
+  }
+}

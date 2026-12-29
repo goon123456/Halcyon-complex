@@ -1,0 +1,187 @@
+package com.halcyon.registry;
+
+import com.halcyon.Halcyon;
+import com.halcyon.deco.AnnexSign;
+import com.halcyon.deco.Fixture;
+import com.halcyon.deco.Growth;
+import com.halcyon.deco.Lamp;
+import com.halcyon.deco.Pair;
+import com.halcyon.deco.Pipe;
+import com.halcyon.deco.Prop;
+import com.halcyon.deco.Shaped;
+import com.halcyon.deco.SlidingDoor;
+import com.halcyon.deco.SlidingDoorEntity;
+import com.halcyon.deco.SpecimenTank;
+import com.halcyon.deco.Storage;
+import com.halcyon.deco.StorageEntity;
+import com.halcyon.deco.Terminal;
+import com.halcyon.deco.TerminalEntity;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The Annex's walls, doors and furniture. Textures and models are made by art/blocks, the rest of the files by tools/gen_deco_data.py. */
+public final class ModBlocks {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Halcyon.MODID);
+    public static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Halcyon.MODID);
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Halcyon.MODID);
+
+    // ---- doors, and what opens them
+    public static final DeferredBlock<SlidingDoor> LAB_DOOR = block("lab_door", p -> SlidingDoor.of(p, SlidingDoor.Kind.LAB), metal().strength(6, 12).noOcclusion());
+    public static final DeferredBlock<SlidingDoor> BLAST_DOOR = block("blast_door", p -> SlidingDoor.of(p, SlidingDoor.Kind.BLAST), metal().strength(25, 1200).noOcclusion());
+    public static final DeferredBlock<SlidingDoor> CELL_DOOR = block("cell_door", p -> SlidingDoor.of(p, SlidingDoor.Kind.CELL), metal().strength(6, 12).noOcclusion());
+    public static final DeferredBlock<DoorBlock> ANNEX_DOOR = block("annex_door", p -> new DoorBlock(BlockSetType.COPPER, p), metal().strength(4, 8).noOcclusion().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<Terminal.Keypad> DOOR_TERMINAL = block("door_terminal", Terminal.Keypad::new, metal().noOcclusion().noCollission().lightLevel(s -> 4));
+    public static final DeferredBlock<Terminal.Console> CONTROL_CONSOLE = block("control_console", p -> new Terminal.Console(p, Shapes.or(box(0, 0, .1, 1, .74, 1), box(0, .74, .45, 1, .98, 1))), metal().noOcclusion().lightLevel(s -> 6));
+
+    // ---- terminals that are only there to be looked at
+    public static final DeferredBlock<Prop> LAB_MONITOR = prop("lab_monitor", metal().lightLevel(s -> 6), Shapes.or(box(.12, 0, .04, .86, .05, .8), box(.14, .05, .32, .86, .7, .92)));
+    public static final DeferredBlock<Pair> SERVER_RACK = tall("server_rack", metal().lightLevel(s -> 3), box(.04, 0, .02, .96, 1, .98), box(.04, 0, .02, .96, .98, .98));
+
+    // ---- things that hold things
+    public static final DeferredBlock<Storage.Locker> LOCKER = block("locker", Storage.Locker::new, metal().noOcclusion());
+    public static final DeferredBlock<Storage.Crate> SUPPLY_CRATE = crate("supply_crate", box(.03, 0, .09, .97, .745, .91), Storage.Kind.SUPPLY_CRATE);
+    public static final DeferredBlock<Storage.Crate> SPECIMEN_CRATE = crate("specimen_crate", Shapes.block(), Storage.Kind.SPECIMEN_CRATE);
+    public static final DeferredBlock<Storage.Crate> FILING_CABINET = crate("filing_cabinet", box(.12, 0, .1, .88, 1, .96), Storage.Kind.FILING_CABINET);
+
+    // ---- the cells
+    public static final DeferredBlock<IronBarsBlock> CELL_BARS = block("cell_bars", IronBarsBlock::new, metal().noOcclusion());
+    public static final DeferredBlock<Pair> PRISON_BUNK = flat("prison_bunk", metal(), Shapes.or(box(.06, 0, .04, .94, .55, 1), box(.06, .55, .04, .94, .67, .1)), box(.06, 0, 0, .94, .55, .96));
+    public static final DeferredBlock<Prop> PRISON_TOILET = prop("prison_toilet", metal(), Shapes.or(box(.26, 0, .13, .74, .47, .7), box(.18, 0, .62, .82, 1, 1), box(.2, .78, .34, .8, .9, .62)));
+    public static final DeferredBlock<Prop> SHACKLES = prop("shackles", metal().noCollission(), box(.2, .3, .85, .8, .95, 1));
+    public static final DeferredBlock<Growth> SCRATCHED_TALLIES = growth("scratched_tallies", SoundType.STONE, MapColor.STONE);
+    public static final DeferredBlock<Block> PADDED_WALL = cube("padded_wall", cloth()), CLAWED_PADDED_WALL = cube("clawed_padded_wall", cloth());
+
+    // ---- walls, floors, ceilings
+    public static final DeferredBlock<Block> TILES = cube("annex_tiles", stone()), GRIMY_TILES = cube("grimy_annex_tiles", stone()), BROKEN_TILES = cube("broken_annex_tiles", stone()), BLOODY_TILES = cube("bloody_annex_tiles", stone()),
+            FLOOR = cube("annex_floor", stone()), BLOODY_FLOOR = cube("bloody_annex_floor", stone()), DRAIN = cube("floor_drain", stone()), BLOODY_DRAIN = cube("bloody_floor_drain", stone()),
+            CONCRETE = cube("annex_concrete", stone()), STAINED_CONCRETE = cube("stained_annex_concrete", stone()), HAZARD_CONCRETE = cube("hazard_concrete", stone()),
+            PLATING = cube("annex_plating", metal()), RUSTED_PLATING = cube("rusted_annex_plating", metal()), CEILING = cube("annex_ceiling", stone().strength(1));
+    public static final DeferredBlock<Shaped> GRATE = block("annex_grate", p -> new Shaped(p, box(0, .875, 0, 1, 1, 1)), metal().noOcclusion());
+
+    static {
+        for (DeferredBlock<Block> of : java.util.List.of(TILES, GRIMY_TILES, CONCRETE, STAINED_CONCRETE, PLATING, RUSTED_PLATING)) {
+            String name = of.getId().getPath();
+            Supplier<Properties> like = of == PLATING || of == RUSTED_PLATING ? ModBlocks::metal : ModBlocks::stone;
+            block(name + "_stairs", p -> new StairBlock(of.get().defaultBlockState(), p), like.get());
+            block(name + "_slab", SlabBlock::new, like.get());
+        }
+    }
+
+    // ---- pipes and lights
+    public static final DeferredBlock<Pipe> STEEL_PIPE = block("steel_pipe", p -> new Pipe(p, Pipe.Kind.SOUND), metal().noOcclusion()), RUSTED_PIPE = block("rusted_pipe", p -> new Pipe(p, Pipe.Kind.DRIPPING), metal().noOcclusion()),
+            BURST_PIPE = block("burst_pipe", p -> new Pipe(p, Pipe.Kind.BURST), metal().noOcclusion());
+    public static final DeferredBlock<Fixture> VENT_COVER = block("vent_cover", p -> new Fixture(p, box(.06, 0, .06, .94, .07, .94), false), metal().noOcclusion());
+    public static final DeferredBlock<Lamp> FLUORESCENT_LIGHT = lamp("fluorescent_light", box(0, 0, .3, 1, .15, .7), Lamp.Kind.STEADY, 15), FLICKERING_LIGHT = lamp("flickering_fluorescent_light", box(0, 0, .3, 1, .15, .7), Lamp.Kind.FLICKERING, 14),
+            ALARM_LIGHT = lamp("alarm_light", box(.26, 0, .26, .74, .4, .74), Lamp.Kind.ALARM, 9);
+    public static final DeferredBlock<Fixture> BROKEN_LIGHT = block("broken_fluorescent_light", p -> new Fixture(p, box(0, 0, .3, 1, .15, .7), true), metal().noOcclusion().noCollission());
+
+    // ---- the lab
+    public static final DeferredBlock<SpecimenTank> SPECIMEN_TANK = block("specimen_tank", SpecimenTank::new, Properties.of().mapColor(MapColor.WARPED_WART_BLOCK).strength(2, 6).sound(SoundType.GLASS).requiresCorrectToolForDrops().noOcclusion().lightLevel(s -> 8));
+    public static final DeferredBlock<Prop> STEEL_TABLE = prop("steel_table", metal(), Shapes.or(box(0, .88, 0, 1, .94, 1), box(.05, .26, .05, .95, .29, .95), box(.04, 0, .04, .1, .88, .1), box(.9, 0, .04, .96, .88, .1), box(.04, 0, .9, .1, .88, .96), box(.9, 0, .9, .96, .88, .96)));
+    public static final DeferredBlock<Prop> LAB_GLASSWARE = prop("lab_glassware", Properties.of().strength(.3f).sound(SoundType.GLASS).pushReaction(PushReaction.DESTROY), box(.1, 0, .18, .97, .42, .86));
+    public static final DeferredBlock<Prop> SURGICAL_TRAY = prop("surgical_tray", metal().strength(.6f), box(.08, 0, .2, .92, .07, .8));
+    public static final DeferredBlock<Pair> GURNEY = flat("gurney", metal(), box(.1, .5, .06, .9, .8, 1), box(.1, .5, 0, .9, .8, .94));
+    public static final DeferredBlock<Pair> IV_STAND = tall("iv_stand", metal().noCollission(), box(.25, 0, .25, .75, 1, .75), box(.25, 0, .4, .75, .88, .6));
+    public static final DeferredBlock<Prop> WASTE_DRUM = prop("waste_drum", metal(), box(.14, 0, .14, .86, .93, .86));
+    public static final DeferredBlock<AnnexSign> ANNEX_SIGN = block("annex_sign", AnnexSign::new, metal().strength(1).noOcclusion().noCollission());
+
+    // ---- what was left of them
+    public static final DeferredBlock<Growth> BLOOD_SPLATTER = growth("blood_splatter", SoundType.SLIME_BLOCK, MapColor.COLOR_RED), BLOODY_HANDPRINTS = growth("bloody_handprints", SoundType.SLIME_BLOCK, MapColor.COLOR_RED),
+            FLESH_GROWTH = growth("flesh_growth", SoundType.HONEY_BLOCK, MapColor.COLOR_RED), LACQUER_GROWTH = growth("lacquer_growth", SoundType.HONEY_BLOCK, MapColor.COLOR_BLACK);
+    public static final DeferredBlock<Block> FLESH_BLOCK = cube("flesh_block", soft().speedFactor(.65f).jumpFactor(.8f));
+    public static final DeferredBlock<Prop> GUT_PILE = prop("gut_pile", soft().noCollission(), box(.12, 0, .12, .88, .28, .88)), BONE_PILE = prop("bone_pile", Properties.of().mapColor(MapColor.SAND).strength(.8f).sound(SoundType.BONE_BLOCK), box(.15, 0, .15, .85, .3, .85));
+    public static final DeferredBlock<Pair> BODY_BAG = flat("body_bag", soft(), box(.18, 0, .08, .82, .28, 1), box(.2, 0, 0, .8, .26, .92));
+    public static final DeferredBlock<Pair> HANGING_BODY_BAG = tall("hanging_body_bag", soft(), box(.22, .1, .27, .78, 1, .73), box(.28, 0, .3, .72, .55, .7));
+    public static final DeferredBlock<Prop> MEAT_HOOK = prop("meat_hook", metal().noCollission(), box(.3, .15, .42, .55, 1, .58));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SlidingDoorEntity>> SLIDING_DOOR = ENTITIES.register("sliding_door", () -> BlockEntityType.Builder.of(SlidingDoorEntity::new, LAB_DOOR.get(), BLAST_DOOR.get(), CELL_DOOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalEntity>> TERMINAL = ENTITIES.register("terminal", () -> BlockEntityType.Builder.of(TerminalEntity::new, DOOR_TERMINAL.get(), CONTROL_CONSOLE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageEntity>> STORAGE = ENTITIES.register("storage", () -> BlockEntityType.Builder.of(StorageEntity::new, LOCKER.get(), SUPPLY_CRATE.get(), SPECIMEN_CRATE.get(), FILING_CABINET.get()).build(null));
+
+    /** Every block has an item, and they all stand in one tab in the order above. */
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("annex", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.halcyon.annex")).icon(() -> BLAST_DOOR.toStack())
+            .displayItems((parameters, out) -> BLOCKS.getEntries().forEach(b -> out.accept(b.get()))).build());
+
+    private static Properties metal() {
+        return Properties.of().mapColor(MapColor.METAL).strength(3, 6).sound(SoundType.METAL).requiresCorrectToolForDrops();
+    }
+
+    private static Properties stone() {
+        return Properties.of().mapColor(MapColor.STONE).strength(1.8f, 6).sound(SoundType.STONE).requiresCorrectToolForDrops();
+    }
+
+    private static Properties cloth() {
+        return Properties.of().mapColor(MapColor.SAND).strength(1).sound(SoundType.WOOL);
+    }
+
+    private static Properties soft() {
+        return Properties.of().mapColor(MapColor.COLOR_RED).strength(.8f).sound(SoundType.HONEY_BLOCK);
+    }
+
+    private static VoxelShape box(double x0, double y0, double z0, double x1, double y1, double z1) {
+        return Shapes.box(x0, y0, z0, x1, y1, z1);
+    }
+
+    private static <T extends Block> DeferredBlock<T> block(String name, Function<Properties, T> make, Properties properties) {
+        DeferredBlock<T> block = BLOCKS.registerBlock(name, make, properties);
+        ModItems.ITEMS.registerSimpleBlockItem(block);
+        return block;
+    }
+
+    private static DeferredBlock<Block> cube(String name, Properties properties) {
+        return block(name, Block::new, properties);
+    }
+
+    private static DeferredBlock<Prop> prop(String name, Properties properties, VoxelShape north) {
+        return block(name, p -> new Prop(p, north), properties.noOcclusion());
+    }
+
+    private static DeferredBlock<Pair> tall(String name, Properties properties, VoxelShape bottom, VoxelShape top) {
+        return block(name, p -> new Pair(p, true, bottom, top), properties.noOcclusion());
+    }
+
+    private static DeferredBlock<Pair> flat(String name, Properties properties, VoxelShape head, VoxelShape foot) {
+        return block(name, p -> new Pair(p, false, head, foot), properties.noOcclusion());
+    }
+
+    private static DeferredBlock<Storage.Crate> crate(String name, VoxelShape north, Storage.Kind kind) {
+        return block(name, p -> new Storage.Crate(p, north, kind), metal().noOcclusion());
+    }
+
+    private static DeferredBlock<Lamp> lamp(String name, VoxelShape onFloor, Lamp.Kind kind, int light) {
+        return block(name, p -> new Lamp(p, onFloor, kind), metal().strength(1).noOcclusion().noCollission().lightLevel(s -> s.getValue(Lamp.LIT) ? light : 0));
+    }
+
+    private static DeferredBlock<Growth> growth(String name, SoundType sound, MapColor color) {
+        return block(name, Growth::new, Properties.of().mapColor(color).strength(.2f).sound(sound).noCollission().replaceable().noOcclusion().pushReaction(PushReaction.DESTROY));
+    }
+
+    /** Hoppers of other mods reach into the lockers and crates like into a chest. */
+    public static void onCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, STORAGE.get(), (storage, side) -> new InvWrapper(storage));
+    }
+
+    private ModBlocks() {}
+}

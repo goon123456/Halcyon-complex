@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/stained_annex_concrete"
+      },
+      {
+        "model": "halcyon:block/stained_annex_concrete1"
+      },
+      {
+        "model": "halcyon:block/stained_annex_concrete2"
+      }
+    ]
+  }
+}

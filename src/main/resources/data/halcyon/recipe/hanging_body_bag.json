@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "C",
+    "B"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:chain"
+    },
+    "B": {
+      "item": "halcyon:body_bag"
+    }
+  },
+  "result": {
+    "id": "halcyon:hanging_body_bag",
+    "count": 1
+  }
+}

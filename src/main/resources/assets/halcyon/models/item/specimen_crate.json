@@ -1,0 +1,108 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "halcyon:block/specimen_crate"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_crate.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_crate",
+        "particle": "halcyon:block/specimen_crate"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "lid": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_crate_lid.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_crate",
+        "particle": "halcyon:block/specimen_crate"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.667,
+        0.667,
+        0.667
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.294,
+        0.294,
+        0.294
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.588,
+        0.588,
+        0.588
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.412,
+        0.412,
+        0.412
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.441,
+        0.441,
+        0.441
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.441,
+        0.441,
+        0.441
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/padded_wall"
+      },
+      {
+        "model": "halcyon:block/padded_wall1"
+      }
+    ]
+  }
+}

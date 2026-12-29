@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,screen=idle": {
+      "model": "halcyon:block/control_console_idle"
+    },
+    "facing=east,screen=idle": {
+      "model": "halcyon:block/control_console_idle",
+      "y": 90
+    },
+    "facing=south,screen=idle": {
+      "model": "halcyon:block/control_console_idle",
+      "y": 180
+    },
+    "facing=west,screen=idle": {
+      "model": "halcyon:block/control_console_idle",
+      "y": 270
+    },
+    "facing=north,screen=locked": {
+      "model": "halcyon:block/control_console_locked"
+    },
+    "facing=east,screen=locked": {
+      "model": "halcyon:block/control_console_locked",
+      "y": 90
+    },
+    "facing=south,screen=locked": {
+      "model": "halcyon:block/control_console_locked",
+      "y": 180
+    },
+    "facing=west,screen=locked": {
+      "model": "halcyon:block/control_console_locked",
+      "y": 270
+    },
+    "facing=north,screen=open": {
+      "model": "halcyon:block/control_console_open"
+    },
+    "facing=east,screen=open": {
+      "model": "halcyon:block/control_console_open",
+      "y": 90
+    },
+    "facing=south,screen=open": {
+      "model": "halcyon:block/control_console_open",
+      "y": 180
+    },
+    "facing=west,screen=open": {
+      "model": "halcyon:block/control_console_open",
+      "y": 270
+    }
+  }
+}

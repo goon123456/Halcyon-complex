@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/shackles.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/shackles",
+    "particle": "halcyon:block/shackles"
+  },
+  "render_type": "minecraft:cutout"
+}
