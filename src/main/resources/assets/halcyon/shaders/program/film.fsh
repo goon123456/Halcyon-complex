@@ -8,6 +8,7 @@ uniform float Threat;
 uniform float Infection;
 uniform float Gore;
 uniform float Ringing;
+uniform float Venom;
 uniform float Clock;
 
 in vec2 texCoord;
@@ -53,6 +54,22 @@ void main() {
         for (int i = 1; i <= 4; i++) twice += texture(DiffuseSampler, uv + off * float(i) * 0.5).rgb + texture(DiffuseSampler, uv - off * float(i) * 0.5).rgb;
         col = mix(col, twice / 8.0, min(1.0, Ringing * 1.3) * 0.8);
         col *= 1.0 + 0.25 * Ringing * sin(Clock * 40.0);
+    }
+
+    // Venom: the edges go first. They swim and double, the colour goes sour, and then the dark comes in with each heartbeat.
+    if (Venom > 0.004) {
+        float edge = smoothstep(0.02, 0.45, r2), beat = 0.5 + 0.5 * sin(Clock * 3.4);
+        vec2 swim = vec2(sin(uv.y * 9.0 + Clock * 1.3), cos(uv.x * 8.0 - Clock * 1.1)) * 0.012 * Venom;
+        vec3 soft = vec3(0.0);
+        for (int i = 0; i < 8; i++) {
+            float t = float(i) * 0.7854;
+            soft += texture(DiffuseSampler, uv + swim + vec2(cos(t), sin(t) * aspect) * 0.011 * Venom * (0.4 + edge)).rgb;
+        }
+        vec3 twin = texture(DiffuseSampler, uv - swim * 1.6 + vec2(0.014 * Venom, 0.0)).rgb;
+        col = mix(col, mix(soft / 8.0, twin, 0.3), clamp(Venom * (0.35 + edge), 0.0, 0.92));
+        float g = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(col, g * vec3(0.95, 1.06, 0.62), 0.55 * Venom);
+        col *= 1.0 - Venom * (0.80 + 0.15 * beat) * smoothstep(0.42 - 0.34 * Venom, 0.62 - 0.22 * Venom, sqrt(r2) + 0.03 * beat);
     }
 
     // Bright things bleed a little into the dark around them.

@@ -5,6 +5,7 @@ import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Seeper;
+import com.halcyon.entity.Viper;
 import com.halcyon.hunt.GunHits;
 import com.halcyon.hunt.Noise;
 import com.halcyon.hunt.Prompts;
@@ -19,6 +20,7 @@ import com.halcyon.network.PressPayload;
 import com.halcyon.network.PromptEndPayload;
 import com.halcyon.network.PromptPayload;
 import com.halcyon.registry.ModAttachments;
+import com.halcyon.registry.ModEffects;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModItems;
 import com.halcyon.registry.ModParticles;
@@ -45,6 +47,7 @@ public class Halcyon {
     public Halcyon(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ModEntities.ENTITIES.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
         ModSounds.SOUNDS.register(modBus);
         ModParticles.PARTICLES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
@@ -78,6 +81,7 @@ public class Halcyon {
         event.put(ModEntities.SEEPER.get(), Seeper.createAttributes().build());
         event.put(ModEntities.MOTH.get(), Moth.createAttributes().build());
         event.put(ModEntities.ECHO.get(), Echo.createAttributes().build());
+        event.put(ModEntities.VIPER.get(), Viper.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -89,6 +93,8 @@ public class Halcyon {
                 Moth::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.ECHO.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Echo::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.VIPER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Viper::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onPayloads(RegisterPayloadHandlersEvent event) {

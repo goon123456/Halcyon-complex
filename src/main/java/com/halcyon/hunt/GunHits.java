@@ -8,6 +8,8 @@ import com.halcyon.entity.Moth;
 import com.halcyon.entity.MothPart;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.SeeperPart;
+import com.halcyon.entity.Viper;
+import com.halcyon.entity.ViperPart;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.GunFireEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +33,8 @@ public final class GunHits {
         Seeper seeper = hurt instanceof Seeper s ? s : hurt instanceof SeeperPart p ? p.getParent() : null;
         Moth moth = hurt instanceof Moth m ? m : hurt instanceof MothPart p ? p.getParent() : null;
         Echo echo = hurt instanceof Echo e ? e : hurt instanceof EchoPart p ? p.getParent() : null;
-        if (hound == null && seeper == null && moth == null && echo == null) return;
+        Viper viper = hurt instanceof Viper v ? v : hurt instanceof ViperPart p ? p.getParent() : null;
+        if (hound == null && seeper == null && moth == null && echo == null && viper == null) return;
         Entity bullet = event.getBullet();
         Vec3 dir = bullet.getDeltaMovement();
         if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
@@ -51,6 +54,12 @@ public final class GunHits {
             event.setHeadshot(zone == Echo.Zone.HEAD);
             if (zone == Echo.Zone.WING) event.setBaseAmount(event.getBaseAmount() * 0.2f);
             else if (zone == Echo.Zone.EAR) event.setBaseAmount(event.getBaseAmount() * 0.6f);
+            return;
+        }
+        if (viper != null) { // there is a great deal of it, and not much of that matters. Shot in the head as it strikes, it drops
+            Viper.Zone zone = viper.shot(bullet.position(), dir.normalize());
+            event.setHeadshot(zone == Viper.Zone.HEAD);
+            if (zone != Viper.Zone.HEAD) event.setBaseAmount(event.getBaseAmount() * (zone == Viper.Zone.HOOD ? 0.8f : 0.55f));
             return;
         }
         BodyZone zone = BodyZone.along(hound, bullet.position(), dir.normalize());

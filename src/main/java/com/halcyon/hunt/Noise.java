@@ -4,6 +4,7 @@ import com.halcyon.entity.Echo;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Seeper;
+import com.halcyon.entity.Viper;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,6 +34,10 @@ public final class Noise {
         for (Moth moth : level.getEntitiesOfClass(Moth.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
             double d = moth.position().distanceTo(pos);
             if (d <= radius) moth.hear(pos, (float) (1 - d / radius), source);
+        }
+        for (Viper viper : level.getEntitiesOfClass(Viper.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
+            double d = viper.position().distanceTo(pos);
+            if (d <= radius) viper.hear(pos, (float) (1 - d / radius), source);
         }
         echoes(level, pos, radius, source);
     }

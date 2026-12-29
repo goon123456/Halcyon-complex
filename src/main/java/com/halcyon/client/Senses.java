@@ -5,6 +5,8 @@ import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Inkhound.State;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Seeper;
+import com.halcyon.entity.Viper;
+import com.halcyon.hunt.Venom;
 import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
 import net.minecraft.client.Minecraft;
@@ -31,6 +33,7 @@ public final class Senses {
     private static int beat, whisper = 300;
     private static float pulse, ringing, ringingOld;
     private static int pulseAge = 100;
+    private static float venom, venomOld;
 
     private Senses() {}
 
@@ -50,6 +53,11 @@ public final class Senses {
     /** 0 to 1: how much of the world is drowned out. */
     public static float ringing(float partial) {
         return Mth.lerp(partial, ringingOld, ringing);
+    }
+
+    /** 0 to 1: how much of the Viper's venom is at work. */
+    public static float venom(float partial) {
+        return Mth.lerp(partial, venomOld, venom);
     }
 
     private static void ear(Minecraft mc) {
@@ -98,14 +106,14 @@ public final class Senses {
 
     private static LivingEntity holder() {
         Minecraft mc = Minecraft.getInstance();
-        return pin >= 0 && mc.level != null && mc.level.getEntity(pin) instanceof LivingEntity h && h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth) ? h : null;
+        return pin >= 0 && mc.level != null && mc.level.getEntity(pin) instanceof LivingEntity h && h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth || h instanceof Viper) ? h : null;
     }
 
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
-            infection = infectionShown = infectionOld = threat = gore = goreOld = inside = insideOld = wrapped = wrappedOld = 0;
+            infection = infectionShown = infectionOld = threat = gore = goreOld = inside = insideOld = wrapped = wrappedOld = venom = venomOld = 0;
             if (ringing > 0) { // put the volume back
                 ringing = 0.001f;
                 ear(mc);
@@ -123,6 +131,9 @@ public final class Senses {
         goreOld = gore;
         if (player.isAlive()) gore = Math.max(0, gore - 0.008f);
 
+        venomOld = venom;
+        venom += (Venom.doses(player) / (float) Venom.FULL - venom) * 0.025f;
+
         float near = 0;
         for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, player.getBoundingBox().inflate(40))) {
             State s = h.state();
@@ -135,6 +146,8 @@ public final class Senses {
             if (m.isAlive() && m.state().ordinal() >= Moth.State.STALK.ordinal()) near = Math.max(near, 0.6f * (1 - m.distanceTo(player) / 16));
         for (Echo e : mc.level.getEntitiesOfClass(Echo.class, player.getBoundingBox().inflate(28)))
             if (e.isAlive() && e.state().ordinal() >= Echo.State.CHASE.ordinal()) near = Math.max(near, 1 - e.distanceTo(player) / 30);
+        for (Viper v : mc.level.getEntitiesOfClass(Viper.class, player.getBoundingBox().inflate(20))) // coiled or waiting, it gives nothing away
+            if (v.isAlive() && v.state().ordinal() >= Viper.State.REAR.ordinal()) near = Math.max(near, 1 - v.distanceTo(player) / 24);
         threat += (near - threat) * 0.05f;
 
         LivingEntity h = holder();
@@ -168,6 +181,12 @@ public final class Senses {
             Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(0.5)).add(0, 1.4, 0).subtract(player.getEyePosition());
             player.setYRot(player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f - player.getYRot()) * 0.14f);
             player.setXRot(Mth.lerp(0.14f, player.getXRot(), 14f));
+        }
+        if (h instanceof Viper v) { // face to face
+            boolean end = v.state() == Viper.State.SQUEEZE;
+            Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(end ? 0 : 0.5)).add(0, end ? 1.72 : 1.5, 0).subtract(player.getEyePosition());
+            player.setYRot(player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f - player.getYRot()) * 0.3f);
+            player.setXRot(Mth.lerp(0.3f, player.getXRot(), (float) -(Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG)));
         }
         if (h instanceof Inkhound) { // you can only look at it
             Vec3 to = h.position().add(Vec3.directionFromRotation(0, h.yBodyRot).scale(1.0)).add(0, 0.8, 0).subtract(player.getEyePosition());
@@ -206,7 +225,7 @@ public final class Senses {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         float t = player.tickCount + (float) event.getPartialTick(), partial = (float) event.getPartialTick();
-        float sway = infectionShown(partial) * 2.2f, shake = goreShown(partial) * 2.4f + ringing(partial) * ringing(partial) * 2.6f + (player.getVehicle() instanceof Echo ? 0.8f : 0) + (holder() instanceof Inkhound ? 2.2f : 0);
+        float sway = infectionShown(partial) * 2.2f + venom(partial) * 3.4f, shake = goreShown(partial) * 2.4f + ringing(partial) * ringing(partial) * 2.6f + (player.getVehicle() instanceof Echo ? 0.8f : 0) + (holder() instanceof Viper ? 0.7f : 0) + (holder() instanceof Inkhound ? 2.2f : 0);
         event.setRoll(event.getRoll() + Mth.sin(t * 0.045f) * sway * 1.6f + Mth.sin(t * 0.11f) * inside(partial) * 7 + Mth.sin(t * 2.1f) * shake + (holder() instanceof Inkhound ? 11 : 0));
         event.setPitch(event.getPitch() + Mth.sin(t * 0.06f) * sway * 0.4f + Mth.sin(t * 2.7f + 1) * shake * 0.5f);
         event.setYaw(event.getYaw() + Mth.sin(t * 2.3f + 2) * shake * 0.5f);

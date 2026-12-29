@@ -246,6 +246,79 @@
       "halcyon:echo_ringing"
     ]
   },
+  "viper.breath": {
+    "subtitle": "subtitles.halcyon.viper.breath",
+    "sounds": [
+      "halcyon:viper_breath1",
+      "halcyon:viper_breath2"
+    ]
+  },
+  "viper.hiss": {
+    "subtitle": "subtitles.halcyon.viper.hiss",
+    "sounds": [
+      "halcyon:viper_hiss1",
+      "halcyon:viper_hiss2"
+    ]
+  },
+  "viper.hood": {
+    "subtitle": "subtitles.halcyon.viper.hood",
+    "sounds": [
+      "halcyon:viper_hood"
+    ]
+  },
+  "viper.draw": {
+    "subtitle": "subtitles.halcyon.viper.draw",
+    "sounds": [
+      "halcyon:viper_draw"
+    ]
+  },
+  "viper.strike": {
+    "subtitle": "subtitles.halcyon.viper.strike",
+    "sounds": [
+      "halcyon:viper_strike1",
+      "halcyon:viper_strike2"
+    ]
+  },
+  "viper.bite": {
+    "subtitle": "subtitles.halcyon.viper.bite",
+    "sounds": [
+      "halcyon:viper_bite"
+    ]
+  },
+  "viper.slide": {
+    "subtitle": "subtitles.halcyon.viper.slide",
+    "sounds": [
+      "halcyon:viper_slide1",
+      "halcyon:viper_slide2",
+      "halcyon:viper_slide3"
+    ]
+  },
+  "viper.wrap": {
+    "subtitle": "subtitles.halcyon.viper.wrap",
+    "sounds": [
+      "halcyon:viper_wrap"
+    ]
+  },
+  "viper.crush": {
+    "subtitle": "subtitles.halcyon.viper.crush",
+    "sounds": [
+      "halcyon:viper_crush1",
+      "halcyon:viper_crush2"
+    ]
+  },
+  "viper.hurt": {
+    "subtitle": "subtitles.halcyon.viper.hurt",
+    "sounds": [
+      "halcyon:viper_hurt1",
+      "halcyon:viper_hurt2"
+    ]
+  },
+  "viper.death": {
+    "subtitle": "subtitles.halcyon.viper.death",
+    "sounds": [
+      "halcyon:viper_death"
+    ]
+  },
   "prompt.ask": {
     "subtitle": "subtitles.halcyon.prompt.ask",
     "sounds": [

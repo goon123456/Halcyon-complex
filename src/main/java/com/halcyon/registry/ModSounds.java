@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -49,6 +49,18 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_HURT = register("echo.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_DEATH = register("echo.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_RINGING = register("echo.ringing");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_BREATH = register("viper.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_HISS = register("viper.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_HOOD = register("viper.hood");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_DRAW = register("viper.draw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_STRIKE = register("viper.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_BITE = register("viper.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_SLIDE = register("viper.slide");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_WRAP = register("viper.wrap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_CRUSH = register("viper.crush");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_HURT = register("viper.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_DEATH = register("viper.death");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT = register("prompt.ask");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_GOOD = register("prompt.good");

@@ -1,0 +1,44 @@
+# The Viper's prompts, all answered: knocked out of the air, then let bite once, torn off, and breathed free of.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+play right
+effect give @s resistance 1000 2 true
+summon halcyon:viper ~ ~ ~6 {Rotation:[180f,0f]}
+wait 20
+look 180 0
+until DRAW 200
+log
+look 0 0
+until STUNNED 100
+wait 10
+shot p_stunned
+log
+play wrong
+until HOLD 900
+play right
+log
+until WAIT 100
+log
+effect give @s halcyon:venom 100 3 true
+until SQUEEZE 900
+log
+until STUNNED 400
+log
+wait 10
+shot p_free
+quit
