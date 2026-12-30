@@ -111,11 +111,20 @@ public final class Canvas {
     }
 
     void wall(Look look, int x, int y, int z) {
-        put(x, y, z, y == 1 && look.band != null ? look.band : dirty(x, y, z, look.dirt * (y == 0 ? 1.7f : 1)) ? look.dirtyWall : look.wall);
+        wall(look, x, y, z, y);
+    }
+
+    /** @param up how far above its own floor, for storeys above the first */
+    void wall(Look look, int x, int y, int z, int up) {
+        put(x, y, z, up == 1 && look.band != null ? look.band : dirty(x, y, z, look.dirt * (up == 0 ? 1.7f : 1)) ? look.dirtyWall : look.wall);
     }
 
     void floor(Look look, int x, int z) {
-        put(x, -1, z, dirty(x, 0, z, look.dirt * .6f) ? look.dirtyFloor : look.floor);
+        floor(look, x, -1, z);
+    }
+
+    void floor(Look look, int x, int y, int z) {
+        put(x, y, z, dirty(x, y + 1, z, look.dirt * .6f) ? look.dirtyFloor : look.floor);
     }
 
     /** The whole box, hollow, with its doorways cut. */
@@ -267,6 +276,21 @@ public final class Canvas {
             BlockState state = growth.get().defaultBlockState();
             boolean any = false;
             for (Direction side : Direction.values()) if (solid(gx + side.getStepX(), gy + side.getStepY(), gz + side.getStepZ()) && (side == Direction.DOWN || !any || chance(.5))) {
+                state = state.setValue(MultifaceBlock.getFaceProperty(side), true);
+                any = true;
+            }
+            if (any) put(gx, gy, gz, state);
+        }
+    }
+
+    /** The same within a box, evenly up and down, for something too big to have one middle. */
+    void growIn(Supplier<? extends Block> growth, int tries, int x0, int y0, int z0, int x1, int y1, int z1) {
+        for (int i = 0; i < tries; i++) {
+            int gx = between(x0, x1), gy = y0 + (int) ((y1 - y0 + 1) * Math.pow(random.nextDouble(), 1.6)), gz = between(z0, z1);
+            if (!free(gx, gy, gz)) continue;
+            BlockState state = growth.get().defaultBlockState();
+            boolean any = false;
+            for (Direction side : Direction.values()) if (solid(gx + side.getStepX(), gy + side.getStepY(), gz + side.getStepZ())) {
                 state = state.setValue(MultifaceBlock.getFaceProperty(side), true);
                 any = true;
             }

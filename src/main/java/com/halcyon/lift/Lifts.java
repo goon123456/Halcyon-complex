@@ -99,11 +99,16 @@ public final class Lifts extends SavedData {
 
     /** Puts a lift into the world, with a room in front of its doors. The far end is built on its first ride. */
     public void place(ServerLevel level, BlockPos middle, Direction facing) {
+        place(level, middle, facing, false);
+    }
+
+    /** @param housed whether there is a building round it already, so that it needs no room of its own */
+    public void place(ServerLevel level, BlockPos middle, Direction facing, boolean housed) {
         Shaft shaft = new Shaft(shafts.size(), level.dimension(), middle, facing);
         shafts.add(shaft);
         setDirty();
         Lift top = shaft.end(level.getServer(), false);
-        top.room(shaft.id, false);
+        top.room(shaft.id, housed);
         top.lamps(true, false);
         show(level.getServer(), shaft);
     }

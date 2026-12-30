@@ -395,6 +395,7 @@ final class DevShots {
                     } else Halcyon.LOGGER.info("CHECK press found nothing on {}", mc.screen);
                 }
                 case "close" -> { if (mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer(); }
+                case "redraw" -> mc.levelRenderer.allChanged();
                 case "quit" -> mc.stop();
                 default -> server.execute(() -> server.getCommands().performPrefixedCommand(
                         server.createCommandSourceStack().withSuppressedOutput().withEntity(server.getPlayerList().getPlayers().get(0))
