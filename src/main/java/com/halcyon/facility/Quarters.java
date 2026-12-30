@@ -106,6 +106,10 @@ final class Quarters {
             else c.put(x, y, z, a + b == 0 && y % 4 == 2 ? Blocks.SEA_LANTERN.defaultBlockState() : a + b <= 1 && y > 2 && y < 10 ? ModBlocks.FLESH_BLOCK.get().defaultBlockState() : Blocks.WATER.defaultBlockState());
         }
         for (int x = 4; x < 45; x += 6) for (int z : new int[] {7, 13}) c.lamp(x, 12, z, EAST);
+        for (int x = 6; x < 45; x += 8) for (int z : new int[] {4, 16}) for (int y : new int[] {3, 8}) { // the ceiling is too far up to light the floor
+            if (r.nextInt(6) > 0) c.on(ModBlocks.FLUORESCENT_LIGHT, x, y, z == 4 ? 5 : 15, AttachFace.WALL, z == 4 ? SOUTH : NORTH);
+        }
+        for (int x = 4; x < 45; x += 4) for (int z : new int[] {1, 19}) { c.lamp(x, 4, z, EAST); c.lamp(x, 12, z, EAST); }
         for (int x : new int[] {12, 13, 31, 32}) for (int z : new int[] {9, 11}) c.prop(ModBlocks.STEEL_TABLE, x, 0, z, SOUTH);
         for (int x : new int[] {4, 5, 39, 40}) c.stair(Looks.named("annex_plating_stairs"), x, 0, 9, NORTH);
         for (int x : new int[] {3, 11, 27, 41}) c.prop(ModBlocks.FILING_CABINET, x, 0, 0, SOUTH);
@@ -235,14 +239,7 @@ final class Quarters {
         }
         for (int x = 0; x < 15; x++) for (int z = 0; z < 15; z++) { // rime, thickest in the corners
             double out = Math.max(Math.abs(x - 7), Math.abs(z - 7)) / 7.0;
-            if (r.nextDouble() < out * out * .5) c.put(x, -1, z, (r.nextInt(3) == 0 ? Blocks.SNOW_BLOCK : Blocks.PACKED_ICE).defaultBlockState());
             if (c.free(x, 0, z) && r.nextDouble() < out * .75) c.put(x, 0, z, Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 1 + r.nextInt(out > .8 ? 3 : 1)));
-        }
-        for (int i = 0; i < 34; i++) {
-            Direction side = Direction.from2DDataValue(r.nextInt(4));
-            int[] p = c.on(side, r.nextInt(15), -1);
-            int y = r.nextInt(6);
-            if (c.at(p[0], y, p[1]) != Canvas.AIR && !(y < 4 && side == NORTH)) c.put(p[0], y, p[1], Blocks.PACKED_ICE.defaultBlockState());
         }
         for (int x : new int[] {4, 10}) c.put(x, 4, 0, ModBlocks.VENT_FAN.get().defaultBlockState().setValue(com.halcyon.deco.Fan.FACING, SOUTH));
         c.lamps(5, 6, 4, EAST);
