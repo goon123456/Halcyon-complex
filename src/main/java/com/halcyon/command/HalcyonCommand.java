@@ -1,5 +1,6 @@
 package com.halcyon.command;
 
+import com.halcyon.facility.Pieces;
 import com.halcyon.infection.Fits;
 import com.halcyon.infection.Infection;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -13,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /** /halcyon infection 0..100, /halcyon fit, /halcyon turn, /halcyon lift and /halcyon lift roof, for testing. */
@@ -29,6 +31,22 @@ public final class HalcyonCommand {
         return fit;
     }
 
+    /** /halcyon piece NAME [open] [SEED]: a room or hallway of the facility, its north west corner a little ahead. Open ones have no ceiling. */
+    private static LiteralArgumentBuilder<CommandSourceStack> pieces() {
+        LiteralArgumentBuilder<CommandSourceStack> piece = Commands.literal("piece");
+        for (String name : Pieces.ALL.keySet()) piece.then(Commands.literal(name).executes(c -> piece(c.getSource(), name, true, c.getSource().getLevel().random.nextLong()))
+                .then(Commands.argument("seed", IntegerArgumentType.integer()).executes(c -> piece(c.getSource(), name, true, IntegerArgumentType.getInteger(c, "seed"))))
+                .then(Commands.literal("open").executes(c -> piece(c.getSource(), name, false, c.getSource().getLevel().random.nextLong()))
+                        .then(Commands.argument("seed", IntegerArgumentType.integer()).executes(c -> piece(c.getSource(), name, false, IntegerArgumentType.getInteger(c, "seed"))))));
+        return piece;
+    }
+
+    private static int piece(CommandSourceStack source, String name, boolean lid, long seed) {
+        Pieces.make(name, seed).place(source.getLevel(), BlockPos.containing(source.getPosition()).offset(2, 0, 2), Rotation.NONE, lid);
+        source.sendSuccess(() -> Component.translatable("halcyon.piece.placed", name), false);
+        return 1;
+    }
+
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("halcyon").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("infection").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
@@ -43,6 +61,7 @@ public final class HalcyonCommand {
                     return 1;
                 }))
                 .then(fits())
+                .then(pieces())
                 .then(Commands.literal("lift").executes(c -> { // in front of whoever asks, with its door towards them
                             ServerPlayer player = c.getSource().getPlayerOrException();
                             Direction ahead = player.getDirection();
