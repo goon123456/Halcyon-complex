@@ -77,6 +77,18 @@ def plate(seed, rusted, base=(.27,.315,.30)):
     c = np.array(base)*(1+.05*own(shared[0], 26, seed)+.03*cloud(S, 1, 33))[..., None]; near = step(.03, .0, d)+step(.0, .5, gaussian_filter(riv, 3))*.9; r = own(shared[1], 14, seed+3)+own(shared[3], 5, seed+4)*.55+own(shared[2], 12, seed+5, 4, 5)*.6+near*1.1; k = step(2.6-3.0*rusted, 2.75-2.9*rusted, r); edge = step(2.2-3.0*rusted, 2.7-3*rusted, r)*(1-k)
     c = c*(1-.35*edge)[..., None]; c = mix(c, rustmap(seed+6), k); h = h+riv*4-k*1.2+k*fractal(S, 2, seed+7, 2)*.7; c = relief(c, h, .2, .35*(1-rusted)); run = own(shared[2], 12, seed+8, 4, 7); return mix(c, c3(.26,.125,.05), step(.6, 2.4, run+near*.4)*(.25+.30*rusted)*(1-k))
 for i in range(3): out(f"annex_plating{i or ''}", plate(160+i, .22)); out(f"rusted_annex_plating{i or ''}", plate(170+i, .95))
+def dented(seed):   # something heavy came down on the other side
+    c = plate(seed, .4); r = np.hypot(X-.52, (Y-.48)*1.1)+.03*fractal(S, 14, seed+1, 3); bowl = -34*np.exp(-(r/.20)**2)+5*np.exp(-((r-.33)/.05)**2); fold = sum(np.exp(-((np.abs(np.sin(a)*(X-.52)-np.cos(a)*(Y-.48)))/.012)**2)*step(.10, .2, r)*step(.46, .3, r) for a in (.4, 1.5, 2.5)); c = relief(c, bowl+fold*3, .75, .35); tear = np.abs(fractal(S, 18, seed+2, 4)+.1)*3+r*6; k = step(.62, .45, tear); return c*(1-.9*k)[..., None]
+out("dented_annex_plating", dented(165))
+def lift_panel():
+    """Lies in the top left 10 by 14 of 16: a dark window for the depth, two buttons, a key slot."""
+    c = plate(166, .05, (.30,.32,.32)); h = np.zeros((S, S)); w, t = 160, 224; px, py = X*S, Y*S; inside = lambda x0, y0, x1, y1: np.minimum(np.minimum(px-x0, x1-px), np.minimum(py-y0, y1-py)); c = c3(.33,.345,.34)*(1+.05*fractal(S, 3, 167, 2, 9)+.05*shared[1])[..., None]; h = h+step(0, 6, inside(0, 0, w, t))*5
+    for x, y in ((12, 12), (148, 12), (12, 212), (148, 212)): h = h+step(6, 4, np.hypot(px-x, py-y))*3; c = c*(1-.6*step(1.6, 1, np.abs(px-x+(py-y)*.5))*step(5, 4, np.hypot(px-x, py-y)))[..., None]
+    win = inside(24, 24, 136, 74); h = h-step(-3, 2, win)*6; c = mix(c, c3(.016,.012,.012), step(0, 2, win))
+    for cy, up in ((112, 1), (164, -1)):
+        r = np.hypot(px-80, py-cy); h = h+step(24, 22, r)*2-step(20, 18, r)*3+step(17, 14, r)*4; c = mix(c, c3(.80,.42,.08), step(20.5, 19, r)*step(16, 17.5, r)); c = mix(c, c3(.56,.55,.50), step(17, 16, r)); q = (py-cy)*up; tri = (q > -7) & (q < 6) & (np.abs(px-80) < (q+7)*.72); c = np.where(tri[..., None], c3(.05,.045,.04), c)
+    r = np.hypot(px-80, py-202); h = h+step(9, 7, r)*2; c = mix(c, c3(.07,.07,.07), step(2.2, 1.6, np.abs(px-80))*step(6, 5, np.abs(py-202))); c = relief(c, h, .3, .4); g = step(.6, 2.2, own(shared[1], 14, 168)+own(shared[2], 12, 169, 4, 5)*.7); return c*mix(c3(1,1,1), c3(.45,.34,.22), g*.8)
+out("lift_panel", lift_panel(), n=256)
 
 # ---- ceiling panels of pressed mineral wool, stained through from above
 def ceiling(seed, wet):

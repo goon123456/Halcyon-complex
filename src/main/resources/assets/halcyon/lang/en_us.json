@@ -336,5 +336,17 @@
   "subtitles.halcyon.likeness.hurt": "Likeness shrieks",
   "subtitles.halcyon.likeness.death": "Likeness dies",
   "subtitles.halcyon.likeness.step": "Bare feet slap",
-  "subtitles.halcyon.likeness.dress": "A face closes"
+  "subtitles.halcyon.likeness.dress": "A face closes",
+  "block.halcyon.dented_annex_plating": "Dented Annex Plating",
+  "block.halcyon.lift_panel": "Lift Panel",
+  "halcyon.lift.dead": "Nothing happens. It is not wired to a lift.",
+  "halcyon.lift.placed": "A lift now stands ahead of you. Step in and press the panel by the doors.",
+  "halcyon.lift.roof": "Something will be on the roof the next time a lift moves with anyone in it.",
+  "halcyon.lift.room": "There is no room for the lift this high up or this far down",
+  "subtitles.halcyon.lift.hum": "Lift runs",
+  "subtitles.halcyon.lift.start": "Lift sets off",
+  "subtitles.halcyon.lift.stop": "Lift stops",
+  "subtitles.halcyon.lift.ding": "Lift arrives",
+  "subtitles.halcyon.lift.thud": "Something lands on the roof",
+  "subtitles.halcyon.lift.scrape": "Claws drag over the roof"
 }

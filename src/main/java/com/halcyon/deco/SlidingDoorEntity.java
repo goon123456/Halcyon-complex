@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Where the leaves of a sliding door are. The server and each player's game move them on their own, and are told only which way. */
 public class SlidingDoorEntity extends BlockEntity {
-    private boolean opening, powered;
+    private boolean opening, powered, lift;
     private int moved, before; // ticks from shut
 
     public SlidingDoorEntity(BlockPos pos, BlockState state) {
@@ -45,7 +45,22 @@ public class SlidingDoorEntity extends BlockEntity {
         return Vec3.atCenterOf(worldPosition).add(right.scale((kind.width - 1) / 2.0)).add(0, (kind.height - 1) / 2.0, 0);
     }
 
+    /** It now belongs to a lift, and nothing else opens it. */
+    public void hang() {
+        lift = true;
+        setChanged();
+    }
+
+    public boolean lift() {
+        return lift;
+    }
+
     public void set(boolean open) {
+        if (!lift) hold(open);
+    }
+
+    /** Like {@link #set}, for the lift itself. */
+    public void hold(boolean open) {
         if (level == null || level.isClientSide || open == opening) return;
         opening = open;
         sound((open ? door().kind.opening : door().kind.closing).get());
@@ -69,7 +84,7 @@ public class SlidingDoorEntity extends BlockEntity {
             if (opening && moved == gap) door.setOpen(level, worldPosition, getBlockState(), true);
             if (!opening && moved == gap + 1 && getBlockState().getValue(SlidingDoor.OPEN)) {
                 if (door.blocked(level, worldPosition, getBlockState())) { // it will not shut on anyone
-                    set(true);
+                    hold(true);
                     return;
                 }
                 door.setOpen(level, worldPosition, getBlockState(), false);
@@ -97,6 +112,7 @@ public class SlidingDoorEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.putBoolean("Opening", opening);
         tag.putBoolean("Powered", powered);
+        tag.putBoolean("Lift", lift);
         tag.putInt("Moved", moved);
     }
 
@@ -105,6 +121,7 @@ public class SlidingDoorEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         opening = tag.getBoolean("Opening");
         powered = tag.getBoolean("Powered");
+        lift = tag.getBoolean("Lift");
         moved = Mth.clamp(tag.getInt("Moved"), 0, door().kind.time);
         if (level == null) before = moved;
     }

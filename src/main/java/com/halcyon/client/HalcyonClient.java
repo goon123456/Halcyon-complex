@@ -114,6 +114,13 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             while (FLASHLIGHT.consumeClick()) PacketDistributor.sendToServer(new FlashlightPayload());
         });
+        modBus.addListener(LiftRide::onScreens);
+        modBus.addListener(LiftRide::onEffects);
+        NeoForge.EVENT_BUS.addListener(LiftRide::onTick);
+        NeoForge.EVENT_BUS.addListener(LiftRide::onLeave);
+        NeoForge.EVENT_BUS.addListener(LiftRide::onCamera);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, LiftRide::beforeGui);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, LiftRide::afterGui);
         NeoForge.EVENT_BUS.addListener(Lights::onTick);
         NeoForge.EVENT_BUS.addListener(Lights::onStage);
         NeoForge.EVENT_BUS.addListener(Lights::onFire);

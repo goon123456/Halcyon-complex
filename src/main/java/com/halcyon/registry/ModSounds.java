@@ -123,6 +123,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LAB_DOOR = register("door.lab");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR = register("door.blast");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR_STOP = register("door.blast_stop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_HUM = register("lift.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_START = register("lift.start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_STOP = register("lift.stop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_DING = register("lift.ding");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_THUD = register("lift.thud");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_SCRAPE = register("lift.scrape");
     public static final DeferredHolder<SoundEvent, SoundEvent> CELL_DOOR = register("door.cell");
     public static final DeferredHolder<SoundEvent, SoundEvent> CELL_DOOR_STOP = register("door.cell_stop");
     public static final DeferredHolder<SoundEvent, SoundEvent> TERMINAL_YES = register("terminal.yes");

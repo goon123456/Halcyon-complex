@@ -36,7 +36,7 @@ public class TerminalEntity extends BlockEntity {
                 var chunk = level.getChunkSource().getChunkNow(x, z);
                 if (chunk == null) continue;
                 for (BlockEntity e : chunk.getBlockEntities().values()) {
-                    if (e instanceof SlidingDoorEntity door && !door.isRemoved() && door.middle().distanceTo(here) <= REACH) found.add(door);
+                    if (e instanceof SlidingDoorEntity door && !door.isRemoved() && !door.lift() && door.middle().distanceTo(here) <= REACH) found.add(door);
                 }
             }
         }
