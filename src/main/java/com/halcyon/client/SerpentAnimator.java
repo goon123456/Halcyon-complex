@@ -141,11 +141,11 @@ public final class SerpentAnimator {
         LastMoments.Scene scene = LastMoments.with(s);
         switch (dead ? State.STUNNED : now) {
             case JAWS -> {
-                lump = 0.35f;
+                lump = 0.5f;
                 want = 0.9f;
             }
             case GULP -> {
-                lump = Mth.lerp(smooth(t / Swallower.GULP), 0.35f, bottom);
+                lump = Mth.lerp(smooth((t - 12) / (Swallower.GULP - 12)), 0.5f, bottom);
                 want = 1;
             }
             case DIGEST -> {
@@ -158,6 +158,7 @@ public final class SerpentAnimator {
             }
             default -> {}
         }
+        if (scene != null && !rooted) want *= 1 - 0.35f * Digestion.tight(scene.time(partial), true);
         if (scene != null) want *= 1 - 0.55f * smooth((scene.time(partial) - Ending.UNDER) / 40);
         full = first ? want : full + (want - full) * ease(want < full && now == State.SPIT ? 0.5f : 0.16f, dt);
     }
@@ -347,7 +348,7 @@ public final class SerpentAnimator {
             float s = -rest[i * 8 + 2], off = s - lump;
             if (off < -1.6f || off > 1.7f || s < -0.05f) continue;
             float r = thick(s), body = Math.max((float) Math.exp(-Mth.square((off + 0.42f) / 0.40f)), 0.88f * (float) Math.exp(-Mth.square((off - 0.45f) / 0.46f)));
-            float out = full * body * (Math.max(0, (rooted ? 0.56f : 0.50f) - r) + 0.07f) * smooth((s + 0.05f) / 0.3f);
+            float out = full * body * (Math.max(0, (rooted ? 0.56f : 0.50f) - r) + 0.07f) * smooth((s - 0.02f) / 0.55f);
             if (fighting) { // hands, knees and a face, looking for a way out
                 float round = (float) Mth.atan2(rest[i * 8 + 1], rest[i * 8]);
                 float k = Mth.sin(round * 3 + clock * 0.11f) * Mth.sin(s * 6.5f - clock * 0.23f) * (0.6f + 0.4f * Mth.sin(clock * 0.9f + s * 2));

@@ -98,7 +98,8 @@ def weights(rig, V, tri, seg, mask=None, smooth=6):
     rel = np.eye(nb, dtype=bool)
     for i, p in enumerate(rig.parent):
         if p >= 0: rel[i,p] = rel[p,i] = 1
-    rel[ix["pelvis"],ix["spine"]] = rel[ix["spine"],ix["pelvis"]] = 1; w = np.where(rel[D.argmin(1)] & (D < 8.9), 1/(D+.12)**5, 0); w /= w.sum(1, keepdims=True)
+    if "pelvis" in ix: rel[ix["pelvis"],ix["spine"]] = rel[ix["spine"],ix["pelvis"]] = 1
+    w = np.where(rel[D.argmin(1)] & (D < 8.9), 1/(D+.12)**5, 0); w /= w.sum(1, keepdims=True)
     E = np.unique(np.sort(np.r_[tri[:,[0,1]], tri[:,[1,2]], tri[:,[2,0]]], 1), axis=0)
     for _ in range(smooth): A = w.copy(); c = np.ones(len(w)); np.add.at(A, E[:,0], w[E[:,1]]); np.add.at(A, E[:,1], w[E[:,0]]); np.add.at(c, E.ravel(), 1); w = A/c[:,None]
     return w

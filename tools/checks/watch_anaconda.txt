@@ -1,0 +1,46 @@
+# Somebody else is eaten by the Anaconda, seen from the side by a second player the way they see it.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+gamemode creative
+play off
+friend 0 5
+friend mortal
+wait 5
+tp @s ~ ~ ~
+summon halcyon:anaconda ~ ~ ~14 {Rotation:[180f,0f]}
+wait 5
+tp @s ~-5 ~ ~5 -90 12
+until JAWS 500
+log
+wait 6
+shot w_anaconda_1
+gamemode spectator
+tp @s ~5 ~3 ~ 0 65
+wait 20
+shot w_anaconda_2
+until GULP 300
+wait 5
+shot w_anaconda_3
+tp @s ~-5 ~-3 ~ -90 12
+wait 10
+shot w_anaconda_4
+wait 14
+shot w_anaconda_5
+until DIGEST 100
+wait 30
+shot w_anaconda_6
+until LURK 900
+shot w_anaconda_7
+log
+quit

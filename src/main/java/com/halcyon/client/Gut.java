@@ -1,7 +1,9 @@
 package com.halcyon.client;
 
 import com.halcyon.Halcyon;
+import com.halcyon.entity.Anaconda;
 import com.halcyon.entity.Ending;
+import com.halcyon.entity.Gullet;
 import com.halcyon.entity.Swallower;
 import com.halcyon.entity.Swallower.State;
 import com.halcyon.registry.ModSounds;
@@ -12,8 +14,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -34,7 +34,9 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -56,9 +58,8 @@ public final class Gut {
     private static final Matrix3f UPRIGHT = new Matrix3f();
     /** Where the middle of it is in the space of an Ending, and how flat it is lying. */
     static final float UP = 0.80f;
-    private static final float FLAT = 0.86f;
-    private static HoundMesh walls;
-    private static HoundPose still, body;
+    static final float FLAT = 0.86f;
+    private static HoundPose body;
     private static boolean in;
     private static int linger, sound;
     private static float yaw;
@@ -68,15 +69,8 @@ public final class Gut {
     private Gut() {}
 
     static void load(ResourceManager resources) {
-        try {
-            walls = HoundMesh.load(resources, Halcyon.id("creature/gut.hmdl"));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        still = new HoundPose(walls);
-        still.solve();
+        Digestion.load(resources);
         body = null;
-        for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/gut" + map), Halcyon.id("textures/entity/gut" + map + ".png"));
     }
 
     @Nullable
@@ -87,7 +81,7 @@ public final class Gut {
 
     /** The player sees nothing but the inside of it. */
     static boolean here() {
-        return walls != null && in && (LastMoments.inGut() || !LastMoments.dying() && Minecraft.getInstance().options.getCameraType().isFirstPerson());
+        return Digestion.CROWD.walls != null && in && (LastMoments.inGut() || !LastMoments.dying() && Minecraft.getInstance().options.getCameraType().isFirstPerson());
     }
 
     static void onTick(ClientTickEvent.Post event) {
@@ -151,35 +145,91 @@ public final class Gut {
 
     // ------------------------------------------------------------------ someone else, going down head first
 
-    private static boolean turned;
+    private static boolean going;
 
+    /** Drawn again by us, through Throat, so that whatever is past its lips follows its neck and stays in it. */
     static void onPlayer(RenderPlayerEvent.Pre event) {
-        if (!(event.getEntity().getVehicle() instanceof Swallower s) || !s.state().holding() || !event.getEntity().isAlive()) return;
+        if (going || !(event.getEntity().getVehicle() instanceof Swallower s) || !s.state().holding() || !event.getEntity().isAlive()) return;
+        event.setCanceled(true);
+        if (!(event.getEntity() instanceof AbstractClientPlayer player) || player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
         float partial = event.getPartialTick(), t = s.clientStateAge - 1 + partial;
         float h = switch (s.state()) { // how much of them is still outside
             case JAWS -> 1.45f - 0.80f * s.deep(partial) + 0.05f * Mth.sin(t * 0.7f);
-            case GULP -> Mth.lerp(Mth.clamp((t - 2) / 26, 0, 1), 0.65f, -0.35f);
+            case GULP -> 0.65f - 0.45f * LastMoments.ramp(t, 3, 11) - 0.40f * LastMoments.ramp(t, 15, 23) - 0.65f * LastMoments.ramp(t, 27, 36); // a gulp at a time
             default -> -1;
         };
-        if (h < -0.3f || event.getEntity() == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
-            event.setCanceled(true);
-            return;
-        }
+        if (h < -0.8f) return;
         float body = -Mth.rotLerp(partial, s.yBodyRotO, s.yBodyRot) * Mth.DEG_TO_RAD;
-        Vec3 mouth = s.getPosition(partial).add(s.mouth().yRot(body)).subtract(event.getEntity().getPosition(partial)), down = s.down().yRot(body);
+        Vec3 mouth = s.getPosition(partial).add(s.mouth().yRot(body)).subtract(player.getPosition(partial)), down = s.down().yRot(body);
         PoseStack stack = event.getPoseStack();
         stack.pushPose();
-        turned = true;
         stack.translate(mouth.x, mouth.y, mouth.z);
         stack.mulPose(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), down.toVector3f()));
+        Matrix4f lips = new Matrix4f(stack.last().pose()), back = new Matrix4f(lips).invert();
+        float wide = s instanceof Gullet ? 0.42f : s instanceof Anaconda ? 0.27f : 0.32f, deep = s instanceof Gullet ? 0.60f : s instanceof Anaconda ? 0.34f : 0.32f;
         stack.mulPose(Axis.YP.rotationDegrees(7 * Mth.sin(t * 0.55f)));
         stack.translate(0, -h, 0);
+        MultiBufferSource buffers = event.getMultiBufferSource();
+        going = true;
+        try {
+            event.getRenderer().render(player, Mth.lerp(partial, player.yRotO, player.getYRot()), partial, stack, type -> new Throat(buffers.getBuffer(type), lips, back, wide, deep), event.getPackedLight());
+        } finally {
+            going = false;
+            stack.popPose();
+        }
     }
 
-    static void afterPlayer(RenderPlayerEvent.Post event) {
-        if (!turned) return;
-        turned = false;
-        event.getPoseStack().popPose();
+    /** Nobody has a name in there. */
+    static void onName(RenderNameTagEvent event) {
+        if (event.getEntity() instanceof AbstractClientPlayer p && p.getVehicle() instanceof Swallower s && s.state().holding()) event.setCanRender(TriState.FALSE);
+    }
+
+    /** Presses whatever goes through it into a throat: along +Y of a space whose origin is between its lips. */
+    private record Throat(VertexConsumer out, Matrix4f from, Matrix4f to, float wide, float deep, Vector3f p) implements VertexConsumer {
+        Throat(VertexConsumer out, Matrix4f from, Matrix4f to, float wide, float deep) {
+            this(out, from, to, wide, deep, new Vector3f());
+        }
+
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            to.transformPosition(p.set(x, y, z));
+            float r = Mth.sqrt(p.x * p.x + p.z * p.z), room = Mth.lerp(LastMoments.ramp(p.y, 0, deep * 1.6f), Mth.lerp(LastMoments.ramp(p.y, -0.45f, 0), 1.2f, wide), 0.07f);
+            float k = r < 1e-4f ? 1 : room * (float) Math.tanh(r / room) / r;
+            p.set(p.x * k, p.y > 0 ? deep * (1 - (float) Math.exp(-p.y / deep)) : p.y, p.z * k);
+            from.transformPosition(p);
+            out.addVertex(p.x, p.y, p.z);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int r, int g, int b, int a) {
+            out.setColor(r, g, b, a);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            out.setUv(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            out.setUv1(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            out.setUv2(u, v);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            out.setNormal(x, y, z);
+            return this;
+        }
     }
 
     // ------------------------------------------------------------------ the inside
@@ -210,11 +260,6 @@ public final class Gut {
         }
     }
 
-    /** How high it stands in there. */
-    private static float level(float t, boolean dying) {
-        return dying ? -0.37f + 0.10f * LastMoments.ramp(t, 20, 100) + 0.42f * LastMoments.ramp(t, Ending.UNDER - 14, Ending.OUT - 4) : -0.37f;
-    }
-
     /** After everything else: this is all there is. */
     static void onStage(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || !here()) return;
@@ -224,7 +269,8 @@ public final class Gut {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         LastMoments.Scene scene = LastMoments.inGut() ? LastMoments.own() : null;
         Vec3 camera = event.getCamera().getPosition();
-        float t = scene != null ? scene.time(partial) : player.tickCount + partial, facing;
+        Digestion how = scene != null ? scene.how() : Digestion.of(player.getVehicle());
+        float t = scene != null ? scene.time(partial) : player.tickCount + partial, facing, hurt = 1 - player.getHealth() / player.getMaxHealth();
         PoseStack stack = new PoseStack();
         HoundPose pose;
         float lift = 0;
@@ -236,7 +282,7 @@ public final class Gut {
             lift = UP;
         } else {
             if (body == null) body = new HoundPose(EndingRenderer.bones);
-            lie(pose = body, t, 1, 1, 0, 0);
+            how.lie(pose = body, t, false, hurt);
             facing = yaw;
             int head = EndingRenderer.bones.bone.get("head");
             Vector3f eye = new Vector3f(0, 0.215f, 0.15f).rotate(pose.globalRotation[head]).add(pose.globalPosition[head]).rotateY(-facing * Mth.DEG_TO_RAD);
@@ -265,30 +311,25 @@ public final class Gut {
         float squeezed = player.tickCount + partial;
 
         // ---- the walls
-        walls.skin(still, HERE, UPRIGHT);
-        float[] v = walls.skinned();
-        for (int i = 0; i < v.length; i += 6) {
-            float x = v[i], y = v[i + 1], z = v[i + 2], mid = 0.05f * Mth.sin(z * 1.6f);
-            float wave = (float) Math.pow(0.5 + 0.5 * Mth.sin(z * 2.6f + squeezed * 0.13f), 3), all = 0.5f + 0.5f * Mth.sin(squeezed * 0.075f);
-            float a = (float) Mth.atan2(y, x), k = 1 - 0.15f * wave - 0.05f * all - 0.035f * Mth.sin(a * 3 + squeezed * 0.06f + z * 3) - 0.02f * Mth.sin(a * 5 - squeezed * 0.09f);
-            v[i] = x * k;
-            v[i + 1] = lift + (mid + (y - mid) * k) * FLAT;
-        }
-        SeeperRenderer.place(v, stack.last().pose(), stack.last().normal());
-        RenderType wall = pack ? PACK : FLESH;
-        walls.draw("wall", buffers.getBuffer(wall), light);
+        HoundMesh walls = how.walls;
+        walls.skin(how.still, HERE, UPRIGHT);
+        how.breathe(walls.skinned(), t, squeezed, scene != null, hurt, pose, lift);
+        SeeperRenderer.place(walls.skinned(), stack.last().pose(), stack.last().normal());
+        RenderType wall = pack ? how.pack : how.flesh;
+        walls.draw(walls.groups.keySet().iterator().next(), buffers.getBuffer(wall), light);
         buffers.endBatch(wall);
 
         // ---- them
         boolean headless = scene == null || scene.within(t);
-        if (scene != null) EndingRenderer.digested(scene, t, player.getSkin(), pose, stack.last(), buffers, light, headless);
-        else EndingRenderer.alive(1 - player.getHealth() / player.getMaxHealth(), player.getSkin(), pose, stack.last(), buffers, light);
+        if (scene != null) EndingRenderer.digested(scene, how, t, player.getSkin(), pose, stack.last(), buffers, light, headless);
+        else EndingRenderer.alive(how, t, hurt, player.getSkin(), pose, stack.last(), buffers, light);
+        how.others(t, squeezed, scene != null, hurt, pose, stack.last(), buffers, light, lift, pack);
         buffers.endBatch();
 
         // ---- and what is dissolving them
         if (!pack) {
             SeeperRenderer.copyScreen();
-            acid(stack.last(), buffers.getBuffer(ACID), lift + level(t, scene != null), squeezed, light);
+            acid(stack.last(), buffers.getBuffer(ACID), lift + how.level(t, scene != null), squeezed, light);
             buffers.endBatch(ACID);
         }
         view.popMatrix();
