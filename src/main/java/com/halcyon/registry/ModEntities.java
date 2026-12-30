@@ -15,6 +15,7 @@ import com.halcyon.entity.Reef;
 import com.halcyon.entity.Remains;
 import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
+import com.halcyon.entity.VentRat;
 import com.halcyon.entity.Viper;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -90,6 +91,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Likeness>> LIKENESS = ENTITIES.register("likeness",
             () -> EntityType.Builder.of(Likeness::new, MobCategory.MONSTER)
                     .sized(0.7f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("likeness"));
+
+    /** Small enough for a duct, with room to pass whoever is lying in it. */
+    public static final DeferredHolder<EntityType<?>, EntityType<VentRat>> VENT_RAT = ENTITIES.register("vent_rat",
+            () -> EntityType.Builder.of(VentRat::new, MobCategory.MONSTER)
+                    .sized(0.4f, 0.3f).eyeHeight(0.16f).clientTrackingRange(6).updateInterval(1).build("vent_rat"));
 
     private ModEntities() {}
 }

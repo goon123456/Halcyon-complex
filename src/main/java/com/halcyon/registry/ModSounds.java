@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -21,6 +21,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HEARTBEAT = register("infection.heartbeat");
     public static final DeferredHolder<SoundEvent, SoundEvent> WHISPER = register("infection.whisper");
     public static final DeferredHolder<SoundEvent, SoundEvent> TURN = register("infection.turn");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_SQUEAK = register("rat.squeak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_PATTER = register("rat.patter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_BITE = register("rat.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_GNAW = register("rat.gnaw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_ENTER = register("rat.enter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_BURST = register("rat.burst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_HURT = register("rat.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_DEATH = register("rat.death");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_UNCAP = register("cure.uncap");
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_STAB = register("cure.stab");

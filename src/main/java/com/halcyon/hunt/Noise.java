@@ -7,6 +7,7 @@ import com.halcyon.entity.Moth;
 import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.Swallower;
+import com.halcyon.entity.VentRat;
 import com.halcyon.entity.Viper;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -54,6 +55,7 @@ public final class Noise {
             double d = s.position().distanceTo(pos);
             if (d <= radius) s.hear(pos, (float) (1 - d / radius), source);
         }
+        if (radius >= 64) for (VentRat rat : level.getEntitiesOfClass(VentRat.class, AABB.ofSize(pos, 52, 52, 52))) rat.hear(pos, radius);
         echoes(level, pos, radius, source);
     }
 

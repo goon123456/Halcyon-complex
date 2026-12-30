@@ -1059,5 +1059,62 @@
     "sounds": [
       "halcyon:lift_scrape"
     ]
+  },
+  "rat.squeak": {
+    "subtitle": "subtitles.halcyon.rat.squeak",
+    "sounds": [
+      "halcyon:rat_squeak1",
+      "halcyon:rat_squeak2",
+      "halcyon:rat_squeak3",
+      "halcyon:rat_squeak4"
+    ]
+  },
+  "rat.patter": {
+    "subtitle": "subtitles.halcyon.rat.patter",
+    "sounds": [
+      "halcyon:rat_patter1",
+      "halcyon:rat_patter2",
+      "halcyon:rat_patter3"
+    ]
+  },
+  "rat.bite": {
+    "subtitle": "subtitles.halcyon.rat.bite",
+    "sounds": [
+      "halcyon:rat_bite1",
+      "halcyon:rat_bite2"
+    ]
+  },
+  "rat.gnaw": {
+    "subtitle": "subtitles.halcyon.rat.gnaw",
+    "sounds": [
+      "halcyon:rat_gnaw1",
+      "halcyon:rat_gnaw2",
+      "halcyon:rat_gnaw3"
+    ]
+  },
+  "rat.enter": {
+    "subtitle": "subtitles.halcyon.rat.enter",
+    "sounds": [
+      "halcyon:rat_enter"
+    ]
+  },
+  "rat.burst": {
+    "subtitle": "subtitles.halcyon.rat.burst",
+    "sounds": [
+      "halcyon:rat_burst"
+    ]
+  },
+  "rat.hurt": {
+    "subtitle": "subtitles.halcyon.rat.hurt",
+    "sounds": [
+      "halcyon:rat_hurt1",
+      "halcyon:rat_hurt2"
+    ]
+  },
+  "rat.death": {
+    "subtitle": "subtitles.halcyon.rat.death",
+    "sounds": [
+      "halcyon:rat_death"
+    ]
   }
 }

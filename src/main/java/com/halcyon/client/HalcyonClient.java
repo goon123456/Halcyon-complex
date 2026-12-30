@@ -61,6 +61,8 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.LIKENESS.get(), LikenessRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.REMAINS.get(), RemainsRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ENDING.get(), EndingRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.VENT_RAT.get(), RatRenderer::new));
+        modBus.addListener(Lump::onLayers);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
@@ -106,6 +108,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(CureRenderer::afterPlayer);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
         NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
+        NeoForge.EVENT_BUS.addListener(Lump::onArm);
         NeoForge.EVENT_BUS.addListener(Vents::onInput);
         NeoForge.EVENT_BUS.addListener(Vents::onMove);
         NeoForge.EVENT_BUS.addListener(Vents::onTick);

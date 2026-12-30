@@ -349,5 +349,20 @@
   "subtitles.halcyon.lift.stop": "Lift stops",
   "subtitles.halcyon.lift.ding": "Lift arrives",
   "subtitles.halcyon.lift.thud": "Something lands on the roof",
-  "subtitles.halcyon.lift.scrape": "Claws drag over the roof"
+  "subtitles.halcyon.lift.scrape": "Claws drag over the roof",
+  "entity.halcyon.vent_rat": "Vent Rat",
+  "item.halcyon.vent_rat_spawn_egg": "Vent Rat Spawn Egg",
+  "halcyon.prompt.rat": "Tear it off",
+  "halcyon.prompt.dig": "Dig it out",
+  "halcyon.configuration.ventRats": "Rats in vents",
+  "death.attack.halcyon.burrowed": "A rat came out of %1$s",
+  "death.attack.halcyon.burrowed.player": "A rat came out of %1$s",
+  "subtitles.halcyon.rat.squeak": "Rat squeaks",
+  "subtitles.halcyon.rat.patter": "Small hands on metal",
+  "subtitles.halcyon.rat.bite": "Rat bites",
+  "subtitles.halcyon.rat.gnaw": "Gnawing",
+  "subtitles.halcyon.rat.enter": "Rat goes in under the skin",
+  "subtitles.halcyon.rat.burst": "Skin bursts",
+  "subtitles.halcyon.rat.hurt": "Rat shrieks",
+  "subtitles.halcyon.rat.death": "Rat dies"
 }

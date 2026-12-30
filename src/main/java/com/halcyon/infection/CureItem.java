@@ -73,6 +73,7 @@ public class CureItem extends Item {
     /** The same item stays in the hand, only empty, so nothing interrupts the rest of the movement. */
     private static void inject(ServerPlayer player, ItemStack stack) {
         Infection.set(player, 0f);
+        com.halcyon.hunt.Burrow.poison(player);
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 0, false, false, true));
         if (!player.isCreative()) stack.set(ModComponents.SPENT, true);
     }
