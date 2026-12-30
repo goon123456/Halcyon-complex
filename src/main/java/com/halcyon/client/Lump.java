@@ -41,7 +41,7 @@ final class Lump {
             float t = time(player, partial), s = swell(player, partial);
             VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(player.getSkin().texture()));
             // over the chest and round to the back, where it cannot be reached
-            draw(getParentModel().body, stack, out, light, player.getSkin().texture(), 3.4f * Mth.sin(t * 0.051f), 5.5f + 4 * Mth.sin(t * 0.037f + 1), Mth.sin(t * 0.019f) > -0.5f ? -1.8f : 1.8f, 2.5f * s, 2.9f * s, 2.0f * s, 16, 16, 24, 1.2f * Mth.sin(t * 0.09f));
+            draw(getParentModel().body, stack, out, light, player.getSkin().texture(), 3.4f * Mth.sin(t * 0.051f), 5.5f + 4 * Mth.sin(t * 0.037f + 1), Mth.sin(t * 0.019f) > -0.5f ? -1.8f : 1.8f, 2.6f * s, 3.0f * s, 2.4f * s, 16, 16, 24, 1.2f * Mth.sin(t * 0.09f));
         }
     }
 
@@ -56,7 +56,7 @@ final class Lump {
         stack.translate(-5 / 16f, 2 / 16f, 0);
         VertexConsumer out = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(who.getSkin().texture()));
         boolean slim = who.getSkin().model() == PlayerSkin.Model.SLIM;
-        ball(stack, out, event.getPackedLight(), slim ? -0.5f : -1, 5 + 2.6f * Mth.sin(t * 0.07f), 0, (slim ? 2.05f : 2.5f) * s, 2.6f * s, 2.5f * s, 40, 16, 16, 0);
+        ball(stack, out, event.getPackedLight(), slim ? -0.5f : -1, 6.2f + 2.0f * Mth.sin(t * 0.07f), 0, (slim ? 2.25f : 2.75f) * s, 2.7f * s, 2.75f * s, 40, 16, 16, 0);
         stack.popPose();
     }
 
@@ -90,7 +90,8 @@ final class Lump {
             else su = z < 0 ? Mth.clamp(4 + (4 - px), 4.1f, 11.9f) : Mth.clamp(half + 4 + (4 + px), 16.1f, 23.9f);
             su = u + (su % wide);
             float sv = v + 4 + Mth.clamp(py + (wide == 16 ? 2 : 0), 0.1f, 11.9f);
-            out.addVertex(pose, px / 16, py / 16, pz / 16).setColor(255, 214, 208, 255).setUv(su / 64, sv / 64).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+            float sore = Mth.sin(a) * (wide == 16 ? 1 : Mth.abs(nz)); // red where it is stretched, and as it was round the edge
+            out.addVertex(pose, px / 16, py / 16, pz / 16).setColor(1 - 0.10f * sore, 1 - 0.50f * sore, 1 - 0.52f * sore, 1).setUv(su / 64, sv / 64).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
                     .setNormal(pose, nx / rx * 2, ny / ry * 2, nz / rz * 2);
         }
     }
