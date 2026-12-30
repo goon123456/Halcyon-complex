@@ -962,5 +962,41 @@
     "sounds": [
       "halcyon:flashlight"
     ]
+  },
+  "lift.hum": {
+    "subtitle": "subtitles.halcyon.lift.hum",
+    "sounds": [
+      "halcyon:lift_hum"
+    ]
+  },
+  "lift.start": {
+    "subtitle": "subtitles.halcyon.lift.start",
+    "sounds": [
+      "halcyon:lift_start"
+    ]
+  },
+  "lift.stop": {
+    "subtitle": "subtitles.halcyon.lift.stop",
+    "sounds": [
+      "halcyon:lift_stop"
+    ]
+  },
+  "lift.ding": {
+    "subtitle": "subtitles.halcyon.lift.ding",
+    "sounds": [
+      "halcyon:lift_ding"
+    ]
+  },
+  "lift.thud": {
+    "subtitle": "subtitles.halcyon.lift.thud",
+    "sounds": [
+      "halcyon:lift_thud"
+    ]
+  },
+  "lift.scrape": {
+    "subtitle": "subtitles.halcyon.lift.scrape",
+    "sounds": [
+      "halcyon:lift_scrape"
+    ]
   }
 }

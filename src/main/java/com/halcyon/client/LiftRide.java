@@ -1,0 +1,226 @@
+package com.halcyon.client;
+
+import com.halcyon.Halcyon;
+import com.halcyon.lift.Lift;
+import com.halcyon.network.LiftArrivedPayload;
+import com.halcyon.network.LiftPayload;
+import com.halcyon.registry.ModSounds;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.function.BooleanSupplier;
+import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.renderer.DimensionSpecialEffects;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL30;
+
+/**
+ * A ride as the people in the lift see it. When the lamps fail the last picture of the car is kept, and shown in the dark red of the
+ * emergency lamp. The game's own loading screen, which comes and goes underneath, draws exactly the same thing, so it cannot be told apart.
+ */
+public final class LiftRide {
+    private static boolean riding, dark, sent, wanted;
+    private static float shade, shadeOld, speed, speedOld, jolt, joltOld;
+    private static int age;
+    @Nullable private static ResourceKey<Level> left; // the world they were in when it went dark
+    @Nullable private static Hum hum;
+    @Nullable private static RenderTarget picture;
+
+    private LiftRide() {}
+
+    public static void on(LiftPayload payload) {
+        switch (payload.step()) {
+            case RIDE -> {
+                riding = true;
+                age = 0;
+                jolt = 0.7f;
+            }
+            case DARK -> {
+                dark = wanted = true;
+                sent = false;
+                age = 0;
+                left = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.dimension();
+            }
+            case LIGHT -> {
+                dark = false;
+                riding = true;
+                age = 0;
+            }
+            case HIT -> jolt = 1.8f;
+            case STOP -> {
+                if (riding) jolt = 0.6f;
+                riding = dark = false;
+            }
+        }
+    }
+
+    static boolean dark() {
+        return dark;
+    }
+
+    static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
+        riding = dark = false;
+        shade = shadeOld = speed = jolt = 0;
+        hum = null;
+    }
+
+    static void onTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.isPaused()) return;
+        if (++age > 1500) riding = dark = false; // nothing was heard for over a minute
+        shadeOld = shade;
+        speedOld = speed;
+        joltOld = jolt;
+        shade = Mth.clamp(shade + (dark ? 0.1f : -0.12f), 0, 1);
+        speed += ((riding ? 1 : 0) - speed) * 0.08f;
+        jolt *= 0.86f;
+        if (riding && (hum == null || !mc.getSoundManager().isActive(hum) && age % 5 == 0)) mc.getSoundManager().play(hum = new Hum()); // the game stops every sound when the world changes
+        if (dark && !sent && left != null && mc.player != null && mc.level.dimension() != left && !(mc.screen instanceof ReceivingLevelScreen)) {
+            sent = true;
+            PacketDistributor.sendToServer(new LiftArrivedPayload());
+        }
+    }
+
+    static void onCamera(ViewportEvent.ComputeCameraAngles event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!ClientConfig.SHAKE.get() || mc.player == null) return;
+        float partial = (float) event.getPartialTick(), t = mc.player.tickCount + partial, run = Mth.lerp(partial, speedOld, speed), hit = Mth.lerp(partial, joltOld, jolt);
+        if (run < 0.01f && hit < 0.01f) return;
+        event.setRoll(event.getRoll() + (Mth.sin(t * 1.9f) + Mth.sin(t * 0.63f + 1)) * 0.10f * run + Mth.sin(t * 1.4f) * hit * 2.4f);
+        event.setPitch(event.getPitch() + (Mth.sin(t * 2.6f + 2) + Mth.sin(t * 0.91f)) * 0.09f * run + Mth.cos(t * 1.7f) * hit * 2.8f);
+        event.setYaw(event.getYaw() + Mth.sin(t * 2.2f + 4) * 0.05f * run + Mth.sin(t * 1.9f + 1) * hit * 1.1f);
+    }
+
+    /** Before the hotbar is drawn over the world: this is the picture to keep. */
+    static void beforeGui(RenderGuiEvent.Pre event) {
+        if (!wanted) return;
+        wanted = false;
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        if (picture == null) picture = new TextureTarget(main.width, main.height, false, Minecraft.ON_OSX);
+        else if (picture.width != main.width || picture.height != main.height) picture.resize(main.width, main.height, Minecraft.ON_OSX);
+        GlStateManager._glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, main.frameBufferId);
+        GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, picture.frameBufferId);
+        GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, main.width, main.height, GL30.GL_COLOR_BUFFER_BIT, GL30.GL_NEAREST);
+        main.bindWrite(true);
+    }
+
+    static void afterGui(RenderGuiEvent.Post event) {
+        float k = Mth.lerp(event.getPartialTick().getGameTimeDeltaPartialTick(false), shadeOld, shade);
+        if (k > 0.001f) blackout(event.getGuiGraphics(), k);
+    }
+
+    private static void blackout(GuiGraphics gui, float k) {
+        gui.flush();
+        RenderSystem.disableDepthTest();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        gui.fill(0, 0, gui.guiWidth(), gui.guiHeight(), 4000, (int) (k * 255) << 24);
+        gui.flush();
+        if (picture != null) {
+            double s = net.minecraft.Util.getMillis() / 1000.0;
+            float turn = (float) Math.pow(0.5 + 0.5 * Math.sin(s * 5.2), 2), glow = k * k * (0.10f + 0.34f * turn);
+            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            RenderSystem.setShaderTexture(0, picture.getColorTextureId());
+            RenderSystem.setShaderColor(glow, glow * 0.10f, glow * 0.07f, 1);
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
+            Matrix4f at = gui.pose().last().pose();
+            BufferBuilder b = RenderSystem.renderThreadTesselator().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            float w = gui.guiWidth(), h = gui.guiHeight(), z = 4000, x = (float) Math.sin(s * 23) * 0.7f, y = (float) Math.sin(s * 31) * 0.9f; // the car still shakes
+            b.addVertex(at, x, h + y, z).setUv(0, 0);
+            b.addVertex(at, w + x, h + y, z).setUv(1, 0);
+            b.addVertex(at, w + x, y, z).setUv(1, 1);
+            b.addVertex(at, x, y, z).setUv(0, 1);
+            BufferUploader.drawWithShader(b.buildOrThrow());
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            RenderSystem.defaultBlendFunc();
+        }
+        RenderSystem.enableDepthTest();
+    }
+
+    static void onScreens(RegisterDimensionTransitionScreenEvent event) {
+        event.registerIncomingEffect(Lift.ANNEX, LiftRide::screen);
+        event.registerOutgoingEffect(Lift.ANNEX, LiftRide::screen);
+    }
+
+    /** Any other way in or out, such as dying down there, has the ordinary one. */
+    private static ReceivingLevelScreen screen(BooleanSupplier received, ReceivingLevelScreen.Reason reason) {
+        return dark ? new Hidden(received, reason) : new ReceivingLevelScreen(received, reason);
+    }
+
+    private static final class Hidden extends ReceivingLevelScreen {
+        Hidden(BooleanSupplier received, Reason reason) {
+            super(received, reason);
+        }
+
+        @Override
+        protected void init() { // a screen brings the mouse pointer back, and that would give it away
+            var window = minecraft.getWindow();
+            InputConstants.grabOrReleaseMouse(window.getWindow(), InputConstants.CURSOR_DISABLED, window.getScreenWidth() / 2.0, window.getScreenHeight() / 2.0);
+        }
+
+        @Override
+        public void render(GuiGraphics gui, int mouseX, int mouseY, float partial) {
+            blackout(gui, 1);
+        }
+
+        @Override
+        public void renderBackground(GuiGraphics gui, int mouseX, int mouseY, float partial) {}
+    }
+
+    /** No sky, no clouds, and fog that is as black as the rock. */
+    static void onEffects(RegisterDimensionSpecialEffectsEvent event) {
+        event.register(Halcyon.id("annex"), new DimensionSpecialEffects(Float.NaN, false, DimensionSpecialEffects.SkyType.NONE, false, false) {
+            @Override
+            public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
+                return color.scale(0.15);
+            }
+
+            @Override
+            public boolean isFoggyAt(int x, int y) {
+                return false;
+            }
+        });
+    }
+
+    private static final class Hum extends AbstractTickableSoundInstance {
+        Hum() {
+            super(ModSounds.LIFT_HUM.get(), SoundSource.BLOCKS, RandomSource.create());
+            looping = true;
+            relative = true;
+            attenuation = SoundInstance.Attenuation.NONE;
+            volume = Math.max(0.01f, speed * 0.75f);
+        }
+
+        @Override
+        public void tick() {
+            volume = Math.max(0.01f, speed * 0.75f);
+            pitch = 0.75f + 0.25f * speed;
+            if (!riding && speed < 0.03f) stop();
+        }
+    }
+}

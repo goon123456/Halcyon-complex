@@ -20,6 +20,8 @@ import com.halcyon.deco.StorageEntity;
 import com.halcyon.deco.Terminal;
 import com.halcyon.deco.TerminalEntity;
 import com.halcyon.deco.VentCover;
+import com.halcyon.lift.LiftPanel;
+import com.halcyon.lift.LiftPanelEntity;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
@@ -59,6 +61,8 @@ public final class ModBlocks {
     public static final DeferredBlock<Terminal.Keypad> DOOR_TERMINAL = block("door_terminal", Terminal.Keypad::new, metal().noOcclusion().noCollission().lightLevel(s -> 4));
     public static final DeferredBlock<Terminal.Console> CONTROL_CONSOLE = block("control_console", p -> new Terminal.Console(p, Shapes.or(box(0, 0, .1, 1, .74, 1), box(0, .74, .45, 1, .98, 1))), metal().noOcclusion().lightLevel(s -> 6));
 
+    public static final DeferredBlock<LiftPanel> LIFT_PANEL = block("lift_panel", LiftPanel::new, metal().noOcclusion().noCollission().lightLevel(s -> 3));
+
     // ---- terminals that are only there to be looked at
     public static final DeferredBlock<Prop> LAB_MONITOR = prop("lab_monitor", metal().lightLevel(s -> 6), Shapes.or(box(.12, 0, .04, .86, .05, .8), box(.14, .05, .32, .86, .7, .92)));
     public static final DeferredBlock<Pair> SERVER_RACK = tall("server_rack", metal().lightLevel(s -> 3), box(.04, 0, .02, .96, 1, .98), box(.04, 0, .02, .96, .98, .98));
@@ -81,7 +85,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> TILES = cube("annex_tiles", stone()), GRIMY_TILES = cube("grimy_annex_tiles", stone()), BROKEN_TILES = cube("broken_annex_tiles", stone()), BLOODY_TILES = cube("bloody_annex_tiles", stone()),
             FLOOR = cube("annex_floor", stone()), BLOODY_FLOOR = cube("bloody_annex_floor", stone()), DRAIN = cube("floor_drain", stone()), BLOODY_DRAIN = cube("bloody_floor_drain", stone()),
             CONCRETE = cube("annex_concrete", stone()), STAINED_CONCRETE = cube("stained_annex_concrete", stone()), HAZARD_CONCRETE = cube("hazard_concrete", stone()),
-            PLATING = cube("annex_plating", metal()), RUSTED_PLATING = cube("rusted_annex_plating", metal()), CEILING = cube("annex_ceiling", stone().strength(1));
+            PLATING = cube("annex_plating", metal()), RUSTED_PLATING = cube("rusted_annex_plating", metal()), DENTED_PLATING = cube("dented_annex_plating", metal()), CEILING = cube("annex_ceiling", stone().strength(1));
     public static final DeferredBlock<Shaped> GRATE = block("annex_grate", p -> new Shaped(p, box(0, .875, 0, 1, 1, 1)), metal().noOcclusion());
 
     static {
@@ -137,6 +141,7 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TerminalEntity>> TERMINAL = ENTITIES.register("terminal", () -> BlockEntityType.Builder.of(TerminalEntity::new, DOOR_TERMINAL.get(), CONTROL_CONSOLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageEntity>> STORAGE = ENTITIES.register("storage", () -> BlockEntityType.Builder.of(StorageEntity::new, LOCKER.get(), SUPPLY_CRATE.get(), SPECIMEN_CRATE.get(), FILING_CABINET.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftPanelEntity>> LIFT = ENTITIES.register("lift_panel", () -> BlockEntityType.Builder.of(LiftPanelEntity::new, LIFT_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FanEntity>> FAN = ENTITIES.register("fan", () -> BlockEntityType.Builder.of(FanEntity::new, VENT_FAN.get()).build(null));
 
     /** Every block has an item, and they all stand in one tab in the order above. */

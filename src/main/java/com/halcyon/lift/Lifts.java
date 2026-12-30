@@ -1,0 +1,361 @@
+package com.halcyon.lift;
+
+import com.halcyon.Halcyon;
+import com.halcyon.deco.SlidingDoorEntity;
+import com.halcyon.network.LiftPayload;
+import com.halcyon.registry.ModBlocks;
+import com.halcyon.registry.ModSounds;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Every lift of the world, and the rides under way. A lift has two cars that look the same, one at each end. Half way through a ride
+ * the lamps fail, and while nobody can see, everyone is put into the other car. The ride only goes on once all of their games have loaded it.
+ */
+public final class Lifts extends SavedData {
+    /** How far apart the undergrounds of two lifts are, and how high up their first floor is. */
+    private static final int APART = 4096, FLOOR = 208, DEPTH = 412;
+    private static final int LEG = 100, FADE = 18, LAST_LEG = 90, HIT_AT = 34, HIT_LASTS = 86, GIVE_UP = 700;
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("halcyon_lift", Comparator.comparingLong(ChunkPos::toLong));
+
+    private enum Phase { IDLE, CLOSING, RIDING, DARK, WAITING, ARRIVING, OPENING }
+
+    private static final class Shaft {
+        final int id;
+        final ResourceKey<Level> world;
+        final BlockPos top;
+        final Direction facing;
+        boolean below, built;
+        final List<BlockPos> dents = new ArrayList<>(); // right, 0, forward
+
+        // only while it moves. A ride that is cut short by the server stopping ends where the car then was
+        Phase phase = Phase.IDLE;
+        int time, hit; // hit: 0 none, 1 before the lamps fail, 2 after
+        boolean ready, dark;
+        final Set<UUID> waiting = new HashSet<>();
+
+        Shaft(int id, ResourceKey<Level> world, BlockPos top, Direction facing) {
+            this.id = id; this.world = world; this.top = top; this.facing = facing;
+        }
+
+        @Nullable
+        Lift end(MinecraftServer server, boolean under) {
+            ServerLevel level = server.getLevel(under ? Lift.ANNEX : world);
+            return level == null ? null : new Lift(level, under ? new BlockPos(id * APART + 8, FLOOR, 8) : top, facing);
+        }
+
+        void go(Phase next) {
+            phase = next;
+            time = 0;
+        }
+    }
+
+    private final List<Shaft> shafts = new ArrayList<>();
+    private boolean hitNext;
+
+    public static Lifts get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Lifts::new, Lifts::load), "halcyon_lifts");
+    }
+
+    /** Puts a lift into the world, with a room in front of its doors. The far end is built on its first ride. */
+    public void place(ServerLevel level, BlockPos middle, Direction facing) {
+        Shaft shaft = new Shaft(shafts.size(), level.dimension(), middle, facing);
+        shafts.add(shaft);
+        setDirty();
+        Lift top = shaft.end(level.getServer(), false);
+        top.room(shaft.id, false);
+        top.lamps(true, false);
+        show(level.getServer(), shaft);
+    }
+
+    public void hitNext() {
+        hitNext = true;
+    }
+
+    @Nullable
+    private Shaft shaft(int id) {
+        return id >= 0 && id < shafts.size() ? shafts.get(id) : null;
+    }
+
+    /** Someone pushed a button. Inside it sends the lift off, outside it calls it. */
+    boolean press(LiftPanelEntity panel) {
+        Shaft shaft = shaft(panel.id());
+        if (shaft == null || shaft.phase != Phase.IDLE || !(panel.getLevel() instanceof ServerLevel level)) return false;
+        MinecraftServer server = level.getServer();
+        Lift here = shaft.end(server, level.dimension() == Lift.ANNEX);
+        if (here == null || here.level() != level) return false;
+        boolean inside = here.panel(true).equals(panel.getBlockPos());
+        if (!inside && !here.panel(false).equals(panel.getBlockPos())) return false; // moved by some other mod
+        if (!inside && shaft.below == (level.dimension() == Lift.ANNEX)) {
+            if (here.door() != null) here.door().hold(true);
+            return true;
+        }
+        if (shaft.end(server, true) == null || shaft.end(server, false) == null) return false;
+        boolean anyone = !players(shaft.end(server, shaft.below)).isEmpty();
+        shaft.hit = !anyone ? 0 : hitNext ? 2 : level.random.nextInt(3) == 0 ? 1 + level.random.nextInt(2) : 0;
+        if (hitNext && anyone) hitNext = false;
+        shaft.ready = shaft.dark = false;
+        shaft.waiting.clear();
+        shaft.go(Phase.CLOSING);
+        for (boolean under : new boolean[] {false, true}) {
+            Lift end = shaft.end(server, under);
+            ChunkPos at = new ChunkPos(end.middle());
+            end.level().getChunkSource().addRegionTicket(TICKET, at, 5, at);
+        }
+        return true;
+    }
+
+    public static void onTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        Lifts lifts = get(server);
+        for (Shaft shaft : lifts.shafts) lifts.tick(server, shaft);
+    }
+
+    private void tick(MinecraftServer server, Shaft shaft) {
+        Lift from = shaft.end(server, shaft.below), to = shaft.end(server, !shaft.below);
+        if (from == null || to == null) return;
+        if (shaft.phase == Phase.IDLE) {
+            if ((server.getTickCount() + shaft.id) % 10 == 0) rest(server, shaft, from, to);
+            return;
+        }
+        int t = ++shaft.time;
+        from.level().resetEmptyTime(); // a world with nobody in it stops, doors and all
+        to.level().resetEmptyTime();
+        if (!shaft.ready && to.loaded()) {
+            if (!shaft.built && !shaft.below) to.room(shaft.id, true);
+            else to.car(shaft.id, shaft.dents);
+            if (!shaft.below) shaft.built = true;
+            shaft.ready = true;
+            setDirty();
+        }
+        SlidingDoorEntity door = from.door();
+        switch (shaft.phase) {
+            case CLOSING -> {
+                if (!from.loaded() && t < 400) {
+                    shaft.time = 0;
+                    return;
+                }
+                if (t % 5 == 0) putOut(from);
+                if (door != null && t % 40 == 1) door.hold(false); // and again, if somebody stood in it
+                from.lamps(true, true);
+                if (door != null && (door.opening() || door.moving())) {
+                    if (t > 900) stop(server, shaft); // somebody will not get out of the way
+                    return;
+                }
+                putOut(from);
+                shaft.go(Phase.RIDING);
+                sound(from, ModSounds.LIFT_START.get(), 1.4f, 1);
+                tell(players(from), LiftPayload.Step.RIDE);
+            }
+            case RIDING -> {
+                hit(shaft, from, 1);
+                if (t >= (shaft.hit == 1 ? HIT_AT + HIT_LASTS : LEG) && shaft.ready || t > GIVE_UP * 2) {
+                    if (!shaft.ready) { // the far end will not load
+                        stop(server, shaft);
+                        return;
+                    }
+                    tell(players(from), LiftPayload.Step.DARK);
+                    shaft.go(Phase.DARK);
+                }
+            }
+            case DARK -> {
+                if (t == 3) from.lamps(false, false);
+                if (t < FADE) return;
+                move(from, to, shaft);
+                shaft.below = !shaft.below;
+                setDirty();
+                shaft.go(Phase.WAITING);
+            }
+            case WAITING -> { // from here on "from" is the car they are now in
+                shaft.waiting.removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+                if (t < 8 || !shaft.waiting.isEmpty() && t < GIVE_UP) return;
+                tell(players(from), LiftPayload.Step.LIGHT);
+                shaft.go(Phase.ARRIVING);
+            }
+            case ARRIVING -> {
+                boolean lit = t > 14 || t > 3 && t < 6 || t == 10; // they catch, fail, and catch again
+                if (t <= 15) from.lamps(lit, true);
+                hit(shaft, from, 2);
+                if (t < (shaft.hit == 2 ? HIT_AT + HIT_LASTS : LAST_LEG)) return;
+                sound(from, ModSounds.LIFT_STOP.get(), 1.4f, 1);
+                tell(players(from), LiftPayload.Step.STOP);
+                shaft.go(Phase.OPENING);
+            }
+            case OPENING -> {
+                if (t == 26) sound(from, ModSounds.LIFT_DING.get(), 1, 1);
+                if (t == 32 && door != null) door.hold(true);
+                if (t > 32 && (door == null || !door.moving())) stop(server, shaft);
+            }
+            default -> {}
+        }
+        if (t % 3 == 0) show(server, shaft);
+    }
+
+    /** Nothing is moving: the doors stand open where the car is and are shut at the other end, whatever went on before. */
+    private void rest(MinecraftServer server, Shaft shaft, Lift here, Lift there) {
+        if (here.loaded()) {
+            if (here.door() != null) here.door().hold(true);
+            here.lamps(true, false);
+            putOut(here);
+        }
+        if (there.loaded() && there.door() != null) there.door().hold(false);
+        if ((server.getTickCount() + shaft.id) % 40 == 0) show(server, shaft);
+    }
+
+    private void stop(MinecraftServer server, Shaft shaft) {
+        tell(players(shaft.end(server, shaft.below)), LiftPayload.Step.STOP);
+        shaft.go(Phase.IDLE);
+        for (boolean under : new boolean[] {false, true}) {
+            Lift end = shaft.end(server, under);
+            ChunkPos at = new ChunkPos(end.middle());
+            end.level().getChunkSource().removeRegionTicket(TICKET, at, 5, at);
+        }
+        show(server, shaft);
+    }
+
+    /** It lands on the roof, the lamps fail for a moment, and it drags itself across. */
+    private void hit(Shaft shaft, Lift car, int leg) {
+        if (shaft.hit != leg) return;
+        int t = shaft.time - HIT_AT;
+        if (t < 0 || t > 60) return;
+        if (t == 0) {
+            int right = car.level().random.nextInt(3) - 1, forward = car.level().random.nextInt(3) - 1;
+            BlockPos dent = new BlockPos(right, 0, forward), roof = car.at(right, 4, forward);
+            if (!shaft.dents.contains(dent) && shaft.dents.size() < 4) shaft.dents.add(dent);
+            if (shaft.dents.contains(dent)) car.level().setBlock(roof, ModBlocks.DENTED_PLATING.get().defaultBlockState(), 2);
+            setDirty();
+            car.level().playSound(null, roof, ModSounds.LIFT_THUD.get(), SoundSource.HOSTILE, 2, 1);
+            BlockParticleOption dust = new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.CONCRETE.get().defaultBlockState());
+            car.level().sendParticles(dust, roof.getX() + 0.5, roof.getY() - 0.1, roof.getZ() + 0.5, 50, 1.4, 0.02, 1.4, 0.02);
+            tell(players(car), LiftPayload.Step.HIT);
+        }
+        if (t < 26) car.lamps(t > 24 || t > 9 && t < 12 || t == 15, true);
+        if (t == 34) car.level().playSound(null, car.at(-1, 4, -1), ModSounds.LIFT_SCRAPE.get(), SoundSource.HOSTILE, 1.4f, 0.95f);
+    }
+
+    private static List<ServerPlayer> players(Lift car) {
+        return car.level().getPlayers(p -> car.inside().intersects(p.getBoundingBox()));
+    }
+
+    private static void tell(List<ServerPlayer> players, LiftPayload.Step step) {
+        for (ServerPlayer player : players) PacketDistributor.sendToPlayer(player, new LiftPayload(step));
+    }
+
+    private static void sound(Lift car, SoundEvent sound, float volume, float pitch) {
+        car.level().playSound(null, car.at(0, 2, 0), sound, SoundSource.BLOCKS, volume, pitch);
+    }
+
+    /** Everything that stands or lies in the car goes to the same place in the other one, looking the same way. */
+    private static void move(Lift from, Lift to, Shaft shaft) {
+        Vec3 way = Vec3.atLowerCornerOf(to.middle()).subtract(Vec3.atLowerCornerOf(from.middle()));
+        for (Entity entity : from.level().getEntities((Entity) null, from.inside(), e -> !e.isPassenger() && !e.isRemoved())) {
+            List<ServerPlayer> riders = new ArrayList<>();
+            if (entity instanceof ServerPlayer player) riders.add(player);
+            entity.getIndirectPassengers().forEach(e -> { if (e instanceof ServerPlayer player) riders.add(player); });
+            Entity moved = entity.changeDimension(new DimensionTransition(to.level(), entity.position().add(way), entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(), DimensionTransition.DO_NOTHING));
+            if (moved != null) riders.forEach(p -> shaft.waiting.add(p.getUUID()));
+        }
+    }
+
+    /** From a player's game: the other car is loaded and can be seen. */
+    public static void arrived(ServerPlayer player) {
+        for (Shaft shaft : get(player.server).shafts) shaft.waiting.remove(player.getUUID());
+    }
+
+    private static boolean creature(Entity entity) {
+        return entity instanceof Mob && EntityType.getKey(entity.getType()).getNamespace().equals(Halcyon.MODID);
+    }
+
+    /** The doors stop creatures, see {@link com.halcyon.deco.SlidingDoor}. This is for those that got in some other way. */
+    private static void putOut(Lift car) {
+        for (LivingEntity one : car.level().getEntitiesOfClass(LivingEntity.class, car.inside().deflate(0.2), Lifts::creature)) {
+            if (!car.inside().contains(one.position())) continue;
+            Vec3 out = Vec3.atBottomCenterOf(car.at(0, 0, 6));
+            one.teleportTo(out.x, out.y, out.z);
+        }
+    }
+
+    // ---- how deep it is, on all four panels
+    private void show(MinecraftServer server, Shaft shaft) {
+        float gone = switch (shaft.phase) { // the first half waits for the far end to load, and must not run out of shaft
+            case RIDING -> shaft.time < LEG ? 0.45f * shaft.time / LEG : 0.45f + 0.15f * (1 - (float) Math.exp(-(shaft.time - LEG) / 200f));
+            case DARK, WAITING -> 0.6f;
+            case ARRIVING -> 0.6f + 0.4f * Math.min(1, shaft.time / (float) (shaft.hit == 2 ? HIT_AT + HIT_LASTS : LAST_LEG));
+            case OPENING -> 1;
+            default -> 0;
+        };
+        boolean switched = shaft.phase == Phase.WAITING || shaft.phase == Phase.ARRIVING || shaft.phase == Phase.OPENING;
+        boolean down = switched == shaft.below && shaft.phase != Phase.IDLE;
+        float depth = shaft.phase == Phase.IDLE ? shaft.below ? 1 : 0 : down ? gone : 1 - gone;
+        for (boolean under : new boolean[] {false, true}) {
+            Lift end = shaft.end(server, under);
+            if (end == null || !end.loaded()) continue;
+            for (boolean inside : new boolean[] {false, true})
+                if (end.level().getBlockEntity(end.panel(inside)) instanceof LiftPanelEntity panel) panel.show(Math.round(depth * DEPTH), shaft.phase == Phase.IDLE || shaft.phase == Phase.CLOSING ? 0 : down ? -1 : 1);
+        }
+    }
+
+    // ---- kept with the world
+    private static Lifts load(CompoundTag tag, HolderLookup.Provider registries) {
+        Lifts lifts = new Lifts();
+        for (Tag each : tag.getList("Lifts", Tag.TAG_COMPOUND)) {
+            CompoundTag t = (CompoundTag) each;
+            Shaft shaft = new Shaft(lifts.shafts.size(), ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(t.getString("World"))), BlockPos.of(t.getLong("Top")), Direction.from2DDataValue(t.getInt("Facing")));
+            shaft.below = t.getBoolean("Below");
+            shaft.built = t.getBoolean("Built");
+            for (long dent : t.getLongArray("Dents")) shaft.dents.add(BlockPos.of(dent));
+            lifts.shafts.add(shaft);
+        }
+        return lifts;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        ListTag list = new ListTag();
+        for (Shaft shaft : shafts) {
+            CompoundTag t = new CompoundTag();
+            t.putString("World", shaft.world.location().toString());
+            t.putLong("Top", shaft.top.asLong());
+            t.putInt("Facing", shaft.facing.get2DDataValue());
+            t.putBoolean("Below", shaft.below);
+            t.putBoolean("Built", shaft.built);
+            t.putLongArray("Dents", shaft.dents.stream().mapToLong(BlockPos::asLong).toArray());
+            list.add(t);
+        }
+        tag.put("Lifts", list);
+        return tag;
+    }
+}

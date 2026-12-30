@@ -37,6 +37,9 @@ import com.halcyon.network.PressPayload;
 import com.halcyon.network.PromptEndPayload;
 import com.halcyon.network.PromptPayload;
 import com.halcyon.network.StaminaPayload;
+import com.halcyon.lift.Lifts;
+import com.halcyon.network.LiftArrivedPayload;
+import com.halcyon.network.LiftPayload;
 import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModBlocks;
 import com.halcyon.registry.ModComponents;
@@ -92,6 +95,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Pulse::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Crawl::onTick);
         NeoForge.EVENT_BUS.addListener(FlashlightItem::onTick);
+        NeoForge.EVENT_BUS.addListener(Lifts::onTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onRespawn);
         NeoForge.EVENT_BUS.addListener(Voices::onPlayerTick);
@@ -173,6 +177,10 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.loose(p.loose())));
         registrar.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.SprintBar.set(p.left(), p.winded())));
+        registrar.playToClient(LiftPayload.TYPE, LiftPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.LiftRide.on(p)));
+        registrar.playToServer(LiftArrivedPayload.TYPE, LiftArrivedPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> Lifts.arrived((net.minecraft.server.level.ServerPlayer) c.player())));
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);
         registrar.playToServer(FlashlightPayload.TYPE, FlashlightPayload.CODEC, FlashlightItem::onKey);

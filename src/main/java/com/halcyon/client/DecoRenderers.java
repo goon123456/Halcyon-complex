@@ -43,6 +43,7 @@ final class DecoRenderers {
             e.registerBlockEntityRenderer(ModBlocks.SLIDING_DOOR.get(), c -> new Doors());
             e.registerBlockEntityRenderer(ModBlocks.STORAGE.get(), c -> new Lids());
             e.registerBlockEntityRenderer(ModBlocks.FAN.get(), c -> new Blades());
+            e.registerBlockEntityRenderer(ModBlocks.LIFT.get(), c -> new Depth(c.getFont()));
         });
     }
 
@@ -172,6 +173,23 @@ final class DecoRenderers {
             pose.mulPose(Axis.ZP.rotationDegrees(fan.degrees(partial)));
             pose.translate(-0.5, -0.5, 0);
             draw("vent_fan_blades", state, pose, buffers, Sheets.cutoutBlockSheet(), brightest(fan, at, at.relative(facing), at.relative(facing.getOpposite())));
+            pose.popPose();
+        }
+    }
+
+    /** Red figures in the window of a lift's panel: how many metres down it is. */
+    private record Depth(net.minecraft.client.gui.Font font) implements BlockEntityRenderer<com.halcyon.lift.LiftPanelEntity> {
+        @Override
+        public void render(com.halcyon.lift.LiftPanelEntity panel, float partial, PoseStack pose, MultiBufferSource buffers, int packedLight, int overlay) {
+            BlockState state = panel.getBlockState();
+            String text = panel.text();
+            if (text.isEmpty() || state.getValue(com.halcyon.deco.Fixture.FACE) != net.minecraft.world.level.block.state.properties.AttachFace.WALL) return;
+            pose.pushPose();
+            pose.translate(0.5, 0.5, 0.5);
+            pose.mulPose(Axis.YP.rotationDegrees(-state.getValue(com.halcyon.deco.Fixture.FACING).toYRot()));
+            pose.translate(0, 0.245, -0.5 + 1.25 / 16);
+            pose.scale(0.0125f, -0.0125f, 0.0125f);
+            font.drawInBatch(text, -font.width(text) / 2f, -4, 0xFFFF3A22, false, pose.last().pose(), buffers, net.minecraft.client.gui.Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
             pose.popPose();
         }
     }

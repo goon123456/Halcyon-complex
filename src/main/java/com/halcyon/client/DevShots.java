@@ -39,6 +39,7 @@ final class DevShots {
     private static int aimTicks, useTicks, mashTicks, untilTicks;
     private static String until;
     private static boolean shooting, using;
+    private static String screen = "none";
     private static int tracking, tracked;
     private static String play = "off";
     private static int answered = -1, pressing = -1, lastPrompt = -1;
@@ -183,6 +184,8 @@ final class DevShots {
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null || mc.level == null) return;
         play(mc);
+        String showing = mc.screen == null ? "none" : mc.screen.getClass().getName();
+        if (!showing.equals(screen)) Halcyon.LOGGER.info("CHECK screen {} in {} at tick {}", screen = showing, mc.level.dimension().location(), server.getTickCount());
         if (using) mc.options.keyUse.setDown(true); // it lets go of it every tick
         if (tracking > 0 && ++tracked % tracking == 0) track(mc);
         if (aimTicks > 0) {

@@ -48,7 +48,7 @@ public class SlidingDoor extends Big implements EntityBlock {
         final double leaf, frame, depth, off;
         final Supplier<SoundEvent> opening, closing;
         @Nullable final Supplier<SoundEvent> stop;
-        final IntegerProperty cell;
+        private final IntegerProperty cell;
         final Vec3i[] cells;
 
         Kind(int width, int height, int time, double leaf, double frame, double depth, double off, Supplier<SoundEvent> opening, Supplier<SoundEvent> closing, @Nullable Supplier<SoundEvent> stop) {
@@ -57,6 +57,10 @@ public class SlidingDoor extends Big implements EntityBlock {
             cell = IntegerProperty.create("cell", 0, width * height - 1);
             cells = new Vec3i[width * height];
             for (int i = 0; i < cells.length; i++) cells[i] = new Vec3i(i % width, i / width, 0);
+        }
+
+        public IntegerProperty cell() {
+            return cell;
         }
     }
 
@@ -113,6 +117,17 @@ public class SlidingDoor extends Big implements EntityBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return (state.getValue(OPEN) ? open : shut).get(state.getValue(FACING))[state.getValue(cell())];
+    }
+
+    /** An open lift door still stops the mod's own creatures. The lift is the one place they cannot follow. */
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (kind == Kind.BLAST && state.getValue(OPEN) && context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext c && c.getEntity() instanceof net.minecraft.world.entity.Mob mob
+                && net.minecraft.world.entity.EntityType.getKey(mob.getType()).getNamespace().equals(com.halcyon.Halcyon.MODID)) {
+            SlidingDoorEntity door = entity(level, state, pos);
+            if (door != null && door.lift()) return shut.get(state.getValue(FACING))[state.getValue(cell())];
+        }
+        return super.getCollisionShape(state, level, pos, context);
     }
 
     @Override
