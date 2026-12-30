@@ -27,11 +27,20 @@ T = {
     "vault_works": [pool(.35, [ammo("556x45", 3, 10, 30), ammo("762x39", 3, 10, 30), ammo("12g", 2, 4, 10)]), pool(.3, PARTS), pool(.14, [item("cure", 1), item("solvent", 2)]), pool(.12, [gun("hk416d", 2, "AUTO", 15), gun("aug", 2, "AUTO", 15), gun("spas_12", 1, left=4)])],
     "vault_core": [pool(.45, [ammo("556x45", 3, 20, 45), ammo("762x39", 3, 20, 45), ammo("308", 3, 10, 24), ammo("338", 1, 4, 8), ammo("50ae", 1, 6, 14)]), pool(.35, PARTS), pool(.25, [item("cure", 2), item("solvent", 2)]), pool(.22, [gun("scar_h", 2, "AUTO", 20), gun("m249", 1, "AUTO", 60), gun("mk14", 2, left=20), gun("ai_awp", 1, left=5), gun("deagle_golden", 1, left=7), gun("aa12", 1, "AUTO", 8)])],
 }
+T["gardens"] = [pool(.5, JUNK), pool(.4, FOOD), pool(.12, [ammo("9mm", 4, 6, 16), ammo("45acp", 2, 6, 12), ammo("12g", 1, 2, 5)]), pool(.05, [item("solvent", 4), item("cure", 1)]), pool(.03, PARTS), pool(.015, [gun("glock_17", 2, left=8), gun("ump45", 1, "AUTO", 8), gun("m870", 2, left=2)]), pool(.012, [item("fuse", 1)])]
+T["cells"] = [pool(.5, JUNK), pool(.15, FOOD), pool(.13, [ammo("9mm", 3, 8, 18), ammo("12g", 3, 2, 6), ammo("556x45", 2, 6, 14), ammo("762x39", 2, 6, 14)]), pool(.06, PARTS), pool(.06, [item("solvent", 5), item("cure", 1), item("lacquer_sample", 2)]), pool(.018, [gun("hk_mp5a5", 2, "AUTO", 12), gun("m870", 2, left=3), gun("m16a1", 1, "AUTO", 6)]), pool(.012, [item("fuse", 1)])]
+T["surface"] = [pool(.55, JUNK), pool(.3, FOOD), pool(.12, [ammo("9mm", 4, 6, 14), ammo("45acp", 2, 5, 10), ammo("12g", 1, 2, 4)]), pool(.03, PARTS), pool(.02, [gun("glock_17", 3, left=6), gun("m1911", 2, left=4), gun("m870", 1, left=2)]), pool(.02, [item("fuse", 1)]), pool(.03, [item("solvent", 1)]), pool(.02, [item("flashlight", 1)])]
 for n, pools in T.items(): put("data/halcyon/loot_table/annex/"+n, {"type": "minecraft:chest", "pools": pools})
+
+# ---- the facility above ground, in the world
+put("data/halcyon/worldgen/structure/annex", {"type": "halcyon:annex", "biomes": "#halcyon:has_annex", "step": "surface_structures", "terrain_adaptation": "beard_thin",
+    "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": []}}}) # those who live there see to that themselves
+put("data/halcyon/worldgen/structure_set/annex", {"structures": [{"structure": "halcyon:annex", "weight": 1}], "placement": {"type": "minecraft:random_spread", "spacing": 34, "separation": 16, "salt": 482091735}})
+put("data/halcyon/tags/worldgen/biome/has_annex", {"values": ["#minecraft:is_overworld"]})
 
 # ---- nobody digs down there: every block of the mod, and the ordinary ones that the rooms are built of
 blocks = sorted("halcyon:"+f[:-5] for f in os.listdir(os.path.join(ROOT, "assets/halcyon/blockstates")))
-plain = "deepslate cobbled_deepslate bedrock cyan_stained_glass gray_stained_glass light_gray_stained_glass red_stained_glass white_stained_glass_pane iron_bars ladder magma_block shroomlight sea_lantern".split()
+plain = "deepslate cobbled_deepslate bedrock cyan_stained_glass gray_stained_glass light_gray_stained_glass red_stained_glass green_stained_glass moss_block podzol rooted_dirt mud mycelium green_terracotta mushroom_stem iron_block bricks light_blue_concrete white_concrete black_concrete white_stained_glass_pane iron_bars ladder magma_block shroomlight sea_lantern".split()
 put("data/halcyon/tags/block/annex_walls", {"values": blocks+["minecraft:"+b for b in plain]})
 
 # ---- items, painted large and made small

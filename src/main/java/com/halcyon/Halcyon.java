@@ -83,6 +83,8 @@ public class Halcyon {
         ModParticles.PARTICLES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.minecraft.core.registries.Registries.CHUNK_GENERATOR, id("annex"), () -> com.halcyon.facility.AnnexGenerator.CODEC));
+        com.halcyon.facility.SurfaceStructure.TYPES.register(modBus);
+        com.halcyon.facility.SurfaceStructure.PIECES.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ENTITIES.register(modBus);
         ModBlocks.TABS.register(modBus);
@@ -109,10 +111,13 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Crawl::onTick);
         NeoForge.EVENT_BUS.addListener(FlashlightItem::onTick);
         NeoForge.EVENT_BUS.addListener(Lifts::onTick);
+        NeoForge.EVENT_BUS.addListener(Lifts::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onChunk);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onDig);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onHit);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onPiston);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onBreak);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onExplosion);
         NeoForge.EVENT_BUS.addListener(VentRat::onPlayerTick);
@@ -206,6 +211,7 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.loose(p.loose())));
         registrar.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.SprintBar.set(p.left(), p.winded())));
+        registrar.playToClient(com.halcyon.network.HeldPayload.TYPE, com.halcyon.network.HeldPayload.CODEC, (payload, context) -> com.halcyon.facility.Annex.held(payload.pos()));
         registrar.playToClient(LiftPayload.TYPE, LiftPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.LiftRide.on(p)));
         registrar.playToServer(LiftArrivedPayload.TYPE, LiftArrivedPayload.CODEC,

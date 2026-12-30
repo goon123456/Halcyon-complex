@@ -22,6 +22,8 @@ public final class Pieces {
     static {
         halls("", Looks.HALL);
         halls("lab_", Looks.LAB_HALL);
+        halls("garden_", Looks.GARDEN_HALL);
+        halls("cell_", Looks.CELL_HALL);
         halls("works_", Looks.WORKS_HALL);
         halls("flesh_", Looks.FLESH);
         ALL.put("arrival", Quarters::arrival);
@@ -48,6 +50,23 @@ public final class Pieces {
         ALL.put("servers", Research::servers);
         ALL.put("study", Research::study);
         ALL.put("listening", Research::listening);
+        ALL.put("greenhouse", Gardens::greenhouse);
+        ALL.put("racks", Gardens::racks);
+        ALL.put("switchroom", Gardens::switchroom);
+        ALL.put("fishery", Gardens::fishery);
+        ALL.put("orchard", Gardens::orchard);
+        ALL.put("compost", Gardens::compost);
+        ALL.put("cellar", Gardens::cellar);
+        ALL.put("bower", Gardens::bower);
+        ALL.put("cellblock", Cells::cellblock);
+        ALL.put("padded", Cells::padded);
+        ALL.put("showers", Cells::showers);
+        ALL.put("interrogation", Cells::interrogation);
+        ALL.put("chapel", Cells::chapel);
+        ALL.put("exercise", Cells::exercise);
+        ALL.put("morgue", Cells::morgue);
+        ALL.put("guardroom", Cells::guardroom);
+        ALL.put("burrow", Cells::burrow);
         ALL.put("tunnel", Works::tunnel);
         ALL.put("valves", Works::valves);
         ALL.put("turbines", Works::turbines);

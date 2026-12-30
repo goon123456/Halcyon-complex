@@ -1,0 +1,106 @@
+# The rooms of the gardens and the cells, lit. And over many layouts: 0 things wrong.
+wait 60
+gamerule doMobSpawning false
+halcyon annex test 60
+gamemode spectator @s
+wait 900
+halcyon annex go greenhouse 0
+wait 300
+halcyon annex power
+wait 260
+halcyon annex go greenhouse 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_greenhouse
+halcyon annex go orchard 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_orchard
+halcyon annex go racks 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_racks
+halcyon annex go fishery 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_fishery
+halcyon annex go cellar 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_cellar
+halcyon annex go compost 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_compost
+halcyon annex go switchroom 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_switchroom
+halcyon annex go bower 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_bower
+halcyon annex go halls 1
+wait 170
+shot f_greenhouse_hall
+halcyon annex go cellblock 0
+wait 300
+halcyon annex power
+wait 260
+halcyon annex go cellblock 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_cellblock
+halcyon annex go exercise 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_exercise
+halcyon annex go chapel 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_chapel
+halcyon annex go padded 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_padded
+halcyon annex go morgue 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_morgue
+halcyon annex go showers 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_showers
+halcyon annex go interrogation 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_interrogation
+halcyon annex go guardroom 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_guardroom
+halcyon annex go burrow 0
+wait 170
+tp @s ^ ^.6 ^1.5
+wait 10
+shot f_burrow
+halcyon annex go halls 3
+wait 170
+shot f_cellblock_hall
+quit

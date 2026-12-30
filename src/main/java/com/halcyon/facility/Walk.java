@@ -38,7 +38,7 @@ public final class Walk {
     private int full(long at) {
         BlockState s = blocks.get(at);
         if (s == null || shut.contains(at)) return 2;
-        if (s.getBlock() instanceof SlidingDoor || s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || s.is(ModBlocks.VENT_DUCT.get()) || s.is(ModBlocks.VENT_COVER.get())) return 0;
+        if (s.is(BlockTags.CLIMBABLE) || s.getBlock() instanceof SlidingDoor || s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || s.is(ModBlocks.VENT_DUCT.get()) || s.is(ModBlocks.VENT_COVER.get())) return 0;
         VoxelShape shape = shape(s);
         return shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y) <= .5625 ? 1 : 2;
     }
@@ -91,29 +91,29 @@ public final class Walk {
         Furnishing things = u.things;
         java.util.Map<Long, String> doors = new java.util.HashMap<>();
         things.data.long2ObjectEntrySet().forEach(e -> { if (e.getValue().contains("Needs")) doors.put(e.getLongKey(), e.getValue().getString("Needs")); });
-        if (doors.size() != 7) wrong.add(doors.size() + " locked doors and not 7");
+        if (doors.size() != 9) wrong.add(doors.size() + " locked doors and not 9");
         java.util.Set<String> have = new java.util.HashSet<>();
         for (boolean more = true; more; ) {
             shut.clear();
             doors.forEach((at, needs) -> {
                 int y = BlockPos.getY(at), floor = 0;
-                while (floor < 3 && y < Underground.HEIGHTS[floor]) floor++;
+                while (floor < Underground.HEIGHTS.length - 1 && y < Underground.HEIGHTS[floor]) floor++;
                 if (have.contains("power" + floor) && (needs.equals("power") || have.contains(needs))) return;
                 for (BlockPos c : BlockPos.betweenClosed(BlockPos.of(at).offset(-2, 0, -2), BlockPos.of(at).offset(2, 2, 2))) if (blocks.get(c.asLong()) != null && blocks.get(c.asLong()).getBlock() instanceof SlidingDoor) shut.add(c.asLong());
             });
             reached.clear();
             go(start);
             more = false;
-            int[] fuses = new int[4];
+            int[] fuses = new int[Underground.HEIGHTS.length];
             for (Furnishing.Find find : things.finds) if (find.item().equals("flashlight")) {
                 if (!touched(find.at())) wrong.add("no flashlight");
             } else if (touched(find.at())) {
                 if (find.item().equals("fuse")) fuses[find.floor()]++;
                 else more |= have.add(find.item());
             }
-            for (int i = 0; i < 4; i++) if (fuses[i] >= Furnishing.FUSES[i] && things.breakers[i] != null && touched(things.breakers[i])) more |= have.add("power" + i);
+            for (int i = 0; i < Underground.HEIGHTS.length; i++) if (fuses[i] >= Furnishing.FUSES[i] && things.breakers[i] != null && touched(things.breakers[i])) more |= have.add("power" + i);
         }
-        for (String all : new String[] {"power0", "power1", "power2", "power3", "red_keycard", "blue_keycard", "black_keycard"}) if (!have.contains(all)) wrong.add("no way to get " + all + (all.startsWith("power") ? ", fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == all.charAt(5) - 48).map(f -> f.at() + " " + f.room() + " " + touched(f.at())).toList() + " breaker " + things.breakers[all.charAt(5) - 48] : ""));
+        for (String all : new String[] {"power0", "power1", "power2", "power3", "power4", "power5", "red_keycard", "blue_keycard", "black_keycard"}) if (!have.contains(all)) wrong.add("no way to get " + all + (all.startsWith("power") ? ", fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == all.charAt(5) - 48).map(f -> f.at() + " " + f.room() + " " + touched(f.at())).toList() + " breaker " + things.breakers[all.charAt(5) - 48] : ""));
         if (!shut.isEmpty()) wrong.add("doors stay shut");
         shut.clear();
         return wrong;
@@ -153,7 +153,7 @@ public final class Walk {
         walk.reached.clear();
         for (String w : walk.solve(u, start)) wrong.add(seed + ": " + w);
         synchronized (parts) {
-            for (int i = 0; i < 4; i++) { int[] n = parts.computeIfAbsent("boxes on floor " + i, k -> new int[] {0, 0, 9999}); n[0] += u.things.boxes[i]; n[1] += 100; n[2] = Math.min(n[2], u.things.boxes[i]); }
+            for (int i = 0; i < Underground.HEIGHTS.length; i++) { int[] n = parts.computeIfAbsent("boxes on floor " + i, k -> new int[] {0, 0, 9999}); n[0] += u.things.boxes[i]; n[1] += 100; n[2] = Math.min(n[2], u.things.boxes[i]); }
         }
         // and with the way through decontamination blocked, nobody gets further down
         for (Floor.Piece p : u.pieces) if (p.name().equals("decontamination")) for (int x = 0; x < p.canvas().w; x++) for (int z = 0; z < p.canvas().d; z++) for (int y = 0; y < 3; y++)
@@ -213,7 +213,7 @@ public final class Walk {
             }
             return 0;
         }
-        if (name.equals("halls")) at = u.floors.get(which % 4).view(which / 4);
+        if (name.equals("halls")) at = u.floors.get(which % Underground.HEIGHTS.length).view(which / Underground.HEIGHTS.length);
         else {
             List<int[]> all = new ArrayList<>();
             for (Floor floor : u.floors) for (Floor.Room room : floor.rooms) if (room.name.equals(name) && room.canvas != null) {

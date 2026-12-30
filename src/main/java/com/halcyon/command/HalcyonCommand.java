@@ -77,9 +77,12 @@ public final class HalcyonCommand {
                 .then(Commands.literal("surface").executes(c -> { // the whole site, its gate a little ahead to the south
                     ServerPlayer player = c.getSource().getPlayerOrException();
                     if (player.serverLevel().dimension() == Lift.ANNEX) return 0;
-                    com.halcyon.facility.Surface.stand(player.serverLevel(), player.blockPosition().offset(-60, 0, 6), c.getSource().getLevel().random);
+                    com.halcyon.facility.Surface.stand(player.serverLevel(), player.blockPosition().offset(-60, 0, 6));
                     return 1;
-                }).then(Commands.literal("test").then(Commands.argument("many", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Surface.test(IntegerArgumentType.getInteger(c, "many"))))))
+                }).then(Commands.literal("test").then(Commands.argument("many", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Surface.test(IntegerArgumentType.getInteger(c, "many")))))
+                        .then(Commands.literal("to").executes(c -> com.halcyon.facility.Surface.to(c.getSource().getPlayerOrException())))
+                        .then(Commands.literal("near").then(Commands.argument("many", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Surface.near(c.getSource().getLevel(), IntegerArgumentType.getInteger(c, "many")))))
+                        .then(Commands.literal("go").then(Commands.argument("where", com.mojang.brigadier.arguments.StringArgumentType.word()).then(Commands.argument("which", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Surface.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "where"), IntegerArgumentType.getInteger(c, "which")))))))
                 .then(Commands.literal("lift").executes(c -> { // in front of whoever asks, with its door towards them
                             ServerPlayer player = c.getSource().getPlayerOrException();
                             Direction ahead = player.getDirection();

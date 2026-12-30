@@ -759,16 +759,121 @@ public final class Surface {
         c.growIn(ModBlocks.BLOOD_SPLATTER, 300, 28, 0, 32, 80, 0, 44);
     }
 
-    /** Stands it in the world as it is, with its lift. The corner is the north west one, one above the ground. */
-    public static void stand(net.minecraft.server.level.ServerLevel level, BlockPos corner, RandomSource r) {
-        make(r).place(level, corner, net.minecraft.world.level.block.Rotation.NONE, true);
-        com.halcyon.lift.Lifts.get(level.getServer()).place(level, corner.offset(LIFT), NORTH, true);
+    // ---- what is in it
+    /** One of these as the world gets it: dressed, dark until the generators run, and with something in its lockers. */
+    record Plan(Canvas canvas, List<BlockPos> lamps, List<Furnishing.Find> finds, int boxes) {}
+
+    static final int FUSES = 2;
+    private record Key(long seed, BlockPos corner) {}
+    private static final java.util.LinkedHashMap<Key, Plan> DRAWN = new java.util.LinkedHashMap<>(8, .75f, true) {
+        @Override protected boolean removeEldestEntry(java.util.Map.Entry<Key, Plan> eldest) { return size() > 4; }
+    };
+
+    static Plan plan(long worldSeed, BlockPos corner) {
+        synchronized (DRAWN) {
+            return DRAWN.computeIfAbsent(new Key(worldSeed, corner), k -> furnish(RandomSource.create(net.minecraft.util.Mth.getSeed(corner) ^ worldSeed * 0x9E3779B97F4A7C15L)));
+        }
+    }
+
+    private static boolean generatorHouse(int x, int z) { return x < 22 && z >= 48 && z <= 64; }
+
+    static Plan furnish(RandomSource r) {
+        Canvas c = make(r);
+        List<BlockPos> lamps = new java.util.ArrayList<>(), boxes = new java.util.ArrayList<>();
+        java.util.Set<BlockPos> reached = reach(c);
+        for (int y = 0; y <= H; y++) for (int z = 0; z < D; z++) for (int x = 0; x < W; x++) {
+            BlockState state = c.at(x, y, z);
+            if (state == null || state.isAir()) continue;
+            if (state.getBlock() instanceof com.halcyon.deco.Lamp lamp && lamp.kind() != com.halcyon.deco.Lamp.Kind.ALARM && !(x == 20 && z == 56)) { // the one over that door shows where to go
+                c.put(x, y, z, state.setValue(com.halcyon.deco.Lamp.DEAD, true).setValue(com.halcyon.deco.Lamp.LIT, false));
+                lamps.add(new BlockPos(x, y, z));
+            }
+            if (state.getBlock() instanceof com.halcyon.deco.Storage store && store.newBlockEntity(BlockPos.ZERO, state) != null) {
+                boxes.add(new BlockPos(x, y, z));
+                net.minecraft.nbt.CompoundTag t = c.data(x, y, z);
+                t.putString("id", "halcyon:storage");
+                t.putString("LootTable", "halcyon:annex/surface");
+                t.putLong("LootTableSeed", r.nextLong() | 1);
+            }
+        }
+        net.minecraft.nbt.CompoundTag console = c.data(17, 0, 51), out = c.data(MID - 3, 1, 75), panel = c.data(MID + 3, 1, LIFT.getZ() - 4);
+        console.putString("id", "halcyon:terminal");
+        console.putBoolean("Breaker", true);
+        out.putString("id", "halcyon:terminal");
+        out.putBoolean("Free", true);
+        for (int x = MID - 1; x <= MID + 1; x++) if (c.at(x, 0, 73).getBlock() instanceof com.halcyon.deco.SlidingDoor door && door.newBlockEntity(BlockPos.ZERO, c.at(x, 0, 73)) != null) {
+            c.data(x, 0, 73).putString("id", "halcyon:sliding_door");
+            c.data(x, 0, 73).putString("Needs", "power");
+        }
+        c.on(ModBlocks.LIFT_PANEL, MID + 3, 1, LIFT.getZ() - 4, AttachFace.WALL, NORTH);
+        panel.putString("id", "halcyon:lift_panel");
+        panel.putInt("Lift", -1);
+        panel.putBoolean("Site", true);
+
+        List<Furnishing.Find> finds = new java.util.ArrayList<>();
+        List<BlockPos> near = new java.util.ArrayList<>(boxes);
+        near.removeIf(at -> generatorHouse(at.getX(), at.getZ()) || at.getZ() >= 68 && at.getX() >= 49 && at.getX() <= 71 && at.getY() < 6 // behind the door they are for
+                || BlockPos.betweenClosedStream(at.offset(-1, -1, -1), at.offset(1, 0, 1)).noneMatch(reached::contains));
+        java.util.Collections.shuffle(near, new java.util.Random(r.nextLong()));
+        for (BlockPos at : near) if (at.getX() > 66 && at.getZ() < 20) { hide(c, finds, "flashlight", at, "guard post"); break; }
+        for (int apart = 34; finds.size() < 1 + FUSES && apart > 0; apart -= 8) for (BlockPos at : near) {
+            int far = apart;
+            if (finds.size() < 1 + FUSES && at.getZ() > 20 && finds.stream().noneMatch(f -> f.at().closerThan(at, far))) hide(c, finds, "fuse", at, "");
+        }
+        c.join();
+        return new Plan(c, lamps, finds, boxes.size());
+    }
+
+    private static void hide(Canvas c, List<Furnishing.Find> finds, String item, BlockPos at, String room) {
+        net.minecraft.nbt.CompoundTag t = c.data(at.getX(), at.getY(), at.getZ()), thing = new net.minecraft.nbt.CompoundTag();
+        thing.putByte("Slot", (byte) (9 + c.random.nextInt(9)));
+        thing.putString("id", "halcyon:" + item);
+        thing.putInt("count", 1);
+        net.minecraft.nbt.ListTag items = new net.minecraft.nbt.ListTag();
+        items.add(thing);
+        t.remove("LootTable");
+        t.remove("LootTableSeed");
+        t.put("Items", items);
+        finds.add(new Furnishing.Find(item, at, -1, room));
+    }
+
+    /** Stands one in the world as it is. The corner is the north west one, one above the ground. The lift puts itself in, see {@link com.halcyon.lift.LiftPanelEntity}. */
+    public static void stand(net.minecraft.server.level.ServerLevel level, BlockPos corner) {
+        Canvas c = plan(level.getSeed(), corner).canvas;
+        c.place(level, corner, net.minecraft.world.level.block.Rotation.NONE, true);
+        c.data.forEach((at, tag) -> {
+            net.minecraft.world.level.block.entity.BlockEntity e = level.getBlockEntity(corner.offset(at));
+            if (e == null) return;
+            e.loadWithComponents(tag, level.registryAccess());
+            e.setChanged();
+            if (tag.contains("Site")) e.onLoad();
+        });
+    }
+
+    /** For commands: puts someone in front of one of the boxes that hold what is needed, or of the console, or into one of the rooms. */
+    public static int visit(net.minecraft.server.level.ServerPlayer player, String name, int which) {
+        Site[] near = new Site[1];
+        com.halcyon.lift.Lifts.get(player.server).sites(player.level(), (id, lift) -> { if (lift.atY(0).closerThan(player.blockPosition().atY(0), 300)) near[0] = new Site(player.serverLevel(), id, lift.subtract(LIFT)); });
+        Site site = near[0];
+        if (site == null) return 0;
+        Plan plan = site.plan();
+        int[] room = PLACES.get(name.replace('_', ' '));
+        BlockPos to = room != null ? new BlockPos(room[0], room[1], room[2]) : name.equals("console") ? new BlockPos(17, 0, 51) : name.equals("panel") ? new BlockPos(MID + 3, 1, LIFT.getZ() - 4) : name.equals("find") && which < plan.finds.size() ? plan.finds.get(which).at() : null;
+        if (to == null) return 0;
+        if (name.equals("find")) com.halcyon.Halcyon.LOGGER.info("CHECK find {} is {} at {}", which, plan.finds.get(which).item(), to.toShortString());
+        BlockPos stand = room != null ? to : null;
+        java.util.Set<BlockPos> reached = room != null ? java.util.Set.of() : reach(plan.canvas);
+        for (Direction side : Direction.Plane.HORIZONTAL) for (int y = -1; y <= 0; y++) if (stand == null && reached.contains(to.relative(side).above(y))) stand = to.relative(side).above(y);
+        if (stand == null) return 0;
+        net.minecraft.world.phys.Vec3 feet = net.minecraft.world.phys.Vec3.atBottomCenterOf(site.corner().offset(stand)), look = net.minecraft.world.phys.Vec3.atCenterOf(site.corner().offset(to)).subtract(feet.add(0, 1.62, 0));
+        player.teleportTo(player.serverLevel(), feet.x, feet.y, feet.z, room != null ? 0 : (float) Math.toDegrees(Math.atan2(-look.x, look.z)), room != null ? 0 : (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
+        return 1;
     }
 
     // ---- checks
     private static final java.util.Map<String, int[]> PLACES = new java.util.LinkedHashMap<>();
     static {
-        Object[] all = {"guard post", 72, 0, 13, "foyer", 53, 0, 50, "gallery", 60, 7, 58, "offices", 40, 0, 52, "ward", 82, 0, 53, "security", 31, 0, 76, "lockers", 47, 0, 77, "records", 30, 0, 86, "loading bay", 90, 0, 75, "lift hall", 60, 0, 70,
+        Object[] all = {"gate", 60, 0, 4, "guard post", 72, 0, 13, "foyer", 53, 0, 50, "gallery", 60, 7, 58, "offices", 40, 0, 52, "ward", 82, 0, 53, "security", 31, 0, 76, "lockers", 47, 0, 77, "records", 30, 0, 86, "loading bay", 90, 0, 75, "lift hall", 60, 0, 70,
                 "lift", 60, 0, 81, "director", 32, 7, 58, "meeting", 41, 7, 55, "canteen", 46, 7, 74, "bunks", 34, 7, 86, "lab", 78, 7, 56, "control room", 60, 7, 70, "bay gallery", 80, 7, 69, "winding house", 60, 7, 80, "tower walk", 52, 28, 84, "roof", 60, 14, 60,
                 "generators", 16, 0, 56, "helipad", 20, 0, 92, "mast", 100, 0, 104, "fire stairs", 24, 7, 64, "truck yard", 104, 0, 70};
         for (int i = 0; i < all.length; i += 4) PLACES.put((String) all[i], new int[] {(int) all[i + 1], (int) all[i + 2], (int) all[i + 3]});
@@ -779,29 +884,64 @@ public final class Surface {
         return s == null ? y > 14 && x >= 0 && x < W && z >= 0 && z < D : (s.getBlock() instanceof com.halcyon.deco.SlidingDoor || s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() || s.is(Blocks.LADDER) || s.is(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE) || s.is(Blocks.RED_CARPET));
     }
 
+    /** For commands: how far the nearest one is, from many places over the world. */
+    public static int near(net.minecraft.server.level.ServerLevel level, int many) {
+        var one = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, com.halcyon.Halcyon.id("annex")));
+        int n = 0;
+        double sum = 0;
+        for (int i = 0; i < many; i++) {
+            BlockPos from = new BlockPos((i % 5 - 2) * 5000, 80, (i / 5 % 5 - 2) * 5000);
+            var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(one), from, 100, false);
+            double far = found == null ? -1 : Math.sqrt(found.getFirst().atY(80).distSqr(from));
+            com.halcyon.Halcyon.LOGGER.info("SURFACE from {} {} to {}: {}, {}", from.getX(), from.getZ(), found == null ? "none" : found.getFirst().toShortString(), Math.round(far), found == null ? "" : level.getBiome(found.getFirst().atY(80)).getRegisteredName());
+            if (found != null) { n++; sum += far; }
+        }
+        com.halcyon.Halcyon.LOGGER.info("SURFACE {} of {} found, {} away on average", n, many, n == 0 ? 0 : Math.round(sum / n));
+        return n;
+    }
+
+    /** For commands: takes someone high above the nearest one the world has. */
+    public static int to(net.minecraft.server.level.ServerPlayer player) {
+        var level = player.serverLevel();
+        var one = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, com.halcyon.Halcyon.id("annex")));
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(one), player.blockPosition(), 100, false);
+        if (found == null) return 0;
+        com.halcyon.Halcyon.LOGGER.info("SURFACE nearest at {}", found.getFirst().toShortString());
+        player.teleportTo(level, found.getFirst().getX() + 8.5, 200, found.getFirst().getZ() + 8.5, 0, 60);
+        return 1;
+    }
+
+    /** Everywhere someone can walk or climb to from the gate, with every door open. */
+    private static java.util.Set<BlockPos> reach(Canvas c) {
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>();
+        next.add(new BlockPos(MID, 0, 4));
+        seen.add(next.peek());
+        while (!next.isEmpty()) {
+            BlockPos at = next.poll();
+            boolean ladder = c.at(at.getX(), at.getY(), at.getZ()) instanceof BlockState on && on.is(Blocks.LADDER);
+            List<BlockPos> to = new java.util.ArrayList<>();
+            if (ladder) { to.add(at.above()); to.add(at.below()); }
+            for (Direction side : Direction.Plane.HORIZONTAL) for (int up = open(c, at.getX(), at.getY() + 2, at.getZ()) ? 1 : 0; up >= -3; up--) {
+                BlockPos p = at.relative(side).above(up);
+                if (!open(c, p.getX(), p.getY(), p.getZ())) break;
+                boolean headroom = true;
+                for (int y = p.getY() + 1; y <= Math.max(at.getY(), p.getY()) + 1; y++) headroom &= open(c, p.getX(), y, p.getZ());
+                if (headroom && (!open(c, p.getX(), p.getY() - 1, p.getZ()) || c.at(p.getX(), p.getY(), p.getZ()) instanceof BlockState in && in.is(Blocks.LADDER))) { to.add(p); break; }
+            }
+            for (BlockPos p : to) if (open(c, p.getX(), p.getY(), p.getZ()) && open(c, p.getX(), p.getY() + 1, p.getZ()) && seen.add(p)) next.add(p);
+        }
+        return seen;
+    }
+
     /** Whether someone who comes in by the gate can get to every room without breaking anything, over so many dressings. */
     public static int test(int many) {
         int wrong = 0;
         for (int seed = 0; seed < many; seed++) {
-            Canvas c = make(RandomSource.create(seed));
-            java.util.Set<BlockPos> seen = new java.util.HashSet<>();
-            java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>();
-            next.add(new BlockPos(MID, 0, 4));
-            seen.add(next.peek());
-            while (!next.isEmpty()) {
-                BlockPos at = next.poll();
-                boolean ladder = c.at(at.getX(), at.getY(), at.getZ()) instanceof BlockState on && on.is(Blocks.LADDER);
-                List<BlockPos> to = new java.util.ArrayList<>();
-                if (ladder) { to.add(at.above()); to.add(at.below()); }
-                for (Direction side : Direction.Plane.HORIZONTAL) for (int up = open(c, at.getX(), at.getY() + 2, at.getZ()) ? 1 : 0; up >= -3; up--) {
-                    BlockPos p = at.relative(side).above(up);
-                    if (!open(c, p.getX(), p.getY(), p.getZ())) break;
-                    boolean headroom = true;
-                    for (int y = p.getY() + 1; y <= Math.max(at.getY(), p.getY()) + 1; y++) headroom &= open(c, p.getX(), y, p.getZ());
-                    if (headroom && (!open(c, p.getX(), p.getY() - 1, p.getZ()) || c.at(p.getX(), p.getY(), p.getZ()) instanceof BlockState in && in.is(Blocks.LADDER))) { to.add(p); break; }
-                }
-                for (BlockPos p : to) if (open(c, p.getX(), p.getY(), p.getZ()) && open(c, p.getX(), p.getY() + 1, p.getZ()) && seen.add(p)) next.add(p);
-            }
+            Plan plan = furnish(RandomSource.create(seed));
+            Canvas c = plan.canvas;
+            if (plan.finds.size() != 1 + FUSES) { wrong++; com.halcyon.Halcyon.LOGGER.info("SURFACE WRONG {}: only {} of what is needed, {} boxes", seed, plan.finds.size(), plan.boxes); }
+            java.util.Set<BlockPos> seen = reach(c);
             for (var place : PLACES.entrySet()) {
                 int[] p = place.getValue();
                 if (seen.stream().noneMatch(q -> Math.abs(q.getX() - p[0]) <= 1 && q.getY() == p[1] && Math.abs(q.getZ() - p[2]) <= 1)) { wrong++; com.halcyon.Halcyon.LOGGER.info("SURFACE WRONG {}: no way to the {}", seed, place.getKey()); }

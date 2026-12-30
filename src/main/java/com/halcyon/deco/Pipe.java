@@ -44,7 +44,7 @@ public class Pipe extends PipeBlock {
         return other.getBlock() instanceof Pipe && !(other.getBlock() instanceof Duct);
     }
 
-    private BlockState joined(BlockState state, BlockGetter level, BlockPos pos) {
+    public BlockState joined(BlockState state, BlockGetter level, BlockPos pos) {
         int count = 0;
         Direction last = null;
         for (Map.Entry<Direction, BooleanProperty> side : PROPERTY_BY_DIRECTION.entrySet()) {

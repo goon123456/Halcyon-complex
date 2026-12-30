@@ -86,7 +86,7 @@ public class Likeness extends Butcher implements Maps.Disguised {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 210).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 8)
+                .add(Attributes.MAX_HEALTH, 250).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 8)
                 .add(Attributes.FOLLOW_RANGE, 64).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 0.7)
                 .add(Attributes.SAFE_FALL_DISTANCE, 24);
     }
