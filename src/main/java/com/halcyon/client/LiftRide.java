@@ -163,8 +163,10 @@ public final class LiftRide {
     }
 
     static void onScreens(RegisterDimensionTransitionScreenEvent event) {
-        event.registerIncomingEffect(Lift.ANNEX, LiftRide::screen);
-        event.registerOutgoingEffect(Lift.ANNEX, LiftRide::screen);
+        for (int floor = 0; floor < 64; floor++) { // more than there are, so that this need not know how many
+            event.registerIncomingEffect(Lift.floor(floor), LiftRide::screen);
+            event.registerOutgoingEffect(Lift.floor(floor), LiftRide::screen);
+        }
     }
 
     /** Any other way in or out, such as dying down there, has the ordinary one. */

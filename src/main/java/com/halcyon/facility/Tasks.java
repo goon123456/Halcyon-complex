@@ -57,7 +57,7 @@ public final class Tasks {
     private static void repair(Player player, Annex.Place place, Furnishing.Task task, BlockPos at, Runnable done) {
         if (!(player instanceof ServerPlayer who)) return;
         java.util.function.BooleanSupplier still = () -> !place.finished() && (task.bit() < 0 || (place.done() >> task.bit() & 1) == 0) && (!wired(task.kind()) || place.powered());
-        Repairs.open(who, at, game(task.kind()), Repairs.hard(place.floor() / (float) Math.max(1, Underground.HEIGHTS.length - 1), task.bit()), still, by -> done.run());
+        Repairs.open(who, at, game(task.kind()), Repairs.hard(place.depth(), task.bit()), still, by -> done.run());
     }
 
     /** A room that offers a place for one. */
@@ -112,7 +112,7 @@ public final class Tasks {
         Annex.Place place = Annex.place(level, event.getPos());
         if (place == null) return;
         Underground plan = place.plan();
-        Furnishing.Task task = plan.things.tasks.get(event.getPos().offset(-Underground.middleX(place.id()), 0, -Underground.middleZ(place.epoch())).asLong());
+        Furnishing.Task task = plan.things.tasks.get(place.plan(event.getPos()).asLong());
         if (task == null) return;
         place = new Annex.Place(level, place.id(), place.epoch(), task.floor());
         event.setCanceled(true);

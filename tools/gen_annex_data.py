@@ -38,6 +38,9 @@ put("data/halcyon/worldgen/structure/annex", {"type": "halcyon:annex", "biomes":
 put("data/halcyon/worldgen/structure_set/annex", {"structures": [{"structure": "halcyon:annex", "weight": 1}], "placement": {"type": "minecraft:random_spread", "spacing": 30, "separation": 14, "salt": 482091735}})
 put("data/halcyon/tags/worldgen/biome/has_annex", {"values": ["#minecraft:is_overworld"]})
 
+# ---- every floor of the undergrounds is a dimension of its own. More than are used, so that floors can be added without a new world
+for i in range(32): put("data/halcyon/dimension/annex_%d" % i, {"type": "halcyon:annex", "generator": {"type": "halcyon:annex", "floor": i, "settings": {'biome': 'halcyon:annex', 'features': False, 'lakes': False, 'layers': [{'block': 'minecraft:bedrock', 'height': 1}, {'block': 'minecraft:deepslate', 'height': 254}, {'block': 'minecraft:bedrock', 'height': 1}], 'structure_overrides': []}}})
+
 # ---- nobody digs down there: every block of the mod, and the ordinary ones that the rooms are built of
 blocks = sorted("halcyon:"+f[:-5] for f in os.listdir(os.path.join(ROOT, "assets/halcyon/blockstates")))
 plain = "deepslate cobbled_deepslate bedrock cyan_stained_glass gray_stained_glass light_gray_stained_glass red_stained_glass green_stained_glass moss_block podzol rooted_dirt mud mycelium green_terracotta mushroom_stem iron_block bricks light_blue_concrete white_concrete black_concrete white_stained_glass_pane iron_bars ladder magma_block shroomlight sea_lantern".split()
@@ -77,7 +80,7 @@ paint("id_tag", id_tag); paint("tissue_sample", sample); paint("reactor_key", ke
 p = os.path.join(ROOT, "assets/halcyon/lang/en_us.json"); lang = json.load(open(p))
 lang.update({"item.halcyon.fuse": "Annex Fuse", "item.halcyon.red_keycard": "Red Keycard", "item.halcyon.blue_keycard": "Blue Keycard", "item.halcyon.black_keycard": "Black Keycard",
     "halcyon.terminal.dead": "It has no power. This floor's machine is not running", "halcyon.terminal.card": "It wants a %s", "halcyon.power.missing": "It still needs %s of its %s fuses. They must be in the lockers and crates of this floor",
-    "halcyon.power.fuse": "Fuse %s of %s", "halcyon.power.on": "The power is back on this floor", "halcyon.power.running": "It is running",
+    "halcyon.power.fuse": "Fuse %s of %s", "halcyon.power.on": "The power is back on this floor", "halcyon.power.running": "It is running", "halcyon.lift.surface": "the surface", "halcyon.lift.floor": "floor %s, %s", "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
     "item.halcyon.id_tag": "Staff ID Tag", "item.halcyon.tissue_sample": "Tissue Sample", "item.halcyon.reactor_key": "Reactor Key",
     "halcyon.task.locked1": "The stairs below are flooded. Open the drain valves on this floor: %s of %s", "halcyon.task.locked2": "Lockdown. The analyser in the labs must clear a tissue sample first",
     "halcyon.task.locked3": "Held shut from the cell block. Pull the release levers on this floor: %s of %s", "halcyon.task.locked4": "No coolant pressure. Restart the pumps on this floor: %s of %s",

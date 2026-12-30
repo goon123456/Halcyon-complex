@@ -522,5 +522,9 @@
   "halcyon.task.pipes": "Water line repaired. %s of %s",
   "halcyon.task.pressure": "Line pressure is up. %s of %s",
   "halcyon.task.breakers": "Breakers set. %s of %s",
-  "halcyon.task.signal": "Signal locked. %s of %s"
+  "halcyon.task.signal": "Signal locked. %s of %s",
+  "halcyon.lift.surface": "the surface",
+  "halcyon.lift.floor": "floor %s, %s",
+  "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
+  "block.halcyon.lift_seat": "Fold-Down Seat"
 }
