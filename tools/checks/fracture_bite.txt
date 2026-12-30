@@ -28,7 +28,8 @@ log
 wait 25
 log
 kill @e[type=halcyon:inkhound]
-wait 20
+# until its body is gone, or it is the one that is waited for
+wait 260
 item replace entity @s armor.chest with air
 effect give @s instant_health 1 5
 halcyon infection 0
