@@ -1,0 +1,69 @@
+# Rats finding their own way: up a shaft, out of an opening above the floor, and back in. Then ducts getting rats by themselves.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+fill -9 199 0 9 207 26 halcyon:annex_concrete
+fill -8 200 1 8 206 25 minecraft:air
+fill -8 199 1 8 199 25 halcyon:annex_floor
+fill -8 200 10 8 206 10 halcyon:annex_concrete
+fill 0 200 10 0 200 14 halcyon:vent_duct
+fill 0 201 14 0 204 14 halcyon:vent_duct
+fill 0 204 15 0 204 20 halcyon:vent_duct
+fill 1 204 20 6 204 20 halcyon:vent_duct
+fill 6 202 11 6 204 20 halcyon:annex_concrete
+fill 6 202 10 6 202 19 halcyon:vent_duct
+fill 6 203 19 6 203 19 halcyon:vent_duct
+fill 6 204 19 6 204 20 halcyon:vent_duct
+setblock 0 205 4 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 6 205 4 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 4 200 9 minecraft:lantern
+tp @s 5.6 200 4.2 -8 -4
+wait 20
+summon halcyon:vent_rat 0.5 200.07 12.5
+gamemode survival @s
+effect give @s resistance 1000 4 true
+track 20
+wait 240
+shot rat_watching
+log
+execute positioned 6 201 9 if entity @e[type=halcyon:vent_rat,dx=1,dy=2,dz=8] run say PASS one alone goes up the shaft and watches from the opening nearest to them
+summon halcyon:vent_rat 6.5 202.07 14.5
+summon halcyon:vent_rat 6.5 202.07 16.5
+until BITE 300
+look -8 35
+shot rat_pack
+log
+execute if entity @e[type=halcyon:vent_rat,y=199,dy=1.2,x=-9,z=0,dx=18,dz=9] run say PASS three of them come out
+wait 10
+shot rat_pack2
+gamemode creative @s
+tp @s 2.0 200 5 -50 0
+wait 40
+shot rat_home
+wait 200
+shot rat_climb1
+wait 6
+shot rat_climb2
+wait 100
+log
+shot rat_home2
+execute unless entity @e[type=halcyon:vent_rat,y=199,dy=1.2,x=-9,z=0,dx=18,dz=9] run say PASS with nobody to hunt they go back in
+gamemode survival @s
+kill @e[type=halcyon:vent_rat]
+fill 0 203 14 0 203 14 halcyon:annex_concrete
+track 0
+wait 140
+gamerule doMobSpawning true
+tick sprint 2400
+wait 5
+log
+execute if entity @e[type=halcyon:vent_rat] run say PASS ducts get rats by themselves
+quit

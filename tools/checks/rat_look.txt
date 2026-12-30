@@ -1,0 +1,52 @@
+# The Vent Rat to look at, and then a few of them in the dark of a duct.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+fill -9 199 0 9 207 26 halcyon:annex_concrete
+fill -8 200 1 8 206 25 minecraft:air
+fill -8 199 1 8 199 25 halcyon:annex_floor
+setblock 1 202 3 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock -1 202 3 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 0 205 4 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock 3 205 4 halcyon:fluorescent_light[face=ceiling,facing=north]
+setblock -3 205 4 halcyon:fluorescent_light[face=ceiling,facing=north]
+summon halcyon:vent_rat 0.5 200 4.0 {NoAI:1b,Rotation:[-55f,0f]}
+gamemode spectator @s
+tp @s 0.5 198.75 3.25 0 14
+wait 60
+shot rat_look1
+kill @e[type=halcyon:vent_rat]
+wait 130
+summon halcyon:vent_rat 0.5 200 4.0 {NoAI:1b,Rotation:[150f,0f]}
+wait 40
+tp @s 0.6 198.62 3.4 5 16
+wait 10
+shot rat_look2
+wait 60
+shot rat_look3
+kill @e[type=halcyon:vent_rat]
+wait 40
+shot rat_look_dead
+gamemode creative @s
+fill 0 202 8 0 202 24 halcyon:vent_duct
+fill -8 200 8 8 206 8 halcyon:annex_concrete replace air
+fill -3 205 4 3 205 4 air
+fill -1 202 3 1 202 3 air
+item replace entity @s hotbar.8 with halcyon:flashlight[halcyon:lit=true]
+tp @s 0.5 202.06 9.5 0 6
+wait 20
+summon halcyon:vent_rat 0.5 202.07 11.0 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:vent_rat 0.28 202.07 11.9 {NoAI:1b,Rotation:[150f,0f]}
+summon halcyon:vent_rat 0.72 202.07 12.6 {NoAI:1b,Rotation:[190f,0f]}
+wait 40
+shot rat_duct
+where in the duct
+quit

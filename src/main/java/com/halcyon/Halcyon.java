@@ -16,7 +16,9 @@ import com.halcyon.entity.Reef;
 import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
 import com.halcyon.entity.Swallower;
+import com.halcyon.entity.VentRat;
 import com.halcyon.entity.Viper;
+import com.halcyon.hunt.Burrow;
 import com.halcyon.hunt.GunHits;
 import com.halcyon.hunt.Noise;
 import com.halcyon.hunt.Prompts;
@@ -92,6 +94,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Pulse::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Crawl::onTick);
         NeoForge.EVENT_BUS.addListener(FlashlightItem::onTick);
+        NeoForge.EVENT_BUS.addListener(VentRat::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Burrow::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onRespawn);
         NeoForge.EVENT_BUS.addListener(Voices::onPlayerTick);
@@ -126,6 +130,7 @@ public class Halcyon {
         event.put(ModEntities.GULLET.get(), Gullet.createAttributes().build());
         event.put(ModEntities.GLUTTON.get(), Glutton.createAttributes().build());
         event.put(ModEntities.GUISE.get(), Guise.createAttributes().build());
+        event.put(ModEntities.VENT_RAT.get(), VentRat.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {

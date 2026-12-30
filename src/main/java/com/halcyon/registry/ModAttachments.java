@@ -22,5 +22,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Boolean>> SHINING = ATTACHMENTS.register("shining",
             () -> AttachmentType.builder(() -> false).sync(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
 
+    /** When the rat under somebody's skin comes out again, in game time. 0 for no rat. */
+    public static final Supplier<AttachmentType<Long>> RAT_OUT = ATTACHMENTS.register("rat_out",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+
     private ModAttachments() {}
 }
