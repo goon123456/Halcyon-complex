@@ -126,7 +126,9 @@ public final class Gut {
 
     /** Its hearts are no business of theirs. */
     static void onLayer(RenderGuiLayerEvent.Pre event) {
-        if (event.getName().equals(VanillaGuiLayers.VEHICLE_HEALTH) && around() != null) event.setCanceled(true);
+        if (!event.getName().equals(VanillaGuiLayers.VEHICLE_HEALTH) || Minecraft.getInstance().player == null) return;
+        net.minecraft.world.entity.Entity holder = Minecraft.getInstance().player.getVehicle(); // to the game, whatever holds you is something you ride, with its health in rows of hearts over the prompt
+        if (around() != null || holder != null && net.minecraft.world.entity.EntityType.getKey(holder.getType()).getNamespace().equals(com.halcyon.Halcyon.MODID)) event.setCanceled(true);
     }
 
     static void onHand(RenderHandEvent event) {

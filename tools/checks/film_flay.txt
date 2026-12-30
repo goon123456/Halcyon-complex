@@ -1,0 +1,45 @@
+# The Guise taking off what someone is on the outside, as a film. Then: python tools/film.py run-shots/film flay flay.mp4
+wait 20
+gamerule doMobSpawning false
+kill @e[type=!player]
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a room in the open sky, with enough light to see it on a small screen
+fill ~-11 199 ~-9 ~11 206 ~15 polished_andesite hollow
+fill ~-11 199 ~-9 ~11 199 ~15 grass_block
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~-6 ~5 ~-6 sea_lantern
+setblock ~-6 ~5 ~-2 sea_lantern
+setblock ~-6 ~5 ~2 sea_lantern
+setblock ~-6 ~5 ~6 sea_lantern
+setblock ~-6 ~5 ~10 sea_lantern
+setblock ~-2 ~5 ~-6 sea_lantern
+setblock ~-2 ~5 ~-2 sea_lantern
+setblock ~-2 ~5 ~2 sea_lantern
+setblock ~-2 ~5 ~6 sea_lantern
+setblock ~-2 ~5 ~10 sea_lantern
+setblock ~2 ~5 ~-6 sea_lantern
+setblock ~2 ~5 ~-2 sea_lantern
+setblock ~2 ~5 ~2 sea_lantern
+setblock ~2 ~5 ~6 sea_lantern
+setblock ~2 ~5 ~10 sea_lantern
+setblock ~6 ~5 ~-6 sea_lantern
+setblock ~6 ~5 ~-2 sea_lantern
+setblock ~6 ~5 ~2 sea_lantern
+setblock ~6 ~5 ~6 sea_lantern
+setblock ~6 ~5 ~10 sea_lantern
+play off
+damage @s 12
+wait 20
+summon halcyon:guise ~ ~ ~6 {Bare:1b,Look:{id:"minecraft:cow"},Rotation:[180f,0f]}
+until SNATCH 1500
+film flay
+until ENDING 1500
+until ENDING190 400
+film off
+log
+quit
