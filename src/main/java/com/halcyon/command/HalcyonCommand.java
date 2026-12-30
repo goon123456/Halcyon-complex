@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** /halcyon infection 0..100, /halcyon fit, /halcyon turn, /halcyon lift and /halcyon lift roof, for testing. */
+/** /halcyon infection 0..100, /halcyon fit, /halcyon turn, /halcyon lift and /halcyon lift roof, for testing. /testkit is the same as /halcyon testkit. */
 public final class HalcyonCommand {
     private HalcyonCommand() {}
 
@@ -79,7 +79,9 @@ public final class HalcyonCommand {
     }
 
     public static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(testkit().requires(s -> s.hasPermission(2)));
         event.getDispatcher().register(Commands.literal("halcyon").requires(s -> s.hasPermission(2))
+                .then(testkit())
                 .then(Commands.literal("infection").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
                         .executes(c -> {
                             int percent = IntegerArgumentType.getInteger(c, "percent");
@@ -130,6 +132,27 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.lift.roof"), false);
                             return 1;
                         }))));
+    }
+
+    /** testkit, and then who, if it is not whoever asks. */
+    private static LiteralArgumentBuilder<CommandSourceStack> testkit() {
+        return Commands.literal("testkit").executes(c -> testkit(c.getSource(), List.of(c.getSource().getPlayerOrException())))
+                .then(Commands.argument("players", EntityArgument.players()).executes(c -> testkit(c.getSource(), EntityArgument.getPlayers(c, "players"))));
+    }
+
+    private static int testkit(CommandSourceStack source, Collection<ServerPlayer> players) {
+        int done = 0;
+        for (ServerPlayer player : players) {
+            if (!player.isAlive()) {
+                source.sendFailure(Component.translatable("commands.halcyon.dead", player.getDisplayName()));
+                continue;
+            }
+            List<String> missing = TestKit.give(player);
+            source.sendSuccess(() -> Component.translatable("commands.halcyon.testkit", player.getDisplayName()), true);
+            if (!missing.isEmpty()) source.sendSuccess(() -> Component.translatable("commands.halcyon.testkit.missing", String.join(", ", missing)), false);
+            done++;
+        }
+        return done;
     }
 
     private static int fit(CommandSourceStack source, Collection<ServerPlayer> players, Fits.Fit kind) {

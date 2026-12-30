@@ -434,7 +434,16 @@ final class DevShots {
                         mc.screen.mouseClicked(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0, 0);
                     } else Halcyon.LOGGER.info("CHECK press found nothing on {}", mc.screen);
                 }
-                case "close" -> { if (mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer(); }
+                case "inventory" -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+                case "bag" -> server.execute(() -> { // every slot that holds something
+                    net.minecraft.world.entity.player.Inventory all = server.getPlayerList().getPlayers().get(0).getInventory();
+                    for (int i = 0; i < all.getContainerSize(); i++) if (!all.getItem(i).isEmpty()) Halcyon.LOGGER.info("CHECK bag {} {} {} {}", w.length > 1 ? w[1] : "", i, all.getItem(i), all.getItem(i).getComponentsPatch());
+                    if (net.neoforged.fml.ModList.get().isLoaded("curios")) Halcyon.LOGGER.info("CHECK bag {} worn {}", w.length > 1 ? w[1] : "", com.halcyon.compat.Trinkets.worn(server.getPlayerList().getPlayers().get(0)));
+                });
+                case "close" -> {
+                    if (mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer();
+                    else if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen) mc.setScreen(null);
+                }
                 case "redraw" -> mc.levelRenderer.allChanged();
                 case "quit" -> mc.stop();
                 default -> server.execute(() -> server.getCommands().performPrefixedCommand(
