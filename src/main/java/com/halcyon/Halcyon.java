@@ -109,6 +109,12 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Crawl::onTick);
         NeoForge.EVENT_BUS.addListener(FlashlightItem::onTick);
         NeoForge.EVENT_BUS.addListener(Lifts::onTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onChunk);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onStop);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onDig);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onBreak);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onExplosion);
         NeoForge.EVENT_BUS.addListener(VentRat::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Burrow::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onPlayerTick);

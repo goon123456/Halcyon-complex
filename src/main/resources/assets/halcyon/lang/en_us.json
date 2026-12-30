@@ -398,5 +398,15 @@
   "subtitles.halcyon.frost.slam": "The floor freezes",
   "subtitles.halcyon.frost.inhale": "Something pulls the air away",
   "subtitles.halcyon.frost.freeze": "Someone freezes",
-  "subtitles.halcyon.frost.shatter": "Someone shatters"
+  "subtitles.halcyon.frost.shatter": "Someone shatters",
+  "item.halcyon.fuse": "Annex Fuse",
+  "item.halcyon.red_keycard": "Red Keycard",
+  "item.halcyon.blue_keycard": "Blue Keycard",
+  "item.halcyon.black_keycard": "Black Keycard",
+  "halcyon.terminal.dead": "It has no power. This floor's machine is not running",
+  "halcyon.terminal.card": "It wants a %s",
+  "halcyon.power.missing": "It still needs %s of its %s fuses. They must be in the lockers and crates of this floor",
+  "halcyon.power.fuse": "Fuse %s of %s",
+  "halcyon.power.on": "The power is back on this floor",
+  "halcyon.power.running": "It is running"
 }

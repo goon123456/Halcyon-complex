@@ -1,0 +1,107 @@
+# Fuses, power, locks and keycards by hand. A wall must not come loose (CHECK dig), and the pictures show what each terminal says.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode survival @s
+effect give @s minecraft:night_vision 600 0 true
+halcyon annex go find 0
+wait 260
+click
+wait 20
+shot l_flashlight
+close
+halcyon annex go halls 0
+wait 120
+look 0 85
+wait 10
+dig
+halcyon annex go lock 0
+wait 260
+click
+wait 14
+shot l_door_dead
+halcyon annex power
+wait 100
+click
+wait 110
+shot l_door_opens
+halcyon annex go lock 1
+wait 260
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_lock1
+halcyon annex go lock 2
+wait 260
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_lock2
+halcyon annex go lock 3
+wait 260
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_lock3
+halcyon annex go lock 4
+wait 260
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_lock4
+give @s halcyon:red_keycard
+give @s halcyon:blue_keycard
+give @s halcyon:black_keycard
+wait 20
+halcyon annex go lock 1
+wait 120
+click
+wait 100
+shot l_card1
+halcyon annex go lock 2
+wait 120
+click
+wait 100
+shot l_card2
+halcyon annex go lock 3
+wait 120
+click
+wait 100
+shot l_card3
+halcyon annex go lock 4
+wait 120
+click
+wait 100
+shot l_card4
+quit
+# the way down from Research wants the red card, the way down from the Works wants power
+clear @s
+halcyon annex go lock 5
+wait 260
+click
+wait 14
+shot l_lock5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_lock5_power
+give @s halcyon:red_keycard
+wait 10
+click
+wait 100
+shot l_card5
+halcyon annex go lock 6
+wait 260
+click
+wait 14
+shot l_lock6
+halcyon annex power
+wait 90
+click
+wait 100
+shot l_card6

@@ -66,6 +66,8 @@ public final class HalcyonCommand {
                         .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.test(IntegerArgumentType.getInteger(c, "layouts")))))
                         .then(Commands.literal("go").then(Commands.argument("room", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), 0))
                                 .then(Commands.argument("which", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), IntegerArgumentType.getInteger(c, "which"))))))
+                        .then(Commands.literal("send").executes(c -> com.halcyon.facility.Annex.send(c.getSource().getPlayerOrException())))
+                        .then(Commands.literal("power").executes(c -> com.halcyon.facility.Annex.restore(c.getSource().getPlayerOrException()) ? 1 : 0))
                         .then(Commands.literal("new").executes(c -> {
                             Lifts.get(c.getSource().getServer()).renew();
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.annex.new"), false);

@@ -57,6 +57,13 @@ public final class Canvas {
     }
 
     @Nullable
+    /** What the things in it that keep something are told, by where they stand. */
+    final java.util.Map<BlockPos, net.minecraft.nbt.CompoundTag> data = new java.util.HashMap<>();
+
+    net.minecraft.nbt.CompoundTag data(int x, int y, int z) {
+        return data.computeIfAbsent(new BlockPos(x, y, z), p -> new net.minecraft.nbt.CompoundTag());
+    }
+
     BlockState at(int x, int y, int z) {
         int i = index(x, y, z);
         return i < 0 ? null : cells[i];
@@ -150,7 +157,9 @@ public final class Canvas {
     /** A terminal on this side of a doorway, to the right of it. */
     void terminal(Way way) {
         int[] p = on(way.side, way.along + 2, 0);
-        if (at(p[0], 1, p[1]) != null) on(ModBlocks.DOOR_TERMINAL, p[0], 1, p[1], AttachFace.WALL, way.side.getOpposite());
+        if (at(p[0], 1, p[1]) == null) return;
+        on(ModBlocks.DOOR_TERMINAL, p[0], 1, p[1], AttachFace.WALL, way.side.getOpposite());
+        data(p[0], 1, p[1]).putBoolean("Free", true);
     }
 
     /** Where something stands that is so far from a wall: 0 is right against it, -1 the wall itself. */
@@ -208,6 +217,14 @@ public final class Canvas {
     }
 
     /** By the middle of its lowest row, or for an even one the block left of the middle. */
+    /** The blast door that stands in a doorway. */
+    void lock(Way way, String needs) {
+        for (int i = -1; i <= 1; i++) { // the end that keeps track of it is on the left, but some doors face in and some out
+            int[] p = on(way.side, way.along + i, -1);
+            if (at(p[0], 0, p[1]).getBlock() instanceof SlidingDoor door && door.newBlockEntity(BlockPos.ZERO, at(p[0], 0, p[1])) != null) data(p[0], 0, p[1]).putString("Needs", needs);
+        }
+    }
+
     void door(Supplier<SlidingDoor> block, int x, int y, int z, Direction facing) {
         SlidingDoor.Kind kind = block.get().kind;
         Direction right = facing.getClockWise();

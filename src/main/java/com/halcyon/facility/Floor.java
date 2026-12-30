@@ -58,7 +58,11 @@ final class Floor {
     }
 
     /** A room with its corner, 0, 0, 0 of its canvas, in blocks from the middle of the lift's floor. */
-    record Piece(String name, Canvas canvas, int x, int y, int z, Rotation turn) {}
+    record Piece(String name, Canvas canvas, int x, int y, int z, Rotation turn, int floor, @Nullable Room room) {
+        BlockPos at(BlockPos local) {
+            return local.rotate(turn).offset(x, y, z);
+        }
+    }
 
     final int depth, y;
     /** Where the middle of this floor is. */
@@ -287,7 +291,9 @@ final class Floor {
             int half = out.getAxis() == Direction.Axis.X ? room.halfX() : room.halfZ(), off = half + 3;
             int x = room.x + MIDDLE + out.getStepX() * off, z = room.z + MIDDLE + out.getStepZ() * off;
             if (room.kind == Kind.HIDDEN) c.on(ModBlocks.VENT_COVER, x, 0, z, AttachFace.WALL, out);
-            if (room.kind == Kind.SHUT || room.kind == Kind.STAIRS) c.on(ModBlocks.DOOR_TERMINAL, x + side.getStepX() * 2, 1, z + side.getStepZ() * 2, AttachFace.WALL, out);
+            boolean behind = room.kind == Kind.GATE && way == room.ways.getFirst();
+            if (behind) c.data(x + side.getStepX() * 2, 1, z + side.getStepZ() * 2).putBoolean("Free", true);
+            if (behind || room.kind == Kind.SHUT || room.kind == Kind.STAIRS) c.on(ModBlocks.DOOR_TERMINAL, x + side.getStepX() * 2, 1, z + side.getStepZ() * 2, AttachFace.WALL, out);
         }
         for (int[] at : rubble) Halls.rubble(c, at[0] * STEP + 4, at[1] * STEP + 4, Direction.from2DDataValue(at[2]));
         for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) {
@@ -295,12 +301,15 @@ final class Floor {
             if (south[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 4, j * STEP + 8, false, depth);
         }
         for (Room room : rooms) if (room.canvas != null) for (Canvas.Way way : room.ways) {
+            if (room.kind == Kind.GATE && way == room.ways.getFirst()) room.canvas.lock(way, "power");
             if (!room.used.contains(way)) room.canvas.seal(room.look, way);
             else if (room.kind == Kind.HIDDEN) room.canvas.crawl(room.look, way);
             else if (room.kind == Kind.SHUT || room.kind == Kind.STAIRS) {
                 int[] p = room.canvas.on(way.side(), way.along(), -1);
                 room.canvas.door(ModBlocks.BLAST_DOOR, p[0], 0, p[1], way.side());
                 room.canvas.terminal(way);
+                String needs = room.kind == Kind.STAIRS ? depth == 1 ? "red_keycard" : depth == 2 ? "power" : "" : depth == 2 ? "blue_keycard" : "black_keycard";
+                if (!needs.isEmpty()) room.canvas.lock(way, needs);
             }
         }
     }
@@ -311,10 +320,10 @@ final class Floor {
 
     List<Piece> pieces() {
         List<Piece> all = new ArrayList<>();
-        all.add(new Piece("halls", halls, baseX - MIDDLE, y, baseZ - MIDDLE, Rotation.NONE));
+        all.add(new Piece("halls", halls, baseX - MIDDLE, y, baseZ - MIDDLE, Rotation.NONE, depth, null));
         for (Room room : rooms) if (room.canvas != null) {
             BlockPos middle = new BlockPos(room.w / 2, 0, room.d / 2).rotate(room.turn);
-            all.add(new Piece(room.name, room.canvas, baseX + room.x - middle.getX(), y, baseZ + room.z - middle.getZ(), room.turn));
+            all.add(new Piece(room.name, room.canvas, baseX + room.x - middle.getX(), y, baseZ + room.z - middle.getZ(), room.turn, depth, room));
         }
         return all;
     }
@@ -329,6 +338,19 @@ final class Floor {
         }
         all.sort((a, b) -> b[4] - a[4]);
         return all.isEmpty() ? null : all.get(which % all.size());
+    }
+
+    /** Whether something in a hallway may lie behind where the roof came down. */
+    boolean buried(BlockPos at) {
+        for (int[] r : rubble) if (Math.max(Math.abs(baseX + (r[0] - REACH) * STEP - at.getX()), Math.abs(baseZ + (r[1] - REACH) * STEP - at.getZ())) < STEP) return true;
+        return false;
+    }
+
+    /** Everywhere that hallways meet, turn or go on, in blocks from the middle of the lift's floor. */
+    List<BlockPos> crossings() {
+        List<BlockPos> all = new ArrayList<>();
+        for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) if (net[i][j]) all.add(new BlockPos(baseX + (i - REACH) * STEP, y, baseZ + (j - REACH) * STEP));
+        return all;
     }
 
     private boolean leads(int i, int j, Direction d) {

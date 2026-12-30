@@ -21,6 +21,7 @@ public final class Underground {
     private static final Canvas.Look[] HALLS = {Looks.HALL, Looks.LAB_HALL, Looks.WORKS_HALL, Looks.FLESH};
     final List<Floor> floors = new ArrayList<>();
     final List<Floor.Piece> pieces = new ArrayList<>();
+    final Furnishing things;
 
     public Underground(long seed) {
         RandomSource random = RandomSource.create(seed);
@@ -40,6 +41,7 @@ public final class Underground {
             if (above != null) { x += above.x; z += above.z; }
         }
         pieces.sort(java.util.Comparator.comparing(p -> p.name().equals("stairwell"))); // last, because their feet stand in the hallways of the floor below
+        things = new Furnishing(this, RandomSource.create(random.nextLong()));
     }
 
     private static Floor.Room room(String name, Floor.Kind kind, Canvas.Look look, Function<RandomSource, Canvas> painter, RandomSource r) {

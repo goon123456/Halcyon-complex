@@ -171,6 +171,7 @@ final class Works {
         c.prop(ModBlocks.STEEL_TABLE, 6, 0, 4, NORTH);
         c.prop(ModBlocks.STEEL_TABLE, 5, 0, 4, NORTH);
         c.prop(ModBlocks.LAB_MONITOR, 5, 1, 4, NORTH);
+        c.prop(ModBlocks.CONTROL_CONSOLE, 9, 0, 5, NORTH);
         c.tall(ModBlocks.GAS_CYLINDERS, 0, 0, 8, EAST);
         c.sign(5, 9, 2, 8, NORTH);
         for (int x = 2; x < 13; x += 4) for (int z : new int[] {2, 6}) c.on(ModBlocks.FLUORESCENT_LIGHT, x, 3, z, AttachFace.CEILING, EAST);

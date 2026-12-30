@@ -53,11 +53,11 @@ public final class AnnexGenerator extends FlatLevelSource {
                 if (c.getBlockState(pos).hasBlockEntity()) c.removeBlockEntity(pos);
                 c.setBlockState(pos, state, false);
                 if (!(state.getBlock() instanceof EntityBlock block) || block.newBlockEntity(pos, state) == null) return;
-                CompoundTag tag = new CompoundTag(); // made for real when the chunk is
+                CompoundTag known = u.things.data.get(at.asLong()), tag = known == null ? new CompoundTag() : known.copy(); // made for real when the chunk is
                 tag.putInt("x", pos.getX());
                 tag.putInt("y", pos.getY());
                 tag.putInt("z", pos.getZ());
-                tag.putString("id", "DUMMY");
+                if (known == null) tag.putString("id", "DUMMY");
                 c.setBlockEntityNbt(tag);
             });
             return c;

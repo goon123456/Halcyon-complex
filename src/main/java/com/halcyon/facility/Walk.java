@@ -24,6 +24,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class Walk {
     private final Long2ObjectOpenHashMap<BlockState> blocks = new Long2ObjectOpenHashMap<>();
     final LongOpenHashSet reached = new LongOpenHashSet();
+    /** The cells of doors that are locked. */
+    private final LongOpenHashSet shut = new LongOpenHashSet();
 
     private Walk(Underground u) {
         int r = 720;
@@ -35,7 +37,7 @@ public final class Walk {
     /** 0 can be gone through, 1 can be stood in although there is something low in it, 2 cannot. */
     private int full(long at) {
         BlockState s = blocks.get(at);
-        if (s == null) return 2;
+        if (s == null || shut.contains(at)) return 2;
         if (s.getBlock() instanceof SlidingDoor || s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || s.is(ModBlocks.VENT_DUCT.get()) || s.is(ModBlocks.VENT_COVER.get())) return 0;
         VoxelShape shape = shape(s);
         return shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y) <= .5625 ? 1 : 2;
@@ -83,6 +85,45 @@ public final class Walk {
         if (fits(at) && stands(at) && reached.add(at)) queue.enqueue(at);
     }
 
+    /** Starts with nothing, and only goes on through doors that what has been found by then would open. */
+    private List<String> solve(Underground u, BlockPos start) {
+        List<String> wrong = new ArrayList<>();
+        Furnishing things = u.things;
+        java.util.Map<Long, String> doors = new java.util.HashMap<>();
+        things.data.long2ObjectEntrySet().forEach(e -> { if (e.getValue().contains("Needs")) doors.put(e.getLongKey(), e.getValue().getString("Needs")); });
+        if (doors.size() != 7) wrong.add(doors.size() + " locked doors and not 7");
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (boolean more = true; more; ) {
+            shut.clear();
+            doors.forEach((at, needs) -> {
+                int y = BlockPos.getY(at), floor = 0;
+                while (floor < 3 && y < Underground.HEIGHTS[floor]) floor++;
+                if (have.contains("power" + floor) && (needs.equals("power") || have.contains(needs))) return;
+                for (BlockPos c : BlockPos.betweenClosed(BlockPos.of(at).offset(-2, 0, -2), BlockPos.of(at).offset(2, 2, 2))) if (blocks.get(c.asLong()) != null && blocks.get(c.asLong()).getBlock() instanceof SlidingDoor) shut.add(c.asLong());
+            });
+            reached.clear();
+            go(start);
+            more = false;
+            int[] fuses = new int[4];
+            for (Furnishing.Find find : things.finds) if (find.item().equals("flashlight")) {
+                if (!touched(find.at())) wrong.add("no flashlight");
+            } else if (touched(find.at())) {
+                if (find.item().equals("fuse")) fuses[find.floor()]++;
+                else more |= have.add(find.item());
+            }
+            for (int i = 0; i < 4; i++) if (fuses[i] >= Furnishing.FUSES[i] && things.breakers[i] != null && touched(things.breakers[i])) more |= have.add("power" + i);
+        }
+        for (String all : new String[] {"power0", "power1", "power2", "power3", "red_keycard", "blue_keycard", "black_keycard"}) if (!have.contains(all)) wrong.add("no way to get " + all + (all.startsWith("power") ? ", fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == all.charAt(5) - 48).map(f -> f.at() + " " + f.room() + " " + touched(f.at())).toList() + " breaker " + things.breakers[all.charAt(5) - 48] : ""));
+        if (!shut.isEmpty()) wrong.add("doors stay shut");
+        shut.clear();
+        return wrong;
+    }
+
+    private boolean touched(BlockPos at) {
+        for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, -2, -1), at.offset(1, 1, 1))) if (reached.contains(p.asLong())) return true;
+        return false;
+    }
+
     /** What cannot be reached, and how much of each piece can. */
     private static List<String> look(long seed, TreeMap<String, int[]> parts) {
         List<String> wrong = new ArrayList<>();
@@ -108,6 +149,11 @@ public final class Walk {
                 sum[0] += got; sum[1] += all; sum[2] = Math.min(sum[2], got * 100 / Math.max(1, all));
             }
             if (got * 2 < all || all == 0) wrong.add(seed + ": " + p.name() + " at " + p.x() + " " + p.y() + " " + p.z() + " turned " + p.turn() + ", " + got + " of " + all);
+        }
+        walk.reached.clear();
+        for (String w : walk.solve(u, start)) wrong.add(seed + ": " + w);
+        synchronized (parts) {
+            for (int i = 0; i < 4; i++) { int[] n = parts.computeIfAbsent("boxes on floor " + i, k -> new int[] {0, 0, 9999}); n[0] += u.things.boxes[i]; n[1] += 100; n[2] = Math.min(n[2], u.things.boxes[i]); }
         }
         // and with the way through decontamination blocked, nobody gets further down
         for (Floor.Piece p : u.pieces) if (p.name().equals("decontamination")) for (int x = 0; x < p.canvas().w; x++) for (int z = 0; z < p.canvas().d; z++) for (int y = 0; y < 3; y++)
@@ -141,6 +187,32 @@ public final class Walk {
         int id = there ? Underground.id(player.getX()) : 0, epoch = there ? Underground.epoch(player.getZ()) : 0;
         Underground u = Underground.of(level.getSeed(), id, epoch);
         int[] at = null; // x, y, z, and which way to look
+        if (name.equals("find") || name.equals("breaker") || name.equals("lock")) {
+            List<BlockPos> all = new ArrayList<>();
+            if (name.equals("find")) for (Furnishing.Find f : u.things.finds) { all.add(f.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK find {} is {} on floor {}", which, f.item(), f.floor()); }
+            else if (name.equals("breaker")) all.addAll(java.util.Arrays.asList(u.things.breakers));
+            else for (Floor.Piece p : u.pieces) p.canvas().data.forEach((local, tag) -> { if (tag.contains("Needs")) {
+                BlockPos door = p.at(local); // the terminal that asks for it, and not the one that lets people out
+                BlockPos.betweenClosedStream(door.offset(-5, 1, -5), door.offset(5, 1, 5)).filter(q -> u.at(q.getX(), q.getY(), q.getZ()) instanceof BlockState s && s.is(ModBlocks.DOOR_TERMINAL.get())
+                        && !(u.things.data.get(q.asLong()) instanceof net.minecraft.nbt.CompoundTag t && t.getBoolean("Free"))).findFirst().ifPresent(q -> all.add(q.immutable()));
+            } });
+            if (which >= all.size()) return 0;
+            BlockPos to = all.get(which);
+            List<Direction> sides = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+            if (u.at(to.getX(), to.getY(), to.getZ()) instanceof BlockState b && b.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)) { // from in front
+                Direction front = b.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+                sides.remove(front);
+                sides.addFirst(front);
+            }
+            for (Direction side : sides) for (int r = 1; r < 4; r++) for (int y = -1; y <= 0; y++) {
+                BlockPos stand = to.relative(side, r).above(y);
+                if (u.at(stand.getX(), stand.getY() - 1, stand.getZ()) instanceof BlockState floor && floor.isAir() || !(u.at(stand.getX(), stand.getY(), stand.getZ()) instanceof BlockState a && a.isAir() && u.at(stand.getX(), stand.getY() + 1, stand.getZ()) instanceof BlockState b && b.isAir())) continue;
+                net.minecraft.world.phys.Vec3 feet = net.minecraft.world.phys.Vec3.atBottomCenterOf(stand), look = net.minecraft.world.phys.Vec3.atCenterOf(to).subtract(feet.add(0, 1.62, 0));
+                player.teleportTo(level, Underground.middleX(id) + feet.x, feet.y, Underground.middleZ(epoch) + feet.z, (float) Math.toDegrees(Math.atan2(-look.x, look.z)), (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
+                return 1;
+            }
+            return 0;
+        }
         if (name.equals("halls")) at = u.floors.get(which % 4).view(which / 4);
         else {
             List<int[]> all = new ArrayList<>();

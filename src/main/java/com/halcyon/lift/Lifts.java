@@ -48,6 +48,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class Lifts extends SavedData {
     private static final int DEPTH = 412;
+    /** Goes up when the undergrounds are drawn in another way, so that old worlds get a new one and not half of each. */
+    private static final int FORM = 2;
     /** After this long the way down leads to a new layout, once nobody is left in the old one: ten days. */
     private static final long KEPT = 10 * 24000;
     private static final int LEG = 100, FADE = 18, LAST_LEG = 90, HIT_AT = 34, HIT_LASTS = 86, GIVE_UP = 700;
@@ -370,8 +372,8 @@ public final class Lifts extends SavedData {
             shaft.built = t.getBoolean("Built");
             shaft.epoch = t.getInt("Epoch");
             shaft.born = t.getLong("Born");
-            if (shaft.built && !t.contains("Epoch")) { // from when there was only a bare room below
-                shaft.epoch = 1;
+            if (shaft.built && t.getInt("Form") < FORM) { // from when there was less below: a bare room, or no power and no locks
+                shaft.epoch++;
                 shaft.below = shaft.built = false;
             }
             for (long dent : t.getLongArray("Dents")) shaft.dents.add(BlockPos.of(dent));
@@ -390,6 +392,7 @@ public final class Lifts extends SavedData {
             t.putInt("Facing", shaft.facing.get2DDataValue());
             t.putBoolean("Below", shaft.below);
             t.putBoolean("Built", shaft.built);
+            t.putInt("Form", FORM);
             t.putInt("Epoch", shaft.epoch);
             t.putLong("Born", shaft.born);
             t.putLongArray("Dents", shaft.dents.stream().mapToLong(BlockPos::asLong).toArray());

@@ -16,6 +16,8 @@ import net.minecraft.world.phys.Vec3;
 /** Where the leaves of a sliding door are. The server and each player's game move them on their own, and are told only which way. */
 public class SlidingDoorEntity extends BlockEntity {
     private boolean opening, powered, lift;
+    /** What somebody has to bring before a terminal opens it: "", "power", or the name of a keycard. */
+    private String needs = "";
     private int moved, before; // ticks from shut
 
     public SlidingDoorEntity(BlockPos pos, BlockState state) {
@@ -55,6 +57,10 @@ public class SlidingDoorEntity extends BlockEntity {
         return lift;
     }
 
+    public String needs() {
+        return needs;
+    }
+
     public void set(boolean open) {
         if (!lift) hold(open);
     }
@@ -72,7 +78,7 @@ public class SlidingDoorEntity extends BlockEntity {
         if (now == powered) return;
         powered = now;
         setChanged();
-        set(now);
+        if (needs.isEmpty()) set(now);
     }
 
     void tick() {
@@ -113,6 +119,7 @@ public class SlidingDoorEntity extends BlockEntity {
         tag.putBoolean("Opening", opening);
         tag.putBoolean("Powered", powered);
         tag.putBoolean("Lift", lift);
+        if (!needs.isEmpty()) tag.putString("Needs", needs);
         tag.putInt("Moved", moved);
     }
 
@@ -122,6 +129,7 @@ public class SlidingDoorEntity extends BlockEntity {
         opening = tag.getBoolean("Opening");
         powered = tag.getBoolean("Powered");
         lift = tag.getBoolean("Lift");
+        needs = tag.getString("Needs");
         moved = Mth.clamp(tag.getInt("Moved"), 0, door().kind.time);
         if (level == null) before = moved;
     }

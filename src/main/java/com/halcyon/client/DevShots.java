@@ -377,6 +377,15 @@ final class DevShots {
                 }
                 case "flashlight" -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.halcyon.network.FlashlightPayload());
                 case "click" -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false)); // what is looked at
+                case "dig" -> { // tries to break what is looked at, the way a player who has dug long enough does
+                    net.minecraft.core.BlockPos at = ((net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false)).getBlockPos();
+                    server.execute(() -> {
+                        var one = server.getPlayerList().getPlayers().get(0);
+                        var was = one.level().getBlockState(at);
+                        one.gameMode.destroyBlock(at);
+                        Halcyon.LOGGER.info("CHECK dig {} speed {} left {}", was.getBlock(), one.getDigSpeed(was, at), one.level().getBlockState(at).getBlock());
+                    });
+                }
                 case "where" -> Halcyon.LOGGER.info("CHECK where {} {} pose {} server {}", w.length > 1 ? w[1] : "", mc.player.position(), mc.player.getPose(), server.getPlayerList().getPlayers().get(0).position() + " " + server.getPlayerList().getPlayers().get(0).getPose() + " in " + com.halcyon.deco.Crawl.flat(server.getPlayerList().getPlayers().get(0)) + " hp " + mc.player.getHealth());
                 case "lights" -> Halcyon.LOGGER.info("CHECK lights {}", Lights.report());
                 case "press" -> { // press N: click the Nth button of the open screen, from 0
