@@ -1,0 +1,8 @@
+# Background music in a quiet world. Run with ALSOFT_DRIVERS=wave and a config file naming the .wav to hear it.
+gamerule doMobSpawning false
+difficulty peaceful
+tp @s 0.5 230 0.5
+gamemode spectator @s
+wait 900
+log
+quit

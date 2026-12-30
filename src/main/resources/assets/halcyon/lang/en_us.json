@@ -114,6 +114,7 @@
   "halcyon.configuration.film": "Film look",
   "halcyon.configuration.movingLights": "Moving lights",
   "halcyon.configuration.movingLightShadows": "Moving light shadows",
+  "halcyon.configuration.creepyMusic": "Creepy music",
   "halcyon.configuration.shake": "Camera shake",
   "halcyon.configuration.promptSize": "Prompt size",
   "halcyon.configuration.holdToStruggle": "Hold to struggle",
