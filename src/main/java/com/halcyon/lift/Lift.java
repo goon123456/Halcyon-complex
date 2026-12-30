@@ -30,6 +30,14 @@ import net.minecraft.world.phys.AABB;
  */
 public record Lift(ServerLevel level, BlockPos middle, Direction facing) {
     public static final ResourceKey<Level> ANNEX = ResourceKey.create(Registries.DIMENSION, Halcyon.id("annex"));
+
+    /**
+     * Whether this is a floor of the Annex. Ask this, and never compare with {@link #ANNEX}: every floor is to get a dimension of its own,
+     * and this will then be true in all of them.
+     */
+    public static boolean below(@javax.annotation.Nullable Level level) {
+        return level != null && level.dimension() == ANNEX;
+    }
     /** How far the room in front reaches: the far face of its last wall. */
     static final int REACH = 13;
     private static final int[][] LAMPS = {{-2, -1}, {-2, 1}, {2, -1}, {2, 1}};
