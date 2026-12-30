@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/repair_panel"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/repair_panel.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/repair_panel",
+        "particle": "halcyon:block/repair_panel"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "handle": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/repair_panel_on.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/repair_panel",
+        "particle": "halcyon:block/repair_panel"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

@@ -30,7 +30,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "film name|off", "log", "lights", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
- * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "solve N" (work an open repair, a touch every N ticks), "tap X Y", "type KEY", "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
@@ -193,6 +193,10 @@ final class DevShots {
             friendPulls = Integer.parseInt(what.substring(5));
             return;
         }
+        if (what.startsWith("help ")) { // friend help N: works the repair that is open, every N ticks
+            helping = Integer.parseInt(what.substring(5));
+            return;
+        }
         if (what.startsWith("say ")) {
             NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.ServerChatEvent(friend, what.substring(4), net.minecraft.network.chat.Component.literal(what.substring(4))));
             return;
@@ -214,7 +218,18 @@ final class DevShots {
         friend.teleportTo(me.serverLevel(), me.getX() + Double.parseDouble(d[0]), me.getY(), me.getZ() + Double.parseDouble(d[1]), 180, 0);
     }
 
-    private static int friendPulls;
+    private static int friendPulls, solving, helping;
+
+    /** "solve N": touches what is right in an open repair every N ticks, with the mouse. "friend help N": so does the friend, without a screen. */
+    private static void solve(Minecraft mc, MinecraftServer server) {
+        if (!(mc.screen instanceof RepairScreen repair)) return;
+        var me = server.getPlayerList().getPlayers().get(0);
+        if (solving > 0 && mc.level.getGameTime() % solving == 0) server.execute(() -> {
+            int[] hint = com.halcyon.repair.Repairs.hint(me);
+            mc.execute(() -> repair.work(hint));
+        });
+        if (helping > 0 && friend != null && mc.level.getGameTime() % helping == helping / 2) server.execute(() -> com.halcyon.repair.Repairs.help(friend, me));
+    }
 
     /** On the server: a friend with both hands on whoever is in the locker, six times a second. */
     private static void pulls(MinecraftServer server) {
@@ -250,6 +265,7 @@ final class DevShots {
         if (server == null || mc.player == null || mc.level == null) return;
         if (friendPulls > 0) server.execute(() -> pulls(server));
         play(mc);
+        solve(mc, server);
         String showing = mc.screen == null ? "none" : mc.screen.getClass().getName();
         if (!showing.equals(screen)) Halcyon.LOGGER.info("CHECK screen {} in {} at tick {}", screen = showing, mc.level.dimension().location(), server.getTickCount());
         if (using) mc.options.keyUse.setDown(true); // it lets go of it every tick
@@ -269,6 +285,7 @@ final class DevShots {
         if (untilTicks > 0) {
             untilTicks--;
             if (mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state().name().equals(until))
+                    || until.equals("NO_REPAIR") && !(mc.screen instanceof RepairScreen) || mc.screen instanceof RepairScreen r3 && (until.equals("REPAIRED") && r3.done() || until.equals("BLOWN") && r3.wrong())
                     || until.startsWith("ENDING") && LastMoments.clock() >= Integer.parseInt("0" + until.substring(6))
                     || PromptHud.current() != null && PromptHud.current().look().caption().equals(until)
                     || mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(h -> h.state().name().equals(until))
@@ -315,6 +332,11 @@ final class DevShots {
                     return;
                 }
                 case "play" -> play = w[1];
+                case "solve" -> solving = Integer.parseInt(w[1]);
+                case "tap" -> { // tap X Y: a click there, in parts of the screen
+                    if (mc.screen != null) mc.screen.mouseClicked(mc.screen.width * Double.parseDouble(w[1].split(" ")[0]), mc.screen.height * Double.parseDouble(w[1].split(" ")[1]), 0);
+                }
+                case "type" -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), Integer.parseInt(w[1]), 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0); // type N: that key, by its GLFW number
                 case "track" -> { // track N: a short line about the nearest creature every N ticks, 0 for none
                     tracking = Integer.parseInt(w[1]);
                     tracked = 0;
@@ -351,6 +373,7 @@ final class DevShots {
                 case "key" -> { // key sneak|sprint|forward|use on|off
                     boolean on = w[1].endsWith(" on");
                     if (w[1].startsWith("use")) using = on;
+                    else if (w[1].startsWith("space")) mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE, 0, on ? org.lwjgl.glfw.GLFW.GLFW_PRESS : org.lwjgl.glfw.GLFW.GLFW_RELEASE, 0);
                     else (w[1].startsWith("sneak") ? mc.options.keyShift : w[1].startsWith("jump") ? mc.options.keyJump : w[1].startsWith("back") ? mc.options.keyDown : w[1].startsWith("sprint") ? mc.options.keySprint : mc.options.keyUp).setDown(on);
                 }
                 case "hold" -> Halcyon.LOGGER.info("CHECK hold {}", w[1]); // hold KEY down|up: voice.sh presses the real key, which some mods insist on

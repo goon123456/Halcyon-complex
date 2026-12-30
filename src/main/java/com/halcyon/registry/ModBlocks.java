@@ -72,6 +72,8 @@ public final class ModBlocks {
     /** What the floors of the Annex want worked before the way down opens, and the reactor's own console. */
     public static final DeferredBlock<com.halcyon.deco.Control> VALVE_WHEEL = block("valve_wheel", p -> new com.halcyon.deco.Control(p, box(.2, .2, .46, .8, .9, 1)), metal().noOcclusion()),
             LEVER_SWITCH = block("lever_switch", p -> new com.halcyon.deco.Control(p, box(.24, .12, .56, .76, .92, 1)), metal().noOcclusion().lightLevel(s -> 2));
+    /** Something to put right, see com.halcyon.repair. */
+    public static final DeferredBlock<com.halcyon.deco.Control> REPAIR_PANEL = block("repair_panel", p -> new com.halcyon.deco.Control(p, box(.14, .1, .74, .86, .94, 1)), metal().noOcclusion().lightLevel(s -> 3));
     public static final DeferredBlock<Pair> REACTOR_CONSOLE = tall("reactor_console", metal().lightLevel(s -> 9), Shapes.or(box(0, 0, .22, 1, .72, 1), box(0, .64, .04, 1, .72, 1), box(0, .72, .58, 1, 1, 1)), box(0, 0, .58, 1, .98, 1));
     public static final DeferredBlock<Pair> SERVER_RACK = tall("server_rack", metal().lightLevel(s -> 3), box(.04, 0, .02, .96, 1, .98), box(.04, 0, .02, .96, .98, .98));
 

@@ -4,6 +4,7 @@ import com.halcyon.deco.Control;
 import com.halcyon.registry.ModBlocks;
 import com.halcyon.registry.ModItems;
 import com.halcyon.registry.ModSounds;
+import com.halcyon.repair.Repairs;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -12,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -32,6 +34,32 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class Tasks {
     private Tasks() {}
 
+    /** Kinds that are nothing but a panel to repair, on a wall like a valve. Any floor can ask for some: Tasks.with in the rooms, and a line in Furnishing. */
+    static final java.util.Set<String> PANELS = java.util.Set.of("pipes", "pressure", "breakers", "signal");
+
+    /** What has to be got right before a task counts as done, or null for those that are done with one use. */
+    @javax.annotation.Nullable
+    private static Repairs.Game game(String kind) {
+        return switch (kind) {
+            case "valve", "pipes" -> Repairs.Game.PIPES;
+            case "pump", "pressure" -> Repairs.Game.PRESSURE;
+            case "lever", "breakers" -> Repairs.Game.BREAKERS;
+            case "analyser", "signal" -> Repairs.Game.SIGNAL;
+            default -> null;
+        };
+    }
+
+    /** Whether it runs on the floor's power, and so waits for that. */
+    private static boolean wired(String kind) {
+        return !kind.equals("valve") && !kind.equals("lever") && !kind.equals("tank") && !kind.equals("pipes") && !kind.equals("breakers");
+    }
+
+    private static void repair(Player player, Annex.Place place, Furnishing.Task task, BlockPos at, Runnable done) {
+        if (!(player instanceof ServerPlayer who)) return;
+        java.util.function.BooleanSupplier still = () -> !place.finished() && (task.bit() < 0 || (place.done() >> task.bit() & 1) == 0) && (!wired(task.kind()) || place.powered());
+        Repairs.open(who, at, game(task.kind()), Repairs.hard(place.floor() / (float) Math.max(1, Underground.HEIGHTS.length - 1), task.bit()), still, by -> done.run());
+    }
+
     /** A room that offers a place for one. */
     static Function<RandomSource, Canvas> with(String kind, Function<RandomSource, Canvas> painter) {
         return r -> {
@@ -39,7 +67,7 @@ public final class Tasks {
             switch (kind) {
                 case "tank" -> find(c, ModBlocks.SPECIMEN_TANK, kind);
                 case "analyser" -> find(c, ModBlocks.LAB_MONITOR, kind);
-                default -> hang(c, kind, kind.equals("valve") ? ModBlocks.VALVE_WHEEL : ModBlocks.LEVER_SWITCH, r);
+                default -> hang(c, kind, kind.equals("valve") ? ModBlocks.VALVE_WHEEL : PANELS.contains(kind) ? ModBlocks.REPAIR_PANEL : ModBlocks.LEVER_SWITCH, r);
             }
             return c;
         };
@@ -111,8 +139,7 @@ public final class Tasks {
     private static void use(Player player, Annex.Place place, Furnishing things, Furnishing.Task task, BlockPos at) {
         int all = Furnishing.TASKS[task.floor()], done = place.done(), count = Integer.bitCount(done);
         com.halcyon.Halcyon.LOGGER.info("CHECK task {} {} on floor {} used, done before: {}", task.kind(), task.bit(), task.floor(), Integer.toBinaryString(done));
-        boolean wired = !task.kind().equals("valve") && !task.kind().equals("lever") && !task.kind().equals("tank");
-        if (wired && !place.powered()) {
+        if (wired(task.kind()) && !place.powered()) {
             say(player, "halcyon.terminal.dead");
             sound(place, at, ModSounds.LAMP_TICK.get(), .5f);
             return;
@@ -126,9 +153,12 @@ public final class Tasks {
             }
             case "analyser" -> {
                 if (place.finished()) { say(player, "halcyon.task.already"); return; }
-                if (!take(player, ModItems.TISSUE_SAMPLE.get())) { say(player, "halcyon.task.analyser_need"); sound(place, at, ModSounds.LAMP_TICK.get(), .5f); return; }
-                place.mark(1);
-                finish(place, at);
+                if (!player.getInventory().contains(new ItemStack(ModItems.TISSUE_SAMPLE.get()))) { say(player, "halcyon.task.analyser_need"); sound(place, at, ModSounds.LAMP_TICK.get(), .5f); return; }
+                repair(player, place, task, at, () -> {
+                    take(player, ModItems.TISSUE_SAMPLE.get());
+                    place.mark(1);
+                    finish(place, at);
+                });
             }
             case "reactor" -> {
                 if (place.finished()) { Ruin.overload(player, place); return; }
@@ -141,17 +171,23 @@ public final class Tasks {
                 if ((done >> task.bit() & 1) != 0) { say(player, "halcyon.task.already"); return; }
                 if (task.kind().equals("pump") && things.order[count] != task.bit()) { // out of turn: they all stop again
                     place.mark(0);
-                    for (Furnishing.Task other : things.jobs) if (other.kind().equals("pump")) turn(place, other.at(), false);
+                    for (Furnishing.Task other : things.jobs) if (other.kind().equals("pump")) {
+                        turn(place, other.at(), false);
+                        Repairs.cancel(place.level(), place.real(other.at()));
+                    }
                     sound(place, at, SoundEvents.IRON_DOOR_CLOSE, .5f);
                     say(player, "halcyon.task.pump_wrong", task.bit() + 1);
                     return;
                 }
-                place.mark(done | 1 << task.bit());
-                turn(place, task.at(), true);
-                sound(place, at, task.kind().equals("valve") ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.LEVER_CLICK, .6f);
-                if (place.finished()) finish(place, at);
-                else if (task.kind().equals("pump")) say(player, "halcyon.task.pump", task.bit() + 1, count + 1, all);
-                else say(player, "halcyon.task." + task.kind(), count + 1, all);
+                repair(player, place, task, at, () -> {
+                    place.mark(place.done() | 1 << task.bit()); // others may have done some meanwhile
+                    int now = Integer.bitCount(place.done());
+                    turn(place, task.at(), true);
+                    sound(place, at, task.kind().equals("valve") ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.LEVER_CLICK, .6f);
+                    if (place.finished()) finish(place, at);
+                    else if (task.kind().equals("pump")) say(player, "halcyon.task.pump", task.bit() + 1, now, all);
+                    else say(player, "halcyon.task." + task.kind(), now, all);
+                });
             }
         }
     }

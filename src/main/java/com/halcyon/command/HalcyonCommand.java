@@ -78,6 +78,21 @@ public final class HalcyonCommand {
         return real;
     }
 
+    /** /halcyon repair GAME [0 to 3]: that minigame, wherever they are. /halcyon repair test N: whether that many of each can be done. */
+    private static LiteralArgumentBuilder<CommandSourceStack> repairs() {
+        LiteralArgumentBuilder<CommandSourceStack> repair = Commands.literal("repair").then(Commands.literal("test").then(Commands.argument("many", IntegerArgumentType.integer(1, 100000)).executes(c -> com.halcyon.repair.Repairs.test(IntegerArgumentType.getInteger(c, "many")))));
+        for (com.halcyon.repair.Repairs.Game game : com.halcyon.repair.Repairs.Game.values()) repair.then(Commands.literal(game.name().toLowerCase(Locale.ROOT)).executes(c -> repair(c.getSource(), game, 1))
+                .then(Commands.argument("level", IntegerArgumentType.integer(0, 3)).executes(c -> repair(c.getSource(), game, IntegerArgumentType.getInteger(c, "level")))));
+        return repair;
+    }
+
+    private static int repair(CommandSourceStack source, com.halcyon.repair.Repairs.Game game, int level) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        BlockPos at = player.blockPosition().above();
+        com.halcyon.repair.Repairs.open(player, at, game, level, () -> true, by -> by.displayClientMessage(Component.translatable("halcyon.repair.done"), true));
+        return 1;
+    }
+
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("halcyon").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("infection").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
@@ -91,6 +106,7 @@ public final class HalcyonCommand {
                         .then(Commands.argument("players", EntityArgument.players()).executes(c -> turn(c.getSource(), EntityArgument.getPlayers(c, "players")))))
                 .then(fits())
                 .then(pieces())
+                .then(repairs())
                 .then(Commands.literal("annex") // checks for the layouts: walks through many of them, or writes one down to draw a map of
                         .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.test(IntegerArgumentType.getInteger(c, "layouts")))))
                         .then(Commands.literal("race").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.race(IntegerArgumentType.getInteger(c, "layouts")))))
