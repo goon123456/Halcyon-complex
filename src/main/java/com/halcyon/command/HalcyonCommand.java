@@ -98,6 +98,11 @@ public final class HalcyonCommand {
                                 .then(Commands.argument("which", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), IntegerArgumentType.getInteger(c, "which"))))))
                         .then(Commands.literal("send").executes(c -> com.halcyon.facility.Annex.send(c.getSource().getPlayerOrException())))
                         .then(Commands.literal("power").executes(c -> com.halcyon.facility.Annex.restore(c.getSource().getPlayerOrException()) ? 1 : 0))
+                        .then(Commands.literal("blackout").executes(c -> com.halcyon.facility.Lockdown.force(c.getSource().getPlayerOrException(), false)))
+                        .then(Commands.literal("lockdown").executes(c -> com.halcyon.facility.Lockdown.force(c.getSource().getPlayerOrException(), true))
+                                .then(Commands.literal("go").then(Commands.argument("shutter", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Lockdown.go(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "shutter"), false))
+                                        .then(Commands.literal("outside").executes(c -> com.halcyon.facility.Lockdown.go(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "shutter"), true)))))
+                                .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.seals(IntegerArgumentType.getInteger(c, "layouts"))))))
                         .then(Commands.literal("new").executes(c -> {
                             Lifts.get(c.getSource().getServer()).renew();
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.annex.new"), false);

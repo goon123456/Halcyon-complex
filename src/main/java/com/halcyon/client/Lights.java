@@ -122,7 +122,12 @@ public final class Lights {
     }
 
     private static boolean glowing(BlockState state) {
-        return state.getBlock() instanceof Terminal || state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get()) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED);
+        return state.getBlock() instanceof Terminal || state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get()) || shutter(state) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED);
+    }
+
+    /** The red lamp over one that has come down. */
+    private static boolean shutter(BlockState state) {
+        return state.is(ModBlocks.SHUTTER.get()) && state.getValue(com.halcyon.deco.Shutter.HEAD) == com.halcyon.deco.Shutter.Head.LAMP;
     }
 
     private static void map(ClientLevel level, Vec3 eye) {
@@ -190,7 +195,7 @@ public final class Lights {
         Block block = state.getBlock();
         String name = block.getDescriptionId();
         if (name.contains("soul")) return SOUL;
-        if (block instanceof RedstoneTorchBlock || state.is(ModBlocks.ALARM_LIGHT.get())) return RED;
+        if (block instanceof RedstoneTorchBlock || shutter(state) || state.is(ModBlocks.ALARM_LIGHT.get())) return RED;
         if (state.is(Blocks.LAVA) || state.is(Blocks.MAGMA_BLOCK)) return LAVA;
         if (block instanceof Lamp || state.is(Blocks.SEA_LANTERN) || state.is(Blocks.END_ROD) || state.is(Blocks.BEACON) || state.is(Blocks.CONDUIT)) return WHITE;
         if (block instanceof SpecimenTank || block instanceof Terminal || state.is(Blocks.SEA_PICKLE) || state.is(Blocks.GLOW_LICHEN)) return TEAL;
@@ -319,6 +324,7 @@ public final class Lights {
                 Direction out = state.getBlock() instanceof Terminal.Keypad ? switch (state.getValue(Lamp.FACE)) { case FLOOR -> Direction.UP; case CEILING -> Direction.DOWN; case WALL -> state.getValue(Lamp.FACING); } : Direction.UP;
                 add(middle.add(Vec3.atLowerCornerOf(out.getNormal()).scale(out == Direction.UP ? 0.6 : 0.1)), 4.5f, 0.75f * near, colour, 0.12f);
             } else if (state.getBlock() instanceof SpecimenTank) add(middle, 5, 0.5f * near, TEAL, 0.25f);
+            else if (shutter(state)) add(middle.add(0, -0.1, 0), 8, (0.9f + 0.35f * Mth.sin(now * 0.25f)) * near, RED, 0.3f);
             else add(middle.add(0, 0.1, 0), 3.6f, 0.5f * near, WHITE, 0.15f);
         }
 

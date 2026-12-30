@@ -67,6 +67,10 @@ public final class ModBlocks {
     /** What the Frost leaves on a floor. */
     public static final DeferredBlock<Rime> RIME = block("rime", Rime::new, Properties.of().mapColor(MapColor.ICE).strength(.1f).sound(SoundType.GLASS).noCollission().replaceable().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
 
+    /** What comes down in the hallways in a lockdown. Nobody carries one, so it has no item. */
+    public static final DeferredBlock<com.halcyon.deco.Shutter> SHUTTER = BLOCKS.registerBlock("shutter", com.halcyon.deco.Shutter::new, metal().strength(-1, 3600000).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
+            .lightLevel(s -> s.getValue(com.halcyon.deco.Shutter.HEAD) == com.halcyon.deco.Shutter.Head.LAMP ? 7 : 0));
+
     // ---- terminals that are only there to be looked at
     public static final DeferredBlock<Prop> LAB_MONITOR = prop("lab_monitor", metal().lightLevel(s -> 6), Shapes.or(box(.12, 0, .04, .86, .05, .8), box(.14, .05, .32, .86, .7, .92)));
     /** What the floors of the Annex want worked before the way down opens, and the reactor's own console. */

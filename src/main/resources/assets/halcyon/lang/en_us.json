@@ -499,5 +499,18 @@
   "halcyon.task.done4": "Coolant pressure is back. The way to the Core is open",
   "block.halcyon.valve_wheel": "Drain Valve",
   "block.halcyon.lever_switch": "Lever Switch",
-  "block.halcyon.reactor_console": "Reactor Console"
+  "block.halcyon.reactor_console": "Reactor Console",
+  "block.halcyon.shutter": "Lockdown Shutter",
+  "halcyon.configuration.lockdownMinutes": "Minutes between lockdowns",
+  "halcyon.lockdown.blackout": "The power has failed on this floor",
+  "halcyon.lockdown.start": "LOCKDOWN. This part of the floor is sealed",
+  "halcyon.lockdown.how": "Hold use on a shutter to force it up, or reset this floor's power console",
+  "halcyon.lockdown.crank": "Forcing it up: %s%%",
+  "halcyon.lockdown.open": "The shutter gives way",
+  "halcyon.lockdown.dead": "The power has tripped. Reset it at this floor's power console, or wait",
+  "subtitles.halcyon.blackout": "The power dies",
+  "subtitles.halcyon.lockdown.horn": "Lockdown horn",
+  "subtitles.halcyon.shutter.move": "A shutter rattles",
+  "subtitles.halcyon.shutter.slam": "A shutter slams down",
+  "subtitles.halcyon.shutter.crank": "A shutter is forced"
 }

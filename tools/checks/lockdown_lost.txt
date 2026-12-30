@@ -1,0 +1,12 @@
+# A shutter that no lockdown knows of, as after the game was closed in the middle of one, goes away by itself: the log must say "lost shutter there" and then "lost shutter gone".
+wait 40
+gamemode creative @s
+halcyon annex go halls 2
+wait 100
+execute at @s run setblock ~ ~2 ~ halcyon:shutter
+wait 5
+execute at @s if block ~ ~2 ~ halcyon:shutter run say lost shutter there
+wait 100
+execute at @s if block ~ ~2 ~ minecraft:air run say lost shutter gone
+wait 10
+quit

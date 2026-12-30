@@ -5,7 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Settings that belong to the world and not to the screen. In multiplayer the server's copy counts. */
 public final class Config {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.DoubleValue REACTION_TIME, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE;
+    public static final ModConfigSpec.DoubleValue REACTION_TIME, LOCKDOWN_MINUTES, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE;
     public static final ModConfigSpec.BooleanValue LIKENESS_TALKS;
     public static final ModConfigSpec.BooleanValue VENT_RATS, LODGERS;
 
@@ -19,6 +19,7 @@ public final class Config {
         LIKENESS_TALKS = b.comment("Whether a Likeness repeats, to whoever it is following, things that the player it looks like has said in the chat.").define("likenessTalks", true);
         VENT_RATS = b.comment("Whether rats turn up by themselves in vent ducts of eight blocks or more.").define("ventRats", true);
         LODGERS = b.comment("Whether Lodgers move into the lockers of the facility by themselves.").define("lodgers", true);
+        LOCKDOWN_MINUTES = b.comment("About how many minutes pass, on floors of the facility that have power, between one blackout or lockdown and the next. 0 turns them off.").defineInRange("lockdownMinutes", 10.0, 0, 120);
         SPEC = b.build();
     }
 
