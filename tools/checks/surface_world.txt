@@ -36,18 +36,13 @@ dig
 look 180 0
 wait 5
 dig
-tp @s ~ ~ ~ 90 -5
-wait 30
-gun tacz:ak47
-wait 5
-fire CHEST 40
-wait 5
-shot w_shots
-clear @s
+halcyon surface go panel 0
+wait 20
+dig
 halcyon surface go panel 0
 wait 30
 click
-wait 10
+wait 30
 shot w_refuse
 halcyon surface go find 0
 wait 60
@@ -79,7 +74,7 @@ shot w_two
 halcyon surface go lift 0
 wait 160
 shot w_open
-tp @s ~ ~ ~6 -148 4
+tp @s ~ ~ ~6 -142 4
 wait 60
 click
 wait 460

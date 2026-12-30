@@ -129,7 +129,7 @@ final class Residents {
             mob.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360, 0);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot.at), MobSpawnType.SPAWNER, null);
             level.addFreshEntityWithPassengers(mob);
-            Halcyon.LOGGER.debug("{} comes to {} at {}, {} blocks away", EntityType.getKey(type), zone.key(), spot.at, Math.round(near));
+            Halcyon.LOGGER.info("{} comes to {} at {}, {} blocks away", EntityType.getKey(type), zone.key(), spot.at, Math.round(near));
             return mob;
         }
         return null;

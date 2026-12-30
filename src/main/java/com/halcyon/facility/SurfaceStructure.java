@@ -35,7 +35,7 @@ public final class SurfaceStructure extends Structure {
     private static final DeferredHolder<StructureType<?>, StructureType<SurfaceStructure>> TYPE = TYPES.register("annex", () -> () -> CODEC);
     private static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("annex", () -> Piece::new);
     /** How much the land may rise and fall under it. */
-    private static final int UNEVEN = 11, STEP = 20, ROUND = 20;
+    private static final int UNEVEN = 14, STEP = 20, ROUND = 20;
 
     public SurfaceStructure(StructureSettings settings) {
         super(settings);

@@ -35,7 +35,7 @@ for n, pools in T.items(): put("data/halcyon/loot_table/annex/"+n, {"type": "min
 # ---- the facility above ground, in the world
 put("data/halcyon/worldgen/structure/annex", {"type": "halcyon:annex", "biomes": "#halcyon:has_annex", "step": "surface_structures", "terrain_adaptation": "beard_thin",
     "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": []}}}) # those who live there see to that themselves
-put("data/halcyon/worldgen/structure_set/annex", {"structures": [{"structure": "halcyon:annex", "weight": 1}], "placement": {"type": "minecraft:random_spread", "spacing": 34, "separation": 16, "salt": 482091735}})
+put("data/halcyon/worldgen/structure_set/annex", {"structures": [{"structure": "halcyon:annex", "weight": 1}], "placement": {"type": "minecraft:random_spread", "spacing": 30, "separation": 14, "salt": 482091735}})
 put("data/halcyon/tags/worldgen/biome/has_annex", {"values": ["#minecraft:is_overworld"]})
 
 # ---- nobody digs down there: every block of the mod, and the ordinary ones that the rooms are built of

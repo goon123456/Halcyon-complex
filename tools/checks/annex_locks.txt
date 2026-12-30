@@ -1,4 +1,5 @@
-# Fuses, power, locks and keycards by hand. A wall must not come loose (CHECK dig), and the pictures show what each terminal says.
+# Fuses, power, locks and keycards by hand, at all nine locked doors: first without power, then with it, then with every card.
+# A wall must not come loose (CHECK dig), and the pictures show what each terminal says.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
@@ -16,92 +17,142 @@ look 0 85
 wait 10
 dig
 halcyon annex go lock 0
-wait 260
+wait 200
 click
 wait 14
-shot l_door_dead
+shot l_0_dead
 halcyon annex power
-wait 100
+wait 90
 click
-wait 110
-shot l_door_opens
+wait 14
+shot l_0_power
 halcyon annex go lock 1
-wait 260
+wait 200
+click
+wait 14
+shot l_1_dead
 halcyon annex power
 wait 90
 click
 wait 14
-shot l_lock1
+shot l_1_power
 halcyon annex go lock 2
-wait 260
+wait 200
+click
+wait 14
+shot l_2_dead
 halcyon annex power
 wait 90
 click
 wait 14
-shot l_lock2
+shot l_2_power
 halcyon annex go lock 3
-wait 260
+wait 200
+click
+wait 14
+shot l_3_dead
 halcyon annex power
 wait 90
 click
 wait 14
-shot l_lock3
+shot l_3_power
 halcyon annex go lock 4
-wait 260
+wait 200
+click
+wait 14
+shot l_4_dead
 halcyon annex power
 wait 90
 click
 wait 14
-shot l_lock4
+shot l_4_power
+halcyon annex go lock 5
+wait 200
+click
+wait 14
+shot l_5_dead
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_5_power
+halcyon annex go lock 6
+wait 200
+click
+wait 14
+shot l_6_dead
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_6_power
+halcyon annex go lock 7
+wait 200
+click
+wait 14
+shot l_7_dead
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_7_power
+halcyon annex go lock 8
+wait 200
+click
+wait 14
+shot l_8_dead
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_8_power
 give @s halcyon:red_keycard
 give @s halcyon:blue_keycard
 give @s halcyon:black_keycard
 wait 20
+halcyon annex go lock 0
+wait 130
+click
+wait 100
+shot l_0_cards
 halcyon annex go lock 1
-wait 120
+wait 130
 click
 wait 100
-shot l_card1
+shot l_1_cards
 halcyon annex go lock 2
-wait 120
+wait 130
 click
 wait 100
-shot l_card2
+shot l_2_cards
 halcyon annex go lock 3
-wait 120
+wait 130
 click
 wait 100
-shot l_card3
+shot l_3_cards
 halcyon annex go lock 4
-wait 120
+wait 130
 click
 wait 100
-shot l_card4
-quit
-# the way down from Research wants the red card, the way down from the Works wants power
-clear @s
+shot l_4_cards
 halcyon annex go lock 5
-wait 260
-click
-wait 14
-shot l_lock5
-halcyon annex power
-wait 90
-click
-wait 14
-shot l_lock5_power
-give @s halcyon:red_keycard
-wait 10
+wait 130
 click
 wait 100
-shot l_card5
+shot l_5_cards
 halcyon annex go lock 6
-wait 260
-click
-wait 14
-shot l_lock6
-halcyon annex power
-wait 90
+wait 130
 click
 wait 100
-shot l_card6
+shot l_6_cards
+halcyon annex go lock 7
+wait 130
+click
+wait 100
+shot l_7_cards
+halcyon annex go lock 8
+wait 130
+click
+wait 100
+shot l_8_cards
+quit
