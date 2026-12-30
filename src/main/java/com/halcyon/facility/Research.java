@@ -110,6 +110,7 @@ final class Research {
                 c.prop(ModBlocks.SHACKLES, back, 2, z0 + 1, out);
                 c.lamp(side == 0 ? 2 : 18, 5, z0 + 1, EAST);
                 c.on(ModBlocks.DOOR_TERMINAL, front + out.getStepX(), 1, z0 - 1, AttachFace.WALL, out);
+                c.on(r.nextInt(5) == 0 ? ModBlocks.FLICKERING_LIGHT : ModBlocks.FLUORESCENT_LIGHT, front + out.getStepX(), 3, z0 + 1, AttachFace.WALL, out);
                 c.grow(broken ? ModBlocks.FLESH_GROWTH : ModBlocks.SCRATCHED_TALLIES, 24, side == 0 ? 2 : 18, z0 + 1, 1.4);
                 c.grow(ModBlocks.BLOOD_SPLATTER, 9, side == 0 ? 3 : 17, z0 + 1, 1.2);
             }
@@ -119,10 +120,11 @@ final class Research {
             boolean torn = Math.abs(x - 10) <= 2 && y <= 3 && !(Math.abs(x - 10) == 2 && y == 3);
             if (torn) continue;
             boolean glass = y >= 1 && y <= 3 && Math.abs(x - 10) >= 5 && Math.abs(x - 10) <= 8;
-            c.put(x, y, 6, glass ? Blocks.GRAY_STAINED_GLASS.defaultBlockState() : (Math.abs(x - 10) <= 3 ? ModBlocks.DENTED_PLATING : y == 0 ? ModBlocks.HAZARD_CONCRETE : ModBlocks.PLATING).get().defaultBlockState());
+            c.put(x, y, 6, glass ? Blocks.GRAY_STAINED_GLASS.defaultBlockState() : (Math.abs(x - 10) <= 3 && r.nextInt(3) > 0 ? ModBlocks.RUSTED_PLATING : y == 0 ? ModBlocks.HAZARD_CONCRETE : ModBlocks.PLATING).get().defaultBlockState());
         }
         for (int x = 0; x < 21; x++) for (int y = 0; y < 5; y++) for (int z = 0; z < 6; z++) if ((x == 0 || x == 20 || z == 0) && r.nextInt(5) > 0) c.put(x == 0 ? -1 : x == 20 ? 21 : x, y, x > 0 && x < 20 ? -1 : z, r.nextInt(3) == 0 ? ModBlocks.CLAWED_PADDED_WALL : ModBlocks.PADDED_WALL);
-        for (int x : new int[] {4, 10, 16}) c.on(ModBlocks.FLICKERING_LIGHT, x, 5, 3, AttachFace.CEILING, EAST);
+        for (int x : new int[] {5, 15}) c.on(ModBlocks.FLUORESCENT_LIGHT, x, 3, 0, AttachFace.WALL, SOUTH);
+        for (int x : new int[] {4, 10, 16}) c.on(x == 10 ? ModBlocks.FLICKERING_LIGHT : ModBlocks.FLUORESCENT_LIGHT, x, 5, 3, AttachFace.CEILING, EAST);
         c.grow(ModBlocks.FLESH_GROWTH, 90, 10, 2, 3.4);
         c.grow(ModBlocks.BLOOD_SPLATTER, 40, 10, 6, 3);
         c.prop(ModBlocks.GUT_PILE, 7, 0, 2, SOUTH);
@@ -185,7 +187,8 @@ final class Research {
         for (int x = 5; x < 18; x += 4) for (int z = 1; z < 10; z++) {
             if (z == 5) continue;
             boolean fallen = r.nextInt(9) == 0;
-            for (int y = 0; y < 4; y++) if (!fallen || y == 0) c.put(x, y, z, r.nextInt(12) == 0 ? ModBlocks.CARDBOARD_BOXES.get().defaultBlockState() : Blocks.BOOKSHELF.defaultBlockState());
+            for (int y = 0; y < (fallen ? 2 : 4); y += 2) c.tall(ModBlocks.METAL_SHELF, x, y, z, x % 8 == 5 ? WEST : EAST);
+            if (r.nextInt(5) == 0) c.prop(ModBlocks.CARDBOARD_BOXES, x + (x % 8 == 5 ? -1 : 1), 0, z, WEST);
         }
         for (int x = 1; x < 18; x += 2) if (Math.abs(x - 9) > 3) c.prop(ModBlocks.FILING_CABINET, x, 0, 14, NORTH);
         for (int x : new int[] {13, 14, 15}) { c.prop(ModBlocks.STEEL_TABLE, x, 0, 12, NORTH); c.stair(Looks.named("annex_plating_stairs"), x, 0, 11, NORTH); }
@@ -241,7 +244,7 @@ final class Research {
     /** Hidden: Vasko's own room. */
     static Canvas study(RandomSource r) {
         Canvas c = room(Looks.SAFE, 9, 4, 7, r, SOUTH);
-        for (int x = 0; x < 9; x++) for (int y = 0; y < 3; y++) if (x < 3 || x > 5) c.put(x, y, 0, Blocks.BOOKSHELF.defaultBlockState());
+        for (int x = 0; x < 9; x++) if (x < 3 || x > 5) for (int y = 0; y < 4; y += 2) c.tall(ModBlocks.METAL_SHELF, x, y, 0, SOUTH);
         for (int x = 3; x <= 5; x++) c.prop(ModBlocks.STEEL_TABLE, x, 0, 2, NORTH);
         c.stair(Looks.named("annex_plating_stairs"), 4, 0, 1, NORTH);
         c.prop(ModBlocks.LAB_MONITOR, 3, 1, 2, NORTH);
@@ -250,7 +253,7 @@ final class Research {
         tank(c, 8, 3, WEST, 1);
         c.flat(ModBlocks.PRISON_BUNK, 0, 0, 5, WEST);
         c.prop(ModBlocks.FILING_CABINET, 8, 0, 5, WEST);
-        c.lamp(4, 3, 3, EAST);
+        for (int x : new int[] {2, 6}) c.on(ModBlocks.FLUORESCENT_LIGHT, x, 3, 3, AttachFace.CEILING, EAST);
         c.grow(ModBlocks.SCRATCHED_TALLIES, 30, 1, 5, 1.6);
         c.grow(ModBlocks.BLOOD_SPLATTER, 12, 4, 2, 1);
         return c;

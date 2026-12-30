@@ -70,14 +70,14 @@ final class Works {
             for (int x = x0 - 2; x <= x0 + 2; x++) for (int y = 0; y < 5; y++) {
                 int a = Math.abs(x - x0), b = Math.abs(y - 2);
                 if (a + b > (rib ? 4 : 3) || gap && y > 1 && x < x0 + 1) continue;
-                c.put(x, y, z, y == 0 ? ModBlocks.HAZARD_CONCRETE : rib ? ModBlocks.PLATING : gap ? ModBlocks.DENTED_PLATING : r.nextInt(3) == 0 ? ModBlocks.RUSTED_PLATING : ModBlocks.DENTED_PLATING);
+                c.put(x, y, z, y == 0 ? ModBlocks.HAZARD_CONCRETE : rib ? ModBlocks.PLATING : gap || r.nextInt(6) == 0 ? ModBlocks.DENTED_PLATING : r.nextInt(3) == 0 ? ModBlocks.RUSTED_PLATING : ModBlocks.PLATING);
             }
             if (z % 4 == 1) c.pipe(ModBlocks.STEEL_PIPE, x0, 5, z, x0, 8, z);
         }
         for (int x0 : new int[] {4, 14}) for (int i = -1; i <= 1; i++) for (int y = 1; y <= 3; y++) c.put(x0 + i, y, 2, ModBlocks.VENT_FAN.get().defaultBlockState().setValue(Fan.FACING, NORTH));
         c.fill(7, 5, 0, 11, 5, 20, ModBlocks.GRATE); // a walkway over the middle
         for (int z = 0; z < 21; z++) for (int x : new int[] {7, 11}) c.bars(x, 6, z, x, 6, z);
-        for (int z = 2; z < 20; z += 4) { c.lamp(9, 4, z, NORTH); c.lamp(9, 8, z, NORTH); c.on(ModBlocks.FLUORESCENT_LIGHT, 0, 4, z, AttachFace.WALL, EAST); if (z != 10) c.on(ModBlocks.FLUORESCENT_LIGHT, 20, 4, z, AttachFace.WALL, WEST); }
+        for (int z = 2; z < 20; z += 4) { for (int x : new int[] {7, 11}) c.on(ModBlocks.FLUORESCENT_LIGHT, x, 4, z, AttachFace.CEILING, NORTH); c.lamp(9, 4, z + 1, NORTH); c.lamp(9, 8, z, NORTH); c.on(ModBlocks.FLUORESCENT_LIGHT, 0, 4, z, AttachFace.WALL, EAST); if (z != 10) c.on(ModBlocks.FLUORESCENT_LIGHT, 20, 4, z, AttachFace.WALL, WEST); }
         for (int y = 0; y < 6; y++) c.put(0, y, 19, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, EAST));
         c.fill(1, 5, 18, 6, 5, 20, ModBlocks.GRATE);
         c.fill(7, 6, 18, 7, 6, 20, Canvas.AIR);
@@ -99,11 +99,11 @@ final class Works {
                 c.fill(x, -6, z, x, -1, z, d > 8.5 ? ModBlocks.STAINED_CONCRETE : ModBlocks.RUSTED_PLATING);
                 if (d <= 8.5) c.fill(x, -5, z, x, -1, z, Canvas.AIR);
                 if (d <= 8.5) c.put(x, -5, z, d > 4 && r.nextInt(5) > 0 ? Blocks.WATER.defaultBlockState() : ModBlocks.PLATING.get().defaultBlockState());
-            } else if (d < 10.5 && Math.abs(x - 14) > 1 && Math.abs(z - 14) > 1 && r.nextInt(9) > 0) c.bars(x, 0, z, x, 0, z);
+            } else if (Math.hypot(Math.max(0, Math.abs(x - 14) - 1), Math.max(0, Math.abs(z - 14) - 1)) < 9.5 && Math.abs(x - 14) > 1 && r.nextInt(14) > 0) c.bars(x, 0, z, x, 0, z);
             if (d < 3.6) for (int y = -5; y < 11; y++) { // the core, cracked and still hot
                 boolean rim = d > 2.5, band = y % 4 == 0 || y == 10 || y == -5;
                 BlockState hot = r.nextInt(3) == 0 ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.MAGMA_BLOCK.defaultBlockState();
-                c.put(x, y, z, !rim ? hot : band ? ModBlocks.HAZARD_CONCRETE.get().defaultBlockState() : r.nextInt(4) == 0 ? hot : (r.nextInt(3) == 0 ? ModBlocks.RUSTED_PLATING : ModBlocks.DENTED_PLATING).get().defaultBlockState());
+                c.put(x, y, z, !rim ? hot : band ? ModBlocks.HAZARD_CONCRETE.get().defaultBlockState() : r.nextInt(4) == 0 ? hot : (r.nextInt(3) == 0 ? ModBlocks.RUSTED_PLATING : r.nextInt(5) == 0 ? ModBlocks.DENTED_PLATING : ModBlocks.PLATING).get().defaultBlockState());
             }
         }
         for (int i = 4; i < 25; i++) if (Math.abs(i - 14) > 3) { for (int k = 13; k <= 15; k++) { c.put(k, -1, i, ModBlocks.GRATE); } if (Math.hypot(0, i - 14) < 9) { c.bars(12, 0, i, 12, 0, i); c.bars(16, 0, i, 16, 0, i); } }
@@ -183,7 +183,7 @@ final class Works {
         BlockState water = Blocks.WATER.defaultBlockState();
         for (int step = 0; step < 3; step++) c.fill(2 + step, step, 1, 10 - step, step, 5 - step, step == 2 ? ModBlocks.FLESH_BLOCK : ModBlocks.STAINED_CONCRETE);
         for (int y = 3; y < 7; y++) c.fill(5, y, 1, 7, y, 1, y > 5 ? ModBlocks.FLESH_BLOCK : ModBlocks.PADDED_WALL);
-        c.put(6, 4, 1, Blocks.SEA_LANTERN.defaultBlockState());
+        for (int[] at : new int[][] {{6, 4, 1}, {3, 0, 0}, {9, 0, 0}, {0, 3, 4}, {12, 3, 4}, {0, 3, 9}, {12, 3, 9}, {4, 0, 9}, {8, 0, 9}}) c.put(at[0], at[1], at[2], Blocks.SEA_LANTERN.defaultBlockState());
         for (int i = 0; i < 46; i++) {
             int x = r.nextInt(13), z = r.nextInt(13), y = 0;
             while (y < 4 && !c.free(x, y, z)) y++;

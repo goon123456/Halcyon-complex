@@ -68,7 +68,7 @@ final class Core {
 
     private static void glow(Canvas c, int count, int level) {
         for (int i = 0; i < count; i++) {
-            int x = c.random.nextInt(c.w), z = c.random.nextInt(c.d), y = ground(c, x, z) + 2 + c.random.nextInt(4);
+            int x = c.random.nextInt(c.w), z = c.random.nextInt(c.d), y = ground(c, x, z) + 2 + c.random.nextInt(i % 3 == 0 ? c.h : 4);
             if (c.free(x, y, z)) c.put(x, y, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, level));
         }
     }
@@ -110,7 +110,7 @@ final class Core {
             }
         }
         for (int off = 4; off < 32; off += 6) for (Canvas.Way way : c.ways) { int[] p = c.on(way.side(), way.along() + (off % 12 == 4 ? 3 : -3), off); int y = ground(c, p[0], p[1]); if (y < 6) { c.fill(p[0], y, p[1], p[0], y + 2, p[1], ModBlocks.STAINED_CONCRETE); c.on(off % 12 == 4 ? ModBlocks.FLUORESCENT_LIGHT : ModBlocks.FLICKERING_LIGHT, p[0], y + 3, p[1], AttachFace.FLOOR, NORTH); } }
-        glow(c, 420, 9);
+        glow(c, 1500, 13);
         c.grow(ModBlocks.FLESH_GROWTH, 500, m, m, 18);
         c.grow(ModBlocks.LACQUER_GROWTH, 300, m + 16, m - 14, 7);
         c.grow(ModBlocks.BLOOD_SPLATTER, 200, m, m, 14);
@@ -123,9 +123,9 @@ final class Core {
         c.roof = 6;
         for (int x = 0; x < 31; x++) for (int z = 0; z < 31; z++) {
             double d = Math.hypot(x - 15, z - 14);
-            if (d > 11.5) continue;
+            if (d > 13) continue;
             boolean island = d < 3.2;
-            for (int y = -7; y <= 2; y++) if (d < 11) {
+            for (int y = -7; y <= 2; y++) if (d < 11 || y < 0) {
                 boolean bed = y == -7 || d > 10;
                 if (y < 0) c.put(x, y, z, island || bed ? meat(r, .3) : Blocks.WATER.defaultBlockState());
                 else if (c.at(x, y, z) != null) c.put(x, y, z, Canvas.AIR);
@@ -135,7 +135,7 @@ final class Core {
         for (int x = 14; x <= 16; x++) c.prop(ModBlocks.SPECIMEN_CRATE, x, 0, 13, SOUTH);
         c.prop(ModBlocks.SUPPLY_CRATE, 15, 0, 15, SOUTH);
         for (int z = 18; z <= 24; z++) for (int x = 14; x <= 16; x++) if (r.nextInt(5) > 0) c.put(x, -1, z, ModBlocks.GRATE);
-        glow(c, 60, 8);
+        glow(c, 220, 13);
         c.grow(ModBlocks.FLESH_GROWTH, 160, 15, 14, 7);
         c.grow(ModBlocks.LACQUER_GROWTH, 60, 5, 22, 3);
         return c;
