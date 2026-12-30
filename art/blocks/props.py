@@ -594,8 +594,8 @@ def flashlight(p):   # an old steel torch, its lens to the north
     p.box(.478, .565, .345, .522, .590, .415, "rubber"); p.box(.484, .588, .352, .516, .600, .385, "plastic", col=(.45,.06,.04), dirt=.5); lay([(.12, .098), (.128, .092)], "steel")
     for part, m, o in (("on", "glow", dict(col=(1,.96,.84), glow=1)), ("off", "deadglass", dict(col=(.42,.43,.41)))): lay([(.128, .092), (.140, .05), (.150, .001)], m, part, flat=True, noao=1, **o)
 @prop(512)
-def vent_fan(p):   # set into a wall, a block wide. Its blades are a part of their own
-    k = dict(col=(.39,.425,.41), rust=.40); r = .43; z0, z1 = .22, .78; a = np.linspace(0, TAU, 33); sq = lambda t: np.array((np.cos(t), np.sin(t)))/max(abs(np.cos(t)), abs(np.sin(t)))*.5
+def vent_fan(p):   # set into a wall or against a machine, so it fills its block from front to back. Its blades are a part of their own
+    k = dict(col=(.39,.425,.41), rust=.40); r = .43; z0, z1 = .02, 1; a = np.linspace(0, TAU, 33); sq = lambda t: np.array((np.cos(t), np.sin(t)))/max(abs(np.cos(t)), abs(np.sin(t)))*.5
     ring = lambda z, R: [(.5+R*np.cos(t), .5+R*np.sin(t), z) for t in a]; box = lambda z: [(.5+sq(t)[0], .5+sq(t)[1], z) for t in a]
     p.grid([box(z0), ring(z0, r)], "paint", bl=lambda P: .35-np.hypot(P[..., 0]-.3, P[..., 1]-.08)*4, **k); p.grid([ring(z1, r), box(z1)], "paint", **k); p.grid([ring(z0, r), ring(z1, r)], "paint", col=(.13,.14,.14), rust=.5)
     for f, q in (("u", ((0, 1, z0), (1, 1, z0), (1, 1, z1), (0, 1, z1))), ("d", ((0, 0, z1), (1, 0, z1), (1, 0, z0), (0, 0, z0))), ("w", ((0, 1, z0), (0, 1, z1), (0, 0, z1), (0, 0, z0))), ("e", ((1, 1, z1), (1, 1, z0), (1, 0, z0), (1, 0, z1)))): p.quad(*q, "paint", **k)

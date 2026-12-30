@@ -1,0 +1,36 @@
+# No daylight behind or in front of a fan: beside the generators above ground and below, on a wall, between ducts.
+wait 60
+gamerule doMobSpawning false
+gamemode spectator @s
+time set 6000
+setblock 0 200 0 halcyon:annex_plating
+setblock 0 200 1 halcyon:vent_fan[facing=south]
+setblock 0 200 3 halcyon:vent_fan[facing=north]
+setblock 0 200 4 halcyon:annex_plating
+setblock 0 200 5 halcyon:vent_duct
+setblock 0 200 6 halcyon:vent_fan[facing=north]
+setblock 0 200 7 halcyon:vent_duct
+tp @s 5 200 3.5 90 5
+wait 120
+shot g_row
+halcyon annex go generators 0
+wait 260
+halcyon annex power
+wait 200
+shot g_below
+execute in minecraft:overworld run tp @s 0 200 0
+wait 60
+halcyon surface to
+wait 900
+halcyon surface go console 0
+wait 60
+halcyon annex power
+wait 200
+shot g_shed
+tp @s ~-2.2 ~ ~2.6 90 8
+wait 60
+shot g_side
+tp @s ~ ~ ~3 70 8
+wait 60
+shot g_side2
+quit
