@@ -16,17 +16,18 @@ wait 40
 click
 wait 520
 where down
-halcyon annex go breaker 5
-wait 160
-halcyon annex power
-wait 20
-halcyon annex go breaker 4
+halcyon annex go reactor 0
 wait 200
 click
 wait 10
 shot race_00_cold
 halcyon annex power
 wait 80
+click
+wait 10
+shot race_00_keys
+halcyon annex power
+wait 10
 click
 wait 8
 shot race_01_sure

@@ -301,14 +301,14 @@ final class Floor {
             if (south[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 4, j * STEP + 8, false, depth * 3 / 5);
         }
         for (Room room : rooms) if (room.canvas != null) for (Canvas.Way way : room.ways) {
-            if (room.kind == Kind.GATE && way == room.ways.getFirst()) room.canvas.lock(way, "power");
+            if (room.kind == Kind.GATE && way == room.ways.getFirst()) room.canvas.lock(way, "power+id_tag");
             if (!room.used.contains(way)) room.canvas.seal(room.look, way);
             else if (room.kind == Kind.HIDDEN) room.canvas.crawl(room.look, way);
             else if (room.kind == Kind.SHUT || room.kind == Kind.STAIRS) {
                 int[] p = room.canvas.on(way.side(), way.along(), -1);
                 room.canvas.door(ModBlocks.BLAST_DOOR, p[0], 0, p[1], way.side());
                 room.canvas.terminal(way);
-                String needs = room.kind == Kind.STAIRS ? depth == 2 ? "red_keycard" : depth > 0 ? "power" : "" : depth == 4 ? "blue_keycard" : "black_keycard";
+                String needs = room.kind == Kind.STAIRS ? depth == 2 ? "red_keycard+task" : depth > 0 ? "power+task" : "" : depth == 4 ? "blue_keycard" : "black_keycard";
                 if (!needs.isEmpty()) room.canvas.lock(way, needs);
             }
         }

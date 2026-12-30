@@ -61,8 +61,30 @@ def fuse(d):
     for y in (40, 182): d.rectangle((102, y, 154, y+34), fill=(168, 124, 62)); d.rectangle((102, y, 116, y+34), fill=(222, 180, 104)); d.rectangle((142, y, 154, y+34), fill=(104, 74, 34))
     d.rectangle((102, 112, 154, 130), fill=(170, 34, 28)); d.rectangle((116, 142, 140, 148), fill=(90, 84, 74)); d.rectangle((116, 156, 134, 162), fill=(90, 84, 74))
 paint("fuse", fuse)
+def id_tag(d):
+    d.line((128, 20, 128, 70), fill=(60, 60, 64), width=10); d.rounded_rectangle((60, 60, 196, 236), 14, fill=(20, 20, 22)); d.rounded_rectangle((66, 66, 190, 230), 10, fill=(206, 200, 184)); d.rectangle((66, 66, 190, 96), fill=(40, 92, 86))
+    d.rectangle((88, 108, 168, 176), fill=(70, 72, 76)); d.ellipse((108, 116, 148, 152), fill=(150, 130, 116)); d.rectangle((100, 154, 156, 176), fill=(120, 124, 128))
+    for y in (188, 204): d.rectangle((82, y, 174, y+8), fill=(90, 90, 88))
+    for x, y, r in ((170, 210, 20), (150, 226, 9)): d.ellipse((x-r, y-r, x+r, y+r), fill=(96, 14, 12))
+def sample(d):
+    d.rounded_rectangle((98, 30, 158, 60), 6, fill=(30, 30, 34)); d.rounded_rectangle((102, 56, 154, 230), 22, fill=(190, 214, 210)); d.rounded_rectangle((108, 110, 148, 224), 18, fill=(120, 26, 30))
+    d.ellipse((114, 150, 140, 190), fill=(196, 120, 110)); d.rectangle((108, 62, 118, 200), fill=(232, 244, 240)); d.rectangle((102, 84, 154, 102), fill=(226, 222, 200))
+def key(d):
+    d.ellipse((70, 24, 186, 140), fill=(150, 26, 22)); d.ellipse((104, 50, 152, 98), fill=(0, 0, 0, 0)); d.rectangle((114, 130, 142, 236), fill=(170, 172, 176)); d.rectangle((114, 130, 122, 236), fill=(222, 224, 226))
+    for y in (176, 204): d.rectangle((142, y, 168, y+16), fill=(170, 172, 176))
+    d.rectangle((92, 106, 164, 124), fill=(226, 180, 40))
+paint("id_tag", id_tag); paint("tissue_sample", sample); paint("reactor_key", key)
 p = os.path.join(ROOT, "assets/halcyon/lang/en_us.json"); lang = json.load(open(p))
 lang.update({"item.halcyon.fuse": "Annex Fuse", "item.halcyon.red_keycard": "Red Keycard", "item.halcyon.blue_keycard": "Blue Keycard", "item.halcyon.black_keycard": "Black Keycard",
     "halcyon.terminal.dead": "It has no power. This floor's machine is not running", "halcyon.terminal.card": "It wants a %s", "halcyon.power.missing": "It still needs %s of its %s fuses. They must be in the lockers and crates of this floor",
-    "halcyon.power.fuse": "Fuse %s of %s", "halcyon.power.on": "The power is back on this floor", "halcyon.power.running": "It is running"})
+    "halcyon.power.fuse": "Fuse %s of %s", "halcyon.power.on": "The power is back on this floor", "halcyon.power.running": "It is running",
+    "item.halcyon.id_tag": "Staff ID Tag", "item.halcyon.tissue_sample": "Tissue Sample", "item.halcyon.reactor_key": "Reactor Key",
+    "halcyon.task.locked1": "The stairs below are flooded. Open the drain valves on this floor: %s of %s", "halcyon.task.locked2": "Lockdown. The analyser in the labs must clear a tissue sample first",
+    "halcyon.task.locked3": "Held shut from the cell block. Pull the release levers on this floor: %s of %s", "halcyon.task.locked4": "No coolant pressure. Restart the pumps on this floor: %s of %s",
+    "halcyon.task.valve": "Drain valve open. %s of %s", "halcyon.task.lever": "Release lever pulled. %s of %s", "halcyon.task.pump": "Coolant pump %s is running. %s of %s",
+    "halcyon.task.pump_wrong": "Pump %s tripped the line and all of them stopped. The power console of this floor knows the order", "halcyon.task.order": "It is running. The pumps restart in this order: %s, %s, %s",
+    "halcyon.task.already": "That is already done", "halcyon.task.tank": "You draw a tissue sample from the tank", "halcyon.task.tank_have": "You need no more of it",
+    "halcyon.task.analyser_need": "It wants a tissue sample. The specimen tanks are full of it", "halcyon.task.key": "Key %s of %s turned", "halcyon.task.armed": "Both keys are turned. The console is live",
+    "halcyon.task.keys": "It wants two reactor keys, and has %s. One was kept in the Cells, the other in the vault of the Works",
+    "halcyon.task.done1": "The water drains from the stairs. The way down is open", "halcyon.task.done2": "Sample cleared. The lockdown is lifted", "halcyon.task.done3": "The stairwell lock lets go", "halcyon.task.done4": "Coolant pressure is back. The way to the Core is open"})
 open(p, "w").write(json.dumps(lang, indent=2, ensure_ascii=False)+"\n")

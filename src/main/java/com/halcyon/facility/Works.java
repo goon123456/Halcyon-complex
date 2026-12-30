@@ -82,6 +82,7 @@ final class Works {
         c.fill(1, 5, 18, 6, 5, 20, ModBlocks.GRATE);
         c.fill(7, 6, 18, 7, 6, 20, Canvas.AIR);
         for (int x = 1; x < 7; x++) c.bars(x, 6, 18, x, 6, 18);
+        c.prop(ModBlocks.CONTROL_CONSOLE, 18, 0, 3, WEST);
         c.flat(ModBlocks.BODY_BAG, 9, 0, 12, NORTH);
         c.prop(ModBlocks.GUT_PILE, 12, 0, 10, NORTH);
         c.grow(ModBlocks.FLESH_GROWTH, 80, 14, 10, 2.4);
@@ -115,7 +116,10 @@ final class Works {
         for (int i = 4; i < 26; i += 4) for (int[] at : new int[][] {{0, i}, {28, i}}) for (int y : new int[] {3, 8}) c.on(r.nextInt(6) == 0 ? ModBlocks.FLICKERING_LIGHT : ModBlocks.FLUORESCENT_LIGHT, at[0], y, at[1], AttachFace.WALL, at[0] == 0 ? EAST : WEST);
         for (int i = 6; i < 26; i += 8) { c.on(ModBlocks.FLUORESCENT_LIGHT, i, 5, 0, AttachFace.WALL, SOUTH); c.on(ModBlocks.FLUORESCENT_LIGHT, i, 5, 28, AttachFace.WALL, NORTH); }
         for (int x : new int[] {10, 18}) for (int z : new int[] {1, 27}) c.on(ModBlocks.ALARM_LIGHT, x, 3, z == 1 ? 0 : 28, AttachFace.WALL, z == 1 ? SOUTH : NORTH);
-        for (int x : new int[] {4, 5, 6}) c.prop(ModBlocks.CONTROL_CONSOLE, x, 0, 26, NORTH);
+        for (int x : new int[] {4, 6}) c.prop(ModBlocks.CONTROL_CONSOLE, x, 0, 26, NORTH);
+        c.tall(ModBlocks.REACTOR_CONSOLE, 5, 0, 26, NORTH);
+        c.marks.add(new Canvas.Mark("reactor", new net.minecraft.core.BlockPos(5, 0, 26)));
+        for (int x = 3; x <= 7; x++) c.put(x, -1, 24, ModBlocks.HAZARD_CONCRETE);
         for (int x : new int[] {21, 22, 23}) c.prop(ModBlocks.WASTE_DRUM, x, 0, 27, NORTH);
         for (int z : new int[] {8, 9, 20}) c.tall(ModBlocks.GAS_CYLINDERS, 27, 0, z, WEST);
         c.grow(ModBlocks.FLESH_GROWTH, 160, 22, 8, 4);

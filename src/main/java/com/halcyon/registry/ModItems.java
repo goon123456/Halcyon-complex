@@ -23,6 +23,8 @@ public final class ModItems {
     /** What the floors of the Annex run on, and what opens its locked doors. */
     public static final DeferredItem<Item> FUSE = ITEMS.registerSimpleItem("fuse", new Item.Properties().stacksTo(8)), RED_KEYCARD = ITEMS.registerSimpleItem("red_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)),
             BLUE_KEYCARD = ITEMS.registerSimpleItem("blue_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)), BLACK_KEYCARD = ITEMS.registerSimpleItem("black_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<Item> ID_TAG = ITEMS.registerSimpleItem("id_tag", new Item.Properties().stacksTo(1)), TISSUE_SAMPLE = ITEMS.registerSimpleItem("tissue_sample", new Item.Properties().stacksTo(1)),
+            REACTOR_KEY = ITEMS.registerSimpleItem("reactor_key", new Item.Properties().stacksTo(2).rarity(Rarity.RARE));
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<DeferredSpawnEggItem> INKHOUND_EGG = ITEMS.register("inkhound_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.INKHOUND, 0x0B0B10, 0x7A1714, new Item.Properties()));
@@ -94,6 +96,9 @@ public final class ModItems {
             event.accept(RED_KEYCARD);
             event.accept(BLUE_KEYCARD);
             event.accept(BLACK_KEYCARD);
+            event.accept(ID_TAG);
+            event.accept(TISSUE_SAMPLE);
+            event.accept(REACTOR_KEY);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);
     }

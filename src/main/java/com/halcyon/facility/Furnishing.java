@@ -28,7 +28,16 @@ import net.minecraft.world.level.block.state.BlockState;
 final class Furnishing {
     /** How many fuses a floor needs, and the room its power comes from. */
     static final int[] FUSES = {2, 3, 3, 3, 3, 2};
-    static final String[] SOURCES = {"generators", "switchroom", "servers", "guardroom", "reactor", "shelter"};
+    static final String[] SOURCES = {"generators", "switchroom", "servers", "guardroom", "turbines", "shelter"};
+    /** How many things a floor wants done besides, see Tasks. For the Core they are the reactor's two keys. */
+    static final int[] TASKS = {0, 3, 1, 2, 3, 2};
+    record Task(String kind, BlockPos at, int floor, int bit) {}
+    /** By every block that is one, and each of them once. */
+    final Long2ObjectOpenHashMap<Task> tasks = new Long2ObjectOpenHashMap<>();
+    final List<Task> jobs = new ArrayList<>();
+    /** Which pump of the Works has to be started first, second and third. */
+    final int[] order = {0, 1, 2};
+    BlockPos reactor;
     private static final String[] TABLES = {"quarters", "gardens", "research", "cells", "works", "core"};
     /** Lit whatever happens: they have a battery. */
     private static final Set<String> OWN_POWER = Set.of("safe_room", "shelter");
@@ -61,6 +70,23 @@ final class Furnishing {
                 if (state.is(ModBlocks.CONTROL_CONSOLE.get()) && breakers[p.floor()] == null && p.name().equals(SOURCES[p.floor()])) breaker(p, local);
             }
         }
+        for (String[] want : new String[][] {{"valve", "1", "3"}, {"tank", "2", "1"}, {"analyser", "2", "1"}, {"lever", "3", "2"}, {"pump", "4", "3"}, {"reactor", "5", "1"}}) {
+            int floor = Integer.parseInt(want[1]), many = Integer.parseInt(want[2]), got = 0;
+            List<Floor.Piece> rooms = new ArrayList<>(u.pieces);
+            Collections.shuffle(rooms, new java.util.Random(random.nextLong()));
+            for (Floor.Piece p : rooms) for (Canvas.Mark mark : p.canvas().marks) if (mark.kind().equals(want[0])) {
+                BlockPos local = mark.at(), at = p.at(local);
+                boolean tall = want[0].equals("tank") || want[0].equals("reactor");
+                if (p.floor() == floor && got < many && (p.room() == null || p.room().kind == Floor.Kind.OPEN)) {
+                    Task task = new Task(want[0], at, floor, want[0].equals("tank") ? -1 : got++);
+                    jobs.add(task);
+                    tasks.put(at.asLong(), task);
+                    if (tall) tasks.put(at.above().asLong(), task);
+                    if (want[0].equals("reactor")) reactor = at;
+                } else if (!tall && !want[0].equals("analyser")) p.canvas().put(local.getX(), local.getY(), local.getZ(), Canvas.AIR);
+            }
+        }
+        for (int i = 2; i > 0; i--) { int j = random.nextInt(i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
         for (Floor.Piece p : u.pieces) p.canvas().data.forEach((local, tag) -> {
             BlockState state = p.canvas().at(local.getX(), local.getY(), local.getZ());
             if (state == null) return;
@@ -82,6 +108,9 @@ final class Furnishing {
             Map<Floor.Piece, List<Box>> near = new LinkedHashMap<>(); // where people get without opening anything
             for (Box box : here) if (box.piece().room() == null ? !floor.buried(box.at()) : box.piece().room().kind == Floor.Kind.OPEN) near.computeIfAbsent(box.piece(), k -> new ArrayList<>()).add(box);
             if (i == 0) hide("flashlight", 1, i, only(here, "arrival"), random); // it is dark until they find the fuses
+            if (i == 0) hide("id_tag", 1, i, only(near.values().stream().flatMap(List::stream).toList(), "dorms"), random); // decontamination wants to know who it lets through
+            if (i == 3) hide("reactor_key", 1, i, near, random);
+            if (i == 4) hide("reactor_key", 1, i, only(here, "vault"), random);
             if (i == 2) hide("red_keycard", 1, i, only(here, "security"), random);
             if (i == 4) {
                 hide("blue_keycard", 1, i, near, random);

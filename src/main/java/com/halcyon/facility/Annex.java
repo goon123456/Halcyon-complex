@@ -86,6 +86,19 @@ public final class Annex extends SavedData {
         @Override public String key() { return id + "/" + epoch; }
         @Override public int slot() { return floor; }
         @Override public int needed() { return Furnishing.FUSES[floor]; }
+        /** Which of this floor's tasks are done, one bit each. They are kept beside the fuses. */
+        int done() {
+            int[] all = get(level.getServer()).fuses.get("t" + key());
+            return all == null || all.length <= floor ? 0 : all[floor];
+        }
+        void mark(int bits) {
+            Annex annex = get(level.getServer());
+            int[] all = java.util.Arrays.copyOf(annex.fuses.getOrDefault("t" + key(), new int[0]), Underground.HEIGHTS.length);
+            all[floor] = bits;
+            annex.fuses.put("t" + key(), all);
+            annex.setDirty();
+        }
+        boolean finished() { return done() == (1 << Furnishing.TASKS[floor]) - 1; }
         BlockPos real(BlockPos at) { return at.offset(Underground.middleX(id), 0, Underground.middleZ(epoch)); }
 
         @Override public List<BlockPos> lamps() {
@@ -137,9 +150,18 @@ public final class Annex extends SavedData {
     @Nullable
     public static Component locked(Player player, SlidingDoorEntity door) {
         if (!powered(door.getLevel(), door.getBlockPos())) return Component.translatable(door.getLevel().dimension() == Lift.ANNEX ? "halcyon.terminal.dead" : "halcyon.terminal.dead_site");
-        if (door.needs().equals("power")) return null;
-        Item card = BuiltInRegistries.ITEM.get(Halcyon.id(door.needs()));
-        return player.isCreative() || player.getInventory().contains(new ItemStack(card)) ? null : Component.translatable("halcyon.terminal.card", card.getDescription());
+        for (String needs : door.needs().split("\\+")) {
+            if (needs.equals("power")) continue;
+            if (needs.equals("task")) {
+                Place place = place(door.getLevel(), door.getBlockPos());
+                Component missing = place == null ? null : Tasks.missing(place);
+                if (missing != null) return missing;
+                continue;
+            }
+            Item card = BuiltInRegistries.ITEM.get(Halcyon.id(needs));
+            if (!player.isCreative() && !player.getInventory().contains(new ItemStack(card))) return Component.translatable("halcyon.terminal.card", card.getDescription());
+        }
+        return null;
     }
 
     // ---- power
@@ -147,7 +169,10 @@ public final class Annex extends SavedData {
     public static boolean fuse(Player player, BlockPos pos) {
         Zone zone = zone(player.level(), pos);
         if (zone == null) return false;
-        if (zone instanceof Place place && place.floor == Ruin.WORKS && zone.powered()) return Ruin.overload(player, place);
+        if (zone instanceof Place place && place.floor == Ruin.WORKS && zone.powered() && !place.finished()) { // it knows what order the pumps want
+            player.displayClientMessage(Tasks.order(place.plan()), true);
+            return true;
+        }
         if (zone.powered()) {
             player.displayClientMessage(Component.translatable("halcyon.power.running"), true);
             return true;
@@ -180,6 +205,10 @@ public final class Annex extends SavedData {
     /** For commands: gives the floor or the site someone is on its power back. */
     public static boolean restore(ServerPlayer player) {
         Zone zone = zone(player.level(), player.blockPosition());
+        if (zone instanceof Place place && place.powered() && !place.finished()) { // asked twice: what else the floor wants is done as well
+            place.mark((1 << Furnishing.TASKS[place.floor]) - 1);
+            return true;
+        }
         if (zone == null || zone.powered()) return false;
         zone.give(zone.needed());
         start(zone, player.blockPosition());

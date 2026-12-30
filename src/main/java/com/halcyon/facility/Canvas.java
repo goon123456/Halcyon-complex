@@ -38,6 +38,9 @@ public final class Canvas {
 
     /** A doorway, 3 wide and 3 high, by the side it is in and how far along that side its middle is. This is where pieces are joined. */
     public record Way(Direction side, int along) {}
+    /** Somewhere that a floor's task may be, see Tasks. */
+    record Mark(String kind, BlockPos at) {}
+    final List<Mark> marks = new ArrayList<>();
 
     public final int w, h, d, deep;
     final RandomSource random;

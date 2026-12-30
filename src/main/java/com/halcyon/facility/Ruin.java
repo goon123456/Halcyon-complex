@@ -40,6 +40,8 @@ public final class Ruin {
     /** Blocks a second that people make on the way, counted along the corridors, and what they get on top of it. */
     private static final float PACE = 3.6f;
     private static final int SPARE = 40;
+    /** The real way is longer than the straight lines it is taken for, most of all through the caves of the Core. */
+    private static final float WINDING = 1.35f;
 
     private Ruin() {}
 
@@ -48,10 +50,6 @@ public final class Ruin {
         Meltdown melt = Lifts.get(place.level().getServer()).melt(place.id());
         if (melt == null || melt.running() || place.epoch() != melt.epoch()) {
             player.displayClientMessage(Component.translatable("halcyon.power.running"), true);
-            return false;
-        }
-        if (!new Annex.Place(place.level(), place.id(), place.epoch(), CORE).powered()) {
-            player.displayClientMessage(Component.translatable("halcyon.end.core"), true);
             return false;
         }
         if (melt.arm(place.level().getGameTime())) {
@@ -89,9 +87,9 @@ public final class Ruin {
 
     /** How far it is from the reactor to the lift, going round corners. */
     static int way(Underground u) {
-        BlockPos at = u.things.breakers[WORKS];
+        BlockPos at = u.things.reactor;
         int all = 0;
-        for (int floor = WORKS; floor >= 0; floor--) {
+        for (int floor = CORE; floor >= 0; floor--) {
             BlockPos to = up(u, floor);
             all += Math.abs(to.getX() - at.getX()) + Math.abs(to.getZ() - at.getZ());
             if (floor > 0) all += 2 * (Underground.HEIGHTS[floor - 1] - Underground.HEIGHTS[floor]);
@@ -101,7 +99,7 @@ public final class Ruin {
     }
 
     static int seconds(Underground u) {
-        return Math.round((SPARE + way(u) / PACE) / 5) * 5;
+        return Math.round((SPARE + way(u) * WINDING / PACE) / 5) * 5;
     }
 
     /** The foot of the stairs up from where someone is, or the lift. */

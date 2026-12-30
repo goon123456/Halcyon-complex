@@ -87,8 +87,8 @@ public final class Walk {
             Underground u = new Underground(i * 7919L + 13);
             Walk walk = new Walk(u);
             walk.far = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
-            BlockPos box = u.things.breakers[Ruin.WORKS], from = null;
-            for (BlockPos p : BlockPos.betweenClosed(box.offset(-1, 0, -1), box.offset(1, 0, 1))) if (walk.fits(p.asLong()) && walk.stands(p.asLong())) from = p.immutable();
+            BlockPos box = u.things.reactor, from = null;
+            for (BlockPos p : BlockPos.betweenClosed(box.offset(-2, 0, -2), box.offset(2, 0, 2))) if (walk.fits(p.asLong()) && walk.stands(p.asLong())) from = p.immutable();
             if (from == null) { Halcyon.LOGGER.info("RACE WRONG {} nowhere to stand", i); continue; }
             walk.go(from);
             int far = Direction.Plane.HORIZONTAL.stream().mapToInt(side -> walk.far.getOrDefault(new BlockPos(side.getStepX() * 4, Underground.HEIGHTS[0], side.getStepZ() * 4).asLong(), 9999)).min().orElse(9999);
@@ -120,22 +120,33 @@ public final class Walk {
             doors.forEach((at, needs) -> {
                 int y = BlockPos.getY(at), floor = 0;
                 while (floor < Underground.HEIGHTS.length - 1 && y < Underground.HEIGHTS[floor]) floor++;
-                if (have.contains("power" + floor) && (needs.equals("power") || have.contains(needs))) return;
+                boolean opens = have.contains("power" + floor);
+                for (String part : needs.split("\\+")) opens &= part.equals("power") || have.contains(part.equals("task") ? "task" + floor : part);
+                if (opens) return;
                 for (BlockPos c : BlockPos.betweenClosed(BlockPos.of(at).offset(-2, 0, -2), BlockPos.of(at).offset(2, 2, 2))) if (blocks.get(c.asLong()) != null && blocks.get(c.asLong()).getBlock() instanceof SlidingDoor) shut.add(c.asLong());
             });
             reached.clear();
             go(start);
             more = false;
             int[] fuses = new int[Underground.HEIGHTS.length];
+            int keys = 0;
+            for (Furnishing.Find find : things.finds) if (find.item().equals("reactor_key") && touched(find.at())) keys++;
+            for (int i = 1; i < Underground.HEIGHTS.length; i++) {
+                int floor = i;
+                long got = things.jobs.stream().filter(t -> t.floor() == floor && touched(t.at())).count(), all = things.jobs.stream().filter(t -> t.floor() == floor).count();
+                boolean wired = i == 2 || i == 4 || i == 5;
+                if (all == (i == 2 ? 2 : i == 5 ? 1 : Furnishing.TASKS[i]) && got == all && (!wired || have.contains("power" + i)) && (i != 5 || keys == 2)) more |= have.add("task" + i);
+            }
             for (Furnishing.Find find : things.finds) if (find.item().equals("flashlight")) {
                 if (!touched(find.at())) wrong.add("no flashlight");
             } else if (touched(find.at())) {
                 if (find.item().equals("fuse")) fuses[find.floor()]++;
+                else if (find.item().equals("reactor_key")) continue;
                 else more |= have.add(find.item());
             }
             for (int i = 0; i < Underground.HEIGHTS.length; i++) if (fuses[i] >= Furnishing.FUSES[i] && things.breakers[i] != null && touched(things.breakers[i])) more |= have.add("power" + i);
         }
-        for (String all : new String[] {"power0", "power1", "power2", "power3", "power4", "power5", "red_keycard", "blue_keycard", "black_keycard"}) if (!have.contains(all)) wrong.add("no way to get " + all + (all.startsWith("power") ? ", fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == all.charAt(5) - 48).map(f -> f.at() + " " + f.room() + " " + touched(f.at())).toList() + " breaker " + things.breakers[all.charAt(5) - 48] : ""));
+        for (String all : new String[] {"power0", "power1", "power2", "power3", "power4", "power5", "red_keycard", "blue_keycard", "black_keycard", "id_tag", "task1", "task2", "task3", "task4", "task5"}) if (!have.contains(all)) wrong.add("no way to get " + all + (all.startsWith("power") ? ", fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == all.charAt(5) - 48).map(f -> f.at() + " " + f.room() + " " + touched(f.at())).toList() + " breaker " + things.breakers[all.charAt(5) - 48] : ""));
         if (!shut.isEmpty()) wrong.add("doors stay shut");
         shut.clear();
         return wrong;
@@ -209,10 +220,13 @@ public final class Walk {
         int id = there ? Underground.id(player.getX()) : 0, epoch = there ? Underground.epoch(player.getZ()) : 0;
         Underground u = Underground.of(level.getSeed(), id, epoch);
         int[] at = null; // x, y, z, and which way to look
-        if (name.equals("find") || name.equals("breaker") || name.equals("lock")) {
+        if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump")) {
             List<BlockPos> all = new ArrayList<>();
             if (name.equals("find")) for (Furnishing.Find f : u.things.finds) { all.add(f.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK find {} is {} on floor {}", which, f.item(), f.floor()); }
             else if (name.equals("breaker")) all.addAll(java.util.Arrays.asList(u.things.breakers));
+            else if (name.equals("reactor")) all.add(u.things.reactor);
+            else if (name.equals("pump")) for (int bit : u.things.order) u.things.jobs.stream().filter(t -> t.kind().equals("pump") && t.bit() == bit).forEach(t -> all.add(t.at())); // in the order they want
+            else if (name.equals("task")) for (Furnishing.Task t : u.things.jobs) { all.add(t.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK task {} is {} {} on floor {}", which, t.kind(), t.bit(), t.floor()); }
             else for (Floor.Piece p : u.pieces) p.canvas().data.forEach((local, tag) -> { if (tag.contains("Needs")) {
                 BlockPos door = p.at(local); // the terminal that asks for it, and not the one that lets people out
                 BlockPos.betweenClosedStream(door.offset(-5, 1, -5), door.offset(5, 1, 5)).filter(q -> u.at(q.getX(), q.getY(), q.getZ()) instanceof BlockState s && s.is(ModBlocks.DOOR_TERMINAL.get())

@@ -78,25 +78,25 @@ public final class Underground {
                 others.add(room("hideout", hidden, Looks.PLANT, Quarters::hideout, r));
             }
             case 1 -> {
-                others.add(room("greenhouse", open, Looks.GARDEN, Gardens::greenhouse, r));
-                others.add(room("orchard", open, Looks.GARDEN, Gardens::orchard, r));
-                for (int k = 0; k < 2; k++) others.add(room("racks", open, Looks.GARDEN, Gardens::racks, r));
-                others.add(room("fishery", open, Looks.WET, Gardens::fishery, r));
-                others.add(room("cellar", open, Looks.PLANT, Gardens::cellar, r));
-                others.add(room("compost", open, Looks.PLANT, Gardens::compost, r));
+                others.add(room("greenhouse", open, Looks.GARDEN, Tasks.with("valve", Gardens::greenhouse), r));
+                others.add(room("orchard", open, Looks.GARDEN, Tasks.with("valve", Gardens::orchard), r));
+                for (int k = 0; k < 2; k++) others.add(room("racks", open, Looks.GARDEN, Tasks.with("valve", Gardens::racks), r));
+                others.add(room("fishery", open, Looks.WET, Tasks.with("valve", Gardens::fishery), r));
+                others.add(room("cellar", open, Looks.PLANT, Tasks.with("valve", Gardens::cellar), r));
+                others.add(room("compost", open, Looks.PLANT, Tasks.with("valve", Gardens::compost), r));
                 others.add(room("switchroom", open, Looks.PLANT, Gardens::switchroom, r));
-                others.add(room("pumps", open, Looks.PLANT, Quarters::pumps, r));
+                others.add(room("pumps", open, Looks.PLANT, Tasks.with("valve", Quarters::pumps), r));
                 for (int k = 0; k < 2; k++) others.add(room("store", open, Looks.PLANT, Quarters::store, r));
                 others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
                 others.add(room("bower", hidden, Looks.GARDEN, Gardens::bower, r));
             }
             case 2 -> {
-                others.add(room("specimens", open, Looks.LAB, Research::specimens, r));
-                others.add(room("containment", open, Looks.PLANT, Research::containment, r));
-                others.add(room("library", open, Looks.LIVING, Research::library, r));
-                for (int k = 0; k < 2; k++) others.add(room("medbay", open, Looks.LAB, Research::medbay, r));
+                others.add(room("specimens", open, Looks.LAB, Tasks.with("tank", Research::specimens), r));
+                others.add(room("containment", open, Looks.PLANT, Tasks.with("tank", Research::containment), r));
+                others.add(room("library", open, Looks.LIVING, Tasks.with("analyser", Research::library), r));
+                for (int k = 0; k < 2; k++) others.add(room("medbay", open, Looks.LAB, Tasks.with("analyser", Research::medbay), r));
                 others.add(room("servers", open, Looks.COLD, Research::servers, r));
-                others.add(room("theatre", open, Looks.LAB, Research::theatre, r));
+                others.add(room("theatre", open, Looks.LAB, Tasks.with("analyser", Research::theatre), r));
                 others.add(room("security", open, Looks.HALL, Research::security, r));
                 others.add(room("washroom", open, Looks.WET, Quarters::washroom, r));
                 for (int k = 0; k < 2; k++) others.add(room("store", open, Looks.PLANT, Quarters::store, r));
@@ -105,25 +105,24 @@ public final class Underground {
                 others.add(room("listening", hidden, Looks.PADDED, Research::listening, r));
             }
             case 3 -> {
-                others.add(room("cellblock", open, Looks.CELL, Cells::cellblock, r));
-                others.add(room("exercise", open, Looks.CELL, Cells::exercise, r));
-                others.add(room("chapel", open, Looks.CELL, Cells::chapel, r));
-                for (int k = 0; k < 2; k++) others.add(room("padded", open, Looks.CELL, Cells::padded, r));
-                others.add(room("morgue", open, Looks.LAB, Cells::morgue, r));
-                others.add(room("showers", open, Looks.WET, Cells::showers, r));
-                others.add(room("interrogation", open, Looks.CELL, Cells::interrogation, r));
+                others.add(room("cellblock", open, Looks.CELL, Tasks.with("lever", Cells::cellblock), r));
+                others.add(room("exercise", open, Looks.CELL, Tasks.with("lever", Cells::exercise), r));
+                others.add(room("chapel", open, Looks.CELL, Tasks.with("lever", Cells::chapel), r));
+                for (int k = 0; k < 2; k++) others.add(room("padded", open, Looks.CELL, Tasks.with("lever", Cells::padded), r));
+                others.add(room("morgue", open, Looks.LAB, Tasks.with("lever", Cells::morgue), r));
+                others.add(room("showers", open, Looks.WET, Tasks.with("lever", Cells::showers), r));
+                others.add(room("interrogation", open, Looks.CELL, Tasks.with("lever", Cells::interrogation), r));
                 others.add(room("guardroom", open, Looks.HALL, Cells::guardroom, r));
                 others.add(room("store", open, Looks.PLANT, Quarters::store, r));
                 others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
                 others.add(room("burrow", hidden, Looks.CELL, Cells::burrow, r));
             }
             case 4 -> {
-                others.add(room("reactor", open, Looks.PLANT, Works::reactor, r));
                 others.add(room("turbines", open, Looks.PLANT, Works::turbines, r));
-                for (int k = 0; k < 2; k++) others.add(room("maze", open, Looks.WORKS, Works::maze, r));
-                for (int k = 0; k < 2; k++) others.add(room("tunnel", open, Looks.WORKS, Works::tunnel, r));
-                for (int k = 0; k < 2; k++) others.add(room("valves", open, Looks.PLANT, Works::valves, r));
-                others.add(room("pumps", open, Looks.PLANT, Quarters::pumps, r));
+                for (int k = 0; k < 2; k++) others.add(room("maze", open, Looks.WORKS, Tasks.with("pump", Works::maze), r));
+                for (int k = 0; k < 2; k++) others.add(room("tunnel", open, Looks.WORKS, Tasks.with("pump", Works::tunnel), r));
+                for (int k = 0; k < 2; k++) others.add(room("valves", open, Looks.PLANT, Tasks.with("pump", Works::valves), r));
+                others.add(room("pumps", open, Looks.PLANT, Tasks.with("pump", Quarters::pumps), r));
                 others.add(room("store", open, Looks.PLANT, Quarters::store, r));
                 others.add(room("shelter", open, Looks.SAFE, Works::shelter, r));
                 others.add(room("vault", shut, Looks.COLD, Works::vault, r));
@@ -131,6 +130,7 @@ public final class Underground {
             }
             default -> {
                 others.add(room("cavern", open, Looks.FLESH, Core::cavern, r));
+                others.add(room("reactor", open, Looks.PLANT, Works::reactor, r));
                 others.add(room("pool", open, Looks.FLESH, Core::pool, r));
                 for (int k = 0; k < 3; k++) others.add(room("hoard", shut, Looks.FLESH, Core::hoard, r));
                 others.add(room("shelter", open, Looks.SAFE, Works::shelter, r));

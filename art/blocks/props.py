@@ -638,11 +638,59 @@ def broken_vent_cover(p):   # lies on the block below: the frame, and its grille
     for x0, z0, x1, z1 in ((.12,.14,.88,.19), (.12,.83,.88,.88), (.12,.19,.17,.83), (.83,.19,.88,.83)): p.box(x0, .065, z0, x1, .085, z1, "paint", M=M, **k)
     for i in range(7): z = .20+i*.09; d = .10 if i in (2, 3) else 0; G = [[M(np.array((x, .070+h-d*np.sin(np.pi*(x-.17)/.66), z+w))) for x in np.linspace(.17, .83, 6)] for h, w in ((.03, .06), (0, 0))]; p.grid(G, "paint", both=True, bl=bl, **k)
 
+# ======== what a floor asks for before the way down opens
+@prop(256)
+def valve_wheel(p):   # on the wall behind (south): a drain valve with a handwheel
+    k = dict(col=(.30,.32,.31), rust=.45); p.box(.28, .28, .95, .72, .72, 1, "paint", **k); p.tube([(.5, .5, .95), (.5, .5, .66)], .085, "paint", n=10, **k); p.tube([(.5, .5, .70), (.5, .5, .66)], .12, "paint", n=10, **k)
+    for x, y in ((.33, .33), (.67, .33), (.33, .67), (.67, .67)): p.tube([(x, y, .95), (x, y, .93)], .022, "steel", n=6)
+    p.tube([(.5, .5, .66), (.5, .5, .50)], .028, "steel", n=8); p.box(.30, .76, .93, .70, .90, .95, "picture", im=HAZ[:, :96], skip="s")
+    for s, a0, c in (("off", 0., (.46,.05,.035)), ("on", 38., (.46,.05,.035))):
+        t = np.radians(a0)+np.linspace(0, TAU, 21); p.tube([(.5+.27*np.cos(q), .5+.27*np.sin(q), .52) for q in t], .03, "paint", n=7, cap=False, col=c, rust=.3, part=s)
+        for i in range(4): q = np.radians(a0)+i*TAU/4; p.tube([(.5, .5, .52), (.5+.27*np.cos(q), .5+.27*np.sin(q), .52)], .02, "paint", n=6, cap=False, col=c, rust=.3, part=s)
+        p.tube([(.5, .5, .545), (.5, .5, .49)], .06, "steel", n=8, part=s)
+        p.box(.465, .795, .915, .535, .865, .93, "glow", col=(1., .10, .06) if s == "off" else (.25, 1., .35), part=s, skip="s", noshadow=1)
+@prop(256)
+def lever_switch(p):   # on the wall behind (south): a knife switch in a yellow box
+    k = dict(col=(.52,.40,.07), rust=.32); p.box(.24, .12, .84, .76, .92, 1, "paint", **k); p.box(.44, .22, .825, .56, .74, .84, "dark", skip="s"); p.box(.24, .12, .835, .76, .20, .84, "picture", im=HAZ, skip="s")
+    for x in (.30, .70): p.tube([(x, .86, .84), (x, .86, .82)], .02, "steel", n=6)
+    p.tube([(.5, .92, .92), (.5, 1, .92)], .04, "steel", n=8, cap=False)
+    for s, y in (("off", .80), ("on", .16)):
+        p.tube([(.5, .48, .835), (.5, y, .60)], .024, "steel", n=6, part=s); p.tube([(.40, y, .60), (.60, y, .60)], .042, "rubber", n=8, col=(.40,.045,.03), part=s)
+        p.box(.30, .76, .828, .38, .84, .84, "glow", col=(1., .10, .06) if s == "off" else (.25, 1., .35), part=s, skip="s", noshadow=1)
+def _reactor(d):
+    c = (236, 60, 38); d.rectangle([0,0,256,200], fill=(8,5,5)); d.rectangle([5,5,250,194], outline=c, width=3); tx(d, (128,28), "REACTOR 01", 34, c); d.line([14,50,242,50], fill=c, width=2)
+    for i in range(3): d.pieslice([24, 62, 96, 134], 90+i*120-30, 90+i*120+30, fill=(226,170,30))
+    d.ellipse([52, 90, 68, 106], fill=(226,170,30)); tx(d, (106,74), "CORE TEMP", 22, c, "lm"); tx(d, (106,106), "1184 C", 38, (240,200,60), "lm")
+    g = np.random.default_rng(9)
+    for i in range(14): h = int(g.integers(8, 34)); d.rectangle([20+i*16, 172-h, 30+i*16, 172], fill=(226,52,36) if i > 9 else (150,120,30))
+    tx(d, (128,186), "COOLANT LOST", 18, c)
+def _dial(seed):
+    def f(d):
+        d.rectangle([0,0,96,96], fill=(14,14,14)); d.ellipse([6,6,90,90], fill=(214,206,180), outline=(40,40,40), width=4); d.pieslice([10,10,86,86], 300, 350, fill=(190,40,30))
+        a = np.radians(200+seed*47); d.line([48, 48, 48+32*np.cos(a), 48+32*np.sin(a)], fill=(15,15,15), width=4); d.ellipse([42,42,54,54], fill=(15,15,15))
+    return f
+@prop(512, True)
+def reactor_console(p):   # two blocks high, worked from the north: a desk with two key switches and the button under glass, and its panel above
+    k = dict(col=(.20,.215,.21), rust=.22); r = dict(col=(.40,.05,.035), rust=.2)
+    p.box(.02, 0, .22, .98, .64, 1, "paint", **k); p.box(0, .64, .04, 1, .72, 1, "paint", **k); p.box(0, .72, .58, 1, 1.9, 1, "paint", **k); p.box(0, 1.9, .44, 1, 1.98, 1, "paint", **r)
+    p.quad((1, .72, .038), (0, .72, .038), (0, .64, .038), (1, .64, .038), "picture", im=HAZ, noshadow=1)
+    p.box(.06, 1.20, .565, .94, 1.82, .58, "plastic", col=(.04,.04,.045), skip="s"); p.quad((.90, 1.79, .563), (.10, 1.79, .563), (.10, 1.23, .563), (.90, 1.23, .563), "picture", im=drawn(256, 200, _reactor), glowing=1, glow=1, noshadow=1)
+    for i in range(3): x = .16+i*.34; p.quad((x+.11, 1.14, .578), (x-.11, 1.14, .578), (x-.11, .92, .578), (x+.11, .92, .578), "picture", im=drawn(96, 96, _dial(i)), noshadow=1)
+    for i in range(6): x = .10+i*.16; p.box(x-.03, .78, .565, x+.03, .84, .58, "glow", col=((1., .10, .06), (1., .62, .08), (.25, 1., .35))[i % 3], skip="s", noshadow=1)
+    for x in (.16, .84):   # the key switches
+        p.box(x-.09, .72, .14, x+.09, .735, .40, "steel"); p.tube([(x, .735, .27), (x, .775, .27)], .05, "steel", n=10); p.box(x-.008, .775, .24, x+.008, .78, .30, "dark", skip="d"); p.box(x-.05, .736, .16, x+.05, .739, .20, "glow", col=(1., .10, .06), skip="d", noshadow=1)
+    p.box(.34, .72, .12, .66, .74, .46, "picture", im=HAZ[:, :64], skip="d"); p.tube([(.5, .74, .29), (.5, .80, .29)], .085, "paint", n=12, col=(.60,.04,.03), rust=.05); p.tube([(.5, .74, .29), (.5, .755, .29)], .11, "steel", n=12)
+    for x0, x1, z0, z1 in ((.345, .355, .13, .45), (.645, .655, .13, .45), (.345, .655, .13, .14), (.345, .655, .44, .45)): p.box(x0, .74, z0, x1, .88, z1, "steel")
+    p.box(.345, .88, .13, .655, .89, .45, "steel"); p.box(.36, .745, .135, .64, .875, .137, "glass", both=True, skip="udew")
+    for x in (.08, .92): p.box(x-.04, 1.98, .60, x+.04, 2.0, .80, "glow", col=(1., .10, .06), noshadow=1)
+    for y in np.linspace(.12, .5, 6): p.box(.2, y, .214, .8, y+.03, .22, "dark", skip="s")
+    p.tube([(.5, .30, 1), (.5, .30, .98)], .09, "rubber", n=8)
+
 
 def build(n):
     f, size, cells, k = PROPS[n]; p = Prop(); f(p); count = bake(n, p, size, cells=cells, **k)
     if not os.environ.get("SHEET"): return None
-    names = [t for t in count if t not in ("off", "idle", "open", "lacquer")]; long_ = n in ("gurney", "body_bag", "prison_bunk"); tall = n in ("metal_shelf", "gas_cylinders", "cell_door", "server_rack", "locker", "specimen_tank", "iv_stand", "hanging_body_bag")
+    names = [t for t in count if t not in ("off", "idle", "open", "lacquer")]; long_ = n in ("gurney", "body_bag", "prison_bunk"); tall = n in ("reactor_console", "metal_shelf", "gas_cylinders", "cell_door", "server_rack", "locker", "specimen_tank", "iv_stand", "hanging_body_bag")
     c, s = ((1, 1, .5), 2.9) if n == "lab_door" else ((1.5, 1.5, .5), 4.2) if n == "blast_door" else ((.5, 1, .5), 2.4) if tall else ((.5, .4, 1), 2.4) if long_ else ((.5, .5, .5), 1.5)
     top = n in ("wooden_pallet", "broken_vent_cover", "door_terminal", "vent_cover", "surgical_tray", "alarm_light", "fluorescent_light", "gurney", "body_bag", "prison_bunk", "gut_pile"); return preview(n, names, yaw=60 if long_ else 28, pitch=48 if top else 16, center=c, span=s)
 if __name__ == "__main__":

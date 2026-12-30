@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/reactor_console_0_1_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/reactor_console",
+    "particle": "halcyon:block/reactor_console"
+  },
+  "render_type": "minecraft:cutout"
+}
