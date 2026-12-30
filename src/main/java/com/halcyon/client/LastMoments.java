@@ -154,12 +154,21 @@ public final class LastMoments {
                 case CRUSH -> 62;
                 case BEHEAD -> 1e9f;
                 case MAUL -> Ending.THROAT + 4;
-                case DIGEST -> Ending.STRIPPED;
+                case DIGEST -> how().cut;
                 case FLAY -> Ending.PEEL + 3;
                 case FACE -> Ending.SHUT + 3;
                 case BIRTH -> Ending.BURST + 12;
                 case SHATTER -> Ending.FROZEN + 3;
             };
+        }
+
+        private Digestion how;
+
+        /** Whose stomach it is. */
+        Digestion how() {
+            if (how != null) return how;
+            LivingEntity by = killer();
+            return by == null ? Digestion.CROWD : (how = Digestion.of(by));
         }
 
         boolean within(float t) {
@@ -297,29 +306,33 @@ public final class LastMoments {
         // ---- in a stomach
 
         private void digested(float partial, float t) {
-            float fight = 1 - ramp(t, 104, Ending.UNDER - 4);
-            Gut.lie(pose, t, fight, ramp(t, 58, 70) * fight + 1 - ramp(t, 6, 16), ramp(t, 8, 18) * (1 - ramp(t, 58, 70)), 1 - fight);
-            float sink = 0.10f * ramp(t, Ending.UNDER - 10, Ending.OUT);
+            how().lie(pose, t, true, 1);
             HoundMesh m = EndingRenderer.bones;
-            for (int i = 0; i < m.boneCount; i++) pose.globalPosition[i].add(0, Gut.UP - sink, 0);
+            for (int i = 0; i < m.boneCount; i++) pose.globalPosition[i].add(0, Gut.UP, 0);
             if (t < Ending.VOMIT) return;
-            // up again, a piece at a time
-            Vector3f from = killer() instanceof Swallower s ? local(s.getPosition(partial).add(s.mouth().yRot(-Mth.rotLerp(partial, s.yBodyRotO, s.yBodyRot) * DEG))) : new Vector3f(0, 1.2f, 1.6f);
+            // up again, a piece at a time; out of the Anaconda they come packed as tight as it had them
+            float near = how() == Digestion.SNAKE ? 0.62f : 1;
+            Vector3f from = lips(partial);
             for (int i = 0; i < m.boneCount; i++) {
                 float u = Mth.clamp((t - Ending.VOMIT - i * 0.8f) / 13, 0, 1);
                 float[] h = HEAP[i];
                 Quaternionf lies = new Quaternionf().rotationYXZ(h[2] * DEG, h[3] * DEG, h[4] * DEG);
                 pose.globalRotation[i].set(lies).rotateXYZ((1 - u) * (3 + i), (1 - u) * 2.2f * Mth.sin(i * 2.4f), 0);
                 Vector3f middle = new Vector3f(MIDDLE[i][0], MIDDLE[i][1], MIDDLE[i][2]).sub(m.rest[i]).rotate(pose.globalRotation[i]);
-                Vector3f at = new Vector3f(from).lerp(new Vector3f(h[0], h[5], h[1]), u);
-                at.y = Mth.lerp(u * u, from.y + 0.30f * u, h[5]);
+                Vector3f at = new Vector3f(from).lerp(new Vector3f(h[0] * near, h[5], 0.27f + (h[1] - 0.27f) * near), u);
+                at.y = Mth.lerp(u * u, from.y + 0.30f * u, h[5] + (1 - near) * 0.02f * i);
                 pose.globalPosition[i].set(at).sub(middle);
             }
         }
 
+        /** Where it opens its mouth. */
+        Vector3f lips(float partial) {
+            return killer() instanceof Swallower s ? local(s.getPosition(partial).add(s.mouth().yRot(-Mth.rotLerp(partial, s.yBodyRotO, s.yBodyRot) * DEG))) : new Vector3f(0, 1.2f, 1.6f);
+        }
+
         /** Whether this piece of them is out yet. */
         boolean up(int bone, float t) {
-            return t > Ending.VOMIT + bone * 0.8f;
+            return t > Ending.VOMIT + bone * 0.8f && how().spares(bone);
         }
 
         // ---- the Viper
@@ -796,6 +809,7 @@ public final class LastMoments {
 
         /** What the shaders are told: all of the skin at this moment, or all of the flesh. */
         Hide.Look look(float t, boolean flesh) {
+            if (kind == Kind.DIGEST) return how().look(t, true, 1, flesh);
             float wet0 = switch (kind) {
                 case BEHEAD -> ramp(t, 1, 26);
                 case MAUL -> ramp(t, Ending.ARM_BITE, Ending.ARM + 14);
@@ -810,7 +824,7 @@ public final class LastMoments {
             return new Hide.Look() {
                 @Override
                 public int color(float x, float y, float z) {
-                    float gone = kind == Kind.BIRTH ? opened(t, x, y, z, flesh) : kind == Kind.FACE ? flesh ? 0 : faceless(t, x, y, z) : kind == Kind.FLAY ? flesh ? 0 : slit(t, x, y, z) : kind == Kind.DIGEST ? flesh ? (t - 95 - late(x, y) * 0.6f) / 50 : (t + 15 - late(x, y) * 1.6f) / 62 : kind != Kind.MELT ? 0 : flesh ? (t - Ending.FLESH - late(x, y) * 0.8f) / 50 : (t - Ending.SKIN - late(x, y)) / 46;
+                    float gone = kind == Kind.BIRTH ? opened(t, x, y, z, flesh) : kind == Kind.FACE ? flesh ? 0 : faceless(t, x, y, z) : kind == Kind.FLAY ? flesh ? 0 : slit(t, x, y, z) : kind != Kind.MELT ? 0 : flesh ? (t - Ending.FLESH - late(x, y) * 0.8f) / 50 : (t - Ending.SKIN - late(x, y)) / 46;
                     return (int) (255 * Mth.clamp(gone, 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
                 }
 
@@ -892,7 +906,7 @@ public final class LastMoments {
                 case MELT -> new Vector3f(0, 1.52f, 0.85f).lerp(new Vector3f(0, 1.36f, 0.60f), ramp(t, 14, 24) * (1 - ramp(t, 50, 60)));
                 case CRUSH -> killer() instanceof Viper ? new Vector3f(0.34f, 1.95f, 0.80f) : new Vector3f(0, 1.7f, 1);
                 case BEHEAD -> new Vector3f(0, 1, 1);
-                case DIGEST -> new Vector3f(0, Gut.UP + 0.30f, 0.30f).lerp(new Vector3f(0, Gut.UP + 0.06f, 0.10f), ramp(t, 8, 20) * (1 - ramp(t, 56, 68)));
+                case DIGEST -> how().at(t).add(0, Gut.UP, 0);
                 case FLAY -> new Vector3f(0.05f * Mth.sin(t * 0.13f), 2.02f, 0.45f);
                 case FACE -> new Vector3f(0, 1.85f, 0.55f).lerp(new Vector3f(0, 1.36f, 0.85f), ramp(t, 3, 12));
                 case BIRTH -> new Vector3f(0, 0.05f, 0.72f).lerp(new Vector3f(0.1f, 2.6f, 0.9f), ramp(t, Ending.HOWL - 2, Ending.HOWL + 8)).lerp(new Vector3f(0, 0.62f, 0.42f), ramp(t, Ending.HOWL + 13, Ending.HOWL + 24));
@@ -950,7 +964,7 @@ public final class LastMoments {
             } else if (within(t)) {
                 at = eyes(partial);
                 dir = look == null ? at(t).subtract(at) : lookOld.lerp(look, partial);
-                float hard = kind == Kind.BIRTH ? 0.5f + 1.4f * heaving(t) + 1.7f * ramp(t, Ending.HOWL, Ending.BURST) + 2 * ramp(t, Ending.BURST - 1, Ending.BURST) : kind == Kind.FACE ? 1.6f : kind == Kind.SHATTER ? 1.5f * (1 - ramp(t, 26, 56)) : kind == Kind.FLAY ? 0.6f + 2.4f * ramp(t, Ending.SLIT, Ending.SLIT + 6) : kind == Kind.CRUSH ? 2.2f * squeeze(t) : kind == Kind.MAUL ? 2.6f : 0.5f;
+                float hard = kind == Kind.BIRTH ? 0.5f + 1.4f * heaving(t) + 1.7f * ramp(t, Ending.HOWL, Ending.BURST) + 2 * ramp(t, Ending.BURST - 1, Ending.BURST) : kind == Kind.FACE ? 1.6f : kind == Kind.SHATTER ? 1.5f * (1 - ramp(t, 26, 56)) : kind == Kind.FLAY ? 0.6f + 2.4f * ramp(t, Ending.SLIT, Ending.SLIT + 6) : kind == Kind.CRUSH ? 2.2f * squeeze(t) : kind == Kind.MAUL ? 2.6f : kind == Kind.DIGEST ? how() == Digestion.SNAKE ? 0.5f + 1.6f * Digestion.tight(t, true) : how() == Digestion.TEETH ? 1.5f : 0.6f : 0.5f;
                 roll = shaky * hard * Mth.sin(t * 1.9f) + (kind == Kind.MAUL ? 9 : 0);
                 dir = dir.normalize().add(new Vec3(Mth.sin(t * 2.3f), Mth.sin(t * 2.7f + 1), Mth.sin(t * 2.1f + 2)).scale(shaky * hard * 0.009));
                 float in = ramp(t, 0, 6);
@@ -959,9 +973,9 @@ public final class LastMoments {
                     dir = firstLook.lerp(dir.normalize(), in);
                 }
             } else if (kind == Kind.DIGEST && t < Ending.OUT) { // still in there, but beside themselves
-                float u = (t - cut()) / (Ending.OUT - cut());
-                at = ending.out(Mth.lerp(u, 0.30f, -0.10f), Gut.UP + Mth.lerp(u, 0.10f, 0.24f), Mth.lerp(u, 1.00f, 0.72f));
-                dir = ending.out(0, Gut.UP - 0.12f, -0.42f).subtract(at);
+                Vector3f[] from = how().beside(t);
+                at = ending.out(from[0].x, Gut.UP + from[0].y, from[0].z);
+                dir = ending.out(from[1].x, Gut.UP + from[1].y, from[1].z).subtract(at);
                 roll = shaky * 1.2f * Mth.sin(t * 0.21f);
             } else {
                 float since = t - cut(), slow = since / (since + 90);
@@ -1039,7 +1053,7 @@ public final class LastMoments {
                 case MELT -> within(t) ? 0.62f * ramp(t, 34, 66) : 0;
                 case CRUSH -> within(t) ? 0.60f * ramp(t, 6, 62) + 0.15f * squeeze(t) : 0;
                 case BEHEAD -> 0.8f * ramp(t, 48, 104);
-                case DIGEST -> within(t) ? 0.45f * ramp(t, 30, 70) : 0;
+                case DIGEST -> within(t) ? 0.45f * ramp(t, 30, 70) + (how() == Digestion.SNAKE ? 0.25f * Digestion.tight(t, true) : 0) : 0;
                 case FLAY -> within(t) ? 0.45f * ramp(t, Ending.SLIT, Ending.PEEL) : 0;
                 case BIRTH -> within(t) ? 0.35f * ramp(t, 60, Ending.BURST) : 0;
                 case FACE -> within(t) ? 0.5f * ramp(t, 8, Ending.SHUT) : 0;

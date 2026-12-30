@@ -4,6 +4,7 @@ import com.halcyon.entity.Ending;
 import com.halcyon.entity.Glutton;
 import com.halcyon.entity.Swallower;
 import com.halcyon.entity.Swallower.State;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 
@@ -16,6 +17,9 @@ final class GluttonAnimator {
     private double lastX, lastZ;
     private State state;
     private boolean dying;
+    /** The last one it had, and how far their face is through its skin. */
+    PlayerSkin worn;
+    float kept;
 
     private GluttonAnimator(HoundMesh mesh) {
         this.mesh = mesh;
@@ -33,6 +37,10 @@ final class GluttonAnimator {
 
     private void play(String clip, float ticks, float blend) {
         pose.clip(clip, ticks / 20f / mesh.clips.get(clip).seconds(), blend);
+    }
+
+    float time() {
+        return clock;
     }
 
     void update(Glutton g, float partial) {
@@ -67,6 +75,11 @@ final class GluttonAnimator {
         digestPhase += dt / 20f / mesh.clips.get("digest").seconds();
 
         LastMoments.Scene scene = LastMoments.with(g);
+        if (scene != null && scene.ending.owner() != null) {
+            float since = scene.time(partial);
+            if (since > 100) worn = EndingRenderer.skin(scene.ending);
+            kept = LastMoments.ramp(since, 118, 176);
+        }
         if (dead) play("death", g.deathTime - 1 + partial, 1);
         else switch (state) {
             case LUNGE -> play("strike", t, 1);

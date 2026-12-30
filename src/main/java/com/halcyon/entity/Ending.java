@@ -93,8 +93,10 @@ public class Ending extends Entity {
     // MELT: when the skin and the flesh start to go, and when nothing joins the bones any more
     public static final int SKIN = 14, FLESH = 74, LOOSE = 134;
 
-    // DIGEST: when the view leaves their eyes, when they go under, when the view leaves the stomach, and when it brings up the bones
-    public static final int STRIPPED = 70, UNDER = 128, OUT = 150, VOMIT = 190;
+    // DIGEST: when they go under, when the view leaves the stomach, and when it brings up the bones
+    public static final int UNDER = 128, OUT = 150, VOMIT = 190;
+    /** In the Anaconda: the arm, a leg, the ribs, the back, the neck. */
+    public static final int[] CRACKS = {12, 36, 62, 90, 118};
     // FLAY: the claws go in at the neck, it starts to come away, it is off, and what is left reaches the floor. art/creatures/guise.py has the same
     public static final int SLIT = 14, PEEL = 44, OFF = 92, DROPPED = 104;
 
@@ -294,6 +296,26 @@ public class Ending extends Entity {
     private void digest(ServerLevel server) {
         if (age == 1) voice(by == null ? this : by, ModSounds.ENDING_DIGEST.get(), 2.4f, 1);
         if (age == 10 || age == 46 || age == 84 || age == 118 || age == 160) sound(ModSounds.STOMACH_GURGLE.get(), 1.9f, 1);
+        if (by instanceof Anaconda) {
+            for (int i = 0; i < CRACKS.length; i++) {
+                if (age == CRACKS[i] - 5) sound(ModSounds.VIPER_CRUSH.get(), 1.4f, 0.9f);
+                if (age != CRACKS[i]) continue;
+                sound(ModSounds.ENDING_SNAP.get(), 1.3f + 0.15f * i, 1.2f - 0.09f * i);
+                if (i > 1) sound(ModSounds.GORE_CRUNCH.get(), 1.2f, 0.85f);
+                gore(0.08f);
+            }
+        } else if (by instanceof Gullet) {
+            if (age > 6 && age < OUT && age % 9 == 0) sound(ModSounds.GORE_CRUNCH.get(), 1.0f + 0.5f * random.nextFloat(), 0.75f + 0.3f * random.nextFloat());
+            if (age == 26 || age == 62 || age == 100 || age == 132) {
+                sound(ModSounds.GORE_TEAR.get(), 1.7f, 1.1f - 0.002f * age);
+                gore(0.12f);
+            }
+            if (age > 20 && age < OUT && age % 24 == 0) bleed(server, out(0, 1.9, by.position().subtract(position()).horizontalDistance() - 0.4), 0, 0.15, -0.5, 7); // it does not keep its mouth shut
+            if (age == VOMIT) bleed(server, out(0, 1.2, 1.4), 0, 0.2, -0.8, 30);
+        } else {
+            if (age == 6 || age == 30 || age == 56 || age == 92) sound(ModSounds.GORE_STRETCH.get(), 1.4f, 0.8f + 0.002f * age);
+            if (age == 40 || age == 78 || age == 122) sound(ModSounds.ENDING_BREATH.get(), 1.2f, 0.62f + 0.001f * age); // the others
+        }
         if (age == 34 || age == 72 || age == 108) sound(ModSounds.ENDING_SLOUGH.get(), 1.3f, age == 108 ? 0.8f : 1);
         if (age == 24 || age == 60 || age == 96 || age == 134) sound(ModSounds.ENDING_SQUELCH.get(), 1.3f, 0.8f);
         if (age == 12 || age == 40) gore(0.12f);
