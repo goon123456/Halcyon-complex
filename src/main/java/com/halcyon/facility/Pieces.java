@@ -9,14 +9,21 @@ import net.minecraft.util.RandomSource;
 public final class Pieces {
     public static final Map<String, Function<RandomSource, Canvas>> ALL = new LinkedHashMap<>();
 
+    private static void halls(String floor, Canvas.Look look) {
+        ALL.put(floor + "hall_straight", r -> Halls.straight(look, r));
+        ALL.put(floor + "hall_corner", r -> Halls.corner(look, r));
+        ALL.put(floor + "hall_tee", r -> Halls.tee(look, r));
+        ALL.put(floor + "hall_crossing", r -> Halls.crossing(look, r));
+        ALL.put(floor + "hall_collapsed", r -> Halls.collapsed(look, r));
+        ALL.put(floor + "hall_checkpoint", r -> Halls.checkpoint(look, r));
+        ALL.put(floor + "hall_overgrown", r -> Halls.overgrown(look, r));
+    }
+
     static {
-        ALL.put("hall_straight", Halls::straight);
-        ALL.put("hall_corner", Halls::corner);
-        ALL.put("hall_tee", Halls::tee);
-        ALL.put("hall_crossing", Halls::crossing);
-        ALL.put("hall_collapsed", Halls::collapsed);
-        ALL.put("hall_checkpoint", Halls::checkpoint);
-        ALL.put("hall_overgrown", Halls::overgrown);
+        halls("", Looks.HALL);
+        halls("lab_", Looks.LAB_HALL);
+        halls("works_", Looks.WORKS_HALL);
+        halls("flesh_", Looks.FLESH);
         ALL.put("arrival", Quarters::arrival);
         ALL.put("atrium", Quarters::atrium);
         ALL.put("dorms", Quarters::dorms);
@@ -31,6 +38,27 @@ public final class Pieces {
         ALL.put("nursery", Quarters::nursery);
         ALL.put("hideout", Quarters::hideout);
         ALL.put("stairwell", Quarters::stairwell);
+        ALL.put("decontamination", Research::decontamination);
+        ALL.put("specimens", Research::specimens);
+        ALL.put("containment", Research::containment);
+        ALL.put("medbay", Research::medbay);
+        ALL.put("theatre", Research::theatre);
+        ALL.put("library", Research::library);
+        ALL.put("security", Research::security);
+        ALL.put("servers", Research::servers);
+        ALL.put("study", Research::study);
+        ALL.put("listening", Research::listening);
+        ALL.put("tunnel", Works::tunnel);
+        ALL.put("valves", Works::valves);
+        ALL.put("turbines", Works::turbines);
+        ALL.put("reactor", Works::reactor);
+        ALL.put("maze", Works::maze);
+        ALL.put("shelter", Works::shelter);
+        ALL.put("shrine", Works::shrine);
+        ALL.put("vault", Works::vault);
+        ALL.put("cavern", Core::cavern);
+        ALL.put("pool", Core::pool);
+        ALL.put("hoard", Core::hoard);
     }
 
     public static Canvas make(String name, long seed) {

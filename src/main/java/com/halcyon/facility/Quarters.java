@@ -21,17 +21,17 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 final class Quarters {
     private Quarters() {}
 
-    private static Canvas room(Canvas.Look look, int w, int h, int d, RandomSource r, Direction... doors) {
+    static Canvas room(Canvas.Look look, int w, int h, int d, RandomSource r, Direction... doors) {
         return room(look, w, h, d, 1, r, doors);
     }
 
-    private static Canvas room(Canvas.Look look, int w, int h, int d, int deep, RandomSource r, Direction... doors) {
+    static Canvas room(Canvas.Look look, int w, int h, int d, int deep, RandomSource r, Direction... doors) {
         Canvas c = new Canvas(w, h, d, deep, r);
         for (Direction side : doors) c.ways.add(new Canvas.Way(side, c.length(side) / 2));
         return c.shell(look);
     }
 
-    private static final List<Supplier<? extends Block>> RUBBISH = List.of(ModBlocks.CARDBOARD_BOXES, ModBlocks.TRASH_BAGS, ModBlocks.TRASH_BAGS, ModBlocks.WARNING_CONE);
+    static final List<Supplier<? extends Block>> RUBBISH = List.of(ModBlocks.CARDBOARD_BOXES, ModBlocks.TRASH_BAGS, ModBlocks.TRASH_BAGS, ModBlocks.WARNING_CONE);
 
     /** Where the lift comes in. The car stands free in the middle, so its doors can look any way. */
     static Canvas arrival(RandomSource r) {

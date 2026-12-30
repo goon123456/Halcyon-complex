@@ -41,11 +41,13 @@ public final class Canvas {
 
     public final int w, h, d, deep;
     final RandomSource random;
+    /** Where the roof starts, for looking in from above. */
+    int roof;
     final List<Way> ways = new ArrayList<>();
     private final BlockState[] cells;
 
     Canvas(int w, int h, int d, int deep, RandomSource random) {
-        this.w = w; this.h = h; this.d = d; this.deep = deep; this.random = random;
+        this.w = w; this.h = h; this.d = d; this.deep = deep; this.random = random; roof = h;
         cells = new BlockState[(w + 2) * (h + 1 + deep) * (d + 2)];
     }
 
@@ -252,7 +254,7 @@ public final class Canvas {
             BlockState state = at(x, y, z);
             if (state == null) continue;
             boolean loose = !state.isAir() && !state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO); // what hangs on walls goes up after the walls
-            if (loose != (pass == 1) || !lid && y >= h) continue;
+            if (loose != (pass == 1) || !lid && y >= roof) continue;
             BlockPos pos = corner.offset(new BlockPos(x, y, z).rotate(turn));
             level.setBlock(pos, state.rotate(turn), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             if (state.getBlock() instanceof Pipe || state.getBlock() instanceof IronBarsBlock) joined.add(pos);

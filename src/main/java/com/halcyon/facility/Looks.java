@@ -13,7 +13,13 @@ final class Looks {
             WET = new Canvas.Look(ModBlocks.TILES, ModBlocks.GRIMY_TILES, null, ModBlocks.GRIMY_TILES, ModBlocks.BLOODY_TILES, ModBlocks.CEILING, .34f),
             COLD = new Canvas.Look(ModBlocks.PLATING, ModBlocks.DENTED_PLATING, null, ModBlocks.TILES, ModBlocks.BLOODY_TILES, ModBlocks.PLATING, .14f),
             PLANT = new Canvas.Look(ModBlocks.STAINED_CONCRETE, ModBlocks.CONCRETE, ModBlocks.HAZARD_CONCRETE, ModBlocks.PLATING, ModBlocks.RUSTED_PLATING, ModBlocks.CONCRETE, .4f),
-            SAFE = new Canvas.Look(ModBlocks.PLATING, ModBlocks.PLATING, ModBlocks.CONCRETE, ModBlocks.FLOOR, ModBlocks.FLOOR, ModBlocks.CEILING, 0);
+            SAFE = new Canvas.Look(ModBlocks.PLATING, ModBlocks.PLATING, ModBlocks.CONCRETE, ModBlocks.FLOOR, ModBlocks.FLOOR, ModBlocks.CEILING, 0),
+            LAB = new Canvas.Look(ModBlocks.TILES, ModBlocks.GRIMY_TILES, null, ModBlocks.TILES, ModBlocks.BLOODY_TILES, ModBlocks.CEILING, .22f),
+            LAB_HALL = new Canvas.Look(ModBlocks.TILES, ModBlocks.GRIMY_TILES, ModBlocks.PLATING, ModBlocks.TILES, ModBlocks.GRIMY_TILES, ModBlocks.CEILING, .26f),
+            PADDED = new Canvas.Look(ModBlocks.PADDED_WALL, ModBlocks.CLAWED_PADDED_WALL, null, ModBlocks.CONCRETE, ModBlocks.STAINED_CONCRETE, ModBlocks.PADDED_WALL, .3f),
+            WORKS_HALL = new Canvas.Look(ModBlocks.PLATING, ModBlocks.RUSTED_PLATING, ModBlocks.HAZARD_CONCRETE, ModBlocks.GRATE, ModBlocks.RUSTED_PLATING, ModBlocks.STAINED_CONCRETE, .42f),
+            WORKS = new Canvas.Look(ModBlocks.STAINED_CONCRETE, ModBlocks.RUSTED_PLATING, null, ModBlocks.PLATING, ModBlocks.RUSTED_PLATING, ModBlocks.STAINED_CONCRETE, .36f),
+            FLESH = new Canvas.Look(ModBlocks.FLESH_BLOCK, ModBlocks.STAINED_CONCRETE, null, ModBlocks.STAINED_CONCRETE, ModBlocks.FLESH_BLOCK, ModBlocks.FLESH_BLOCK, .4f);
 
     /** The stairs and slabs, which have no names of their own in the code. */
     static Supplier<Block> named(String name) {

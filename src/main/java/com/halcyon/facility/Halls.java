@@ -50,8 +50,8 @@ final class Halls {
         return z == -1 && across && ends.contains(Direction.NORTH) || z == d && across && ends.contains(Direction.SOUTH) || x == -1 && along && ends.contains(Direction.WEST) || x == w && along && ends.contains(Direction.EAST);
     }
 
-    static Canvas straight(RandomSource r) {
-        Canvas c = make(Looks.HALL, 5, 13, EnumSet.of(Direction.NORTH, Direction.SOUTH), r);
+    static Canvas straight(Canvas.Look look, RandomSource r) {
+        Canvas c = make(look, 5, 13, EnumSet.of(Direction.NORTH, Direction.SOUTH), r);
         c.prop(ModBlocks.FUSE_BOX, 4, 1, 6, Direction.WEST);
         c.sign(1, 4, 2, 9, Direction.WEST);
         c.prop(ModBlocks.CARDBOARD_BOXES, 4, 0, 3, Direction.WEST);
@@ -59,8 +59,8 @@ final class Halls {
         return c;
     }
 
-    static Canvas corner(RandomSource r) {
-        Canvas c = make(Looks.HALL, 13, 13, EnumSet.of(Direction.NORTH, Direction.EAST), r);
+    static Canvas corner(Canvas.Look look, RandomSource r) {
+        Canvas c = make(look, 13, 13, EnumSet.of(Direction.NORTH, Direction.EAST), r);
         c.tall(ModBlocks.GAS_CYLINDERS, 4, 0, 8, Direction.EAST);
         c.on(ModBlocks.VENT_COVER, 4, 0, 6, AttachFace.WALL, Direction.EAST);
         c.grow(ModBlocks.LACQUER_GROWTH, 26, 5, 7, 1.6);
@@ -68,8 +68,8 @@ final class Halls {
         return c;
     }
 
-    static Canvas tee(RandomSource r) {
-        Canvas c = make(Looks.HALL, 13, 13, EnumSet.of(Direction.WEST, Direction.EAST, Direction.SOUTH), r);
+    static Canvas tee(Canvas.Look look, RandomSource r) {
+        Canvas c = make(look, 13, 13, EnumSet.of(Direction.WEST, Direction.EAST, Direction.SOUTH), r);
         c.sign(5, 6, 1, 4, Direction.SOUTH);
         c.on(ModBlocks.ALARM_LIGHT, 6, 2, 4, AttachFace.WALL, Direction.SOUTH);
         c.prop(ModBlocks.CONCRETE_BARRIER, 5, 0, 10, Direction.SOUTH);
@@ -78,8 +78,8 @@ final class Halls {
         return c;
     }
 
-    static Canvas crossing(RandomSource r) {
-        Canvas c = make(Looks.HALL, 13, 13, EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST), r);
+    static Canvas crossing(Canvas.Look look, RandomSource r) {
+        Canvas c = make(look, 13, 13, EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST), r);
         for (int x = 5; x <= 7; x++) for (int z = 5; z <= 7; z++) c.put(x, -1, z, x == 6 && z == 6 ? ModBlocks.BLOODY_DRAIN : ModBlocks.HAZARD_CONCRETE);
         c.flat(ModBlocks.BODY_BAG, 5, 0, 9, Direction.SOUTH);
         c.grow(ModBlocks.BLOOD_SPLATTER, 14, 6, 8, 2);
@@ -87,8 +87,8 @@ final class Halls {
     }
 
     /** The roof has come down. Nobody gets through, and the light at the end still works. */
-    static Canvas collapsed(RandomSource r) {
-        Canvas c = make(Looks.HALL, 5, 11, EnumSet.of(Direction.SOUTH), r);
+    static Canvas collapsed(Canvas.Look look, RandomSource r) {
+        Canvas c = make(look, 5, 11, EnumSet.of(Direction.SOUTH), r);
         for (int z = 3; z <= 7; z++) for (int x = 0; x < 5; x++) {
             int top = Math.min(4, 8 - z + r.nextInt(2) - Math.abs(x - 2) / 2);
             for (int y = 0; y < top; y++) c.put(x, y, z, r.nextInt(3) == 0 ? ModBlocks.STAINED_CONCRETE : r.nextInt(2) == 0 ? ModBlocks.CONCRETE : ModBlocks.RUSTED_PLATING);
@@ -100,8 +100,8 @@ final class Halls {
     }
 
     /** Somebody tried to hold this one. */
-    static Canvas checkpoint(RandomSource r) {
-        Canvas c = make(Looks.HALL, 5, 17, EnumSet.of(Direction.NORTH, Direction.SOUTH), r);
+    static Canvas checkpoint(Canvas.Look look, RandomSource r) {
+        Canvas c = make(look, 5, 17, EnumSet.of(Direction.NORTH, Direction.SOUTH), r);
         for (int x : new int[] {0, 1}) c.prop(ModBlocks.CONCRETE_BARRIER, x, 0, 6, Direction.NORTH);
         for (int x : new int[] {3, 4}) c.prop(ModBlocks.CONCRETE_BARRIER, x, 0, 9, Direction.NORTH);
         c.prop(ModBlocks.SUPPLY_CRATE, 0, 0, 8, Direction.EAST);
@@ -115,8 +115,8 @@ final class Halls {
     }
 
     /** Lacquer has taken it. */
-    static Canvas overgrown(RandomSource r) {
-        Canvas c = make(Looks.HALL, 5, 13, EnumSet.of(Direction.NORTH, Direction.SOUTH), r);
+    static Canvas overgrown(Canvas.Look look, RandomSource r) {
+        Canvas c = make(look, 5, 13, EnumSet.of(Direction.NORTH, Direction.SOUTH), r);
         for (int i = 0; i < 9; i++) c.put(r.nextInt(5), -1, 3 + r.nextInt(7), ModBlocks.FLESH_BLOCK);
         for (int i = 0; i < 12; i++) c.put(r.nextBoolean() ? -1 : 5, r.nextInt(4), 3 + r.nextInt(7), ModBlocks.FLESH_BLOCK);
         c.grow(ModBlocks.FLESH_GROWTH, 90, 1, 6, 2.4);
