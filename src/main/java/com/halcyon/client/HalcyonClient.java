@@ -62,6 +62,7 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.REMAINS.get(), RemainsRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ENDING.get(), EndingRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.VENT_RAT.get(), RatRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.OUTGROWTH.get(), OutgrowthRenderer::new));
         modBus.addListener(Lump::onLayers);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
@@ -71,6 +72,7 @@ public class HalcyonClient {
         });
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) CureRenderer::reload));
+        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Gobbets::reload));
         modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get()));
         modBus.addListener(HalcyonClient::onShaders);
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("prompt"), PromptHud::draw));
@@ -106,6 +108,13 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(CureRenderer::onCamera);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onPlayer);
         NeoForge.EVENT_BUS.addListener(CureRenderer::afterPlayer);
+        NeoForge.EVENT_BUS.addListener(Sickness::onInput);
+        NeoForge.EVENT_BUS.addListener(Sickness::onUse);
+        NeoForge.EVENT_BUS.addListener(Sickness::onCamera);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Sickness::onHand);
+        NeoForge.EVENT_BUS.addListener(Sickness::onTick);
+        NeoForge.EVENT_BUS.addListener(Gobbets::onTick);
+        NeoForge.EVENT_BUS.addListener(Gobbets::onStage);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
         NeoForge.EVENT_BUS.addListener(Gloom::onFogColor);
         NeoForge.EVENT_BUS.addListener(Lump::onArm);

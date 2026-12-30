@@ -2,8 +2,10 @@ package com.halcyon.client;
 
 import com.halcyon.entity.Butcher;
 import com.halcyon.entity.Butcher.State;
+import com.halcyon.entity.Ending;
 import com.halcyon.entity.Guise;
 import com.halcyon.entity.Nocturnal;
+import com.halcyon.entity.Outgrowth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
@@ -33,6 +35,12 @@ public final class ButcherAnimator {
 
     private void play(String clip, float ticks, float blend) {
         pose.clip(clip, ticks / 20f / mesh.clips.get(clip).seconds(), blend);
+    }
+
+    /** How long it has been out of whoever it was in. */
+    private static float born(Butcher b, float partial) {
+        LastMoments.Scene scene = LastMoments.with(b);
+        return scene == null ? 1000 : Math.max(0, scene.time(partial) - Ending.BURST);
     }
 
     void update(Butcher b, float partial) {
@@ -73,7 +81,7 @@ public final class ButcherAnimator {
                 play("kill", scene != null ? scene.time(partial) : t, 1);
             }
             case REVEAL -> play("rise", t, 1);
-            case DRESS -> play("rise", Guise.REVEAL_TICKS * (1 - Math.min(1, t / Guise.DRESS_TICKS)), 1);
+            case DRESS -> play("rise", b instanceof Outgrowth ? born(b, partial) : Guise.REVEAL_TICKS * (1 - Math.min(1, t / Guise.DRESS_TICKS)), 1);
             case SLAM -> play("slam", t, 1);
             default -> {
                 pose.clip("idle", idlePhase, 1);

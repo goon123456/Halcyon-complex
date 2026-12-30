@@ -8,6 +8,7 @@ import com.halcyon.entity.Glutton;
 import com.halcyon.entity.Gullet;
 import com.halcyon.entity.Guise;
 import com.halcyon.entity.Likeness;
+import com.halcyon.entity.Outgrowth;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Nocturnal;
@@ -88,6 +89,10 @@ public final class ModEntities {
                     .sized(0.7f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("guise"));
 
     /** As tall as the person it is a copy of, until it stands up. */
+    /** Only ever comes out of a player, or an egg. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Outgrowth>> OUTGROWTH = ENTITIES.register("outgrowth",
+            () -> EntityType.Builder.of(Outgrowth::new, MobCategory.MONSTER)
+                    .sized(0.9f, 1.4f).eyeHeight(1.05f).clientTrackingRange(8).updateInterval(1).build("outgrowth"));
     public static final DeferredHolder<EntityType<?>, EntityType<Likeness>> LIKENESS = ENTITIES.register("likeness",
             () -> EntityType.Builder.of(Likeness::new, MobCategory.MONSTER)
                     .sized(0.7f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("likeness"));

@@ -28,6 +28,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 /** Blood in motion: thrown, falling, landing, running, pooling, trodden about. One step a tick. */
 public final class BloodSim {
     static final int MAX_DROPS = 900;
+    /** A kind that is not blood at all. The others are 0 for blood to 1 for lacquer. */
+    static final float BILE = 2;
     /** 9.8 metres per second squared, in blocks per tick squared. */
     private static final double GRAVITY = 0.0245;
 
@@ -206,7 +208,7 @@ public final class BloodSim {
                 o.age = Math.min(o.age, o.grow);
                 return;
             }
-            Decal d = new Decal(at.lerp(o.at, o.hu * o.hu / (all * all)), o.n, o.t, all, all * o.hv / o.hu, o.cell, Decal.Form.POOL, (float) Mth.lerp(k * k, kind, o.kind));
+            Decal d = new Decal(at.lerp(o.at, o.hu * o.hu / (all * all)), o.n, o.t, all, all * o.hv / o.hu, o.cell, Decal.Form.POOL, kind > 1.5f || o.kind > 1.5f ? k * k > 0.5 ? o.kind : kind : (float) Mth.lerp(k * k, kind, o.kind));
             d.dries = o.dries;
             d.grow = Math.max(grow, 200);
             d.age = d.grow * (float) (1 - Math.cbrt(1 - Math.min(0.98, k * o.spread(0)))); // starts as wide as the old one was
@@ -437,6 +439,14 @@ public final class BloodSim {
     /** Half-block cells. */
     private static long key(Vec3 p) {
         return BlockPos.asLong(Mth.floor(p.x * 2), Mth.floor(p.y * 2 + 0.2), Mth.floor(p.z * 2));
+    }
+
+    /** What comes out of somebody's mouth: blood, or what they last ate. Only on this client, for as long as somebody calls it. */
+    public static void spew(Vec3 at, Vec3 v, double spread, int count, float size, boolean blood) {
+        float k = BloodConfig.amount();
+        if (k <= 0) return;
+        for (int i = Math.max(1, Math.round(count * Math.min(k, 1.5f))); i > 0; i--)
+            drop(at.add(v.scale(random.nextFloat())).add(jitter(0.015)), v.scale(0.8 + 0.4 * random.nextFloat()).add(jitter(spread)), size * (0.45f + 0.9f * random.nextFloat()), blood ? 0 : BILE);
     }
 
     static void drop(Vec3 at, Vec3 v, float size, float kind) {

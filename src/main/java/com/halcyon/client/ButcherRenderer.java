@@ -20,7 +20,7 @@ import net.minecraft.util.Mth;
 public class ButcherRenderer<T extends Butcher> extends EntityRenderer<T> {
     private final ResourceLocation texture;
     private final RenderType flesh, pack;
-    private final HoundMesh mesh;
+    protected final HoundMesh mesh;
 
     public ButcherRenderer(EntityRendererProvider.Context context, String name, float shadow) {
         super(context);

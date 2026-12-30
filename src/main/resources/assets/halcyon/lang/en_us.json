@@ -364,5 +364,19 @@
   "subtitles.halcyon.rat.enter": "Rat goes in under the skin",
   "subtitles.halcyon.rat.burst": "Skin bursts",
   "subtitles.halcyon.rat.hurt": "Rat shrieks",
-  "subtitles.halcyon.rat.death": "Rat dies"
+  "subtitles.halcyon.rat.death": "Rat dies",
+  "entity.halcyon.outgrowth": "Outgrowth",
+  "item.halcyon.outgrowth_spawn_egg": "Outgrowth Spawn Egg",
+  "subtitles.halcyon.fit.cough": "Someone coughs",
+  "subtitles.halcyon.fit.cough_wet": "Someone coughs something up",
+  "subtitles.halcyon.fit.retch": "Someone retches",
+  "subtitles.halcyon.fit.vomit": "Someone throws up",
+  "subtitles.halcyon.fit.vomit_blood": "Someone throws up their insides",
+  "subtitles.halcyon.fit.scream": "Someone screams at what is in them",
+  "subtitles.halcyon.outgrowth.burst": "A body opens",
+  "subtitles.halcyon.outgrowth.growl": "Something gargles in a borrowed throat",
+  "subtitles.halcyon.outgrowth.hurt": "Outgrowth shrieks",
+  "subtitles.halcyon.outgrowth.death": "Outgrowth dies",
+  "subtitles.halcyon.outgrowth.strike": "A tentacle whips",
+  "subtitles.halcyon.outgrowth.step": "Wet limbs drag"
 }

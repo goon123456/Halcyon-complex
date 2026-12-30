@@ -1,0 +1,21 @@
+"""python tools/gen_infection_sounds.py : the coughing, the vomiting, and the Outgrowth. Needs numpy, scipy and ffmpeg. The tools are those of gen_likeness_sounds.py."""
+import os
+D = os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(D, "gen_likeness_sounds.py")).read().split("s = 3.0; save(\"likeness_reveal\"")[0])
+exec("def bubbles("+E_SRC.split("def bubbles(")[1].split("\n# ")[0])
+rng = np.random.default_rng(611)
+# a cough is a shut throat bursting open: a crack, then breath through a mouth shape, then a little voice at the end
+def cough(f, d=.42, wetness=0.): t = T(d); e = np.clip(t*220,0,1)*(np.exp(-t*13)+.28*np.exp(-((t-.19)/.06)**2)); x = mix(bp(noise(d),350,2700)*e*1.6, bp(noise(d),900,1500)*e*1.3, voice(d,f,2,[.3,-.4,-.6],.8,.9)*e*.9, thud(f*.7,.12,30)*.8); return x if not wetness else mix(x, at(wet(.3,900,60)*np.exp(-T(.3)*9)*wetness,.02))
+for i, f in enumerate((150,138,162)): save(f"fit_cough{i+1}", room(cough(f), .10), .72); save(f"fit_cough_wet{i+1}", room(mix(cough(f*.92,.5,2.2), at(bubbles(.35,9,250,900)*.5,.12)), .11), .78)
+def heave(f, d, much): return mix(voice(d,f,2,[-.5,.1,.35,.1,-.6],.9,1.)*env(d,.12,.3)*.9, bp(noise(d),180,900)*env(d,.1,.3)*.5, at(wet(d*.8,420,24)*env(d*.8,.1,.3)*much,.1))
+for i, f in enumerate((112,126)): save(f"fit_retch{i+1}", room(heave(f,.95,.9), .12), .8)
+def pour(d, lo): e = np.clip(.45+.8*np.abs(smooth(d,9)),0,1.5)*env(d,.08,.45); return mix(bp(noise(d),lo,lo*7)*e*.8, wet(d,lo*2,70)*e*1.5, bubbles(d,int(d*45),180,900)*e*.8)
+for i, f in enumerate((118,106)): save(f"fit_vomit{i+1}", room(mix(heave(f,1.1,.6), at(pour(1.1,330),.14), at(wet(.7,1200,46)*env(.7,.02,.4)*1.1,.45)), .14), .86)
+for i, f in enumerate((100,92)): save(f"fit_vomit_blood{i+1}", room(mix(heave(f,1.4,1.1), at(pour(1.35,230)*1.15,.12), *(at(mix(thud(rng.uniform(60,95),.16,26)*1.3, wet(.2,700,50)*1.6), t) for t in (.62,.84,1.02,1.3))), .15), .92)
+save("fit_scream", room(mix(voice(2.5,330,0,[-.5,.35,.6,.4,.55,.2,-.4],1.,1.1)*env(2.5,.05,.5)*1.3, at(voice(1.6,215,1,[.1,.4,-.1,-.6],1.,1.)*env(1.6,.2,.5)*.5,.6), at(bubbles(1.8,60,200,900)*.6,.5)), .2, 1.2, 4800), .97, 2.7)
+save("outgrowth_burst", room(mix(at(thud(46,.6,8)*2.4,.05), *(at(bone(.13,rng.uniform(500,1500))*rng.uniform(1.0,1.9), t) for t in (.02,.06,.11,.17,.22,.34,.47,.61)), rip(1.0,3.0,4200)*2.2, at(wet(1.9,620,40)*env(1.9,.02,1.1)*2.6,.08), at(pour(1.3,200)*1.1,.15), at(many(1.6,(280,190,120),0,[-.4,.5,.3,-.5])*.8,.9)), .24, 1.4, 4800), .98, 2.8)
+for i, (f, d) in enumerate(((92,1.7),(76,2.1),(108,1.5))): save(f"outgrowth_growl{i+1}", room(mix(lp(many(d,(f,f*1.5,f*2.4),i,[-.1,.25,-.1,-.4]),2200), bubbles(d,int(d*50),160,800)*env(d,.1,.5)*1.1, wet(d,420,26)*env(d,.15,.5)*.8), .22, 1.1), .88)
+for i, f in enumerate((250,215)): save(f"outgrowth_hurt{i+1}", room(mix(many(.8,(f,f*1.42,f*.55),i,[-.2,.6,.2,-.9]), wet(.6,700,40)*env(.6,.02,.4)*1.3), .2), .9)
+save("outgrowth_death", room(mix(many(2.0,(240,170,96),0,[-.1,.4,.2,-.5,-1.3]), at(bubbles(2.4,110,140,800)*env(2.4,.2,1.4)*1.2,.7), at(wet(1.9,460,30)*env(1.9,.1,1.1)*1.6,.9), at(thud(54,.45)*2.3,1.0), at(thud(66,.3)*1.4,1.4)), .28, 1.5), .93)
+for i in range(2): save(f"outgrowth_strike{i+1}", room(mix(bp(noise(.4),500,4200)*np.exp(-((T(.4)-.13)/.045)**2)*2.2, at(wet(.3,1100,60)*np.exp(-T(.3)*10)*1.8,.16)), .14), .84)
+for i in range(3): save(f"outgrowth_step{i+1}", mix(thud(74,.12,40)*.6, at(wet(.24,760,55)*np.exp(-T(.24)*9)*1.5,.006), at(bubbles(.2,5,200,600)*.3,.05)), .55)
+print("done")

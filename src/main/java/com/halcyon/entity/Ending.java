@@ -58,7 +58,9 @@ public class Ending extends Entity {
         /** The Guise: down the back, and then off over the front, like a shirt. */
         FLAY(172, 0.78),
         /** The Likeness: their face goes in between the doors of its chest, and stays there. */
-        FACE(166, 0.80);
+        FACE(166, 0.80),
+        /** The infection itself: on their knees, and then it is out of them. */
+        BIRTH(274, 1.25);
 
         public final int length;
         private final double far;
@@ -69,6 +71,7 @@ public class Ending extends Entity {
         }
 
         private double far(int age) {
+            if (this == BIRTH) return age < BURST + 6 ? 0.12 : 0.12 + (far - 0.12) * Math.min(1, (age - BURST - 6) / 60.0);
             return this == MELT ? age < 54 ? 0.95 : far : this != MAUL ? far : age < 52 ? far : age < 70 ? 1.2 : age < 112 ? 2.0 : 2.0 + 0.7 * Math.min(1, (age - 112) / 20.0);
         }
     }
@@ -90,6 +93,11 @@ public class Ending extends Entity {
 
     // FACE: the doors shut on them, twice more, the face comes off, the rest reaches the floor, and it tries the face on. art/creatures/likeness.py has the same
     public static final int SHUT = 18, CHEW = 36, CHEW_AGAIN = 54, FACE_OFF = 78, FACE_DOWN = 94, TRY_ON = 118;
+
+    // BIRTH: on the floor on their knees, when it comes up, the scream, when it opens them, when it takes their head and arms, and what is left going over
+    public static final int KNELT = 16, HOWL = 92, BURST = 130, TAKE = 180, TOPPLE = 176, FLAT = 198;
+    public static final int[][] SURGES = {{26, 48}, {60, 86}};
+    public static final int[] PIECES = {28, 33, 38, 43, 62, 65, 68, 72, 76, 80, 84};
 
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
@@ -130,7 +138,7 @@ public class Ending extends Entity {
         Vec3 from = who.position().add(0, 0.3, 0);
         HitResult floor = level.clip(new ClipContext(from, from.add(0, -4.3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
         Vec3 at = floor.getType() == HitResult.Type.MISS ? who.position() : floor.getLocation(), to = by.position().subtract(at);
-        float yaw = to.horizontalDistanceSqr() < 0.01 ? by.getYRot() + 180 : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+        float yaw = kind == Kind.BIRTH ? who.getYRot() : to.horizontalDistanceSqr() < 0.01 ? by.getYRot() + 180 : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
         e.moveTo(at.x, at.y, at.z, yaw, 0);
         e.entityData.set(KIND, kind.ordinal());
         e.entityData.set(BY, by.getId());
@@ -209,6 +217,7 @@ public class Ending extends Entity {
             case DIGEST -> digest(server);
             case FLAY -> flay(server);
             case FACE -> face(server);
+            case BIRTH -> birth(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -224,6 +233,7 @@ public class Ending extends Entity {
             case DIGEST -> 0.27;
             case FLAY -> -0.35;
             case FACE -> -0.62;
+            case BIRTH -> -0.45;
         };
         if (!Corpses.cover(corpse, this, out(0, 0, middle), getYRot())) corpse = null;
     }
@@ -234,7 +244,7 @@ public class Ending extends Entity {
         by.getNavigation().stop();
         double most = kind() == Kind.MELT ? 0.05 : 0.22;
         by.setDeltaMovement(Mth.clamp(at.x - by.getX(), -most, most), Math.min(0, by.getDeltaMovement().y), Mth.clamp(at.z - by.getZ(), -most, most));
-        by.setYRot(getYRot() + 180);
+        by.setYRot(getYRot() + (kind() == Kind.BIRTH ? 0 : 180));
         by.setYBodyRot(by.getYRot());
         by.setYHeadRot(by.getYRot());
         by.setXRot(0);
@@ -247,7 +257,7 @@ public class Ending extends Entity {
     /** Their voice. They only have the one, so whatever it was in the middle of stops. */
     static void voice(Entity from, SoundEvent sound, float volume, float pitch) {
         if (!(from.level() instanceof ServerLevel server)) return;
-        for (DeferredHolder<SoundEvent, SoundEvent> old : List.of(ModSounds.ENDING_SCREAM, ModSounds.ENDING_DROWN, ModSounds.ENDING_SQUEEZED, ModSounds.ENDING_CHOKE, ModSounds.ENDING_BREATH, ModSounds.STOMACH_SCREAM, ModSounds.ENDING_DIGEST))
+        for (DeferredHolder<SoundEvent, SoundEvent> old : List.of(ModSounds.ENDING_SCREAM, ModSounds.ENDING_DROWN, ModSounds.ENDING_SQUEEZED, ModSounds.ENDING_CHOKE, ModSounds.ENDING_BREATH, ModSounds.STOMACH_SCREAM, ModSounds.ENDING_DIGEST, ModSounds.FIT_SCREAM))
             for (ServerPlayer p : server.players()) if (p.distanceToSqr(from) < 48 * 48) p.connection.send(new ClientboundStopSoundPacket(old.getId(), SoundSource.PLAYERS));
         server.playSound(null, from.getX(), from.getY() + 1, from.getZ(), sound, SoundSource.PLAYERS, volume, pitch * (0.97f + from.getRandom().nextFloat() * 0.06f));
     }
@@ -429,6 +439,38 @@ public class Ending extends Entity {
         if (age == FACE_DOWN + 10) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 0.95f);
         if (age == TRY_ON) sound(ModSounds.LIKENESS_DRESS.get(), 1.6f, 1.1f);
         if (age == TRY_ON + 14) sound(ModSounds.LIKENESS_CALL.get(), 1.8f, 1);
+    }
+
+    private void birth(ServerLevel server) {
+        if (age == 1) voice(this, ModSounds.ENDING_GASP.get(), 1.8f, 1);
+        if (age == KNELT - 2) sound(ModSounds.GORE_DROP.get(), 0.9f, 1.3f);
+        if (age == KNELT) sound(ModSounds.FIT_RETCH.get(), 1.8f, 1);
+        for (int[] s : SURGES) if (age == s[0] - 2) {
+            sound(ModSounds.FIT_VOMIT_BLOOD.get(), 2.2f, s == SURGES[0] ? 1 : 0.9f);
+            gore(0.2f);
+        }
+        if (age == 70 || age == 104 || age == 118) sound(ModSounds.STOMACH_GURGLE.get(), 1.8f, 1.1f);
+        if (age == HOWL) voice(this, ModSounds.FIT_SCREAM.get(), 3f, 1);
+        if (age == HOWL + 14 || age == HOWL + 26) sound(ModSounds.GORE_STRETCH.get(), 1.7f, 1);
+        if (age == HOWL + 22 || age == HOWL + 32) sound(ModSounds.ENDING_SNAP.get(), 1.4f, 1.1f); // ribs
+        if (age == BURST) {
+            sound(ModSounds.OUTGROWTH_BURST.get(), 3f, 1);
+            sound(ModSounds.GORE_TEAR.get(), 2f, 0.9f);
+            for (int s = -1; s <= 1; s++) bleed(server, out(s * 0.10, 0.75, 0.05), s * 0.6, 0.45, 0.9, 30);
+            gore(0.7f);
+        }
+        if (age > BURST && age < BURST + 44 && age % 4 == 0) bleed(server, out(random.nextGaussian() * 0.08, 0.70, 0.05), random.nextGaussian() * 0.3, 0.15, 0.45, 8);
+        if (age == BURST + 14 || age == BURST + 30) sound(ModSounds.ENDING_SLOUGH.get(), 1.6f, 1);
+        if (age == BURST + 10) voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1);
+        if (age == BURST + 26) sound(ModSounds.OUTGROWTH_GROWL.get(), 2.2f, 1.1f);
+        if (age == TAKE) {
+            sound(ModSounds.GORE_TEAR.get(), 2.2f, 1.1f);
+            sound(ModSounds.GORE_CRUNCH.get(), 2f, 0.95f);
+            for (int s = -1; s <= 1; s++) bleed(server, out(s * 0.25, s == 0 ? 1.0 : 0.95, -0.25), s * 0.5, 0.7, 0.1, 18);
+        }
+        if (age == TAKE + 20) sound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.8f);
+        if (age == FLAT) sound(ModSounds.GORE_DROP.get(), 1.4f, 0.95f);
+        if (age == BURST + 98) sound(ModSounds.OUTGROWTH_GROWL.get(), 2.6f, 0.85f);
     }
 
     /** Afterwards only a little haze shows that it is not for ever. */

@@ -194,6 +194,19 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_STEP = register("likeness.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_DRESS = register("likeness.dress");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_COUGH = register("fit.cough");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_COUGH_WET = register("fit.cough_wet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_RETCH = register("fit.retch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_VOMIT = register("fit.vomit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_VOMIT_BLOOD = register("fit.vomit_blood");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_SCREAM = register("fit.scream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_BURST = register("outgrowth.burst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_GROWL = register("outgrowth.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_HURT = register("outgrowth.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_DEATH = register("outgrowth.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STRIKE = register("outgrowth.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STEP = register("outgrowth.step");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));
     }

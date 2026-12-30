@@ -82,9 +82,11 @@ vec4 mirror(vec3 from, vec3 ray) {
 void main() {
     vec4 map = texture(Sampler0, uv, -0.6);
     float mode = floor(tint.r * 3.0 + 0.002), kind = clamp((tint.r * 3.0 - mode) / 0.94, 0.0, 1.0);
+    bool bile = mode > 2.5;
+    if (bile) mode = kind = 0.0;
     float wet = tint.g, spread = tint.b, opacity = tint.a * ColorModulator.a;
     vec3 view = normalize(-pos), face = normalize(nrm);
-    vec3 lit = pow(max(halcyon_add(light, tint.r > 0.6 ? vec3(0.0) : face), vec3(0.0)), vec3(2.2));
+    vec3 lit = pow(max(halcyon_add(light, tint.r > 0.6 && !bile ? vec3(0.0) : face), vec3(0.0)), vec3(2.2));
     float haze = smoothstep(FogStart, FogEnd, vertexDistance) * FogColor.a;
 
     if (mode > 1.5) { // mist
@@ -135,6 +137,12 @@ void main() {
     vec3 black = vec3(0.0055, 0.0050, 0.0070) * (1.0 + 0.6 * exp(-film));
     body = mix(body, black, smoothstep(0.0, 0.9, kind));
     body = mix(body, vec3(0.010, 0.0008, 0.0008), hole * 0.9);
+    if (bile) { // half of it is not liquid
+        float bits = grain(uv * 2048.0 * 0.07) * 0.65 + grain(uv * 2048.0 * 0.21 + 9.0) * 0.35;
+        body = mix(vec3(0.27, 0.19, 0.035), vec3(0.115, 0.062, 0.014), smoothstep(0.35, 0.75, bits)) * exp(-film * vec3(0.05, 0.07, 0.10));
+        body = mix(body, vec3(0.36, 0.29, 0.13), smoothstep(0.74, 0.84, bits) * 0.8) * mix(0.75, 1.0, wet);
+        a = max(a, cover * opacity * smoothstep(0.02, 0.16, map.b) * 0.92);
+    }
 
     // The same shading the blocks have, plus the lamp.
     float side = face.y > 0.5 ? 1.0 : face.y < -0.5 ? 0.24 : mix(0.60, 0.36, face.x * face.x);

@@ -322,7 +322,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
     private static float sickness;
 
     /** Draws hands in their owner's skin. The model's arms hang down +Y from the shoulder, and its hands are the last four pixels. */
-    private record Hands(LocalPlayer player, PoseStack poses, MultiBufferSource buffers, int light, boolean right) {
+    record Hands(LocalPlayer player, PoseStack poses, MultiBufferSource buffers, int light, boolean right) {
         void injector(Place place, float t, boolean spent, boolean capped) {
             poses.pushPose();
             move(place.at, place.turn, LENGTH);
@@ -357,6 +357,12 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             arm(false, wrist, new Vector3f(wrist).sub(elbow).normalize(), up, FOREARM, 1.75f, veins);
         }
 
+        /** For client/Sickness.java: an arm from the elbow to the end of the hand, and how much of their own blood is on it. */
+        void sick(Vector3f wrist, Vector3f elbow, Vector3f up, float blood) {
+            arm(false, wrist, new Vector3f(wrist).sub(elbow).normalize(), up, FOREARM, 1.45f, 0);
+            if (blood > 0.01f) arm(false, wrist, new Vector3f(wrist).sub(elbow).normalize(), up, FOREARM, 1.45f, -blood);
+        }
+
         private void basis(Vector3f at, Vector3f x, Vector3f y, Vector3f z) {
             poses.translate(at.x, at.y, at.z);
             poses.mulPose(new Matrix4f(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1).getNormalizedRotation(new Quaternionf()));
@@ -375,7 +381,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             float middle = (skin.model() == PlayerSkin.Model.SLIM ? 0.5f : 1) / 16;
             poses.translate(rightArm ? middle : -middle, -10 / 16f, 0);
             VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(skin.texture()));
-            for (ModelPart part : new ModelPart[] {arm, sleeve}) {
+            if (veins >= 0) for (ModelPart part : new ModelPart[] {arm, sleeve}) {
                 boolean was = part.visible;
                 PartPose before = part.storePose();
                 part.loadPose(PartPose.ZERO);
@@ -384,13 +390,17 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
                 part.loadPose(before);
                 part.visible = was;
             }
-            if (veins > 0.01f) {
+            if (Math.abs(veins) > 0.01f) { // below nothing it is blood
                 boolean was = sleeve.visible;
                 PartPose before = sleeve.storePose();
                 sleeve.loadPose(PartPose.ZERO);
                 sleeve.visible = true;
-                poses.scale(1.004f, 1, 1.004f);
-                sleeve.render(poses, buffers.getBuffer(RenderType.entityTranslucent(VEINS)), light, OverlayTexture.NO_OVERLAY, (int) (veins * 255) << 24 | 0xFFFFFF);
+                if (veins < 0 && !Sickness.gloved(skin.texture(), rightArm)) { // on the skin itself, which is a little further in
+                    float across = 0.9f, middleX = sleeve.getRandomCube(net.minecraft.util.RandomSource.create(0)).minX + sleeve.getRandomCube(net.minecraft.util.RandomSource.create(0)).maxX;
+                    poses.translate(middleX / 32 * (1 - across), 4 / 16f * (1 - 0.965f), 0);
+                    poses.scale(across, 0.965f, across);
+                } else poses.scale(1.004f, 1, 1.004f);
+                sleeve.render(poses, buffers.getBuffer(RenderType.entityTranslucent(veins < 0 ? Sickness.BLOODY : VEINS)), light, OverlayTexture.NO_OVERLAY, (int) (Math.abs(veins) * 255) << 24 | 0xFFFFFF);
                 sleeve.loadPose(before);
                 sleeve.visible = was;
             }

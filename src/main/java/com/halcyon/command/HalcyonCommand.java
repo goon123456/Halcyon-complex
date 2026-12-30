@@ -1,9 +1,13 @@
 package com.halcyon.command;
 
+import com.halcyon.infection.Fits;
 import com.halcyon.infection.Infection;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.Locale;
 import com.halcyon.lift.Lift;
 import com.halcyon.lift.Lifts;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,9 +15,19 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** /halcyon infection 0..100, /halcyon lift and /halcyon lift roof, for testing. */
+/** /halcyon infection 0..100, /halcyon fit, /halcyon turn, /halcyon lift and /halcyon lift roof, for testing. */
 public final class HalcyonCommand {
     private HalcyonCommand() {}
+
+    /** /halcyon fit cough, cough_blood, vomit or vomit_blood. */
+    private static LiteralArgumentBuilder<CommandSourceStack> fits() {
+        LiteralArgumentBuilder<CommandSourceStack> fit = Commands.literal("fit");
+        for (Fits.Fit kind : Fits.Fit.values()) if (kind != Fits.Fit.NONE) fit.then(Commands.literal(kind.name().toLowerCase(Locale.ROOT)).executes(c -> {
+            Fits.begin(c.getSource().getPlayerOrException(), kind);
+            return 1;
+        }));
+        return fit;
+    }
 
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("halcyon").requires(s -> s.hasPermission(2))
@@ -24,6 +38,11 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("commands.halcyon.infection", percent), false);
                             return percent;
                         })))
+                .then(Commands.literal("turn").executes(c -> {
+                    Infection.turn(c.getSource().getPlayerOrException());
+                    return 1;
+                }))
+                .then(fits())
                 .then(Commands.literal("lift").executes(c -> { // in front of whoever asks, with its door towards them
                             ServerPlayer player = c.getSource().getPlayerOrException();
                             Direction ahead = player.getDirection();

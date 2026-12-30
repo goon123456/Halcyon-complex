@@ -1,0 +1,45 @@
+# The stages come by themselves at the right strength, a Cure ends it, and a totem puts the end off.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 smooth_stone
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+gun tacz:ak47
+wait 40
+halcyon infection 5
+wait 72
+log
+wait 100
+halcyon infection 15
+wait 72
+log
+wait 100
+halcyon infection 35
+wait 72
+log
+wait 100
+halcyon infection 55
+wait 72
+log
+wait 100
+halcyon infection 75
+wait 72
+log
+wait 100
+halcyon infection 0
+wait 1100
+log
+item replace entity @s weapon.offhand with totem_of_undying
+halcyon turn
+wait 20
+log
+quit

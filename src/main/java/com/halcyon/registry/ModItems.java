@@ -46,6 +46,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.GLUTTON, 0xA58A62, 0xB84A44, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> GUISE_EGG = ITEMS.register("guise_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.GUISE, 0x6E1512, 0xD8CBB4, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> OUTGROWTH_EGG = ITEMS.register("outgrowth_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.OUTGROWTH, 0x8E3A34, 0xD9B79A, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> LIKENESS_EGG = ITEMS.register("likeness_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.LIKENESS, 0xC9B3A0, 0x8E1016, new Item.Properties()));
 
@@ -67,6 +69,7 @@ public final class ModItems {
             event.accept(GLUTTON_EGG);
             event.accept(GUISE_EGG);
             event.accept(LIKENESS_EGG);
+            event.accept(OUTGROWTH_EGG);
             event.accept(VENT_RAT_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);

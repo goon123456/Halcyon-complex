@@ -8,11 +8,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** What others see of someone using a Cure. */
+/** What others see of someone using a Cure, and of someone who should have. */
 @Mixin(HumanoidModel.class)
 public abstract class HumanoidModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void halcyon$cure(LivingEntity who, float swing, float swingAmount, float age, float yaw, float pitch, CallbackInfo ci) {
+        com.halcyon.client.Sickness.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
         CureRenderer.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
     }
 }

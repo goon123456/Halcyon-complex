@@ -1,0 +1,123 @@
+# Every stage of the infection, from behind their eyes and as somebody else sees it.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 smooth_stone
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+give @s tacz:modern_kinetic_gun[custom_data={GunId:"tacz:ak47",GunFireMode:"AUTO",GunCurrentAmmoCount:30}]
+wait 30
+view first
+wait 5
+halcyon fit cough
+wait 7
+shot sick_first_cough_007
+wait 9
+shot sick_first_cough_016
+wait 124
+log
+halcyon fit cough_blood
+wait 8
+shot sick_first_cough_blood_008
+wait 14
+shot sick_first_cough_blood_022
+wait 18
+shot sick_first_cough_blood_040
+wait 7
+shot sick_first_cough_blood_047
+wait 13
+shot sick_first_cough_blood_060
+wait 80
+log
+halcyon fit vomit
+wait 14
+shot sick_first_vomit_014
+wait 16
+shot sick_first_vomit_030
+wait 8
+shot sick_first_vomit_038
+wait 22
+shot sick_first_vomit_060
+wait 20
+shot sick_first_vomit_080
+wait 60
+log
+halcyon fit vomit_blood
+wait 12
+shot sick_first_vomit_blood_012
+wait 18
+shot sick_first_vomit_blood_030
+wait 12
+shot sick_first_vomit_blood_042
+wait 24
+shot sick_first_vomit_blood_066
+wait 14
+shot sick_first_vomit_blood_080
+wait 32
+shot sick_first_vomit_blood_112
+wait 28
+log
+hud off
+view front
+wait 5
+halcyon fit cough
+wait 7
+shot sick_front_cough_007
+wait 9
+shot sick_front_cough_016
+wait 124
+log
+halcyon fit cough_blood
+wait 8
+shot sick_front_cough_blood_008
+wait 14
+shot sick_front_cough_blood_022
+wait 18
+shot sick_front_cough_blood_040
+wait 7
+shot sick_front_cough_blood_047
+wait 13
+shot sick_front_cough_blood_060
+wait 80
+log
+tp @s ~3 200 ~ 60 5
+wait 5
+halcyon fit vomit
+wait 14
+shot sick_front_vomit_014
+wait 16
+shot sick_front_vomit_030
+wait 8
+shot sick_front_vomit_038
+wait 22
+shot sick_front_vomit_060
+wait 20
+shot sick_front_vomit_080
+wait 60
+log
+tp @s ~3 200 ~ 60 5
+wait 5
+halcyon fit vomit_blood
+wait 12
+shot sick_front_vomit_blood_012
+wait 18
+shot sick_front_vomit_blood_030
+wait 12
+shot sick_front_vomit_blood_042
+wait 24
+shot sick_front_vomit_blood_066
+wait 14
+shot sick_front_vomit_blood_080
+wait 32
+shot sick_front_vomit_blood_112
+wait 28
+log
+quit

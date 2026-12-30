@@ -1,0 +1,79 @@
+# Another player has it, seen from beside them: both ways of throwing up, and then the end. After that the Outgrowth hunts whoever was watching.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 smooth_stone
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+hud off
+friend 0 4
+wait 20
+tp @s ~2.6 200 ~2.2 45 14
+wait 10
+item replace entity @a[distance=1..] weapon.mainhand with air
+execute as @a[distance=1..] run halcyon fit cough_blood
+wait 22
+shot friend_cough
+wait 28
+shot friend_palm
+wait 40
+execute as @a[distance=1..] run halcyon fit vomit
+wait 32
+shot friend_vomit
+wait 70
+execute as @a[distance=1..] run halcyon fit vomit_blood
+wait 36
+shot friend_blood_1
+wait 40
+shot friend_blood_2
+log
+wait 70
+friend mortal
+execute as @a[distance=1..] run halcyon turn
+wait 40
+shot friend_birth_040
+wait 40
+shot friend_birth_080
+wait 34
+shot friend_birth_114
+wait 24
+shot friend_birth_138
+wait 14
+shot friend_birth_152
+wait 24
+shot friend_birth_176
+wait 16
+shot friend_birth_192
+wait 40
+shot friend_birth_232
+log
+tp @s ~3 200 ~-5
+effect give @s minecraft:resistance 1 0
+until CHASE 400
+log
+shot outgrowth_chase
+until STRIKE 300
+wait 6
+shot outgrowth_strike
+log
+damage @s 9
+until HOLD 600
+wait 12
+shot outgrowth_hold
+log
+until KILL 300
+wait 20
+shot outgrowth_kill_1
+wait 24
+shot outgrowth_kill_2
+wait 40
+log
+quit

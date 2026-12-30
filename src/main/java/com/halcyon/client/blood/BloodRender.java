@@ -36,9 +36,14 @@ final class BloodRender {
     /** Mode 0 is a film, 1 an open wound, 2 mist. Kind 0 is blood, 1 is lacquer. */
     static int color(int mode, float kind, float wet, float spread, float opacity) {
         if (pack) {
+            if (kind > 1.5f) return FastColor.ARGB32.color((int) (Mth.clamp(opacity * Mth.clamp(spread * 1.2f, 0, 1), 0, 1) * 200), 190, 170, 60);
             float dry = 1 - 0.55f * (1 - wet), red = Mth.lerp(kind, dry, 0.10f);
             float show = mode == 2 ? opacity * 0.6f : opacity * Mth.clamp(spread * 1.2f, 0, 1);
             return FastColor.ARGB32.color((int) (show * 255), (int) (red * 255), (int) (red * 255), (int) (red * 255));
+        }
+        if (kind > 1.5f) { // the fourth mode: bile, which is always a film
+            mode = 3;
+            kind = 0;
         }
         return FastColor.ARGB32.color((int) (Mth.clamp(opacity, 0, 1) * 255), mode * 85 + (int) (kind * 80), (int) (Mth.clamp(wet, 0, 1) * 255), (int) (Mth.clamp(spread, 0, 1) * 255));
     }

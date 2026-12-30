@@ -26,5 +26,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Long>> RAT_OUT = ATTACHMENTS.register("rat_out",
             () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
 
+    /** Which fit somebody is having, in the lowest three bits, and above them the game time at which it began. See infection/Fits.java. */
+    public static final Supplier<AttachmentType<Long>> FIT = ATTACHMENTS.register("fit",
+            () -> AttachmentType.builder(() -> 0L).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+
     private ModAttachments() {}
 }

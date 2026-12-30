@@ -1,0 +1,74 @@
+# The end of the infection: it comes out of them. On Hard.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 smooth_stone
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+hud off
+halcyon turn
+until ENDING 200
+until ENDING8 200
+shot birth_008
+until ENDING22 200
+shot birth_022
+until ENDING36 200
+shot birth_036
+until ENDING50 200
+shot birth_050
+until ENDING70 200
+shot birth_070
+until ENDING84 200
+shot birth_084
+until ENDING98 200
+shot birth_098
+until ENDING112 200
+shot birth_112
+until ENDING126 200
+shot birth_126
+until ENDING133 200
+shot birth_133
+until ENDING138 200
+shot birth_138
+until ENDING146 200
+shot birth_146
+until ENDING158 200
+shot birth_158
+until ENDING170 200
+shot birth_170
+until ENDING182 200
+shot birth_182
+until ENDING192 200
+shot birth_192
+until ENDING202 200
+shot birth_202
+until ENDING216 200
+shot birth_216
+until ENDING236 200
+shot birth_236
+until ENDING256 200
+shot birth_256
+log
+until ENDING280 60
+respawn
+gamemode spectator
+wait 6
+execute at @e[type=halcyon:outgrowth,limit=1] run tp @s ^0.8 ^0.4 ^3.2 facing entity @e[type=halcyon:outgrowth,limit=1]
+wait 10
+shot birth_after_1
+execute at @e[type=halcyon:outgrowth,limit=1] run tp @s ^-2.6 ^1 ^-1.6 facing entity @e[type=halcyon:outgrowth,limit=1]
+wait 10
+shot birth_after_2
+execute at @e[type=halcyon:ending,limit=1] run tp @s ^1.4 ^1.4 ^1.6 facing entity @e[type=halcyon:ending,limit=1]
+wait 10
+shot birth_left
+log
+quit

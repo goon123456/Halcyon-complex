@@ -10,6 +10,7 @@ import com.halcyon.entity.Glutton;
 import com.halcyon.entity.Gullet;
 import com.halcyon.entity.Guise;
 import com.halcyon.entity.Likeness;
+import com.halcyon.entity.Outgrowth;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Nocturnal;
@@ -26,6 +27,7 @@ import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pulse;
 import com.halcyon.hunt.Stamina;
 import com.halcyon.hunt.Voices;
+import com.halcyon.infection.Fits;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.GorePayload;
 import com.halcyon.network.GripPayload;
@@ -90,6 +92,8 @@ public class Halcyon {
         modBus.addListener(Halcyon::onPayloads);
 
         NeoForge.EVENT_BUS.addListener(Infection::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Fits::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(Fits::onShoot);
         NeoForge.EVENT_BUS.addListener(Infection::onLogin);
         NeoForge.EVENT_BUS.addListener(Infection::onRespawn);
         NeoForge.EVENT_BUS.addListener(Infection::onChangeDimension);
@@ -138,6 +142,7 @@ public class Halcyon {
         event.put(ModEntities.GLUTTON.get(), Glutton.createAttributes().build());
         event.put(ModEntities.GUISE.get(), Guise.createAttributes().build());
         event.put(ModEntities.LIKENESS.get(), Likeness.createAttributes().build());
+        event.put(ModEntities.OUTGROWTH.get(), Outgrowth.createAttributes().build());
         event.put(ModEntities.VENT_RAT.get(), VentRat.createAttributes().build());
     }
 
