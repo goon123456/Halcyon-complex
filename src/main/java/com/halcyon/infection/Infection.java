@@ -69,7 +69,7 @@ public final class Infection {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) return;
         float level = get(player);
         if (level <= 0f || player.tickCount % 20 != 0) return;
-        if (!immune(player)) {
+        if (!immune(player) && !com.halcyon.lift.Escape.watching(player)) {
             level = Math.min(1f, level + 1f / (MINUTES * 60f));
             set(player, level);
             if (level >= 1f) {

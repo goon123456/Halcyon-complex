@@ -112,6 +112,10 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(FlashlightItem::onTick);
         NeoForge.EVENT_BUS.addListener(Lifts::onTick);
         NeoForge.EVENT_BUS.addListener(Lifts::onStop);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.lift.Meltdown::onJoin);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.lift.Escape::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.lift.Escape::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.lift.Escape::onLeave);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onChunk);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onStop);
@@ -214,6 +218,8 @@ public class Halcyon {
         registrar.playToClient(com.halcyon.network.HeldPayload.TYPE, com.halcyon.network.HeldPayload.CODEC, (payload, context) -> com.halcyon.facility.Annex.held(payload.pos()));
         registrar.playToClient(LiftPayload.TYPE, LiftPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.LiftRide.on(p)));
+        registrar.playToClient(com.halcyon.network.AnnexEndPayload.TYPE, com.halcyon.network.AnnexEndPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.Daylight.on(p)));
         registrar.playToServer(LiftArrivedPayload.TYPE, LiftArrivedPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> Lifts.arrived((net.minecraft.server.level.ServerPlayer) c.player())));
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);

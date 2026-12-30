@@ -147,6 +147,7 @@ public final class Annex extends SavedData {
     public static boolean fuse(Player player, BlockPos pos) {
         Zone zone = zone(player.level(), pos);
         if (zone == null) return false;
+        if (zone instanceof Place place && place.floor == Ruin.WORKS && zone.powered()) return Ruin.overload(player, place);
         if (zone.powered()) {
             player.displayClientMessage(Component.translatable("halcyon.power.running"), true);
             return true;
@@ -230,12 +231,14 @@ public final class Annex extends SavedData {
             }
         }
         Residents.tick(event.getServer());
+        Ruin.tick();
     }
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         WAVES.clear();
         LOADED.clear();
         Residents.forget();
+        Ruin.forget();
     }
 
     // ---- nobody digs their way round a lock

@@ -66,7 +66,7 @@ public final class Walk {
         queue.enqueue(from.asLong());
         reached.add(from.asLong());
         while (!queue.isEmpty()) {
-            long at = queue.dequeueLong();
+            long at = last = queue.dequeueLong();
             if (floats(at) || floats(BlockPos.offset(at, 0, -1, 0))) for (int dy : new int[] {-1, 1}) step(queue, BlockPos.offset(at, 0, dy, 0));
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 long to = BlockPos.offset(at, d);
@@ -81,8 +81,30 @@ public final class Walk {
         }
     }
 
+    /** For lift/Meltdown: the real way from the reactor to the lift, in blocks, beside what Ruin takes it for. */
+    public static int race(int layouts) {
+        for (int i = 0; i < layouts; i++) {
+            Underground u = new Underground(i * 7919L + 13);
+            Walk walk = new Walk(u);
+            walk.far = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
+            BlockPos box = u.things.breakers[Ruin.WORKS], from = null;
+            for (BlockPos p : BlockPos.betweenClosed(box.offset(-1, 0, -1), box.offset(1, 0, 1))) if (walk.fits(p.asLong()) && walk.stands(p.asLong())) from = p.immutable();
+            if (from == null) { Halcyon.LOGGER.info("RACE WRONG {} nowhere to stand", i); continue; }
+            walk.go(from);
+            int far = Direction.Plane.HORIZONTAL.stream().mapToInt(side -> walk.far.getOrDefault(new BlockPos(side.getStepX() * 4, Underground.HEIGHTS[0], side.getStepZ() * 4).asLong(), 9999)).min().orElse(9999);
+            Halcyon.LOGGER.info("RACE {}: {} blocks, taken for {}, {} seconds", i, far, Ruin.way(u), Ruin.seconds(u));
+        }
+        return layouts;
+    }
+
+    private it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap far;
+    private long last;
+
     private void step(LongArrayFIFOQueue queue, long at) {
-        if (fits(at) && stands(at) && reached.add(at)) queue.enqueue(at);
+        if (fits(at) && stands(at) && reached.add(at)) {
+            queue.enqueue(at);
+            if (far != null) far.put(at, far.get(last) + 1);
+        }
     }
 
     /** Starts with nothing, and only goes on through doors that what has been found by then would open. */

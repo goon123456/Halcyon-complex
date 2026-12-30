@@ -1,0 +1,55 @@
+# Tremors in a hallway, then an infected player waits in the lift until the time is up: it has to leave by itself ("where up" at y 200), and their last scene has to begin once they are under the sky.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+weather clear
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+give @s halcyon:flashlight
+wait 10
+flashlight
+halcyon annex go halls 3
+wait 160
+halcyon ending overload 25
+wait 50
+shot tremor_1
+wait 60
+shot tremor_2
+wait 60
+shot tremor_3
+wait 60
+shot tremor_4
+wait 40
+shot tremor_5
+wait 40
+shot tremor_6
+gamemode survival @s
+halcyon infection 20
+tp @s 8.5 208 8.5 -140 2
+wait 170
+shot infected_blast
+wait 60
+where car
+wait 420
+where up
+tp @s 0.5 200 0.5 180 10
+wait 70
+shot infected_060
+wait 110
+shot infected_170
+wait 50
+shot infected_220
+wait 120
+shot infected_340
+wait 100
+shot infected_after
+quit

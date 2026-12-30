@@ -61,16 +61,28 @@ final class Residents {
             if (zone != null) zones.computeIfAbsent(zone, k -> new ArrayList<>()).add(player);
         }
         zones.forEach((zone, players) -> {
+            com.halcyon.lift.Meltdown melt = Ruin.melt(zone);
+            int times = melt == null ? 0 : melt.times();
+            if (melt != null && zone instanceof Site && melt.choked(server)) return; // nothing is left there for now
             ServerLevel level = zone.level();
             String key = zone.key() + "/" + zone.slot();
             long now = level.getGameTime();
             List<Mob> here = here(zone);
             if (server.getTickCount() % 400 == 0) for (Mob mob : here) if (level.random.nextInt(3) > 0) lead(mob, players);
             Long next = NEXT.putIfAbsent(key, now + 500 + level.random.nextInt(500)); // a while to look round first
-            if (next == null || now < next || here.size() >= zone.atOnce() + players.size() / 3) return;
+            if (next == null || now < next || here.size() >= zone.atOnce() + players.size() / 3 + Ruin.more(times)) return;
             Mob mob = send(zone, players);
-            if (mob != null) NEXT.put(key, now + 500 + level.random.nextInt(700));
+            if (mob != null) NEXT.put(key, now + (long) ((500 + level.random.nextInt(700)) * Ruin.sooner(times)));
         });
+    }
+
+    /** Those at the site over some lift. */
+    static List<Mob> above(MinecraftServer server, int id) {
+        List<Mob> all = new ArrayList<>();
+        for (ServerLevel level : server.getAllLevels()) com.halcyon.lift.Lifts.get(server).sites(level, (which, lift) -> {
+            if (which == id) here(new Site(level, id, lift.subtract(Surface.LIFT))).forEach(all::add);
+        });
+        return all;
     }
 
     private static List<Mob> here(Annex.Zone zone) {
@@ -128,6 +140,7 @@ final class Residents {
             if (mob == null) return null;
             mob.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360, 0);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot.at), MobSpawnType.SPAWNER, null);
+            if (zone instanceof Site) Ruin.toughen(zone, mob); // for those below see Meltdown.onJoin
             level.addFreshEntityWithPassengers(mob);
             Halcyon.LOGGER.info("{} comes to {} at {}, {} blocks away", EntityType.getKey(type), zone.key(), spot.at, Math.round(near));
             return mob;
