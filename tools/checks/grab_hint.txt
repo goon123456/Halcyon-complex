@@ -1,5 +1,6 @@
-# Held by a creature: only its own prompt may show, never the game's "Press Left Shift to Dismount". A pig still shows it. Needs the HUD.
+# Held by a creature: only its own prompt may show, never "Press Left Shift to Dismount". A pig still shows it. Needs the HUD.
 wait 60
+wait 5
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
 gamerule doDaylightCycle false
@@ -14,25 +15,25 @@ difficulty hard
 time set 6000
 play off
 gamemode creative @s
-summon pig ~ ~ ~2 {NoAI:1b}
+summon pig ~ ~ ~2 {NoAI:1b,Tags:["ride"]}
 wait 10
-ride @s mount @e[type=pig,limit=1]
+ride @s mount @e[tag=ride,limit=1]
 wait 10
 shot grab_pig
 ride @s dismount
-kill @e[type=pig]
+kill @e[tag=ride]
 wait 80
 gamemode survival @s
 tp @s ~ 200 ~ 0 5
 damage @s 12
 summon halcyon:likeness ~ ~ ~4 {Bare:1b,Rotation:[180f,0f]}
-until HOLD 1500
+until HOLD 1000
 wait 12
 shot grab_likeness
 kill @e[type=halcyon:likeness]
 wait 100
 summon halcyon:nocturnal ~ ~ ~2.5 {Rotation:[180f,0f]}
-until HOLD 1500
+until HOLD 1000
 wait 12
 shot grab_nocturnal
 kill @e[type=halcyon:nocturnal]
@@ -44,7 +45,7 @@ time set 18000
 summon halcyon:echo ~ ~ ~15 {Rotation:[180f,0f]}
 wait 20
 fire CHEST 4
-until CARRY 1500
+until CARRY 500
 wait 6
 shot grab_echo
 kill @e[type=halcyon:echo]
@@ -52,7 +53,7 @@ wait 100
 effect give @s instant_health 1 4 true
 time set 6000
 summon halcyon:anaconda ~ ~ ~10 {Rotation:[180f,0f]}
-until JAWS 1500
+until JAWS 500
 wait 8
 shot grab_anaconda
 log
