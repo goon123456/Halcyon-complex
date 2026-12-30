@@ -41,8 +41,12 @@ log
 fire CHEST 80
 log
 gun tacz:ak47
-wait 5
-fire CHEST 80
+wait 12
+fire CHEST 60
+log
+gun tacz:ak47
+wait 12
+fire CHEST 36
 until LODGER_DEAD 5
 log
 wait 20

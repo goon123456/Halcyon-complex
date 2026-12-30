@@ -418,7 +418,10 @@ public class Lodger extends Monster {
         playSound(ModSounds.STOMACH_GULP.get(), 2, 0.8f);
     }
 
+    private static final String SPARED = "HalcyonLodgerSpared";
+
     private void letGo(boolean alive) {
+        if (alive && victim() != null) victim().getPersistentData().putLong(SPARED, level().getGameTime() + 40);
         if (level().isClientSide) return;
         Prompts.cancel(this);
         pulling.clear();
@@ -451,9 +454,17 @@ public class Lodger extends Monster {
 
     /** Nothing else gets at them. A bullet meant for it goes through to it. */
     public static void onHurt(LivingIncomingDamageEvent event) {
+        // the rest of the burst that freed them is not for them
+        if (event.getSource().getEntity() instanceof Player && event.getEntity() instanceof Player freed && freed != event.getSource().getEntity()
+                && freed.level().getGameTime() < freed.getPersistentData().getLong(SPARED)) {
+            event.setCanceled(true);
+            return;
+        }
         if (!(event.getEntity().getVehicle() instanceof Lodger l) || event.getSource().is(FOLDED) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         event.setCanceled(true);
-        if (event.getSource().getEntity() instanceof Player by && by != event.getEntity()) l.hurt(event.getSource(), event.getAmount() * 0.7f);
+        if (!(event.getSource().getEntity() instanceof Player by) || by == event.getEntity()) return;
+        l.invulnerableTime = 0;
+        l.hurt(event.getSource(), event.getAmount() * 0.85f);
     }
 
     @Override

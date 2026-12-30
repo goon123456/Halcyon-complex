@@ -38,8 +38,8 @@ until NO_LODGER 200
 log
 play off
 tp @s 8.5 200 10.7 0 5
-wait 5
-use 5
+wait 25
+use 6
 wait 10
 log
 close

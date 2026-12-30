@@ -54,9 +54,9 @@ until NO_LODGER 200
 log
 data merge block 8 200 13 {Lodger:1b}
 tp @s 8.5 200 10.7 0 5
-wait 5
 friend -1.2 -0.4
-use 5
+wait 30
+use 6
 until LODGER_HOLD 60
 wait 20
 shot lf_mine
