@@ -6,7 +6,6 @@ gamerule doDaylightCycle false
 weather clear
 time set 500
 gamemode survival @s
-halcyon annex race 6
 look 30 40
 wait 40
 halcyon ending free
@@ -67,4 +66,6 @@ wait 40
 shot carrier_370
 wait 30
 shot carrier_after
+halcyon annex race 6
+wait 300
 quit
