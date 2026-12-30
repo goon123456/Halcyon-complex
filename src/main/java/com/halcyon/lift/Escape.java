@@ -74,7 +74,7 @@ public final class Escape {
         if (!player.getPersistentData().contains(KEY)) return;
         CompoundTag tag = player.getPersistentData().getCompound(KEY);
         Meltdown melt = Lifts.get(player.server).melt(tag.getInt("Lift"));
-        if (!player.isAlive() || melt == null || player.level().dimension() == Lift.ANNEX) {
+        if (!player.isAlive() || melt == null || Lift.below(player.level())) {
             forget(player);
             return;
         }

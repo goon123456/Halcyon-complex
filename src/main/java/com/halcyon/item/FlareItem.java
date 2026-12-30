@@ -97,7 +97,7 @@ public class FlareItem extends Item {
         flare.setEnd(end(stack));
         flare.setOwner(player);
         flare.setPos(player.getX(), player.getEyeY() - 0.15, player.getZ());
-        boolean soft = player.isCrouching(); // only let go of, a step ahead
+        boolean soft = player.isShiftKeyDown(); // only let go of, a step ahead
         flare.setDeltaMovement(look.scale(soft ? 0.28 : 0.95).add(0, soft ? 0.05 : 0.12, 0).add(player.getKnownMovement().multiply(1, 0, 1)));
         level.addFreshEntity(flare);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.FLARE_THROW.get(), player.getSoundSource(), soft ? 0.25f : 0.6f, 0.95f + level.random.nextFloat() * 0.1f);

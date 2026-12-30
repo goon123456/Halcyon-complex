@@ -27,7 +27,10 @@ public final class Walk {
     /** The cells of doors that are locked. */
     private final LongOpenHashSet shut = new LongOpenHashSet();
 
+    private final Underground plan;
+
     private Walk(Underground u) {
+        plan = u;
         int r = 720;
         for (int x = -r; x <= r; x += 16) for (int z = -r; z <= r; z += 16) u.paint(x, z, (pos, state) -> blocks.put(pos.asLong(), state));
     }
@@ -67,6 +70,8 @@ public final class Walk {
         reached.add(from.asLong());
         while (!queue.isEmpty()) {
             long at = last = queue.dequeueLong();
+            for (int floor = 0; floor < Underground.FLOORS - 1; floor++) if (plan.cars[floor] != null && plan.cars[floor].asLong() == at) // the car takes them down
+                for (Direction side : Direction.Plane.HORIZONTAL) step(queue, new BlockPos(side.getStepX() * 4, Underground.HEIGHTS[floor + 1], side.getStepZ() * 4).asLong());
             if (floats(at) || floats(BlockPos.offset(at, 0, -1, 0))) for (int dy : new int[] {-1, 1}) step(queue, BlockPos.offset(at, 0, dy, 0));
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 long to = BlockPos.offset(at, d);
@@ -91,7 +96,7 @@ public final class Walk {
             for (BlockPos p : BlockPos.betweenClosed(box.offset(-2, 0, -2), box.offset(2, 0, 2))) if (walk.fits(p.asLong()) && walk.stands(p.asLong())) from = p.immutable();
             if (from == null) { Halcyon.LOGGER.info("RACE WRONG {} nowhere to stand", i); continue; }
             walk.go(from);
-            int far = Direction.Plane.HORIZONTAL.stream().mapToInt(side -> walk.far.getOrDefault(new BlockPos(side.getStepX() * 4, Underground.HEIGHTS[0], side.getStepZ() * 4).asLong(), 9999)).min().orElse(9999);
+            int far = Direction.Plane.HORIZONTAL.stream().mapToInt(side -> walk.far.getOrDefault(new BlockPos(side.getStepX() * 4, Underground.HEIGHTS[Ruin.CORE], side.getStepZ() * 4).asLong(), 9999)).min().orElse(9999);
             Halcyon.LOGGER.info("RACE {}: {} blocks, taken for {}, {} seconds", i, far, Ruin.way(u), Ruin.seconds(u));
         }
         return layouts;
@@ -147,7 +152,15 @@ public final class Walk {
             for (int i = 0; i < Underground.HEIGHTS.length; i++) if (fuses[i] >= Furnishing.FUSES[i] && things.breakers[i] != null && touched(things.breakers[i])) more |= have.add("power" + i);
         }
         for (String all : new String[] {"power0", "power1", "power2", "power3", "power4", "power5", "red_keycard", "blue_keycard", "black_keycard", "id_tag", "task1", "task2", "task3", "task4", "task5"}) if (!have.contains(all)) wrong.add("no way to get " + all + (all.startsWith("power") ? ", fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == all.charAt(5) - 48).map(f -> f.at() + " " + f.room() + " " + touched(f.at())).toList() + " breaker " + things.breakers[all.charAt(5) - 48] : ""));
-        if (!shut.isEmpty()) wrong.add("doors stay shut");
+        if (!shut.isEmpty()) {
+            StringBuilder why = new StringBuilder("doors stay shut:");
+            doors.forEach((at, needs) -> { if (shut.contains(at) || true) why.append(' ').append(BlockPos.of(at).toShortString()).append('=').append(needs); });
+            why.append(" shut");
+            shut.forEach(at -> why.append(' ').append(BlockPos.of(at).toShortString()));
+            why.append(" pieces");
+            for (Floor.Piece p : u.pieces) if (p.y() == Underground.HEIGHTS[Underground.FLOORS - 1]) why.append(' ').append(p.name()).append('@').append(p.x()).append(',').append(p.z()).append(' ').append(p.canvas().w).append('x').append(p.canvas().d).append(p.turn());
+            wrong.add(why.toString());
+        }
         shut.clear();
         return wrong;
     }
@@ -214,12 +227,24 @@ public final class Walk {
 
     /** Puts someone just inside a room, or into a hallway, looking down it. Which one, if there are several. */
     public static int visit(net.minecraft.server.level.ServerPlayer player, String name, int which) {
-        net.minecraft.server.level.ServerLevel level = player.server.getLevel(com.halcyon.lift.Lift.ANNEX);
-        if (level == null) return 0;
-        boolean there = player.level() == level;
+        boolean there = com.halcyon.lift.Lift.below(player.level());
         int id = there ? Underground.id(player.getX()) : 0, epoch = there ? Underground.epoch(player.getZ()) : 0;
-        Underground u = Underground.of(level.getSeed(), id, epoch);
+        Underground u = Underground.of(player.server.getWorldData().worldGenOptions().seed(), id, epoch);
         int[] at = null; // x, y, z, and which way to look
+        if (name.equals("car") || name.equals("incar")) { // before the doors of the car that goes down from a floor, or in it, looking at its button
+            int floor = Math.min(which, Underground.FLOORS - 2);
+            net.minecraft.server.level.ServerLevel level = player.server.getLevel(com.halcyon.lift.Lift.floor(floor));
+            BlockPos car = u.cars[floor];
+            if (level == null || car == null) return 0;
+            Direction facing = u.carFacing[floor], right = facing.getClockWise();
+            boolean in = name.equals("incar");
+            net.minecraft.world.phys.Vec3 feet = net.minecraft.world.phys.Vec3.atBottomCenterOf(car.relative(facing, in ? 0 : 5).relative(right, in ? 0 : 2));
+            net.minecraft.world.phys.Vec3 panel = net.minecraft.world.phys.Vec3.atCenterOf(in ? car.relative(right, 2).above().relative(facing, 2) : car.relative(right, 3).above().relative(facing, 4));
+            if (in) panel = panel.add(facing.getStepX() * .45, 0, facing.getStepZ() * .45); else panel = panel.add(facing.getStepX() * -.45, 0, facing.getStepZ() * -.45);
+            net.minecraft.world.phys.Vec3 look = panel.subtract(feet.add(0, 1.62, 0));
+            player.teleportTo(level, Underground.middleX(id) + feet.x, Underground.LEVEL, Underground.middleZ(epoch) + feet.z, (float) Math.toDegrees(Math.atan2(-look.x, look.z)), (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
+            return 1;
+        }
         if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump")) {
             List<BlockPos> all = new ArrayList<>();
             if (name.equals("find")) for (Furnishing.Find f : u.things.finds) { all.add(f.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK find {} is {} on floor {}", which, f.item(), f.floor()); }
@@ -244,7 +269,10 @@ public final class Walk {
                 BlockPos stand = to.relative(side, r).above(y);
                 if (u.at(stand.getX(), stand.getY() - 1, stand.getZ()) instanceof BlockState floor && floor.isAir() || !(u.at(stand.getX(), stand.getY(), stand.getZ()) instanceof BlockState a && a.isAir() && u.at(stand.getX(), stand.getY() + 1, stand.getZ()) instanceof BlockState b && b.isAir())) continue;
                 net.minecraft.world.phys.Vec3 feet = net.minecraft.world.phys.Vec3.atBottomCenterOf(stand), look = net.minecraft.world.phys.Vec3.atCenterOf(to).subtract(feet.add(0, 1.62, 0));
-                player.teleportTo(level, Underground.middleX(id) + feet.x, feet.y, Underground.middleZ(epoch) + feet.z, (float) Math.toDegrees(Math.atan2(-look.x, look.z)), (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
+                int floor = floor(stand.getY());
+                net.minecraft.server.level.ServerLevel level = player.server.getLevel(com.halcyon.lift.Lift.floor(floor));
+                if (level == null) return 0;
+                player.teleportTo(level, Underground.middleX(id) + feet.x, Underground.realY(stand.getY(), floor), Underground.middleZ(epoch) + feet.z, (float) Math.toDegrees(Math.atan2(-look.x, look.z)), (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
                 return 1;
             }
             return 0;
@@ -261,13 +289,21 @@ public final class Walk {
             if (!all.isEmpty()) at = all.get(which % all.size());
         }
         if (at == null) return 0;
-        player.teleportTo(level, Underground.middleX(id) + at[0] + .5, at[1], Underground.middleZ(epoch) + at[2] + .5, Direction.from2DDataValue(at[3]).toYRot(), 4);
+        int floor = floor(at[1]);
+        net.minecraft.server.level.ServerLevel level = player.server.getLevel(com.halcyon.lift.Lift.floor(floor));
+        if (level == null) return 0;
+        player.teleportTo(level, Underground.middleX(id) + at[0] + .5, Underground.realY(at[1], floor), Underground.middleZ(epoch) + at[2] + .5, Direction.from2DDataValue(at[3]).toYRot(), 4);
         return 1;
+    }
+
+    /** Which floor a height of the plan belongs to. */
+    private static int floor(int y) {
+        return Math.clamp((Underground.HEIGHTS[0] - y + 20) / 40, 0, Underground.FLOORS - 1);
     }
 
     /** One line for each piece, and then every block of floor: 0 rock, 1 something in the way, 2 free, and which piece it belongs to. */
     public static int map(net.minecraft.commands.CommandSourceStack source) {
-        boolean there = source.getLevel().dimension() == com.halcyon.lift.Lift.ANNEX; // the one they stand in, or else the first there was
+        boolean there = com.halcyon.lift.Lift.below(source.getLevel()); // the one they stand in, or else the first there was
         Underground u = Underground.of(source.getLevel().getSeed(), there ? Underground.id(source.getPosition().x) : 0, there ? Underground.epoch(source.getPosition().z) : 0);
         Walk walk = new Walk(u);
         StringBuilder out = new StringBuilder();

@@ -509,5 +509,9 @@
   "subtitles.halcyon.flare.burn": "Flare hisses",
   "subtitles.halcyon.flare.throw": "Flare is thrown",
   "subtitles.halcyon.flare.land": "Flare clatters",
-  "subtitles.halcyon.flare.out": "Flare dies"
+  "subtitles.halcyon.flare.out": "Flare dies",
+  "halcyon.lift.surface": "the surface",
+  "halcyon.lift.floor": "floor %s, %s",
+  "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
+  "block.halcyon.lift_seat": "Fold-Down Seat"
 }

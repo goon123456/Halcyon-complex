@@ -29,10 +29,40 @@ import net.minecraft.world.phys.AABB;
  * The two ends are the same to the block and face the same way, so that nobody can tell when they are moved from one to the other.
  */
 public record Lift(ServerLevel level, BlockPos middle, Direction facing) {
-    public static final ResourceKey<Level> ANNEX = ResourceKey.create(Registries.DIMENSION, Halcyon.id("annex"));
+    /** Every floor of the Annex is a dimension of its own, halcyon:annex_0 and so on down. */
+    public static ResourceKey<Level> floor(int floor) {
+        return ResourceKey.create(Registries.DIMENSION, Halcyon.id("annex_" + floor));
+    }
+
+    /** Which floor a dimension is, or -1 if it is none. */
+    public static int index(@javax.annotation.Nullable Level level) {
+        if (level == null) return -1;
+        net.minecraft.resources.ResourceLocation name = level.dimension().location();
+        if (!name.getNamespace().equals(Halcyon.MODID) || !name.getPath().startsWith("annex_")) return -1;
+        try {
+            return Integer.parseInt(name.getPath().substring(6));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * Whether this is a floor of the Annex. Ask this, and never look at the dimension yourself: every floor has one of its own.
+     */
+    public static boolean below(@javax.annotation.Nullable Level level) {
+        return index(level) >= 0;
+    }
     /** How far the room in front reaches: the far face of its last wall. */
     static final int REACH = 13;
     private static final int[][] LAMPS = {{-2, -1}, {-2, 1}, {2, -1}, {2, 1}};
+
+    /** Where people sit: right and forward of the middle. */
+    static final int[][] SEATS = {{-2, -1}, {2, -1}, {-2, 0}, {2, 0}, {-2, 1}, {2, 1}, {-1, -2}, {1, -2}, {0, -2}};
+
+    /** Whoever sits there looks to the middle of the car. */
+    Direction seatFacing(int[] seat) {
+        return seat[1] == -2 ? facing : seat[0] < 0 ? facing.getClockWise() : facing.getCounterClockWise();
+    }
 
     BlockPos at(int right, int up, int forward) {
         return middle.relative(facing.getClockWise(), right).above(up).relative(facing, forward);
@@ -86,7 +116,8 @@ public record Lift(ServerLevel level, BlockPos middle, Direction facing) {
         put(0, 3, 2, on(ModBlocks.ALARM_LIGHT.get().defaultBlockState(), AttachFace.WALL, facing.getOpposite()));
         put(-2, 1, 2, ModBlocks.ANNEX_SIGN.get().defaultBlockState().setValue(AnnexSign.FACING, facing.getOpposite()).setValue(AnnexSign.SIGN, 5));
         put(-2, 1, 0, ModBlocks.BLOODY_HANDPRINTS.get().defaultBlockState().setValue(MultifaceBlock.getFaceProperty(facing.getCounterClockWise()), true));
-        put(1, 0, -1, ModBlocks.BLOOD_SPLATTER.get().defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.DOWN), true));
+        put(1, 0, 0, ModBlocks.BLOOD_SPLATTER.get().defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.DOWN), true));
+        for (int[] s : SEATS) put(s[0], 0, s[1], ModBlocks.LIFT_SEAT.get().defaultBlockState().setValue(com.halcyon.deco.Prop.FACING, seatFacing(s)));
         wire(true, id);
         if (door() == null) {
             Direction in = facing.getOpposite();
@@ -98,7 +129,7 @@ public record Lift(ServerLevel level, BlockPos middle, Direction facing) {
 
     /** Where {@link #car} puts something that is not a wall. */
     private static boolean fitting(int r, int u, int f) {
-        return u == 3 && (Math.abs(r) == 2 && Math.abs(f) == 1 || r == 0 && f == 2) || u == 1 && (Math.abs(r) == 2 && f == 2 || r == -2 && f == 0) || u == 0 && r == 1 && f == -1;
+        return u == 0 && (Math.abs(r) == 2 && Math.abs(f) <= 1 || f == -2 && Math.abs(r) <= 1) || u == 3 && (Math.abs(r) == 2 && Math.abs(f) == 1 || r == 0 && f == 2) || u == 1 && (Math.abs(r) == 2 && f == 2 || r == -2 && f == 0) || u == 0 && r == 1 && f == 0;
     }
 
     private void wire(boolean inside, int id) {
