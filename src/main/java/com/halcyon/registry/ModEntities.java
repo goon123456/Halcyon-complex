@@ -113,5 +113,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.halcyon.entity.Lodger::new, MobCategory.MONSTER)
                     .sized(0.8f, 1.85f).eyeHeight(1.6f).noSave().clientTrackingRange(8).updateInterval(1).build("lodger"));
 
+    /** Sits in a safe room and sells things. As wide as a doorway, and it never moves. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Quartermaster>> QUARTERMASTER = ENTITIES.register("quartermaster",
+            () -> EntityType.Builder.of(com.halcyon.entity.Quartermaster::new, MobCategory.MISC)
+                    .sized(1.3f, 2.1f).eyeHeight(1.8f).fireImmune().clientTrackingRange(6).updateInterval(20).build("quartermaster"));
+
     private ModEntities() {}
 }

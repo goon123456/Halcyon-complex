@@ -1,0 +1,101 @@
+# The Quartermaster: shut and open, the shop, buying, selling, nothing for the poor, and what comes of hitting it.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 6000
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill 2 199 2 15 199 14 halcyon:annex_floor
+fill 2 200 14 15 203 14 halcyon:annex_tiles
+fill 2 200 2 2 203 14 halcyon:annex_tiles
+fill 15 200 2 15 203 14 halcyon:annex_tiles
+fill 2 204 2 15 204 14 halcyon:annex_ceiling
+setblock 8 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 12 203 10 halcyon:fluorescent_light[face=ceiling]
+tp @s 8.5 200 10.5 0 5
+gamemode survival
+clear @s
+gun tacz:ak47
+wait 10
+halcyon merchant 60
+halcyon merchant 60
+wait 10
+hud off
+tp @s 8.5 200 4.5 0 5
+wait 50
+shop
+tp @s 6.9 200 6.4 -25 3
+wait 6
+shot m_shut
+tp @s 8.5 200 10.2 0 8
+wait 60
+shop
+shot m_open
+tp @s 6.8 200 10.9 -45 10
+wait 30
+shot m_side
+tp @s 7.9 200 11.6 -18 12
+wait 30
+shot m_close
+hud on
+tp @s 8.5 200 9.8 0 5
+give @s halcyon:gold_tooth 3
+give @s halcyon:jar_of_teeth 1
+give @s halcyon:beating_heart 1
+give @s halcyon:copper_wire 5
+wait 10
+talk
+wait 25
+shot s_shop
+press 0
+wait 9
+shot s_poor
+wait 30
+halcyon points 2000
+talk
+wait 8
+press 0
+wait 10
+shot s_give1
+wait 12
+shot s_give2
+wait 20
+press 3
+wait 30
+shop
+log
+sellall
+wait 16
+shot s_eat1
+wait 10
+shot s_eat2
+wait 35
+shop
+shot s_after
+closescreen
+wait 5
+hud off
+fire CHEST 6
+wait 14
+shot m_cower
+shop
+talk
+wait 5
+wait 210
+data merge entity @e[type=halcyon:quartermaster,limit=1] {Depth:0.2f}
+kill @s
+wait 30
+respawn
+wait 20
+gamemode creative
+tp @s 8.5 200 9.8 0 5
+wait 20
+shop
+log
+quit

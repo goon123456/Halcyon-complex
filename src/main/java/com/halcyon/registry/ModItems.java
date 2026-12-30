@@ -5,6 +5,7 @@ import com.halcyon.infection.CureItem;
 import com.halcyon.infection.SolventItem;
 import com.halcyon.item.FlashlightItem;
 import com.halcyon.item.RadioItem;
+import com.halcyon.trade.Scrap;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -67,6 +68,15 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> LODGER_EGG = ITEMS.register("lodger_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.LODGER, 0xB59F90, 0x6B1513, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> QUARTERMASTER_EGG = ITEMS.register("quartermaster_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.QUARTERMASTER, 0xC9A27C, 0x4A5648, new Item.Properties()));
+
+    /** Good for points, see trade/Scrap.java. */
+    public static final java.util.Map<Scrap, DeferredItem<Scrap.Thing>> SCRAP = new java.util.EnumMap<>(Scrap.class);
+    static {
+        for (Scrap s : Scrap.values()) SCRAP.put(s, ITEMS.register(s.id(), () -> new Scrap.Thing(s)));
+    }
+
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(INKHOUND_EGG);
@@ -86,6 +96,7 @@ public final class ModItems {
             event.accept(VENT_RAT_EGG);
             event.accept(FROST_EGG);
             event.accept(LODGER_EGG);
+            event.accept(QUARTERMASTER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
@@ -100,7 +111,10 @@ public final class ModItems {
             event.accept(TISSUE_SAMPLE);
             event.accept(REACTOR_KEY);
         }
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.accept(LACQUER_SAMPLE);
+            SCRAP.values().forEach(event::accept);
+        }
     }
 
     private ModItems() {}

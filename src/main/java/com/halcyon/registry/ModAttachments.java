@@ -34,5 +34,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Integer>> RADIO = ATTACHMENTS.register("radio",
             () -> AttachmentType.builder(() -> 0).sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** What the Quartermaster owes somebody for scrap. Their own, and dying does not lose it. */
+    public static final Supplier<AttachmentType<Integer>> POINTS = ATTACHMENTS.register("points",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
+
     private ModAttachments() {}
 }

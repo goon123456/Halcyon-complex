@@ -104,6 +104,13 @@ public final class HalcyonCommand {
                             return 1;
                         }))
                         .then(Commands.literal("map").executes(c -> com.halcyon.facility.Walk.map(c.getSource()))))
+                .then(Commands.literal("points").then(Commands.argument("points", IntegerArgumentType.integer(0)).executes(c -> { // for the Quartermaster
+                    int points = IntegerArgumentType.getInteger(c, "points");
+                    c.getSource().getPlayerOrException().setData(com.halcyon.registry.ModAttachments.POINTS, points);
+                    c.getSource().sendSuccess(() -> Component.translatable("commands.halcyon.points", points), false);
+                    return points;
+                })))
+                .then(Commands.literal("merchant").executes(c -> merchant(c.getSource(), 50)).then(Commands.argument("depth", IntegerArgumentType.integer(0, 100)).executes(c -> merchant(c.getSource(), IntegerArgumentType.getInteger(c, "depth")))))
                 .then(ending())
                 .then(Commands.literal("surface").executes(c -> { // the whole site, its gate a little ahead to the south
                     ServerPlayer player = c.getSource().getPlayerOrException();
@@ -130,6 +137,13 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.lift.roof"), false);
                             return 1;
                         }))));
+    }
+
+    /** /halcyon merchant [DEPTH]: three blocks ahead, looking back at whoever asks. The depth is in percent, 0 for the top floor. */
+    private static int merchant(CommandSourceStack source, int depth) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        com.halcyon.entity.Quartermaster.keep(player.serverLevel(), player.blockPosition().relative(player.getDirection(), 3), player.getDirection().getOpposite(), depth / 100f);
+        return 1;
     }
 
     private static int fit(CommandSourceStack source, Collection<ServerPlayer> players, Fits.Fit kind) {

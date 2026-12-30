@@ -140,6 +140,12 @@ public final class Annex extends SavedData {
         return found[0];
     }
 
+    /** How far down somewhere is: 0 on the top floor, 1 on the bottom one, and 0 anywhere else. */
+    public static float depth(Level level, BlockPos pos) {
+        Place place = place(level, pos);
+        return place == null ? 0 : place.floor() / (float) (Underground.HEIGHTS.length - 1);
+    }
+
     public static boolean powered(Level level, BlockPos pos) {
         Zone zone = zone(level, pos);
         return zone == null || zone.powered();

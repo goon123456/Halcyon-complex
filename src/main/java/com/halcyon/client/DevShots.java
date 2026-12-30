@@ -30,7 +30,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "film name|off", "log", "lights", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
- * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "talk", "shop", "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
@@ -435,6 +435,21 @@ final class DevShots {
                     } else Halcyon.LOGGER.info("CHECK press found nothing on {}", mc.screen);
                 }
                 case "close" -> { if (mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer(); }
+                case "talk" -> { // right-click the nearest Quartermaster. "talk hit" strikes it instead
+                    mc.level.getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, mc.player.getBoundingBox().inflate(6)).stream().findFirst().ifPresent(q -> {
+                        if (w.length > 1) mc.gameMode.attack(mc.player, q);
+                        else mc.gameMode.interact(mc.player, q, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    });
+                }
+                case "shop" -> server.execute(() -> { // shop: a line about what the nearest one has
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    for (var q : me.level().getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, me.getBoundingBox().inflate(32)))
+                        Halcyon.LOGGER.info("CHECK shop open {} cowers {} at {} yaw {} points {} {}", q.opened(), q.cowers(), q.position(), q.getYRot(), me.getData(com.halcyon.registry.ModAttachments.POINTS), q.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getList("Offers", 10));
+                });
+                case "sellall" -> { // the last button of the shop
+                    if (mc.screen != null && mc.screen.children().getLast() instanceof net.minecraft.client.gui.components.AbstractButton b) mc.screen.mouseClicked(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0, 0);
+                }
+                case "closescreen" -> { if (mc.screen != null) mc.screen.onClose(); }
                 case "redraw" -> mc.levelRenderer.allChanged();
                 case "quit" -> mc.stop();
                 default -> server.execute(() -> server.getCommands().performPrefixedCommand(
