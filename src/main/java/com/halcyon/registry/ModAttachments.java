@@ -30,5 +30,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Long>> FIT = ATTACHMENTS.register("fit",
             () -> AttachmentType.builder(() -> 0L).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
 
+    /** What their own radio is doing, for their own screen. See item/RadioState.java. */
+    public static final Supplier<AttachmentType<Integer>> RADIO = ATTACHMENTS.register("radio",
+            () -> AttachmentType.builder(() -> 0).sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
     private ModAttachments() {}
 }

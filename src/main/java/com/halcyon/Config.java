@@ -5,7 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Settings that belong to the world and not to the screen. In multiplayer the server's copy counts. */
 public final class Config {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.DoubleValue REACTION_TIME, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED;
+    public static final ModConfigSpec.DoubleValue REACTION_TIME, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE;
     public static final ModConfigSpec.BooleanValue LIKENESS_TALKS;
     public static final ModConfigSpec.BooleanValue VENT_RATS, LODGERS;
 
@@ -14,6 +14,7 @@ public final class Config {
         REACTION_TIME = b.comment("How long you get for each timed prompt. 1 is normal, 2 is twice as long.").defineInRange("reactionTime", 1.0, 0.5, 3);
         SPRINT_SECONDS = b.comment("How many seconds you can sprint before you are out of breath. 0 is no limit.").defineInRange("sprintSeconds", 10.0, 0, 120);
         VOICE_REACH = b.comment("How far creatures hear you talk in Simple Voice Chat. 1 is normal, 2 is twice as far (60 blocks at most), 0 turns it off.").defineInRange("voiceReach", 1.0, 0, 2);
+        RADIO_RANGE = b.comment("How far radios reach, in blocks. From halfway there the voice breaks up more and more.").defineInRange("radioRange", 2000.0, 50, 100000);
         CREATURE_SPEED = b.comment("How fast creatures come after you. 1 is normal: walking never gets you away from one. At 0.7 most of them are slower than a walk.").defineInRange("creatureSpeed", 1.0, 0.5, 1.5);
         LIKENESS_TALKS = b.comment("Whether a Likeness repeats, to whoever it is following, things that the player it looks like has said in the chat.").define("likenessTalks", true);
         VENT_RATS = b.comment("Whether rats turn up by themselves in vent ducts of eight blocks or more.").define("ventRats", true);
