@@ -1,0 +1,41 @@
+# Fracture Point (needs -Pfracture). The Rosemaw's breath against a gas mask, whose filter runs out while it holds them.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+halcyon infection 0
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+# in the trinket slot, not the head
+curios replace mask 0 @s with packengine:fracturepoint_ratnik_pmk-4[custom_data={FilterLeft:9}]
+summon halcyon:rosemaw ~ ~ ~10 {Rotation:[180f,0f]}
+look 180 0
+until BREATHE 600
+log
+wait 116
+log
+play wrong
+look 0 0
+until BLOOM 60
+until OPEN 100
+wait 4
+log
+until HOLD 300
+wait 20
+log
+wait 40
+shot fp_mask_spent
+log
+wait 40
+log
+quit

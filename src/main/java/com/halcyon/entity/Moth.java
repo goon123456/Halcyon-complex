@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
+import com.halcyon.compat.GasMask;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pursuit;
 import com.halcyon.infection.Infection;
@@ -412,7 +413,7 @@ public class Moth extends Monster {
             setYBodyRot(getYRot());
             setYHeadRot(getYRot());
             target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
-            if (stateTicks % 10 == 0 && target instanceof ServerPlayer player) Infection.add(player, 0.02f);
+            if (stateTicks % 10 == 0 && target instanceof ServerPlayer player && !GasMask.filters(player)) Infection.add(player, 0.02f);
             if (stateTicks % 4 == 0) dust(ModParticles.MOTE.get(), target.getX(), target.getY() + 1.5, target.getZ(), 3, 0.35, 0.3, 0);
         }
 
@@ -627,7 +628,7 @@ public class Moth extends Monster {
             cloudTicks--;
             if (cloudTicks % 6 == 0) dust(ModParticles.HAZE.get(), cloud.x, cloud.y, cloud.z, 1, 0.9, 0.6, 0.005);
             if (cloudTicks % 10 == 0) for (Player p : level().players())
-                if (p instanceof ServerPlayer player && player.isAlive() && player.getEyePosition().distanceToSqr(cloud) < 2.4 * 2.4) Infection.add(player, 0.004f);
+                if (p instanceof ServerPlayer player && player.isAlive() && player.getEyePosition().distanceToSqr(cloud) < 2.4 * 2.4 && !GasMask.filters(player)) Infection.add(player, 0.004f);
         }
     }
 

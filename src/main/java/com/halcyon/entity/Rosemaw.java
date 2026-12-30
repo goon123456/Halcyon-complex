@@ -1,6 +1,7 @@
 package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
+import com.halcyon.compat.GasMask;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pulse;
 import com.halcyon.hunt.Pursuit;
@@ -345,7 +346,7 @@ public class Rosemaw extends Monster {
             }
             creep(target, target.position().add(Vec3.directionFromRotation(0, target.getYRot()).scale(-1.0)));
             if (stateTicks % 46 == 8) playSound(ModSounds.ROSEMAW_BREATH.get(), 0.32f, 0.95f + random.nextFloat() * 0.1f);
-            if (stateTicks > 20 && stateTicks % 10 == 0 && target instanceof ServerPlayer player) {
+            if (stateTicks > 20 && stateTicks % 10 == 0 && target instanceof ServerPlayer player && !GasMask.filters(player)) {
                 Infection.add(player, 0.005f);
                 Scent.breathe(player, Rosemaw.this, 1, 60);
             }
@@ -377,7 +378,7 @@ public class Rosemaw extends Monster {
             Vec3 dir = Vec3.directionFromRotation(0, getYRot());
             for (int i = 1; i <= 3; i++) dust(ModParticles.HAZE.get(), getX() + dir.x * i, getY() + 1.55, getZ() + dir.z * i, 4, 0.25 * i, 0.25, 0.01);
             dust(ModParticles.MOTE.get(), getX() + dir.x * 1.6, getY() + 1.55, getZ() + dir.z * 1.6, 40, 0.8, 0.5, 0.03);
-            if (!heldBreath && distanceToSqr(target) < 5 * 5 && hasLineOfSight(target) && target instanceof ServerPlayer player) {
+            if (!heldBreath && distanceToSqr(target) < 5 * 5 && hasLineOfSight(target) && target instanceof ServerPlayer player && !GasMask.filters(player, 5)) {
                 Infection.add(player, 0.05f);
                 Scent.breathe(player, Rosemaw.this, 2, 200);
             }
@@ -455,7 +456,7 @@ public class Rosemaw extends Monster {
             setYBodyRot(getYRot());
             setYHeadRot(getYRot());
             target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
-            if (stateTicks % 10 == 0 && target instanceof ServerPlayer player) {
+            if (stateTicks % 10 == 0 && target instanceof ServerPlayer player && !GasMask.filters(player)) {
                 Infection.add(player, 0.018f);
                 Scent.breathe(player, Rosemaw.this, stateTicks > 40 ? 3 : 2, 120);
             }
