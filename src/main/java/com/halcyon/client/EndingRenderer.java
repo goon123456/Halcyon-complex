@@ -96,7 +96,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             super.render(ending, yaw, partial, stack, buffers, light);
             return;
         }
-        boolean flaying = scene.kind == Kind.FLAY;
+        boolean flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
         if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
             hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
@@ -104,7 +104,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (flaying) scene.peel(hide.rest, v, t);
             });
         }
-        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT)
+        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless)
             flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> { if (melting) scene.run(flayed.made(), v, t, true); });
         if (melting && t > Ending.FLESH) bones(pose, at, buffers, light, headless);
         for (LastMoments.Stump s : scene.stumps(t)) {

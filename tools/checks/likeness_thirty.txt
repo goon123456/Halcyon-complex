@@ -1,0 +1,47 @@
+# The 30 blocks: with the real one 25 blocks away it does not dare, at 40 it does, and when they come back to 25 it cannot keep the shape. Last with nobody else playing.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 6000
+play off
+effect give @s resistance 1000 4 true
+friend 25 0
+wait 10
+summon halcyon:likeness ~-18 ~ ~18 {Sated:4000}
+wait 40
+log
+tp @e[type=halcyon:likeness] ~ ~-60 ~
+friend 0 -29
+wait 5
+summon halcyon:likeness ~ ~ ~12 {Rotation:[180f,0f]}
+wait 20
+log
+tp @e[type=halcyon:likeness] ~ ~-60 ~
+friend 0 -40
+wait 5
+summon halcyon:likeness ~ ~ ~14 {Rotation:[180f,0f]}
+wait 14
+log
+friend 0 -25
+wait 14
+log
+shot likeness_caught
+until CHASE 100
+log
+tp @e[type=halcyon:likeness] ~ ~-60 ~
+friend off
+wait 10
+summon halcyon:likeness ~ ~ ~8 {Rotation:[180f,0f]}
+wait 20
+log
+shot likeness_self
+quit

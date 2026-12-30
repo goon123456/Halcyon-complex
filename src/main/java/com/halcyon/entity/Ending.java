@@ -56,7 +56,9 @@ public class Ending extends Entity {
         /** Whatever swallowed them: skin first, their face last, and then what is left comes up again. */
         DIGEST(246, 2),
         /** The Guise: down the back, and then off over the front, like a shirt. */
-        FLAY(172, 0.78);
+        FLAY(172, 0.78),
+        /** The Likeness: their face goes in between the doors of its chest, and stays there. */
+        FACE(166, 0.80);
 
         public final int length;
         private final double far;
@@ -85,6 +87,9 @@ public class Ending extends Entity {
     public static final int STRIPPED = 70, UNDER = 128, OUT = 150, VOMIT = 190;
     // FLAY: the claws go in at the neck, it starts to come away, it is off, and what is left reaches the floor. art/creatures/guise.py has the same
     public static final int SLIT = 14, PEEL = 44, OFF = 92, DROPPED = 104;
+
+    // FACE: the doors shut on them, twice more, the face comes off, the rest reaches the floor, and it tries the face on. art/creatures/likeness.py has the same
+    public static final int SHUT = 18, CHEW = 36, CHEW_AGAIN = 54, FACE_OFF = 78, FACE_DOWN = 94, TRY_ON = 118;
 
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
@@ -203,6 +208,7 @@ public class Ending extends Entity {
             case MAUL -> maul(server);
             case DIGEST -> digest(server);
             case FLAY -> flay(server);
+            case FACE -> face(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -217,6 +223,7 @@ public class Ending extends Entity {
             case MAUL -> 0.5;
             case DIGEST -> 0.27;
             case FLAY -> -0.35;
+            case FACE -> -0.62;
         };
         if (!Corpses.cover(corpse, this, out(0, 0, middle), getYRot())) corpse = null;
     }
@@ -394,6 +401,34 @@ public class Ending extends Entity {
         }
         if (age == DROPPED + 16) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 1.05f); // they are not as dead as they should be
         if (age == DROPPED + 24) sound(ModSounds.GUISE_CALL.get(), 1.5f, 1);
+    }
+
+    private void face(ServerLevel server) {
+        if (age == 2) voice(this, ModSounds.ENDING_SCREAM.get(), 2.4f, 1.05f);
+        if (age == 4) sound(ModSounds.LIKENESS_BREATH.get(), 2f, 0.8f);
+        if (age == SHUT || age == CHEW || age == CHEW_AGAIN) {
+            sound(ModSounds.GORE_CRUNCH.get(), 2f, age == SHUT ? 1 : 0.88f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.85f);
+            if (age != CHEW_AGAIN) voice(this, ModSounds.ENDING_SQUEEZED.get(), 2.2f, age == SHUT ? 1.12f : 0.95f); // from inside
+            for (int s = -1; s <= 1; s += 2) bleed(server, out(s * 0.27, 1.45, 0.48), s * 0.45, 0.25, -0.35, age == SHUT ? 16 : 10);
+            gore(age == SHUT ? 0.6f : 0.1f);
+        }
+        if (age > SHUT && age < FACE_OFF && age % 5 == 0) bleed(server, out(random.nextGaussian() * 0.1, 1.25, 0.5), 0, -0.3, -0.05, 4);
+        if (age == CHEW_AGAIN + 6) sound(ModSounds.GORE_STRETCH.get(), 1.8f, 1.05f);
+        if (age == FACE_OFF - 12) sound(ModSounds.ENDING_PEEL.get(), 1.8f, 1.15f);
+        if (age == FACE_OFF) {
+            sound(ModSounds.GORE_TEAR.get(), 2.2f, 1.1f);
+            voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1);
+            bleed(server, out(0, 1.45, 0.45), 0, 0.3, -0.7, 30);
+        }
+        if (age == FACE_DOWN) {
+            sound(ModSounds.GORE_DROP.get(), 1.3f, 1);
+            bleed(server, out(0, 0.35, -1.1), 0, 0.4, 0, 14);
+        }
+        if (age > FACE_DOWN && age < TRY_ON + 20 && age % 7 == 0) bleed(server, out(0, 0.35, -1.1), random.nextGaussian() * 0.12, 0.3, random.nextGaussian() * 0.12, 4);
+        if (age == FACE_DOWN + 10) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 0.95f);
+        if (age == TRY_ON) sound(ModSounds.LIKENESS_DRESS.get(), 1.6f, 1.1f);
+        if (age == TRY_ON + 14) sound(ModSounds.LIKENESS_CALL.get(), 1.8f, 1);
     }
 
     /** Afterwards only a little haze shows that it is not for ever. */

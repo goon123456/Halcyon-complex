@@ -9,6 +9,7 @@ import com.halcyon.entity.Ending;
 import com.halcyon.entity.Glutton;
 import com.halcyon.entity.Gullet;
 import com.halcyon.entity.Guise;
+import com.halcyon.entity.Likeness;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Nocturnal;
@@ -89,6 +90,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Infection::onChangeDimension);
         NeoForge.EVENT_BUS.addListener(Noise::onGameEvent);
         NeoForge.EVENT_BUS.addListener(Noise::onChat);
+        NeoForge.EVENT_BUS.addListener(Likeness::onChat);
+        NeoForge.EVENT_BUS.addListener(Likeness::onLogout);
         NeoForge.EVENT_BUS.addListener(Pulse::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Crawl::onTick);
         NeoForge.EVENT_BUS.addListener(FlashlightItem::onTick);
@@ -126,6 +129,7 @@ public class Halcyon {
         event.put(ModEntities.GULLET.get(), Gullet.createAttributes().build());
         event.put(ModEntities.GLUTTON.get(), Glutton.createAttributes().build());
         event.put(ModEntities.GUISE.get(), Guise.createAttributes().build());
+        event.put(ModEntities.LIKENESS.get(), Likeness.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -153,6 +157,8 @@ public class Halcyon {
                 Swallower::canSpawn, RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.GUISE.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Guise::canSpawnInTheOpen, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.LIKENESS.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Likeness::canSpawnBelow, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     private static void onPayloads(RegisterPayloadHandlersEvent event) {

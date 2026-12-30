@@ -324,5 +324,17 @@
   "key.categories.halcyon": "Halcyon Annex",
   "subtitles.halcyon.vent.crawl": "Metal booms",
   "subtitles.halcyon.vent.cover": "Vent cover rattles",
-  "subtitles.halcyon.flashlight": "Flashlight clicks"
+  "subtitles.halcyon.flashlight": "Flashlight clicks",
+  "entity.halcyon.likeness": "Likeness",
+  "item.halcyon.likeness_spawn_egg": "Likeness Spawn Egg",
+  "death.attack.halcyon.defaced": "%1$s lost their face to a %2$s",
+  "subtitles.halcyon.likeness.reveal": "A face splits open",
+  "subtitles.halcyon.likeness.growl": "Several throats at once",
+  "subtitles.halcyon.likeness.breath": "Breathing, not from the mouth",
+  "subtitles.halcyon.likeness.call": "Likeness tries your voice",
+  "subtitles.halcyon.likeness.strike": "Too many fingers cut the air",
+  "subtitles.halcyon.likeness.hurt": "Likeness shrieks",
+  "subtitles.halcyon.likeness.death": "Likeness dies",
+  "subtitles.halcyon.likeness.step": "Bare feet slap",
+  "subtitles.halcyon.likeness.dress": "A face closes"
 }

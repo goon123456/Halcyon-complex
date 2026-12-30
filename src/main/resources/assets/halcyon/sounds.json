@@ -962,5 +962,66 @@
     "sounds": [
       "halcyon:flashlight"
     ]
+  },
+  "likeness.reveal": {
+    "subtitle": "subtitles.halcyon.likeness.reveal",
+    "sounds": [
+      "halcyon:likeness_reveal"
+    ]
+  },
+  "likeness.growl": {
+    "subtitle": "subtitles.halcyon.likeness.growl",
+    "sounds": [
+      "halcyon:likeness_growl1",
+      "halcyon:likeness_growl2",
+      "halcyon:likeness_growl3"
+    ]
+  },
+  "likeness.breath": {
+    "subtitle": "subtitles.halcyon.likeness.breath",
+    "sounds": [
+      "halcyon:likeness_breath1",
+      "halcyon:likeness_breath2"
+    ]
+  },
+  "likeness.call": {
+    "subtitle": "subtitles.halcyon.likeness.call",
+    "sounds": [
+      "halcyon:likeness_call"
+    ]
+  },
+  "likeness.strike": {
+    "subtitle": "subtitles.halcyon.likeness.strike",
+    "sounds": [
+      "halcyon:likeness_strike1",
+      "halcyon:likeness_strike2"
+    ]
+  },
+  "likeness.hurt": {
+    "subtitle": "subtitles.halcyon.likeness.hurt",
+    "sounds": [
+      "halcyon:likeness_hurt1",
+      "halcyon:likeness_hurt2"
+    ]
+  },
+  "likeness.death": {
+    "subtitle": "subtitles.halcyon.likeness.death",
+    "sounds": [
+      "halcyon:likeness_death"
+    ]
+  },
+  "likeness.step": {
+    "subtitle": "subtitles.halcyon.likeness.step",
+    "sounds": [
+      "halcyon:likeness_step1",
+      "halcyon:likeness_step2",
+      "halcyon:likeness_step3"
+    ]
+  },
+  "likeness.dress": {
+    "subtitle": "subtitles.halcyon.likeness.dress",
+    "sounds": [
+      "halcyon:likeness_dress"
+    ]
   }
 }

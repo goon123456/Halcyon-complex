@@ -1,0 +1,67 @@
+# The Likeness on Hard: the face goes in, the face comes off, and it puts it on.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+difficulty hard
+hud off
+time set 6000
+play off
+damage @s 12
+summon halcyon:likeness ~ ~ ~4 {Bare:1b,Rotation:[180f,0f]}
+until HOLD 1500
+wait 12
+shot ending_face_held
+log
+until ENDING 1500
+until ENDING4 200
+shot ending_face_004
+until ENDING10 200
+shot ending_face_010
+until ENDING15 200
+shot ending_face_015
+until ENDING24 200
+shot ending_face_024
+until ENDING34 200
+shot ending_face_034
+until ENDING40 200
+shot ending_face_040
+until ENDING50 200
+shot ending_face_050
+until ENDING62 200
+shot ending_face_062
+until ENDING74 200
+shot ending_face_074
+until ENDING82 200
+shot ending_face_082
+until ENDING90 200
+shot ending_face_090
+until ENDING100 200
+shot ending_face_100
+until ENDING116 200
+shot ending_face_116
+until ENDING126 200
+shot ending_face_126
+until ENDING140 200
+shot ending_face_140
+until ENDING156 200
+shot ending_face_156
+log
+respawn
+gamemode spectator
+wait 4
+execute at @e[type=halcyon:likeness] run tp @s ~2 ~0.3 ~-3.6 30 12
+wait 10
+shot ending_face_dress
+until ROAM 200
+wait 10
+shot ending_face_worn
+log
+quit

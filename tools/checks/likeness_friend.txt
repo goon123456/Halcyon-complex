@@ -1,0 +1,44 @@
+# With a second player 60 blocks away it is that player, comes over, crouches back, says what they said, and comes out.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+friend 60 0
+wait 10
+friend say wait up, where did you go
+wait 5
+summon halcyon:likeness ~ ~ ~18 {Rotation:[180f,0f]}
+wait 24
+log
+shot likeness_friend_far
+wait 30
+shot likeness_friend_near
+log
+key sneak on
+wait 24
+log
+shot likeness_friend_crouch
+key sneak off
+until REVEAL 600
+wait 4
+shot likeness_reveal_1
+wait 4
+shot likeness_reveal_2
+wait 4
+shot likeness_reveal_3
+wait 5
+shot likeness_reveal_4
+wait 7
+shot likeness_reveal_5
+wait 30
+log
+quit

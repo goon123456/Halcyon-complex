@@ -33,7 +33,7 @@ import org.joml.Vector3f;
  */
 public class GuiseRenderer extends ButcherRenderer<Guise> {
     /** How long an empty hide lies there. */
-    private static final int LIES = 160;
+    static final int LIES = 160;
 
     private static final class Skin {
         CompoundTag of;
@@ -72,11 +72,15 @@ public class GuiseRenderer extends ButcherRenderer<Guise> {
     }
 
     /** Somebody's skin, all of it, whatever has become of them since. */
-    private static final class Borrowed extends RemotePlayer {
+    static final class Borrowed extends RemotePlayer {
+        /** Nobody's name hangs over an empty hide. */
+        boolean nameless;
+
         Borrowed(ClientLevel level, GameProfile who) {
             super(level, who);
         }
 
+        @Override public boolean isVehicle() { return nameless; } // the game shows no name over one
         @Override public boolean isSpectator() { return false; }
         @Override public boolean isModelPartShown(PlayerModelPart part) { return part != PlayerModelPart.CAPE; }
     }
@@ -92,7 +96,7 @@ public class GuiseRenderer extends ButcherRenderer<Guise> {
         return body;
     }
 
-    private static void follow(Guise g, LivingEntity body) {
+    static void follow(Butcher g, LivingEntity body) {
         body.setPos(g.position());
         body.xo = body.xOld = g.xo;
         body.yo = body.yOld = g.yo;
@@ -142,7 +146,7 @@ public class GuiseRenderer extends ButcherRenderer<Guise> {
         stack.popPose();
     }
 
-    private static void draw(LivingEntity body, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+    static void draw(LivingEntity body, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
         Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(body).render(body, Mth.lerp(partial, body.yRotO, body.getYRot()), partial, stack, buffers, light);
     }
 
@@ -176,11 +180,11 @@ public class GuiseRenderer extends ButcherRenderer<Guise> {
     }
 
     /** Takes the game's flat faces, cuts each into small ones, and bends those away to either side. */
-    private static final class Cut implements VertexConsumer {
+    static class Cut implements VertexConsumer {
         private static final int N = 5;
         private final VertexConsumer to;
         private final Matrix4f here, back;
-        private final float t, shake, h, w;
+        protected final float t, shake, h, w;
         private final Vector3f[] p = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
         private final float[] u = new float[4], v = new float[4];
         private int n, color, overlay, light;
@@ -245,7 +249,7 @@ public class GuiseRenderer extends ButcherRenderer<Guise> {
         }
 
         /** From a whole animal to two halves of one, flat on the floor with the inside up. */
-        private void bend(Vector3f q, float side) {
+        protected void bend(Vector3f q, float side) {
             float high = Mth.clamp(q.y / h, 0, 1.2f);
             // something pushes from inside
             float push = shake * LastMoments.ramp(t, 0, 3) * (1 - LastMoments.ramp(t, 9, 16));

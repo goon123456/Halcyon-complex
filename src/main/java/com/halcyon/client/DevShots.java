@@ -157,6 +157,37 @@ final class DevShots {
         else mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), pressing = key.getKey().getValue(), 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0);
     }
 
+    private static net.minecraft.server.level.ServerPlayer friend;
+
+    /** Somebody else in the same world, as the server sees it: on its list, on the client's list, and with a place of their own. */
+    private static void friend(MinecraftServer server, String what) {
+        var me = server.getPlayerList().getPlayers().get(0);
+        if (what.equals("off")) {
+            server.getPlayerList().remove(friend);
+            friend = null;
+            return;
+        }
+        if (what.startsWith("say ")) {
+            NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.ServerChatEvent(friend, what.substring(4), net.minecraft.network.chat.Component.literal(what.substring(4))));
+            return;
+        }
+        if (friend == null) {
+            var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(new com.mojang.authlib.GameProfile(java.util.UUID.fromString("5a0e8c1e-1111-4222-8333-444455556667"), "Marlow"), false);
+            friend = new net.minecraft.server.level.ServerPlayer(server, me.serverLevel(), cookie.gameProfile(), cookie.clientInformation());
+            var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+            new io.netty.channel.embedded.EmbeddedChannel(connection);
+            net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);
+            server.getPlayerList().placeNewPlayer(connection, friend, cookie);
+            friend.setGameMode(GameType.SURVIVAL);
+            friend.setInvulnerable(true);
+            friend.setNoGravity(true);
+            friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
+            friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, com.tacz.guns.api.item.builder.GunItemBuilder.create().setId(net.minecraft.resources.ResourceLocation.parse("tacz:ak47")).setAmmoCount(30).build(server.registryAccess()));
+        }
+        String[] d = what.split(" ");
+        friend.teleportTo(me.serverLevel(), me.getX() + Double.parseDouble(d[0]), me.getY(), me.getZ() + Double.parseDouble(d[1]), 180, 0);
+    }
+
     private static void track(Minecraft mc) {
         mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(100), m -> net.minecraft.world.entity.EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID)).stream()
                 .min(java.util.Comparator.comparingDouble(m -> m.distanceTo(mc.player))).ifPresent(m -> {
@@ -281,6 +312,7 @@ final class DevShots {
                 case "hold" -> Halcyon.LOGGER.info("CHECK hold {}", w[1]); // hold KEY down|up: voice.sh presses the real key, which some mods insist on
                 case "say" -> Halcyon.LOGGER.info("CHECK say {}", w[1]); // tools/checks/voice.sh plays that sound into the microphone
                 case "respawn" -> mc.player.respawn();
+                case "friend" -> server.execute(() -> friend(server, w[1])); // friend DX DZ: a second player, that far from the first. "friend say TEXT", "friend off"
                 case "log" -> {
                     for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK hound {} hp {} dist {} legs lost {} y {}", h.state(), h.getHealth(),
@@ -301,6 +333,8 @@ final class DevShots {
                         Halcyon.LOGGER.info("CHECK {} {} hp {} dist {} at {}", b.getType().toShortString(), b.state(), b.getHealth(), String.format("%.1f", b.distanceTo(mc.player)), b.position());
                     for (com.halcyon.entity.Guise g : mc.level.getEntitiesOfClass(com.halcyon.entity.Guise.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK guise disguised {} look {} name {} box {} map {}", g.disguised(), g.look(), g.getName().getString(), g.getBoundingBox().getSize(), g.mapLook());
+                    for (com.halcyon.entity.Likeness k : mc.level.getEntitiesOfClass(com.halcyon.entity.Likeness.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK likeness disguised {} owner {} items {} crouching {} name {} friend {}", k.disguised(), k.look().getString("Name"), k.look().getCompound("Items").getAllKeys(), k.crouching(), k.getName().getString(), friend == null ? "none" : String.format("%.1f from me, %.1f from it", friend.distanceTo(mc.player), friend.distanceTo(k)));
                     for (com.halcyon.entity.Remains r : mc.level.getEntitiesOfClass(com.halcyon.entity.Remains.class, mc.player.getBoundingBox().inflate(64)))
                         Halcyon.LOGGER.info("CHECK remains upper {} at {} ground {} screen {}", r.upper(), r.position(), r.onGround(), mc.screen);
                     for (com.halcyon.entity.Ending e : mc.level.getEntitiesOfClass(com.halcyon.entity.Ending.class, mc.player.getBoundingBox().inflate(64)))

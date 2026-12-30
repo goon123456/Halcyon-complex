@@ -135,6 +135,11 @@ public class Guise extends Butcher implements Maps.Disguised {
         return disguised() && state() != State.REVEAL ? clientLook : null;
     }
 
+    @Override
+    public boolean hidden() {
+        return disguised() && state() != State.REVEAL;
+    }
+
     public EntityType<?> lookType() {
         return EntityType.byString(look().getString("id")).orElse(EntityType.COW);
     }

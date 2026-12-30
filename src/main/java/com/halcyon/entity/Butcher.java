@@ -109,6 +109,11 @@ public abstract class Butcher extends Monster {
 
     protected abstract ResourceKey<DamageType> death();
 
+    /** Whether it still passes for something harmless, so that nothing should warn of it. */
+    public boolean hidden() {
+        return false;
+    }
+
     protected abstract SoundEvent strikeSound();
 
     protected abstract SoundEvent growl();

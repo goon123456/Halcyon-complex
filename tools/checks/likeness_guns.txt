@@ -1,0 +1,47 @@
+# AK rounds into a copy: it comes out, and then how many it takes.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+effect give @s resistance 1000 4 true
+friend 60 0
+wait 5
+summon halcyon:likeness ~ ~ ~9 {Rotation:[180f,0f]}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 6
+until REVEAL 60
+log
+shot likeness_shot_1
+until CHASE 60
+log
+tp @e[type=halcyon:likeness] ~ ~-60 ~
+wait 5
+summon halcyon:likeness ~ ~ ~4 {NoAI:1b,Bare:1b,Rotation:[180f,0f]}
+wait 25
+gun tacz:ak47
+wait 5
+fire CHEST 40
+log
+gun tacz:ak47
+wait 5
+fire HEAD 60
+log
+shot likeness_shot_2
+kill @e[type=halcyon:likeness]
+wait 12
+look 0 25
+shot likeness_shot_3
+wait 40
+shot likeness_shot_4
+quit

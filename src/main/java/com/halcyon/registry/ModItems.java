@@ -46,6 +46,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.GLUTTON, 0xA58A62, 0xB84A44, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> GUISE_EGG = ITEMS.register("guise_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.GUISE, 0x6E1512, 0xD8CBB4, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> LIKENESS_EGG = ITEMS.register("likeness_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.LIKENESS, 0xC9B3A0, 0x8E1016, new Item.Properties()));
 
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
@@ -61,6 +63,7 @@ public final class ModItems {
             event.accept(GULLET_EGG);
             event.accept(GLUTTON_EGG);
             event.accept(GUISE_EGG);
+            event.accept(LIKENESS_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {

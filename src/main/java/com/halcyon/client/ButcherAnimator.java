@@ -7,7 +7,7 @@ import com.halcyon.entity.Nocturnal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
-/** Picks and blends the clips for the Nocturnal, the Reef and the Guise, which have the same names. */
+/** Picks and blends the clips for the Nocturnal, the Reef, the Guise and the Likeness, which have the same names. */
 public final class ButcherAnimator {
     private final HoundMesh mesh;
     public final HoundPose pose;
@@ -69,7 +69,7 @@ public final class ButcherAnimator {
             case SNATCH -> play("snatch", t, 1);
             case HOLD -> play("hold", t, 1);
             case KILL -> {
-                LastMoments.Scene scene = b instanceof Guise ? LastMoments.with(b) : null;
+                LastMoments.Scene scene = b.tearing() == null ? LastMoments.with(b) : null;
                 play("kill", scene != null ? scene.time(partial) : t, 1);
             }
             case REVEAL -> play("rise", t, 1);
@@ -106,7 +106,7 @@ public final class ButcherAnimator {
         }
         // It is taller than a mine tunnel, so it goes through one bent over.
         BlockPos over = BlockPos.containing(b.getX(), b.getY() + 2.2, b.getZ());
-        boolean low = (b instanceof Nocturnal || b instanceof Guise && state != State.REVEAL && state != State.DRESS) && !dead && state != State.KILL && !b.level().getBlockState(over).getCollisionShape(b.level(), over).isEmpty();
+        boolean low = (b instanceof Nocturnal || b.tearing() == null && state != State.REVEAL && state != State.DRESS) && !dead && state != State.KILL && !b.level().getBlockState(over).getCollisionShape(b.level(), over).isEmpty();
         stoop += ((low ? 1 : 0) - stoop) * (1 - (float) Math.exp(-dt * 0.25f));
         if (stoop > 0.01f) {
             pose.turn("spine", 22 * stoop, 0, 0);

@@ -7,6 +7,7 @@ import com.halcyon.entity.Ending;
 import com.halcyon.entity.Glutton;
 import com.halcyon.entity.Gullet;
 import com.halcyon.entity.Guise;
+import com.halcyon.entity.Likeness;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
 import com.halcyon.entity.Nocturnal;
@@ -84,6 +85,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Guise>> GUISE = ENTITIES.register("guise",
             () -> EntityType.Builder.of(Guise::new, MobCategory.MONSTER)
                     .sized(0.7f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("guise"));
+
+    /** As tall as the person it is a copy of, until it stands up. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Likeness>> LIKENESS = ENTITIES.register("likeness",
+            () -> EntityType.Builder.of(Likeness::new, MobCategory.MONSTER)
+                    .sized(0.7f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("likeness"));
 
     private ModEntities() {}
 }

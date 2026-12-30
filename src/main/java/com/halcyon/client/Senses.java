@@ -169,7 +169,7 @@ public final class Senses {
         for (Rosemaw r : mc.level.getEntitiesOfClass(Rosemaw.class, player.getBoundingBox().inflate(14))) // hidden, only its voice gives it away
             if (r.isAlive() && r.isOpen()) near = Math.max(near, 0.8f * (1 - r.distanceTo(player) / 16));
         for (Butcher b : mc.level.getEntitiesOfClass(Butcher.class, player.getBoundingBox().inflate(32))) // being watched is felt too, a little
-            if (b.isAlive() && b.state().ordinal() >= Butcher.State.WATCH.ordinal() && !(b instanceof com.halcyon.entity.Guise g && g.disguised() && b.state() != Butcher.State.REVEAL)) // nothing warns of one that is only a cow
+            if (b.isAlive() && b.state().ordinal() >= Butcher.State.WATCH.ordinal() && !b.hidden()) // nothing warns of one that is only a cow
                 near = Math.max(near, (b.state().ordinal() >= Butcher.State.CHASE.ordinal() ? 1 : 0.45f) * (1 - b.distanceTo(player) / 34));
         for (Swallower s : mc.level.getEntitiesOfClass(Swallower.class, player.getBoundingBox().inflate(32)))
             if (s.isAlive() && s.state().ordinal() >= Swallower.State.HUNT.ordinal()) near = Math.max(near, 1 - s.distanceTo(player) / 34);
