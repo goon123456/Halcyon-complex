@@ -4,6 +4,7 @@ import com.halcyon.Halcyon;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModItems;
 import com.halcyon.registry.ModParticles;
+import com.halcyon.item.FlareItem;
 import com.halcyon.item.FlashlightItem;
 import com.halcyon.item.RadioItem;
 import com.halcyon.network.FlashlightPayload;
@@ -68,6 +69,11 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.VENT_RAT.get(), RatRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.OUTGROWTH.get(), OutgrowthRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.FROST.get(), FrostRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.FLARE.get(), Flares.Renderer::new));
+        modBus.addListener(Flares::onModels);
+        modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(Flares.EXTENSIONS, ModItems.FLARE.get()));
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.FLARE.get(), Halcyon.id("lit"), (stack, level, by, seed) -> FlareItem.lit(stack) ? 1 : 0)));
+        NeoForge.EVENT_BUS.addListener(Flares::onTick);
         modBus.addListener(Lump::onLayers);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
@@ -75,6 +81,8 @@ public class HalcyonClient {
             e.registerSpriteSet(ModParticles.HAZE.get(), sprites -> new DustParticle.Provider(sprites, true));
             e.registerSpriteSet(ModParticles.FLAKE.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new DustParticle(level, x, y, z, dx, dy, dz, sprites, false).cold());
             e.registerSpriteSet(ModParticles.BREATH.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new DustParticle(level, x, y, z, dx, dy, dz, sprites, true).cold());
+            e.registerSpriteSet(ModParticles.FLARE_SPARK.get(), sprites -> new FlareParticle.Provider(sprites, false));
+            e.registerSpriteSet(ModParticles.FLARE_SMOKE.get(), sprites -> new FlareParticle.Provider(sprites, true));
             e.registerSpriteSet(ModParticles.PETAL.get(), PetalParticle.Provider::new);
         });
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));

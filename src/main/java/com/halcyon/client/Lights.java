@@ -4,6 +4,8 @@ import com.halcyon.deco.Lamp;
 import com.halcyon.deco.SlidingDoor;
 import com.halcyon.deco.SpecimenTank;
 import com.halcyon.deco.Terminal;
+import com.halcyon.entity.Flare;
+import com.halcyon.item.FlareItem;
 import com.halcyon.item.FlashlightItem;
 import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModBlocks;
@@ -66,7 +68,7 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class Lights {
     private static final int MOST = 16, W = 48, H = 40, HEAD = 64 + 16 + 16 + MOST * 48, SIZE = HEAD + W * H * W / 8;
-    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, VIOLET = {0.75f, 0.35f, 1}, GUN = {1, 0.74f, 0.42f}, LAMP = {1, 0.93f, 0.78f};
+    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, FLARE = {1, 0.065f, 0.03f}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, VIOLET = {0.75f, 0.35f, 1}, GUN = {1, 0.74f, 0.42f}, LAMP = {1, 0.93f, 0.78f};
 
     private record Light(Vec3 at, float reach, float r, float g, float b, float size, Vec3 beam, float width, float score) {}
     /** A light that is over at once. It is always drawn once, however slow the game runs. */
@@ -241,6 +243,12 @@ public final class Lights {
         found.add(new Light(at, reach, colour[0] * power * edge, colour[1] * power * edge, colour[2] * power * edge, size, beam, width, power * reach / (4 + Math.max(0, (float) away - reach * 0.5f))));
     }
 
+    /** Burning metal: strong, red and never still. The shadows it throws jump with it. */
+    private static void flare(Vec3 at, long end, int seed, float now, float partial) {
+        float strength = Flares.strength(end, seed, partial), t = now + seed * 7.3f;
+        add(at.add(0.035 * Mth.sin(t * 1.3f), 0.025 * Mth.sin(t * 2.3f), 0.035 * Mth.sin(t * 1.7f + 2)), 44, 7.5f * strength, FLARE, 0.09f);
+    }
+
     /** From the hand that holds it, or from the chest if it is only carried. It is aimed at what they look at, some way ahead. */
     private static void flashlight(Player who, boolean own, Vec3 camera, float partial) {
         Vec3 eye = own ? camera : who.getEyePosition(partial), look = own ? new Vec3(Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector()) : who.getViewVector(partial);
@@ -275,6 +283,11 @@ public final class Lights {
                 for (int i = 0; i < 2; i++) {
                     ItemStack stack = i == 0 ? body.getMainHandItem() : body.getOffhandItem();
                     if (stack.isEmpty()) continue;
+                    if (FlareItem.lit(stack)) {
+                        Vec3 at = Flares.held(body, i == 0, own, eye, partial);
+                        flare(wall(at) ? eye : at, FlareItem.end(stack), 0, now, partial);
+                        continue;
+                    }
                     Vec3 at = eye.add(ahead.scale(0.45)).add(right.scale(i == 0 ? hand : -hand)).add(0, low, 0);
                     if (wall(at)) at = eye;
                     item(stack, e, at, wet, now);
@@ -289,7 +302,10 @@ public final class Lights {
                 float yaw = e.getId() * 2.4f;
                 beam(feet.add(0, 0.12, 0), new Vec3(Mth.cos(yaw), 0.06, Mth.sin(yaw)).normalize());
             } else if (e instanceof ItemEntity item) item(item.getItem(), e, feet.add(0, 0.35, 0), e.isInWater(), now);
-            else if (e instanceof Creeper creeper && creeper.getSwelling(partial) > 0) add(middle, 7, creeper.getSwelling(partial) * 1.2f * (0.6f + 0.4f * Mth.sin(now * 2.2f)), WHITE, 0.2f);
+            else if (e instanceof Flare f) {
+                Vec3 at = f.tip(partial).add(0, 0.3, 0); // clear of the floor it lies on
+                flare(wall(at) ? middle : at, f.end(), f.getId(), now, partial);
+            } else if (e instanceof Creeper creeper && creeper.getSwelling(partial) > 0) add(middle, 7, creeper.getSwelling(partial) * 1.2f * (0.6f + 0.4f * Mth.sin(now * 2.2f)), WHITE, 0.2f);
             else if (e instanceof PrimedTnt tnt) add(middle.add(0, 0.6, 0), 6, tnt.getFuse() / 5 % 2 == 0 ? 1.1f : 0.35f, FIRE, 0.1f);
             else if (e instanceof AbstractHurtingProjectile) add(middle, 11, 1.2f, FIRE, 0.15f);
             else if (e instanceof LightningBolt) add(feet.add(0, 6, 0), 46, 3.2f, WHITE, 0.5f);

@@ -499,5 +499,15 @@
   "halcyon.task.done4": "Coolant pressure is back. The way to the Core is open",
   "block.halcyon.valve_wheel": "Drain Valve",
   "block.halcyon.lever_switch": "Lever Switch",
-  "block.halcyon.reactor_console": "Reactor Console"
+  "block.halcyon.reactor_console": "Reactor Console",
+  "item.halcyon.flare": "Flare",
+  "item.halcyon.flare.about": "Use: strike it. It burns for %s seconds, under water too",
+  "item.halcyon.flare.about2": "Use again: throw it. Sneak: drop it ahead of you",
+  "item.halcyon.flare.lit": "Use: throw it. Put away, it falls at your feet",
+  "entity.halcyon.flare": "Flare",
+  "subtitles.halcyon.flare.strike": "Flare ignites",
+  "subtitles.halcyon.flare.burn": "Flare hisses",
+  "subtitles.halcyon.flare.throw": "Flare is thrown",
+  "subtitles.halcyon.flare.land": "Flare clatters",
+  "subtitles.halcyon.flare.out": "Flare dies"
 }

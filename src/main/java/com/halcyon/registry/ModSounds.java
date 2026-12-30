@@ -243,6 +243,13 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FROST_FREEZE = register("frost.freeze");
     public static final DeferredHolder<SoundEvent, SoundEvent> FROST_SHATTER = register("frost.shatter");
 
+    // ---- the flare, by tools/gen_flare_sounds.py
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_STRIKE = register("flare.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_BURN = register("flare.burn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_THROW = register("flare.throw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_LAND = register("flare.land");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_OUT = register("flare.out");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));
     }

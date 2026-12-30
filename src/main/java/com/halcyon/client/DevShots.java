@@ -427,6 +427,13 @@ final class DevShots {
                     });
                 }
                 case "where" -> Halcyon.LOGGER.info("CHECK where {} {} pose {} server {}", w.length > 1 ? w[1] : "", mc.player.position(), mc.player.getPose(), server.getPlayerList().getPlayers().get(0).position() + " " + server.getPlayerList().getPlayers().get(0).getPose() + " in " + com.halcyon.deco.Crawl.flat(server.getPlayerList().getPlayers().get(0)) + " hp " + mc.player.getHealth());
+                case "flares" -> server.execute(() -> { // where each flare is as the server has it, and what the player holds
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    StringBuilder out = new StringBuilder();
+                    for (var f : me.serverLevel().getEntitiesOfClass(com.halcyon.entity.Flare.class, me.getBoundingBox().inflate(60))) out.append(String.format(" [%.1f away at %.1f %.1f %.1f, %s, moves %.2f, %d ticks left]", f.distanceTo(me), f.getX(), f.getY(), f.getZ(), f.burning() ? "burns" : "out", f.getDeltaMovement().length(), f.end() - f.level().getGameTime()));
+                    Halcyon.LOGGER.info("CHECK flares {} hand {} lit {} off {} lit {} carried {}{}", w.length > 1 ? w[1] : "", me.getMainHandItem(), com.halcyon.item.FlareItem.lit(me.getMainHandItem()), me.getOffhandItem(), com.halcyon.item.FlareItem.lit(me.getOffhandItem()), me.getInventory().countItem(com.halcyon.item.FlareItem.item()), out);
+                });
+                case "slot" -> mc.player.getInventory().selected = Integer.parseInt(w[1]);
                 case "lights" -> Halcyon.LOGGER.info("CHECK lights {}", Lights.report());
                 case "press" -> { // press N: click the Nth button of the open screen, from 0
                     if (mc.screen != null && mc.screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton).skip(Integer.parseInt(w[1])).findFirst().orElse(null) instanceof net.minecraft.client.gui.components.AbstractButton b) {

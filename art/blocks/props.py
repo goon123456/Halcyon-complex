@@ -609,6 +609,17 @@ def radio(p):   # a guard's walkie-talkie, its front to the north. The little sc
     p.box(.44, .150, .4125, .56, .182, .42, "plastic", col=(.50,.30,.05), dirt=.6, skip="s")   # a stripe of tape
     p.box(.632, .43, .455, .648, .60, .545, "rubber", col=(.10,.035,.03)); p.box(.625, .33, .465, .642, .40, .535, "rubber")   # the key to talk
     p.box(.455, .30, .58, .545, .62, .605, "steel", rust=.35); p.box(.462, .285, .605, .538, .60, .613, "steel", rust=.35)   # the clip
+@prop(256)
+def flare(p):   # a road flare, its striking end up. "cap" is on it until it is struck, "on" and "ash" are what is at that end afterwards
+    wrap = drawn(192, 128, lambda d: (d.rectangle((0, 0, 192, 128), (150, 22, 14)), d.rectangle((0, 10, 192, 15), (214, 196, 160)), d.rectangle((0, 112, 192, 117), (214, 196, 160)), tx(d, (52, 46), "HALCYON", 27, (222, 206, 172)), tx(d, (52, 74), "SIGNAL FLARE", 16, (222, 206, 172)), tx(d, (52, 94), "STRIKE CAP TO LIGHT", 11, (222, 206, 172)), tx(d, (146, 64), "15", 58, (222, 206, 172))))
+    ring = lambda y, r: [(.5+r*np.cos(t), y, .5+r*np.sin(t)) for t in np.linspace(0, TAU, 13)[::-1]]
+    p.grid([ring(.70, .046), ring(.24, .046)], "picture", im=wrap, wrap=True, density=1.6)
+    p.tube([(.5, .16, .5), (.5, .165, .5), (.5, .24, .5), (.5, .245, .5)], [.044, .050, .050, .046], "plastic", n=12, col=(.05,.05,.052), dirt=.4)   # the foot
+    p.tube([(.5, .70, .5), (.5, .705, .5), (.5, .74, .5), (.5, .745, .5)], [.046, .041, .041, .036], "plastic", n=12, col=(.42,.36,.27), dirt=.6)   # the neck
+    p.tube([(.5, .702, .5), (.5, .706, .5), (.5, .80, .5), (.5, .806, .5)], [.050, .054, .054, .048], "plastic", n=12, part="cap", col=(.62,.55,.42), dirt=.4)
+    p.tube([(.5, .806, .5), (.5, .812, .5)], [.036, .034], "rubber", n=12, part="cap", col=(.10,.035,.025))
+    p.tube([(.5, .745, .5), (.5, .775, .5), (.5, .805, .5), (.5, .845, .5)], [.036, .040, .030, .006], "glow", n=8, part="on", col=(1, .80, .70), glow=1, noao=1, noshadow=1)
+    p.tube([(.5, .745, .5), (.5, .758, .5), (.5, .764, .5)], [.037, .034, .020], "rubber", n=10, part="ash", col=(.055,.05,.05), noshadow=1)
 @prop(512)
 def vent_fan(p):   # set into a wall or against a machine, so it fills its block from front to back. Its blades are a part of their own
     k = dict(col=(.39,.425,.41), rust=.40); r = .43; z0, z1 = .02, 1; a = np.linspace(0, TAU, 33); sq = lambda t: np.array((np.cos(t), np.sin(t)))/max(abs(np.cos(t)), abs(np.sin(t)))*.5
