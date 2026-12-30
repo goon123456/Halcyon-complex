@@ -378,5 +378,20 @@
   "subtitles.halcyon.outgrowth.hurt": "Outgrowth shrieks",
   "subtitles.halcyon.outgrowth.death": "Outgrowth dies",
   "subtitles.halcyon.outgrowth.strike": "A tentacle whips",
-  "subtitles.halcyon.outgrowth.step": "Wet limbs drag"
+  "subtitles.halcyon.outgrowth.step": "Wet limbs drag",
+  "item.halcyon.radio": "Radio",
+  "item.halcyon.radio.channel": "Radio on channel %s",
+  "item.halcyon.radio.off": "Radio off",
+  "item.halcyon.radio.about": "Hold %s and talk, even with a gun in your hands",
+  "item.halcyon.radio.use": "Use: on or off. Sneak and use: next channel",
+  "item.halcyon.radio.needs": "Needs the Simple Voice Chat mod",
+  "key.halcyon.radio": "Talk on the radio (hold)",
+  "halcyon.radio.channel": "CH %s",
+  "halcyon.radio.sending": "Sending",
+  "halcyon.radio.receiving": "Receiving",
+  "subtitles.halcyon.radio.on": "Radio switches on",
+  "subtitles.halcyon.radio.off": "Radio switches off",
+  "subtitles.halcyon.radio.channel": "Radio changes channel",
+  "subtitles.halcyon.radio.open": "Radio crackles",
+  "subtitles.halcyon.radio.close": "Radio hisses"
 }

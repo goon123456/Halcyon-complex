@@ -1128,5 +1128,10 @@
   "outgrowth.hurt": {"subtitle": "subtitles.halcyon.outgrowth.hurt", "sounds": ["halcyon:outgrowth_hurt1", "halcyon:outgrowth_hurt2"]},
   "outgrowth.death": {"subtitle": "subtitles.halcyon.outgrowth.death", "sounds": ["halcyon:outgrowth_death"]},
   "outgrowth.strike": {"subtitle": "subtitles.halcyon.outgrowth.strike", "sounds": ["halcyon:outgrowth_strike1", "halcyon:outgrowth_strike2"]},
-  "outgrowth.step": {"subtitle": "subtitles.halcyon.outgrowth.step", "sounds": ["halcyon:outgrowth_step1", "halcyon:outgrowth_step2", "halcyon:outgrowth_step3"]}
+  "outgrowth.step": {"subtitle": "subtitles.halcyon.outgrowth.step", "sounds": ["halcyon:outgrowth_step1", "halcyon:outgrowth_step2", "halcyon:outgrowth_step3"]},
+  "radio.on": {"subtitle": "subtitles.halcyon.radio.on", "sounds": ["halcyon:radio_on"]},
+  "radio.off": {"subtitle": "subtitles.halcyon.radio.off", "sounds": ["halcyon:radio_off"]},
+  "radio.channel": {"subtitle": "subtitles.halcyon.radio.channel", "sounds": ["halcyon:radio_channel"]},
+  "radio.open": {"subtitle": "subtitles.halcyon.radio.open", "sounds": ["halcyon:radio_open"]},
+  "radio.close": {"subtitle": "subtitles.halcyon.radio.close", "sounds": ["halcyon:radio_close"]}
 }

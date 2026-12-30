@@ -5,6 +5,7 @@ import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModItems;
 import com.halcyon.registry.ModParticles;
 import com.halcyon.item.FlashlightItem;
+import com.halcyon.item.RadioItem;
 import com.halcyon.network.FlashlightPayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -42,6 +43,8 @@ import net.neoforged.neoforge.common.NeoForge;
 public class HalcyonClient {
     /** Works with a gun in the hands, when the flashlight itself is only carried. Not B, C, G, H, O, T, V or Z: TaCZ and Fracture Point have those. */
     static final KeyMapping FLASHLIGHT = new KeyMapping("key.halcyon.flashlight", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.halcyon");
+    /** Held to talk on the radio. The key left of 1, which nothing else uses and which can be held while walking. */
+    static final KeyMapping RADIO = new KeyMapping("key.halcyon.radio", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, "key.categories.halcyon");
 
     public HalcyonClient(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
@@ -122,6 +125,10 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Vents::onMove);
         NeoForge.EVENT_BUS.addListener(Vents::onTick);
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(FLASHLIGHT));
+        modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(RADIO));
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.RADIO.get(), Halcyon.id("channel"), (stack, level, by, seed) -> RadioItem.on(stack) ? RadioItem.channel(stack) / 10f : 0)));
+        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.HOTBAR, Halcyon.id("radio"), RadioHud::draw));
+        NeoForge.EVENT_BUS.addListener(RadioHud::onTick);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.FLASHLIGHT.get(), Halcyon.id("lit"), (stack, level, by, seed) -> FlashlightItem.lit(stack) ? 1 : 0)));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             while (FLASHLIGHT.consumeClick()) PacketDistributor.sendToServer(new FlashlightPayload());
