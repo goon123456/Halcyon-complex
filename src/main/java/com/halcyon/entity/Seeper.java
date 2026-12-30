@@ -501,10 +501,10 @@ public class Seeper extends Monster {
         Prompts.mash(target, this, Prompts.Action.JUMP, "loose", () -> 1 - grip / GRIP, () -> grip -= 1.9f);
     }
 
-    /** Half way out there is one chance to reach the air. Missing it costs breath, and it closes again. */
+    /** Half way out there is one chance to reach the air, with time enough to stop pressing the other key. Missing it costs breath, and it closes again. */
     private void reach(LivingEntity target) {
         reached = reaching = true;
-        Prompts.press(target, this, Prompts.Action.FORWARD, Prompts.window(target, 18), false, "air", ok -> {
+        Prompts.press(target, this, Prompts.Action.FORWARD, Prompts.window(target, 30), false, "air", ok -> {
             reaching = false;
             if (state() != State.HOLD || getTarget() != target) return;
             if (ok) {

@@ -504,10 +504,11 @@ public class VentRat extends Monster {
         setDeltaMovement(isNoGravity() ? Vec3.ZERO : getDeltaMovement().multiply(0.4, 1, 0.4));
         if (p != null && climbing() == 0) turn(p.position().subtract(position()), 40, true);
         if (stateTicks == BITE_LANDS && p != null && reaches(p, 0.6)) {
+            float before = Infection.vigour(p);
             if (p.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) {
                 playSound(ModSounds.RAT_BITE.get(), 0.9f, 0.9f + random.nextFloat() * 0.2f);
                 if (p instanceof ServerPlayer player) {
-                    Infection.add(player, 0.015f);
+                    Infection.bite(player, 0.015f, before);
                     PacketDistributor.sendToPlayer(player, new GorePayload(0.12f));
                     if (++bites >= 2 && Prompts.free(p) && !Burrow.has(p) && level().getEntitiesOfClass(VentRat.class, p.getBoundingBox().inflate(3), r -> r.host() == p).isEmpty()) {
                         latch(p);

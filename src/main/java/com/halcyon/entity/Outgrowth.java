@@ -4,6 +4,8 @@ import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Pursuit;
 import com.halcyon.infection.Infection;
 import com.halcyon.registry.ModSounds;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -18,12 +20,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
  * What the infection was for. It grows in somebody until there is no more room, and comes out of the front of them. It walks on
@@ -31,6 +35,10 @@ import net.minecraft.world.phys.Vec3;
  */
 public class Outgrowth extends Butcher {
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(Outgrowth.class, EntityDataSerializers.OPTIONAL_UUID);
+    /** How long it leaves someone alone who has just come back, so that dying beside it is not dying again and again. */
+    private static final int MERCY = 1200;
+    /** Who has come back lately, and when that ends. */
+    private static final Map<UUID, Long> BACK = new HashMap<>();
     /** While it is being born. */
     @Nullable private Ending birth;
 
@@ -87,6 +95,24 @@ public class Outgrowth extends Butcher {
     @Override protected SoundEvent step() { return ModSounds.OUTGROWTH_STEP.get(); }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return ModSounds.OUTGROWTH_HURT.get(); }
     @Override protected SoundEvent getDeathSound() { return ModSounds.OUTGROWTH_DEATH.get(); }
+
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!event.isEndConquered()) BACK.put(event.getEntity().getUUID(), event.getEntity().level().getGameTime() + MERCY);
+    }
+
+    @Override
+    protected boolean prey(@Nullable LivingEntity e) {
+        if (!super.prey(e)) return false;
+        long left = BACK.getOrDefault(e.getUUID(), 0L) - level().getGameTime();
+        return left <= 0 || left > MERCY; // more than that is from another world
+    }
+
+    /** Whoever starts it again has had their mercy. */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (!level().isClientSide && source.getEntity() instanceof Player by) BACK.remove(by.getUUID());
+        return super.hurt(source, amount);
+    }
 
     @Override
     protected void roam() {

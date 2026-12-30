@@ -1,0 +1,41 @@
+# Coming back next to an Outgrowth. It leaves them alone for a minute, unless they start it. The first log is at the end of the minute, the second soon after.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+play off
+gamerule doImmediateRespawn true
+spawnpoint @s ~ ~ ~
+kill @s
+wait 40
+gamerule doImmediateRespawn false
+tp @s ~ 200 ~ 0 5
+summon halcyon:outgrowth ~ ~ ~6 {Rotation:[180f,0f]}
+track 100
+wait 1080
+log
+until CHASE 200
+wait 100
+log
+kill @s
+wait 30
+respawn
+wait 20
+kill @e[type=halcyon:outgrowth]
+wait 5
+tp @s ~ 200 ~ 0 5
+summon halcyon:outgrowth ~ ~ ~4 {Rotation:[180f,0f]}
+wait 100
+log
+damage @e[type=halcyon:outgrowth,limit=1] 5 player_attack by @s
+until CHASE 60
+log
+quit

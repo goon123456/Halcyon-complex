@@ -1,0 +1,46 @@
+# Fracture Point (needs -Pfracture). An Inkhound's bites on a plate that never gives, then with no armour. A stopped bite infects at a quarter: no health lost, and 0.0125 a bite instead of 0.05.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+play off
+item replace entity @s armor.chest with packengine:fracturepoint_fsb_soldier_chestplate[custom_data={PlateData:{FrontPlate:{Tier:"fracturepoint:level_iv",Material:"fracturepoint:ceramic",CurrentDurability:400f,MaxDurability:400f},BackPlate:{Tier:"fracturepoint:level_iv",Material:"fracturepoint:ceramic",CurrentDurability:400f,MaxDurability:400f}}}]
+wait 20
+halcyon infection 0
+summon halcyon:inkhound ~ ~ ~8 {Rotation:[180f,0f]}
+until MAUL 500
+wait 25
+log
+wait 25
+log
+wait 25
+log
+wait 25
+log
+wait 25
+log
+kill @e[type=halcyon:inkhound]
+wait 20
+item replace entity @s armor.chest with air
+effect give @s instant_health 1 5
+halcyon infection 0
+wait 20
+summon halcyon:inkhound ~ ~ ~8 {Rotation:[180f,0f]}
+until MAUL 500
+wait 15
+log
+wait 15
+log
+wait 15
+log
+wait 15
+log
+quit

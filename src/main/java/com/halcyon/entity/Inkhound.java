@@ -531,11 +531,12 @@ public class Inkhound extends Monster {
         DamageSource source = state() == State.MAUL
                 ? new DamageSource(level().registryAccess().holderOrThrow(Infection.MAULED), this) : damageSources().mobAttack(this);
         target.invulnerableTime = 0;
+        float before = target instanceof Player p ? Infection.vigour(p) : 0;
         if (!target.hurt(source, damage) || blocked) return false;
         // While pinned the camera is inside all this, so there is far less of it.
         boolean close = state() == State.MAUL;
         if (target instanceof ServerPlayer player) {
-            Infection.add(player, infection);
+            Infection.bite(player, infection, before);
             PacketDistributor.sendToPlayer(player, new GorePayload(state() == State.MAUL ? 0.28f : 0.35f));
         }
         return true;

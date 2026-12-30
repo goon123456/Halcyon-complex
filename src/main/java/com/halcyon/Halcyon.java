@@ -96,6 +96,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Fits::onShoot);
         NeoForge.EVENT_BUS.addListener(Infection::onLogin);
         NeoForge.EVENT_BUS.addListener(Infection::onRespawn);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Outgrowth::onRespawn);
         NeoForge.EVENT_BUS.addListener(Infection::onChangeDimension);
         NeoForge.EVENT_BUS.addListener(Noise::onGameEvent);
         NeoForge.EVENT_BUS.addListener(Noise::onChat);

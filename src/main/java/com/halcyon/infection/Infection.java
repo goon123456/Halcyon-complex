@@ -29,6 +29,8 @@ public final class Infection {
     public static final ResourceKey<DamageType> TURNED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("turned"));
     public static final ResourceKey<DamageType> MAULED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("mauled"));
 
+    private static final float STOPPED = 0.25f;
+
     private Infection() {}
 
     public static float get(Player player) {
@@ -43,6 +45,16 @@ public final class Infection {
     public static void add(ServerPlayer player, float amount) {
         if (immune(player)) return;
         set(player, get(player) + amount);
+    }
+
+    /** How much is left in them to lose, taken before a bite for {@link #bite}. */
+    public static float vigour(Player player) {
+        return player.getHealth() + player.getAbsorptionAmount();
+    }
+
+    /** From teeth or claws. If armour stopped all of it, only a little gets in. */
+    public static void bite(ServerPlayer player, float amount, float vigourBefore) {
+        add(player, vigour(player) < vigourBefore ? amount : amount * STOPPED);
     }
 
     public static boolean immune(Player player) {
