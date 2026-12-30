@@ -1,0 +1,46 @@
+# The Gullet swallowing someone and digesting them, as a film. Then: python tools/film.py run-shots/film gullet gullet.mp4
+wait 20
+gamerule doMobSpawning false
+kill @e[type=!player]
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a room in the open sky, with enough light to see it on a small screen
+fill ~-11 199 ~-9 ~11 206 ~15 polished_andesite hollow
+fill ~-11 187 ~-9 ~11 199 ~15 deepslate_tiles
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~-6 ~5 ~-6 sea_lantern
+setblock ~-6 ~5 ~-2 sea_lantern
+setblock ~-6 ~5 ~2 sea_lantern
+setblock ~-6 ~5 ~6 sea_lantern
+setblock ~-6 ~5 ~10 sea_lantern
+setblock ~-2 ~5 ~-6 sea_lantern
+setblock ~-2 ~5 ~-2 sea_lantern
+setblock ~-2 ~5 ~2 sea_lantern
+setblock ~-2 ~5 ~6 sea_lantern
+setblock ~-2 ~5 ~10 sea_lantern
+setblock ~2 ~5 ~-6 sea_lantern
+setblock ~2 ~5 ~-2 sea_lantern
+setblock ~2 ~5 ~2 sea_lantern
+setblock ~2 ~5 ~6 sea_lantern
+setblock ~2 ~5 ~10 sea_lantern
+setblock ~6 ~5 ~-6 sea_lantern
+setblock ~6 ~5 ~-2 sea_lantern
+setblock ~6 ~5 ~2 sea_lantern
+setblock ~6 ~5 ~6 sea_lantern
+setblock ~6 ~5 ~10 sea_lantern
+play off
+summon halcyon:gullet ~ ~ ~10 {Rotation:[180f,0f]}
+key forward on
+until WIND 300
+key forward off
+film gullet
+until DIGEST 700
+until ENDING 900
+until ENDING264 500
+film off
+log
+quit

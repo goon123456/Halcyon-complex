@@ -67,6 +67,7 @@ final class DevShots {
     private static Process encoder;
     private static volatile long filmed, ahead;
     private static int frames;
+    private static final java.util.List<net.minecraft.client.resources.sounds.SoundInstance> lasting = new java.util.ArrayList<>();
 
     private static void film(Minecraft mc, String name) {
         try {
@@ -86,6 +87,7 @@ final class DevShots {
             var target = mc.getMainRenderTarget();
             filmed = net.minecraft.Util.timeSource.getAsLong();
             frames = 0;
+            synchronized (lasting) { lasting.clear(); }
             heard = new java.io.PrintWriter(new java.io.File(dir, name + ".txt"));
             encoder = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", target.width + "x" + target.height, "-r", "30", "-i", "-",
                     "-vf", "vflip", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", new java.io.File(dir, name + ".mkv").getPath()).redirectOutput(ProcessBuilder.Redirect.INHERIT).redirectError(ProcessBuilder.Redirect.INHERIT).start();
@@ -111,6 +113,13 @@ final class DevShots {
         } finally {
             org.lwjgl.system.MemoryUtil.memFree(pixels);
         }
+        synchronized (lasting) { // the ones that go on, get louder and stop
+            lasting.removeIf(l -> {
+                boolean on = Minecraft.getInstance().getSoundManager().isActive(l);
+                heard.println(String.format(java.util.Locale.ROOT, "%d ~ %d %.3f", frames, System.identityHashCode(l), on ? l.getVolume() : 0));
+                return !on;
+            });
+        }
         frames++;
         filmed += 1_000_000_000L / 30;
     }
@@ -126,7 +135,8 @@ final class DevShots {
         net.minecraft.world.phys.Vec3 to = new net.minecraft.world.phys.Vec3(s.getX(), s.getY(), s.getZ()).subtract(ear.getPosition());
         boolean flat = s.isRelative() || s.getAttenuation() == net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE;
         double right = flat || to.length() < 0.01 ? 0 : -to.normalize().dot(new net.minecraft.world.phys.Vec3(ear.getLeftVector()));
-        heard.println(String.format(java.util.Locale.ROOT, "%d %s %.3f %.3f %.2f %.2f %d %s", frames, s.getSound().getLocation(), s.getVolume(), s.getPitch(), flat ? 0 : to.length(), right, s.getSound().getAttenuationDistance(), s.isLooping()));
+        heard.println(String.format(java.util.Locale.ROOT, "%d %s %.3f %.3f %.2f %.2f %d %s %d", frames, s.getSound().getLocation(), s.getVolume(), s.getPitch(), flat ? 0 : to.length(), right, s.getSound().getAttenuationDistance(), s.isLooping(), System.identityHashCode(s)));
+        if (s.isLooping() || s instanceof net.minecraft.client.resources.sounds.TickableSoundInstance) synchronized (lasting) { lasting.add(s); }
     }
 
     /** Answers prompts through the real keyboard handler, so that the whole way there and back is checked. */

@@ -32,8 +32,8 @@ public class SolventItem extends Item {
         if (entity instanceof ServerPlayer player) {
             Infection.set(player, Infection.get(player) - STRENGTH);
             com.halcyon.hunt.Burrow.poison(player);
-            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160));
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 400));
+            player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160, 0, false, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 400, 0, false, false, true));
             level.playSound(null, player.blockPosition(), SoundEvents.LAVA_EXTINGUISH, player.getSoundSource(), 0.5f, 0.7f);
         }
         if (entity instanceof Player player) stack.consume(1, player);

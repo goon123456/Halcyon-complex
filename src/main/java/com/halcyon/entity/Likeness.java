@@ -396,7 +396,7 @@ public class Likeness extends Butcher implements Maps.Disguised {
         if (t < REVEAL_TICKS) return;
         if (p != null && !away && prey(p) && gap(p) < 2.6 && hasLineOfSight(p)) {
             wound(p);
-            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1), this);
+            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 1, false, false, true), this);
         } else if (p != null && away) {
             Vec3 off = p.position().subtract(position()).multiply(1, 0, 1).normalize();
             p.push(off.x * 0.6, 0.15, off.z * 0.6);

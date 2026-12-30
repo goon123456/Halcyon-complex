@@ -558,7 +558,7 @@ public class Seeper extends Monster {
             Vec3 away = e.position().subtract(position()).multiply(1, 0, 1).normalize();
             e.setDeltaMovement(away.x * 0.65, 0.38, away.z * 0.65);
             e.hurtMarked = true;
-            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1), this);
+            e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1, false, false, true), this);
         }
     }
 
