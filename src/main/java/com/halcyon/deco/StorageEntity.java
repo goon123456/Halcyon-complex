@@ -33,12 +33,12 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     private final ContainerOpenersCounter openers = new ContainerOpenersCounter() {
         @Override
         protected void onOpen(Level level, BlockPos pos, BlockState state) {
-            sound(kind().open);
+            sound(kind().open.get());
         }
 
         @Override
         protected void onClose(Level level, BlockPos pos, BlockState state) {
-            sound(kind().close);
+            sound(kind().close.get());
         }
 
         @Override
@@ -61,7 +61,7 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     }
 
     private void sound(SoundEvent sound) {
-        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.5f, kind().pitch * (0.95f + level.random.nextFloat() * 0.1f));
+        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.7f, (0.95f + level.random.nextFloat() * 0.1f));
     }
 
     void move() {

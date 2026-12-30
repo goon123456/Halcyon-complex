@@ -134,7 +134,7 @@ public final class Tasks {
                 if (place.finished()) { Ruin.overload(player, place); return; }
                 if (!take(player, ModItems.REACTOR_KEY.get())) { say(player, "halcyon.task.keys", count, all); sound(place, at, ModSounds.LAMP_TICK.get(), .5f); return; }
                 place.mark(done | 1 << count);
-                sound(place, at, SoundEvents.IRON_TRAPDOOR_CLOSE, .6f);
+                sound(place, at, ModSounds.SWITCH.get(), .8f);
                 say(player, place.finished() ? "halcyon.task.armed" : "halcyon.task.key", count + 1, all);
             }
             default -> {
@@ -142,13 +142,13 @@ public final class Tasks {
                 if (task.kind().equals("pump") && things.order[count] != task.bit()) { // out of turn: they all stop again
                     place.mark(0);
                     for (Furnishing.Task other : things.jobs) if (other.kind().equals("pump")) turn(place, other.at(), false);
-                    sound(place, at, SoundEvents.IRON_DOOR_CLOSE, .5f);
+                    sound(place, at, ModSounds.BLAST_DOOR_STOP.get(), 1.3f);
                     say(player, "halcyon.task.pump_wrong", task.bit() + 1);
                     return;
                 }
                 place.mark(done | 1 << task.bit());
                 turn(place, task.at(), true);
-                sound(place, at, task.kind().equals("valve") ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.LEVER_CLICK, .6f);
+                sound(place, at, task.kind().equals("valve") ? ModSounds.VALVE.get() : ModSounds.SWITCH.get(), 1);
                 if (place.finished()) finish(place, at);
                 else if (task.kind().equals("pump")) say(player, "halcyon.task.pump", task.bit() + 1, count + 1, all);
                 else say(player, "halcyon.task." + task.kind(), count + 1, all);
