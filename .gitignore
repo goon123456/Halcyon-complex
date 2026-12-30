@@ -45,4 +45,5 @@ gametest.log
 run-shots/
 art/out/
 __pycache__/
+run-shots-*/
 run-radio/

@@ -265,7 +265,7 @@ public final class PromptHud {
         return Component.literal(s.toUpperCase(Locale.ROOT)).withStyle(Style.EMPTY.withFont(FONT));
     }
 
-    private static void write(GuiGraphics g, String s, float x, float y, float scale, int rgb, float alpha) {
+    static void write(GuiGraphics g, String s, float x, float y, float scale, int rgb, float alpha) {
         if (alpha < 0.05f) return; // the font takes nearly invisible for fully visible
         var font = Minecraft.getInstance().font;
         Component c = text(s);

@@ -55,9 +55,9 @@ public final class Lifts extends SavedData {
     private static final int LEG = 100, FADE = 18, LAST_LEG = 90, HIT_AT = 34, HIT_LASTS = 86, GIVE_UP = 700;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("halcyon_lift", Comparator.comparingLong(ChunkPos::toLong));
 
-    private enum Phase { IDLE, CLOSING, RIDING, DARK, WAITING, ARRIVING, OPENING }
+    enum Phase { IDLE, CLOSING, RIDING, DARK, WAITING, ARRIVING, OPENING }
 
-    private static final class Shaft {
+    static final class Shaft {
         final int id;
         final ResourceKey<Level> world;
         final BlockPos top;
@@ -69,6 +69,8 @@ public final class Lifts extends SavedData {
         int epoch;
         long born;
         final List<BlockPos> dents = new ArrayList<>(); // right, 0, forward
+        /** How the underground at its other end comes to its end. */
+        final Meltdown melt = new Meltdown(this);
 
         // only while it moves. A ride that is cut short by the server stopping ends where the car then was
         Phase phase = Phase.IDLE;
@@ -92,7 +94,7 @@ public final class Lifts extends SavedData {
         }
     }
 
-    private final List<Shaft> shafts = new ArrayList<>();
+    final List<Shaft> shafts = new ArrayList<>();
     private boolean hitNext;
 
     public static Lifts get(MinecraftServer server) {
@@ -173,11 +175,28 @@ public final class Lifts extends SavedData {
     }
 
     private static boolean on(Shaft shaft, MinecraftServer server) {
-        return !shaft.site || server.getLevel(shaft.world) instanceof ServerLevel level && com.halcyon.facility.Annex.powered(level, shaft.top);
+        return !shaft.melt.choked(server) && (!shaft.site || server.getLevel(shaft.world) instanceof ServerLevel level && com.halcyon.facility.Annex.powered(level, shaft.top));
     }
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         FOUND.clear();
+    }
+
+    /** Whether the lift would run, if only what is left of the Annex had come to rest. */
+    boolean choked(LiftPanelEntity panel) {
+        Shaft shaft = shaft(panel.id());
+        return shaft != null && panel.getLevel() != null && panel.getLevel().getServer() != null && shaft.melt.choked(panel.getLevel().getServer());
+    }
+
+    public List<Meltdown> melts() {
+        return shafts.stream().map(s -> s.melt).toList();
+    }
+
+    /** The end of the underground some lift goes to. Null if there is no such lift. */
+    @Nullable
+    public Meltdown melt(int id) {
+        Shaft shaft = shaft(id);
+        return shaft == null ? null : shaft.melt;
     }
 
     public void hitNext() {
@@ -205,15 +224,22 @@ public final class Lifts extends SavedData {
         if (shaft.end(server, true) == null || shaft.end(server, false) == null) return false;
         if (!shaft.below) {
             long now = server.overworld().getGameTime();
-            if (shaft.built && now - shaft.born >= KEPT && server.getLevel(Lift.ANNEX).getPlayers(p -> Underground.id(p.getX()) == shaft.id).isEmpty()) {
+            if (shaft.built && !shaft.melt.running() && now - shaft.born >= KEPT && server.getLevel(Lift.ANNEX).getPlayers(p -> Underground.id(p.getX()) == shaft.id).isEmpty()) {
                 shaft.epoch++;
                 shaft.built = false;
             }
             if (!shaft.built) shaft.born = now;
             setDirty();
         }
+        send(server, shaft);
+        return true;
+    }
+
+    /** Off it goes, from the end it is at. */
+    void send(MinecraftServer server, Shaft shaft) {
+        ServerLevel level = shaft.end(server, shaft.below).level();
         boolean anyone = !players(shaft.end(server, shaft.below)).isEmpty();
-        shaft.hit = !anyone ? 0 : hitNext ? 2 : level.random.nextInt(3) == 0 ? 1 + level.random.nextInt(2) : 0;
+        shaft.hit = !anyone || shaft.melt.running() ? 0 : hitNext ? 2 : level.random.nextInt(3) == 0 ? 1 + level.random.nextInt(2) : 0;
         if (hitNext && anyone) hitNext = false;
         shaft.ready = shaft.dark = false;
         shaft.waiting.clear();
@@ -223,7 +249,6 @@ public final class Lifts extends SavedData {
             ChunkPos at = new ChunkPos(end.middle());
             end.level().getChunkSource().addRegionTicket(TICKET, at, 5, at);
         }
-        return true;
     }
 
     public static void onTick(ServerTickEvent.Post event) {
@@ -233,7 +258,10 @@ public final class Lifts extends SavedData {
             Found f = FOUND.poll();
             if (f != null && !lifts.settle(server, f)) FOUND.add(f);
         }
-        for (Shaft shaft : lifts.shafts) lifts.tick(server, shaft);
+        for (Shaft shaft : lifts.shafts) {
+            shaft.melt.tick(server, lifts);
+            lifts.tick(server, shaft);
+        }
     }
 
     private void tick(MinecraftServer server, Shaft shaft) {
@@ -288,6 +316,7 @@ public final class Lifts extends SavedData {
                 if (t == 3) from.lamps(false, false);
                 if (t < FADE) return;
                 move(from, to, shaft);
+                if (!shaft.below) players(to).forEach(Escape::forget); // back down again
                 shaft.below = !shaft.below;
                 setDirty();
                 shaft.go(Phase.WAITING);
@@ -310,6 +339,7 @@ public final class Lifts extends SavedData {
             case OPENING -> {
                 if (t == 26) sound(from, ModSounds.LIFT_DING.get(), 1, 1);
                 if (t == 32 && door != null) door.hold(true);
+                if (t == 32 && !shaft.below) shaft.melt.out(server, players(from));
                 if (t > 32 && (door == null || !door.moving())) stop(server, shaft);
             }
             default -> {}
@@ -331,7 +361,7 @@ public final class Lifts extends SavedData {
     /** Nothing is moving: the doors stand open where the car is and are shut at the other end, whatever went on before. */
     private void rest(MinecraftServer server, Shaft shaft, Lift here, Lift there) {
         if (here.loaded()) {
-            boolean on = shaft.below || on(shaft, server);
+            boolean on = shaft.below || on(shaft, server) || shaft.melt.choked(server) && !players(here).isEmpty(); // nobody is shut in
             if (here.door() != null) here.door().hold(on);
             here.lamps(on, false);
             putOut(here);
@@ -371,11 +401,11 @@ public final class Lifts extends SavedData {
         if (t == 34) car.level().playSound(null, car.at(-1, 4, -1), ModSounds.LIFT_SCRAPE.get(), SoundSource.HOSTILE, 1.4f, 0.95f);
     }
 
-    private static List<ServerPlayer> players(Lift car) {
+    static List<ServerPlayer> players(Lift car) {
         return car.level().getPlayers(p -> car.inside().intersects(p.getBoundingBox()));
     }
 
-    private static void tell(List<ServerPlayer> players, LiftPayload.Step step) {
+    static void tell(List<ServerPlayer> players, LiftPayload.Step step) {
         for (ServerPlayer player : players) PacketDistributor.sendToPlayer(player, new LiftPayload(step));
     }
 
@@ -448,6 +478,7 @@ public final class Lifts extends SavedData {
                 shaft.epoch++;
                 shaft.below = shaft.built = false;
             }
+            shaft.melt.load(t);
             for (long dent : t.getLongArray("Dents")) shaft.dents.add(BlockPos.of(dent));
             lifts.shafts.add(shaft);
         }
@@ -468,6 +499,7 @@ public final class Lifts extends SavedData {
             t.putInt("Epoch", shaft.epoch);
             if (shaft.site) t.putBoolean("Site", true);
             t.putLong("Born", shaft.born);
+            shaft.melt.save(t);
             t.putLongArray("Dents", shaft.dents.stream().mapToLong(BlockPos::asLong).toArray());
             list.add(t);
         }

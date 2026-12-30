@@ -49,6 +49,35 @@ public final class HalcyonCommand {
         return 1;
     }
 
+    /** /halcyon ending overload [SECONDS], now, open (the lift goes down again), and free or infected: only the last scene. */
+    private static LiteralArgumentBuilder<CommandSourceStack> ending() {
+        return Commands.literal("ending")
+                .then(Commands.literal("overload").executes(c -> overload(c.getSource(), 0)).then(Commands.argument("seconds", IntegerArgumentType.integer(1, 3600)).executes(c -> overload(c.getSource(), IntegerArgumentType.getInteger(c, "seconds")))))
+                .then(Commands.literal("now").executes(c -> {
+                    Lifts.get(c.getSource().getServer()).melts().forEach(com.halcyon.lift.Meltdown::hurry);
+                    return 1;
+                }))
+                .then(Commands.literal("open").executes(c -> {
+                    Lifts.get(c.getSource().getServer()).melts().forEach(com.halcyon.lift.Meltdown::open);
+                    c.getSource().sendSuccess(() -> Component.translatable("commands.halcyon.ending.open"), false);
+                    return 1;
+                }))
+                .then(Commands.literal("free").executes(c -> last(c.getSource(), false)))
+                .then(Commands.literal("infected").executes(c -> last(c.getSource(), true)));
+    }
+
+    private static int last(CommandSourceStack source, boolean infected) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        com.halcyon.lift.Escape.begin(source.getPlayerOrException(), infected);
+        return 1;
+    }
+
+    private static int overload(CommandSourceStack source, int seconds) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        int real = com.halcyon.facility.Ruin.begin(source.getPlayerOrException(), seconds);
+        if (real <= 0) source.sendFailure(Component.translatable("commands.halcyon.ending.below"));
+        else source.sendSuccess(() -> Component.translatable("commands.halcyon.ending.started", real), false);
+        return real;
+    }
+
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("halcyon").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("infection").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
@@ -64,6 +93,7 @@ public final class HalcyonCommand {
                 .then(pieces())
                 .then(Commands.literal("annex") // checks for the layouts: walks through many of them, or writes one down to draw a map of
                         .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.test(IntegerArgumentType.getInteger(c, "layouts")))))
+                        .then(Commands.literal("race").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.race(IntegerArgumentType.getInteger(c, "layouts")))))
                         .then(Commands.literal("go").then(Commands.argument("room", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), 0))
                                 .then(Commands.argument("which", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), IntegerArgumentType.getInteger(c, "which"))))))
                         .then(Commands.literal("send").executes(c -> com.halcyon.facility.Annex.send(c.getSource().getPlayerOrException())))
@@ -74,6 +104,7 @@ public final class HalcyonCommand {
                             return 1;
                         }))
                         .then(Commands.literal("map").executes(c -> com.halcyon.facility.Walk.map(c.getSource()))))
+                .then(ending())
                 .then(Commands.literal("surface").executes(c -> { // the whole site, its gate a little ahead to the south
                     ServerPlayer player = c.getSource().getPlayerOrException();
                     if (player.serverLevel().dimension() == Lift.ANNEX) return 0;
