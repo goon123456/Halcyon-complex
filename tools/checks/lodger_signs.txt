@@ -46,12 +46,12 @@ peek
 wait 30
 shot ls_peek_far
 wait 60
-tp @s 9.6 200 9.0 0 4
+tp @s 6.4 200 9.2 0 4
 wait 10
 peek
 wait 25
 shot ls_peek_near
-look 15 6
+look -26 6
 wait 45
 shot ls_peek_over
 # an empty one rings, and the other answers

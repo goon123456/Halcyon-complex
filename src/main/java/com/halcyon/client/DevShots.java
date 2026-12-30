@@ -356,7 +356,17 @@ final class DevShots {
                 case "hold" -> Halcyon.LOGGER.info("CHECK hold {}", w[1]); // hold KEY down|up: voice.sh presses the real key, which some mods insist on
                 case "say" -> Halcyon.LOGGER.info("CHECK say {}", w[1]); // tools/checks/voice.sh plays that sound into the microphone
                 case "respawn" -> mc.player.respawn();
-                case "interact" -> com.tacz.guns.client.input.InteractKey.onInteractPress(); // TaCZ's key to use a block with a gun in hand
+                case "interact" -> { // what TaCZ's key does to a block with a gun in hand, which it does not do in a window without focus
+                    boolean may = mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && com.tacz.guns.config.util.InteractKeyConfigRead.canInteractBlock(mc.level.getBlockState(hit.getBlockPos()));
+                    Halcyon.LOGGER.info("CHECK interact may {}", may);
+                    if (may) try {
+                        var use = Minecraft.class.getDeclaredMethod("startUseItem");
+                        use.setAccessible(true);
+                        use.invoke(mc);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
                 case "peek" -> server.execute(() -> { // the Lodgers nearby look out of their lockers
                     var me = server.getPlayerList().getPlayers().get(0);
                     for (var at : net.minecraft.core.BlockPos.betweenClosed(me.blockPosition().offset(-16, -4, -16), me.blockPosition().offset(16, 4, 16)))

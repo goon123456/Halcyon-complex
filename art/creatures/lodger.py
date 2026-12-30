@@ -150,8 +150,8 @@ def mixp(a, b, k):
 def hide(t): return mixp(reel(0), sleep(0), ramp(t, 0, .8))
 def peek(u):
     """Not over time: u is how far the door is out. It has the edge of it in its fingers and one eye at the gap, on its left."""
-    k = ramp(u, .5, 1); p = P0((-.05*k,-.02*k,-.03*k)); p.rot("spine", 2*k, 0, -7*k).rot("chest", 2+4*k, 8*k, -9*k).rot("neck", 16-4*k, 0, 9-24*k).rot("head", -4-6*k, 14*k, 24-2*k).rot("jaw", 5+10*k); flaps(p, -6); tuck(p, 1)
-    p.hand("l", (.475,1.29,.645), (-90,0,-93), (-.75,-1,-.35), k); p.both("sub", 20*k, 0); p.rot("fing_l", 30*k); return p
+    k = ramp(u, .5, 1); p = P0((-.01*k,-.02*k,-.05*k)); p.rot("spine", 2*k, 0, -7*k).rot("chest", 2+4*k, 8*k, -9*k).rot("neck", 16-4*k, 0, 9-24*k).rot("head", -4-6*k, 14*k, 24-2*k).rot("jaw", 5+10*k); flaps(p, -6); tuck(p, 1)
+    p.hand("r", (-.06,1.16,.20), (-168,12,-10), (.35,-1,-.1), k).hand("l", (.475,1.29,.645), (-90,0,-93), (-.75,-1,-.35), k); p.both("sub", 20*k, 0); p.rot("fing_l", 30*k); return p
 def flinch(t):
     k = env(t, 0, .16, .26, 1); p = P0(); p.rot("spine", -9*k, 8*k).rot("chest", -8*k, 9*k, 5*k).rot("neck", -14*k, 12*k).rot("head", 10*k, -20*k, 24*k).rot("jaw", 30*k); return p
 def death(t):
@@ -174,4 +174,4 @@ if __name__ == "__main__":
         d = dict(np.load(f"{O}/{NAME}.npz")); v = d["p"]; q = (v-A(0,1.770,.075))/A(.099,.113,.123); np.savez(f"{O}/{NAME}.npz", **d, what=np.stack([f.at(v) for f in L], 1).argmin(1), hair=((np.linalg.norm(q, axis=1) > 1.05) & (q[:,2] < .3) & (v[:,1] > 1.40) & (np.linalg.norm(v-A(0,1.52,.0), axis=1) > .095) & (np.linalg.norm((v-A(0,1.42,-.07))/A(3.4,1,1.6), axis=1) > .115) & (body(v) < .3)).astype(int))
     elif what == "export":
         d = dict(np.load(f"{O}/{NAME}.npz")); w = skinning(d); eye = np.min([np.linalg.norm(d["p"][d["t"]].mean(1)-c, axis=1) for c, _ in EYES], 0) < EYES[0][1]*1.02; export(NAME, O, RIG, d, w, {"body": ~eye, "eyes": eye}, CLIPS)
-    else: brute.VIEWS = {"d": ((1.6,-3.2,1.6),(.1,-.2,1.35),24), "e": ((.5,-3.0,1.5),(.3,-.4,1.4),16), "q": ((3.0,-4.2,1.6),(0,-.25,.95),32), "f": ((0,-5.2,1.2),(0,0,1.0),28), "s": ((5.2,-.6,1.2),(0,-.4,.95),30), "b": ((-3,4.0,1.9),(0,0,1.0),30), "c": ((.45,-1.5,1.8),(0,-.1,1.68),30), "m": ((.5,-2.3,1.3),(0,-.1,1.05),38)}; sheet(NAME, O, RIG, CLIPS, sys.argv[3], sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 420, boxes)
+    else: brute.VIEWS = {"d": ((1.6,-3.2,1.6),(.1,-.2,1.35),24), "e": ((-3.2,-2.2,1.3),(0,0,1.0),32), "q": ((3.0,-4.2,1.6),(0,-.25,.95),32), "f": ((0,-5.2,1.2),(0,0,1.0),28), "s": ((5.2,-.6,1.2),(0,-.4,.95),30), "b": ((-3,4.0,1.9),(0,0,1.0),30), "c": ((.45,-1.5,1.8),(0,-.1,1.68),30), "m": ((.5,-2.3,1.3),(0,-.1,1.05),38)}; sheet(NAME, O, RIG, CLIPS, sys.argv[3], sys.argv[4], int(sys.argv[5]) if len(sys.argv) > 5 else 420, boxes)
