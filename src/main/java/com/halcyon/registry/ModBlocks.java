@@ -112,7 +112,7 @@ public final class ModBlocks {
     // ---- air ducts, and what is fitted to them
     public static final DeferredBlock<Duct> VENT_DUCT = block("vent_duct", p -> new Duct(p, false), sheet().noOcclusion()), RUSTED_VENT_DUCT = block("rusted_vent_duct", p -> new Duct(p, false), sheet().noOcclusion()),
             TORN_VENT_DUCT = block("torn_vent_duct", p -> new Duct(p, true), sheet().noOcclusion());
-    public static final DeferredBlock<Fan> VENT_FAN = block("vent_fan", p -> new Fan(p, box(0, 0, .2, 1, 1, .78)), metal().noOcclusion());
+    public static final DeferredBlock<Fan> VENT_FAN = block("vent_fan", p -> new Fan(p, box(0, 0, .01, 1, 1, 1)), metal().noOcclusion());
     public static final DeferredBlock<VentCover> BROKEN_VENT_COVER = block("broken_vent_cover", p -> new VentCover(p, true), metal().noOcclusion().noCollission());
 
     // ---- the store

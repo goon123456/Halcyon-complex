@@ -49,7 +49,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Lifts extends SavedData {
     private static final int DEPTH = 412;
     /** Goes up when the undergrounds are drawn in another way, so that old worlds get a new one and not half of each. */
-    private static final int FORM = 2;
+    private static final int FORM = 3;
     /** After this long the way down leads to a new layout, once nobody is left in the old one: ten days. */
     private static final long KEPT = 10 * 24000;
     private static final int LEG = 100, FADE = 18, LAST_LEG = 90, HIT_AT = 34, HIT_LASTS = 86, GIVE_UP = 700;
@@ -63,6 +63,8 @@ public final class Lifts extends SavedData {
         final BlockPos top;
         final Direction facing;
         boolean below, built;
+        /** Whether it stands in a building of its own that has to have power first. */
+        boolean site;
         /** Which of its undergrounds it goes to, and since when. */
         int epoch;
         long born;
@@ -119,6 +121,65 @@ public final class Lifts extends SavedData {
         setDirty();
     }
 
+    // ---- those that come with a building the world made
+    private record Found(ServerLevel level, BlockPos panel) {}
+    private static final java.util.concurrent.ConcurrentLinkedQueue<Found> FOUND = new java.util.concurrent.ConcurrentLinkedQueue<>();
+
+    static void found(ServerLevel level, BlockPos panel) {
+        FOUND.add(new Found(level, panel.immutable()));
+    }
+
+    /** Puts the lift in as soon as all of its surroundings are there. */
+    private boolean settle(MinecraftServer server, Found f) {
+        if (server.getLevel(f.level.dimension()) != f.level) return true;
+        var chunk = f.level.getChunkSource().getChunkNow(f.panel.getX() >> 4, f.panel.getZ() >> 4);
+        if (chunk == null) return !f.level.hasChunk(f.panel.getX() >> 4, f.panel.getZ() >> 4); // it says so again when it comes back
+        if (!(chunk.getBlockEntity(f.panel) instanceof LiftPanelEntity panel) || !panel.site()) return true;
+        Direction facing = panel.getBlockState().getValue(com.halcyon.deco.Fixture.FACING);
+        BlockPos middle = f.panel.relative(facing.getClockWise(), -3).below().relative(facing, -4);
+        if (!new Lift(f.level, middle, facing).loaded()) return false;
+        site(f.level, middle, facing);
+        return true;
+    }
+
+    /** A lift in a building that is there already, and that has to be given power before it runs. */
+    public void site(ServerLevel level, BlockPos middle, Direction facing) {
+        place(level, middle, facing, true);
+        shafts.getLast().site = true;
+        Halcyon.LOGGER.info("Lift {} is that of the site at {}", shafts.size() - 1, middle.toShortString());
+    }
+
+    /** What is above ground at some place, by the number of its lift. */
+    public interface Near { void site(int id, BlockPos lift); }
+
+    public void sites(Level level, Near near) {
+        for (Shaft shaft : shafts) if (shaft.site && shaft.world == level.dimension()) near.site(shaft.id, shaft.top);
+    }
+
+    /** Whether a place above ground is in a lift's car or in the room before it. */
+    public boolean around(Level level, BlockPos pos) {
+        for (Shaft shaft : shafts) if (shaft.world == level.dimension()) {
+            BlockPos d = pos.subtract(shaft.top);
+            Direction right = shaft.facing.getClockWise();
+            int r = d.getX() * right.getStepX() + d.getZ() * right.getStepZ(), f = d.getX() * shaft.facing.getStepX() + d.getZ() * shaft.facing.getStepZ();
+            if (Math.abs(r) <= 5 && d.getY() >= -2 && d.getY() <= 5 && f >= -3 && f <= Lift.REACH) return true;
+        }
+        return false;
+    }
+
+    boolean unpowered(LiftPanelEntity panel) {
+        Shaft shaft = shaft(panel.id());
+        return shaft != null && panel.getLevel() != null && panel.getLevel().dimension() == shaft.world && !on(shaft, panel.getLevel().getServer());
+    }
+
+    private static boolean on(Shaft shaft, MinecraftServer server) {
+        return !shaft.site || server.getLevel(shaft.world) instanceof ServerLevel level && com.halcyon.facility.Annex.powered(level, shaft.top);
+    }
+
+    public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        FOUND.clear();
+    }
+
     public void hitNext() {
         hitNext = true;
     }
@@ -134,7 +195,7 @@ public final class Lifts extends SavedData {
         if (shaft == null || shaft.phase != Phase.IDLE || !(panel.getLevel() instanceof ServerLevel level)) return false;
         MinecraftServer server = level.getServer();
         Lift here = shaft.end(server, level.dimension() == Lift.ANNEX);
-        if (here == null || here.level() != level) return false;
+        if (here == null || here.level() != level || level.dimension() == shaft.world && !on(shaft, server)) return false;
         boolean inside = here.panel(true).equals(panel.getBlockPos());
         if (!inside && !here.panel(false).equals(panel.getBlockPos())) return false; // moved by some other mod
         if (!inside && shaft.below == (level.dimension() == Lift.ANNEX)) {
@@ -168,6 +229,10 @@ public final class Lifts extends SavedData {
     public static void onTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         Lifts lifts = get(server);
+        for (int i = FOUND.size(); i > 0; i--) {
+            Found f = FOUND.poll();
+            if (f != null && !lifts.settle(server, f)) FOUND.add(f);
+        }
         for (Shaft shaft : lifts.shafts) lifts.tick(server, shaft);
     }
 
@@ -266,8 +331,9 @@ public final class Lifts extends SavedData {
     /** Nothing is moving: the doors stand open where the car is and are shut at the other end, whatever went on before. */
     private void rest(MinecraftServer server, Shaft shaft, Lift here, Lift there) {
         if (here.loaded()) {
-            if (here.door() != null) here.door().hold(true);
-            here.lamps(true, false);
+            boolean on = shaft.below || on(shaft, server);
+            if (here.door() != null) here.door().hold(on);
+            here.lamps(on, false);
             putOut(here);
         }
         if (there.loaded() && there.door() != null) there.door().hold(false);
@@ -376,6 +442,7 @@ public final class Lifts extends SavedData {
             shaft.below = t.getBoolean("Below");
             shaft.built = t.getBoolean("Built");
             shaft.epoch = t.getInt("Epoch");
+            shaft.site = t.getBoolean("Site");
             shaft.born = t.getLong("Born");
             if (shaft.built && t.getInt("Form") < FORM) { // from when there was less below: a bare room, or no power and no locks
                 shaft.epoch++;
@@ -399,6 +466,7 @@ public final class Lifts extends SavedData {
             t.putBoolean("Built", shaft.built);
             t.putInt("Form", FORM);
             t.putInt("Epoch", shaft.epoch);
+            if (shaft.site) t.putBoolean("Site", true);
             t.putLong("Born", shaft.born);
             t.putLongArray("Dents", shaft.dents.stream().mapToLong(BlockPos::asLong).toArray());
             list.add(t);

@@ -311,6 +311,31 @@ public final class Canvas {
         }
     }
 
+    /** Lets fences, panes and pipes reach for what is next to them, before anything is in the world. */
+    void join() {
+        net.minecraft.world.level.BlockGetter view = new net.minecraft.world.level.BlockGetter() {
+            @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) { return null; }
+            @Override public BlockState getBlockState(BlockPos pos) { return at(pos.getX(), pos.getY(), pos.getZ()) instanceof BlockState s ? s : AIR; }
+            @Override public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) { return getBlockState(pos).getFluidState(); }
+            @Override public int getHeight() { return h + deep + 1; }
+            @Override public int getMinBuildHeight() { return -deep; }
+        };
+        for (int y = -deep; y <= h; y++) for (int z = -1; z <= d; z++) for (int x = -1; x <= w; x++) {
+            BlockState state = at(x, y, z);
+            if (state == null) continue;
+            BlockPos pos = new BlockPos(x, y, z);
+            if (state.getBlock() instanceof Pipe pipe) put(x, y, z, pipe.joined(state, view, pos));
+            else if (state.getBlock() instanceof IronBarsBlock bars) {
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    BlockPos next = pos.relative(side);
+                    BlockState other = view.getBlockState(next);
+                    state = state.setValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(side), bars.attachsTo(other, other.isFaceSturdy(view, next, side.getOpposite())));
+                }
+                put(x, y, z, state);
+            }
+        }
+    }
+
     // ---- into the world
     /** @param corner where the inside's 0, 0, 0 goes before it is turned about that corner */
     public void place(LevelAccessor level, BlockPos corner, Rotation turn, boolean lid) {

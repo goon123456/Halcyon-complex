@@ -27,9 +27,9 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 final class Furnishing {
     /** How many fuses a floor needs, and the room its power comes from. */
-    static final int[] FUSES = {2, 3, 3, 2};
-    static final String[] SOURCES = {"generators", "servers", "reactor", "shelter"};
-    private static final String[] TABLES = {"quarters", "research", "works", "core"};
+    static final int[] FUSES = {2, 3, 3, 3, 3, 2};
+    static final String[] SOURCES = {"generators", "switchroom", "servers", "guardroom", "reactor", "shelter"};
+    private static final String[] TABLES = {"quarters", "gardens", "research", "cells", "works", "core"};
     /** Lit whatever happens: they have a battery. */
     private static final Set<String> OWN_POWER = Set.of("safe_room", "shelter");
 
@@ -39,13 +39,13 @@ final class Furnishing {
     final Long2ObjectOpenHashMap<CompoundTag> data = new Long2ObjectOpenHashMap<>();
     /** The dead lamps of each floor, by chunk. */
     final List<Map<Long, List<BlockPos>>> lamps = new ArrayList<>();
-    final BlockPos[] breakers = new BlockPos[4];
+    final BlockPos[] breakers = new BlockPos[FUSES.length];
     final List<Find> finds = new ArrayList<>();
-    final int[] boxes = new int[4];
+    final int[] boxes = new int[FUSES.length];
 
     Furnishing(Underground u, RandomSource random) {
         List<List<Box>> all = new ArrayList<>();
-        for (int i = 0; i < 4; i++) { lamps.add(new java.util.HashMap<>()); all.add(new ArrayList<>()); }
+        for (int i = 0; i < FUSES.length; i++) { lamps.add(new java.util.HashMap<>()); all.add(new ArrayList<>()); }
         for (Floor.Piece p : u.pieces) {
             Canvas c = p.canvas();
             for (int y = -c.deep; y <= c.h; y++) for (int z = -1; z <= c.d; z++) for (int x = -1; x <= c.w; x++) {
@@ -68,7 +68,7 @@ final class Furnishing {
             t.putString("id", state.getBlock() instanceof Terminal ? "halcyon:terminal" : state.getBlock() instanceof SlidingDoor ? "halcyon:sliding_door" : "halcyon:storage");
             data.put(p.at(local).asLong(), t);
         });
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < FUSES.length; i++) {
             List<Box> here = all.get(i);
             boxes[i] = here.size();
             for (Box box : here) {
@@ -82,8 +82,8 @@ final class Furnishing {
             Map<Floor.Piece, List<Box>> near = new LinkedHashMap<>(); // where people get without opening anything
             for (Box box : here) if (box.piece().room() == null ? !floor.buried(box.at()) : box.piece().room().kind == Floor.Kind.OPEN) near.computeIfAbsent(box.piece(), k -> new ArrayList<>()).add(box);
             if (i == 0) hide("flashlight", 1, i, only(here, "arrival"), random); // it is dark until they find the fuses
-            if (i == 1) hide("red_keycard", 1, i, only(here, "security"), random);
-            if (i == 2) {
+            if (i == 2) hide("red_keycard", 1, i, only(here, "security"), random);
+            if (i == 4) {
                 hide("blue_keycard", 1, i, near, random);
                 hide("black_keycard", 1, i, only(here, "vault"), random);
             }

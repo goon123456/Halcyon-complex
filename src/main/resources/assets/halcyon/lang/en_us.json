@@ -42,6 +42,13 @@
   "halcyon.prompt.scent": "Hold your breath",
   "halcyon.prompt.shove": "Push it away",
   "halcyon.prompt.petals": "Pull free",
+  "commands.halcyon.fit.cough": "%s coughs",
+  "commands.halcyon.fit.cough_blood": "%s coughs blood",
+  "commands.halcyon.fit.vomit": "%s throws up",
+  "commands.halcyon.fit.vomit_blood": "%s throws up blood and organs",
+  "commands.halcyon.turn": "%s turns",
+  "commands.halcyon.turn.lived": "%s did not turn: a totem, creative mode or something else saved them",
+  "commands.halcyon.dead": "%s is dead",
   "commands.halcyon.infection": "Infection set to %s%%",
   "subtitles.halcyon.growl": "Something growls",
   "subtitles.halcyon.speak": "Someone speaks",
@@ -408,5 +415,9 @@
   "halcyon.power.missing": "It still needs %s of its %s fuses. They must be in the lockers and crates of this floor",
   "halcyon.power.fuse": "Fuse %s of %s",
   "halcyon.power.on": "The power is back on this floor",
+  "halcyon.power.missing_site": "It still needs %s of its %s fuses. There must be some in the lockers and crates of the main building",
+  "halcyon.power.on_site": "The generators are running. The lift has power",
+  "halcyon.lift.unpowered": "The lift has no power. The generators are in the shed by the west fence",
+  "halcyon.terminal.dead_site": "It has no power. The generators in the shed by the west fence are not running",
   "halcyon.power.running": "It is running"
 }

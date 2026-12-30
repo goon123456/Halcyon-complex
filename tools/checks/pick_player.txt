@@ -1,0 +1,54 @@
+# /halcyon fit and /halcyon turn on whoever is named, and on oneself when nobody is.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback true
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 smooth_stone
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+friend 0 4
+wait 20
+tp @s ~2.6 200 ~2.2 45 14
+wait 10
+halcyon fit cough
+wait 4
+log
+wait 50
+halcyon fit vomit @a[distance=1..,limit=1]
+wait 32
+log
+shot pick_friend
+wait 80
+halcyon fit vomit Marlow
+wait 10
+log
+wait 100
+halcyon fit cough @a
+wait 4
+log
+wait 50
+halcyon turn Marlow
+wait 4
+log
+friend mortal
+halcyon turn Marlow
+wait 30
+log
+shot pick_turn
+halcyon turn Marlow
+halcyon fit cough Marlow
+halcyon fit cough nobody
+wait 10
+log
+shot pick_errors
+halcyon turn
+wait 20
+log
+quit

@@ -59,6 +59,21 @@ public final class Noise {
         echoes(level, pos, radius, source);
     }
 
+    /** Lets one creature hear something, however far away it is. */
+    public static void tell(net.minecraft.world.entity.Mob mob, Vec3 pos, float loudness, Player who) {
+        switch (mob) {
+            case Inkhound m -> m.hear(pos, loudness, who);
+            case Seeper m -> m.hear(pos, loudness, who);
+            case Moth m -> m.hear(pos, loudness, who);
+            case Viper m -> m.hear(pos, loudness, who);
+            case Rosemaw m -> m.hear(pos, loudness, who);
+            case Butcher m -> m.hear(pos, loudness, who);
+            case Swallower m -> m.hear(pos, loudness, who);
+            case Echo m -> m.hear(pos, loudness, who);
+            default -> {}
+        }
+    }
+
     /** An Echo hears half as far again as anything else, and something very loud right beside it is too much. */
     private static void echoes(ServerLevel level, Vec3 pos, double radius, Entity source) {
         double far = radius * 1.5;

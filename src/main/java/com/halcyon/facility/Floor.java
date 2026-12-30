@@ -297,8 +297,8 @@ final class Floor {
         }
         for (int[] at : rubble) Halls.rubble(c, at[0] * STEP + 4, at[1] * STEP + 4, Direction.from2DDataValue(at[2]));
         for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) {
-            if (east[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 8, j * STEP + 4, true, depth);
-            if (south[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 4, j * STEP + 8, false, depth);
+            if (east[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 8, j * STEP + 4, true, depth * 3 / 5);
+            if (south[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 4, j * STEP + 8, false, depth * 3 / 5);
         }
         for (Room room : rooms) if (room.canvas != null) for (Canvas.Way way : room.ways) {
             if (room.kind == Kind.GATE && way == room.ways.getFirst()) room.canvas.lock(way, "power");
@@ -308,7 +308,7 @@ final class Floor {
                 int[] p = room.canvas.on(way.side(), way.along(), -1);
                 room.canvas.door(ModBlocks.BLAST_DOOR, p[0], 0, p[1], way.side());
                 room.canvas.terminal(way);
-                String needs = room.kind == Kind.STAIRS ? depth == 1 ? "red_keycard" : depth == 2 ? "power" : "" : depth == 2 ? "blue_keycard" : "black_keycard";
+                String needs = room.kind == Kind.STAIRS ? depth == 2 ? "red_keycard" : depth > 0 ? "power" : "" : depth == 4 ? "blue_keycard" : "black_keycard";
                 if (!needs.isEmpty()) room.canvas.lock(way, needs);
             }
         }

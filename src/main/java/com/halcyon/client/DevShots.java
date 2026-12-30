@@ -383,6 +383,7 @@ final class DevShots {
                         var one = server.getPlayerList().getPlayers().get(0);
                         var was = one.level().getBlockState(at);
                         one.gameMode.destroyBlock(at);
+                        if (one.level().destroyBlock(at, false, null)) Halcyon.LOGGER.info("CHECK dig: a bullet would have taken it"); // the way they go through glass
                         Halcyon.LOGGER.info("CHECK dig {} speed {} left {}", was.getBlock(), one.getDigSpeed(was, at), one.level().getBlockState(at).getBlock());
                     });
                 }

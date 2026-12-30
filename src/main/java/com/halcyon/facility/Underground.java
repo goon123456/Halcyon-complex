@@ -13,12 +13,12 @@ import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The four floors under one lift, the same every time they are drawn from the same number. */
+/** The six floors under one lift, the same every time they are drawn from the same number. */
 public final class Underground {
     /** How high the floors are. The stairs go 12 down for each time round, so these lie a multiple of that apart. */
-    public static final int[] HEIGHTS = {208, 184, 160, 124};
-    public static final String[] NAMES = {"Quarters", "Research", "Works", "Core"};
-    private static final Canvas.Look[] HALLS = {Looks.HALL, Looks.LAB_HALL, Looks.WORKS_HALL, Looks.FLESH};
+    public static final int[] HEIGHTS = {208, 184, 160, 136, 112, 76};
+    public static final String[] NAMES = {"Quarters", "Gardens", "Research", "Cells", "Works", "Core"};
+    private static final Canvas.Look[] HALLS = {Looks.HALL, Looks.GARDEN_HALL, Looks.LAB_HALL, Looks.CELL_HALL, Looks.WORKS_HALL, Looks.FLESH};
     final List<Floor> floors = new ArrayList<>();
     final List<Floor.Piece> pieces = new ArrayList<>();
     final Furnishing things;
@@ -27,7 +27,7 @@ public final class Underground {
         RandomSource random = RandomSource.create(seed);
         Floor.Room above = null;
         int x = 0, z = 0;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < HEIGHTS.length; i++) {
             Floor floor = null;
             for (int tries = 0; floor == null; tries++) {
                 floor = new Floor(i, HEIGHTS[i], x, z, RandomSource.create(random.nextLong()));
@@ -55,7 +55,7 @@ public final class Underground {
             first = new Floor.Room("landing", Floor.Kind.LANDING, Looks.PLANT, null, 9, 9, List.of(new Canvas.Way(Direction.NORTH, 4), new Canvas.Way(Direction.EAST, 4)));
             first.turn = above.turn;
         }
-        if (i < 3) {
+        if (i < HEIGHTS.length - 1) {
             int down = HEIGHTS[i] - HEIGHTS[i + 1];
             last = room("stairwell", Floor.Kind.STAIRS, Looks.PLANT, s -> Quarters.stairwell(s, down), r);
         }
@@ -78,6 +78,19 @@ public final class Underground {
                 others.add(room("hideout", hidden, Looks.PLANT, Quarters::hideout, r));
             }
             case 1 -> {
+                others.add(room("greenhouse", open, Looks.GARDEN, Gardens::greenhouse, r));
+                others.add(room("orchard", open, Looks.GARDEN, Gardens::orchard, r));
+                for (int k = 0; k < 2; k++) others.add(room("racks", open, Looks.GARDEN, Gardens::racks, r));
+                others.add(room("fishery", open, Looks.WET, Gardens::fishery, r));
+                others.add(room("cellar", open, Looks.PLANT, Gardens::cellar, r));
+                others.add(room("compost", open, Looks.PLANT, Gardens::compost, r));
+                others.add(room("switchroom", open, Looks.PLANT, Gardens::switchroom, r));
+                others.add(room("pumps", open, Looks.PLANT, Quarters::pumps, r));
+                for (int k = 0; k < 2; k++) others.add(room("store", open, Looks.PLANT, Quarters::store, r));
+                others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
+                others.add(room("bower", hidden, Looks.GARDEN, Gardens::bower, r));
+            }
+            case 2 -> {
                 others.add(room("specimens", open, Looks.LAB, Research::specimens, r));
                 others.add(room("containment", open, Looks.PLANT, Research::containment, r));
                 others.add(room("library", open, Looks.LIVING, Research::library, r));
@@ -91,7 +104,20 @@ public final class Underground {
                 others.add(room("study", hidden, Looks.SAFE, Research::study, r));
                 others.add(room("listening", hidden, Looks.PADDED, Research::listening, r));
             }
-            case 2 -> {
+            case 3 -> {
+                others.add(room("cellblock", open, Looks.CELL, Cells::cellblock, r));
+                others.add(room("exercise", open, Looks.CELL, Cells::exercise, r));
+                others.add(room("chapel", open, Looks.CELL, Cells::chapel, r));
+                for (int k = 0; k < 2; k++) others.add(room("padded", open, Looks.CELL, Cells::padded, r));
+                others.add(room("morgue", open, Looks.LAB, Cells::morgue, r));
+                others.add(room("showers", open, Looks.WET, Cells::showers, r));
+                others.add(room("interrogation", open, Looks.CELL, Cells::interrogation, r));
+                others.add(room("guardroom", open, Looks.HALL, Cells::guardroom, r));
+                others.add(room("store", open, Looks.PLANT, Quarters::store, r));
+                others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
+                others.add(room("burrow", hidden, Looks.CELL, Cells::burrow, r));
+            }
+            case 4 -> {
                 others.add(room("reactor", open, Looks.PLANT, Works::reactor, r));
                 others.add(room("turbines", open, Looks.PLANT, Works::turbines, r));
                 for (int k = 0; k < 2; k++) others.add(room("maze", open, Looks.WORKS, Works::maze, r));

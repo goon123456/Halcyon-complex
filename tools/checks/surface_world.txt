@@ -1,0 +1,83 @@
+# The facility as the world makes it: it stands on levelled ground, its lift puts itself in (Lift 0 is that of the site), the lift refuses without power,
+# the hidden boxes hold two fuses, the console takes them, and then the lift goes down.
+wait 60
+gamerule doMobSpawning false
+gamemode spectator @s
+halcyon surface to
+wait 900
+time set 6000
+halcyon surface go gate 0
+wait 300
+shot w_gate
+tp @s ~ ~30 ~-30 0 25
+wait 400
+shot w_front
+tp @s ~70 ~20 ~ 40 30
+wait 400
+shot w_side
+halcyon surface go foyer 0
+wait 200
+shot w_foyer
+halcyon surface go lift 0
+wait 100
+shot w_lift
+summon tnt ~ ~1 ~ {fuse:10}
+summon tnt ~2 ~1 ~-4 {fuse:10}
+wait 50
+shot w_blown
+gamemode survival @s
+effect give @s resistance 1000 4 true
+effect give @s night_vision 1000 0 true
+halcyon surface go foyer 0
+wait 20
+look 0 80
+wait 5
+dig
+look 180 0
+wait 5
+dig
+halcyon surface go panel 0
+wait 20
+dig
+halcyon surface go panel 0
+wait 30
+click
+wait 30
+shot w_refuse
+halcyon surface go find 0
+wait 60
+click
+wait 20
+shot w_find0
+close
+halcyon surface go find 1
+wait 60
+click
+wait 20
+shot w_find1
+close
+halcyon surface go find 2
+wait 60
+click
+wait 20
+shot w_find2
+close
+give @s halcyon:fuse 2
+halcyon surface go console 0
+wait 60
+click
+wait 20
+shot w_one
+click
+wait 60
+shot w_two
+halcyon surface go lift 0
+wait 160
+shot w_open
+tp @s ~ ~ ~6 -142 4
+wait 60
+click
+wait 460
+where below
+shot w_below
+quit
