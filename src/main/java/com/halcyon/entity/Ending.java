@@ -5,12 +5,15 @@ import com.halcyon.blood.Blood;
 import com.halcyon.compat.Corpses;
 import com.halcyon.network.GorePayload;
 import com.halcyon.registry.ModEntities;
+import com.halcyon.registry.ModBlocks;
 import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
@@ -30,6 +33,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -60,7 +64,9 @@ public class Ending extends Entity {
         /** The Likeness: their face goes in between the doors of its chest, and stays there. */
         FACE(166, 0.80),
         /** The infection itself: on their knees, and then it is out of them. */
-        BIRTH(274, 1.25);
+        BIRTH(274, 1.25),
+        /** The Frost: the breath out of them, then the warmth, and then it turns round once. */
+        SHATTER(190, 1.18);
 
         public final int length;
         private final double far;
@@ -71,6 +77,7 @@ public class Ending extends Entity {
         }
 
         private double far(int age) {
+            if (this == SHATTER) return far + 0.62 * Tearing.ramp(age, FROZEN + 4, SWING + 4) - 0.72 * Tearing.ramp(age, SMASH + 12, PICK - 4);
             if (this == BIRTH) return age < BURST + 6 ? 0.12 : 0.12 + (far - 0.12) * Math.min(1, (age - BURST - 6) / 60.0);
             return this == MELT ? age < 54 ? 0.95 : far : this != MAUL ? far : age < 52 ? far : age < 70 ? 1.2 : age < 112 ? 2.0 : 2.0 + 0.7 * Math.min(1, (age - 112) / 20.0);
         }
@@ -98,6 +105,9 @@ public class Ending extends Entity {
     public static final int KNELT = 16, HOWL = 92, BURST = 130, TAKE = 180, TOPPLE = 176, FLAT = 198;
     public static final int[][] SURGES = {{26, 48}, {60, 86}};
     public static final int[] PIECES = {28, 33, 38, 43, 62, 65, 68, 72, 76, 80, 84};
+
+    // SHATTER: they are ice, it begins to turn, the tails arrive, it picks up a piece, and puts it with the others. art/creatures/frost.py has the same
+    public static final int FROZEN = 60, SWING = 78, SMASH = 94, PICK = 126, STUCK = 158;
 
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
@@ -218,6 +228,7 @@ public class Ending extends Entity {
             case FLAY -> flay(server);
             case FACE -> face(server);
             case BIRTH -> birth(server);
+            case SHATTER -> shatter(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -234,6 +245,7 @@ public class Ending extends Entity {
             case FLAY -> -0.35;
             case FACE -> -0.62;
             case BIRTH -> -0.45;
+            case SHATTER -> -0.40;
         };
         if (!Corpses.cover(corpse, this, out(0, 0, middle), getYRot())) corpse = null;
     }
@@ -439,6 +451,38 @@ public class Ending extends Entity {
         if (age == FACE_DOWN + 10) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 0.95f);
         if (age == TRY_ON) sound(ModSounds.LIKENESS_DRESS.get(), 1.6f, 1.1f);
         if (age == TRY_ON + 14) sound(ModSounds.LIKENESS_CALL.get(), 1.8f, 1);
+    }
+
+    private void shatter(ServerLevel server) {
+        if (age == 1) sound(ModSounds.FROST_INHALE.get(), 2.4f, 1.25f);
+        if (age == 3) voice(this, ModSounds.ENDING_SCREAM.get(), 2.2f, 1);
+        if (age == 8) sound(ModSounds.FROST_FREEZE.get(), 2.2f, 1);
+        if (age == 26) voice(this, ModSounds.ENDING_CHOKE.get(), 2f, 1.05f); // there is nothing left to do it with
+        if (age > 8 && age < FROZEN && age % 2 == 0) { // out of them, and into it
+            Vec3 lips = out(0, 1.58, 0.28), way = out(0, 1.92, 0.62).subtract(lips).normalize();
+            for (int i = 0; i < 3; i++) server.sendParticles(age < 44 ? ModParticles.BREATH.get() : ModParticles.FLAKE.get(), lips.x + random.nextGaussian() * 0.04, lips.y, lips.z + random.nextGaussian() * 0.04, 0, way.x, way.y, way.z, 0.12);
+        }
+        if (age == FROZEN - 8 || age == FROZEN + 2) sound(ModSounds.FROST_CHIP.get(), 1.4f, 0.8f);
+        if (age == SWING) sound(ModSounds.FROST_SWEEP.get(), 2.4f, 0.9f);
+        if (age == SMASH) {
+            sound(ModSounds.FROST_SHATTER.get(), 3f, 1);
+            sound(ModSounds.GORE_CRUNCH.get(), 1.6f, 0.8f);
+            for (int i = 0; i < 4; i++) {
+                Vec3 at = out(0, 0.5 + i * 0.4, 0);
+                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.RIME.get().defaultBlockState()), at.x, at.y, at.z, 16, 0.18, 0.2, 0.18, 0.25);
+                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, 7, 0.15, 0.2, 0.15, 0.25);
+                bleed(server, at, 0.6, 0.2, -0.5, 5); // not all of it was frozen yet
+            }
+        }
+        if (age == SMASH + 9 || age == SMASH + 13 || age == SMASH + 19) sound(ModSounds.FROST_CHIP.get(), 1.5f, age == SMASH + 9 ? 0.9f : 1.2f);
+        if (age == SMASH + 30) sound(ModSounds.FROST_CHIP.get(), 1.2f, 0.75f); // the leg that was still standing
+        if (age == PICK) sound(ModSounds.FROST_CHIP.get(), 1.1f, 1.1f);
+        if (age == PICK + 10) sound(ModSounds.FROST_GROWL.get(), 1.5f, 1.1f);
+        if (age == STUCK) {
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.8f);
+            sound(ModSounds.GORE_STRETCH.get(), 1.4f, 0.9f);
+        }
+        if (age == STUCK + 16) sound(ModSounds.FROST_FREEZE.get(), 1.3f, 1.3f);
     }
 
     private void birth(ServerLevel server) {

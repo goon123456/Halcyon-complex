@@ -1,6 +1,7 @@
 package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
+import com.halcyon.entity.Frost;
 import com.halcyon.entity.Anaconda;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Ending;
@@ -96,6 +97,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Likeness>> LIKENESS = ENTITIES.register("likeness",
             () -> EntityType.Builder.of(Likeness::new, MobCategory.MONSTER)
                     .sized(0.7f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("likeness"));
+
+    /** A mini boss. Its tails are longer than this and go through walls. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Frost>> FROST = ENTITIES.register("frost",
+            () -> EntityType.Builder.of(Frost::new, MobCategory.MONSTER)
+                    .sized(0.95f, 2.1f).eyeHeight(1.95f).clientTrackingRange(8).updateInterval(1).build("frost"));
 
     /** Small enough for a duct, with room to pass whoever is lying in it. */
     public static final DeferredHolder<EntityType<?>, EntityType<VentRat>> VENT_RAT = ENTITIES.register("vent_rat",

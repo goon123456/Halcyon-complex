@@ -63,11 +63,14 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ENDING.get(), EndingRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.VENT_RAT.get(), RatRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.OUTGROWTH.get(), OutgrowthRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.FROST.get(), FrostRenderer::new));
         modBus.addListener(Lump::onLayers);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
             e.registerSpriteSet(ModParticles.HAZE.get(), sprites -> new DustParticle.Provider(sprites, true));
+            e.registerSpriteSet(ModParticles.FLAKE.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new DustParticle(level, x, y, z, dx, dy, dz, sprites, false).cold());
+            e.registerSpriteSet(ModParticles.BREATH.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new DustParticle(level, x, y, z, dx, dy, dz, sprites, true).cold());
             e.registerSpriteSet(ModParticles.PETAL.get(), PetalParticle.Provider::new);
         });
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
@@ -157,6 +160,8 @@ public class HalcyonClient {
                     shader -> EndingRenderer.hideShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("melt"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> EndingRenderer.meltShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("ice"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> FrostRenderer.iceShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("acid"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> Gut.acidShader = shader);
         } catch (IOException e) {

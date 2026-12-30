@@ -1,0 +1,62 @@
+# Bullets on the Frost: the ice first, then it, then into its open throat.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+attribute @s minecraft:generic.max_health base set 200
+effect give @s instant_health 1 10
+effect give @s resistance 1000 3 true
+time set 6000
+play right
+hud off
+summon halcyon:frost ~ ~ ~9 {Rotation:[180f,0f]}
+gun tacz:ak47
+wait 40
+fire CHEST 6
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+shot fg_bare
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+shot fg_dying
+wait 40
+shot fg_dead
+kill @e[type=halcyon:frost]
+wait 40
+log
+summon halcyon:frost ~ ~ ~7 {Rotation:[180f,0f],Pose:"CHASE"}
+effect give @s instant_health 1 10
+until INHALE 900
+wait 22
+gun tacz:ak47
+fire HEAD 16
+log
+wait 5
+shot fg_choked
+wait 10
+log
+quit

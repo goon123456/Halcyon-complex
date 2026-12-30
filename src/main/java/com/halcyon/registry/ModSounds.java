@@ -207,6 +207,22 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STRIKE = register("outgrowth.strike");
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STEP = register("outgrowth.step");
 
+    // ---- the Frost, by tools/gen_frost_sounds.py
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_WAKE = register("frost.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_GROWL = register("frost.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_SLEEP = register("frost.sleep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_STRIKE = register("frost.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_HURT = register("frost.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_CHIP = register("frost.chip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_BREAK = register("frost.break");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_DEATH = register("frost.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_STEP = register("frost.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_SWEEP = register("frost.sweep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_SLAM = register("frost.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_INHALE = register("frost.inhale");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_FREEZE = register("frost.freeze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_SHATTER = register("frost.shatter");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));
     }

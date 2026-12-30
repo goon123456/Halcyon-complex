@@ -56,7 +56,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public abstract class Butcher extends Monster {
     /** From STALK on it is after someone. */
-    public enum State { ROAM, SEARCH, DAZED, DRESS, WATCH, STALK, SLIP, CHASE, CHARGE, STRIKE, SNATCH, HOLD, KILL, SLAM, REVEAL }
+    public enum State { ROAM, REST, SEARCH, DAZED, DRESS, WATCH, STALK, SLIP, CHASE, CHARGE, STRIKE, SNATCH, HOLD, KILL, SLAM, REVEAL, SWEEP, INHALE }
 
     public static final byte EVENT_FLINCH = 74;
     /** Someone with less than this much of their health left can be taken. */

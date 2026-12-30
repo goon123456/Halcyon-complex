@@ -98,6 +98,28 @@ public final class HoundMesh {
         });
     }
 
+    /** Every side of a triangle that no other triangle shares: pairs of corners. */
+    int[] edges(String group) {
+        Map<Long, int[]> once = new HashMap<>();
+        int[] index = groups.get(group);
+        for (int i = 0; i < index.length; i += 3) for (int k = 0; k < 3; k++) {
+            int a = index[i + k], b = index[i + (k + 1) % 3];
+            if (once.remove((long) b << 32 | a) == null) once.put((long) a << 32 | b, new int[] {a, b});
+        }
+        return once.values().stream().flatMapToInt(Arrays::stream).toArray();
+    }
+
+    /** Closes a piece that was broken out: from two corners of its edge to a point inside it. */
+    void cap(int a, int b, Vector3f to, VertexConsumer out, int light, int color, int mark) {
+        Vector3f p = new Vector3f(skinned[a * 6], skinned[a * 6 + 1], skinned[a * 6 + 2]), q = new Vector3f(skinned[b * 6], skinned[b * 6 + 1], skinned[b * 6 + 2]);
+        Vector3f n = new Vector3f(q).sub(p).cross(new Vector3f(to).sub(p));
+        if (n.lengthSquared() < 1e-12f) return;
+        n.normalize();
+        out.addVertex(p.x, p.y, p.z, color, vertex[a * 8 + 6], vertex[a * 8 + 7], mark, light, n.x, n.y, n.z);
+        out.addVertex(q.x, q.y, q.z, color, vertex[b * 8 + 6], vertex[b * 8 + 7], mark, light, n.x, n.y, n.z);
+        out.addVertex(to.x, to.y, to.z, color, vertex[a * 8 + 6] + 0.03f, vertex[a * 8 + 7] + 0.03f, mark, light, n.x, n.y, n.z);
+    }
+
     private static String string(ByteBuffer in) {
         byte[] b = new byte[in.getShort()];
         in.get(b);

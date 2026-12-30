@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/rime"
+      },
+      {
+        "model": "halcyon:block/rime",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/rime",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/rime",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/rime1"
+      },
+      {
+        "model": "halcyon:block/rime1",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/rime1",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/rime1",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/rime2"
+      },
+      {
+        "model": "halcyon:block/rime2",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/rime2",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/rime2",
+        "y": 270
+      }
+    ]
+  }
+}

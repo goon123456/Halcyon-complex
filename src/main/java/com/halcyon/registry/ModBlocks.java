@@ -11,6 +11,7 @@ import com.halcyon.deco.Lamp;
 import com.halcyon.deco.Pair;
 import com.halcyon.deco.Pipe;
 import com.halcyon.deco.Prop;
+import com.halcyon.deco.Rime;
 import com.halcyon.deco.Shaped;
 import com.halcyon.deco.SlidingDoor;
 import com.halcyon.deco.SlidingDoorEntity;
@@ -62,6 +63,9 @@ public final class ModBlocks {
     public static final DeferredBlock<Terminal.Console> CONTROL_CONSOLE = block("control_console", p -> new Terminal.Console(p, Shapes.or(box(0, 0, .1, 1, .74, 1), box(0, .74, .45, 1, .98, 1))), metal().noOcclusion().lightLevel(s -> 6));
 
     public static final DeferredBlock<LiftPanel> LIFT_PANEL = block("lift_panel", LiftPanel::new, metal().noOcclusion().noCollission().lightLevel(s -> 3));
+
+    /** What the Frost leaves on a floor. */
+    public static final DeferredBlock<Rime> RIME = block("rime", Rime::new, Properties.of().mapColor(MapColor.ICE).strength(.1f).sound(SoundType.GLASS).noCollission().replaceable().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
 
     // ---- terminals that are only there to be looked at
     public static final DeferredBlock<Prop> LAB_MONITOR = prop("lab_monitor", metal().lightLevel(s -> 6), Shapes.or(box(.12, 0, .04, .86, .05, .8), box(.14, .05, .32, .86, .7, .92)));
