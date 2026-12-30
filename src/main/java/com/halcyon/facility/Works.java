@@ -177,9 +177,23 @@ final class Works {
         return c;
     }
 
-    /** Hidden, and under water: what the drowned made for whatever took them. */
+    /** Hidden, and under water: what the drowned made for whatever took them. The way in is a hole in the floor of a small room. */
     static Canvas shrine(RandomSource r) {
-        Canvas c = room(new Canvas.Look(ModBlocks.GRIMY_TILES, ModBlocks.BROKEN_TILES, null, ModBlocks.GRIMY_TILES, ModBlocks.FLESH_BLOCK, ModBlocks.STAINED_CONCRETE, .4f), 13, 7, 13, r, SOUTH);
+        Canvas c = room(Looks.WET, 13, 4, 13, 9, r, SOUTH), under = drowned(r);
+        for (int y = -1; y < 7; y++) for (int z = -1; z <= 13; z++) for (int x = -1; x <= 13; x++) c.put(x, y - 8, z, under.at(x, y, z));
+        for (int x = 0; x < 13; x++) for (int z = 0; z < 13; z++) if (x >= 5 && x <= 7 && z >= 6 && z <= 8) c.put(x, -1, z, Blocks.WATER.defaultBlockState());
+        for (int x = 4; x <= 8; x++) for (int z : new int[] {5, 9}) c.put(x, -1, z, ModBlocks.HAZARD_CONCRETE);
+        for (int z = 5; z <= 9; z++) for (int x : new int[] {4, 8}) c.put(x, -1, z, ModBlocks.HAZARD_CONCRETE);
+        c.lamps(3, 4, 4, EAST);
+        c.pipe(ModBlocks.RUSTED_PIPE, 0, 3, 0, 12, 3, 0);
+        c.flat(ModBlocks.BODY_BAG, 2, 0, 4, NORTH);
+        c.grow(ModBlocks.BLOODY_HANDPRINTS, 30, 6, 7, 2);
+        c.grow(ModBlocks.FLESH_GROWTH, 30, 6, 4, 2);
+        return c;
+    }
+
+    private static Canvas drowned(RandomSource r) {
+        Canvas c = room(new Canvas.Look(ModBlocks.GRIMY_TILES, ModBlocks.BROKEN_TILES, null, ModBlocks.GRIMY_TILES, ModBlocks.FLESH_BLOCK, ModBlocks.STAINED_CONCRETE, .4f), 13, 7, 13, r);
         BlockState water = Blocks.WATER.defaultBlockState();
         for (int step = 0; step < 3; step++) c.fill(2 + step, step, 1, 10 - step, step, 5 - step, step == 2 ? ModBlocks.FLESH_BLOCK : ModBlocks.STAINED_CONCRETE);
         for (int y = 3; y < 7; y++) c.fill(5, y, 1, 7, y, 1, y > 5 ? ModBlocks.FLESH_BLOCK : ModBlocks.PADDED_WALL);

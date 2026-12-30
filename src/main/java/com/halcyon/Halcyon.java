@@ -82,6 +82,7 @@ public class Halcyon {
         ModSounds.SOUNDS.register(modBus);
         ModParticles.PARTICLES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
+        modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.minecraft.core.registries.Registries.CHUNK_GENERATOR, id("annex"), () -> com.halcyon.facility.AnnexGenerator.CODEC));
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ENTITIES.register(modBus);
         ModBlocks.TABS.register(modBus);

@@ -108,17 +108,23 @@ public record Lift(ServerLevel level, BlockPos middle, Direction facing) {
         if (level.getBlockEntity(pos) instanceof LiftPanelEntity panel) panel.wire(id);
     }
 
-    /** A bare room in front of the doors, until there is a facility to put there. */
+    /** The car, and what is in front of its doors. Below that is the arrival, which came with the world; above it is a bare room until there is a facility. */
     void room(int id, boolean below) {
-        BlockState wall = (below ? ModBlocks.STAINED_CONCRETE : ModBlocks.CONCRETE).get().defaultBlockState();
+        if (below) {
+            fill(-1, 0, 4, 1, 2, 5, Blocks.AIR.defaultBlockState());
+            car(id, java.util.List.of());
+            wire(false, id);
+            return;
+        }
+        BlockState wall = ModBlocks.CONCRETE.get().defaultBlockState();
         fill(-5, -1, 3, 5, 5, REACH, wall);
         fill(-4, 1, REACH, 4, 1, REACH, ModBlocks.HAZARD_CONCRETE.get().defaultBlockState());
         fill(-4, 0, 4, 4, 4, REACH - 1, Blocks.AIR.defaultBlockState());
         fill(-4, -1, 4, 4, -1, REACH - 1, ModBlocks.FLOOR.get().defaultBlockState());
         fill(-4, 5, 4, 4, 5, REACH - 1, ModBlocks.CEILING.get().defaultBlockState());
-        if (!below) fill(-1, 0, REACH, 1, 2, REACH, Blocks.AIR.defaultBlockState());
+        fill(-1, 0, REACH, 1, 2, REACH, Blocks.AIR.defaultBlockState());
         for (int r : new int[] {-2, 2}) for (int f : new int[] {5, 8, 11})
-            put(r, 4, f, on((below && r == f % 3 * 4 - 2 ? ModBlocks.FLICKERING_LIGHT : ModBlocks.FLUORESCENT_LIGHT).get().defaultBlockState(), AttachFace.CEILING, facing.getClockWise()));
+            put(r, 4, f, on(ModBlocks.FLUORESCENT_LIGHT.get().defaultBlockState(), AttachFace.CEILING, facing.getClockWise()));
         car(id, java.util.List.of());
         wire(false, id);
     }

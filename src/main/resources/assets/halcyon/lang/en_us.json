@@ -343,6 +343,7 @@
   "halcyon.lift.dead": "Nothing happens. It is not wired to a lift.",
   "halcyon.piece.placed": "Placed %s",
   "halcyon.lift.placed": "A lift now stands ahead of you. Step in and press the panel by the doors.",
+  "halcyon.annex.new": "The next ride down, with nobody left below, leads to a new layout",
   "halcyon.lift.roof": "Something will be on the roof the next time a lift moves with anyone in it.",
   "halcyon.lift.room": "There is no room for the lift this high up or this far down",
   "subtitles.halcyon.lift.hum": "Lift runs",

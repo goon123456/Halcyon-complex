@@ -129,6 +129,30 @@ public final class Canvas {
         return this;
     }
 
+    /** Closes a doorway nobody was given a use for. */
+    void seal(Look look, Way way) {
+        for (int i = -2; i <= 2; i++) for (int y = 0; y <= 3; y++) {
+            int[] p = on(way.side, way.along + i, -1);
+            if (Math.abs(i) == 2 || y == 3) wall(look, p[0], y, p[1]);
+            else put(p[0], y, p[1], random.nextInt(3) == 0 ? ModBlocks.RUSTED_PLATING : ModBlocks.STAINED_CONCRETE);
+        }
+    }
+
+    /** Makes of a doorway a hole to crawl through, with a duct in it. */
+    void crawl(Look look, Way way) {
+        for (int i = -2; i <= 2; i++) for (int y = 0; y <= 3; y++) {
+            int[] p = on(way.side, way.along + i, -1);
+            if (i == 0 && y == 0) put(p[0], y, p[1], ModBlocks.VENT_DUCT);
+            else wall(look, p[0], y, p[1]);
+        }
+    }
+
+    /** A terminal on this side of a doorway, to the right of it. */
+    void terminal(Way way) {
+        int[] p = on(way.side, way.along + 2, 0);
+        if (at(p[0], 1, p[1]) != null) on(ModBlocks.DOOR_TERMINAL, p[0], 1, p[1], AttachFace.WALL, way.side.getOpposite());
+    }
+
     /** Where something stands that is so far from a wall: 0 is right against it, -1 the wall itself. */
     int[] on(Direction side, int along, int off) {
         return switch (side) {

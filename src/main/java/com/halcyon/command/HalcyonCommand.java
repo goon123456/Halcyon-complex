@@ -62,6 +62,16 @@ public final class HalcyonCommand {
                 }))
                 .then(fits())
                 .then(pieces())
+                .then(Commands.literal("annex") // checks for the layouts: walks through many of them, or writes one down to draw a map of
+                        .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.test(IntegerArgumentType.getInteger(c, "layouts")))))
+                        .then(Commands.literal("go").then(Commands.argument("room", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), 0))
+                                .then(Commands.argument("which", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), IntegerArgumentType.getInteger(c, "which"))))))
+                        .then(Commands.literal("new").executes(c -> {
+                            Lifts.get(c.getSource().getServer()).renew();
+                            c.getSource().sendSuccess(() -> Component.translatable("halcyon.annex.new"), false);
+                            return 1;
+                        }))
+                        .then(Commands.literal("map").executes(c -> com.halcyon.facility.Walk.map(c.getSource().getLevel().getSeed(), 0, 0))))
                 .then(Commands.literal("lift").executes(c -> { // in front of whoever asks, with its door towards them
                             ServerPlayer player = c.getSource().getPlayerOrException();
                             Direction ahead = player.getDirection();

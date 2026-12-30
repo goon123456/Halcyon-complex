@@ -124,4 +124,73 @@ final class Halls {
         c.prop(ModBlocks.BONE_PILE, 4, 0, 6, Direction.WEST);
         return c;
     }
+
+    /**
+     * The hallways of a whole floor: every block of floor that is marked, with walls round it.
+     * @param in how each block is used, one more than the canvas all round: 0 rock, 1 hallway, 2 a doorway, 3 no more than a crawl hole
+     */
+    static Canvas net(Canvas.Look look, byte[][] in, RandomSource random) {
+        int w = in.length - 2, d = in[0].length - 2;
+        Canvas c = new Canvas(w, HIGH, d, 1, random);
+        for (int x = -1; x <= w; x++) for (int z = -1; z <= d; z++) {
+            byte use = in[x + 1][z + 1];
+            if (use == 0 || use == 3) {
+                boolean beside = use == 3;
+                for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) beside |= x + i >= 0 && x + i < w && z + j >= 0 && z + j < d && in[x + i + 1][z + j + 1] > 0;
+                if (beside) for (int y = -1; y <= HIGH; y++) c.wall(look, x, y, z);
+                if (use == 3) c.put(x, 0, z, ModBlocks.VENT_DUCT);
+                continue;
+            }
+            c.floor(look, x, z);
+            for (int y = 0; y < HIGH; y++) c.put(x, y, z, Canvas.AIR);
+            c.put(x, HIGH, z, look.ceiling());
+            if (use == 2) {
+                c.put(x, -1, z, ModBlocks.PLATING);
+                c.put(x, 3, z, ModBlocks.PLATING);
+            }
+        }
+        for (int x = 0; x < w; x++) for (int z = 0; z < d; z++) if (in[x + 1][z + 1] == 1 && (in[x][z + 1] == 0 || in[x + 1][z] == 0))
+            c.put(x, 3, z, random.nextInt(26) == 0 ? ModBlocks.BURST_PIPE : random.nextInt(5) == 0 ? ModBlocks.RUSTED_PIPE : ModBlocks.STEEL_PIPE);
+        return c;
+    }
+
+    /** Something for a stretch of hallway that runs along x or z, round x, z. The middle stays free to walk. */
+    static void dress(Canvas c, int x, int z, boolean alongX, int depth) {
+        RandomSource r = c.random;
+        int side = r.nextBoolean() ? 2 : -2;
+        Direction in = alongX ? side > 0 ? Direction.NORTH : Direction.SOUTH : side > 0 ? Direction.WEST : Direction.EAST;
+        Spot at = (along, across) -> alongX ? new int[] {x + along, z + across} : new int[] {x + across, z + along};
+        int[] a = at.of(0, side), b = at.of(1, side), e = at.of(-1, side), f = at.of(2, -side);
+        if (r.nextInt(8) < 1 + depth) { // the deeper, the more of it is alive
+            c.grow(ModBlocks.FLESH_GROWTH, 24 + 26 * depth, x, z, 2.2);
+            if (depth > 0) for (int i = 0; i < 4 * depth; i++) c.put(x + r.nextInt(5) - 2, -1, z + r.nextInt(5) - 2, ModBlocks.FLESH_BLOCK);
+        }
+        switch (r.nextInt(14)) {
+            case 0 -> { c.prop(ModBlocks.CARDBOARD_BOXES, a[0], 0, a[1], in); c.prop(ModBlocks.CARDBOARD_BOXES, b[0], 0, b[1], in); }
+            case 1 -> { c.prop(ModBlocks.CONCRETE_BARRIER, a[0], 0, a[1], alongX ? Direction.EAST : Direction.NORTH); c.prop(ModBlocks.WARNING_CONE, f[0], 0, f[1], in); int[] m = at.of(0, side / 2); c.prop(ModBlocks.CONCRETE_BARRIER, m[0], 0, m[1], alongX ? Direction.EAST : Direction.NORTH); }
+            case 2 -> { c.flat(ModBlocks.GURNEY, a[0], 0, a[1], alongX ? Direction.EAST : Direction.NORTH); c.grow(ModBlocks.BLOOD_SPLATTER, 18, x, z, 1.6); }
+            case 3 -> { c.flat(ModBlocks.BODY_BAG, a[0], 0, a[1], alongX ? Direction.EAST : Direction.NORTH); c.grow(ModBlocks.BLOOD_SPLATTER, 24, x, z, 2.2); }
+            case 4 -> { c.tall(ModBlocks.GAS_CYLINDERS, a[0], 0, a[1], in); c.prop(ModBlocks.CABLE_SPOOL, b[0], 0, b[1], in); }
+            case 5 -> { c.prop(ModBlocks.FUSE_BOX, a[0], 1, a[1], in); c.sign(r.nextInt(8), b[0], 2, b[1], in); }
+            case 6 -> { for (int[] p : new int[][] {e, a, b}) c.tall(ModBlocks.LOCKER, p[0], 0, p[1], in); }
+            case 7 -> { c.on(ModBlocks.ALARM_LIGHT, a[0], 2, a[1], AttachFace.WALL, in); c.grow(ModBlocks.BLOODY_HANDPRINTS, 20, x, z, 2.4); c.prop(ModBlocks.GUT_PILE, f[0], 0, f[1], in); }
+            case 8 -> { c.prop(ModBlocks.SUPPLY_CRATE, a[0], 0, a[1], in); c.prop(ModBlocks.TRASH_BAGS, b[0], 0, b[1], in); }
+            case 9 -> { c.grow(ModBlocks.LACQUER_GROWTH, 60, x, z, 2.2); c.prop(ModBlocks.BONE_PILE, a[0], 0, a[1], in); }
+            case 10 -> { c.prop(ModBlocks.WASTE_DRUM, a[0], 0, a[1], in); c.prop(ModBlocks.WASTE_DRUM, b[0], 0, b[1], in); }
+            case 11 -> c.grow(ModBlocks.SCRATCHED_TALLIES, 30, a[0], a[1], 1.6);
+            default -> c.grow(ModBlocks.BLOOD_SPLATTER, 14, x, z, 2.4);
+        }
+    }
+
+    private interface Spot { int[] of(int along, int across); }
+
+    /** The end of a hallway that has come down. toward is where it went on. */
+    static void rubble(Canvas c, int x, int z, Direction toward) {
+        Direction across = toward.getClockWise();
+        for (int i = -2; i <= 2; i++) for (int j = -1; j <= 2; j++) {
+            int top = Math.min(HIGH, 2 + j + c.random.nextInt(2) - Math.abs(i) / 2);
+            int px = x + toward.getStepX() * j + across.getStepX() * i, pz = z + toward.getStepZ() * j + across.getStepZ() * i;
+            for (int y = 0; y < top; y++) if (c.at(px, y, pz) != null) c.put(px, y, pz, c.random.nextInt(3) == 0 ? ModBlocks.RUSTED_PLATING : c.random.nextBoolean() ? ModBlocks.STAINED_CONCRETE : ModBlocks.CONCRETE);
+        }
+    }
 }

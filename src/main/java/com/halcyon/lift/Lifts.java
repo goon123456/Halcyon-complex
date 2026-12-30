@@ -2,6 +2,7 @@ package com.halcyon.lift;
 
 import com.halcyon.Halcyon;
 import com.halcyon.deco.SlidingDoorEntity;
+import com.halcyon.facility.Underground;
 import com.halcyon.network.LiftPayload;
 import com.halcyon.registry.ModBlocks;
 import com.halcyon.registry.ModSounds;
@@ -46,8 +47,9 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * the lamps fail, and while nobody can see, everyone is put into the other car. The ride only goes on once all of their games have loaded it.
  */
 public final class Lifts extends SavedData {
-    /** How far apart the undergrounds of two lifts are, and how high up their first floor is. */
-    private static final int APART = 4096, FLOOR = 208, DEPTH = 412;
+    private static final int DEPTH = 412;
+    /** After this long the way down leads to a new layout, once nobody is left in the old one: ten days. */
+    private static final long KEPT = 10 * 24000;
     private static final int LEG = 100, FADE = 18, LAST_LEG = 90, HIT_AT = 34, HIT_LASTS = 86, GIVE_UP = 700;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("halcyon_lift", Comparator.comparingLong(ChunkPos::toLong));
 
@@ -59,6 +61,9 @@ public final class Lifts extends SavedData {
         final BlockPos top;
         final Direction facing;
         boolean below, built;
+        /** Which of its undergrounds it goes to, and since when. */
+        int epoch;
+        long born;
         final List<BlockPos> dents = new ArrayList<>(); // right, 0, forward
 
         // only while it moves. A ride that is cut short by the server stopping ends where the car then was
@@ -74,7 +79,7 @@ public final class Lifts extends SavedData {
         @Nullable
         Lift end(MinecraftServer server, boolean under) {
             ServerLevel level = server.getLevel(under ? Lift.ANNEX : world);
-            return level == null ? null : new Lift(level, under ? new BlockPos(id * APART + 8, FLOOR, 8) : top, facing);
+            return level == null ? null : new Lift(level, under ? new BlockPos(Underground.middleX(id), Underground.HEIGHTS[0], Underground.middleZ(epoch)) : top, facing);
         }
 
         void go(Phase next) {
@@ -101,6 +106,12 @@ public final class Lifts extends SavedData {
         show(level.getServer(), shaft);
     }
 
+    /** The next way down leads to a new layout, however long the old one has been there. */
+    public void renew() {
+        for (Shaft shaft : shafts) shaft.born = -KEPT;
+        setDirty();
+    }
+
     public void hitNext() {
         hitNext = true;
     }
@@ -124,6 +135,15 @@ public final class Lifts extends SavedData {
             return true;
         }
         if (shaft.end(server, true) == null || shaft.end(server, false) == null) return false;
+        if (!shaft.below) {
+            long now = server.overworld().getGameTime();
+            if (shaft.built && now - shaft.born >= KEPT && server.getLevel(Lift.ANNEX).getPlayers(p -> Underground.id(p.getX()) == shaft.id).isEmpty()) {
+                shaft.epoch++;
+                shaft.built = false;
+            }
+            if (!shaft.built) shaft.born = now;
+            setDirty();
+        }
         boolean anyone = !players(shaft.end(server, shaft.below)).isEmpty();
         shaft.hit = !anyone ? 0 : hitNext ? 2 : level.random.nextInt(3) == 0 ? 1 + level.random.nextInt(2) : 0;
         if (hitNext && anyone) hitNext = false;
@@ -145,6 +165,7 @@ public final class Lifts extends SavedData {
     }
 
     private void tick(MinecraftServer server, Shaft shaft) {
+        if ((server.getTickCount() + shaft.id) % 100 == 0) fetch(server, shaft);
         Lift from = shaft.end(server, shaft.below), to = shaft.end(server, !shaft.below);
         if (from == null || to == null) return;
         if (shaft.phase == Phase.IDLE) {
@@ -222,6 +243,17 @@ public final class Lifts extends SavedData {
             default -> {}
         }
         if (t % 3 == 0) show(server, shaft);
+    }
+
+    /** Whoever was away while the layout changed is brought up from the old one. */
+    private static void fetch(MinecraftServer server, Shaft shaft) {
+        ServerLevel under = server.getLevel(Lift.ANNEX);
+        Lift top = shaft.end(server, false);
+        if (under == null || top == null) return;
+        for (ServerPlayer player : under.getPlayers(p -> Underground.id(p.getX()) == shaft.id && Underground.epoch(p.getZ()) < shaft.epoch)) {
+            Vec3 to = Vec3.atBottomCenterOf(top.at(0, 0, 7));
+            player.teleportTo(top.level(), to.x, to.y, to.z, player.getYRot(), player.getXRot());
+        }
     }
 
     /** Nothing is moving: the doors stand open where the car is and are shut at the other end, whatever went on before. */
@@ -336,6 +368,12 @@ public final class Lifts extends SavedData {
             Shaft shaft = new Shaft(lifts.shafts.size(), ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(t.getString("World"))), BlockPos.of(t.getLong("Top")), Direction.from2DDataValue(t.getInt("Facing")));
             shaft.below = t.getBoolean("Below");
             shaft.built = t.getBoolean("Built");
+            shaft.epoch = t.getInt("Epoch");
+            shaft.born = t.getLong("Born");
+            if (shaft.built && !t.contains("Epoch")) { // from when there was only a bare room below
+                shaft.epoch = 1;
+                shaft.below = shaft.built = false;
+            }
             for (long dent : t.getLongArray("Dents")) shaft.dents.add(BlockPos.of(dent));
             lifts.shafts.add(shaft);
         }
@@ -352,6 +390,8 @@ public final class Lifts extends SavedData {
             t.putInt("Facing", shaft.facing.get2DDataValue());
             t.putBoolean("Below", shaft.below);
             t.putBoolean("Built", shaft.built);
+            t.putInt("Epoch", shaft.epoch);
+            t.putLong("Born", shaft.born);
             t.putLongArray("Dents", shaft.dents.stream().mapToLong(BlockPos::asLong).toArray());
             list.add(t);
         }

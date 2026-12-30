@@ -34,6 +34,17 @@ final class Quarters {
     static final List<Supplier<? extends Block>> RUBBISH = List.of(ModBlocks.CARDBOARD_BOXES, ModBlocks.TRASH_BAGS, ModBlocks.TRASH_BAGS, ModBlocks.WARNING_CONE);
 
     /** Where the lift comes in. The car stands free in the middle, so its doors can look any way. */
+    /** The arrival with a gap where the lift goes. It hangs its own doors and panel, on whichever side it faces. */
+    static Canvas landing(RandomSource r) {
+        Canvas c = arrival(r);
+        for (int i = 9; i <= 11; i++) for (int y = 0; y < 3; y++) c.put(i, y, 13, ModBlocks.PLATING);
+        c.put(7, 1, 14, Canvas.AIR);
+        c.put(13, 1, 14, Canvas.AIR);
+        for (Direction side : Direction.Plane.HORIZONTAL) c.on(ModBlocks.FLUORESCENT_LIGHT, 10 + side.getStepX() * 4, 3, 10 + side.getStepZ() * 4, AttachFace.WALL, side);
+        for (int x = 8; x <= 12; x++) for (int z = 8; z <= 12; z++) for (int y = 4; y < 7; y++) c.put(x, y, z, ModBlocks.PLATING);
+        return c;
+    }
+
     static Canvas arrival(RandomSource r) {
         Canvas c = room(Looks.LIVING, 21, 7, 21, r, NORTH, SOUTH, EAST, WEST);
         for (int x = 7; x <= 13; x++) for (int z = 7; z <= 13; z++) if (x == 7 || x == 13 || z == 7 || z == 13) for (int y = 0; y < 7; y++)
@@ -61,7 +72,12 @@ final class Quarters {
         c.flat(ModBlocks.BODY_BAG, 18, 0, 5, NORTH);
         c.pipe(ModBlocks.STEEL_PIPE, 0, 5, 0, 20, 5, 0);
         c.pipe(ModBlocks.RUSTED_PIPE, 0, 5, 1, 0, 5, 20);
+        java.util.function.Consumer<net.minecraft.world.level.block.state.BlockState> front = s -> { // the lift may open to any side
+            for (int i = 9; i <= 11; i++) for (int j : new int[] {4, 5, 6, 14, 15, 16}) { c.put(i, 0, j, s); c.put(j, 0, i, s); }
+        };
+        front.accept(ModBlocks.PLATING.get().defaultBlockState());
         c.litter(5, RUBBISH);
+        front.accept(Canvas.AIR);
         c.grow(ModBlocks.BLOOD_SPLATTER, 30, 10, 16, 2.4);
         c.grow(ModBlocks.BLOODY_HANDPRINTS, 14, 10, 14, 2);
         return c;
@@ -239,7 +255,8 @@ final class Quarters {
         }
         for (int x = 0; x < 15; x++) for (int z = 0; z < 15; z++) { // rime, thickest in the corners
             double out = Math.max(Math.abs(x - 7), Math.abs(z - 7)) / 7.0;
-            if (c.free(x, 0, z) && r.nextDouble() < out * .75) c.put(x, 0, z, Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 1 + r.nextInt(out > .8 ? 3 : 1)));
+            if (c.free(x, 0, z) && r.nextDouble() < .25 + out * .7) c.put(x, 0, z, out > .8 && r.nextInt(3) == 0 ? Blocks.SNOW.defaultBlockState()
+                    : ModBlocks.RIME.get().defaultBlockState().setValue(com.halcyon.deco.Rime.PERMANENT, true));
         }
         for (int x : new int[] {4, 10}) c.put(x, 4, 0, ModBlocks.VENT_FAN.get().defaultBlockState().setValue(com.halcyon.deco.Fan.FACING, SOUTH));
         c.lamps(5, 6, 4, EAST);
@@ -383,11 +400,20 @@ final class Quarters {
 
     /** The way down: a stair winding round a pillar, 12 blocks for every turn. */
     static Canvas stairwell(RandomSource r) {
-        int down = 12;
+        return stairwell(r, 12);
+    }
+
+    /** @param down how far the floor below is, 12 for each time round. The ways out at the bottom are under those at the top. */
+    static Canvas stairwell(RandomSource r, int down) {
         Canvas c = room(Looks.PLANT, 15, 6, 15, down + 1, r, NORTH, EAST);
         for (int y = -down - 1; y <= -2; y++) for (int x = 2; x <= 12; x++) for (int z = 2; z <= 12; z++) {
             boolean edge = x == 2 || x == 12 || z == 2 || z == 12;
             c.put(x, y, z, edge ? y % 6 == 0 ? ModBlocks.HAZARD_CONCRETE.get().defaultBlockState() : ModBlocks.STAINED_CONCRETE.get().defaultBlockState() : y == -down - 1 ? ModBlocks.PLATING.get().defaultBlockState() : Canvas.AIR);
+        }
+        for (int i = -2; i <= 2; i++) for (int y = 0; y <= 3; y++) {
+            boolean frame = Math.abs(i) == 2 || y == 3;
+            c.put(7 + i, y - down, 2, frame ? ModBlocks.PLATING.get().defaultBlockState() : Canvas.AIR);
+            c.put(12, y - down, 7 + i, frame ? ModBlocks.PLATING.get().defaultBlockState() : Canvas.AIR);
         }
         c.fill(3, -1, 3, 11, -1, 11, Canvas.AIR);
         c.fill(6, -down, 6, 8, 5, 8, ModBlocks.CONCRETE);

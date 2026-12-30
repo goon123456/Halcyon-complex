@@ -1,0 +1,69 @@
+# Down in the lift, up, and down again into a new layout. "where new" must be at z 2056.5, and "where stranded" back on the surface at y 200: whoever is left in an old layout is brought up.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 6000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 40
+halcyon lift
+wait 40
+hud off
+shot lift_0_outside
+tp @s 0.5 200 7.5 0 0
+wait 60
+shot lift_1_room
+tp @s 0.5 200 17.5 -140 2
+wait 40
+shot lift_2_car
+where before
+click
+wait 60
+shot lift_3_closing
+wait 80
+wait 34
+wait 6
+wait 6
+wait 6
+wait 6
+wait 6
+wait 6
+wait 10
+wait 20
+where after
+wait 200
+shot lift_14_open
+look 180 4
+wait 10
+shot lift_15_below
+
+wait 20
+tp @s 12.5 208 16.5 150 4
+wait 60
+shot arrival
+where old
+tp @s 8.5 208 8.5 -140 2
+wait 10
+click
+wait 480
+where top
+halcyon annex new
+tp @s 0.5 200 17.5 -140 2
+wait 30
+click
+wait 600
+where new
+look 180 4
+wait 20
+shot second
+halcyon annex map
+halcyon annex go freezer 0
+wait 160
+shot second_freezer
+execute in halcyon:annex run tp @s 30 208 8
+wait 130
+where stranded
+quit

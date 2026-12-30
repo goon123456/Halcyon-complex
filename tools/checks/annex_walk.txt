@@ -1,0 +1,5 @@
+# Goes through 60 layouts on foot, block by block. The log must end with "WALK 60 layouts, 0 things wrong".
+wait 60
+halcyon annex test 60
+wait 20
+quit

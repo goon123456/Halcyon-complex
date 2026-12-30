@@ -74,13 +74,13 @@ final class Core {
     }
 
     static Canvas cavern(RandomSource r) {
-        Canvas c = cave(85, 32, 8, .42, r, NORTH, SOUTH, EAST, WEST);
+        Canvas c = cave(85, 28, 8, .42, r, NORTH, SOUTH, EAST, WEST);
         c.roof = 13;
         int m = 42;
         for (int x = m - 8; x <= m + 8; x++) for (int z = m - 8; z <= m + 8; z++) { // the core tank, from floor to roof, grown over
             double d = Math.hypot(x - m, z - m);
             if (d < 8.4) c.put(x, -1, z, d > 7.4 ? ModBlocks.HAZARD_CONCRETE : ModBlocks.GRATE);
-            if (d < 5.5) for (int y = 0; y < 31; y++) {
+            if (d < 5.5) for (int y = 0; y < c.h; y++) {
                 boolean rim = d > 4.5, band = y == 0 || y == 1 || y % 8 == 0;
                 c.put(x, y, z, band && rim ? (r.nextInt(3) == 0 ? ModBlocks.FLESH_BLOCK : ModBlocks.PLATING).get().defaultBlockState() : rim ? r.nextInt(9) == 0 ? ModBlocks.FLESH_BLOCK.get().defaultBlockState() : Blocks.RED_STAINED_GLASS.defaultBlockState()
                         : d < 1.5 ? ModBlocks.FLESH_BLOCK.get().defaultBlockState() : d > 3 && r.nextInt(14) == 0 ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.WATER.defaultBlockState());
@@ -90,7 +90,7 @@ final class Core {
             double angle = i * Math.PI * 2 / 9 + r.nextDouble() * .4, far = 15 + r.nextInt(15);
             int x0 = m + (int) (Math.cos(angle) * far), z0 = m + (int) (Math.sin(angle) * far);
             if (Math.abs(x0 - m) < 5 || Math.abs(z0 - m) < 5) continue;
-            for (int y = -7; y < 31; y++) {
+            for (int y = -7; y < c.h; y++) {
                 double thick = 1.1 + Math.pow(Math.abs(y - 11) / 12.0, 2) * 2.2;
                 int sx = (int) Math.round(Math.sin(y * .2 + i) * 1.5);
                 for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) if (Math.hypot(x, z) < thick && c.free(x0 + x + sx, y, z0 + z)) c.put(x0 + x + sx, y, z0 + z, meat(r, .85));
