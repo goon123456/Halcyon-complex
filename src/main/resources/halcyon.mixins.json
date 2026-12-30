@@ -3,6 +3,6 @@
   "package": "com.halcyon.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["PlayerMixin", "LivingEntityMixin", "LevelMixin"],
-  "client": ["LightTextureMixin", "GameRendererMixin", "CameraMixin", "LocalPlayerMixin", "EntityRenderDispatcherMixin", "HumanoidModelMixin", "LeftHandRenderMixin", "MapRadarMixin", "MusicManagerMixin", "ProgramMixin", "SodiumShaderMixin"],
+  "client": ["LightTextureMixin", "GameRendererMixin", "CameraMixin", "LocalPlayerMixin", "EntityRenderDispatcherMixin", "HumanoidModelMixin", "LeftHandRenderMixin", "MapRadarMixin", "MusicManagerMixin", "ProgramMixin", "PushToTalkMixin", "SodiumShaderMixin"],
   "injectors": { "defaultRequire": 1 }
 }

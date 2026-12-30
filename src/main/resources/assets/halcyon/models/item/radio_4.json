@@ -1,0 +1,124 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "gui_light": "front",
+  "textures": {
+    "particle": "halcyon:block/radio"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/radio.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/radio",
+        "particle": "halcyon:block/radio"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "screen": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/radio_ch4.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/radio",
+        "particle": "halcyon:block/radio"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        12,
+        205,
+        0
+      ],
+      "translation": [
+        0,
+        -1.2,
+        0
+      ],
+      "scale": [
+        1.15,
+        1.15,
+        1.15
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        8,
+        192,
+        0
+      ],
+      "translation": [
+        -2.5,
+        4,
+        1
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        8,
+        192,
+        0
+      ],
+      "translation": [
+        -2.5,
+        4,
+        1
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        1
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
+}

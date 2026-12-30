@@ -1,0 +1,21 @@
+// sh ./gradlew -I tools/checks/run_lines.gradle runLines -Pvoice : writes what starts the game and a server into build/run_client.sh and
+// build/run_server.sh, so that several can run at once without Gradle. Each runs in the folder it is started from, and takes the game's own options after it.
+allprojects {
+    afterEvaluate { p ->
+        tasks.register('runLines') {
+            dependsOn 'classes', 'prepareClientRun', 'prepareServerRun'
+            notCompatibleWithConfigurationCache('only for tests')
+            doLast {
+                ['client', 'server'].each { kind ->
+                    def run = p.tasks.getByName('run' + kind.capitalize())
+                    def java = run.javaLauncher.get().executablePath.asFile.path
+                    def quote = { "'" + it.toString().replace("'", "'\\''") + "'" }
+                    def env = run.environment.findAll { it.key == 'MOD_CLASSES' }.collect { k, v -> "export $k=" + quote(v) }.join('\n')
+                    p.file("build/run_${kind}.sh").text = "#!/bin/sh\n$env\nexec ${quote(java)} \$JVM @${p.projectDir}/build/moddev/${kind}RunVmArgs.txt " +
+                            run.allJvmArgs.findAll { !it.startsWith('@') }.collect(quote).join(' ') + " -cp ${quote((run.classpathProvider.files ?: run.classpath.files).join(':'))} " + (run.mainClass.getOrNull() ?: '') +
+                            " @${p.projectDir}/build/moddev/${kind}RunProgramArgs.txt \"\$@\"\n"
+                }
+            }
+        }
+    }
+}
