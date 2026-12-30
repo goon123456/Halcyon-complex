@@ -1294,5 +1294,35 @@
     "sounds": [
       "halcyon:frost_shatter"
     ]
+  },
+  "radio.on": {
+    "subtitle": "subtitles.halcyon.radio.on",
+    "sounds": [
+      "halcyon:radio_on"
+    ]
+  },
+  "radio.off": {
+    "subtitle": "subtitles.halcyon.radio.off",
+    "sounds": [
+      "halcyon:radio_off"
+    ]
+  },
+  "radio.channel": {
+    "subtitle": "subtitles.halcyon.radio.channel",
+    "sounds": [
+      "halcyon:radio_channel"
+    ]
+  },
+  "radio.open": {
+    "subtitle": "subtitles.halcyon.radio.open",
+    "sounds": [
+      "halcyon:radio_open"
+    ]
+  },
+  "radio.close": {
+    "subtitle": "subtitles.halcyon.radio.close",
+    "sounds": [
+      "halcyon:radio_close"
+    ]
   }
 }

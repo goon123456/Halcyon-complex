@@ -94,7 +94,7 @@ config="${mod_id}.mixins.json"
     ordering="AFTER"
     side="BOTH"
 
-# With Simple Voice Chat installed, creatures hear people talk.
+# With Simple Voice Chat installed, creatures hear people talk, and radios work.
 [[dependencies.${mod_id}]]
     modId="voicechat"
     type="optional"

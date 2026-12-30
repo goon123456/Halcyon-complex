@@ -419,5 +419,20 @@
   "halcyon.power.on_site": "The generators are running. The lift has power",
   "halcyon.lift.unpowered": "The lift has no power. The generators are in the shed by the west fence",
   "halcyon.terminal.dead_site": "It has no power. The generators in the shed by the west fence are not running",
-  "halcyon.power.running": "It is running"
+  "halcyon.power.running": "It is running",
+  "item.halcyon.radio": "Radio",
+  "item.halcyon.radio.channel": "Radio on channel %s",
+  "item.halcyon.radio.off": "Radio off",
+  "item.halcyon.radio.about": "Hold %s and talk, even with a gun in your hands",
+  "item.halcyon.radio.use": "Use: on or off. Sneak and use: next channel",
+  "item.halcyon.radio.needs": "Needs the Simple Voice Chat mod",
+  "key.halcyon.radio": "Talk on the radio (hold)",
+  "halcyon.radio.channel": "CH %s",
+  "halcyon.radio.sending": "Sending",
+  "halcyon.radio.receiving": "Receiving",
+  "subtitles.halcyon.radio.on": "Radio switches on",
+  "subtitles.halcyon.radio.off": "Radio switches off",
+  "subtitles.halcyon.radio.channel": "Radio changes channel",
+  "subtitles.halcyon.radio.open": "Radio crackles",
+  "subtitles.halcyon.radio.close": "Radio hisses"
 }

@@ -593,6 +593,22 @@ def flashlight(p):   # an old steel torch, its lens to the north
     for i in range(9): z = .44+i*.040; lay([(z, .070), (z+.006, .0755), (z+.020, .0755), (z+.026, .070)], "rubber")
     p.box(.478, .565, .345, .522, .590, .415, "rubber"); p.box(.484, .588, .352, .516, .600, .385, "plastic", col=(.45,.06,.04), dirt=.5); lay([(.12, .098), (.128, .092)], "steel")
     for part, m, o in (("on", "glow", dict(col=(1,.96,.84), glow=1)), ("off", "deadglass", dict(col=(.42,.43,.41)))): lay([(.128, .092), (.140, .05), (.150, .001)], m, part, flat=True, noao=1, **o)
+def lcd(s): return drawn(72, 44, lambda d: (d.rectangle((0, 0, 72, 44), (74, 98, 58)), d.rectangle((1, 1, 70, 42), outline=(52, 70, 42)), tx(d, (20, 23), "CH", 24, (18, 26, 14)), tx(d, (52, 22), s, 40, (14, 20, 10))))
+@prop(256)
+def radio(p):   # a guard's walkie-talkie, its front to the north. The little screen has a part for each channel, and one for off
+    k = dict(col=(.15,.165,.15), dirt=.55); x0, x1, z0, z1 = .37, .63, .42, .58
+    def ring(y, g, c=.03): X0, X1, Z0, Z1 = x0+g, x1-g, z0+g, z1-g; return [(X, y, Z) for X, Z in ((X1-c, Z0), (X0+c, Z0), (X0, Z0+c), (X0, Z1-c), (X0+c, Z1), (X1-c, Z1), (X1, Z1-c), (X1, Z0+c), (X1-c, Z0))]
+    p.grid([ring(.70, .012), ring(.685, 0), ring(.13, 0), ring(.115, .012)], "plastic", **k); top = ring(.70, .012); mid = (.5, .70, .5); p.grid([[mid]*9, top], "plastic", flat=True, **k); p.grid([ring(.115, .012), [(.5, .115, .5)]*9], "plastic", flat=True, **k)
+    p.tube([(.425, .70, .51), (.425, .75, .51), (.425, .76, .51), (.425, 1.10, .51), (.425, 1.115, .51)], [.030, .028, .021, .015, .010], "rubber", n=8)   # the aerial
+    p.tube([(.565, .70, .51), (.565, .745, .51)], .027, "rubber", n=10); p.box(.561, .7455, .487, .569, .749, .51, "plastic", col=(.7,.7,.62), dirt=.2); p.tube([(.50, .70, .51), (.50, .722, .51)], .016, "rubber", n=8)
+    p.box(.405, .505, .411, .595, .645, .42, "rubber", skip="s")   # round the screen
+    face = lambda im, part, **o: p.quad((.582, .634, .4095), (.418, .634, .4095), (.418, .516, .4095), (.582, .516, .4095), "picture", part=part, im=im, flat=True, noao=1, noshadow=1, density=1.4, **o)
+    face(drawn(72, 44, lambda d: d.rectangle((0, 0, 72, 44), (30, 36, 27))), "off")
+    for i in range(1, 9): face(lcd(str(i)), "ch%d" % i, glow=1, glowing=1)
+    for i in range(7): y = .44-i*.036; p.box(.42, y-.012, .4125, .58, y+.006, .42, "rubber", skip="s", col=(.03,.03,.032))   # what it speaks through
+    p.box(.44, .150, .4125, .56, .182, .42, "plastic", col=(.50,.30,.05), dirt=.6, skip="s")   # a stripe of tape
+    p.box(.632, .43, .455, .648, .60, .545, "rubber", col=(.10,.035,.03)); p.box(.625, .33, .465, .642, .40, .535, "rubber")   # the key to talk
+    p.box(.455, .30, .58, .545, .62, .605, "steel", rust=.35); p.box(.462, .285, .605, .538, .60, .613, "steel", rust=.35)   # the clip
 @prop(512)
 def vent_fan(p):   # set into a wall or against a machine, so it fills its block from front to back. Its blades are a part of their own
     k = dict(col=(.39,.425,.41), rust=.40); r = .43; z0, z1 = .02, 1; a = np.linspace(0, TAU, 33); sq = lambda t: np.array((np.cos(t), np.sin(t)))/max(abs(np.cos(t)), abs(np.sin(t)))*.5
