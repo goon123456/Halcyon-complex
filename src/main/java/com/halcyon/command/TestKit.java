@@ -6,11 +6,14 @@ import com.halcyon.registry.ModItems;
 import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IAmmoBox;
 import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.attachment.AttachmentType;
 import com.tacz.guns.api.item.builder.GunItemBuilder;
 import com.tacz.guns.api.item.gun.FireMode;
+import com.tacz.guns.util.AttachmentDataUtils;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
@@ -47,8 +50,13 @@ final class TestKit {
             wear(player, "back", item(player, "packengine:fracturepoint_iz_backpack_ops", "{'fracturepoint:fitted':{backpack_upgrade:[{item:{id:'fracturepoint:backpack_upgrade_tier3',count:1},slot:0}]}}", missing));
         }
 
-        put(player, 0, gun(player, "tacz:fn_evolys", missing));
-        put(player, 1, gun(player, "tacz:glock_17", missing));
+        put(player, 0, gun(player, "tacz:fn_evolys", Map.of(
+                AttachmentType.EXTENDED_MAG, "tacz:extended_mag_3",
+                AttachmentType.GRIP, "tacz:grip_vertical_ranger",
+                AttachmentType.STOCK, "tacz:stock_m4ss",
+                AttachmentType.MUZZLE, "tacz:muzzle_silencer_ursus",
+                AttachmentType.SCOPE, "tacz:sight_coyote"), missing));
+        put(player, 1, gun(player, "tacz:glock_17", Map.of(), missing));
         put(player, 3, item("superbwarfare:hand_grenade", 16, missing));
         put(player, 5, item("superbwarfare:medical_kit", 16, missing));
         put(player, 6, item("fracturepoint:fsb_shield", 1, missing));
@@ -114,13 +122,20 @@ final class TestKit {
         }
     }
 
-    /** Loaded. TaCZ is always there, but a server can take guns out of it. */
-    private static ItemStack gun(ServerPlayer player, String id, List<String> missing) {
+    /** Loaded, with those parts on it. TaCZ is always there, but a server can take guns and parts out of it. */
+    private static ItemStack gun(ServerPlayer player, String id, Map<AttachmentType, String> parts, List<String> missing) {
         ResourceLocation name = ResourceLocation.parse(id);
         return TimelessAPI.getCommonGunIndex(name).map(index -> {
             List<FireMode> modes = index.getGunData().getFireModeSet();
-            return GunItemBuilder.create().setId(name).setAmmoCount(index.getGunData().getAmmoAmount()).setAmmoInBarrel(true)
-                    .setFireMode(modes.contains(FireMode.AUTO) ? FireMode.AUTO : modes.getFirst()).build(player.registryAccess());
+            GunItemBuilder builder = GunItemBuilder.create().setId(name).setAmmoInBarrel(true).setFireMode(modes.contains(FireMode.AUTO) ? FireMode.AUTO : modes.getFirst());
+            parts.forEach((type, part) -> {
+                ResourceLocation fitted = ResourceLocation.parse(part);
+                if (TimelessAPI.getCommonAttachmentIndex(fitted).isPresent()) builder.putAttachment(type, fitted);
+                else missing.add(part);
+            });
+            ItemStack gun = builder.build(player.registryAccess());
+            IGun.getIGunOrNull(gun).setCurrentAmmoCount(gun, AttachmentDataUtils.getAmmoCountWithAttachment(gun, index.getGunData())); // a bigger magazine is full too
+            return gun;
         }).orElseGet(() -> {
             missing.add(id);
             return ItemStack.EMPTY;
