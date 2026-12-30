@@ -158,8 +158,9 @@ public final class Walk {
     }
 
     /** One line for each piece, and then every block of floor: 0 rock, 1 something in the way, 2 free, and which piece it belongs to. */
-    public static int map(long worldSeed, int id, int epoch) {
-        Underground u = Underground.of(worldSeed, id, epoch);
+    public static int map(net.minecraft.commands.CommandSourceStack source) {
+        boolean there = source.getLevel().dimension() == com.halcyon.lift.Lift.ANNEX; // the one they stand in, or else the first there was
+        Underground u = Underground.of(source.getLevel().getSeed(), there ? Underground.id(source.getPosition().x) : 0, there ? Underground.epoch(source.getPosition().z) : 0);
         Walk walk = new Walk(u);
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < u.pieces.size(); i++) {

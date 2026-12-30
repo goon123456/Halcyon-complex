@@ -71,7 +71,7 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.annex.new"), false);
                             return 1;
                         }))
-                        .then(Commands.literal("map").executes(c -> com.halcyon.facility.Walk.map(c.getSource().getLevel().getSeed(), 0, 0))))
+                        .then(Commands.literal("map").executes(c -> com.halcyon.facility.Walk.map(c.getSource()))))
                 .then(Commands.literal("lift").executes(c -> { // in front of whoever asks, with its door towards them
                             ServerPlayer player = c.getSource().getPlayerOrException();
                             Direction ahead = player.getDirection();
