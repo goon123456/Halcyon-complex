@@ -11,9 +11,10 @@ import net.minecraft.util.Mth;
 /** What comes off the Moth: single scales that catch the light as they turn, and slow banks of dust. */
 public final class DustParticle extends TextureSheetParticle {
     private final boolean haze;
-    private final float full, turn, phase;
+    private final float turn, phase;
+    private float full;
 
-    private DustParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites, boolean haze) {
+    DustParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites, boolean haze) {
         super(level, x, y, z);
         this.haze = haze;
         pickSprite(sprites);
@@ -32,6 +33,22 @@ public final class DustParticle extends TextureSheetParticle {
         float shade = 0.75f + random.nextFloat() * 0.25f;
         setColor(0.86f * shade, 0.77f * shade, 0.70f * shade);
         alpha = 0;
+    }
+
+    /** The same, of ice or of breath. */
+    DustParticle cold() {
+        float shade = 0.85f + random.nextFloat() * 0.15f;
+        setColor(0.86f * shade, 0.94f * shade, shade);
+        if (haze) {
+            quadSize = 0.09f + random.nextFloat() * 0.10f;
+            lifetime = 16 + random.nextInt(14);
+            full = 0.5f;
+            gravity = -0.004f;
+        } else {
+            quadSize = 0.007f + random.nextFloat() * 0.012f;
+            gravity = 0.006f + random.nextFloat() * 0.01f;
+        }
+        return this;
     }
 
     @Override

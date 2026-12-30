@@ -9,6 +9,7 @@ import com.halcyon.hunt.Pursuit;
 import com.halcyon.hunt.Stamina;
 import com.halcyon.registry.ModBlocks;
 import com.halcyon.registry.ModEntities;
+import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -45,7 +46,6 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
@@ -156,9 +156,9 @@ public class Frost extends Butcher {
             homeYaw = getYRot();
         }
         super.tick();
-        if (level().isClientSide && isAlive() && random.nextInt(state() == State.REST ? 5 : 2) == 0) { // it makes its own weather
+        if (level().isClientSide && isAlive() && random.nextInt(state() == State.REST ? 3 : 1) == 0) { // it makes its own weather
             Vec3 at = position().add(random.nextGaussian() * 0.8, random.nextDouble() * (state() == State.REST ? 1 : 2.3), random.nextGaussian() * 0.8);
-            level().addParticle(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, random.nextGaussian() * 0.01, -0.01, random.nextGaussian() * 0.01);
+            level().addParticle(ModParticles.FLAKE.get(), at.x, at.y, at.z, random.nextGaussian() * 0.01, -0.01, random.nextGaussian() * 0.01);
         }
     }
 
@@ -184,6 +184,7 @@ public class Frost extends Butcher {
     @Override
     protected void enter(State state) {
         if (state() == State.REST && (state == State.CHASE || state == State.SEARCH)) state = State.REVEAL;
+        if (state == State.STRIKE && onGround()) state = sweepIn == 0 ? State.SWEEP : slamIn == 0 ? State.SLAM : state; // it has more than teeth, however close they are
         if (state == State.REVEAL) playSound(ModSounds.FROST_WAKE.get(), 2.8f, 0.97f + random.nextFloat() * 0.06f);
         choked = 0;
         clear.clear();
@@ -329,7 +330,7 @@ public class Frost extends Butcher {
         Vec3 from = toWorld(0, 0, 0.9);
         if (t == SLAM_LANDS) {
             playSound(ModSounds.FROST_SLAM.get(), 2.2f, 1);
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), from.x, from.y + 0.1, from.z, 40, 0.6, 0.1, 0.6, 0.2);
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.RIME.get().defaultBlockState()), from.x, from.y + 0.1, from.z, 40, 0.6, 0.1, 0.6, 0.2);
         }
         double r = (t - SLAM_LANDS) * 0.55;
         if (r >= 0 && r <= FROST_REACH) {
@@ -376,7 +377,7 @@ public class Frost extends Butcher {
                 Vec3 to = mouth.subtract(p.getEyePosition()), way = to.normalize();
                 if (t % 2 == 0) for (int i = 0; i < (holding ? 1 : 3); i++) { // what it takes can be seen
                     Vec3 at = p.getEyePosition().add(way.scale(0.4 + random.nextDouble() * 0.5 * to.length())).add(0, -0.15, 0);
-                    server.sendParticles(holding ? ParticleTypes.SNOWFLAKE : ParticleTypes.CLOUD, at.x, at.y, at.z, 0, way.x, way.y, way.z, 0.35);
+                    server.sendParticles(holding ? ModParticles.FLAKE.get() : ModParticles.BREATH.get(), at.x, at.y, at.z, 0, way.x, way.y, way.z, 0.35);
                 }
                 if (to.length() > 2.5 && p.onGround()) {
                     p.push(way.x * 0.022, 0, way.z * 0.022);
@@ -470,7 +471,7 @@ public class Frost extends Butcher {
 
     private void chips(int count, double spread) {
         if (level() instanceof ServerLevel server)
-            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), getX(), getY() + (state() == State.REST ? 0.7 : 1.4), getZ(), count, spread * 0.6, spread * 0.6, spread * 0.6, 0.15);
+            server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.RIME.get().defaultBlockState()), getX(), getY() + (state() == State.REST ? 0.7 : 1.4), getZ(), count, spread * 0.6, spread * 0.6, spread * 0.6, 0.15);
     }
 
     @Override

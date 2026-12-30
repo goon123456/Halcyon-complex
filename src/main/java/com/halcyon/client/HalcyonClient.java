@@ -69,6 +69,8 @@ public class HalcyonClient {
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
             e.registerSpriteSet(ModParticles.HAZE.get(), sprites -> new DustParticle.Provider(sprites, true));
+            e.registerSpriteSet(ModParticles.FLAKE.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new DustParticle(level, x, y, z, dx, dy, dz, sprites, false).cold());
+            e.registerSpriteSet(ModParticles.BREATH.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new DustParticle(level, x, y, z, dx, dy, dz, sprites, true).cold());
             e.registerSpriteSet(ModParticles.PETAL.get(), PetalParticle.Provider::new);
         });
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));

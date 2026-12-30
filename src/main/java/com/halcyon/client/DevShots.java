@@ -344,6 +344,9 @@ final class DevShots {
                     Halcyon.LOGGER.info("CHECK burrowed {} left {}", com.halcyon.hunt.Burrow.has(mc.player), com.halcyon.hunt.Burrow.left(mc.player));
                     for (Butcher b : mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK {} {} hp {} dist {} at {}", b.getType().toShortString(), b.state(), b.getHealth(), String.format("%.1f", b.distanceTo(mc.player)), b.position());
+                    for (com.halcyon.entity.Frost f : mc.level.getEntitiesOfClass(com.halcyon.entity.Frost.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK frost crusted {} rime {} chill {} air {} moving {}", f.crusted(), net.minecraft.core.BlockPos.betweenClosedStream(f.blockPosition().offset(-10, -2, -10), f.blockPosition().offset(10, 2, 10)).filter(at -> mc.level.getBlockState(at).getBlock() instanceof com.halcyon.deco.Rime).count(),
+                                String.format("%.2f", (double) mc.player.getPercentFrozen()), mc.player.getAirSupply(), String.format("%.3f", mc.player.getDeltaMovement().horizontalDistance()));
                     for (com.halcyon.entity.Guise g : mc.level.getEntitiesOfClass(com.halcyon.entity.Guise.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK guise disguised {} look {} name {} box {} map {}", g.disguised(), g.look(), g.getName().getString(), g.getBoundingBox().getSize(), g.mapLook());
                     for (com.halcyon.entity.Likeness k : mc.level.getEntitiesOfClass(com.halcyon.entity.Likeness.class, mc.player.getBoundingBox().inflate(128)))

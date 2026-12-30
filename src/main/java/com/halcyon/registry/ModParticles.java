@@ -18,5 +18,10 @@ public final class ModParticles {
     /** Something that came off a Rosemaw. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PETAL = PARTICLES.register("petal", () -> new SimpleParticleType(false));
 
+    /** Ice in the air, off a Frost. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLAKE = PARTICLES.register("flake", () -> new SimpleParticleType(false));
+    /** Somebody's breath, where it is cold enough to see it. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BREATH = PARTICLES.register("breath", () -> new SimpleParticleType(false));
+
     private ModParticles() {}
 }

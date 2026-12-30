@@ -5,6 +5,7 @@ import com.halcyon.blood.Blood;
 import com.halcyon.compat.Corpses;
 import com.halcyon.network.GorePayload;
 import com.halcyon.registry.ModEntities;
+import com.halcyon.registry.ModBlocks;
 import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
 import java.util.List;
@@ -459,7 +460,7 @@ public class Ending extends Entity {
         if (age == 26) voice(this, ModSounds.ENDING_CHOKE.get(), 2f, 1.05f); // there is nothing left to do it with
         if (age > 8 && age < FROZEN && age % 2 == 0) { // out of them, and into it
             Vec3 lips = out(0, 1.58, 0.28), way = out(0, 1.92, 0.62).subtract(lips).normalize();
-            for (int i = 0; i < 3; i++) server.sendParticles(age < 44 ? ParticleTypes.CLOUD : ParticleTypes.SNOWFLAKE, lips.x + random.nextGaussian() * 0.04, lips.y, lips.z + random.nextGaussian() * 0.04, 0, way.x, way.y, way.z, 0.12);
+            for (int i = 0; i < 3; i++) server.sendParticles(age < 44 ? ModParticles.BREATH.get() : ModParticles.FLAKE.get(), lips.x + random.nextGaussian() * 0.04, lips.y, lips.z + random.nextGaussian() * 0.04, 0, way.x, way.y, way.z, 0.12);
         }
         if (age == FROZEN - 8 || age == FROZEN + 2) sound(ModSounds.FROST_CHIP.get(), 1.4f, 0.8f);
         if (age == SWING) sound(ModSounds.FROST_SWEEP.get(), 2.4f, 0.9f);
@@ -468,7 +469,7 @@ public class Ending extends Entity {
             sound(ModSounds.GORE_CRUNCH.get(), 1.6f, 0.8f);
             for (int i = 0; i < 4; i++) {
                 Vec3 at = out(0, 0.5 + i * 0.4, 0);
-                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()), at.x, at.y, at.z, 16, 0.18, 0.2, 0.18, 0.25);
+                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.RIME.get().defaultBlockState()), at.x, at.y, at.z, 16, 0.18, 0.2, 0.18, 0.25);
                 server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, 7, 0.15, 0.2, 0.15, 0.25);
                 bleed(server, at, 0.6, 0.2, -0.5, 5); // not all of it was frozen yet
             }
