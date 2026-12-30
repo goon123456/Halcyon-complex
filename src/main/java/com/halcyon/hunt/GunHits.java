@@ -47,6 +47,14 @@ public final class GunHits {
             event.setBaseAmount(event.getBaseAmount() * Math.min(1, share));
             return;
         }
+        if (hurt instanceof com.halcyon.entity.Lodger lodger) {
+            Vec3 dir = event.getBullet().getDeltaMovement();
+            if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
+            float share = lodger.shot(event.getBullet().position(), dir.normalize());
+            event.setHeadshot(share > 1);
+            event.setBaseAmount(event.getBaseAmount() * Math.min(1, share));
+            return;
+        }
         if ((hurt instanceof SwallowerPart p ? p.getParent() : hurt) instanceof Swallower swallower) {
             Vec3 dir = event.getBullet().getDeltaMovement();
             if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);

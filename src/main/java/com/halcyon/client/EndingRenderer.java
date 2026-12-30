@@ -103,6 +103,10 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             super.render(ending, yaw, partial, stack, buffers, light);
             return;
         }
+        if (scene.kind == Kind.FOLD && t < Ending.DOOR_OPEN - 2) { // there is a door in front of it
+            stack.popPose();
+            return;
+        }
         boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, bearing = scene.kind == Kind.BIRTH, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
         if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
             robbed = bearing && t >= Ending.TAKE;
@@ -292,6 +296,23 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         hide.pressed = 0;
         if (hurt > 0.05f) flesh(pose, how.look(t, false, hurt, true), at, buffers, light, true, v -> {});
         hide(hide, skin, pose, how.look(t, false, hurt, false), at, buffers, light, true, v -> {});
+    }
+
+    /** Whoever a Lodger has, alive. wet: how much of the blood on them is to be seen, from the feet up. */
+    static void held(PlayerSkin skin, HoundPose pose, float wet, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
+        Hide hide = hide(skin);
+        hide.pressed = 0;
+        hide(hide, skin, pose, new Hide.Look() {
+            @Override
+            public int color(float x, float y, float z) {
+                return (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+            }
+
+            @Override
+            public int mark(float x, float y, float z) {
+                return Math.abs(x) > 0.2355f && y > -0.24f ? 0 : (int) (255 * Mth.clamp(wet * 1.3f - 0.4f - y * 1.4f + 0.12f * Mth.sin(x * 40 + z * 31), 0, 1));
+            }
+        }, at, buffers, light, headless, run);
     }
 
     /** A torn-off piece of somebody. */

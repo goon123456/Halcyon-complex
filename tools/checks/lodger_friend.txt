@@ -1,0 +1,68 @@
+# A friend is pulled in and the player pulls them out, seen from the side. Then the other way round.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -4 199 -2 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]{Lodger:1b}
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.7 0 5
+time set 6000
+gamemode survival
+play off
+wait 40
+log
+friend 0 0
+friend mortal
+tp @s 7.0 200 10.6 -34 14
+wait 10
+friend open 8 200 13
+until LODGER_GRAB 40
+wait 4
+shot lf_grab
+until LODGER_HOLD 40
+wait 8
+shot lf_hold
+wait 130
+log
+shot lf_deep
+until pull 20
+track 20
+play right
+wait 30
+shot lf_pulling
+until LODGER_REEL 400
+log
+play off
+wait 10
+shot lf_out
+until NO_LODGER 200
+log
+data merge block 8 200 13 {Lodger:1b}
+tp @s 8.5 200 10.7 0 5
+wait 5
+friend -1.2 -0.4
+use 5
+until LODGER_HOLD 60
+wait 20
+shot lf_mine
+friend pull 400
+until LODGER_REEL 400
+log
+wait 20
+shot lf_mine_out
+quit

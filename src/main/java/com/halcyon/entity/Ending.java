@@ -66,7 +66,9 @@ public class Ending extends Entity {
         /** The infection itself: on their knees, and then it is out of them. */
         BIRTH(274, 1.25),
         /** The Frost: the breath out of them, then the warmth, and then it turns round once. */
-        SHATTER(190, 1.18);
+        SHATTER(190, 1.18),
+        /** The Lodger: folded up, behind a shut door, until there is room for it to stay. There is not. */
+        FOLD(196, LOCKER - Lodger.AHEAD);
 
         public final int length;
         private final double far;
@@ -82,6 +84,11 @@ public class Ending extends Entity {
             return this == MELT ? age < 54 ? 0.95 : far : this != MAUL ? far : age < 52 ? far : age < 70 ? 1.2 : age < 112 ? 2.0 : 2.0 + 0.7 * Math.min(1, (age - 112) / 20.0);
         }
     }
+
+    // FOLD: how far off the middle of the locker is; the door shuts, each fold, the door opens, they reach the floor, the door shuts for good
+    public static final double LOCKER = 1.15;
+    public static final int DOOR_SHUT = 26, SEEN = 84, DOOR_OPEN = 128, TIPPED = 134, LANDED = 150, DOOR_LAST = 174;
+    public static final int[] FOLDS = {38, 54, 70};
 
     // CRUSH: when it tightens, when the back breaks, when it lets go, and when they reach the floor
     public static final int[] SQUEEZES = {6, 28, 50, 70};
@@ -231,6 +238,7 @@ public class Ending extends Entity {
             case FACE -> face(server);
             case BIRTH -> birth(server);
             case SHATTER -> shatter(server);
+            case FOLD -> fold(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -248,12 +256,14 @@ public class Ending extends Entity {
             case FACE -> -0.62;
             case BIRTH -> -0.45;
             case SHATTER -> -0.40;
+            case FOLD -> 0.05;
         };
         if (!Corpses.cover(corpse, this, out(0, 0, middle), getYRot())) corpse = null;
     }
 
     /** Holds it where it has to be. */
     private void keep() {
+        if (by instanceof Lodger) return; // it is where its locker is
         Vec3 at = out(0, 0, by instanceof Swallower s ? s.reach() : kind().far(age));
         by.getNavigation().stop();
         double most = kind() == Kind.MELT ? 0.05 : 0.22;
@@ -505,6 +515,43 @@ public class Ending extends Entity {
             sound(ModSounds.GORE_STRETCH.get(), 1.4f, 0.9f);
         }
         if (age == STUCK + 16) sound(ModSounds.FROST_FREEZE.get(), 1.3f, 1.3f);
+    }
+
+    private void fold(ServerLevel server) {
+        if (age == 1) sound(ModSounds.LODGER_GROAN.get(), 1.8f, 0.8f);
+        if (age == 6) voice(this, ModSounds.ENDING_SCREAM.get(), 1.8f, 0.92f);
+        if (age == DOOR_SHUT + 2) sound(ModSounds.LODGER_DOOR.get(), 2.2f, 0.8f);
+        for (int i = 0; i < FOLDS.length; i++) {
+            if (age == FOLDS[i] - 8) sound(ModSounds.GORE_STRETCH.get(), 1.2f, 0.9f);
+            if (age != FOLDS[i]) continue;
+            sound(ModSounds.ENDING_SNAP.get(), 1.8f, 1.05f - 0.12f * i);
+            sound(ModSounds.GORE_CRUNCH.get(), 1.5f, 0.9f - 0.08f * i);
+            voice(this, i < 2 ? ModSounds.ENDING_SQUEEZED.get() : ModSounds.ENDING_CHOKE.get(), 1.7f, 1 - 0.06f * i);
+            rattle();
+            gore(0.35f);
+        }
+        if (age > FOLDS[0] && age < DOOR_OPEN && age % 4 == 0) bleed(server, out(random.nextGaussian() * 0.14, 0.06, LOCKER - 0.55), random.nextGaussian() * 0.08, 0.04, -0.30, 5); // under the door
+        if (age == SEEN + 6 || age == SEEN + 17 || age == SEEN + 31) {
+            rattle();
+            sound(ModSounds.LODGER_KNOCK.get(), 1.8f, 0.8f);
+            sound(age == SEEN + 17 ? ModSounds.ENDING_SNAP.get() : ModSounds.GORE_CRUNCH.get(), 1.3f, 0.75f);
+        }
+        if (age == DOOR_OPEN) sound(ModSounds.LODGER_DOOR.get(), 1.6f, 1);
+        if (age == TIPPED + 2) bleed(server, out(0, 0.9, LOCKER - 0.6), 0, 0.15, -0.6, 26);
+        if (age == LANDED) {
+            sound(ModSounds.GORE_DROP.get(), 1.5f, 0.9f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.8f);
+            sound(ModSounds.ENDING_BONES.get(), 0.9f, 1.1f);
+            bleed(server, out(0, 0.2, 0.1), 0, 0.3, -0.3, 22);
+        }
+        if (age == LANDED + 8) sound(ModSounds.LODGER_BREATH.get(), 1.6f, 0.9f);
+        if (age == DOOR_LAST + 3) sound(ModSounds.LODGER_DOOR.get(), 2f, 0.85f);
+    }
+
+    /** The whole locker shakes. */
+    private void rattle() {
+        com.halcyon.deco.StorageEntity locker = by instanceof Lodger l ? l.locker() : null;
+        if (locker != null) locker.twitch();
     }
 
     private void birth(ServerLevel server) {

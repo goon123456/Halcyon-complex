@@ -1294,5 +1294,55 @@
     "sounds": [
       "halcyon:frost_shatter"
     ]
+  },
+  "lodger.breath": {
+    "subtitle": "subtitles.halcyon.lodger.breath",
+    "sounds": [
+      "halcyon:lodger_breath1",
+      "halcyon:lodger_breath2",
+      "halcyon:lodger_breath3"
+    ]
+  },
+  "lodger.knock": {
+    "subtitle": "subtitles.halcyon.lodger.knock",
+    "sounds": [
+      "halcyon:lodger_knock1",
+      "halcyon:lodger_knock2"
+    ]
+  },
+  "lodger.door": {
+    "subtitle": "subtitles.halcyon.lodger.door",
+    "sounds": [
+      "halcyon:lodger_door1",
+      "halcyon:lodger_door2"
+    ]
+  },
+  "lodger.shriek": {
+    "subtitle": "subtitles.halcyon.lodger.shriek",
+    "sounds": [
+      "halcyon:lodger_shriek1",
+      "halcyon:lodger_shriek2"
+    ]
+  },
+  "lodger.groan": {
+    "subtitle": "subtitles.halcyon.lodger.groan",
+    "sounds": [
+      "halcyon:lodger_groan1",
+      "halcyon:lodger_groan2",
+      "halcyon:lodger_groan3"
+    ]
+  },
+  "lodger.hurt": {
+    "subtitle": "subtitles.halcyon.lodger.hurt",
+    "sounds": [
+      "halcyon:lodger_hurt1",
+      "halcyon:lodger_hurt2"
+    ]
+  },
+  "lodger.death": {
+    "subtitle": "subtitles.halcyon.lodger.death",
+    "sounds": [
+      "halcyon:lodger_death"
+    ]
   }
 }

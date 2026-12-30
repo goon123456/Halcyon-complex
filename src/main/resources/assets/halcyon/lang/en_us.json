@@ -419,5 +419,22 @@
   "halcyon.power.on_site": "The generators are running. The lift has power",
   "halcyon.lift.unpowered": "The lift has no power. The generators are in the shed by the west fence",
   "halcyon.terminal.dead_site": "It has no power. The generators in the shed by the west fence are not running",
-  "halcyon.power.running": "It is running"
+  "halcyon.power.running": "It is running",
+  "entity.halcyon.lodger": "Lodger",
+  "item.halcyon.lodger_spawn_egg": "Lodger Spawn Egg",
+  "halcyon.prompt.pull": "Pull them out",
+  "halcyon.prompt.ribs": "Push off its ribs",
+  "halcyon.prompt.frame": "Grab the door frame",
+  "halcyon.lodger.help": "Something in a locker has %s! Get close and pull them out",
+  "halcyon.lodger.in": "Something folds itself up in there",
+  "halcyon.lodger.where": "It only lives in lockers",
+  "halcyon.lodger.taken": "There is one in there already",
+  "death.attack.halcyon.folded": "%1$s was pulled into a locker and folded up by a %2$s",
+  "subtitles.halcyon.lodger.breath": "Something breathes in a locker",
+  "subtitles.halcyon.lodger.knock": "A locker door taps",
+  "subtitles.halcyon.lodger.door": "A locker door slams",
+  "subtitles.halcyon.lodger.shriek": "Lodger shrieks",
+  "subtitles.halcyon.lodger.groan": "Lodger strains",
+  "subtitles.halcyon.lodger.hurt": "Lodger hurts",
+  "subtitles.halcyon.lodger.death": "Lodger dies"
 }
