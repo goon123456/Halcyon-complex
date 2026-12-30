@@ -140,6 +140,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Swallower::onMount);
         NeoForge.EVENT_BUS.addListener(Swallower::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onMount);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onLogout);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onTick);
