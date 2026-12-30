@@ -99,7 +99,11 @@ public final class Annex extends SavedData {
             annex.setDirty();
         }
         boolean finished() { return done() == (1 << Furnishing.TASKS[floor]) - 1; }
-        BlockPos real(BlockPos at) { return at.offset(Underground.middleX(id), 0, Underground.middleZ(epoch)); }
+        /** From the plan to the world, and back. A place in the plan may be on any floor, and is then in that floor's dimension. */
+        BlockPos real(BlockPos at) { return at.offset(Underground.middleX(id), Underground.LEVEL - Underground.HEIGHTS[floor], Underground.middleZ(epoch)); }
+        BlockPos plan(BlockPos real) { return real.offset(-Underground.middleX(id), Underground.HEIGHTS[floor] - Underground.LEVEL, -Underground.middleZ(epoch)); }
+        /** 0 on the first floor, 1 on the lowest. */
+        public float depth() { return floor / (float) (Underground.FLOORS - 1); }
 
         @Override public List<BlockPos> lamps() {
             List<BlockPos> all = new ArrayList<>();
@@ -113,24 +117,24 @@ public final class Annex extends SavedData {
 
         @Override public int atOnce() { return Residents.AT_ONCE[floor]; }
         @Override public List<Residents.Spot> spots() { return Residents.spots(this); }
-        @Override public boolean safe(BlockPos at) { return floor == 0 && real(new BlockPos(0, at.getY(), 0)).closerThan(at, 26); } // by the lift
+        @Override public boolean safe(BlockPos at) { return new BlockPos(Underground.middleX(id), at.getY(), Underground.middleZ(epoch)).closerThan(at, 26); } // by the lift
         @Override public net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> kind(Residents.Spot spot) { return Residents.kind(floor, spot.room(), level.random); }
     }
 
     /** Null outside of the undergrounds. */
     @Nullable
     static Place place(Level level, BlockPos pos) {
-        if (level.dimension() != Lift.ANNEX || !(level instanceof ServerLevel server)) return null;
-        int id = Underground.id(pos.getX()), epoch = Underground.epoch(pos.getZ()), floor = 0;
+        int floor = Lift.index(level);
+        if (floor < 0 || floor >= Underground.FLOORS || !(level instanceof ServerLevel server)) return null;
+        int id = Underground.id(pos.getX()), epoch = Underground.epoch(pos.getZ());
         if (id < 0 || epoch < 0 || Math.abs(pos.getX() - Underground.middleX(id)) > 720 || Math.abs(pos.getZ() - Underground.middleZ(epoch)) > 720) return null;
-        while (floor < Underground.HEIGHTS.length - 1 && pos.getY() < Underground.HEIGHTS[floor] - 9) floor++;
         return new Place(server, id, epoch, floor);
     }
 
     /** Below, a floor. Above, a site with its yard. Null anywhere else. */
     @Nullable
     static Zone zone(Level level, BlockPos pos) {
-        if (level.dimension() == Lift.ANNEX) return place(level, pos);
+        if (Lift.below(level)) return place(level, pos);
         if (!(level instanceof ServerLevel server)) return null;
         Zone[] found = new Zone[1];
         com.halcyon.lift.Lifts.get(server.getServer()).sites(level, (id, lift) -> {
@@ -155,7 +159,7 @@ public final class Annex extends SavedData {
     /** What is missing to open a door, or null if nothing is. */
     @Nullable
     public static Component locked(Player player, SlidingDoorEntity door) {
-        if (!powered(door.getLevel(), door.getBlockPos())) return Component.translatable(door.getLevel().dimension() == Lift.ANNEX ? "halcyon.terminal.dead" : "halcyon.terminal.dead_site");
+        if (!powered(door.getLevel(), door.getBlockPos())) return Component.translatable(Lift.below(door.getLevel()) ? "halcyon.terminal.dead" : "halcyon.terminal.dead_site");
         for (String needs : door.needs().split("\\+")) {
             if (needs.equals("power")) continue;
             if (needs.equals("task")) {
@@ -258,12 +262,9 @@ public final class Annex extends SavedData {
             Fresh fresh = LOADED.poll();
             if (fresh == null) break;
             if (event.getServer().getLevel(fresh.level.dimension()) != fresh.level || !fresh.level.hasChunk(fresh.chunk.x, fresh.chunk.z)) continue;
-            Zone any = zone(fresh.level, fresh.chunk.getMiddleBlockPosition(fresh.level.dimension() == Lift.ANNEX ? Underground.HEIGHTS[0] : Site.ANY));
+            Zone any = zone(fresh.level, fresh.chunk.getMiddleBlockPosition(Lift.below(fresh.level) ? Underground.LEVEL : Site.ANY));
             if (any instanceof Site && any.powered()) any.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
-            else if (any instanceof Place place) for (int floor = 0; floor < Underground.HEIGHTS.length; floor++) {
-                Place one = new Place(place.level, place.id, place.epoch, floor);
-                if (one.powered()) one.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
-            }
+            else if (any instanceof Place place && place.powered()) place.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
         }
         Residents.tick(event.getServer());
         Ruin.tick();
@@ -278,13 +279,13 @@ public final class Annex extends SavedData {
 
     // ---- nobody digs their way round a lock
     private static boolean below(Level level, BlockState state) {
-        return level.dimension() == Lift.ANNEX && state.is(PART);
+        return Lift.below(level) && state.is(PART);
     }
 
     /** Whether this block belongs to the facility, above or below, and so stays where it is. What people put up themselves does not. */
     public static boolean holds(Level level, BlockPos pos, BlockState state) {
         if (below(level, state)) return true;
-        if (state.isAir() || !(level instanceof ServerLevel server) || level.dimension() == Lift.ANNEX) return false;
+        if (state.isAir() || !(level instanceof ServerLevel server) || Lift.below(level)) return false;
         com.halcyon.lift.Lifts lifts = com.halcyon.lift.Lifts.get(server.getServer());
         return state.is(PART) && lifts.around(level, pos) || zone(level, pos) instanceof Site site && site.made(pos, state);
     }

@@ -21,7 +21,7 @@ public final class Gloom {
 
     static void tick(LocalPlayer player, ClientLevel level) {
         float target = 0;
-        if (level.dimension() == com.halcyon.lift.Lift.ANNEX) target = 1;
+        if (com.halcyon.lift.Lift.below(level)) target = 1;
         else if (level.dimensionType().hasSkyLight()) {
             float night = 1 - Mth.clamp((level.getSkyDarken(1f) - 0.22f) / 0.5f, 0, 1);
             float cover = 1 - level.getBrightness(LightLayer.SKY, BlockPos.containing(player.getEyePosition())) / 15f;

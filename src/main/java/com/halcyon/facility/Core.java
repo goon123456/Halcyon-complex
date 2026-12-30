@@ -98,7 +98,7 @@ final class Core {
         }
         for (int i = 0; i < 26; i++) { // what they brought down here before it grew
             int x = 6 + r.nextInt(73), z = 6 + r.nextInt(73), y = ground(c, x, z);
-            if (Math.hypot(x - m, z - m) < 10 || Math.abs(x - m) < 4 || Math.abs(z - m) < 4) continue;
+            if (Math.hypot(x - m, z - m) < 10 || Math.abs(x - m) < 4 || Math.abs(z - m) < 4 || y > 2) continue; // not on top of a pillar that is there already
             Direction f = Direction.from2DDataValue(r.nextInt(4));
             switch (r.nextInt(6)) {
                 case 0 -> { for (int k = 0; k < 2; k++) if (c.free(x, y + k, z)) c.put(x, y + k, z, Canvas.facing(ModBlocks.SPECIMEN_TANK, f).setValue(Pair.CELL, k).setValue(SpecimenTank.CONTENT, 2)); }

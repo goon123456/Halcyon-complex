@@ -62,6 +62,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Terminal.Keypad> DOOR_TERMINAL = block("door_terminal", Terminal.Keypad::new, metal().noOcclusion().noCollission().lightLevel(s -> 4));
     public static final DeferredBlock<Terminal.Console> CONTROL_CONSOLE = block("control_console", p -> new Terminal.Console(p, Shapes.or(box(0, 0, .1, 1, .74, 1), box(0, .74, .45, 1, .98, 1))), metal().noOcclusion().lightLevel(s -> 6));
 
+    public static final DeferredBlock<com.halcyon.lift.LiftSeat> LIFT_SEAT = block("lift_seat", p -> new com.halcyon.lift.LiftSeat(p, Shapes.or(box(.06, .2, .2, .94, .34, 1), box(.06, .34, .86, .94, 1, 1))), metal().noOcclusion());
     public static final DeferredBlock<LiftPanel> LIFT_PANEL = block("lift_panel", LiftPanel::new, metal().noOcclusion().noCollission().lightLevel(s -> 3));
 
     /** What the Frost leaves on a floor. */

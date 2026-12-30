@@ -16,7 +16,26 @@ import net.minecraft.world.level.block.state.BlockState;
 /** The six floors under one lift, the same every time they are drawn from the same number. */
 public final class Underground {
     /** How high the floors are. The stairs go 12 down for each time round, so these lie a multiple of that apart. */
-    public static final int[] HEIGHTS = {208, 184, 160, 136, 112, 76};
+    /** How many floors there are. */
+    public static final int FLOORS = 6;
+    /**
+     * Where each floor is in the plan. In the world every floor is a dimension of its own and stands at {@link #LEVEL}:
+     * the plan keeps them one under the other only so that every place in it has its own numbers.
+     */
+    public static final int[] HEIGHTS = new int[FLOORS];
+    static { for (int i = 0; i < FLOORS; i++) HEIGHTS[i] = 1000 - 40 * i; }
+    /** The height of every floor in its own dimension. */
+    public static final int LEVEL = 100;
+    /** The car that goes down from each floor, in the plan: its middle and the way its doors look. Null for the lowest. */
+    final BlockPos[] cars = new BlockPos[FLOORS];
+    final Direction[] carFacing = new Direction[FLOORS];
+
+    @javax.annotation.Nullable public BlockPos car(int floor) { return cars[floor]; }
+    public Direction carFacing(int floor) { return carFacing[floor]; }
+
+    /** From the plan to the world, and back. */
+    public static int realY(int planY, int floor) { return planY - HEIGHTS[floor] + LEVEL; }
+    public static int planY(int realY, int floor) { return realY - LEVEL + HEIGHTS[floor]; }
     public static final String[] NAMES = {"Quarters", "Gardens", "Research", "Cells", "Works", "Core"};
     private static final Canvas.Look[] HALLS = {Looks.HALL, Looks.GARDEN_HALL, Looks.LAB_HALL, Looks.CELL_HALL, Looks.WORKS_HALL, Looks.FLESH};
     final List<Floor> floors = new ArrayList<>();
@@ -25,22 +44,23 @@ public final class Underground {
 
     public Underground(long seed) {
         RandomSource random = RandomSource.create(seed);
-        Floor.Room above = null;
-        int x = 0, z = 0;
         for (int i = 0; i < HEIGHTS.length; i++) {
             Floor floor = null;
             for (int tries = 0; floor == null; tries++) {
-                floor = new Floor(i, HEIGHTS[i], x, z, RandomSource.create(random.nextLong()));
-                if (!lay(floor, i, above, RandomSource.create(random.nextLong()))) floor = null;
+                floor = new Floor(i, HEIGHTS[i], 0, 0, RandomSource.create(random.nextLong()));
+                if (!lay(floor, i, RandomSource.create(random.nextLong()))) floor = null;
                 if (tries > 200) throw new IllegalStateException("No layout for floor " + i + " of " + seed);
             }
             floor.paint(HALLS[i]);
             floors.add(floor);
-            pieces.addAll(floor.pieces());
-            above = floor.stairs;
-            if (above != null) { x += above.x; z += above.z; }
+            for (Floor.Piece p : floor.pieces()) {
+                pieces.add(p);
+                if (p.name().equals("elevator")) {
+                    cars[i] = p.at(Quarters.CAR);
+                    carFacing[i] = p.turn().rotate(Direction.NORTH);
+                }
+            }
         }
-        pieces.sort(java.util.Comparator.comparing(p -> p.name().equals("stairwell"))); // last, because their feet stand in the hallways of the floor below
         things = new Furnishing(this, RandomSource.create(random.nextLong()));
     }
 
@@ -48,17 +68,9 @@ public final class Underground {
         return new Floor.Room(name, kind, look, painter.apply(RandomSource.create(r.nextLong())));
     }
 
-    private static boolean lay(Floor floor, int i, Floor.Room above, RandomSource r) {
-        Floor.Room first, gate = null, last = null;
-        if (i == 0) first = room("arrival", Floor.Kind.LANDING, Looks.LIVING, Quarters::landing, r);
-        else { // the foot of the stairs, where they already are
-            first = new Floor.Room("landing", Floor.Kind.LANDING, Looks.PLANT, null, 9, 9, List.of(new Canvas.Way(Direction.NORTH, 4), new Canvas.Way(Direction.EAST, 4)));
-            first.turn = above.turn;
-        }
-        if (i < HEIGHTS.length - 1) {
-            int down = HEIGHTS[i] - HEIGHTS[i + 1];
-            last = room("stairwell", Floor.Kind.STAIRS, Looks.PLANT, s -> Quarters.stairwell(s, down), r);
-        }
+    private static boolean lay(Floor floor, int i, RandomSource r) {
+        Floor.Room first = room("arrival", Floor.Kind.LANDING, Looks.LIVING, Quarters::landing, r), gate = null, last = null;
+        if (i < HEIGHTS.length - 1) last = room("elevator", Floor.Kind.STAIRS, Looks.PLANT, Quarters::elevator, r);
         if (i == 0) gate = room("decontamination", Floor.Kind.GATE, Looks.LAB, Research::decontamination, r);
         List<Floor.Room> others = new ArrayList<>();
         Floor.Kind open = Floor.Kind.OPEN, shut = Floor.Kind.SHUT, hidden = Floor.Kind.HIDDEN;
@@ -159,8 +171,14 @@ public final class Underground {
 
     /** Everything in a box 16 wide, in order. The later of two wins. */
     void paint(int x0, int z0, BiConsumer<BlockPos, BlockState> put) {
+        paint(-1, x0, z0, put);
+    }
+
+    /** Only one floor of it, or all of them for -1. Still in the plan's own heights. */
+    void paint(int floor, int x0, int z0, BiConsumer<BlockPos, BlockState> put) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (Floor.Piece p : pieces) {
+            if (floor >= 0 && p.floor() != floor) continue;
             Canvas c = p.canvas();
             BlockPos far = new BlockPos(c.w - 1, 0, c.d - 1).rotate(p.turn());
             int ax = Math.max(x0, p.x() + Math.min(0, far.getX()) - 1), bx = Math.min(x0 + 15, p.x() + Math.max(0, far.getX()) + 1);

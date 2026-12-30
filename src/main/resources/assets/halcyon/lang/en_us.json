@@ -557,5 +557,9 @@
   "halcyon.shop.sell_all": "Sell all: %s",
   "halcyon.shop.scrap": "Your scrap",
   "halcyon.shop.no_scrap": "You have no scrap to sell",
-  "commands.halcyon.points": "You have %s points with the Quartermaster"
+  "commands.halcyon.points": "You have %s points with the Quartermaster",
+  "halcyon.lift.surface": "the surface",
+  "halcyon.lift.floor": "floor %s, %s",
+  "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
+  "block.halcyon.lift_seat": "Fold-Down Seat"
 }
