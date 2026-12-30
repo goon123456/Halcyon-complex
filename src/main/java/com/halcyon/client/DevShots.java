@@ -362,7 +362,9 @@ final class DevShots {
                     if (may) try {
                         var use = Minecraft.class.getDeclaredMethod("startUseItem");
                         use.setAccessible(true);
+                        com.tacz.guns.client.input.InteractKey.INTERACT_KEY.setDown(true);
                         use.invoke(mc);
+                        com.tacz.guns.client.input.InteractKey.INTERACT_KEY.setDown(false);
                     } catch (ReflectiveOperationException e) {
                         throw new IllegalStateException(e);
                     }
