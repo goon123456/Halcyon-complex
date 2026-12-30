@@ -157,6 +157,11 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> VENT_CRAWL = register("vent.crawl");
     public static final DeferredHolder<SoundEvent, SoundEvent> VENT_COVER = register("vent.cover");
     public static final DeferredHolder<SoundEvent, SoundEvent> FLASHLIGHT = register("flashlight");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_ON = register("radio.on");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_OFF = register("radio.off");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_CHANNEL = register("radio.channel");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_OPEN = register("radio.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RADIO_CLOSE = register("radio.close");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_HISS = register("anaconda.hiss");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_SLIDE = register("anaconda.slide");

@@ -304,6 +304,22 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "halcyon:radio",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.02
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
           "name": "tacz:attachment",
           "weight": 2,
           "functions": [

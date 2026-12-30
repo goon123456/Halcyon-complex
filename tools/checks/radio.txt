@@ -1,0 +1,58 @@
+# The radio: in the hand, next channel, talking with a gun in the hands, on the ground, off, and seen from outside. Two people talking over it: radio.sh.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+effect give @s night_vision 1000 0 true
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+fill -9 199 0 9 207 26 halcyon:annex_concrete
+fill -8 200 1 8 206 25 minecraft:air
+fill -8 199 1 8 199 25 halcyon:annex_floor
+fill -8 200 1 -8 203 25 halcyon:annex_tiles
+setblock 0 206 6 minecraft:light[level=13]
+setblock 1 200 14 halcyon:pallet_stack
+tp @s 0.5 200 2.5 0 4
+item replace entity @s weapon.mainhand with halcyon:radio
+wait 40
+shot radio_off
+use 3
+wait 20
+shot radio_on
+key sneak on
+wait 5
+use 3
+wait 8
+use 3
+wait 8
+key sneak off
+wait 12
+shot radio_channel3
+radio down
+wait 12
+shot radio_talk
+radio up
+wait 50
+gun tacz:ak47
+item replace entity @s hotbar.8 with halcyon:radio[halcyon:lit=true,halcyon:channel=5]
+wait 20
+radio down
+wait 12
+shot radio_gun
+radio up
+log
+item replace entity @s hotbar.8 with air
+item replace entity @s weapon.mainhand with halcyon:radio[halcyon:lit=true,halcyon:channel=5]
+view front
+wait 20
+shot radio_outside
+view first
+item replace entity @s weapon.mainhand with air
+summon minecraft:item 0.5 200.2 4.5 {Item:{id:"halcyon:radio",count:1,components:{"halcyon:lit":true,"halcyon:channel":5}},NoGravity:1b,Age:-32768,PickupDelay:32767}
+tp @s 0.5 200 2.5 0 30
+wait 24
+shot radio_ground
+quit

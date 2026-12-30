@@ -261,7 +261,7 @@ public final class PromptHud {
         pose.popPose();
     }
 
-    private static Component text(String s) {
+    static Component text(String s) {
         return Component.literal(s.toUpperCase(Locale.ROOT)).withStyle(Style.EMPTY.withFont(FONT));
     }
 
