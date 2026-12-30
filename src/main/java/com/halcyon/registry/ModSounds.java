@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_lodger_sounds.py, tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -30,6 +30,14 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> RAT_BURST = register("rat.burst");
     public static final DeferredHolder<SoundEvent, SoundEvent> RAT_HURT = register("rat.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> RAT_DEATH = register("rat.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_BREATH = register("lodger.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_KNOCK = register("lodger.knock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_DOOR = register("lodger.door");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_SHRIEK = register("lodger.shriek");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_GROAN = register("lodger.groan");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_HURT = register("lodger.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_DEATH = register("lodger.death");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_UNCAP = register("cure.uncap");
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_STAB = register("cure.stab");

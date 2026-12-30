@@ -25,6 +25,11 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
     private boolean wide;
     private float open, before;
+    /** A Lodger is in here. Only the server knows. */
+    private boolean lodged;
+    /** It, while it is to be seen. */
+    @javax.annotation.Nullable public com.halcyon.entity.Lodger out;
+    private int held, twitch;
     private final ContainerOpenersCounter openers = new ContainerOpenersCounter() {
         @Override
         protected void onOpen(Level level, BlockPos pos, BlockState state) {
@@ -61,17 +66,59 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
 
     void move() {
         before = open;
-        open = Mth.clamp(open + (wide ? 0.12f : -0.12f), 0, 1);
+        boolean forced = held > 0;
+        if (forced) held--;
+        if (twitch > 0) twitch--;
+        open = Mth.clamp(open + (forced ? 0.34f : wide ? 0.12f : kind() == Storage.Kind.LOCKER && slams ? -0.28f : -0.12f), 0, 1);
+        if (forced) slams = true;
+        else if (open == 0) slams = false;
     }
 
     /** 0 shut, 1 open. */
     public float open(float partial) {
         float t = Mth.lerp(partial, before, open);
-        return t * t * (3 - 2 * t);
+        t = t * t * (3 - 2 * t);
+        return twitch > 0 ? Math.max(t, 0.045f * Math.abs(Mth.sin((twitch - partial) * 1.5f)) * twitch / 9) : t;
+    }
+
+    private boolean slams;
+
+    /** On the client: something keeps the door open for the next tick. */
+    public void hold() {
+        held = 2;
+    }
+
+    public boolean lodged() {
+        return lodged;
+    }
+
+    public void lodge(boolean in) {
+        if (lodged == in) return;
+        lodged = in;
+        setChanged();
+    }
+
+    public boolean busy() {
+        return out != null && !out.isRemoved() && out.isAlive();
+    }
+
+    /** The door moves a little by itself. */
+    public void twitch() {
+        if (level != null) level.blockEvent(worldPosition, getBlockState().getBlock(), 2, 0);
+    }
+
+    /** Someone opens it. Gives whether that was the last thing they did. */
+    boolean answers(Player player) {
+        if (busy()) return true;
+        return lodged && player instanceof net.minecraft.server.level.ServerPlayer who && com.halcyon.entity.Lodger.take(this, who);
     }
 
     @Override
     public boolean triggerEvent(int id, int value) {
+        if (id == 2) {
+            twitch = 9;
+            return true;
+        }
         if (id != 1) return super.triggerEvent(id, value);
         wide = value > 0;
         return true;
@@ -120,12 +167,14 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        if (lodged) tag.putBoolean("Lodger", true);
         if (!trySaveLootTable(tag)) ContainerHelper.saveAllItems(tag, items, registries);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        lodged = tag.getBoolean("Lodger");
         items = NonNullList.withSize(27, ItemStack.EMPTY);
         if (!tryLoadLootTable(tag)) ContainerHelper.loadAllItems(tag, items, registries);
     }

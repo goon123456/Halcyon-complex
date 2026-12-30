@@ -127,6 +127,20 @@ public final class Prompts {
         end(owner, Outcome.GONE);
     }
 
+    /** Takes back what this creature is asking of one of them. */
+    public static void cancel(Entity owner, ServerPlayer player) {
+        Open o = OPEN.get(player);
+        if (o == null || o.owner != owner) return;
+        OPEN.remove(player);
+        PacketDistributor.sendToPlayer(player, new PromptEndPayload(o.id, Outcome.GONE));
+    }
+
+    /** For checks: a second player who is not really there presses what they are asked to. */
+    public static void push(ServerPlayer player) {
+        Open o = OPEN.get(player);
+        if (o != null && o.kind == Kind.MASH) o.push.run();
+    }
+
     /** Too late: what it was about has just happened. */
     public static void miss(Entity owner) {
         end(owner, Outcome.BAD);

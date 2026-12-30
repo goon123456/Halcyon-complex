@@ -62,6 +62,9 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> VENT_RAT_EGG = ITEMS.register("vent_rat_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.VENT_RAT, 0x3A2E26, 0xC98672, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> LODGER_EGG = ITEMS.register("lodger_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.LODGER, 0xB59F90, 0x6B1513, new Item.Properties()));
+
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(INKHOUND_EGG);
@@ -80,6 +83,7 @@ public final class ModItems {
             event.accept(OUTGROWTH_EGG);
             event.accept(VENT_RAT_EGG);
             event.accept(FROST_EGG);
+            event.accept(LODGER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {

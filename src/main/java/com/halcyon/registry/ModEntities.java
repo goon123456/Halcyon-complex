@@ -108,5 +108,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(VentRat::new, MobCategory.MONSTER)
                     .sized(0.4f, 0.3f).eyeHeight(0.16f).clientTrackingRange(6).updateInterval(1).build("vent_rat"));
 
+    /** Only ever in a locker, and only while it is busy. What is saved is the locker, so this never is. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Lodger>> LODGER = ENTITIES.register("lodger",
+            () -> EntityType.Builder.of(com.halcyon.entity.Lodger::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.85f).eyeHeight(1.6f).noSave().clientTrackingRange(8).updateInterval(1).build("lodger"));
+
     private ModEntities() {}
 }

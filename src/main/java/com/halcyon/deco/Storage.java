@@ -45,7 +45,7 @@ public interface Storage extends EntityBlock {
     }
 
     private static InteractionResult open(Level level, BlockPos pos, Player player) {
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof StorageEntity storage) player.openMenu(storage);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof StorageEntity storage && !storage.answers(player)) player.openMenu(storage);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 

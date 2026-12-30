@@ -1,0 +1,57 @@
+# Shot while it has a friend, on Hard: how many bullets loosen it, how many it takes, and that it lets go when it dies.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -4 199 -2 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]{Lodger:1b}
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.7 0 5
+time set 6000
+gamemode survival
+play off
+wait 40
+log
+difficulty hard
+friend 0 0
+friend mortal
+tp @s 7.0 200 6.0 -14 0
+wait 10
+friend open 8 200 13
+until LODGER_HOLD 60
+gun tacz:ak47
+wait 6
+track 10
+fire CHEST 14
+log
+fire CHEST 80
+log
+gun tacz:ak47
+wait 12
+fire CHEST 60
+log
+gun tacz:ak47
+wait 12
+fire CHEST 36
+until LODGER_DEAD 5
+log
+wait 20
+shot lg_dead
+until NO_LODGER 200
+wait 20
+log
+quit

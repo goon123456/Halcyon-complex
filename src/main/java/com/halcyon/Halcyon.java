@@ -143,6 +143,13 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Butcher::onHurt);
         NeoForge.EVENT_BUS.addListener(Swallower::onMount);
         NeoForge.EVENT_BUS.addListener(Swallower::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onMount);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onUse);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onHit);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onShot);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Ending::onBlow);
         NeoForge.EVENT_BUS.addListener(GunHits::onFire);
         NeoForge.EVENT_BUS.addListener(GunHits::onHit);
@@ -171,6 +178,7 @@ public class Halcyon {
         event.put(ModEntities.LIKENESS.get(), Likeness.createAttributes().build());
         event.put(ModEntities.OUTGROWTH.get(), Outgrowth.createAttributes().build());
         event.put(ModEntities.VENT_RAT.get(), VentRat.createAttributes().build());
+        event.put(ModEntities.LODGER.get(), com.halcyon.entity.Lodger.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
