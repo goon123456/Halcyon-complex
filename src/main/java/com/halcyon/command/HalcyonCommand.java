@@ -5,11 +5,14 @@ import com.halcyon.infection.Fits;
 import com.halcyon.infection.Infection;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
 import com.halcyon.lift.Lift;
 import com.halcyon.lift.Lifts;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,13 +24,12 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 public final class HalcyonCommand {
     private HalcyonCommand() {}
 
-    /** /halcyon fit cough, cough_blood, vomit or vomit_blood. */
+    /** /halcyon fit cough, cough_blood, vomit or vomit_blood, and then who, if it is not whoever asks. */
     private static LiteralArgumentBuilder<CommandSourceStack> fits() {
         LiteralArgumentBuilder<CommandSourceStack> fit = Commands.literal("fit");
-        for (Fits.Fit kind : Fits.Fit.values()) if (kind != Fits.Fit.NONE) fit.then(Commands.literal(kind.name().toLowerCase(Locale.ROOT)).executes(c -> {
-            Fits.begin(c.getSource().getPlayerOrException(), kind);
-            return 1;
-        }));
+        for (Fits.Fit kind : Fits.Fit.values()) if (kind != Fits.Fit.NONE) fit.then(Commands.literal(kind.name().toLowerCase(Locale.ROOT))
+                .executes(c -> fit(c.getSource(), List.of(c.getSource().getPlayerOrException()), kind))
+                .then(Commands.argument("players", EntityArgument.players()).executes(c -> fit(c.getSource(), EntityArgument.getPlayers(c, "players"), kind))));
         return fit;
     }
 
@@ -56,10 +58,8 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("commands.halcyon.infection", percent), false);
                             return percent;
                         })))
-                .then(Commands.literal("turn").executes(c -> {
-                    Infection.turn(c.getSource().getPlayerOrException());
-                    return 1;
-                }))
+                .then(Commands.literal("turn").executes(c -> turn(c.getSource(), List.of(c.getSource().getPlayerOrException())))
+                        .then(Commands.argument("players", EntityArgument.players()).executes(c -> turn(c.getSource(), EntityArgument.getPlayers(c, "players")))))
                 .then(fits())
                 .then(pieces())
                 .then(Commands.literal("annex") // checks for the layouts: walks through many of them, or writes one down to draw a map of
@@ -99,5 +99,36 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.lift.roof"), false);
                             return 1;
                         }))));
+    }
+
+    private static int fit(CommandSourceStack source, Collection<ServerPlayer> players, Fits.Fit kind) {
+        int done = 0;
+        for (ServerPlayer player : players) {
+            if (!player.isAlive()) {
+                source.sendFailure(Component.translatable("commands.halcyon.dead", player.getDisplayName()));
+                continue;
+            }
+            Fits.begin(player, kind);
+            source.sendSuccess(() -> Component.translatable("commands.halcyon.fit." + kind.name().toLowerCase(Locale.ROOT), player.getDisplayName()), true);
+            done++;
+        }
+        return done;
+    }
+
+    private static int turn(CommandSourceStack source, Collection<ServerPlayer> players) {
+        int done = 0;
+        for (ServerPlayer player : players) {
+            if (!player.isAlive()) {
+                source.sendFailure(Component.translatable("commands.halcyon.dead", player.getDisplayName()));
+                continue;
+            }
+            Infection.turn(player);
+            if (player.isAlive()) source.sendFailure(Component.translatable("commands.halcyon.turn.lived", player.getDisplayName())); // a totem, or creative
+            else {
+                source.sendSuccess(() -> Component.translatable("commands.halcyon.turn", player.getDisplayName()), true);
+                done++;
+            }
+        }
+        return done;
     }
 }
