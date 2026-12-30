@@ -1,0 +1,45 @@
+# Held by each of them, and fighting loose. Then a totem: the Nocturnal gets that far and does not get to keep anyone.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+play right
+damage @s 12
+wait 20
+summon halcyon:nocturnal ~ ~ ~2.5 {Rotation:[180f,0f]}
+until HOLD 900
+log
+until DAZED 200
+log
+wait 10
+shot butcher_loose_1
+kill @e[type=halcyon:nocturnal]
+wait 175
+summon halcyon:reef ~ ~ ~2.5 {Rotation:[180f,0f]}
+until HOLD 900
+until DAZED 200
+log
+kill @e[type=halcyon:reef]
+wait 155
+play off
+item replace entity @s weapon.offhand with totem_of_undying
+wait 20
+summon halcyon:nocturnal ~ ~ ~2.5 {Rotation:[180f,0f]}
+until KILL 1200
+until DAZED 200
+wait 20
+log
+shot butcher_loose_2
+quit

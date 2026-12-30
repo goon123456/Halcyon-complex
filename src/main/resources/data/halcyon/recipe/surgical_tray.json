@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SNN",
+    "PPP"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:shears"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "P": {
+      "item": "halcyon:annex_plating"
+    }
+  },
+  "result": {
+    "id": "halcyon:surgical_tray",
+    "count": 1
+  }
+}

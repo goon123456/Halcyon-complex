@@ -1,0 +1,34 @@
+# With the Corpse mod (-Pcorpse): their things are where the viper's body ends up.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+give @s diamond 7
+give @s bread 12
+item replace entity @s armor.chest with iron_chestplate
+damage @s 16
+summon halcyon:viper ~ ~ ~5 {Rotation:[180f,0f]}
+until ENDING 1500
+until ENDING999 40
+wait 200
+kill @e[type=halcyon:viper]
+respawn
+wait 40
+gamemode creative
+execute at @e[type=corpse:corpse,limit=1] anchored eyes run tp @s ~1.7 ~ ~0.6 facing entity @e[type=corpse:corpse,limit=1] feet
+wait 30
+shot corpse_crush_body
+log
+use 4
+wait 20
+log
+quit

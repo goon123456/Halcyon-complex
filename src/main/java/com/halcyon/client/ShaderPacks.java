@@ -22,6 +22,11 @@ public final class ShaderPacks {
 
     private ShaderPacks() {}
 
+    /** Whether creatures have to be drawn the ordinary way: for a shader pack, or for thermal goggles. */
+    public static boolean plain() {
+        return active() || Goggles.thermal();
+    }
+
     public static boolean active() {
         if (api == null) return false;
         try {

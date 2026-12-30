@@ -1,0 +1,33 @@
+# None of our creatures on a minimap. Run it with -Pmap=xaero, journeymap, voxelmap or ftb. Behind the player stand a cow, a pig and
+# a zombie, which must be on the map (VoxelMap: set Radar Mode:1 and Show Neutrals:true in run-shots/config/voxelmap.properties). In front stand all of ours, which must not.
+wait 60
+gamemode creative @s
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+time set 6000
+gamerule doDaylightCycle false
+weather clear
+execute positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 0
+wait 20
+kill @e[type=!player]
+fill ~-24 199 ~-24 ~24 199 ~24 minecraft:white_concrete
+tp @s ~ 200 ~ 180 0
+wait 60
+summon minecraft:cow ~-6 ~ ~8 {NoAI:1b}
+summon minecraft:pig ~ ~ ~8 {NoAI:1b}
+summon minecraft:zombie ~6 ~ ~8 {NoAI:1b,PersistenceRequired:1b,ArmorItems:[{},{},{},{id:"minecraft:iron_helmet",count:1}]}
+wait 100
+shot map_without_ours
+summon halcyon:inkhound ~-9 ~ ~-10 {NoAI:1b}
+summon halcyon:seeper ~-6 ~ ~-10 {NoAI:1b}
+summon halcyon:moth ~-3 ~ ~-10 {NoAI:1b}
+summon halcyon:echo ~ ~ ~-10 {NoAI:1b}
+summon halcyon:viper ~3 ~ ~-10 {NoAI:1b}
+summon halcyon:rosemaw ~6 ~ ~-10 {NoAI:1b}
+summon halcyon:nocturnal ~9 ~ ~-10 {NoAI:1b}
+summon halcyon:reef ~-4 ~ ~-14 {NoAI:1b}
+# VoxelMap only looks at an eighth of all mobs every 16 frames, which takes half a minute at 4 fps.
+wait 750
+shot map_with_ours
+fps map
+quit

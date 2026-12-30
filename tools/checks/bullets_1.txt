@@ -1,0 +1,104 @@
+# How many bullets each of them takes: AK rounds into the body, one magazine and then another. Part 1 of 2.
+# The gun fires far slower here than in play, so work out the hits from what each one takes off, not from the magazines.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+effect give @s resistance 1000 4 true
+summon halcyon:inkhound ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:inkhound]
+wait 2
+tp @e[type=halcyon:inkhound] ~ 0 ~-60
+wait 5
+summon halcyon:seeper ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:seeper]
+wait 2
+tp @e[type=halcyon:seeper] ~ 0 ~-60
+wait 5
+summon halcyon:moth ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:moth]
+wait 2
+tp @e[type=halcyon:moth] ~ 0 ~-60
+wait 5
+summon halcyon:echo ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:echo]
+wait 2
+tp @e[type=halcyon:echo] ~ 0 ~-60
+wait 5
+summon halcyon:viper ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:viper]
+wait 2
+tp @e[type=halcyon:viper] ~ 0 ~-60
+wait 5
+summon halcyon:rosemaw ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 25
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+gun tacz:ak47
+wait 5
+fire CHEST 62
+log
+kill @e[type=halcyon:rosemaw]
+wait 2
+tp @e[type=halcyon:rosemaw] ~ 0 ~-60
+wait 5
+quit

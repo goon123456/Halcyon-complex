@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/broken_fluorescent_light.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/broken_fluorescent_light",
+    "particle": "halcyon:block/broken_fluorescent_light"
+  },
+  "render_type": "minecraft:cutout"
+}

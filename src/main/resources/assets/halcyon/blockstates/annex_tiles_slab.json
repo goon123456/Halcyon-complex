@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "halcyon:block/annex_tiles_slab"
+    },
+    "type=top": {
+      "model": "halcyon:block/annex_tiles_slab_top"
+    },
+    "type=double": {
+      "model": "halcyon:block/annex_tiles"
+    }
+  }
+}

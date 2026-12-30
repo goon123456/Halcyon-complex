@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py and tools/gen_moth_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -21,6 +21,21 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> HEARTBEAT = register("infection.heartbeat");
     public static final DeferredHolder<SoundEvent, SoundEvent> WHISPER = register("infection.whisper");
     public static final DeferredHolder<SoundEvent, SoundEvent> TURN = register("infection.turn");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_SQUEAK = register("rat.squeak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_PATTER = register("rat.patter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_BITE = register("rat.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_GNAW = register("rat.gnaw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_ENTER = register("rat.enter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_BURST = register("rat.burst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_HURT = register("rat.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RAT_DEATH = register("rat.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_UNCAP = register("cure.uncap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_STAB = register("cure.stab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_FLOW = register("cure.flow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_PULL = register("cure.pull");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE_RELIEF = register("cure.relief");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_MOVE = register("seeper.move");
     public static final DeferredHolder<SoundEvent, SoundEvent> SEEPER_GURGLE = register("seeper.gurgle");
@@ -39,6 +54,158 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MOTH_HURT = register("moth.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> MOTH_DEATH = register("moth.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> MOTH_INSIDE = register("moth.inside");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_STEP = register("echo.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_CHITTER = register("echo.chitter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_CLICK = register("echo.click");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_SCREECH = register("echo.screech");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_WING = register("echo.wing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_RAKE = register("echo.rake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_HURT = register("echo.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_DEATH = register("echo.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ECHO_RINGING = register("echo.ringing");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_BREATH = register("viper.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_HISS = register("viper.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_HOOD = register("viper.hood");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_DRAW = register("viper.draw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_STRIKE = register("viper.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_BITE = register("viper.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_SLIDE = register("viper.slide");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_WRAP = register("viper.wrap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_CRUSH = register("viper.crush");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_HURT = register("viper.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VIPER_DEATH = register("viper.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_WHISPER = register("rosemaw.whisper");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_BREATH = register("rosemaw.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_BLOOM = register("rosemaw.bloom");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_PUFF = register("rosemaw.puff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_REACH = register("rosemaw.reach");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_INSIDE = register("rosemaw.inside");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_WILT = register("rosemaw.wilt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_HURT = register("rosemaw.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ROSEMAW_DEATH = register("rosemaw.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_WATCH = register("nocturnal.watch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_HOWL = register("nocturnal.howl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_GROWL = register("nocturnal.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_STEP = register("nocturnal.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_STRIKE = register("nocturnal.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_HURT = register("nocturnal.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NOCTURNAL_DEATH = register("nocturnal.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_SNIFF = register("reef.sniff");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_GROWL = register("reef.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_STEP = register("reef.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_BITE = register("reef.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_SLAM = register("reef.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_HURT = register("reef.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> REEF_DEATH = register("reef.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_GRAB = register("gore.grab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_STRETCH = register("gore.stretch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_CRUNCH = register("gore.crunch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_TEAR = register("gore.tear");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GORE_DROP = register("gore.drop");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_MELT = register("ending.melt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SLOUGH = register("ending.slough");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_GASP = register("ending.gasp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SNAP = register("ending.snap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SLICE = register("ending.slice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_THUD = register("ending.thud");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_BONES = register("ending.bones");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SCREAM = register("ending.scream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_DROWN = register("ending.drown");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SQUEEZED = register("ending.squeezed");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_CHOKE = register("ending.choke");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_BREATH = register("ending.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_SQUELCH = register("ending.squelch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_UNDER = register("ending.under");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT = register("prompt.ask");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_GOOD = register("prompt.good");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_BAD = register("prompt.bad");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_KICK = register("prompt.kick");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAB_DOOR = register("door.lab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR = register("door.blast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR_STOP = register("door.blast_stop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_HUM = register("lift.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_START = register("lift.start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_STOP = register("lift.stop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_DING = register("lift.ding");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_THUD = register("lift.thud");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_SCRAPE = register("lift.scrape");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CELL_DOOR = register("door.cell");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CELL_DOOR_STOP = register("door.cell_stop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERMINAL_YES = register("terminal.yes");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TERMINAL_NO = register("terminal.no");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAMP_HUM = register("lamp.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LAMP_TICK = register("lamp.tick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEAM = register("pipe.steam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FAN = register("vent.fan");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VENT_SCUTTLE = register("vent.scuttle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VENT_CRAWL = register("vent.crawl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VENT_COVER = register("vent.cover");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLASHLIGHT = register("flashlight");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_HISS = register("anaconda.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_SLIDE = register("anaconda.slide");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_STRIKE = register("anaconda.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_HURT = register("anaconda.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANACONDA_DEATH = register("anaconda.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_RUMBLE = register("gullet.rumble");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_ERUPT = register("gullet.erupt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_ROAR = register("gullet.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_HURT = register("gullet.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GULLET_DEATH = register("gullet.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_CROAK = register("glutton.croak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_STEP = register("glutton.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_TONGUE = register("glutton.tongue");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_HURT = register("glutton.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GLUTTON_DEATH = register("glutton.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_GULP = register("stomach.gulp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_GURGLE = register("stomach.gurgle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_INSIDE = register("stomach.inside");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_SCREAM = register("stomach.scream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_VOMIT = register("stomach.vomit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STOMACH_BELCH = register("stomach.belch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_DIGEST = register("ending.digest");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_REVEAL = register("guise.reveal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_GROWL = register("guise.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_CALL = register("guise.call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_STRIKE = register("guise.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_HURT = register("guise.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_DEATH = register("guise.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_STEP = register("guise.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUISE_DRESS = register("guise.dress");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_UNZIP = register("ending.unzip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ENDING_PEEL = register("ending.peel");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_REVEAL = register("likeness.reveal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_GROWL = register("likeness.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_BREATH = register("likeness.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_CALL = register("likeness.call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_STRIKE = register("likeness.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_HURT = register("likeness.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_DEATH = register("likeness.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_STEP = register("likeness.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIKENESS_DRESS = register("likeness.dress");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_COUGH = register("fit.cough");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_COUGH_WET = register("fit.cough_wet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_RETCH = register("fit.retch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_VOMIT = register("fit.vomit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_VOMIT_BLOOD = register("fit.vomit_blood");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FIT_SCREAM = register("fit.scream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_BURST = register("outgrowth.burst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_GROWL = register("outgrowth.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_HURT = register("outgrowth.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_DEATH = register("outgrowth.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STRIKE = register("outgrowth.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STEP = register("outgrowth.step");
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));

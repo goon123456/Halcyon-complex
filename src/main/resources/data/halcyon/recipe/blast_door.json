@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PIP",
+    "RIR",
+    "PIP"
+  ],
+  "key": {
+    "P": {
+      "item": "halcyon:annex_plating"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "R": {
+      "item": "minecraft:piston"
+    }
+  },
+  "result": {
+    "id": "halcyon:blast_door",
+    "count": 1
+  }
+}

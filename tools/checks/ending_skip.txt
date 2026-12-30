@@ -1,0 +1,33 @@
+# Sneaking ends a death scene early and brings up the death screen.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+setblock ~-3 ~ ~-2 torch
+play off
+damage @s 16
+wait 20
+summon halcyon:inkhound ~ ~ ~6 {Rotation:[180f,0f]}
+until ENDING 1500
+log
+until ENDING30 200
+key sneak on
+wait 6
+key sneak off
+log
+shot ending_skip_screen
+respawn
+wait 30
+log
+quit

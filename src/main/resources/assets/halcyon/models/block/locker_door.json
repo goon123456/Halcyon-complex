@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/locker_door.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/locker",
+    "particle": "halcyon:block/locker"
+  },
+  "render_type": "minecraft:cutout"
+}

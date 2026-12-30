@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/hanging_body_bag_0_0_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/hanging_body_bag",
+    "particle": "halcyon:block/hanging_body_bag"
+  },
+  "render_type": "minecraft:cutout"
+}

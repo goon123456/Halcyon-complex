@@ -1,0 +1,94 @@
+# The fight in each mouth: from the eyes, halfway, nearly out and nearly lost, and once from outside.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+effect give @s resistance 1000 4 true
+summon halcyon:glutton ~ ~ ~5 {Rotation:[180f,0f]}
+play off
+until JAWS 400
+wait 9
+shot f_glutton_half
+play right
+until brace 60
+wait 26
+shot f_glutton_out
+play off
+view back
+wait 12
+shot f_glutton_seen
+view first
+wait 35
+shot f_glutton_deep
+until GULP 200
+wait 8
+shot f_glutton_gulp
+until DIGEST 200
+kill @e[type=halcyon:glutton]
+tp @e[type=halcyon:glutton] ~ ~ ~100
+wait 30
+look 0 5
+wait 10
+summon halcyon:anaconda ~ ~ ~5 {Rotation:[180f,0f]}
+play off
+until JAWS 400
+wait 9
+shot f_anaconda_half
+play right
+until brace 60
+wait 26
+shot f_anaconda_out
+play off
+view back
+wait 12
+shot f_anaconda_seen
+view first
+wait 35
+shot f_anaconda_deep
+until GULP 200
+wait 8
+shot f_anaconda_gulp
+until DIGEST 200
+kill @e[type=halcyon:anaconda]
+tp @e[type=halcyon:anaconda] ~ ~ ~100
+wait 30
+look 0 5
+wait 10
+summon halcyon:gullet ~ ~ ~5 {Rotation:[180f,0f]}
+play off
+key forward on
+until WIND 200
+key forward off
+until JAWS 400
+wait 9
+shot f_gullet_half
+play right
+until brace 60
+wait 26
+shot f_gullet_out
+play off
+view back
+wait 12
+shot f_gullet_seen
+view first
+wait 35
+shot f_gullet_deep
+until GULP 200
+wait 8
+shot f_gullet_gulp
+until DIGEST 200
+kill @e[type=halcyon:gullet]
+tp @e[type=halcyon:gullet] ~ ~ ~100
+wait 30
+look 0 5
+wait 10
+quit

@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/gurney_0_0_1.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/gurney",
+    "particle": "halcyon:block/gurney"
+  },
+  "render_type": "minecraft:cutout"
+}

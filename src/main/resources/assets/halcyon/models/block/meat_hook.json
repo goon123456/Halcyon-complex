@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/meat_hook.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/meat_hook",
+    "particle": "halcyon:block/meat_hook"
+  },
+  "render_type": "minecraft:cutout"
+}

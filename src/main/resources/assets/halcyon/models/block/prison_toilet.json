@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/prison_toilet.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/prison_toilet",
+    "particle": "halcyon:block/prison_toilet"
+  },
+  "render_type": "minecraft:cutout"
+}

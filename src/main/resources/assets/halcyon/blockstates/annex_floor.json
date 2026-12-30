@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/annex_floor"
+      },
+      {
+        "model": "halcyon:block/annex_floor1"
+      },
+      {
+        "model": "halcyon:block/annex_floor2"
+      }
+    ]
+  }
+}

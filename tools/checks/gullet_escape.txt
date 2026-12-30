@@ -1,0 +1,48 @@
+# Every way out of the gullet: out of the way of it, and out of its mouth by winning the fight there. Then some answers wrong, and no way out from further down.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+play right
+summon halcyon:gullet ~ ~ ~8 {Rotation:[180f,0f]}
+key forward on
+until WIND 300
+key forward off
+until RECOVER 200
+log
+play off
+wait 60
+look 180 5
+key forward on
+until JAWS 600
+key forward off
+play right
+until STUNNED 200
+log
+play off
+wait 60
+look 0 5
+key forward on
+until DIGEST 900
+key forward off
+play right
+wait 40
+damage @e[type=halcyon:gullet,limit=1,sort=nearest] 2000
+log
+until ENDING20 700
+log
+until ENDING230 400
+log
+quit

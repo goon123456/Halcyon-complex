@@ -1,0 +1,44 @@
+# No gun fires while somebody throws up. Then one Outgrowth is shot, front and centre, to see what it costs.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 smooth_stone
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+play off
+gun tacz:ak47
+summon halcyon:outgrowth ~ ~ ~8 {NoAI:1b,Rotation:[180f,0f]}
+wait 40
+log
+halcyon fit cough_blood
+wait 46
+shot sick_palm
+wait 40
+halcyon fit vomit
+wait 12
+fire CHEST 40
+log
+shot sick_gun
+wait 50
+fire CHEST 20
+log
+shot outgrowth_shot
+wait 20
+gun tacz:ak47
+wait 30
+fire CHEST 62
+log
+gun tacz:ak47
+wait 30
+fire CHEST 62
+wait 4
+log
+shot outgrowth_dying
+quit

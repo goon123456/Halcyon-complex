@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "halcyon:annex_plating"
+  },
+  "result": {
+    "id": "halcyon:rusted_annex_plating",
+    "count": 1
+  }
+}

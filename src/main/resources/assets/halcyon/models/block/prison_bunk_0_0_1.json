@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/prison_bunk_0_0_1.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/prison_bunk",
+    "particle": "halcyon:block/prison_bunk"
+  },
+  "render_type": "minecraft:cutout"
+}

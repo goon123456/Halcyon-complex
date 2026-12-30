@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "halcyon:steel_pipe"
+  },
+  "result": {
+    "id": "halcyon:rusted_pipe",
+    "count": 1
+  }
+}

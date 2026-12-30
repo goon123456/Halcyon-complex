@@ -1,0 +1,90 @@
+# Lights that move, in an unlit room with two pillars and a passage behind a wall.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+effect give @s resistance 1000 4 true
+fill -8 199 0 8 205 18 halcyon:annex_concrete
+fill -7 200 1 7 204 17 minecraft:air
+fill -7 199 1 7 199 17 halcyon:annex_floor
+fill -8 200 0 8 201 18 halcyon:annex_tiles replace halcyon:annex_concrete
+fill -3 200 8 -3 204 8 halcyon:annex_plating
+fill 3 200 8 3 204 8 halcyon:hazard_concrete
+fill 0 200 14 7 204 14 halcyon:annex_tiles
+fill 0 200 10 0 202 10 halcyon:hazard_concrete
+setblock 5 200 11 halcyon:supply_crate[facing=west]
+setblock -5 200 12 minecraft:oak_stairs
+setblock 1 200 9 minecraft:short_grass
+wait 60
+tp @s 0.5 200 1.4 0 6
+wait 30
+shot light_none
+item replace entity @s weapon.mainhand with minecraft:torch
+wait 24
+lights
+shot light_torch
+item replace entity @s weapon.mainhand with minecraft:soul_torch
+wait 24
+shot light_soul
+item replace entity @s weapon.mainhand with air
+summon minecraft:item 0.5 200.2 12.5 {Item:{id:"minecraft:torch",count:1},NoGravity:1b,Age:-32768,PickupDelay:32767}
+wait 24
+lights
+shot light_dropped
+kill @e[type=item]
+summon halcyon:inkhound 1.5 200 7 {NoAI:1b,Rotation:[180f,0f]}
+summon minecraft:cow -2 200 6 {NoAI:1b}
+wait 24
+item replace entity @s weapon.mainhand with minecraft:torch
+wait 24
+shot light_hound
+kill @e[type=!player]
+wait 20
+setblock -3 203 7 halcyon:alarm_light[face=wall,facing=north]
+setblock 0 204 5 halcyon:alarm_light[face=ceiling,facing=north]
+item replace entity @s weapon.mainhand with air
+wait 24
+lights
+shot light_alarm1
+wait 5
+shot light_alarm2
+setblock -3 203 7 air
+setblock 0 204 5 air
+setblock -1 200 13 halcyon:lacquer_growth[down=true]
+setblock 3 201 7 halcyon:door_terminal[face=wall,facing=north,screen=locked]
+setblock -3 201 7 halcyon:door_terminal[face=wall,facing=north,screen=open]
+wait 24
+shot light_screens
+setblock 3 201 7 air
+setblock -3 201 7 air
+summon minecraft:zombie 0 200 6 {NoAI:1b,Fire:400s,Rotation:[180f,0f],HasVisualFire:1b}
+wait 24
+shot light_burning
+kill @e[type=!player]
+wait 20
+gun tacz:ak47
+wait 40
+shot light_gun_before
+summon halcyon:inkhound 0.5 200 13 {NoAI:1b,Rotation:[180f,0f]}
+wait 5
+film light_gun
+fire CHEST 14
+film off
+kill @e[type=!player]
+wait 30
+item replace entity @s weapon.mainhand with minecraft:torch
+tp @s 0.5 200 5.5 180 6
+hud on
+wait 24
+shot light_hand
+tp @s 0.5 200 7.5 0 6
+view back
+wait 24
+shot light_back
+quit

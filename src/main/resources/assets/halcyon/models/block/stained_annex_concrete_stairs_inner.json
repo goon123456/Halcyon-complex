@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "halcyon:block/stained_annex_concrete",
+    "top": "halcyon:block/stained_annex_concrete",
+    "side": "halcyon:block/stained_annex_concrete"
+  }
+}

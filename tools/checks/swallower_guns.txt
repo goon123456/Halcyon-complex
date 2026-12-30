@@ -1,0 +1,72 @@
+# Bullets and wounds on all three, them dying.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+effect give @s resistance 1000 4 true
+summon halcyon:anaconda ~1 ~ ~6 {NoAI:1b,Rotation:[150f,0f],Pose:"HUNT"}
+wait 25
+gun tacz:ak47
+fire HEAD 25
+log
+gun tacz:ak47
+fire CHEST 25
+log
+shot g_anaconda
+kill @e[type=halcyon:anaconda]
+wait 50
+shot g_anaconda_dead
+tp @e[type=halcyon:anaconda] ~ 0 ~-60
+wait 5
+summon halcyon:gullet ~1 ~ ~6 {NoAI:1b,Rotation:[150f,0f],Pose:"RECOVER"}
+wait 25
+gun tacz:ak47
+fire HEAD 25
+log
+gun tacz:ak47
+fire CHEST 25
+log
+shot g_gullet
+kill @e[type=halcyon:gullet]
+wait 50
+shot g_gullet_dead
+tp @e[type=halcyon:gullet] ~ 0 ~-60
+wait 5
+summon halcyon:glutton ~1 ~ ~6 {NoAI:1b,Rotation:[150f,0f],Pose:"LURK"}
+wait 25
+gun tacz:ak47
+fire HEAD 25
+log
+gun tacz:ak47
+fire CHEST 25
+log
+shot g_glutton
+kill @e[type=halcyon:glutton]
+wait 50
+shot g_glutton_dead
+tp @e[type=halcyon:glutton] ~ 0 ~-60
+wait 5
+effect clear @s
+clear @s
+time set 18000
+summon halcyon:glutton ~ ~ ~7 {Rotation:[180f,0f]}
+until JAWS 600
+wait 14
+damage @e[type=halcyon:glutton,limit=1,sort=nearest] 30
+until STUNNED 100
+log
+# whoever left the game in there comes back to where they were: it is loaded without its state
+until DIGEST 900
+data merge entity @e[type=halcyon:glutton,limit=1,sort=nearest] {Pose:"LURK"}
+wait 6
+log
+quit

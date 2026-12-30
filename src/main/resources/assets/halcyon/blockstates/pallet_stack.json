@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/pallet_stack"
+    },
+    "facing=east": {
+      "model": "halcyon:block/pallet_stack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/pallet_stack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/pallet_stack",
+      "y": 270
+    }
+  }
+}

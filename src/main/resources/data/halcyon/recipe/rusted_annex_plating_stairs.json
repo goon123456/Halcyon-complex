@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "halcyon:rusted_annex_plating"
+    }
+  },
+  "result": {
+    "id": "halcyon:rusted_annex_plating_stairs",
+    "count": 4
+  }
+}

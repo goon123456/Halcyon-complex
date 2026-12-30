@@ -1,0 +1,56 @@
+# It hears someone run, screeches, comes out of the air, lifts them and lets go. Then again, fighting loose.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+hud off
+halcyon infection 0
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+summon halcyon:echo ~ ~ ~14 {Rotation:[180f,0f]}
+wait 30
+log
+key sprint on
+look 180 0
+key forward on
+wait 16
+key forward off
+key sprint off
+look 0 0
+log
+until CHASE 200
+log
+until SCREECH 200
+wait 9
+shot x_screech
+wait 6
+shot x_after
+log
+until SWOOP 200
+log
+watch 9
+shot x_swoop
+until CARRY 300
+wait 8
+look 0 -50
+shot x_carry1
+log
+wait 25
+look 0 60
+shot x_carry2
+log
+until DROP 200
+log
+wait 50
+log
+quit

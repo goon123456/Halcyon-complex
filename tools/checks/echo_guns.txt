@@ -1,0 +1,56 @@
+# Bullets in the body, head, ear and wings. A shot close by deafens it. With torn wings it cannot lift anyone.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 6000
+summon halcyon:echo ~ ~ ~5 {NoAI:1b,Rotation:[180f,0f],Tags:["a"]}
+gun tacz:ak47
+wait 40
+log
+fire CHEST 8
+log
+fire HEAD 8
+log
+fire NECK 8
+log
+fire BELLY 30
+log
+kill @e[tag=a]
+wait 30
+gamemode survival @s
+effect give @s resistance 1000 4 true
+gun tacz:ak47
+summon halcyon:echo ~ ~ ~7 {Rotation:[180f,0f]}
+wait 10
+fire CHEST 6
+log
+wait 25
+shot g_deaf
+log
+until CHASE 300
+log
+kill @e[type=halcyon:echo]
+wait 30
+summon halcyon:echo ~ ~ ~13 {Rotation:[180f,0f],TornWings:1f}
+gun tacz:ak47
+wait 10
+fire CHEST 4
+log
+until RAKE 500
+log
+watch 6
+shot g_rake
+wait 60
+log
+quit

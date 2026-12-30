@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "halcyon:annex_concrete"
+    }
+  },
+  "result": {
+    "id": "halcyon:annex_concrete_slab",
+    "count": 6
+  }
+}

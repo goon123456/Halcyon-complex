@@ -1,5 +1,6 @@
 package com.halcyon.client;
 
+import com.halcyon.client.blood.Wounds;
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Moth;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -62,7 +63,7 @@ public class MothRenderer extends EntityRenderer<Moth> {
         stack.popPose();
         if (Senses.heldBy(moth)) light = LightTexture.pack(Math.max(8, LightTexture.block(light)), LightTexture.sky(light)); // its wings let a little through
 
-        if (ShaderPacks.active() || velvetShader == null) { // the pack lights it; no fur, and it goes all at once
+        if (ShaderPacks.plain() || velvetShader == null) { // the pack lights it; no fur, and it goes all at once
             if (animator.there < 0.5f) return;
             mesh.draw("body", buffers.getBuffer(BODY_PACK), light);
             VertexConsumer out = buffers.getBuffer(WING_PACK);
@@ -93,6 +94,8 @@ public class MothRenderer extends EntityRenderer<Moth> {
             mesh.draw("wing", out, light, 0x40000000 | torn << 8 | there);
             mesh.draw("plume", out, light, 0x40000000 | there);
         }
+        int lit = light;
+        if (animator.there > 0.97f) Wounds.render(moth, partial, lit, 3, ShaderPacks.plain() ? 0.003f : FUR * 0.75f, bare -> mesh.draw("body", bare, lit));
         super.render(moth, yaw, partial, stack, buffers, light);
     }
 
@@ -111,7 +114,7 @@ public class MothRenderer extends EntityRenderer<Moth> {
         return TEXTURE;
     }
 
-    private static final class Types extends RenderStateShard {
+    static final class Types extends RenderStateShard {
         private Types() {
             super("halcyon_moth", () -> {}, () -> {});
         }

@@ -1,0 +1,41 @@
+# Fracture Point (needs -Pfracture). The Moth's dust against a gas mask: a good filter, then no filter.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+halcyon infection 0
+time set 18000
+setblock ~2 ~ ~1 torch
+item replace entity @s armor.head with packengine:fracturepoint_ratnik_pmk-4[custom_data={FilterLeft:62}]
+summon halcyon:moth ~ ~ ~11 {Rotation:[180f,0f]}
+watch 20
+log
+until VEIL 300
+until HOLD 900
+log
+wait 60
+shot fp_mask_hold
+log
+until GONE 300
+log
+kill @e[type=halcyon:moth]
+wait 100
+item replace entity @s armor.head with packengine:fracturepoint_ratnik_pmk-4
+wait 5
+halcyon infection 0
+log
+summon halcyon:moth ~ ~ ~11 {Rotation:[180f,0f]}
+until HOLD 900
+log
+wait 60
+log
+quit

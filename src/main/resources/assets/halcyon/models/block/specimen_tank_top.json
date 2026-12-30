@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/specimen_tank_0_1_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/specimen_tank",
+    "particle": "halcyon:block/specimen_tank"
+  },
+  "render_type": "minecraft:cutout"
+}

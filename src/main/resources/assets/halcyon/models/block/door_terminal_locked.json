@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/door_terminal"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/door_terminal.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/door_terminal",
+        "particle": "halcyon:block/door_terminal"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "screen": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/door_terminal_locked.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/door_terminal",
+        "particle": "halcyon:block/door_terminal"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

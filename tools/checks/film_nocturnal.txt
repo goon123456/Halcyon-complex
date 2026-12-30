@@ -1,0 +1,33 @@
+# The Nocturnal killing someone, as a film. Nobody fights back. Then: python tools/film.py run-shots/film nocturnal nocturnal.mp4
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+setblock ~-3 ~ ~-2 torch
+setblock ~4 ~ ~2 torch
+setblock ~-4 ~ ~1 torch
+setblock ~-4 ~ ~7 torch
+setblock ~1 ~ ~8 torch
+setblock ~5 ~ ~-3 torch
+play off
+damage @s 12
+wait 20
+summon halcyon:nocturnal ~ ~ ~6 {Rotation:[180f,0f]}
+until SNATCH 1500
+film nocturnal
+until KILL 400
+wait 190
+film off
+log
+quit

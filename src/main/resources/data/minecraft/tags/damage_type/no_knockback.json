@@ -2,6 +2,14 @@
   "values": [
     "halcyon:turned",
     "halcyon:mauled",
-    "halcyon:dissolved"
+    "halcyon:dissolved",
+    "halcyon:venom",
+    "halcyon:swallowed",
+    "halcyon:torn",
+    "halcyon:flayed",
+    "halcyon:defaced",
+    "halcyon:bitten",
+    "halcyon:digested",
+    "halcyon:burrowed"
   ]
 }

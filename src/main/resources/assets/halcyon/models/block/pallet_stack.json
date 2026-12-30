@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/pallet_stack.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/pallet_stack",
+    "particle": "halcyon:block/pallet_stack"
+  },
+  "render_type": "minecraft:cutout"
+}

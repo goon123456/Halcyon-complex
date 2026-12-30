@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "X  ",
+    "XX ",
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "halcyon:stained_annex_concrete"
+    }
+  },
+  "result": {
+    "id": "halcyon:stained_annex_concrete_stairs",
+    "count": 4
+  }
+}

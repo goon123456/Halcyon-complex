@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/vent_fan"
+    },
+    "facing=east": {
+      "model": "halcyon:block/vent_fan",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/vent_fan",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/vent_fan",
+      "y": 270
+    }
+  }
+}

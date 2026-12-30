@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/concrete_barrier.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/concrete_barrier",
+    "particle": "halcyon:block/concrete_barrier"
+  },
+  "render_type": "minecraft:cutout"
+}

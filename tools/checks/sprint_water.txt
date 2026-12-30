@@ -1,0 +1,29 @@
+# The sprint bar above the air bubbles, in armour, and swimming until out of breath. Then a new life starts rested.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+weather clear
+time set 6000
+fill ~-3 199 ~-3 ~3 203 ~60 glass
+fill ~-2 200 ~-2 ~2 203 ~59 water
+item replace entity @s armor.chest with iron_chestplate
+tp @s ~ 201 ~ 0 20
+wait 40
+key forward on
+key sprint on
+wait 60
+look 0 0
+wait 30
+log
+shot water_1
+wait 130
+log
+shot water_2
+kill @s
+wait 40
+key forward off
+key sprint off
+log
+quit

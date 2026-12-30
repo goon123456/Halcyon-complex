@@ -1,0 +1,34 @@
+# An Inkhound that hunts someone who stands in the lift has to stay out of it, and one that is already in there is put out.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 18000
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+gamemode creative @s
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+effect give @s resistance 1000 5 true
+effect give @s night_vision 1000 0 true
+tp @s 0.5 200 18.5 180 4
+wait 60
+gamemode survival @s
+summon halcyon:inkhound 0.5 200 7.5
+wait 10
+damage @e[type=halcyon:inkhound,limit=1] 1 minecraft:player_attack by @s
+track 10
+wait 140
+shot creature_door
+damage @e[type=halcyon:inkhound,limit=1] 1 minecraft:player_attack by @s
+wait 140
+shot creature_outside
+track 0
+log
+kill @e[type=halcyon:inkhound]
+wait 40
+summon halcyon:inkhound -0.5 200 17.5 {NoAI:1b}
+wait 20
+log
+shot creature_put_out
+quit

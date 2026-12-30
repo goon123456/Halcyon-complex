@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/bloody_handprints"
+        },
+        {
+          "model": "halcyon:block/bloody_handprints1"
+        },
+        {
+          "model": "halcyon:block/bloody_handprints2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/bloody_handprints",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/bloody_handprints1",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/bloody_handprints2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/bloody_handprints",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/bloody_handprints1",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/bloody_handprints2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/bloody_handprints",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/bloody_handprints1",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/bloody_handprints2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/bloody_handprints",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/bloody_handprints1",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/bloody_handprints2",
+          "x": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/bloody_handprints",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/bloody_handprints1",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/bloody_handprints2",
+          "x": 90
+        }
+      ]
+    }
+  ]
+}

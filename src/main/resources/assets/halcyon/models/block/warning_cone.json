@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/warning_cone.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/warning_cone",
+    "particle": "halcyon:block/warning_cone"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "G",
+    "L",
+    "P"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "L": {
+      "item": "minecraft:redstone_lamp"
+    },
+    "P": {
+      "item": "halcyon:steel_pipe"
+    }
+  },
+  "result": {
+    "id": "halcyon:flashlight",
+    "count": 1
+  }
+}

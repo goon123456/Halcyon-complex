@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/trash_bags"
+    },
+    "facing=east": {
+      "model": "halcyon:block/trash_bags",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/trash_bags",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/trash_bags",
+      "y": 270
+    }
+  }
+}

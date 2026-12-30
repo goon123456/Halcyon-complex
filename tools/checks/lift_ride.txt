@@ -1,0 +1,90 @@
+# The lift down and up again: no loading screen may be seen, the car must look the same before and after, and a call must bring it back.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 6000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 40
+halcyon lift
+wait 40
+hud off
+shot lift_0_outside
+tp @s 0.5 200 7.5 0 0
+wait 60
+shot lift_1_room
+tp @s 0.5 200 17.5 -140 2
+wait 40
+shot lift_2_car
+where before
+click
+wait 60
+shot lift_3_closing
+wait 80
+shot lift_4_ride
+wait 34
+shot lift_5
+wait 6
+shot lift_6
+wait 6
+shot lift_7
+wait 6
+shot lift_8
+wait 6
+shot lift_9
+wait 6
+shot lift_10
+wait 6
+shot lift_11
+wait 10
+shot lift_12
+wait 20
+shot lift_13_after
+where after
+wait 200
+shot lift_14_open
+look 180 4
+wait 10
+shot lift_15_below
+# out, and up again with something on the roof
+tp @s 8.5 208 0.5 0 6
+wait 20
+shot lift_16_from_below
+halcyon lift roof
+tp @s 8.5 208 8.5 -140 2
+wait 10
+click
+wait 262
+shot lift_17_hit
+wait 6
+shot lift_18_hit
+look -140 -85
+wait 60
+shot lift_19_dent
+look -140 2
+wait 200
+where up
+shot lift_20_up
+# step out, go down another way, and call it from below
+execute in halcyon:annex run tp @s 8.5 208 2.5 0 6
+wait 80
+shot lift_22_shut
+look -53 6
+wait 5
+where call
+click
+wait 460
+look 0 6
+wait 5
+shot lift_23_called
+# dying down there: awake at the surface, with the ordinary screen
+gamemode survival @s
+kill @s
+wait 60
+respawn
+wait 60
+where respawned
+quit

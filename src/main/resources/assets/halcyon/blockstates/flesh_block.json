@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/flesh_block"
+      },
+      {
+        "model": "halcyon:block/flesh_block",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/flesh_block",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/flesh_block",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/flesh_block1"
+      },
+      {
+        "model": "halcyon:block/flesh_block1",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/flesh_block1",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/flesh_block1",
+        "y": 270
+      }
+    ]
+  }
+}

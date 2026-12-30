@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/vent_cover_open.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/vent_cover_open",
+    "particle": "halcyon:block/vent_cover_open"
+  },
+  "render_type": "minecraft:cutout"
+}

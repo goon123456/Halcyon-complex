@@ -1,0 +1,41 @@
+# On Hard nobody may die before they are swallowed.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+difficulty hard
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-20 187 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+play off
+summon halcyon:anaconda ~ ~ ~8 {Rotation:[180f,0f]}
+until DIGEST 700
+log
+until ENDING60 500
+shot h_anaconda
+log
+until ENDING160 200
+kill @e[type=halcyon:anaconda]
+tp @e[type=halcyon:anaconda] ~ ~ ~100
+wait 40
+respawn
+wait 60
+summon halcyon:glutton ~ ~ ~8 {Rotation:[180f,0f]}
+until DIGEST 700
+log
+until ENDING60 500
+shot h_glutton
+log
+until ENDING160 200
+kill @e[type=halcyon:glutton]
+tp @e[type=halcyon:glutton] ~ ~ ~100
+wait 40
+respawn
+wait 60
+quit

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "   ",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "halcyon:annex_plating"
+    }
+  },
+  "result": {
+    "id": "halcyon:vent_duct",
+    "count": 4
+  }
+}

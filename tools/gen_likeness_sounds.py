@@ -1,0 +1,20 @@
+"""python tools/gen_likeness_sounds.py : the Likeness. Needs numpy, scipy and ffmpeg. The tools are those of gen_gore_sounds.py and gen_ending_sounds.py."""
+import os
+D = os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(D, "gen_gore_sounds.py")).read().split("# ---- the Nocturnal")[0]); E_SRC = open(os.path.join(D, "gen_ending_sounds.py")).read()
+exec("def cry("+E_SRC.split("def cry(")[1].split("save(\"ending_scream1")[0])
+rng = np.random.default_rng(307)
+rip = lambda s, k=4.2, f=5200: bp(noise(s),420,f)*np.exp(-T(s)*k)*np.clip(.35+1.1*np.abs(smooth(s,85)),0,1.4)*np.clip(T(s)*30,0,1)
+VOW = ([(730,1.1,.12),(1090,.9,.10),(2440,.4,.08)],[(530,1.1,.12),(1840,.8,.09),(2480,.5,.08)],[(570,1.1,.13),(840,.9,.12),(2410,.3,.08)])
+def voice(d, f0, a, bend, crack=.6, rough=.7): return cry(d, f0, bend, crack=crack, rough=rough, breath=.5, to=VOW[a])
+# several people who begin together and do not stay together
+def many(d, fs, a, bend, rough=.8): return mix(*(at(voice(d*.8, f, (a+i)%3, [b+rng.uniform(-.12,.12) for b in bend], .8, rough)*env(d*.8,.05,.3), rng.uniform(0,d*.2)) for i, f in enumerate(fs)))
+s = 3.0; save("likeness_reveal", room(mix(*(at(bone(.12,rng.uniform(600,1600))*rng.uniform(.9,1.8), t) for t in (.04,.13,.19,.26,.31,.52,.58,.66)), at(rip(.8)*1.9,.18), at(rip(1.1,3.2,3800)*2,.46), at(wet(1.6,800,26)*env(1.6,.03,.9)*2.6,.25), at(many(2.1,(310,236,157),0,[-.6,.4,.5,.3,.4,-.7])*1.4,.55), at(thud(50,.5,9)*2,.46)), .24, 1.4, 4800), .98, 2.4)
+for i, (f, d) in enumerate(((150,1.7),(118,2.1),(176,1.5))): save(f"likeness_growl{i+1}", room(mix(lp(many(d,(f,f*1.26,f*.74),i,[0,.15,-.05,-.5]),2800), wet(d,480,16)*.5*env(d,.2,.5)), .22, 1.1), .86)
+for i in range(2): s = 1.9; save(f"likeness_breath{i+1}", room(mix(bp(noise(s),300,1900)*np.clip(np.sin(np.pi*np.clip(T(s)/.75,0,1)),0,1)**1.5*.7, at(bp(noise(1.0),220,1100)*np.sin(np.pi*T(1.0))**1.3,.85), wet(s,520,20)*env(s,.3,.6)*.9, at(snaps(.8,16,500,2600)*.25,.8)), .14), .6)
+s = 2.3; save("likeness_call", room(mix(voice(.5,240,1,[-.3,.2,.1,-.2],.3,.4)*env(.5,.04,.2)*.6, at(many(1.5,(228,171),2,[-.4,.35,.45,.2,.3,-.5],.6),.65), at(wet(1.4,600,18)*.5,.6)), .25, 1.2, 3800), .85)
+for i in range(2): save(f"likeness_strike{i+1}", room(mix(bp(noise(.4),700,5200)*np.exp(-((T(.4)-.14)/.05)**2)*2.1, many(.45,(205,290),i,[0,.4,-.3])*.6), .15), .85)
+for i, f in enumerate((330,280)): save(f"likeness_hurt{i+1}", room(many(.75,(f,f*1.3,f*.6),i,[-.2,.5,.1,-.9]), .22), .9)
+s = 3.2; save("likeness_death", room(mix(many(1.9,(300,226,140),0,[-.1,.5,.2,-.4,-1.2]), at(many(1.4,(180,118),2,[0,-.2,-.6,-1.1])*.8,1.0), at(wet(1.6,520)*env(1.6,.1,1)*1.1,.9), at(thud(58,.4)*2.4,1.05), at(wet(.4)*1.6,1.06), at(thud(70,.3)*1.3,1.32)), .3, 1.5), .93)
+for i in range(3): save(f"likeness_step{i+1}", mix(thud(88,.13,38)*.8, at(wet(.14,1100,60)*1.0,.008), at(bp(noise(.05),900,3800)*np.exp(-T(.05)*70)*1.1,.02)), .62)
+s = 2.4; save("likeness_dress", room(mix(wet(s,700,18)*env(s,.3,.7)*1.6, at(rip(1.0,2.2,3000)[::-1]*.7,.2), *(at(bone(.1,rng.uniform(700,1300))*rng.uniform(.6,1.2), t) for t in (.5,.9,1.25,1.5,1.62,1.8))), .2), .85)
+print("done")

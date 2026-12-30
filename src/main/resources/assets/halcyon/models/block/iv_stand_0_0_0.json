@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/iv_stand_0_0_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/iv_stand",
+    "particle": "halcyon:block/iv_stand"
+  },
+  "render_type": "minecraft:cutout"
+}

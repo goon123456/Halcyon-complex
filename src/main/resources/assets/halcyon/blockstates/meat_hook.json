@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/meat_hook"
+    },
+    "facing=east": {
+      "model": "halcyon:block/meat_hook",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/meat_hook",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/meat_hook",
+      "y": 270
+    }
+  }
+}

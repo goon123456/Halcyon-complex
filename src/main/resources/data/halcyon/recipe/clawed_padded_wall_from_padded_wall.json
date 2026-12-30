@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "halcyon:padded_wall"
+  },
+  "result": {
+    "id": "halcyon:clawed_padded_wall",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/lab_glassware"
+    },
+    "facing=east": {
+      "model": "halcyon:block/lab_glassware",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/lab_glassware",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/lab_glassware",
+      "y": 270
+    }
+  }
+}

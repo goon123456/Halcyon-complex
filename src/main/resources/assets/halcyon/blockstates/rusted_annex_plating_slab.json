@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "halcyon:block/rusted_annex_plating_slab"
+    },
+    "type=top": {
+      "model": "halcyon:block/rusted_annex_plating_slab_top"
+    },
+    "type=double": {
+      "model": "halcyon:block/rusted_annex_plating"
+    }
+  }
+}

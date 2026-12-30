@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/specimen_tank"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_tank_0_0_0.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_tank",
+        "particle": "halcyon:block/specimen_tank"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "nerves": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_tank_nerves.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_tank",
+        "particle": "halcyon:block/specimen_tank"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "fluid": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_tank_fluid.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_tank",
+        "particle": "halcyon:block/specimen_tank"
+      },
+      "render_type": "minecraft:translucent"
+    },
+    "glass": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/specimen_tank_glass.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/specimen_tank",
+        "particle": "halcyon:block/specimen_tank"
+      },
+      "render_type": "minecraft:translucent"
+    }
+  }
+}

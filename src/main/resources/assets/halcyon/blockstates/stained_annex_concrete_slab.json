@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "halcyon:block/stained_annex_concrete_slab"
+    },
+    "type=top": {
+      "model": "halcyon:block/stained_annex_concrete_slab_top"
+    },
+    "type=double": {
+      "model": "halcyon:block/stained_annex_concrete"
+    }
+  }
+}

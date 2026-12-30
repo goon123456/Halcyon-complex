@@ -1,9 +1,23 @@
 package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
+import com.halcyon.entity.Anaconda;
+import com.halcyon.entity.Echo;
+import com.halcyon.entity.Ending;
+import com.halcyon.entity.Glutton;
+import com.halcyon.entity.Gullet;
+import com.halcyon.entity.Guise;
+import com.halcyon.entity.Likeness;
+import com.halcyon.entity.Outgrowth;
 import com.halcyon.entity.Inkhound;
 import com.halcyon.entity.Moth;
+import com.halcyon.entity.Nocturnal;
+import com.halcyon.entity.Reef;
+import com.halcyon.entity.Remains;
+import com.halcyon.entity.Rosemaw;
 import com.halcyon.entity.Seeper;
+import com.halcyon.entity.VentRat;
+import com.halcyon.entity.Viper;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -24,6 +38,69 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Moth>> MOTH = ENTITIES.register("moth",
             () -> EntityType.Builder.of(Moth::new, MobCategory.MONSTER)
                     .sized(0.7f, 1.95f).eyeHeight(1.75f).clientTrackingRange(8).updateInterval(1).build("moth"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Echo>> ECHO = ENTITIES.register("echo",
+            () -> EntityType.Builder.of(Echo::new, MobCategory.MONSTER)
+                    .sized(0.95f, 1.35f).eyeHeight(1.0f).clientTrackingRange(8).updateInterval(1).build("echo"));
+
+    /** Low enough to follow someone through a gap one block high. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Viper>> VIPER = ENTITIES.register("viper",
+            () -> EntityType.Builder.of(Viper::new, MobCategory.MONSTER)
+                    .sized(0.8f, 0.8f).eyeHeight(0.7f).clientTrackingRange(8).updateInterval(1).build("viper"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Rosemaw>> ROSEMAW = ENTITIES.register("rosemaw",
+            () -> EntityType.Builder.of(Rosemaw::new, MobCategory.MONSTER)
+                    .sized(0.65f, 1.95f).eyeHeight(1.75f).clientTrackingRange(8).updateInterval(1).build("rosemaw"));
+
+    /** Drawn taller than this. Under a low ceiling it bends over, so it can follow anyone through a mine. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Nocturnal>> NOCTURNAL = ENTITIES.register("nocturnal",
+            () -> EntityType.Builder.of(Nocturnal::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("nocturnal"));
+
+    /** Too big for a tunnel two blocks high or one block wide. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Reef>> REEF = ENTITIES.register("reef",
+            () -> EntityType.Builder.of(Reef::new, MobCategory.MONSTER)
+                    .sized(1.2f, 2.3f).eyeHeight(1.9f).clientTrackingRange(8).updateInterval(1).build("reef"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Remains>> REMAINS = ENTITIES.register("remains",
+            () -> EntityType.Builder.<Remains>of(Remains::new, MobCategory.MISC)
+                    .sized(0.5f, 0.25f).fireImmune().clientTrackingRange(6).updateInterval(1).build("remains"));
+
+    /** Someone's last seconds, and what is left of them. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Ending>> ENDING = ENTITIES.register("ending",
+            () -> EntityType.Builder.<Ending>of(Ending::new, MobCategory.MISC)
+                    .sized(0.6f, 0.4f).fireImmune().clientTrackingRange(6).updateInterval(20).build("ending"));
+
+    /** Twelve blocks long, and all of it fits down a tunnel one block wide. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Anaconda>> ANACONDA = ENTITIES.register("anaconda",
+            () -> EntityType.Builder.of(Anaconda::new, MobCategory.MONSTER)
+                    .sized(0.95f, 0.9f).eyeHeight(0.7f).clientTrackingRange(8).updateInterval(1).build("anaconda"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Gullet>> GULLET = ENTITIES.register("gullet",
+            () -> EntityType.Builder.of(Gullet::new, MobCategory.MONSTER)
+                    .sized(0.95f, 0.9f).eyeHeight(0.7f).clientTrackingRange(8).updateInterval(1).build("gullet"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Glutton>> GLUTTON = ENTITIES.register("glutton",
+            () -> EntityType.Builder.of(Glutton::new, MobCategory.MONSTER)
+                    .sized(1.35f, 1.95f).eyeHeight(1.8f).clientTrackingRange(8).updateInterval(1).build("glutton"));
+    /** Its own size. While it is in something else's hide it has that one's. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Guise>> GUISE = ENTITIES.register("guise",
+            () -> EntityType.Builder.of(Guise::new, MobCategory.MONSTER)
+                    .sized(0.7f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("guise"));
+
+    /** As tall as the person it is a copy of, until it stands up. */
+    /** Only ever comes out of a player, or an egg. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Outgrowth>> OUTGROWTH = ENTITIES.register("outgrowth",
+            () -> EntityType.Builder.of(Outgrowth::new, MobCategory.MONSTER)
+                    .sized(0.9f, 1.4f).eyeHeight(1.05f).clientTrackingRange(8).updateInterval(1).build("outgrowth"));
+    public static final DeferredHolder<EntityType<?>, EntityType<Likeness>> LIKENESS = ENTITIES.register("likeness",
+            () -> EntityType.Builder.of(Likeness::new, MobCategory.MONSTER)
+                    .sized(0.7f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("likeness"));
+
+    /** Small enough for a duct, with room to pass whoever is lying in it. */
+    public static final DeferredHolder<EntityType<?>, EntityType<VentRat>> VENT_RAT = ENTITIES.register("vent_rat",
+            () -> EntityType.Builder.of(VentRat::new, MobCategory.MONSTER)
+                    .sized(0.4f, 0.3f).eyeHeight(0.16f).clientTrackingRange(6).updateInterval(1).build("vent_rat"));
 
     private ModEntities() {}
 }

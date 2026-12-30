@@ -1,0 +1,1076 @@
+package com.halcyon.client;
+
+import com.halcyon.entity.Echo;
+import com.halcyon.entity.Ending;
+import com.halcyon.entity.Ending.Kind;
+import com.halcyon.entity.Guise;
+import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Likeness;
+import com.halcyon.entity.Outgrowth;
+import com.halcyon.entity.Seeper;
+import com.halcyon.entity.Swallower;
+import com.halcyon.entity.Tearing;
+import com.halcyon.entity.Viper;
+import com.halcyon.registry.ModSounds;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * How each death looks: where every part of the body is at every moment, what has happened to it, and where it is watched from.
+ * It begins behind their own eyes, and mostly ends outside. Times are ticks since the Ending began and are the same as there.
+ * Everything is in the space of the Ending: their feet at the origin, up +Y, and the one that did it at +Z.
+ */
+public final class LastMoments {
+    private static final Map<UUID, Scene> BY_OWNER = new HashMap<>();
+    private static final Map<Integer, Scene> BY_KILLER = new HashMap<>();
+    static final float WAIST = 0.9375f;
+    private static final float DEG = Mth.DEG_TO_RAD;
+
+    private LastMoments() {}
+
+    static float ramp(float t, float a, float b) {
+        return Tearing.ramp(t, a, b);
+    }
+
+    /** Bends a limb so that its end is at a point. After solve(). */
+    private static void limb(HoundPose pose, String upper, String lower, Vector3f end, Vector3f target, Vector3f pole, float k) {
+        if (k <= 0) return;
+        HoundMesh m = EndingRenderer.bones;
+        int a = m.bone.get(upper), b = m.bone.get(lower);
+        Quaternionf parent = pose.globalRotation[m.parent[a]];
+        Vector3f from = pose.globalPosition[a], one = new Vector3f(m.rest[b]).sub(m.rest[a]), two = new Vector3f(end).sub(m.rest[b]);
+        float l1 = one.length(), l2 = two.length();
+        Vector3f to = new Vector3f(target).sub(from);
+        float l = Mth.clamp(to.length(), Math.abs(l1 - l2) + 0.03f, (l1 + l2) * 0.995f);
+        to.normalize();
+        Vector3f bend = new Vector3f(pole).sub(new Vector3f(to).mul(pole.dot(to))).normalize();
+        float along = (l1 * l1 - l2 * l2 + l * l) / (2 * l), h = Mth.sqrt(Math.max(0, l1 * l1 - along * along));
+        Vector3f joint = new Vector3f(to).mul(along).add(new Vector3f(bend).mul(h)), last = new Vector3f(to).mul(l);
+        Quaternionf qa = new Quaternionf().rotationTo(parent.transform(new Vector3f(one)), joint).mul(parent);
+        Quaternionf qb = new Quaternionf().rotationTo(qa.transform(new Vector3f(two)), last.sub(joint)).mul(qa);
+        Quaternionf wasB = new Quaternionf(pose.globalRotation[b]);
+        pose.globalRotation[a].slerp(qa, k);
+        pose.globalRotation[b].set(wasB.slerp(qb, k));
+        pose.globalPosition[b].set(one).rotate(pose.globalRotation[a]).add(from);
+    }
+
+    private static final Vector3f HAND_L = new Vector3f(0.3516f, -0.2f, 0), HAND_R = new Vector3f(-0.3516f, -0.2f, 0), FOOT_R = new Vector3f(-0.117f, -0.86f, 0);
+
+    static void hand(HoundPose pose, boolean left, float x, float y, float z, float k) {
+        limb(pose, left ? "arm_l" : "arm_r", left ? "fore_l" : "fore_r", left ? HAND_L : HAND_R, new Vector3f(x, y, z), new Vector3f(left ? 0.7f : -0.7f, -0.7f, -0.2f), k);
+    }
+
+    // ------------------------------------------------------------------ one of them
+
+    static final class Scene {
+        final Ending ending;
+        final Kind kind;
+        private HoundPose pose;
+        private float posedAt = -1;
+        /** Which way the head flies, and how far it can. */
+        private float side = 1, room = 1, headFloor;
+        /** Where the outside view stands: degrees from the one that did it, round by their left. */
+        private float angle;
+        private Vec3 look, lookOld;
+        /** Where the player saw it from when it began. */
+        @Nullable private Vec3 firstAt, firstLook;
+        /** The one that did it, and its jaws, in this space. */
+        private Vector3f mouth = new Vector3f(0, 0.8f, 0.6f);
+        private boolean skipped, told;
+
+        private Scene(Ending ending) {
+            this.ending = ending;
+            kind = ending.kind();
+            Level level = ending.level();
+            Vec3 neck = ending.out(0, 1.5, 0);
+            double best = -1;
+            for (int s = -1; s <= 1; s += 2) {
+                double free = free(level, neck, ending.out(s * 1.05, 0.5, -1.9));
+                if (free > best + 0.05) {
+                    best = free;
+                    side = s;
+                }
+            }
+            room = Mth.clamp((float) ((best - 0.3) / neck.distanceTo(ending.out(1.05, 0.5, -1.9))), 0.25f, 1);
+            Vec3 lands = ending.out(side * 1.05 * room, 0.6, -1.8 * room);
+            HitResult floor = level.clip(new ClipContext(lands, lands.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ending));
+            headFloor = floor.getType() == HitResult.Type.MISS ? 0 : (float) (floor.getLocation().y - ending.getY());
+            float want = kind == Kind.BIRTH ? 52 : kind == Kind.MAUL ? 105 : kind == Kind.CRUSH ? 92 : 80;
+            best = -1;
+            for (float turn : new float[] {0, 30, -30, 60, -50, 80}) for (int s = kind == Kind.CRUSH ? -1 : 1, i = 0; i < 2; s = -s, i++) {
+                float a = s * (want + turn);
+                double free = Math.min(3, free(level, ending.out(0, 1.1, 0.3), outside(a, kind == Kind.DIGEST ? 4.4f : 3.2f, 1.4f)));
+                if (free > best + 0.25) {
+                    best = free;
+                    angle = a;
+                }
+            }
+        }
+
+        private static double free(Level level, Vec3 from, Vec3 to) {
+            return level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getLocation().distanceTo(from);
+        }
+
+        float time(float partial) {
+            return Math.max(0, ending.clock - 1 + partial);
+        }
+
+        boolean over() {
+            return ending.clock >= kind.length || skipped;
+        }
+
+        /** When the view leaves their head. */
+        float cut() {
+            return switch (kind) {
+                case MELT -> 66;
+                case CRUSH -> 62;
+                case BEHEAD -> 1e9f;
+                case MAUL -> Ending.THROAT + 4;
+                case DIGEST -> Ending.STRIPPED;
+                case FLAY -> Ending.PEEL + 3;
+                case FACE -> Ending.SHUT + 3;
+                case BIRTH -> Ending.BURST + 12;
+            };
+        }
+
+        boolean within(float t) {
+            return t < cut();
+        }
+
+        @Nullable
+        LivingEntity killer() {
+            return ending.level().getEntity(ending.by()) instanceof LivingEntity e ? e : null;
+        }
+
+        Vector3f local(Vec3 world) {
+            return world.subtract(ending.position()).yRot(ending.getYRot() * DEG).toVector3f();
+        }
+
+        // -------------------------------------------------------------- the body
+
+        HoundPose pose(float partial) {
+            float t = time(partial);
+            if (pose == null) pose = new HoundPose(EndingRenderer.bones);
+            if (t == posedAt) return pose;
+            posedAt = t;
+            for (Quaternionf q : pose.rotation) q.identity();
+            pose.root.set(0, WAIST, 0);
+            jaws(partial, t);
+            switch (kind) {
+                case MELT -> melt(t);
+                case CRUSH -> crushed(t);
+                case BEHEAD -> behead(t);
+                case MAUL -> maul(t);
+                case DIGEST -> digested(partial, t);
+                case FLAY -> flayed(t);
+                case FACE -> defaced(t);
+                case BIRTH -> born(t);
+            }
+            return pose;
+        }
+
+        private void turn(String bone, float pitch, float yaw, float roll) {
+            pose.turn(bone, pitch, yaw, roll);
+        }
+
+        private void both(String bone, float pitch, float yaw, float out) {
+            turn(bone + "_l", pitch, yaw, out);
+            turn(bone + "_r", pitch, -yaw, -out);
+        }
+
+        private int bone(String name) {
+            return EndingRenderer.bones.bone.get(name);
+        }
+
+        private void limb(String upper, String lower, Vector3f end, Vector3f target, Vector3f pole, float k) {
+            LastMoments.limb(pose, upper, lower, end, target, pole, k);
+        }
+
+        private void hand(boolean left, float x, float y, float z, float k) {
+            LastMoments.hand(pose, left, x, y, z, k);
+        }
+
+        /** Puts a limb that is no longer joined on somewhere, with the end furthest from the body at `end`, pointing along `down`. */
+        private void loose(String upper, String lower, Vector3f end, Vector3f at, Quaternionf turn, float bend) {
+            HoundMesh m = EndingRenderer.bones;
+            int a = bone(upper), b = bone(lower);
+            Quaternionf low = new Quaternionf(turn).rotateX(bend * DEG);
+            Vector3f joint = new Vector3f(end).sub(m.rest[b]).rotate(low).negate().add(at);
+            pose.globalRotation[b].set(low);
+            pose.globalPosition[b].set(joint);
+            pose.globalRotation[a].set(turn);
+            pose.globalPosition[a].set(new Vector3f(m.rest[b]).sub(m.rest[a]).rotate(turn).negate().add(joint));
+        }
+
+        /** Where its jaws are now. */
+        private void jaws(float partial, float t) {
+            if (!(killer() instanceof Inkhound hound) || !(hound.clientAnimation instanceof HoundAnimator animator)) return;
+            HoundMesh m = InkhoundRenderer.shape;
+            int head = m.bone.get("head");
+            Vector3f p = new Vector3f(0, -0.03f, 0.33f).rotate(animator.pose.globalRotation[head]).add(animator.pose.globalPosition[head]);
+            Vec3 at = hound.getPosition(partial).add(new Vec3(p).yRot(-Mth.rotLerp(partial, hound.yBodyRotO, hound.yBodyRot) * DEG));
+            mouth.set(local(at));
+        }
+
+        // ---- the Seeper
+
+        private void melt(float t) {
+            float in = ramp(t, 0, 24), limp = ramp(t, 60, 96), after = Math.max(0, t - Ending.LOOSE - 8);
+            pose.root.y += 0.12f * in + 0.025f * Mth.sin(t * 0.07f);
+            turn("hips", 7 * in * Mth.sin(t * 0.05f) + 6 * limp, 5 * Mth.sin(t * 0.037f), 6 * in * Mth.sin(t * 0.043f + 1));
+            turn("chest", 5 * limp + 3 * Mth.sin(t * 0.06f), 0, 4 * limp);
+            float shake = (1 - limp) * in;
+            turn("head", 24 * limp - 6 * shake, 12 * limp + 5 * shake * Mth.sin(t * 0.8f), 16 * limp);
+            turn("jaw", 9 * in * (1 - limp) + 24 * limp, 0, 0);
+            both("leg", -10 * in, 0, 6 * in);
+            turn("leg_l", 12 * in * Mth.sin(t * 0.09f), 0, 0);
+            turn("leg_r", 12 * in * Mth.sin(t * 0.08f + 2), 0, 0);
+            turn("shin_l", 22 * in + 10 * in * Mth.sin(t * 0.09f - 0.8f), 0, 0);
+            turn("shin_r", 26 * in + 10 * in * Mth.sin(t * 0.08f + 1.2f), 0, 0);
+            both("arm", -34 * limp + 5 * Mth.sin(t * 0.05f), 0, 26 * limp);
+            both("fore", -38 * limp, 0, 0);
+            pose.solve();
+            // first at whatever is in there with them, then in front of their own face
+            float push = ramp(t, 0, 6) * (1 - ramp(t, 14, 22)), hold = ramp(t, 14, 24) * (1 - ramp(t, 62, 92)), y = pose.root.y;
+            for (int s = 1; s >= -1; s -= 2) {
+                float tremble = 0.012f * Mth.sin(t * 1.9f + s);
+                hand(s > 0, s * 0.20f, y + 0.42f, 0.62f + 0.05f * Mth.sin(t * 0.9f + s), push);
+                hand(s > 0, s * 0.19f + tremble, y + 0.50f + tremble + 0.02f * Mth.sin(t * 0.1f + s), 0.55f, hold);
+            }
+            if (t <= Ending.LOOSE) return;
+            // nothing joins them any more
+            float apart = ramp(t, Ending.LOOSE, Ending.LOOSE + 44);
+            HoundMesh m = EndingRenderer.bones;
+            for (int i = 0; i < m.boneCount; i++) {
+                float a = i * 2.4f;
+                pose.globalPosition[i].add(apart * 0.13f * Mth.sin(a), -apart * (0.05f + 0.06f * (i % 3)), apart * 0.05f * Mth.cos(a * 1.7f));
+                pose.globalRotation[i].rotateXYZ(apart * 0.5f * Mth.sin(a + 1), apart * 0.7f * Mth.cos(a), apart * 0.5f * Mth.sin(a * 1.3f));
+                if (after <= 0) continue;
+                // and they sink to the bottom of it
+                float[] h = HEAP[i];
+                float d = ramp(after, (i % 4) * 2, 26 + (i % 5) * 2);
+                Quaternionf lies = new Quaternionf().rotationYXZ(h[2] * DEG, h[3] * DEG, h[4] * DEG);
+                pose.globalRotation[i].slerp(lies, d);
+                // the middle of the piece, and not its joint, is what lies there
+                Vector3f middle = new Vector3f(MIDDLE[i][0], MIDDLE[i][1], MIDDLE[i][2]).sub(m.rest[i]).rotate(pose.globalRotation[i]);
+                pose.globalPosition[i].lerp(new Vector3f(h[0], h[5], h[1]).sub(middle), d);
+            }
+        }
+
+        /** For each bone, in the order of body.py: x, z, and how it is turned on the floor, and how high its middle is. */
+        private static final float[][] HEAP = {{0.04f, 0.27f, 20, -78, 0, 0.10f}, {-0.03f, 0.04f, 35, -84, 8, 0.13f}, {0.29f, -0.10f, 140, 18, 74, 0.17f}, {0.10f, -0.22f, 60, 170, 0, 0.05f},
+                {0.39f, 0.16f, 70, 90, 0, 0.03f}, {0.53f, 0.36f, 10, 90, 0, 0.03f}, {0.19f, 0.50f, 105, 90, 0, 0.035f}, {0.04f, 0.65f, 35, 90, 0, 0.035f},
+                {-0.36f, -0.00f, -35, 90, 0, 0.03f}, {-0.47f, 0.27f, -100, 90, 0, 0.03f}, {-0.19f, 0.44f, -20, 90, 0, 0.035f}, {-0.31f, 0.65f, -65, 90, 0, 0.035f}};
+        private static final float[][] MIDDLE = {{0, -0.1f, 0}, {0, 0.24f, 0}, {0, 0.68f, 0}, {0, 0.52f, 0.06f}, {0.345f, 0.25f, 0}, {0.35f, -0.05f, 0}, {0.13f, -0.38f, 0}, {0.12f, -0.74f, 0},
+                {-0.345f, 0.25f, 0}, {-0.35f, -0.05f, 0}, {-0.13f, -0.38f, 0}, {-0.12f, -0.74f, 0}};
+
+        // ---- in a stomach
+
+        private void digested(float partial, float t) {
+            float fight = 1 - ramp(t, 104, Ending.UNDER - 4);
+            Gut.lie(pose, t, fight, ramp(t, 58, 70) * fight + 1 - ramp(t, 6, 16), ramp(t, 8, 18) * (1 - ramp(t, 58, 70)), 1 - fight);
+            float sink = 0.10f * ramp(t, Ending.UNDER - 10, Ending.OUT);
+            HoundMesh m = EndingRenderer.bones;
+            for (int i = 0; i < m.boneCount; i++) pose.globalPosition[i].add(0, Gut.UP - sink, 0);
+            if (t < Ending.VOMIT) return;
+            // up again, a piece at a time
+            Vector3f from = killer() instanceof Swallower s ? local(s.getPosition(partial).add(s.mouth().yRot(-Mth.rotLerp(partial, s.yBodyRotO, s.yBodyRot) * DEG))) : new Vector3f(0, 1.2f, 1.6f);
+            for (int i = 0; i < m.boneCount; i++) {
+                float u = Mth.clamp((t - Ending.VOMIT - i * 0.8f) / 13, 0, 1);
+                float[] h = HEAP[i];
+                Quaternionf lies = new Quaternionf().rotationYXZ(h[2] * DEG, h[3] * DEG, h[4] * DEG);
+                pose.globalRotation[i].set(lies).rotateXYZ((1 - u) * (3 + i), (1 - u) * 2.2f * Mth.sin(i * 2.4f), 0);
+                Vector3f middle = new Vector3f(MIDDLE[i][0], MIDDLE[i][1], MIDDLE[i][2]).sub(m.rest[i]).rotate(pose.globalRotation[i]);
+                Vector3f at = new Vector3f(from).lerp(new Vector3f(h[0], h[5], h[1]), u);
+                at.y = Mth.lerp(u * u, from.y + 0.30f * u, h[5]);
+                pose.globalPosition[i].set(at).sub(middle);
+            }
+        }
+
+        /** Whether this piece of them is out yet. */
+        boolean up(int bone, float t) {
+            return t > Ending.VOMIT + bone * 0.8f;
+        }
+
+        // ---- the Viper
+
+        /** 0 to 1: how hard it is tightening right now. */
+        static float squeeze(float t) {
+            float k = 0;
+            for (int s : Ending.SQUEEZES) if (t > s) k = Math.max(k, ramp(t, s, s + 3) * (1 - 0.75f * ramp(t, s + 6, s + 20)));
+            return Math.max(k, ramp(t, Ending.SNAP - 3, Ending.SNAP));
+        }
+
+        static float lifted(float t) {
+            return 0.20f * ramp(t, 2, 26) * (1 - ramp(t, Ending.UNWIND, Ending.UNWIND + 8));
+        }
+
+        /** 0 to 1: how much of them has given way. Every breath out is one they do not get back. */
+        static float crush(float t) {
+            float k = 0.40f * ramp(t, Ending.SNAP - 1, Ending.SNAP + 2);
+            for (int s : Ending.SQUEEZES) k += 0.15f * ramp(t, s, s + 4);
+            return k;
+        }
+
+        private void crushed(float t) {
+            float fight = ramp(t, 0, 5) * (1 - ramp(t, 74, 91)), snap = ramp(t, Ending.SNAP, Ending.SNAP + 2), limp = Math.max(snap, ramp(t, 74, 91) * 0.5f), tight = squeeze(t) * (1 - snap), crush = crush(t);
+            float twitch = snap * (1 - ramp(t, Ending.SNAP + 4, Ending.SNAP + 24)) * Mth.sin(t * 2.3f), fall = Math.min(1, (float) Math.pow(ramp(t, Ending.UNWIND + 2, Ending.SLUMPED + 1), 1.5)), knees = Mth.sin(fall * Mth.PI), over = Math.signum(angle);
+            pose.root.y += lifted(t);
+            pose.root.y = Mth.lerp(fall, pose.root.y, 0.15f);
+            pose.root.z -= 0.42f * fall;
+            pose.root.x += 0.18f * fall * over;
+            turn("hips", 2 * fight * Mth.sin(t * 0.45f) - 84 * fall, 14 * fall, 2 * fight * Mth.sin(t * 0.5f + 1) + 3 * twitch - 16 * knees);
+            turn("chest", -5 * tight + 9 * snap * (1 - fall), 0, 13 * snap * over); // what holds it straight is broken
+            turn("head", -20 * fight - 12 * tight + 34 * snap * (1 - fall) + 1.5f * tight * Mth.sin(t * 2.7f), 7 * fight * Mth.sin(t * 0.6f) + 34 * snap * over, -30 * snap * over + 3 * twitch);
+            turn("jaw", 0, 0, 0);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                turn("leg" + l, -5 * fight + 11 * fight * Mth.sin(t * 0.85f + (s > 0 ? 0 : 2.6f)) + 6 * twitch * s - 52 * knees, 0, (2 + (s * over > 0 ? 22 : 7) * fall) * s);
+                turn("shin" + l, 26 * fight - 20 * fight * Mth.sin(t * 0.85f + (s > 0 ? 0.9f : 3.5f)) + 8 * limp + 88 * knees + 5 * twitch, 0, (s * over > 0 ? 38 * fall : 0) * s);
+                turn("arm" + l, 5 * tight - 5 * twitch, 0, (s * over > 0 ? 30 : 74) * fall * s);
+                turn("fore" + l, -16 * fight - 26 * tight - 8 * limp - 8 * twitch - (s * over > 0 ? -34 : 20) * fall, 0, -14 * tight * s);
+            }
+            pose.solve();
+            // the shoulders go in with the rest
+            for (int s = 1; s >= -1; s -= 2) {
+                Vector3f in = new Vector3f(-0.115f * crush * s, -0.03f * crush, 0).rotate(pose.globalRotation[bone("chest")]);
+                pose.globalPosition[bone(s > 0 ? "arm_l" : "arm_r")].add(in);
+                pose.globalPosition[bone(s > 0 ? "fore_l" : "fore_r")].add(in);
+            }
+            // one arm is out, and does what it can
+            float free = ramp(t, 3, 12) * (1 - ramp(t, 78, 93)), y = pose.root.y;
+            hand(false, -0.10f + 0.05f * Mth.sin(t * 0.5f), y + 0.62f + 0.05f * Mth.sin(t * 0.8f), 0.56f + 0.04f * Mth.sin(t * 1.3f), free);
+        }
+
+        // ---- the Echo
+
+        private final Vector3f headAt = new Vector3f();
+        private final Quaternionf headTurn = new Quaternionf();
+
+        private void behead(float t) {
+            float jolt = ramp(t, 0, 2) * (1 - ramp(t, 3, 12)), kneel = ramp(t, Ending.KNEES, Ending.KNEES + 9), fall = (float) Math.pow(ramp(t, Ending.DOWN - 13, Ending.DOWN + 1), 1.6), sway = ramp(t, 4, 14) * (1 - kneel);
+            float raked = 0;
+            for (int hit : new int[] {Ending.AGAIN + 7, Ending.AGAIN + 29}) raked += ramp(t, hit - 1, hit + 1) * (1 - ramp(t, hit + 2, hit + 9));
+            pose.root.y = Mth.lerp(fall, WAIST - 0.33f * kneel, 0.13f) + 0.05f * raked;
+            pose.root.z = 0.04f * kneel + 0.18f * fall;
+            turn("hips", -7 * jolt + 3 * sway * Mth.sin(t * 0.35f) + 9 * kneel * (1 - fall) + 88 * fall - 9 * raked, -10 * jolt * side + 10 * fall, 6 * sway * Mth.sin(t * 0.22f) + 7 * jolt * side + 7 * raked);
+            turn("chest", 6 * kneel - 8 * raked, 0, -5 * jolt * side);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                turn("leg" + l, 2 * sway * s * Mth.sin(t * 0.3f) - 9 * kneel * (1 - fall), 0, (3 + 7 * fall) * s);
+                turn("shin" + l, 3 * sway + 96 * kneel * (1 - fall) + 14 * fall, 0, 0);
+                turn("arm" + l, 14 * jolt - (s > 0 ? 160 : 118) * fall, 0, (28 * jolt + 9 * kneel + 14 * fall) * s);
+                turn("fore" + l, -26 * jolt - 14 * kneel - 20 * fall, 0, 0);
+            }
+            pose.solve();
+            float feel = ramp(t, 7, 15) * (1 - ramp(t, Ending.KNEES - 1, Ending.KNEES + 9)); // they look for it
+            for (int s = 1; s >= -1; s -= 2) hand(s > 0, s * 0.11f, WAIST + 0.60f + 0.03f * Mth.sin(t * 0.8f + s), 0.05f + 0.03f * Mth.sin(t * 0.6f), feel);
+
+            // ---- and where it is
+            float x1 = side * 0.80f * room, z1 = -1.15f * room, x2 = side * 0.95f * room, z2 = -1.60f * room, x3 = side * 1.05f * room, z3 = -1.80f * room, low = headFloor + 0.235f, y0 = WAIST + 0.703f;
+            if (t < 15) {
+                float u = t / 15;
+                headAt.set(x1 * u, Mth.lerp(u, y0, low) + 4 * 0.42f * u * (1 - u), z1 * u);
+            } else if (t < 25) {
+                float u = (t - 15) / 10;
+                headAt.set(Mth.lerp(u, x1, x2), low + 4 * 0.13f * u * (1 - u), Mth.lerp(u, z1, z2));
+            } else {
+                float u = ramp(t, 25, 40);
+                headAt.set(Mth.lerp(u, x2, x3), low, Mth.lerp(u, z2, z3));
+            }
+            Vector3f to = new Vector3f(0, 0.55f, 0.35f).sub(x3, low, z3);
+            float yaw = (float) Mth.atan2(to.x, to.z), pitch = (float) -Mth.atan2(to.y, Mth.sqrt(to.x * to.x + to.z * to.z)), u = 1 - Mth.square(1 - Mth.clamp(t / 38f, 0, 1));
+            boolean steady = !ClientConfig.SHAKE.get() && this == mine();
+            Quaternionf rest = new Quaternionf().rotationYXZ(yaw, pitch, steady ? 0 : side * 1.36f);
+            // once over backwards, and on to its side
+            headTurn.set(rest).rotateX(steady ? 0 : (1 - u) * -Mth.TWO_PI);
+            headTurn.set(new Quaternionf().slerp(headTurn, ramp(t, 0, 7)));
+            int head = bone("head"), jaw = bone("jaw");
+            HoundMesh m = EndingRenderer.bones;
+            pose.globalRotation[head].set(headTurn);
+            pose.globalPosition[head].set(m.rest[head]).sub(0, 0.703f, 0).rotate(headTurn).add(headAt);
+            headTurn.mul(new Quaternionf().rotateX(8 * DEG), pose.globalRotation[jaw]);
+            pose.globalPosition[jaw].set(m.rest[jaw]).sub(m.rest[head]).rotate(headTurn).add(pose.globalPosition[head]);
+        }
+
+        // ---- the Inkhound
+
+        private final Vector3f armFrom = new Vector3f(), legFrom = new Vector3f();
+        private final Quaternionf armTurn = new Quaternionf(), legTurn = new Quaternionf();
+
+        private void maul(float t) {
+            float arm = ramp(t, 2, Ending.ARM_BITE) * (1 - ramp(t, Ending.ARM, Ending.ARM + 1)), pull = ramp(t, Ending.ARM_BITE + 4, Ending.ARM), fight = 1 - ramp(t, Ending.THROAT, Ending.THROAT + 6), dead = 1 - fight;
+            float throat = ramp(t, Ending.THROAT - 3, Ending.THROAT) * (1 - ramp(t, Ending.THROAT + 6, Ending.THROAT + 12)), leg = ramp(t, Ending.LEG_BITE - 4, Ending.LEG_BITE) * (1 - ramp(t, Ending.LEG, Ending.LEG + 1)), drag = ramp(t, Ending.LEG_BITE, Ending.LEG);
+            float after = Math.max(0, t - Ending.LEG), rock = leg * Mth.sin(t * 0.95f);
+            pose.root.set(0.05f * arm * Mth.sin(t * 0.9f) + 0.06f * rock, 0.135f + 0.05f * arm * pull + 0.05f * throat * Math.abs(Mth.sin(t * 1.3f)) + 0.04f * Math.abs(rock), 0.16f + 0.40f * drag);
+            turn("hips", -88 + 9 * arm * pull + 6 * throat, 0, 0);
+            turn("hips", 0, 9 * arm * pull + 10 * rock, 7 * arm * Mth.sin(t * 0.9f) + 8 * rock);
+            turn("chest", 14 * fight + 10 * throat * Mth.sin(t * 1.3f), 0, -6 * arm * pull);
+            turn("head", 34 * fight - 10 * dead - 16 * throat, 10 * fight * Mth.sin(t * 0.7f) - 24 * dead + 14 * rock, 14 * dead);
+            float kick = fight * (0.5f + 0.5f * arm);
+            turn("leg_l", -20 * kick + 24 * kick * Mth.sin(t * 0.8f) - 4 * dead, 0, 7 + 14 * dead);
+            turn("shin_l", 34 * kick - 22 * kick * Mth.sin(t * 0.8f + 0.8f) + 10 * dead, 0, 0);
+            turn("leg_r", -24 * kick - 24 * kick * Mth.sin(t * 0.8f + 0.5f), 0, -7);
+            turn("shin_r", 40 * kick + 22 * kick * Mth.sin(t * 0.8f + 1.2f), 0, 0);
+            turn("arm_r", -6 * dead, 0, -10 - 62 * dead);
+            turn("fore_r", -20 - 8 * dead, 0, 0);
+            turn("arm_l", 0, 0, 14);
+            pose.solve();
+
+            Vector3f m = mouth;
+            float shove = fight * (t < Ending.ARM ? 0.9f : 0.6f * ramp(t, Ending.ARM + 14, Ending.ARM + 20)), hurt = ramp(t, Ending.ARM, Ending.ARM + 5) * (1 - ramp(t, Ending.ARM + 14, Ending.ARM + 20));
+            hand(false, m.x - 0.24f, m.y - 0.10f, m.z - 0.02f, shove);
+            hand(false, 0.14f, 0.24f, 0.10f, 0.6f * hurt); // towards where the other one was
+            if (t < Ending.ARM + 1) {
+                limb("arm_l", "fore_l", HAND_L, new Vector3f(m), new Vector3f(0.9f, 0.3f, -0.3f), arm);
+                armTurn.set(pose.globalRotation[bone("fore_l")]);
+            } else thrown("arm_l", "fore_l", HAND_L, armTurn, armFrom, t - Ending.ARM, 9, new Vector3f(0.95f, 0.115f, 0.20f), 205);
+            if (t < Ending.LEG + 1) {
+                limb("leg_r", "shin_r", FOOT_R, new Vector3f(m), new Vector3f(-0.3f, 1, 0), leg);
+                legTurn.set(pose.globalRotation[bone("shin_r")]);
+            } else {
+                thrown("leg_r", "shin_r", FOOT_R, legTurn, legFrom, after, kind.length - 30 - Ending.LEG, new Vector3f(-0.35f, 0.115f, 1.55f), 70);
+            }
+        }
+
+        /** Stays in its mouth for a while, and then goes where it is thrown. */
+        private void thrown(String upper, String lower, Vector3f end, Quaternionf held, Vector3f from, float t, float letsGo, Vector3f to, float yaw) {
+            boolean left = upper.endsWith("l");
+            if (t < letsGo) {
+                from.set(mouth);
+                loose(upper, lower, end, new Vector3f(mouth), new Quaternionf(held).slerp(new Quaternionf().rotationZ((left ? -100 : 100) * DEG), ramp(t, 0, 12)).rotateX(0.3f * Mth.sin(t * 0.9f) * (1 - ramp(t, 12, 40))), 14);
+                return;
+            }
+            float u = Math.min(1, (t - letsGo) / 11f);
+            Quaternionf lies = new Quaternionf().rotationYXZ(yaw * DEG, 90 * DEG, 0);
+            Vector3f at = new Vector3f(from).lerp(to, u);
+            if (from.lengthSquared() == 0) at.set(to);
+            at.y = Mth.lerp(u * u, from.lengthSquared() == 0 ? to.y : from.y + 0.25f * u, to.y);
+            loose(upper, lower, end, at, new Quaternionf(held).slerp(lies, ramp(u, 0, 1)), 14 * (1 - u) + 6);
+        }
+
+        // ---- the Guise
+
+        // ---- the Likeness
+
+        /** How much of the front of the head is still there: 0 is all of it. Ragged where it stopped. */
+        private static float faceless(float t, float x, float y, float z) {
+            if (t < Ending.CHEW || y < 0.47f) return 0;
+            float edge = 0.02f + 0.035f * Mth.sin(x * 37 + y * 21) + 0.02f * Mth.sin(y * 63 + 1);
+            return ramp(z, edge - 0.03f, edge + 0.03f) * ramp(t, Ending.CHEW, Ending.FACE_OFF - 6);
+        }
+
+        private void defaced(float t) {
+            float in = ramp(t, 0, Ending.SHUT - 2), off = ramp(t, Ending.FACE_OFF - 1, Ending.FACE_OFF + 5), fall = Math.min(1, (float) Math.pow(ramp(t, Ending.FACE_OFF, Ending.FACE_DOWN + 1), 1.5)), bent = in * (1 - off);
+            float fight = in * (1 - ramp(t, Ending.CHEW_AGAIN - 4, Ending.CHEW_AGAIN + 14)), jolt = 0, knees = Mth.sin(fall * Mth.PI), over = Math.signum(angle), alive = 1 - ramp(t, 126, 146), after = fall * alive;
+            for (int s : new int[] {Ending.SHUT, Ending.CHEW, Ending.CHEW_AGAIN}) jolt += ramp(t, s - 1, s) * (1 - ramp(t, s + 1, s + 8));
+            float limp = in * (1 - fight) * (1 - off), shiver = after * Mth.sin(t * 2.5f);
+            pose.root.set(0.03f * jolt * Mth.sin(t * 2.1f) + 0.15f * fall * over, Mth.lerp(fall, WAIST + 0.05f * in - 0.10f * limp, 0.135f), -0.05f * bent - 0.55f * fall);
+            turn("hips", 46 * bent + 5 * jolt * Mth.sin(t * 1.7f) - 86 * fall, 4 * fight * Mth.sin(t * 0.8f) + 8 * fall * over, 5 * fight * Mth.sin(t * 0.6f));
+            turn("chest", 4 * bent + 1.5f * shiver - 7 * after * Math.max(0, Mth.sin(t * 0.4f)), 0, 0);
+            turn("head", 2 * jolt * Mth.sin(t * 2.6f) + 10 * fall, 16 * fall * over, 0);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                boolean near = s * over > 0;
+                turn("leg" + l, -44 * bent + 18 * fight * Mth.sin(t * 0.85f + (s > 0 ? 0 : 2.8f)) - 6 * limp - 40 * knees + 2 * shiver, 0, (3 + (near ? 17 : 6) * fall) * s);
+                turn("shin" + l, 14 * in * (1 - fall) + 24 * limp - 14 * fight * Mth.sin(t * 0.85f + (s > 0 ? 0.9f : 3.7f)) + 74 * knees + (near ? 0 : 14) * fall, 0, 0);
+                turn("arm" + l, -50 * limp - (near ? 0 : 20) * fall, 0, (6 + (near ? 60 : 26) * fall) * s);
+                turn("fore" + l, -18 * limp - (near ? 26 : 58) * fall - 4 * shiver, 0, 0);
+            }
+            pose.solve();
+            // both hands against the ribs, for as long as there is any use in it
+            for (int s = 1; s >= -1; s -= 2) hand(s > 0, s * 0.27f, 1.30f + 0.04f * Mth.sin(t * 1.3f + s), 0.56f + 0.03f * Mth.sin(t * 1.7f + s), fight);
+            // then to where their face was
+            HoundMesh m = EndingRenderer.bones;
+            Vector3f face = new Vector3f(0, 0.70f, 0.27f).sub(m.rest[bone("head")]).rotate(pose.globalRotation[bone("head")]).add(pose.globalPosition[bone("head")]);
+            float feel = ramp(t, Ending.FACE_DOWN + 6, Ending.FACE_DOWN + 16) * (1 - ramp(t, 130, 142));
+            hand(over < 0, face.x + 0.02f * Mth.sin(t * 0.9f), face.y + 0.03f, face.z + 0.02f * Mth.sin(t * 0.7f), feel);
+        }
+
+        // ---- the Outgrowth
+
+        /** 0 to 1: how hard it is coming up. */
+        private static float heaving(float t) {
+            float k = 0.7f * ramp(t, Ending.KNELT - 2, Ending.KNELT + 2) * (1 - ramp(t, Ending.KNELT + 3, Ending.KNELT + 8));
+            for (int[] s : Ending.SURGES) k = Math.max(k, ramp(t, s[0] - 5, s[0]) * (1 - ramp(t, s[1], s[1] + 6)));
+            return k;
+        }
+
+        private void born(float t) {
+            float kneel = ramp(t, 1, Ending.KNELT), up = ramp(t, Ending.HOWL - 3, Ending.HOWL + 8), over = Math.signum(angle), fall = Math.min(1, (float) Math.pow(ramp(t, Ending.TOPPLE, Ending.FLAT + 1), 1.4)), bent = kneel * (1 - up), h = heaving(t);
+            float burst = ramp(t, Ending.BURST - 1, Ending.BURST + 2), limp = ramp(t, Ending.BURST + 12, Ending.BURST + 34), push = burst * (1 - limp), alive = 1 - limp, shake = up * alive * Mth.sin(t * 2.3f), crawl = burst * (1 - ramp(t, Ending.BURST + 46, Ending.BURST + 56));
+            pose.root.set(0.01f * shake + 0.025f * crawl * Mth.sin(t * 0.7f) + 0.10f * fall * over, Mth.lerp(fall, WAIST - 0.36f * kneel, 0.135f), -0.10f * kneel - 0.05f * up - 0.30f * fall);
+            float lean = 46 * bent + 10 * h - 14 * up * (1 - fall) - 9 * push - 72 * fall + 5 * limp * (1 - fall) + 4 * crawl * Mth.sin(t * 0.55f), side = 3 * crawl * Mth.sin(t * 0.8f);
+            turn("hips", lean, 7 * fall * over, side);
+            turn("chest", 20 * bent + 8 * h - 14 * up * (1 - limp) - 8 * push + 1.5f * shake, 0, 3 * bent * Mth.sin(t * 0.1f));
+            turn("head", 12 * bent + 6 * h * Mth.sin(t * 1.5f) - 40 * up * (1 - ramp(t, Ending.HOWL + 12, Ending.HOWL + 22)) + 26 * ramp(t, Ending.HOWL + 12, Ending.HOWL + 22) * (1 - burst) - 34 * push - 30 * limp + 2 * shake, 6 * up * alive * Mth.sin(t * 0.5f), 9 * limp * over);
+            turn("jaw", 0, 0, 0);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                boolean near = s * over > 0;
+                turn("leg" + l, -(lean) * (1 - fall) - 4 * kneel * (1 - fall) - (near ? 0 : 14) * fall, 0, (6 * kneel + (near ? 14 : 4) * fall) * s);
+                turn("shin" + l, 92 * kneel * (1 - fall) + (near ? 14 : 40) * fall, 0, 0);
+                turn("arm" + l, 26 * push - 14 * limp * (1 - fall), 0, (12 * up + 62 * push + 10 * limp + (near ? 52 : 30) * fall) * s);
+                turn("fore" + l, -14 * up * (1 - limp) - 26 * push, 0, 0);
+            }
+            pose.solve();
+            float floor = bent * ramp(t, 6, Ending.KNELT + 2), hold = ramp(t, Ending.HOWL + 8, Ending.HOWL + 18) * (1 - ramp(t, Ending.BURST - 2, Ending.BURST + 1));
+            for (int s = 1; s >= -1; s -= 2) {
+                hand(s > 0, s * 0.30f, 0.05f, 0.66f, floor);
+                hand(s > 0, s * 0.13f + 0.01f * shake, 0.80f, 0.24f + 0.10f * swollen(t), hold); // as if it could be kept in
+            }
+        }
+
+        /** 0 to 1: how full of it they are. */
+        private static float swollen(float t) {
+            return Math.max(0, 0.35f * ramp(t, 50, 90) + 0.65f * ramp(t, Ending.HOWL, Ending.BURST - 2) + 0.10f * ramp(t, Ending.HOWL, Ending.HOWL + 10) * Mth.sin(t * 0.8f)) * (1 - ramp(t, Ending.BURST, Ending.BURST + 4));
+        }
+
+        /** What is inside pushes against the front of them. Moves skinned vertices in this space. */
+        void swell(float[] rest, float[] v, float t) {
+            float k = swollen(t), split = ramp(t, Ending.BURST - 1, Ending.BURST + 5);
+            if (k <= 0 && split <= 0) return;
+            Quaternionf turn = pose.globalRotation[bone("chest")];
+            Vector3f ahead = new Vector3f(0, 0, 1).rotate(turn), left = new Vector3f(1, 0, 0).rotate(turn);
+            for (int i = 0; i < v.length / 6; i++) {
+                float x = rest[i * 8], y = rest[i * 8 + 1], z = rest[i * 8 + 2];
+                if (Math.abs(x) > 0.2355f && y < 0.4687f || y > 0.4687f || y < -0.24f || z < -0.02f) continue;
+                float d = (float) Math.exp(-Mth.square(x / 0.16f) - Mth.square((y - 0.11f) / 0.17f)), limbs = Math.max(0, Mth.sin(x * 34 + t * 0.55f) * Mth.sin(y * 29 - t * 0.41f + 1)), out = k * d * (0.15f + 0.085f * limbs) + split * d * 0.07f, wide = split * d * 0.06f * Math.signum(x);
+                int s = i * 6;
+                v[s] += ahead.x * out + left.x * wide;
+                v[s + 1] += ahead.y * out + left.y * wide;
+                v[s + 2] += ahead.z * out + left.z * wide;
+            }
+        }
+
+        /** The way out it made, and what it took with it when it had room to turn round. */
+        private static float opened(float t, float x, float y, float z, boolean flesh) {
+            float k = ramp(t, Ending.BURST - 2, Ending.BURST + 5);
+            if (k <= 0 || z < 0 || Math.abs(x) > 0.2355f || y > 0.4687f) return flesh ? 0 : 0.10f * swollen(t) * (z > 0.05f && y < 0.46f ? 1 : 0);
+            float r = Mth.sqrt(Mth.square(x / 0.155f) + Mth.square((y - 0.12f) / 0.23f)) + 0.16f * Mth.sin(6 * (float) Mth.atan2(y - 0.12f, x) + 1) + 0.09f * Mth.sin(x * 71 + y * 53);
+            return Mth.clamp((k * (flesh ? 0.92f : 1.12f) - r) * 3.2f + 0.45f, 0, 1);
+        }
+
+        /** How far down their back it is open. */
+        private static float slitY(float t) {
+            return Mth.lerp(ramp(t, Ending.SLIT, Ending.PEEL - 6), 0.62f, -0.30f);
+        }
+
+        private static float slit(float t, float x, float y, float z) {
+            if (t < Ending.SLIT || z > -0.08f || y < slitY(t)) return 0;
+            return Mth.clamp(1.3f - Math.abs(x) / 0.055f, 0, 1) * ramp(y - slitY(t), 0, 0.12f);
+        }
+
+        private void flayed(float t) {
+            float lift = 0.22f * ramp(t, 0, 10), arch = ramp(t, Ending.SLIT - 1, Ending.SLIT + 4) * (1 - ramp(t, Ending.PEEL + 20, Ending.OFF)), pull = ramp(t, Ending.PEEL, Ending.PEEL + 14) * (1 - ramp(t, Ending.OFF - 4, Ending.OFF + 4));
+            float fall = Math.min(1, (float) Math.pow(ramp(t, Ending.OFF, Ending.DROPPED + 1), 1.5)), knees = Mth.sin(fall * Mth.PI), alive = 1 - ramp(t, kind.length - 34, kind.length - 14), shiver = alive * Mth.sin(t * 2.4f), jerk = arch * Mth.sin(t * 0.9f), over = Math.signum(angle);
+            pose.root.y = Mth.lerp(fall, WAIST + lift, 0.135f) + 0.012f * pull * Mth.sin(t * 1.9f);
+            pose.root.z = 0.06f * pull - 0.34f * fall;
+            pose.root.x = 0.012f * arch * Mth.sin(t * 1.7f);
+            float heave = fall * alive * Math.max(0, Mth.sin(t * 0.38f));
+            turn("hips", -8 * arch + 9 * pull - 85 * fall, 5 * jerk + 9 * fall * over, 4 * jerk);
+            turn("chest", -12 * arch + 12 * pull - 7 * heave + 1.2f * shiver * fall, 0, 3 * jerk);
+            // afterwards they look at who has it
+            float see = ramp(t, Ending.DROPPED + 12, Ending.DROPPED + 26) * alive;
+            turn("head", -26 * arch * (1 - pull) + 14 * pull + 30 * see + 2 * shiver * fall, 9 * jerk + 22 * fall * over * (1 - see), 6 * jerk);
+            turn("jaw", 0, 0, 0);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                boolean near = s * over > 0;
+                turn("leg" + l, -8 * arch + 16 * arch * Mth.sin(t * 0.75f + (s > 0 ? 0 : 2.7f)) - 46 * knees + 1.5f * shiver * fall, 0, (3 + (near ? 16 : 6) * fall) * s);
+                turn("shin" + l, 24 * arch - 14 * arch * Mth.sin(t * 0.75f + (s > 0 ? 0.9f : 3.6f)) + 80 * knees + (near ? 0 : 12) * fall, 0, 0);
+                // the sleeves take the arms along with them until they are off
+                turn("arm" + l, 12 * arch * (1 - pull) - 78 * pull - (near ? 0 : 22) * fall, 0, (22 * arch * (1 - pull) + 8 * pull + (near ? 58 : 24) * fall) * s);
+                turn("fore" + l, -34 * arch * (1 - pull) - 12 * pull - (near ? 30 : 62) * fall - 5 * shiver * fall, 0, 0);
+            }
+            pose.solve();
+        }
+
+        /** The hide comes off from the neck down, over the front, and hangs from its hands. Moves skinned vertices in this space. */
+        void peel(float[] rest, float[] v, float t) {
+            float off = ramp(t, Ending.PEEL + 2, Ending.OFF), show = ramp(t, Ending.OFF, Ending.DROPPED + 18), wear = ramp(t, kind.length - 24, kind.length);
+            // between its hands, which are where grip() in art/creatures/guise.py has them
+            float gy = 1.88f - 0.02f * off + 0.22f * show + 0.18f * wear, gz = Mth.lerp(wear, Mth.lerp(off, -0.21f, 0.28f) - 0.10f * show, 0.62f), wide = 0.85f + 0.12f * wear;
+            for (int i = 0; i < v.length / 6; i++) {
+                float x = rest[i * 8], y = rest[i * 8 + 1], z = rest[i * 8 + 2], side = Math.signum(x), start = Ending.PEEL + Math.max(0, 0.94f - y) * 18;
+                int s = i * 6;
+                float open = ramp(t, Ending.SLIT, Ending.PEEL) * (z < -0.05f && y > slitY(t) ? 1 : 0) * Mth.clamp(1.2f - Math.abs(x) / 0.17f, 0, 1);
+                v[s] += side * 0.045f * open;
+                v[s + 2] -= 0.045f * open;
+                float k = ramp(t, start, start + 13);
+                if (k <= 0) continue;
+                float sway = 0.05f * Mth.sin(t * 0.11f + y * 1.8f) * Mth.clamp(0.5f - y, 0, 1.3f), fold = 0.030f * Mth.sin(x * 23 + 1.5f * Mth.sin(y * 9)) + 0.018f * Mth.sin(y * 17 + x * 11);
+                float hx, hy, hz;
+                if (y > 0.4687f) { // the face, over the back of its hands
+                    float up = y - 0.4687f;
+                    hx = x * 0.92f;
+                    hy = gy + 0.05f * Mth.sin(up * 6.5f) - up * 0.62f;
+                    hz = gz - 0.075f - 0.10f * Mth.sin(up * 5) - z * 0.10f - fold * 0.4f;
+                } else {
+                    float drop = 0.4687f - y, narrow = 1 - 0.22f * Mth.clamp(drop * 1.6f, 0, 1);
+                    boolean sleeve = Math.abs(x) > 0.2350f;
+                    hx = (sleeve ? side * (0.235f + (Math.abs(x) - 0.235f) * 0.55f) : x) * wide * narrow;
+                    hy = gy - drop * 0.97f - (sleeve ? 0.05f : 0.06f * Mth.cos(x * 7));
+                    hz = gz + z * 0.20f + fold + sway;
+                }
+                float round = Mth.sin(k * Mth.PI) * (z < 0 ? 0.17f : 0.05f);
+                v[s] = Mth.lerp(k, v[s], hx) + side * round;
+                v[s + 1] = Mth.lerp(k, v[s + 1], hy) + 0.04f * Mth.sin(k * Mth.PI);
+                v[s + 2] = Mth.lerp(k, v[s + 2], hz);
+                v[s + 3] = Mth.lerp(k * 0.7f, v[s + 3], 0.4f * Mth.cos(x * 23));
+            }
+        }
+
+        // -------------------------------------------------------------- what has happened to it
+
+        private static float near(float x, float y, float z, float px, float py, float pz, float r) {
+            return (float) Math.exp(-Math.sqrt(Mth.square(x - px) + Mth.square(y - py) + Mth.square(z - pz)) / r);
+        }
+
+        /** Hands first, and the face not long after. */
+        static float late(float x, float y) {
+            return Math.abs(x) > 0.2345f && y < 0.4687f ? Math.max(0, y + 0.2344f) * 30 : y > 0.4687f ? 16 + (y - 0.4687f) * 26 : y > -0.24f ? 20 - 8 * Math.abs(y - 0.1f) : 12 + (y + 0.24f) * 12;
+        }
+
+        /** What the shaders are told: all of the skin at this moment, or all of the flesh. */
+        Hide.Look look(float t, boolean flesh) {
+            float wet0 = switch (kind) {
+                case BEHEAD -> ramp(t, 1, 26);
+                case MAUL -> ramp(t, Ending.ARM_BITE, Ending.ARM + 14);
+                case CRUSH -> 0.35f * ramp(t, 70, 76) + 0.65f * ramp(t, Ending.SNAP, Ending.SNAP + 12);
+                case DIGEST -> 0;
+                case MELT -> 0;
+                case FLAY -> ramp(t, Ending.SLIT, Ending.PEEL);
+                case FACE -> ramp(t, Ending.SHUT, Ending.CHEW);
+                case BIRTH -> ramp(t, Ending.SURGES[0][0], Ending.SURGES[1][0]);
+            }, open = ramp(t, Ending.BURST, Ending.BURST + 10), took = ramp(t, Ending.TAKE, Ending.TAKE + 8), wet1 = ramp(t, Ending.THROAT, Ending.THROAT + 16), wet2 = ramp(t, Ending.LEG_BITE, Ending.LEG + 14), blue = kind == Kind.CRUSH ? 0.95f * ramp(t, 10, 86) : 0;
+            return new Hide.Look() {
+                @Override
+                public int color(float x, float y, float z) {
+                    float gone = kind == Kind.BIRTH ? opened(t, x, y, z, flesh) : kind == Kind.FACE ? flesh ? 0 : faceless(t, x, y, z) : kind == Kind.FLAY ? flesh ? 0 : slit(t, x, y, z) : kind == Kind.DIGEST ? flesh ? (t - 95 - late(x, y) * 0.6f) / 50 : (t + 15 - late(x, y) * 1.6f) / 62 : kind != Kind.MELT ? 0 : flesh ? (t - Ending.FLESH - late(x, y) * 0.8f) / 50 : (t - Ending.SKIN - late(x, y)) / 46;
+                    return (int) (255 * Mth.clamp(gone, 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+                }
+
+                @Override
+                public int mark(float x, float y, float z) {
+                    float wet = switch (kind) {
+                        case BEHEAD -> 1.5f * wet0 * near(x, y * (y < 0.4687f ? 0.62f : 1) + (y < 0.4687f ? 0.178f : 0), z, 0, 0.4687f, 0.05f, 0.20f);
+                        case MAUL -> 1.5f * Math.max(wet0 * near(x, y, z, 0.26f, 0.32f, 0, 0.17f), Math.max(wet1 * near(x, y, z, 0, 0.45f, 0.10f, 0.20f), wet2 * near(x, y, z, -0.117f, -0.26f, 0, 0.17f)));
+                        case CRUSH -> 1.6f * wet0 * near(x, y, z, 0, 0.54f, 0.235f, 0.085f);
+                        case DIGEST -> 0;
+                        case MELT -> 0;
+                        case BIRTH -> Math.max(1.6f * wet0 * near(x, y > 0.4687f ? y : y * 0.5f + 0.234f, z, 0, 0.52f, 0.22f, 0.10f), Math.max(1.5f * open * near(x, y, z, 0, 0.06f, 0.12f, 0.19f), 1.4f * took * Math.max(near(x, y, z, 0, 0.4687f, 0, 0.12f), near(Math.abs(x), y, z, 0.2344f, 0.36f, 0, 0.11f))));
+                        case FACE -> flesh ? 0 : 1.5f * wet0 * near(x * 0.6f, y, z, 0, 0.62f, 0.16f, 0.19f);
+                        case FLAY -> flesh ? 0 : 1.6f * wet0 * near(x * 0.6f, 0, z, 0, 0, -0.14f, 0.13f) * (y > slitY(t) - 0.1f ? 1 : 0);
+                    };
+                    return (int) (255 * Mth.clamp(wet, 0, 1)) | (int) (255 * (y > 0.4687f ? blue : blue * 0.35f * Mth.clamp((y - 0.25f) * 5, 0, 1))) << 16;
+                }
+            };
+        }
+
+        /** Skin and flesh that is going runs before it lets go. Moves skinned vertices in this space. */
+        void run(float[] rest, float[] v, float t, boolean flesh) {
+            Hide.Look look = look(t, flesh);
+            for (int i = 0; i < v.length / 6; i++) {
+                float x = rest[i * 8], y = rest[i * 8 + 1], z = rest[i * 8 + 2], g = (look.color(x, y, z) >>> 24) / 255f;
+                if (g <= 0) continue;
+                float n = 0.5f + 0.5f * Mth.sin(x * 41 + 1.3f * Mth.sin(z * 37)) * Mth.sin(z * 33 + 1.7f * Mth.sin(x * 29) + y * 6), k = g * g;
+                int s = i * 6;
+                v[s] += v[s + 3] * (0.020f * k - 0.012f * g * (1 - n));
+                v[s + 1] += v[s + 4] * 0.012f * k - k * (0.03f + 0.17f * n * n);
+                v[s + 2] += v[s + 5] * (0.020f * k - 0.012f * g * (1 - n));
+            }
+        }
+
+        /** Where there is a torn end to see: which bone it is on, where, and which way it opens. */
+        List<Stump> stumps(float t) {
+            List<Stump> all = new ArrayList<>();
+            if (kind == Kind.BEHEAD) {
+                all.add(new Stump("chest", new Vector3f(0, 0.4687f, 0), new Quaternionf()));
+                if (!watchedFromInside(this, t)) all.add(new Stump("head", new Vector3f(0, 0.4687f, 0), new Quaternionf().rotationX(Mth.PI)));
+            } else if (kind == Kind.BIRTH && t > Ending.TAKE) {
+                all.add(new Stump("chest", new Vector3f(0, 0.4687f, 0), new Quaternionf()));
+                for (int s = -1; s <= 1; s += 2) all.add(new Stump("chest", new Vector3f(s * 0.2344f, 0.352f, 0), new Quaternionf().rotationZ(-s * Mth.HALF_PI)));
+            } else if (kind == Kind.MAUL && t > Ending.ARM) {
+                all.add(new Stump("chest", new Vector3f(0.2344f, 0.352f, 0), new Quaternionf().rotationZ(-Mth.HALF_PI)));
+                all.add(new Stump("arm_l", new Vector3f(0.3516f, 0.4687f, 0), new Quaternionf()));
+                if (t > Ending.LEG) {
+                    all.add(new Stump("hips", new Vector3f(-0.1172f, -0.2344f, 0), new Quaternionf().rotationX(Mth.PI)));
+                    all.add(new Stump("leg_r", new Vector3f(-0.1172f, -0.2344f, 0), new Quaternionf()));
+                }
+            }
+            return all;
+        }
+
+        // -------------------------------------------------------------- watching
+
+        private Vec3 outside(float degrees, float away, float up) {
+            return ending.out(Mth.sin(degrees * DEG) * away, up, Mth.cos(degrees * DEG) * away + 0.2);
+        }
+
+        private Vec3 eyes(float partial) {
+            HoundPose p = pose(partial);
+            int head = bone("head");
+            Vector3f e = new Vector3f(0, 0.215f, 0.15f).rotate(p.globalRotation[head]).add(p.globalPosition[head]);
+            return ending.out(e.x, e.y, e.z);
+        }
+
+        /** What they look at while they still can. */
+        private Vec3 at(float t) {
+            Vector3f to = switch (kind) {
+                case MELT -> new Vector3f(0, 1.52f, 0.85f).lerp(new Vector3f(0, 1.36f, 0.60f), ramp(t, 14, 24) * (1 - ramp(t, 50, 60)));
+                case CRUSH -> killer() instanceof Viper ? new Vector3f(0.34f, 1.95f, 0.80f) : new Vector3f(0, 1.7f, 1);
+                case BEHEAD -> new Vector3f(0, 1, 1);
+                case DIGEST -> new Vector3f(0, Gut.UP + 0.30f, 0.30f).lerp(new Vector3f(0, Gut.UP + 0.06f, 0.10f), ramp(t, 8, 20) * (1 - ramp(t, 56, 68)));
+                case FLAY -> new Vector3f(0.05f * Mth.sin(t * 0.13f), 2.02f, 0.45f);
+                case FACE -> new Vector3f(0, 1.85f, 0.55f).lerp(new Vector3f(0, 1.36f, 0.85f), ramp(t, 3, 12));
+                case BIRTH -> new Vector3f(0, 0.05f, 0.72f).lerp(new Vector3f(0.1f, 2.6f, 0.9f), ramp(t, Ending.HOWL - 2, Ending.HOWL + 8)).lerp(new Vector3f(0, 0.62f, 0.42f), ramp(t, Ending.HOWL + 13, Ending.HOWL + 24));
+                case MAUL -> t > Ending.ARM + 2 && t < Ending.ARM + 14 ? new Vector3f(0.55f, 0.30f, -0.05f) : new Vector3f(mouth).add(0, 0.12f, 0);
+            };
+            return ending.out(to.x, to.y, to.z);
+        }
+
+        private void tick() {
+            float t = time(1);
+            if (kind == Kind.BIRTH) spill(t);
+            if (!within(t) || kind == Kind.BEHEAD) return;
+            pose(1);
+            Vec3 want = at(t).subtract(eyes(1)).normalize();
+            lookOld = look == null ? want : look;
+            look = look == null ? want : look.lerp(want, 0.32).normalize();
+        }
+
+        /** What comes up, and then what comes out. */
+        private void spill(float t) {
+            int now = ending.clock;
+            if (now > Ending.BURST + 2) return;
+            pose(1);
+            int head = bone("head");
+            Quaternionf turn = pose.globalRotation[head];
+            Vector3f lips = new Vector3f(0, 0.07f, 0.26f).rotate(turn).add(pose.globalPosition[head]), way = new Vector3f(0, -0.25f, 1).rotate(turn).normalize();
+            Vec3 from = ending.out(lips.x, lips.y, lips.z), look = ending.out(way.x, way.y, way.z).subtract(ending.position());
+            if (this.look != null && watchedFromInside(this, t)) { // their own comes from just under what they can see
+                Vec3 ahead = this.look.normalize(), down = ahead.cross(new Vec3(0, 1, 0)).normalize().cross(ahead).scale(-1);
+                from = eyes(1).add(ahead.scale(0.24)).add(down.scale(0.15));
+                look = ahead.add(down.scale(-0.45)).normalize();
+            }
+            Sickness.pour(from, look, now, Ending.SURGES, true);
+            for (int at : Ending.PIECES) if (now == at) Gobbets.spit(from, look.scale(0.20), at);
+            if (now != Ending.BURST) return;
+            for (int i = 0; i < 16; i++) Gobbets.spit(ending.out(0.08 * Mth.sin(i * 2.4f), 0.72 + 0.02 * (i % 5), 0.08), ending.out(0.12 * Mth.sin(i * 1.7f), 0.08 + 0.05 * (i % 4), 0.10 + 0.035 * (i % 5)).subtract(ending.position()), i);
+        }
+
+        private void camera(float partial, Camera now, Torn.Turn turn) {
+            float t = time(partial), shaky = ClientConfig.SHAKE.get() ? 1 : 0;
+            if (firstAt == null) {
+                firstAt = now.getPosition();
+                firstLook = new Vec3(now.getLookVector());
+            }
+            Vec3 at, dir;
+            float roll = 0;
+            if (kind == Kind.BEHEAD) {
+                pose(partial);
+                Vector3f e = new Vector3f(0, 0.0f, 0.12f).rotate(headTurn).add(headAt), d = new Vector3f(0, 0, 1).rotate(headTurn), u = new Vector3f(0, 1, 0).rotate(headTurn);
+                at = ending.out(e.x, e.y, e.z);
+                dir = ending.out(d.x, d.y, d.z).subtract(ending.position());
+                Vec3 up = ending.out(u.x, u.y, u.z).subtract(ending.position()), right = dir.cross(new Vec3(0, 1, 0)).normalize(), over = right.cross(dir);
+                roll = (float) (Mth.atan2(up.dot(right), up.dot(over)) * Mth.RAD_TO_DEG);
+            } else if (within(t)) {
+                at = eyes(partial);
+                dir = look == null ? at(t).subtract(at) : lookOld.lerp(look, partial);
+                float hard = kind == Kind.BIRTH ? 0.5f + 1.4f * heaving(t) + 1.7f * ramp(t, Ending.HOWL, Ending.BURST) + 2 * ramp(t, Ending.BURST - 1, Ending.BURST) : kind == Kind.FACE ? 1.6f : kind == Kind.FLAY ? 0.6f + 2.4f * ramp(t, Ending.SLIT, Ending.SLIT + 6) : kind == Kind.CRUSH ? 2.2f * squeeze(t) : kind == Kind.MAUL ? 2.6f : 0.5f;
+                roll = shaky * hard * Mth.sin(t * 1.9f) + (kind == Kind.MAUL ? 9 : 0);
+                dir = dir.normalize().add(new Vec3(Mth.sin(t * 2.3f), Mth.sin(t * 2.7f + 1), Mth.sin(t * 2.1f + 2)).scale(shaky * hard * 0.009));
+                float in = ramp(t, 0, 6);
+                if (in < 1 && (kind == Kind.DIGEST || firstAt.distanceToSqr(at) < 9)) {
+                    if (kind != Kind.DIGEST) at = firstAt.lerp(at, in);
+                    dir = firstLook.lerp(dir.normalize(), in);
+                }
+            } else if (kind == Kind.DIGEST && t < Ending.OUT) { // still in there, but beside themselves
+                float u = (t - cut()) / (Ending.OUT - cut());
+                at = ending.out(Mth.lerp(u, 0.30f, -0.10f), Gut.UP + Mth.lerp(u, 0.10f, 0.24f), Mth.lerp(u, 1.00f, 0.72f));
+                dir = ending.out(0, Gut.UP - 0.12f, -0.42f).subtract(at);
+                roll = shaky * 1.2f * Mth.sin(t * 0.21f);
+            } else {
+                float since = t - cut(), slow = since / (since + 90);
+                Vec3 focus;
+                float away, up, round;
+                switch (kind) {
+                    case MELT -> {
+                        focus = ending.out(0, 1.08 - 0.45 * ramp(t, Ending.LOOSE + 8, Ending.LOOSE + 38), 0.22);
+                        away = 3.1f - 1.3f * slow;
+                        up = 1.35f;
+                        round = 30 * slow;
+                    }
+                    case CRUSH -> {
+                        focus = ending.out(0, Mth.lerp(ramp(t, Ending.UNWIND, Ending.SLUMPED + 6), 1.36f, 0.55f), 0.3);
+                        away = 2.85f + 0.35f * ramp(t, Ending.UNWIND, Ending.SLUMPED + 6);
+                        up = 1.55f - 0.25f * slow;
+                        round = 22 * slow;
+                    }
+                    case DIGEST -> {
+                        slow = (t - Ending.OUT) / (t - Ending.OUT + 90);
+                        float spat = ramp(t, Ending.VOMIT + 4, Ending.VOMIT + 22), far = killer() instanceof Swallower s ? (float) s.reach() : 2.2f;
+                        focus = ending.out(0, Mth.lerp(spat, 1.0f, 0.55f), Mth.lerp(spat, far * 0.75f, 0.7f));
+                        away = 4.3f - 0.9f * slow - 0.7f * spat;
+                        up = 1.65f;
+                        round = 26 * slow;
+                    }
+                    case BIRTH -> { // it, then what it leaves
+                        float out = ramp(t, Ending.BURST + 20, Ending.BURST + 62);
+                        focus = ending.out(0, 0.78 - 0.10 * out, 0.10 + 0.50 * out);
+                        away = 2.5f + 0.75f * out;
+                        up = 1.35f - 0.15f * slow;
+                        round = 26 * slow;
+                    }
+                    case FACE -> { // the same: what is on the floor, and then what is wearing it
+                        float down = ramp(t, Ending.FACE_OFF, Ending.FACE_DOWN + 2), up2 = ramp(t, Ending.TRY_ON - 6, Ending.TRY_ON + 16);
+                        focus = ending.out(0, 1.30 - 0.85 * down + 0.80 * up2, 0.35 - 0.95 * down + 0.95 * up2);
+                        away = 2.7f + 0.4f * down - 0.3f * up2;
+                        up = 1.45f + 0.35f * down - 0.2f * up2;
+                        round = -24 * slow;
+                    }
+                    case FLAY -> { // then down to what is left, and up again to what has the rest
+                        float down = ramp(t, Ending.OFF, Ending.DROPPED + 4), up2 = ramp(t, Ending.DROPPED + 12, Ending.DROPPED + 34);
+                        focus = ending.out(0, 1.45 - 0.75 * down + 0.45 * up2, 0.30 - 0.25 * down + 0.45 * up2);
+                        away = 2.8f + 0.7f * ramp(t, Ending.OFF, Ending.DROPPED + 20);
+                        up = 1.5f - 0.2f * slow;
+                        round = -26 * slow;
+                    }
+                    default -> {
+                        focus = ending.out(0, 0.50, 0.65);
+                        away = 2.9f - 0.5f * slow;
+                        up = 0.95f;
+                        round = -34 * slow;
+                    }
+                }
+                Vec3 want = outside(angle + Math.signum(angle) * round, away, up), line = want.subtract(focus);
+                double free = free(ending.level(), focus, want), far = line.length();
+                at = free < far ? focus.add(line.scale(Math.max(0.5, free - 0.22) / far)) : want;
+                dir = focus.subtract(at);
+            }
+            dir = dir.normalize();
+            turn.to(at, (float) (Mth.atan2(dir.z, dir.x) * Mth.RAD_TO_DEG) - 90, (float) -(Mth.atan2(dir.y, dir.horizontalDistance()) * Mth.RAD_TO_DEG), roll);
+        }
+
+        /** 0 to 1: how much of the world has gone away, for the film shader. */
+        private float faint(float t) {
+            if (over()) return 0;
+            return switch (kind) {
+                case MELT -> within(t) ? 0.62f * ramp(t, 34, 66) : 0;
+                case CRUSH -> within(t) ? 0.60f * ramp(t, 6, 62) + 0.15f * squeeze(t) : 0;
+                case BEHEAD -> 0.8f * ramp(t, 48, 104);
+                case DIGEST -> within(t) ? 0.45f * ramp(t, 30, 70) : 0;
+                case FLAY -> within(t) ? 0.45f * ramp(t, Ending.SLIT, Ending.PEEL) : 0;
+                case BIRTH -> within(t) ? 0.35f * ramp(t, 60, Ending.BURST) : 0;
+                case FACE -> within(t) ? 0.5f * ramp(t, 8, Ending.SHUT) : 0;
+                case MAUL -> within(t) ? 0.25f * ramp(t, 8, Ending.ARM) + 0.35f * ramp(t, Ending.ARM, Ending.THROAT) : 0;
+            };
+        }
+
+        private float dark(float t) {
+            if (over()) return 0;
+            float cut = kind == Kind.DIGEST && t > 110 ? Ending.OUT : cut();
+            if (kind == Kind.DIGEST && t < 5) return 0.6f * (1 - t / 5);
+            return Math.max(ramp(t, kind.length - 18, kind.length - 4), t > cut - 3 && t < cut + 3 ? 1 - Math.abs(t - cut) / 3 * (t < cut ? 1 : 0.8f) : 0);
+        }
+    }
+
+    record Stump(String bone, Vector3f at, Quaternionf turn) {}
+
+    // ------------------------------------------------------------------ keeping up with them
+
+    @Nullable private static DeathScreen kept;
+    private static int waited;
+    private static boolean letThrough;
+
+    static Scene of(Ending ending) {
+        if (!(ending.clientScene instanceof Scene)) ending.clientScene = new Scene(ending);
+        return (Scene) ending.clientScene;
+    }
+
+    static void onTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        BY_OWNER.clear();
+        BY_KILLER.clear();
+        if (mc.level == null || mc.player == null) {
+            kept = null;
+            return;
+        }
+        for (Entity e : mc.level.entitiesForRendering()) if (e instanceof Ending ending && ending.owner() != null && ending.clock >= 0 && EndingRenderer.bones != null) {
+            Scene s = of(ending), other = BY_OWNER.get(ending.owner());
+            if (other == null || other.ending.getId() < ending.getId()) BY_OWNER.put(ending.owner(), s); // the newest, if they have died like this before
+            if (ending.clock < s.kind.length) BY_KILLER.put(ending.by(), s);
+        }
+        if (mc.isPaused()) return;
+        for (Scene s : BY_OWNER.values()) {
+            s.tick();
+            if (s.kind == Kind.BEHEAD && (s.ending.clock == 15 || s.ending.clock == 25)) {
+                Vec3 at = s.ending.out(s.headAt.x, s.headAt.y, s.headAt.z);
+                mc.level.playLocalSound(at.x, at.y, at.z, ModSounds.ENDING_THUD.get(), SoundSource.PLAYERS, s.ending.clock == 15 ? 1.3f : 0.7f, s.ending.clock == 15 ? 1 : 1.2f, false);
+            }
+        }
+        Scene mine = mine();
+        if (mine != null && !mine.over()) {
+            mc.player.deathTime = Math.min(mc.player.deathTime, 8);
+            if (mine.ending.clock > 25 && mc.screen == null && mc.options.keyShift.isDown()) mine.skipped = true;
+            if (!mine.told && mine.ending.clock >= mine.kind.length - 84) {
+                mine.told = true;
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.ENDING_UNDER.get(), 1f, 0.9f));
+            }
+        }
+        if (kept != null && (mine != null ? mine.over() : ++waited > 8)) {
+            DeathScreen screen = kept;
+            kept = null;
+            if (mc.player.isDeadOrDying()) {
+                letThrough = true;
+                mc.setScreen(screen);
+                letThrough = false;
+            }
+        }
+    }
+
+    /** The player's own, for as long as they are dead. */
+    @Nullable
+    private static Scene mine() {
+        Player player = Minecraft.getInstance().player;
+        if (player == null || !player.isDeadOrDying() || !ClientConfig.DEATH_VIEW.get()) return null;
+        Scene s = BY_OWNER.get(player.getUUID());
+        return s == null || s.ending.isRemoved() || s.ending.clock > s.kind.length + 20 * 240 ? null : s;
+    }
+
+    private static boolean watchedFromInside(Scene s, float t) {
+        return s == mine() && s.within(t);
+    }
+
+    static boolean ownEyes(Scene s, float t) {
+        return watchedFromInside(s, t);
+    }
+
+    static int clock() {
+        Scene s = mine();
+        return s == null ? -1 : s.ending.clock;
+    }
+
+    static boolean dying() {
+        return mine() != null;
+    }
+
+    /** Watching it from outside, where nothing that happens to their eyes matters. */
+    static boolean outside() {
+        Scene s = mine();
+        return s != null && !s.within(s.time(1));
+    }
+
+    /** Behind their own eyes, in the gel. */
+    static boolean inGel() {
+        Scene s = mine();
+        Player player = Minecraft.getInstance().player;
+        if (s == null) return kept != null && player != null && !player.level().getEntitiesOfClass(Seeper.class, player.getBoundingBox().inflate(1), Entity::isAlive).isEmpty(); // it has not begun yet
+        return s.kind == Kind.MELT && s.within(s.time(1)) && s.killer() instanceof Seeper;
+    }
+
+    /** The player is being digested, and has not come up yet. */
+    static boolean inGut() {
+        Scene s = mine();
+        return s != null && s.kind == Kind.DIGEST && !s.over() && s.time(0) < Ending.OUT;
+    }
+
+    @Nullable
+    static Scene own() {
+        return mine();
+    }
+
+    static float faint(float partial) {
+        Scene s = mine();
+        return s == null ? 0 : s.faint(s.time(partial));
+    }
+
+    /** The one this creature is busy with, if any. */
+    @Nullable
+    static Scene with(Entity creature) {
+        return BY_KILLER.get(creature.getId());
+    }
+
+    /** Nobody should have to die in front of a black screen. Brings up the light on whoever is in it, a little. */
+    static int light(Entity who, int light) {
+        Scene mine = mine();
+        if (mine == null || mine.ending != who && mine.ending.by() != who.getId()) return light;
+        return LightTexture.pack(Math.max(LightTexture.block(light), mine.within(mine.time(1)) ? 10 : 15), LightTexture.sky(light));
+    }
+
+    // ------------------------------------------------------------------ the screen
+
+    /** Called when the camera has been put where the player is. */
+    public static void camera(Entity entity, float partial, Camera camera, Torn.Turn turn) {
+        Scene s = entity == Minecraft.getInstance().player ? mine() : null;
+        if (s != null) s.camera(partial, camera, turn);
+    }
+
+    static void onGui(RenderGuiEvent.Pre event) {
+        Scene s = mine();
+        if (s == null || s.over()) return;
+        event.setCanceled(true);
+        float t = s.time(event.getPartialTick().getGameTimeDeltaPartialTick(false)), dark = s.dark(t);
+        GuiGraphics g = event.getGuiGraphics();
+        int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * 0.095f * ramp(t, 0, 14));
+        if (dark > 0) g.fill(0, 0, w, h, (int) (dark * 255) << 24);
+        g.fill(0, 0, w, bar, 0xFF000000);
+        g.fill(0, h - bar, w, h, 0xFF000000);
+        float hint = ramp(t, 26, 34) * (1 - ramp(t, 74, 84));
+        if (hint > 0.05f) {
+            Minecraft mc = Minecraft.getInstance();
+            Component text = Component.translatable("halcyon.skip", mc.options.keyShift.getTranslatedKeyMessage());
+            g.drawString(mc.font, text, w - mc.font.width(text) - 8, h - bar / 2 - 4, (int) (hint * 150) << 24 | 0xC8C8C8, false);
+        }
+    }
+
+    static void onHand(RenderHandEvent event) {
+        if (dying()) event.setCanceled(true);
+    }
+
+    /** The death screen waits until it is over. The news of a death can also be a moment ahead of the Ending itself. */
+    static void onScreen(ScreenEvent.Opening event) {
+        if (letThrough || event.isCanceled() || !(event.getNewScreen() instanceof DeathScreen screen) || !ClientConfig.DEATH_VIEW.get()) return;
+        Minecraft mc = Minecraft.getInstance();
+        Scene s = mine();
+        if (s != null ? s.over() : mc.player == null || kept == null && mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(6), e -> e instanceof Guise || e instanceof Outgrowth || e instanceof Likeness || e instanceof Seeper || e instanceof Viper || e instanceof Echo || e instanceof Inkhound || e instanceof Swallower).isEmpty()) return;
+        if (kept == null) {
+            kept = screen;
+            waited = 0;
+        }
+        event.setCanceled(true);
+    }
+
+    /** The Ending has their body now. */
+    static void onPlayer(RenderPlayerEvent.Pre event) {
+        if (event.getEntity().isDeadOrDying() && BY_OWNER.containsKey(event.getEntity().getUUID())) event.setCanceled(true);
+    }
+}

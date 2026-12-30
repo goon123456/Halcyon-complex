@@ -1,0 +1,37 @@
+# Bullets: a disguised one comes out when it is shot. Then body, head, and death.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 grass_block
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 6000
+effect give @s resistance 1000 4 true
+gun tacz:ak47
+summon halcyon:guise ~ ~ ~9 {Look:{id:"minecraft:cow"},Rotation:[180f,0f]}
+wait 20
+fire CHEST 6
+until REVEAL 60
+log
+kill @e[type=halcyon:guise]
+wait 30
+kill @e[type=halcyon:guise]
+gun tacz:ak47
+summon halcyon:guise ~2 ~ ~9 {NoAI:1b,Bare:1b,Rotation:[180f,0f]}
+wait 20
+fire CHEST 40
+log
+gun tacz:ak47
+fire HEAD 40
+log
+shot guise_guns_1
+kill @e[type=halcyon:guise]
+wait 50
+shot guise_guns_2
+quit

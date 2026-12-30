@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/steel_table.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/steel_table",
+    "particle": "halcyon:block/steel_table"
+  },
+  "render_type": "minecraft:cutout"
+}

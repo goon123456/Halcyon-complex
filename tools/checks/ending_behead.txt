@@ -1,0 +1,62 @@
+# The Echo: the head comes off, and goes on seeing.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+setblock ~-3 ~ ~-2 torch
+play off
+damage @s 16
+wait 20
+summon halcyon:echo ~ ~ ~4 {Rotation:[180f,0f]}
+key sprint on
+key forward on
+wait 12
+key forward off
+key sprint off
+until ENDING 1500
+log
+until ENDING1 200
+shot ending_behead_001
+until ENDING4 200
+shot ending_behead_004
+until ENDING8 200
+shot ending_behead_008
+until ENDING12 200
+shot ending_behead_012
+until ENDING16 200
+shot ending_behead_016
+until ENDING24 200
+shot ending_behead_024
+until ENDING36 200
+shot ending_behead_036
+until ENDING48 200
+shot ending_behead_048
+until ENDING60 200
+shot ending_behead_060
+until ENDING72 200
+shot ending_behead_072
+until ENDING84 200
+shot ending_behead_084
+until ENDING96 200
+shot ending_behead_096
+until ENDING106 200
+shot ending_behead_106
+until ENDING999 40
+log
+shot ending_behead_end
+respawn
+wait 30
+log
+shot ending_behead_after
+quit

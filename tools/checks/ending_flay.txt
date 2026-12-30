@@ -1,0 +1,68 @@
+# The Guise on Hard: everything they are on the outside comes off, and it puts it on.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 grass_block
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 6000
+play off
+damage @s 12
+summon halcyon:guise ~ ~ ~4 {Bare:1b,Look:{id:"minecraft:cow"},Rotation:[180f,0f]}
+until HOLD 1500
+wait 10
+log
+until ENDING 1500
+until ENDING6 200
+shot ending_flay_006
+until ENDING18 200
+shot ending_flay_018
+until ENDING30 200
+shot ending_flay_030
+until ENDING40 200
+shot ending_flay_040
+until ENDING50 200
+shot ending_flay_050
+until ENDING60 200
+shot ending_flay_060
+until ENDING70 200
+shot ending_flay_070
+until ENDING80 200
+shot ending_flay_080
+until ENDING90 200
+shot ending_flay_090
+until ENDING98 200
+shot ending_flay_098
+until ENDING106 200
+shot ending_flay_106
+until ENDING116 200
+shot ending_flay_116
+until ENDING130 200
+shot ending_flay_130
+until ENDING145 200
+shot ending_flay_145
+until ENDING158 200
+shot ending_flay_158
+until ENDING168 200
+shot ending_flay_168
+log
+respawn
+gamemode spectator
+wait 4
+execute at @e[type=halcyon:guise] run tp @s ~2 ~0.3 ~-3.6 30 12
+wait 12
+shot ending_flay_dress_1
+wait 10
+shot ending_flay_dress_2
+until ROAM 200
+wait 20
+shot ending_flay_worn
+log
+quit

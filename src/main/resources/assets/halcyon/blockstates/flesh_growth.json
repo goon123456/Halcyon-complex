@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/flesh_growth"
+        },
+        {
+          "model": "halcyon:block/flesh_growth1"
+        },
+        {
+          "model": "halcyon:block/flesh_growth2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/flesh_growth",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/flesh_growth1",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/flesh_growth2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/flesh_growth",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/flesh_growth1",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/flesh_growth2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/flesh_growth",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/flesh_growth1",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/flesh_growth2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/flesh_growth",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/flesh_growth1",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/flesh_growth2",
+          "x": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/flesh_growth",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/flesh_growth1",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/flesh_growth2",
+          "x": 90
+        }
+      ]
+    }
+  ]
+}

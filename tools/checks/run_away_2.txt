@@ -1,0 +1,92 @@
+# Somebody runs straight away from each creature for 11 to 16 seconds and answers nothing. There is breath for 10 seconds of it: the slow ones should lose ground, and the fast ones should not.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+time set 18000
+forceload add ~-20 ~-30 ~20 ~110
+wait 80
+fill ~-20 199 ~-30 ~20 199 ~110 deepslate_tiles
+fill ~-20 200 ~-30 ~20 204 ~110 air
+tp @s ~ 200 ~ 0 5
+setworldspawn ~ ~ ~
+attribute @s minecraft:generic.max_health base set 100
+item replace entity @s weapon.offhand with torch
+summon marker ~ 200 ~
+wait 40
+# viper
+effect give @s instant_health 1 10
+halcyon infection 0
+wait 5
+summon halcyon:viper ~ ~ ~-6 {Rotation:[0f,0f]}
+look 0 5
+track 10
+wait 20
+key forward on
+key sprint on
+wait 180
+key forward off
+key sprint off
+track 0
+kill @e[type=halcyon:viper]
+tp @s @e[type=marker,limit=1]
+effect clear @s
+wait 150
+# rosemaw
+effect give @s instant_health 1 10
+halcyon infection 0
+wait 5
+summon halcyon:rosemaw ~ ~ ~-6 {Rotation:[0f,0f]}
+look 0 5
+track 10
+wait 20
+key forward on
+key sprint on
+wait 180
+key forward off
+key sprint off
+track 0
+kill @e[type=halcyon:rosemaw]
+tp @s @e[type=marker,limit=1]
+effect clear @s
+wait 150
+# nocturnal
+effect give @s instant_health 1 10
+halcyon infection 0
+wait 5
+summon halcyon:nocturnal ~ ~ ~-6 {Rotation:[0f,0f]}
+look 0 5
+track 10
+wait 20
+key forward on
+key sprint on
+wait 180
+key forward off
+key sprint off
+track 0
+kill @e[type=halcyon:nocturnal]
+tp @s @e[type=marker,limit=1]
+effect clear @s
+wait 150
+# reef
+effect give @s instant_health 1 10
+halcyon infection 0
+wait 5
+summon halcyon:reef ~ ~ ~-6 {Rotation:[0f,0f]}
+look 0 5
+track 10
+wait 20
+key forward on
+key sprint on
+wait 180
+key forward off
+key sprint off
+track 0
+kill @e[type=halcyon:reef]
+tp @s @e[type=marker,limit=1]
+effect clear @s
+wait 150
+quit

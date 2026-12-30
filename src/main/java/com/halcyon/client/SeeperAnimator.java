@@ -26,6 +26,8 @@ public final class SeeperAnimator {
     public float width = 1, shift;
     /** Height of the ripples, and the time they run on. */
     public float ripple, clock;
+    /** 0 to 1: how far it has closed over someone, and how far in front of it they are. */
+    public float swallow, swallowed;
     /** 1 whole, 0 gone. */
     public float body = 1;
 
@@ -113,6 +115,9 @@ public final class SeeperAnimator {
         flat += ((seeper.isFlat() ? 1 : 0) - flat) * ease(state == State.RISE ? 0.13f : 0.24f, dt);
         if (dead) flat = Math.max(flat, smooth((dead01 - 0.12f) / 0.5f) * 0.97f);
         body = 1 - smooth((dead01 - 0.6f) / 0.4f);
+        LastMoments.Scene scene = LastMoments.with(seeper);
+        swallow += ((scene == null ? 0 : 1) - swallow) * ease(0.10f, dt);
+        if (scene != null) swallowed = (float) seeper.getPosition(partial).subtract(scene.ending.position()).horizontalDistance();
         clock += dt * (1 + speed * 6);
         float want = 0.010f + speed * 0.10f + jolt * 0.035f + (state == State.HOLD ? 0.022f : 0) + (state == State.SLAM && t > 18 && t < 32 ? 0.05f * (1 - (t - 18) / 14) : 0);
         ripple += (want - ripple) * ease(0.5f, dt);
@@ -152,6 +157,23 @@ public final class SeeperAnimator {
                 nx -= k * (4 * c1 + 13 * c3);
                 ny -= k * (7 * c1 - 5 * c2);
                 nz -= k * (9 * c2 + 6 * c3);
+                if (swallow > 0.01f) { // it bulges around whoever is in it
+                    // from between the two of them outwards, as far as whichever reaches further
+                    float cz = swallowed * 0.5f, dx = x, dy = y - 1.02f, dz = z - cz, r = Math.max(1e-4f, Mth.sqrt(dx * dx + dy * dy + dz * dz));
+                    dx /= r;
+                    dy /= r;
+                    dz /= r;
+                    float ex = dx / 0.62f, ey = dy / 1.14f, ez = dz / 0.50f, oz = (cz - swallowed) / 0.50f, qa = ex * ex + ey * ey + ez * ez, qb = ez * oz;
+                    float to = (-qb + Mth.sqrt(Math.max(0, qb * qb - qa * (oz * oz - 1)))) / qa, over = to - r, w = swallow * smooth((over + 0.08f) / 0.16f);
+                    float far = r + swallow * 0.5f * (over + Mth.sqrt(over * over + 0.004f));
+                    x = dx * far;
+                    y = 1.02f + dy * far;
+                    z = cz + dz * far;
+                    float mx = x / 0.38f, my = (y - 1.02f) / 1.30f, mz = (z - swallowed) / 0.25f, m = Math.max(1e-4f, Mth.sqrt(mx * mx + my * my + mz * mz));
+                    nx = Mth.lerp(w, nx, mx / m);
+                    ny = Mth.lerp(w, ny, my / m);
+                    nz = Mth.lerp(w, nz, mz / m);
+                }
             }
             v[s] = x * sx + shift;
             v[s + 1] = gel ? Math.max(0.004f, y * up) : y * up - drop;

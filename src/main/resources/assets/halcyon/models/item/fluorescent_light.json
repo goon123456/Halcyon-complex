@@ -1,0 +1,122 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "halcyon:block/fluorescent_light"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/fluorescent_light.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/fluorescent_light",
+        "particle": "halcyon:block/fluorescent_light"
+      },
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "translation": [
+          0.0,
+          0.4,
+          0.0
+        ]
+      }
+    },
+    "on": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/fluorescent_light_on.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/fluorescent_light",
+        "particle": "halcyon:block/fluorescent_light"
+      },
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "translation": [
+          0.0,
+          0.4,
+          0.0
+        ]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  }
+}

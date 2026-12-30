@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "halcyon:vent_cover"
+  },
+  "result": {
+    "id": "halcyon:broken_vent_cover",
+    "count": 1
+  }
+}

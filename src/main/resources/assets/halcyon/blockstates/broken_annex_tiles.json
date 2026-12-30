@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/broken_annex_tiles"
+      },
+      {
+        "model": "halcyon:block/broken_annex_tiles1"
+      },
+      {
+        "model": "halcyon:block/broken_annex_tiles2"
+      }
+    ]
+  }
+}

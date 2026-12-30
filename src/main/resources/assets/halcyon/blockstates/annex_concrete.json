@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "halcyon:block/annex_concrete",
+        "weight": 5
+      },
+      {
+        "model": "halcyon:block/annex_concrete1",
+        "weight": 5
+      },
+      {
+        "model": "halcyon:block/annex_concrete2"
+      }
+    ]
+  }
+}

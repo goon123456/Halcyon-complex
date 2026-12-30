@@ -1,0 +1,47 @@
+# The Nocturnal: the whole kill, from outside. Nobody fights back.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+view back
+time set 6000
+look 60 10
+damage @s 12
+wait 20
+summon halcyon:nocturnal ~ ~ ~2.5 {Rotation:[180f,0f]}
+until HOLD 900
+wait 20
+look 300 8
+shot nocturnal_kill_hold
+until KILL 300
+wait 8
+shot nocturnal_kill_1
+wait 10
+shot nocturnal_kill_2
+wait 12
+shot nocturnal_kill_3
+wait 5
+shot nocturnal_kill_4
+wait 8
+shot nocturnal_kill_5
+wait 20
+shot nocturnal_kill_6
+log
+wait 30
+shot nocturnal_kill_7
+log
+wait 40
+shot nocturnal_kill_8
+quit

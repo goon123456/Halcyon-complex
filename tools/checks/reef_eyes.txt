@@ -1,0 +1,44 @@
+# The Reef: the whole kill, seen by whoever it happens to.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+damage @s 12
+wait 20
+summon halcyon:reef ~ ~ ~2.5 {Rotation:[180f,0f]}
+until HOLD 900
+wait 20
+shot reef_eyes_hold
+until KILL 300
+wait 20
+shot reef_eyes_1
+wait 16
+shot reef_eyes_2
+wait 8
+shot reef_eyes_3
+wait 22
+shot reef_eyes_4
+wait 18
+shot reef_eyes_5
+log
+wait 40
+shot reef_eyes_6
+log
+respawn
+wait 40
+hud on
+shot reef_eyes_7
+log
+quit

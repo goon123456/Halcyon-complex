@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/lab_monitor"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/lab_monitor.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/lab_monitor",
+        "particle": "halcyon:block/lab_monitor"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "screen": {
+      "ambientocclusion": false,
+      "render_type": "minecraft:solid",
+      "textures": {
+        "s": "halcyon:block/lab_monitor_screen",
+        "particle": "halcyon:block/lab_monitor_screen"
+      },
+      "elements": [
+        {
+          "from": [
+            3.2,
+            3.2,
+            5.45
+          ],
+          "to": [
+            12.8,
+            10.24,
+            5.5
+          ],
+          "shade": false,
+          "faces": {
+            "north": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "texture": "#s",
+              "neoforge_data": {
+                "block_light": 15,
+                "sky_light": 15
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

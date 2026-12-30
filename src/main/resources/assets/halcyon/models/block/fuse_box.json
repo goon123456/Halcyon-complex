@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/fuse_box.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/fuse_box",
+    "particle": "halcyon:block/fuse_box"
+  },
+  "render_type": "minecraft:cutout"
+}

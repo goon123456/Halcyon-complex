@@ -1,0 +1,133 @@
+# Putting the bigger blocks down by hand, and how the items look. Written by deco_rooms.py.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+effect give @s resistance 1000 4 true
+fill -12 199 -12 12 199 12 halcyon:annex_concrete
+fill -12 200 9 12 206 9 halcyon:annex_concrete
+gamemode creative @s
+time set 6000
+tp @s 0.5 200 3.5 0 60
+item replace entity @s weapon.mainhand with halcyon:blast_door
+wait 6
+use 2
+wait 4
+execute if block 0 200 4 halcyon:blast_door[cell=1,facing=north] run say PASS blast_door 0
+execute if block -1 200 4 halcyon:blast_door[cell=0] run say PASS blast_door 1
+execute if block 1 202 4 halcyon:blast_door[cell=8] run say PASS blast_door 2
+tp @s -6.5 200 3.5 0 60
+item replace entity @s weapon.mainhand with halcyon:lab_door
+wait 6
+use 2
+wait 4
+execute if block -7 200 4 halcyon:lab_door[cell=0] run say PASS lab_door 0
+execute if block -6 201 4 halcyon:lab_door[cell=3] run say PASS lab_door 1
+tp @s 6.5 200 3.5 0 60
+item replace entity @s weapon.mainhand with halcyon:gurney
+wait 6
+use 2
+wait 4
+execute if block 6 200 4 halcyon:gurney[cell=0,facing=north] run say PASS gurney 0
+execute if block 6 200 5 halcyon:gurney[cell=1] run say PASS gurney 1
+tp @s 9.5 200 3.5 0 60
+item replace entity @s weapon.mainhand with halcyon:locker
+wait 6
+use 2
+wait 4
+execute if block 9 201 4 halcyon:locker[cell=1] run say PASS locker 0
+tp @s 3.5 200 6.5 0 0
+item replace entity @s weapon.mainhand with halcyon:door_terminal
+wait 6
+use 2
+wait 4
+execute if block 3 201 8 halcyon:door_terminal[face=wall,facing=north] run say PASS door_terminal 0
+wait 25
+execute if block 3 201 8 halcyon:door_terminal[screen=locked] run say PASS a new terminal finds its door
+tp @s 5.5 200 6.5 0 0
+item replace entity @s weapon.mainhand with halcyon:fluorescent_light
+wait 6
+use 2
+wait 4
+execute if block 5 201 8 halcyon:fluorescent_light[face=wall,facing=north,lit=true] run say PASS fluorescent_light 0
+tp @s -3.5 200 6.5 0 0
+item replace entity @s weapon.mainhand with halcyon:blood_splatter
+wait 6
+use 2
+wait 4
+execute if block -4 201 8 halcyon:blood_splatter[south=true] run say PASS blood_splatter 0
+tp @s -9.5 200 3.5 0 60
+item replace entity @s weapon.mainhand with halcyon:steel_pipe
+wait 6
+use 2
+wait 4
+execute if block -10 200 4 halcyon:steel_pipe[up=true,down=true] run say PASS steel_pipe 0
+tp @s -6.5 200 6.5 0 0
+item replace entity @s weapon.mainhand with halcyon:annex_sign
+wait 6
+use 2
+wait 4
+execute if block -7 201 8 halcyon:annex_sign[facing=north] run say PASS annex_sign 0
+setblock 5 200 8 redstone_block
+wait 5
+execute if block 5 201 8 halcyon:fluorescent_light[lit=false] run say PASS redstone cuts the light
+tp @s 0.5 201.5 -4 0 5
+wait 25
+shot deco_placed
+item replace entity @s weapon.mainhand with air
+setblock 1 201 4 air
+wait 4
+execute if block 0 200 4 air if block -1 202 4 air if block 1 200 4 air run say PASS the whole blast door goes at once
+hud on
+clear @s
+item replace entity @s hotbar.0 with halcyon:blast_door
+item replace entity @s hotbar.1 with halcyon:lab_door
+item replace entity @s hotbar.2 with halcyon:cell_door
+item replace entity @s hotbar.3 with halcyon:annex_door
+item replace entity @s hotbar.4 with halcyon:door_terminal
+item replace entity @s hotbar.5 with halcyon:control_console
+item replace entity @s hotbar.6 with halcyon:lab_monitor
+item replace entity @s hotbar.7 with halcyon:server_rack
+item replace entity @s hotbar.8 with halcyon:locker
+wait 8
+shot deco_items0
+item replace entity @s hotbar.0 with halcyon:supply_crate
+item replace entity @s hotbar.1 with halcyon:specimen_crate
+item replace entity @s hotbar.2 with halcyon:filing_cabinet
+item replace entity @s hotbar.3 with halcyon:cell_bars
+item replace entity @s hotbar.4 with halcyon:prison_bunk
+item replace entity @s hotbar.5 with halcyon:prison_toilet
+item replace entity @s hotbar.6 with halcyon:shackles
+item replace entity @s hotbar.7 with halcyon:scratched_tallies
+item replace entity @s hotbar.8 with halcyon:annex_grate
+wait 8
+shot deco_items1
+item replace entity @s hotbar.0 with halcyon:steel_pipe
+item replace entity @s hotbar.1 with halcyon:burst_pipe
+item replace entity @s hotbar.2 with halcyon:vent_cover
+item replace entity @s hotbar.3 with halcyon:fluorescent_light
+item replace entity @s hotbar.4 with halcyon:alarm_light
+item replace entity @s hotbar.5 with halcyon:broken_fluorescent_light
+item replace entity @s hotbar.6 with halcyon:specimen_tank
+item replace entity @s hotbar.7 with halcyon:steel_table
+item replace entity @s hotbar.8 with halcyon:lab_glassware
+wait 8
+shot deco_items2
+item replace entity @s hotbar.0 with halcyon:surgical_tray
+item replace entity @s hotbar.1 with halcyon:gurney
+item replace entity @s hotbar.2 with halcyon:iv_stand
+item replace entity @s hotbar.3 with halcyon:waste_drum
+item replace entity @s hotbar.4 with halcyon:annex_sign
+item replace entity @s hotbar.5 with halcyon:body_bag
+item replace entity @s hotbar.6 with halcyon:hanging_body_bag
+item replace entity @s hotbar.7 with halcyon:meat_hook
+item replace entity @s hotbar.8 with halcyon:bone_pile
+wait 8
+shot deco_items3
+quit

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "halcyon:annex_tiles"
+  },
+  "result": {
+    "id": "halcyon:annex_tiles_slab",
+    "count": 2
+  }
+}

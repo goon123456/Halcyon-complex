@@ -1,0 +1,378 @@
+package com.halcyon.client;
+
+import com.halcyon.Halcyon;
+import com.halcyon.entity.Ending;
+import com.halcyon.entity.Ending.Kind;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Axis;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** Draws someone's body the way LastMoments has it: their own skin, and as much of what is under it as there is to see. */
+public class EndingRenderer extends EntityRenderer<Ending> {
+    static HoundMesh bones;
+    private static HoundMesh flayed, stump;
+    private static HoundPose stumpPose;
+    static ShaderInstance hideShader, meltShader;
+    private static final Matrix4f HERE = new Matrix4f();
+    private static final Matrix3f UPRIGHT = new Matrix3f();
+    private static final Hide[] HIDES = new Hide[2];
+    private static final RenderType BONES = InkhoundRenderer.Types.flesh("bones"), STUMP = InkhoundRenderer.Types.flesh("stump"), FLAYED = Types.melt();
+    private static final RenderType BONES_PACK = InkhoundRenderer.Types.pack("bones", texture("bones")), STUMP_PACK = InkhoundRenderer.Types.pack("stump", texture("stump")), FLAYED_PACK = InkhoundRenderer.Types.pack("flayed", texture("flayed"));
+
+    private static ResourceLocation texture(String name) {
+        return Halcyon.id("textures/entity/" + name + ".png");
+    }
+
+    public EndingRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        shadowRadius = 0.4f;
+        try {
+            bones = HoundMesh.load(context.getResourceManager(), Halcyon.id("creature/bones.hmdl"));
+            flayed = HoundMesh.load(context.getResourceManager(), Halcyon.id("creature/flayed.hmdl"));
+            stump = HoundMesh.load(context.getResourceManager(), Halcyon.id("creature/stump.hmdl"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        flayed.part((a, b) -> {
+            boolean arms = Math.abs(a.x) > Hide.U * 4 && a.y < Hide.U * 8, other = Math.abs(b.x) > Hide.U * 4 && b.y < Hide.U * 8; // hands were sculpted resting on the hips, and legs on each other
+            return arms != other && Math.min(a.y, b.y) < 0.24f || !arms && !other && Math.max(a.y, b.y) < -Hide.U * 4 && a.x * b.x < 0;
+        });
+        stumpPose = new HoundPose(stump);
+        HIDES[0] = HIDES[1] = null;
+        for (String name : new String[] {"bones", "flayed", "stump"}) for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/" + name + map), texture(name + map));
+    }
+
+    @Override
+    public void render(Ending ending, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+        if (ending.owner() == null || ending.clock < 0) return;
+        LastMoments.Scene scene = LastMoments.of(ending);
+        buffers = Goggles.body(buffers, ending.tickCount);
+        float t = scene.time(partial);
+        light = LastMoments.light(ending, light);
+        HoundPose pose = scene.pose(partial);
+        Minecraft mc = Minecraft.getInstance();
+        PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(ending.owner());
+        PlayerSkin skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(ending.owner());
+        Hide hide = hide(skin);
+        boolean pack = pack(), melting = scene.kind == Kind.MELT, headless = LastMoments.ownEyes(scene, t);
+
+        stack.pushPose();
+        stack.mulPose(Axis.YP.rotationDegrees(-ending.getYRot()));
+        PoseStack.Pose at = stack.last();
+        Matrix4f view = at.pose();
+        Matrix3f normal = at.normal();
+        if (scene.kind == Kind.DIGEST) { // whoever is in there is drawn by Gut, for nobody but themselves
+            if (t >= Ending.VOMIT) {
+                bones.skin(pose, view, normal);
+                VertexConsumer out = buffers.getBuffer(pack ? BONES_PACK : BONES);
+                String[] of = {"torso", "torso", "head", "head", "arm_l", "arm_l", "leg_l", "leg_l", "arm_r", "arm_r", "leg_r", "leg_r"};
+                for (int i = 0; i < of.length; i += 2) if (scene.up(i, t)) bones.draw(of[i], out, light);
+            }
+            stack.popPose();
+            super.render(ending, yaw, partial, stack, buffers, light);
+            return;
+        }
+        boolean bearing = scene.kind == Kind.BIRTH, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
+        if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
+            robbed = bearing && t >= Ending.TAKE;
+            hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
+            hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
+                if (melting) scene.run(hide.rest, v, t, false);
+                if (flaying) scene.peel(hide.rest, v, t);
+                if (bearing) scene.swell(hide.rest, v, t);
+            });
+        }
+        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > Ending.BURST - 4)
+            flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> {
+                if (melting) scene.run(flayed.made(), v, t, true);
+                if (bearing) scene.swell(flayed.made(), v, t);
+            });
+        if (bearing && t > Ending.BURST) {
+            bones.skin(pose, view, normal);
+            bones.draw("torso", buffers.getBuffer(pack ? BONES_PACK : BONES), light);
+        }
+        robbed = false;
+        if (melting && t > Ending.FLESH) bones(pose, at, buffers, light, headless);
+        for (LastMoments.Stump s : scene.stumps(t)) {
+            int bone = bones.bone.get(s.bone());
+            Quaternionf turn = pose.globalRotation[bone];
+            stumpPose.globalRotation[0].set(turn).mul(s.turn());
+            stumpPose.globalPosition[0].set(s.at()).sub(bones.rest[bone]).rotate(turn).add(pose.globalPosition[bone]);
+            stump.skin(stumpPose, view, normal);
+            stump.draw("all", buffers.getBuffer(pack ? STUMP_PACK : STUMP), light);
+        }
+        stack.popPose();
+        super.render(ending, yaw, partial, stack, buffers, light);
+    }
+
+    /** Whoever is being drawn has no head and no arms any more. */
+    private static boolean robbed;
+
+    private static boolean gone(String part, boolean headless) {
+        return part.equals("head") && (headless || robbed) || robbed && part.startsWith("arm");
+    }
+
+    private static boolean pack() {
+        return ShaderPacks.plain() || hideShader == null || meltShader == null || InkhoundRenderer.fleshShader == null;
+    }
+
+    private static Hide hide(PlayerSkin skin) {
+        int slim = skin.model() == PlayerSkin.Model.SLIM ? 1 : 0;
+        if (HIDES[slim] == null) HIDES[slim] = new Hide(slim == 1, bones);
+        return HIDES[slim];
+    }
+
+    private static void hide(Hide hide, PlayerSkin skin, HoundPose pose, Hide.Look look, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
+        boolean pack = pack();
+        hide.skin(pose, bones);
+        if (pack) look = plain(look);
+        run.accept(hide.skinned);
+        SeeperRenderer.place(hide.skinned, at.pose(), at.normal());
+        VertexConsumer out = pack ? cut(buffers.getBuffer(PACK.apply(skin.texture()))) : buffers.getBuffer(HIDE.apply(skin.texture()));
+        for (var layer : List.of(hide.under, hide.over)) for (String part : Hide.PARTS)
+            if (!gone(part, headless)) hide.draw(layer.get(part), out, light, look);
+        if (out instanceof Cut c) c.flush();
+    }
+
+    private static void flesh(HoundPose pose, Hide.Look look, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
+        boolean pack = pack();
+        flayed.skin(pose, HERE, UPRIGHT);
+        run.accept(flayed.skinned());
+        SeeperRenderer.place(flayed.skinned(), at.pose(), at.normal());
+        VertexConsumer out = pack ? cut(buffers.getBuffer(FLAYED_PACK)) : buffers.getBuffer(FLAYED);
+        if (pack) look = plain(look);
+        for (String part : Hide.PARTS) if (!gone(part, headless)) flayed.draw(part, out, light, look);
+        if (out instanceof Cut c) c.flush();
+    }
+
+    /** Where a part of them turns: the neck, the shoulders, the waist. In the space of the skeleton. */
+    static Vector3f pivot(String part, PlayerSkin skin) {
+        return switch (part) {
+            case "head" -> new Vector3f(0, 8 * Hide.U, 0);
+            case "torso" -> new Vector3f(0, -Hide.U, 0);
+            default -> new Vector3f((part.endsWith("l") ? 1 : -1) * Hide.U * (skin.model() == PlayerSkin.Model.SLIM ? 5.5f : 6), 7 * Hide.U, 0);
+        };
+    }
+
+    /** One part of somebody, torn off and somewhere else. For what the Outgrowth wears. */
+    static void wear(PlayerSkin skin, String part, Vector3f at, Quaternionf turn, float size, PoseStack.Pose view, MultiBufferSource buffers, int light) {
+        boolean pack = pack(), back = part.equals("torso"), head = part.equals("head");
+        Hide hide = hide(skin);
+        Matrix4f m = new Matrix4f(view.pose()).translate(at.x, at.y, at.z).rotate(turn).scale(size).translate(pivot(part, skin).negate());
+        Matrix3f n = new Matrix3f(view.normal()).rotate(turn);
+        for (int layer = 0; layer < 2; layer++) {
+            boolean flesh = layer == 0;
+            if (flesh && back) continue; // that is only the skin
+            Hide.Look look = new Hide.Look() {
+                @Override
+                public int color(float x, float y, float z) {
+                    float rag = 0.022f * Mth.sin(x * 47 + z * 31) + 0.014f * Mth.sin(x * 83 - z * 67 + 1), gone;
+                    if (head) gone = flesh ? 0 : (0.50f + rag - y) * 9;
+                    else if (back) gone = Math.max((z + 0.05f + rag) * 14, Math.max((Math.abs(x) - 0.19f + rag) * 12, (0.03f + rag * 2 - y) * 9));
+                    else gone = flesh ? 0 : (y - 0.38f + rag) * 9;
+                    if (!flesh && !back) gone = Math.max(gone, 0.55f * (Mth.sin(x * 23 + 2) * Mth.sin(y * 19 + z * 27) - 0.45f)); // and what it has rubbed through
+                    return (int) (255 * Mth.clamp(gone, 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+                }
+
+                @Override
+                public int mark(float x, float y, float z) {
+                    float wet = head ? 1.4f - (y - 0.4687f) * 4.5f : back ? 0.75f : 1.3f - (0.4687f - y) * 2.4f;
+                    return (int) (255 * Mth.clamp(wet, 0.15f, 1)) | (int) (255 * 0.22f) << 16;
+                }
+            };
+            if (pack) look = plain(look);
+            if (flesh) {
+                move(flayed.made(), flayed.skinned(), m, n);
+                VertexConsumer out = pack ? cut(buffers.getBuffer(FLAYED_PACK)) : buffers.getBuffer(FLAYED);
+                flayed.draw(part, out, light, look);
+                if (out instanceof Cut c) c.flush();
+            } else {
+                move(hide.rest, hide.skinned, m, n);
+                VertexConsumer out = pack ? cut(buffers.getBuffer(PACK.apply(skin.texture()))) : buffers.getBuffer(HIDE.apply(skin.texture()));
+                hide.draw(hide.under.get(part), out, light, look);
+                hide.draw(hide.over.get(part), out, light, look);
+                if (out instanceof Cut c) c.flush();
+            }
+        }
+    }
+
+    private static void move(float[] rest, float[] to, Matrix4f m, Matrix3f n) {
+        Vector3f p = new Vector3f();
+        for (int i = 0; i < to.length / 6; i++) {
+            int r = i * 8, s = i * 6;
+            m.transformPosition(p.set(rest[r], rest[r + 1], rest[r + 2]));
+            to[s] = p.x;
+            to[s + 1] = p.y;
+            to[s + 2] = p.z;
+            n.transform(p.set(rest[r + 3], rest[r + 4], rest[r + 5]));
+            to[s + 3] = p.x;
+            to[s + 4] = p.y;
+            to[s + 5] = p.z;
+        }
+    }
+
+    private static void bones(HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless) {
+        bones.skin(pose, at.pose(), at.normal());
+        VertexConsumer out = buffers.getBuffer(pack() ? BONES_PACK : BONES);
+        for (String part : Hide.PARTS) if (!gone(part, headless)) bones.draw(part, out, light);
+    }
+
+    /** Whoever is dead and still in there. */
+    static void digested(LastMoments.Scene scene, float t, PlayerSkin skin, HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless) {
+        Hide hide = hide(skin);
+        hide.pressed = 0;
+        if (t < 100) hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> scene.run(hide.rest, v, t, false));
+        flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> scene.run(flayed.made(), v, t, true));
+        if (t > 95) bones(pose, at, buffers, light, headless);
+    }
+
+    /** Whoever is not dead yet, seen by themselves. Their hands go first. */
+    static void alive(float hurt, PlayerSkin skin, HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light) {
+        Hide.Look whole = new Hide.Look() {
+            @Override
+            public int color(float x, float y, float z) {
+                float gone = hurt * (15 - LastMoments.Scene.late(x, y) * 1.6f) / 62;
+                return (int) (255 * Math.max(0, gone)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+            }
+
+            @Override
+            public int mark(float x, float y, float z) {
+                return 0;
+            }
+        }, raw = new Hide.Look() {
+            @Override
+            public int color(float x, float y, float z) {
+                return (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+            }
+
+            @Override
+            public int mark(float x, float y, float z) {
+                return 0;
+            }
+        };
+        Hide hide = hide(skin);
+        hide.pressed = 0;
+        if (hurt > 0.05f) flesh(pose, raw, at, buffers, light, true, v -> {});
+        hide(hide, skin, pose, whole, at, buffers, light, true, v -> {});
+    }
+
+    /** With a shader pack there is only the ordinary look, so what is going goes a triangle at a time. */
+    private static Hide.Look plain(Hide.Look look) {
+        return new Hide.Look() {
+            @Override
+            public int color(float x, float y, float z) {
+                float going = (look.color(x, y, z) >>> 24) / 255f;
+                double n = Math.sin(Math.floor(x * 30) * 12.99 + Math.floor(y * 30) * 78.23 + Math.floor(z * 30) * 37.72) * 43758.5;
+                return going > 0.15 + 0.85 * (n - Math.floor(n)) ? 0 : 0xFFFFFFFF;
+            }
+
+            @Override
+            public int mark(float x, float y, float z) {
+                return OverlayTexture.NO_OVERLAY;
+            }
+        };
+    }
+
+    private static VertexConsumer cut(VertexConsumer out) {
+        return new Cut(out);
+    }
+
+    /** Leaves out every triangle that has a corner with no colour. */
+    private static final class Cut implements VertexConsumer {
+        private final VertexConsumer out;
+        private final float[][] at = new float[3][8];
+        private final int[][] how = new int[3][3];
+        private int n;
+
+        Cut(VertexConsumer out) {
+            this.out = out;
+        }
+
+        @Override
+        public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
+            at[n] = new float[] {x, y, z, u, v, nx, ny, nz};
+            how[n] = new int[] {color, overlay, light};
+            if (++n == 3) flush();
+        }
+
+        void flush() {
+            if (n == 3 && how[0][0] != 0 && how[1][0] != 0 && how[2][0] != 0)
+                for (int i = 0; i < 3; i++) out.addVertex(at[i][0], at[i][1], at[i][2], how[i][0], at[i][3], at[i][4], how[i][1], how[i][2], at[i][5], at[i][6], at[i][7]);
+            n = 0;
+        }
+
+        @Override public VertexConsumer addVertex(float x, float y, float z) { throw new UnsupportedOperationException(); }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) { throw new UnsupportedOperationException(); }
+        @Override public VertexConsumer setUv(float u, float v) { throw new UnsupportedOperationException(); }
+        @Override public VertexConsumer setUv1(int u, int v) { throw new UnsupportedOperationException(); }
+        @Override public VertexConsumer setUv2(int u, int v) { throw new UnsupportedOperationException(); }
+        @Override public VertexConsumer setNormal(float x, float y, float z) { throw new UnsupportedOperationException(); }
+    }
+
+    @Override
+    protected boolean shouldShowName(Ending ending) {
+        return false;
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(Ending ending) {
+        return texture("bones");
+    }
+
+    private static final Function<ResourceLocation, RenderType> HIDE = Util.memoize(Types::hide), PACK = Util.memoize(Types::pack);
+
+    private static final class Types extends RenderStateShard {
+        private Types() {
+            super("halcyon_ending", () -> {}, () -> {});
+        }
+
+        private static RenderType make(String name, RenderType.CompositeState state) {
+            return RenderType.create(name, DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.TRIANGLES, 1 << 20, true, false, state);
+        }
+
+        static RenderType hide(ResourceLocation skin) {
+            return make("halcyon_hide", RenderType.CompositeState.builder().setShaderState(new ShaderStateShard(() -> hideShader)).setTextureState(new TextureStateShard(skin, false, false))
+                    .setCullState(NO_CULL).setLightmapState(LIGHTMAP).createCompositeState(true));
+        }
+
+        static RenderType pack(ResourceLocation skin) {
+            return make("halcyon_hide_pack", RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_CUTOUT_NO_CULL_SHADER).setTextureState(new TextureStateShard(skin, false, false))
+                    .setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true));
+        }
+
+        static RenderType melt() {
+            return make("halcyon_melt", RenderType.CompositeState.builder().setShaderState(new ShaderStateShard(() -> meltShader)).setTextureState(new TextureStateShard(Halcyon.id("hd/flayed"), false, false))
+                    .setTexturingState(new TexturingStateShard("halcyon_melt_maps", () -> {
+                        RenderSystem.setShaderTexture(3, Halcyon.id("hd/flayed_n"));
+                        RenderSystem.setShaderTexture(4, Halcyon.id("hd/flayed_s"));
+                    }, () -> {}))
+                    .setCullState(NO_CULL).setLightmapState(LIGHTMAP).createCompositeState(true));
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "XXX"
+  ],
+  "key": {
+    "X": {
+      "item": "halcyon:grimy_annex_tiles"
+    }
+  },
+  "result": {
+    "id": "halcyon:grimy_annex_tiles_slab",
+    "count": 6
+  }
+}

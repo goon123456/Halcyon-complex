@@ -1,0 +1,44 @@
+# The Rosemaw's three prompts, all answered: a breath held, a shove, and pulling free after one is missed.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+play right
+summon halcyon:rosemaw ~ ~ ~8 {Rotation:[180f,0f]}
+look 180 0
+until BREATHE 500
+wait 10
+look 0 0
+until OPEN 100
+wait 5
+log
+until WILT 200
+log
+until LEAVE 100
+log
+kill @e[type=halcyon:rosemaw]
+wait 10
+tp @s ~ ~ ~ 180 0
+summon halcyon:rosemaw ~ ~ ~8 {Rotation:[180f,0f]}
+play wrong
+until BREATHE 400
+wait 10
+look 0 0
+until HOLD 300
+play right
+log
+until WILT 120
+log
+quit

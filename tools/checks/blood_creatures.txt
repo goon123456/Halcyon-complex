@@ -1,0 +1,104 @@
+# Every creature shot in front of a wall: the moment, the wounds, and what is left of it.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+fill ~-30 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-30 200 ~6 ~20 205 ~6 smooth_quartz
+fill ~-30 199 ~-14 ~20 199 ~20 polished_diorite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 6000
+summon halcyon:echo ~ ~ ~4.6 {NoAI:1b,Rotation:[180f,0f],Tags:["a"]}
+gun tacz:ak47
+wait 30
+fire CHEST 14
+wait 1
+shot echo_1
+fire HEAD 6
+wait 60
+shot echo_2
+log
+kill @e[tag=a]
+wait 90
+shot echo_3
+kill @e[type=item]
+tp @e[tag=a] ~ 0 ~-60
+wait 5
+tp @s ~-6 ~ ~ 0 5
+wait 10
+summon halcyon:viper ~ ~ ~4.2 {NoAI:1b,Rotation:[180f,0f],Pose:"REAR",Tags:["a"]}
+gun tacz:ak47
+wait 30
+fire CHEST 14
+wait 1
+shot viper_1
+fire HEAD 6
+wait 60
+shot viper_2
+log
+kill @e[tag=a]
+wait 90
+shot viper_3
+kill @e[type=item]
+tp @e[tag=a] ~ 0 ~-60
+wait 5
+tp @s ~-6 ~ ~ 0 5
+wait 10
+summon halcyon:moth ~ ~ ~4.6 {NoAI:1b,Rotation:[180f,0f],Tags:["a"]}
+gun tacz:ak47
+wait 30
+fire CHEST 14
+wait 1
+shot moth_1
+fire HEAD 6
+wait 60
+shot moth_2
+log
+kill @e[tag=a]
+wait 90
+shot moth_3
+kill @e[type=item]
+tp @e[tag=a] ~ 0 ~-60
+wait 5
+tp @s ~-6 ~ ~ 0 5
+wait 10
+summon halcyon:rosemaw ~ ~ ~4.6 {NoAI:1b,Rotation:[180f,0f],Pose:"OPEN",Tags:["a"]}
+gun tacz:ak47
+wait 30
+fire CHEST 14
+wait 1
+shot rosemaw_1
+fire HEAD 6
+wait 60
+shot rosemaw_2
+log
+kill @e[tag=a]
+wait 90
+shot rosemaw_3
+kill @e[type=item]
+tp @e[tag=a] ~ 0 ~-60
+wait 5
+tp @s ~-6 ~ ~ 0 5
+wait 10
+summon halcyon:seeper ~ ~ ~4.4 {NoAI:1b,Rotation:[180f,0f],Tags:["a"]}
+gun tacz:ak47
+wait 30
+fire CHEST 14
+wait 1
+shot seeper_1
+fire HEAD 6
+wait 60
+shot seeper_2
+log
+kill @e[tag=a]
+wait 90
+shot seeper_3
+kill @e[type=item]
+tp @e[tag=a] ~ 0 ~-60
+wait 5
+fps end
+quit

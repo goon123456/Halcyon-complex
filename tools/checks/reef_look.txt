@@ -1,0 +1,29 @@
+# The Reef: what it looks like.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+setblock ~3 ~ ~6 torch
+time set 6000
+effect give @s resistance 1000 4 true
+summon halcyon:reef ~ ~ ~3 {NoAI:1b,Rotation:[180f,0f]}
+wait 40
+shot reef_front
+kill @e[type=halcyon:reef]
+wait 5
+summon halcyon:reef ~ ~ ~3 {NoAI:1b,Rotation:[250f,0f],Pose:"WATCH"}
+time set 18000
+wait 40
+shot reef_watch
+quit

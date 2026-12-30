@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/filing_cabinet"
+    },
+    "facing=east": {
+      "model": "halcyon:block/filing_cabinet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/filing_cabinet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/filing_cabinet",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,75 @@
+# Someone crawling in a duct with a rat in it: bitten, held, gone into, and come out of. Then the same with the rat torn off.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+fill -9 199 0 9 207 26 halcyon:annex_concrete
+fill -8 200 1 8 206 25 minecraft:air
+fill -8 199 1 8 199 25 halcyon:annex_floor
+fill 0 202 8 0 202 24 halcyon:vent_duct
+fill -8 200 8 8 206 8 halcyon:annex_concrete replace air
+setblock 0 202 25 halcyon:annex_concrete
+setblock 0 202 7 halcyon:annex_concrete
+item replace entity @s hotbar.8 with halcyon:flashlight[halcyon:lit=true]
+tp @s 0.5 202.06 9.5 0 6
+wait 30
+gamemode survival @s
+where start
+summon halcyon:vent_rat 0.5 202.07 19.5
+track 10
+until LATCH 400
+wait 12
+shot rat_latch
+execute if entity @e[type=halcyon:vent_rat] run say PASS it has hold of them
+until DIG 100
+wait 10
+shot rat_dig
+until BURROWED 60
+wait 5
+log
+execute unless entity @e[type=halcyon:vent_rat] run say PASS it is gone from the world
+gamemode creative @s
+gamemode survival @s
+tp @s 0.5 200 4.5 0 10
+setblock 0 203 5 halcyon:fluorescent_light[face=ceiling,facing=north]
+hud on
+wait 60
+shot rat_arm1
+wait 40
+shot rat_arm2
+hud off
+view front
+wait 30
+shot rat_under1
+wait 50
+shot rat_under2
+view first
+wait 160
+log
+until dig 200
+shot rat_dig_prompt
+wait 45
+shot rat_burst
+log
+execute if entity @e[type=halcyon:vent_rat] run say PASS it came out again
+wait 20
+log
+kill @e[type=halcyon:vent_rat]
+effect give @s instant_health 1 5
+tp @s 0.5 202.06 9.5 0 6
+wait 30
+play right
+summon halcyon:vent_rat 0.5 202.07 16.5
+until LATCH 400
+wait 70
+log
+execute if entity @e[type=halcyon:vent_rat] run say PASS torn off, and it is still about
+shot rat_off
+quit

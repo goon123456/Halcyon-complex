@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/fluorescent_light"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/fluorescent_light.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/fluorescent_light",
+        "particle": "halcyon:block/fluorescent_light"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "bulb": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/fluorescent_light_off.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/fluorescent_light",
+        "particle": "halcyon:block/fluorescent_light"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

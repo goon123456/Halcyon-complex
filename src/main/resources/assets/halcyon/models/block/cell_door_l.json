@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/cell_door_l.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/cell_door",
+    "particle": "halcyon:block/cell_door"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -69,7 +69,9 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
     }
 
     @Override
-    public void render(Seeper seeper, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+    public void render(Seeper seeper, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int dim) {
+        if (Goggles.thermal()) return; // it is goo, and exactly as cold as the floor: there is nothing for them to see
+        int light = LastMoments.light(seeper, dim);
         SeeperAnimator animator = SeeperAnimator.of(seeper, mesh);
         animator.update(seeper, partial);
         mesh.skin(animator.pose, HERE, UPRIGHT);
@@ -83,9 +85,9 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
         place(v, stack.last().pose(), stack.last().normal());
         stack.popPose();
 
-        boolean around = Senses.heldBy(seeper) && distance(seeper) < 1.3 && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+        boolean around = (LastMoments.inGel() || Senses.heldBy(seeper) && distance(seeper) < 1.3) && Minecraft.getInstance().options.getCameraType().isFirstPerson();
         if (around) light = LightTexture.pack(Math.max(11, LightTexture.block(light)), LightTexture.sky(light)); // so you can see who else is in here
-        boolean pack = ShaderPacks.active() || gelShader == null || InkhoundRenderer.fleshShader == null;
+        boolean pack = ShaderPacks.plain() || gelShader == null || InkhoundRenderer.fleshShader == null;
         if (animator.body > 0.35f) mesh.draw("core", buffers.getBuffer(pack ? CORE_PACK : CORE), light);
         // Red carries how thick the gel is, alpha how much of it is left.
         int alpha = (int) (255 * animator.body), thick = (int) (255 * Mth.lerp(animator.flat, 1f, 0.22f));
@@ -126,7 +128,13 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
         WAITING.clear();
     }
 
-    private static void copyScreen() {
+    /** For shaders that paint in what is behind: samplers 5 and 6, colour and depth. */
+    static void bindBehind() {
+        RenderSystem.setShaderTexture(5, behind.getColorTextureId());
+        RenderSystem.setShaderTexture(6, behind.getDepthTextureId());
+    }
+
+    static void copyScreen() {
         RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
         if (behind == null) {
             behind = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
@@ -139,6 +147,11 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
         GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, behind.frameBufferId);
         GlStateManager._glBlitFrameBuffer(0, 0, main.width, main.height, 0, 0, behind.width, behind.height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
         main.bindWrite(false);
+    }
+
+    @Override
+    protected float getShadowRadius(Seeper seeper) {
+        return Goggles.thermal() ? 0 : super.getShadowRadius(seeper);
     }
 
     @Override
@@ -182,8 +195,7 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
                     .setTextureState(new TextureStateShard(GEL_COLOR, false, false))
                     .setTexturingState(new TexturingStateShard("halcyon_seeper_gel_maps", () -> {
                         RenderSystem.setShaderTexture(3, GEL_NORMAL);
-                        RenderSystem.setShaderTexture(5, behind.getColorTextureId());
-                        RenderSystem.setShaderTexture(6, behind.getDepthTextureId());
+                        bindBehind();
                     }, () -> {}))
                     .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(false));
         }

@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/cell_bars_n.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/cell_bars",
+    "particle": "halcyon:block/cell_bars"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -1,0 +1,54 @@
+# The Viper from start to end: stared down, struck when nobody looks, bitten and held, followed, then wrapped and swallowed. Nothing is answered.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+hud off
+time set 18000
+setblock ~2 ~ ~1 torch
+setblock ~-2 ~ ~4 torch
+play off
+summon halcyon:viper ~ ~ ~7 {Rotation:[180f,0f]}
+watch 60
+log
+shot h_rear
+watch 60
+log
+look 180 0
+until DRAW 100
+look 0 0
+wait 8
+shot h_draw
+until STRIKE 100
+log
+until HOLD 60
+wait 8
+shot h_hold
+log
+until WAIT 200
+wait 30
+log
+shot h_wait
+view back
+until SQUEEZE 1500
+wait 30
+shot h_wrap_out
+view first
+log
+wait 25
+shot h_wrap
+wait 60
+log
+wait 160
+log
+shot h_end
+quit

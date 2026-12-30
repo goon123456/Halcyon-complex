@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/gas_cylinders_0_1_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/gas_cylinders",
+    "particle": "halcyon:block/gas_cylinders"
+  },
+  "render_type": "minecraft:cutout"
+}

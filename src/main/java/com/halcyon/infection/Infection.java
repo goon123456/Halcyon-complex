@@ -1,7 +1,7 @@
 package com.halcyon.infection;
 
 import com.halcyon.Halcyon;
-import com.halcyon.entity.Inkhound;
+import com.halcyon.entity.Outgrowth;
 import com.halcyon.network.InfectionPayload;
 import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModEntities;
@@ -10,7 +10,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -74,16 +73,17 @@ public final class Infection {
     /** The player is gone. Something that remembers them stands up in the same place. */
     public static void turn(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        Inkhound hound = ModEntities.INKHOUND.get().create(level);
-        if (hound != null) {
-            hound.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0f);
-            hound.wasPlayer(player.getGameProfile().getName());
-            level.addFreshEntity(hound);
-            hound.rise();
+        Fits.stop(player);
+        Outgrowth out = ModEntities.OUTGROWTH.get().create(level);
+        if (out != null) { // it is there first, so that their game knows what to wait for
+            out.inside(player);
+            level.addFreshEntity(out);
         }
-        level.playSound(null, player.blockPosition(), ModSounds.TURN.get(), SoundSource.PLAYERS, 1.4f, 1f);
         player.hurt(new DamageSource(level.registryAccess().holderOrThrow(TURNED)), Float.MAX_VALUE);
-        if (player.isAlive()) set(player, 0.9f); // a totem buys a little time
+        if (player.isAlive()) { // a totem buys a little time
+            set(player, 0.9f);
+            if (out != null) out.discard();
+        } else if (out != null) out.comeOut(player);
     }
 
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {

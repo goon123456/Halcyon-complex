@@ -1,0 +1,28 @@
+# Out of a pig, seen from the side, and then answered in time: the first swing has to miss.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 grass_block
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 6000
+play right
+summon halcyon:guise ~ ~ ~4 {Look:{id:"minecraft:pig"},Rotation:[180f,0f]}
+until REVEAL 900
+wait 2
+view back
+wait 8
+shot guise_pig_1
+wait 6
+shot guise_pig_2
+until CHASE 60
+log
+wait 2
+shot guise_pig_3
+quit

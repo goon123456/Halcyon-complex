@@ -1,0 +1,34 @@
+# A wall with a gap one block high between it and the player: does it come through, and does its body follow it?
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 18000
+effect give @s resistance 1000 4 true
+fill ~-20 200 ~6 ~20 203 ~7 polished_andesite
+fill ~ 200 ~6 ~ 200 ~7 air
+setblock ~2 ~ ~4 torch
+summon halcyon:viper ~3 ~ ~13 {Rotation:[180f,0f]}
+wait 20
+look 180 0
+damage @e[type=halcyon:viper,limit=1] 1 minecraft:player_attack by @s
+until STALK 200
+wait 12
+log
+until DRAW 400
+log
+look 0 10
+wait 1
+shot d_through
+until WAIT 200
+log
+quit

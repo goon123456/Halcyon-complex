@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/prison_toilet"
+    },
+    "facing=east": {
+      "model": "halcyon:block/prison_toilet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/prison_toilet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/prison_toilet",
+      "y": 270
+    }
+  }
+}

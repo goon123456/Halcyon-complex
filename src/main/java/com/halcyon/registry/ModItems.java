@@ -1,7 +1,9 @@
 package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
+import com.halcyon.infection.CureItem;
 import com.halcyon.infection.SolventItem;
+import com.halcyon.item.FlashlightItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -15,20 +17,66 @@ public final class ModItems {
 
     public static final DeferredItem<Item> LACQUER_SAMPLE = ITEMS.registerSimpleItem("lacquer_sample", new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<SolventItem> SOLVENT = ITEMS.registerItem("solvent", SolventItem::new, new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<CureItem> CURE = ITEMS.registerItem("cure", CureItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.registerItem("flashlight", FlashlightItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<DeferredSpawnEggItem> INKHOUND_EGG = ITEMS.register("inkhound_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.INKHOUND, 0x0B0B10, 0x7A1714, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SEEPER_EGG = ITEMS.register("seeper_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.SEEPER, 0x1B3E52, 0x6FA6C0, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> MOTH_EGG = ITEMS.register("moth_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.MOTH, 0xCDBBA4, 0x5A3F4C, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> ECHO_EGG = ITEMS.register("echo_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.ECHO, 0x4A3A44, 0x9A4148, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> VIPER_EGG = ITEMS.register("viper_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.VIPER, 0x2C3A20, 0xC4E035, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> ROSEMAW_EGG = ITEMS.register("rosemaw_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.ROSEMAW, 0xC9788A, 0xE8B83A, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> NOCTURNAL_EGG = ITEMS.register("nocturnal_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.NOCTURNAL, 0x0C0E1C, 0x4C5CFF, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> REEF_EGG = ITEMS.register("reef_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.REEF, 0x2C4854, 0xD9583F, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> ANACONDA_EGG = ITEMS.register("anaconda_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.ANACONDA, 0x3A4020, 0xD98A1E, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> GULLET_EGG = ITEMS.register("gullet_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.GULLET, 0x9C5A50, 0x5A0F14, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> GLUTTON_EGG = ITEMS.register("glutton_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.GLUTTON, 0xA58A62, 0xB84A44, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> GUISE_EGG = ITEMS.register("guise_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.GUISE, 0x6E1512, 0xD8CBB4, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> OUTGROWTH_EGG = ITEMS.register("outgrowth_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.OUTGROWTH, 0x8E3A34, 0xD9B79A, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> LIKENESS_EGG = ITEMS.register("likeness_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.LIKENESS, 0xC9B3A0, 0x8E1016, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> VENT_RAT_EGG = ITEMS.register("vent_rat_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.VENT_RAT, 0x3A2E26, 0xC98672, new Item.Properties()));
 
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(INKHOUND_EGG);
             event.accept(SEEPER_EGG);
             event.accept(MOTH_EGG);
+            event.accept(ECHO_EGG);
+            event.accept(VIPER_EGG);
+            event.accept(ROSEMAW_EGG);
+            event.accept(NOCTURNAL_EGG);
+            event.accept(REEF_EGG);
+            event.accept(ANACONDA_EGG);
+            event.accept(GULLET_EGG);
+            event.accept(GLUTTON_EGG);
+            event.accept(GUISE_EGG);
+            event.accept(LIKENESS_EGG);
+            event.accept(OUTGROWTH_EGG);
+            event.accept(VENT_RAT_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(FLASHLIGHT);
+            event.accept(CURE);
+        }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);
     }
 

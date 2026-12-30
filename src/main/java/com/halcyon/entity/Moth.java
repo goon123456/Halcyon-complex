@@ -1,5 +1,9 @@
 package com.halcyon.entity;
 
+import com.halcyon.blood.Blood;
+import com.halcyon.compat.GasMask;
+import com.halcyon.hunt.Prompts;
+import com.halcyon.hunt.Pursuit;
 import com.halcyon.infection.Infection;
 import com.halcyon.network.PinPayload;
 import com.halcyon.registry.ModParticles;
@@ -10,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -59,6 +62,7 @@ public class Moth extends Monster {
     /** With this much of its wings shot away it can no longer vanish. */
     public static final float TATTERED = 0.75f;
     private static final float HEIGHT = 2.0f;
+    private static final float GRIP = 28;
     private static final int HUG_CLOSES = 13, HOLD_TICKS = 100, VEIL_TICKS = 20, GONE_TICKS = 110;
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Moth.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> WINGS = SynchedEntityData.defineId(Moth.class, EntityDataSerializers.FLOAT);
@@ -66,7 +70,6 @@ public class Moth extends Monster {
     private final MothPart[] parts;
     private int stateTicks, lostSight, quiet, watched;
     private int hugCooldown, veilCooldown, flinchCooldown, speakCooldown = 200, flutter;
-    private int lastStruggle;
     private float grip, sting;
     @Nullable private Vec3 heard, hiding, cloud;
     private int cloudTicks;
@@ -100,7 +103,7 @@ public class Moth extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 90).add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.FOLLOW_RANGE, 40)
+                .add(Attributes.MAX_HEALTH, 160).add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.FOLLOW_RANGE, 40)
                 .add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 0.4).add(Attributes.SAFE_FALL_DISTANCE, 512);
     }
 
@@ -198,6 +201,7 @@ public class Moth extends Monster {
         int light = level().getMaxLocalRawBrightness(BlockPos.containing(p.getEyePosition()));
         for (InteractionHand hand : InteractionHand.values())
             if (p.getItemInHand(hand).getItem() instanceof BlockItem item) light = Math.max(light, item.getBlock().defaultBlockState().getLightEmission());
+        if (p.getData(com.halcyon.registry.ModAttachments.SHINING)) light = Math.max(light, 14);
         return Math.min(light, 15) / 15f;
     }
 
@@ -365,7 +369,7 @@ public class Moth extends Monster {
                 return;
             }
             if (hugCooldown > 0 && d < 6) getNavigation().stop(); // not yet
-            else go(target.position(), sees && d < 6 ? 1.25 : 1.0);
+            else go(Pursuit.cutOff(Moth.this, target, 5.4), Pursuit.pace(Moth.this, target, 5.4));
         }
 
         /** Being looked at. It stands with its wings closed and waits, and if that takes too long it leaves. */
@@ -374,16 +378,17 @@ public class Moth extends Monster {
             getLookControl().setLookAt(target, 6, 20);
             faceTarget(target, 3);
             watched = watchedBy(target) ? watched + 1 : Math.max(0, watched - 4);
-            if (watched > 110 && canVeil()) enter(State.VEIL);
+            if (watched > 60 && canVeil()) enter(State.VEIL);
             else if (stateTicks > 8 && watched == 0 || gap(target) < 3 || watched > 160) enter(State.STALK);
         }
 
         private void hug(LivingEntity target) {
             getNavigation().stop();
+            if (stateTicks < HUG_CLOSES + 5) Pursuit.press(Moth.this, target, 0.5);
             if (stateTicks < HUG_CLOSES) faceTarget(target, 14);
             if (stateTicks == HUG_CLOSES - 3) {
-                Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
-                setDeltaMovement(to.normalize().scale(Math.min(0.55, 0.12 + to.length() * 0.18)).add(0, getDeltaMovement().y, 0));
+                Vec3 to = Pursuit.ahead(target, 4).subtract(position()).multiply(1, 0, 1);
+                setDeltaMovement(to.normalize().scale(Mth.clamp((to.length() - 0.8) * 0.45, 0, 0.62)).add(0, getDeltaMovement().y, 0));
                 hasImpulse = true;
             }
             if (stateTicks >= HUG_CLOSES && stateTicks < HUG_CLOSES + 5 && gap(target) < 0.95 && Math.abs(target.getY() - getY()) < 1.3 && ahead(target)) {
@@ -408,7 +413,7 @@ public class Moth extends Monster {
             setYBodyRot(getYRot());
             setYHeadRot(getYRot());
             target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
-            if (stateTicks % 10 == 0 && target instanceof ServerPlayer player) Infection.add(player, 0.02f);
+            if (stateTicks % 10 == 0 && target instanceof ServerPlayer player && !GasMask.filters(player)) Infection.add(player, 0.02f);
             if (stateTicks % 4 == 0) dust(ModParticles.MOTE.get(), target.getX(), target.getY() + 1.5, target.getZ(), 3, 0.35, 0.3, 0);
         }
 
@@ -479,17 +484,18 @@ public class Moth extends Monster {
     }
 
     private void take(LivingEntity target) {
-        grip = 28;
+        grip = GRIP;
         enter(State.HOLD);
         if (target instanceof ServerPlayer player) {
             player.stopSleeping();
             player.stopUsingItem();
             PacketDistributor.sendToPlayer(player, new PinPayload(getId()));
-            player.displayClientMessage(Component.translatable("halcyon.struggle", Component.keybind("key.jump")), true);
+            Prompts.mash(player, this, Prompts.Action.JUMP, "loose", () -> 1 - grip / GRIP, () -> grip -= 2);
         }
     }
 
     private void letGo(LivingEntity target) {
+        Prompts.cancel(this);
         if (state() == State.HOLD && target instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new PinPayload(-1));
     }
 
@@ -500,13 +506,6 @@ public class Moth extends Monster {
         setDeltaMovement(dir.x * -0.3, 0.12, dir.z * -0.3);
         dust(ModParticles.HAZE.get(), target.getX(), target.getY() + 1.2, target.getZ(), 4, 0.4, 0.4, 0.01);
         enter(tornWings() < TATTERED ? State.VEIL : State.STALK);
-    }
-
-    /** The player inside is fighting. Called for each press, so it is limited here. */
-    public void struggle(ServerPlayer player) {
-        if (state() != State.HOLD || getTarget() != player || lastStruggle + 2 > tickCount) return;
-        lastStruggle = Math.max(lastStruggle + 2, tickCount - 8); // a few late ones may arrive together
-        grip -= 2f;
     }
 
     private void maybeSpeak(LivingEntity target) {
@@ -549,6 +548,7 @@ public class Moth extends Monster {
         Vec3 at = center(zone);
         if (zone == Zone.WING) entityData.set(WINGS, Math.min(1, tornWings() + damage / 70f));
         dust(ModParticles.MOTE.get(), at.x, at.y, at.z, zone == Zone.WING ? 14 : 9, 0.15, 0.15, 0.06);
+        Blood.aim(this, at, from, dir, zone == Zone.WING ? 0 : 0.4f); // there is not much left in it
         return zone;
     }
 
@@ -628,7 +628,7 @@ public class Moth extends Monster {
             cloudTicks--;
             if (cloudTicks % 6 == 0) dust(ModParticles.HAZE.get(), cloud.x, cloud.y, cloud.z, 1, 0.9, 0.6, 0.005);
             if (cloudTicks % 10 == 0) for (Player p : level().players())
-                if (p instanceof ServerPlayer player && player.isAlive() && player.getEyePosition().distanceToSqr(cloud) < 2.4 * 2.4) Infection.add(player, 0.004f);
+                if (p instanceof ServerPlayer player && player.isAlive() && player.getEyePosition().distanceToSqr(cloud) < 2.4 * 2.4 && !GasMask.filters(player)) Infection.add(player, 0.004f);
         }
     }
 

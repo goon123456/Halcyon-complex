@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "S": {
+      "item": "halcyon:steel_pipe"
+    }
+  },
+  "result": {
+    "id": "halcyon:gas_cylinders",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/steel_table"
+    },
+    "facing=east": {
+      "model": "halcyon:block/steel_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/steel_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/steel_table",
+      "y": 270
+    }
+  }
+}

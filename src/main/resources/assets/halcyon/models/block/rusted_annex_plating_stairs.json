@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "halcyon:block/rusted_annex_plating",
+    "top": "halcyon:block/rusted_annex_plating",
+    "side": "halcyon:block/rusted_annex_plating"
+  }
+}

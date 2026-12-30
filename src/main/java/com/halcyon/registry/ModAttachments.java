@@ -15,5 +15,20 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Float>> INFECTION = ATTACHMENTS.register("infection",
             () -> AttachmentType.builder(() -> 0f).serialize(Codec.FLOAT).build());
 
+    /** Until when somebody is pushing their way into a duct, in game time. */
+    public static final Supplier<AttachmentType<Long>> PUSHING_IN = ATTACHMENTS.register("pushing_in", () -> AttachmentType.builder(() -> 0L).build());
+
+    /** Whether a flashlight they carry is on. Everyone near is told. */
+    public static final Supplier<AttachmentType<Boolean>> SHINING = ATTACHMENTS.register("shining",
+            () -> AttachmentType.builder(() -> false).sync(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
+
+    /** When the rat under somebody's skin comes out again, in game time. 0 for no rat. */
+    public static final Supplier<AttachmentType<Long>> RAT_OUT = ATTACHMENTS.register("rat_out",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+
+    /** Which fit somebody is having, in the lowest three bits, and above them the game time at which it began. See infection/Fits.java. */
+    public static final Supplier<AttachmentType<Long>> FIT = ATTACHMENTS.register("fit",
+            () -> AttachmentType.builder(() -> 0L).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+
     private ModAttachments() {}
 }

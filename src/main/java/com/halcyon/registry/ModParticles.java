@@ -15,5 +15,8 @@ public final class ModParticles {
     /** A soft bank of dust. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HAZE = PARTICLES.register("haze", () -> new SimpleParticleType(false));
 
+    /** Something that came off a Rosemaw. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> PETAL = PARTICLES.register("petal", () -> new SimpleParticleType(false));
+
     private ModParticles() {}
 }

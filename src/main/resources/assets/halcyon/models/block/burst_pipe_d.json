@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/burst_pipe_d.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/burst_pipe",
+    "particle": "halcyon:block/burst_pipe"
+  },
+  "render_type": "minecraft:cutout"
+}

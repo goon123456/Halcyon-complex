@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB",
+    " P "
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:glass_bottle"
+    },
+    "P": {
+      "item": "halcyon:steel_pipe"
+    }
+  },
+  "result": {
+    "id": "halcyon:lab_glassware",
+    "count": 1
+  }
+}

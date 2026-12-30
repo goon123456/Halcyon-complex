@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/waste_drum"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/waste_drum.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/waste_drum",
+        "particle": "halcyon:block/waste_drum"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "pool": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/waste_drum_pool.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/waste_drum",
+        "particle": "halcyon:block/waste_drum"
+      },
+      "render_type": "minecraft:translucent"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/surgical_tray.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/surgical_tray",
+    "particle": "halcyon:block/surgical_tray"
+  },
+  "render_type": "minecraft:cutout"
+}

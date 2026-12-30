@@ -1,0 +1,161 @@
+# The blast door, worked from the console and by redstone, and a corridor of pipes, crates and racks. Written by deco_rooms.py.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+effect give @s resistance 1000 4 true
+fill -5 199 0 5 205 13 halcyon:stained_annex_concrete
+fill -4 200 1 4 204 12 minecraft:air
+fill -4 199 1 4 199 12 halcyon:annex_concrete
+fill -4 205 1 4 205 12 halcyon:annex_concrete
+fill -5 201 0 5 201 13 halcyon:hazard_concrete replace halcyon:stained_annex_concrete
+fill -1 199 1 1 199 12 halcyon:annex_grate
+fill -1 198 1 1 198 12 halcyon:rusted_annex_plating
+fill -5 199 13 5 205 21 halcyon:stained_annex_concrete
+fill -4 200 14 4 204 20 minecraft:air
+fill -4 199 14 4 199 20 halcyon:annex_plating
+fill -4 205 14 4 205 20 halcyon:rusted_annex_plating
+setblock -1 200 13 halcyon:blast_door[facing=north,cell=0]
+setblock 0 200 13 halcyon:blast_door[facing=north,cell=1]
+setblock 1 200 13 halcyon:blast_door[facing=north,cell=2]
+setblock -1 201 13 halcyon:blast_door[facing=north,cell=3]
+setblock 0 201 13 halcyon:blast_door[facing=north,cell=4]
+setblock 1 201 13 halcyon:blast_door[facing=north,cell=5]
+setblock -1 202 13 halcyon:blast_door[facing=north,cell=6]
+setblock 0 202 13 halcyon:blast_door[facing=north,cell=7]
+setblock 1 202 13 halcyon:blast_door[facing=north,cell=8]
+setblock 3 200 11 halcyon:control_console[facing=north]
+setblock -3 203 12 halcyon:alarm_light[face=wall,facing=north]
+setblock 3 203 12 halcyon:alarm_light[face=wall,facing=north]
+setblock 0 204 4 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock 0 204 9 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock 0 204 17 halcyon:flickering_fluorescent_light[face=ceiling,facing=east]
+setblock -2 204 4 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock -2 204 7 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock -2 204 11 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock 3 204 4 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock 3 204 7 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock 3 204 11 halcyon:fluorescent_light[face=ceiling,facing=east]
+setblock -4 203 1 halcyon:steel_pipe
+setblock -4 202 1 halcyon:rusted_pipe
+setblock -4 203 2 halcyon:steel_pipe
+setblock -4 202 2 halcyon:rusted_pipe
+setblock -4 203 3 halcyon:steel_pipe
+setblock -4 202 3 halcyon:rusted_pipe
+setblock -4 203 4 halcyon:steel_pipe
+setblock -4 202 4 halcyon:rusted_pipe
+setblock -4 203 5 halcyon:steel_pipe
+setblock -4 202 5 halcyon:rusted_pipe
+setblock -4 203 6 halcyon:steel_pipe
+setblock -4 202 6 halcyon:rusted_pipe
+setblock -4 203 7 halcyon:steel_pipe
+setblock -4 202 7 halcyon:rusted_pipe
+setblock -4 203 8 halcyon:steel_pipe
+setblock -4 202 8 halcyon:rusted_pipe
+setblock -4 203 9 halcyon:steel_pipe
+setblock -4 202 9 halcyon:rusted_pipe
+setblock -4 203 10 halcyon:steel_pipe
+setblock -4 202 10 halcyon:rusted_pipe
+setblock -4 203 11 halcyon:steel_pipe
+setblock -4 202 11 halcyon:rusted_pipe
+setblock -4 203 12 halcyon:steel_pipe
+setblock -4 202 12 halcyon:rusted_pipe
+setblock -4 202 6 halcyon:steel_pipe
+setblock -4 201 6 halcyon:steel_pipe
+setblock -4 200 6 halcyon:steel_pipe
+setblock -4 203 9 halcyon:burst_pipe
+setblock -4 200 11 halcyon:supply_crate[facing=east]
+setblock -4 200 9 halcyon:specimen_crate[facing=east]
+setblock -4 200 10 halcyon:supply_crate[facing=east]
+setblock -4 201 10 halcyon:supply_crate[facing=east]
+setblock 4 200 8 halcyon:filing_cabinet[facing=west]
+setblock 4 200 6 halcyon:server_rack[facing=west,cell=0]
+setblock 4 201 6 halcyon:server_rack[facing=west,cell=1]
+setblock 4 200 5 halcyon:server_rack[facing=west,cell=0]
+setblock 4 201 5 halcyon:server_rack[facing=west,cell=1]
+setblock 4 202 3 halcyon:vent_cover[face=wall,facing=west]
+setblock 4 202 8 halcyon:annex_sign[facing=west,sign=5]
+setblock 4 201 9 halcyon:annex_sign[facing=west,sign=3]
+setblock 0 200 16 halcyon:body_bag[facing=north,cell=0]
+setblock 0 200 17 halcyon:body_bag[facing=north,cell=1]
+setblock 2 199 16 halcyon:flesh_block
+setblock 2 200 19 halcyon:flesh_growth[down=true,south=true]
+setblock -2 200 19 halcyon:lacquer_growth[down=true,south=true]
+setblock -3 200 20 halcyon:lacquer_growth[down=true,south=true]
+setblock 1 200 18 halcyon:lacquer_growth[down=true]
+wait 60
+tp @s 0.5 200 1.4 0 0
+wait 25
+shot deco_blast
+tp @s 1.2 200 9.6 -40 25
+wait 25
+shot deco_console
+tp @s -0.6 200 7.6 62 5
+wait 25
+shot deco_crates
+gamemode survival @s
+tp @s 3.5 200 9.6 0 35
+wait 10
+use 2
+wait 24
+tp @s 0.5 200 7.5 0 -2
+wait 12
+shot deco_blast_moving
+wait 60
+execute if block 0 201 13 halcyon:blast_door[open=true] run say PASS console opened the blast door
+shot deco_blast_open
+wait 14
+shot deco_blast_open2
+key forward on
+wait 60
+key forward off
+execute if entity @s[z=14,dz=8] run say PASS walked through the blast door
+tp @s 0.5 200 6.5 0 0
+setblock -1 200 12 redstone_block
+wait 5
+setblock -1 200 12 air
+wait 95
+execute if block 0 200 13 halcyon:blast_door[open=false] run say PASS losing the signal shut the blast door
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+wait 9
+execute if block -3 203 12 halcyon:alarm_light[lit=true] run say PASS the alarm light comes on
+execute if block -3 203 12 halcyon:alarm_light[lit=false] run say PASS the alarm light goes off
+quit
