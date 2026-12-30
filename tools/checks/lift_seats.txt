@@ -1,0 +1,59 @@
+# The seats in the lift: pressing the button sits everyone down (a short clip), they ride sat, and get up when the doors open.
+# Then a seat used by hand, and getting up from it by sneaking.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 30
+view front
+wait 5
+shot s_00_before
+click
+wait 4
+shot s_01_step
+wait 6
+shot s_02_lowering
+wait 5
+shot s_03_lowering
+wait 12
+where sat
+shot s_04_sat
+view first
+wait 5
+shot s_05_sat_first_person
+key sneak on
+wait 10
+key sneak off
+wait 10
+where still_sat
+wait 460
+where arrived
+view front
+shot s_06_arrived
+wait 80
+where up
+shot s_07_up_again
+tp @s 8.5 100 8.5 90 30
+wait 10
+view first
+tp @s 9.5 100 8.5 -90 40
+wait 10
+click
+wait 40
+where by_hand
+view front
+shot s_08_by_hand
+key sneak on
+wait 5
+key sneak off
+wait 30
+where stood_up
+quit
