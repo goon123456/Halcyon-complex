@@ -16,6 +16,7 @@ in float vertexDistance;
 in vec3 at;
 in float gone;
 in vec2 mark;
+in float frost;
 in vec3 light;
 in float blockLight;
 in vec2 uv;
@@ -51,7 +52,12 @@ void main() {
     albedo = mix(albedo, mix(vec3(0.30, 0.016, 0.014), vec3(0.44, 0.17, 0.09), smoothstep(0.62, 0.8, fine)), raw);
     albedo = mix(albedo, vec3(0.115, 0.003, 0.004), blood * 0.95);
 
-    float wet = max(max(raw, blood), hurt * 0.7), rough = mix(0.8, 0.22, wet), k = rough * rough;
+    // It comes up in crystals, and what is under it goes grey and hard.
+    float grain = melt_noise(at * 26.0) * 0.6 + melt_noise(at * 90.0) * 0.4, spikes = 1.0 - smoothstep(0.0, 0.10, abs(melt_noise(at * 21.0 + 9.0) - 0.5));
+    float iced = frost <= 0.0 ? 0.0 : smoothstep(grain - 0.22, grain + 0.10, frost * 1.35 - 0.12);
+    albedo = mix(albedo, mix(mix(albedo, vec3(grey), 0.45) * vec3(0.55, 0.78, 1.10) + vec3(0.010, 0.030, 0.055), vec3(0.50, 0.68, 0.82), clamp(0.10 + 0.55 * spikes * grain + 0.15 * max(face.y, 0.0), 0.0, 1.0)), iced * 0.95);
+
+    float wet = max(max(max(raw, blood), hurt * 0.7), iced * (0.45 + 0.55 * step(0.62, fine))), rough = mix(0.8, 0.22, wet), k = rough * rough;
     float l0 = max(dot(bump, normalize(Light0_Direction)), 0.0), l1 = max(dot(bump, normalize(Light1_Direction)), 0.0);
     vec3 color = pow(albedo, vec3(1.0 / 2.2)) * min(1.0, (l0 + l1) * 0.6 + 0.4) * lamps;
     vec3 half0 = normalize(normalize(Light0_Direction) + view), half1 = normalize(normalize(Light1_Direction) + view);

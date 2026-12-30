@@ -42,6 +42,15 @@ public final class Stamina {
         return l != null && l.winded;
     }
 
+    /** Something takes it from them. */
+    public static void steal(Player player, float amount) {
+        if (Config.SPRINT_SECONDS.get() <= 0) return;
+        Lungs l = LUNGS.computeIfAbsent(player, p -> new Lungs());
+        l.left = Math.max(0, l.left - amount);
+        l.pause = Math.max(l.pause, PAUSE);
+        if (l.left == 0) l.winded = true;
+    }
+
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) return;
         Lungs l = LUNGS.computeIfAbsent(player, p -> new Lungs());

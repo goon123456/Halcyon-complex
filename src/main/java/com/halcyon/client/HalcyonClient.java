@@ -63,6 +63,7 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.ENDING.get(), EndingRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.VENT_RAT.get(), RatRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.OUTGROWTH.get(), OutgrowthRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.FROST.get(), FrostRenderer::new));
         modBus.addListener(Lump::onLayers);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
@@ -157,6 +158,8 @@ public class HalcyonClient {
                     shader -> EndingRenderer.hideShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("melt"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> EndingRenderer.meltShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("ice"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> FrostRenderer.iceShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("acid"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> Gut.acidShader = shader);
         } catch (IOException e) {

@@ -11,7 +11,9 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.Util;
@@ -36,8 +38,9 @@ import org.joml.Vector3f;
 /** Draws someone's body the way LastMoments has it: their own skin, and as much of what is under it as there is to see. */
 public class EndingRenderer extends EntityRenderer<Ending> {
     static HoundMesh bones;
-    private static HoundMesh flayed, stump;
+    private static HoundMesh flayed, broken, stump;
     private static HoundPose stumpPose;
+    private static final Map<String, int[]> CUTS = new HashMap<>();
     static ShaderInstance hideShader, meltShader;
     private static final Matrix4f HERE = new Matrix4f();
     private static final Matrix3f UPRIGHT = new Matrix3f();
@@ -55,6 +58,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         try {
             bones = HoundMesh.load(context.getResourceManager(), Halcyon.id("creature/bones.hmdl"));
             flayed = HoundMesh.load(context.getResourceManager(), Halcyon.id("creature/flayed.hmdl"));
+            broken = HoundMesh.load(context.getResourceManager(), Halcyon.id("creature/flayed.hmdl"));
             stump = HoundMesh.load(context.getResourceManager(), Halcyon.id("creature/stump.hmdl"));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -63,6 +67,8 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             boolean arms = Math.abs(a.x) > Hide.U * 4 && a.y < Hide.U * 8, other = Math.abs(b.x) > Hide.U * 4 && b.y < Hide.U * 8; // hands were sculpted resting on the hips, and legs on each other
             return arms != other && Math.min(a.y, b.y) < 0.24f || !arms && !other && Math.max(a.y, b.y) < -Hide.U * 4 && a.x * b.x < 0;
         });
+        broken.part((a, b) -> LastMoments.Scene.chunk(a.x, a.y, a.z) != LastMoments.Scene.chunk(b.x, b.y, b.z));
+        CUTS.clear();
         stumpPose = new HoundPose(stump);
         HIDES[0] = HIDES[1] = null;
         for (String name : new String[] {"bones", "flayed", "stump"}) for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/" + name + map), texture(name + map));
@@ -98,7 +104,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             super.render(ending, yaw, partial, stack, buffers, light);
             return;
         }
-        boolean bearing = scene.kind == Kind.BIRTH, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
+        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, bearing = scene.kind == Kind.BIRTH, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
         if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
             robbed = bearing && t >= Ending.TAKE;
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
@@ -106,6 +112,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (melting) scene.run(hide.rest, v, t, false);
                 if (flaying) scene.peel(hide.rest, v, t);
                 if (bearing) scene.swell(hide.rest, v, t);
+                if (smashed) scene.smash(hide.rest, v, t, true, partial);
             });
         }
         if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > Ending.BURST - 4)
@@ -113,6 +120,18 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (melting) scene.run(flayed.made(), v, t, true);
                 if (bearing) scene.swell(flayed.made(), v, t);
             });
+        if (smashed) {
+            flesh(broken, pose, scene.look(t, true), at, buffers, light, headless, v -> scene.smash(broken.made(), v, t, false, partial));
+            VertexConsumer out = buffers.getBuffer(pack ? FLAYED_PACK : FLAYED);
+            float[] made = broken.made();
+            for (String part : Hide.PARTS) {
+                int[] edge = CUTS.computeIfAbsent(part, broken::edges);
+                for (int i = 0; i < edge.length; i += 2) {
+                    int v = edge[i] * 8, piece = LastMoments.Scene.chunk(made[v], made[v + 1], made[v + 2]);
+                    if (scene.now[piece] != null) broken.cap(edge[i], edge[i + 1], view.transformPosition(new Vector3f(scene.now[piece])), out, light, pack ? -1 : 0x00808080, pack ? OverlayTexture.NO_OVERLAY : 30 << 24);
+                }
+            }
+        }
         if (bearing && t > Ending.BURST) {
             bones.skin(pose, view, normal);
             bones.draw("torso", buffers.getBuffer(pack ? BONES_PACK : BONES), light);
@@ -161,6 +180,10 @@ public class EndingRenderer extends EntityRenderer<Ending> {
     }
 
     private static void flesh(HoundPose pose, Hide.Look look, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
+        flesh(flayed, pose, look, at, buffers, light, headless, run);
+    }
+
+    private static void flesh(HoundMesh flayed, HoundPose pose, Hide.Look look, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
         boolean pack = pack();
         flayed.skin(pose, HERE, UPRIGHT);
         run.accept(flayed.skinned());
@@ -289,7 +312,8 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             public int color(float x, float y, float z) {
                 float going = (look.color(x, y, z) >>> 24) / 255f;
                 double n = Math.sin(Math.floor(x * 30) * 12.99 + Math.floor(y * 30) * 78.23 + Math.floor(z * 30) * 37.72) * 43758.5;
-                return going > 0.15 + 0.85 * (n - Math.floor(n)) ? 0 : 0xFFFFFFFF;
+                int ice = look.mark(x, y, z) >>> 24 & 127; // the ordinary look can at least be the right colour
+                return going > 0.15 + 0.85 * (n - Math.floor(n)) ? 0 : 0xFF000000 | 255 - ice * 100 / 127 << 16 | 255 - ice * 60 / 127 << 8 | 255 - ice * 25 / 127;
             }
 
             @Override

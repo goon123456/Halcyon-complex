@@ -19,6 +19,7 @@ in float vertexDistance;
 in vec3 at;
 in float gone;
 in vec2 mark;
+in float frost;
 in vec3 light;
 in float blockLight;
 in vec2 uv;
@@ -67,11 +68,14 @@ void main() {
 
     float ao = map.b;
     float rough = clamp(1.0 - surf.r, 0.06, 1.0);
-    float a = max(rough * rough, 0.012);
     vec3 albedo = pow(base.rgb, vec3(2.2));
     float rim = gone < 0.004 ? 0.0 : smoothstep(0.22, 0.0, left);
     albedo = mix(albedo, vec3(0.10, 0.006, 0.010), rim * 0.8) * (1.0 - 0.35 * gone);
+    float ice = frost * (0.35 + 0.65 * smoothstep(0.35, 0.65, melt_noise(at * 40.0)));
+    albedo = mix(albedo, mix(albedo * vec3(0.85, 0.70, 0.95), vec3(0.55, 0.62, 0.72), 0.45), ice * 0.75);
+    rough = mix(rough, 0.35, ice);
     float f0 = max(surf.g, 0.045);
+    float a = max(rough * rough, 0.012);
     float nv = max(dot(n, view), 0.02);
     float fres = f0 + (1.0 - f0) * pow(1.0 - nv, 5.0);
 
