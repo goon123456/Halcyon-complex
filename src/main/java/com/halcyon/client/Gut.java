@@ -109,7 +109,6 @@ public final class Gut {
         else if (player.isDeadOrDying() && !LastMoments.dying() && linger-- > 0) now = true; // the Ending has not reached us yet
         age = now == in ? age + 1 : 0;
         in = now;
-        if (s != null && s.state() == State.JAWS) mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false); // not how one gets off this
         if (s != null) { // it goes in head first, and there is not much to look at but the way out
             boolean down = s.state() == State.JAWS || s.state() == State.GULP && !in;
             Vec3 to = down ? s.down().yRot(-s.yBodyRot * Mth.DEG_TO_RAD) : Vec3.directionFromRotation(-6, s.yBodyRot + 180);
