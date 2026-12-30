@@ -42,7 +42,7 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
     private static final ResourceLocation COLOR = Halcyon.id("hd/seeper"), NORMAL = Halcyon.id("hd/seeper_n"), SURFACE = Halcyon.id("hd/seeper_s");
     private static final ResourceLocation GEL_COLOR = Halcyon.id("hd/seeper_gel"), GEL_NORMAL = Halcyon.id("hd/seeper_gel_n");
     public static ShaderInstance gelShader;
-    private static final RenderType CORE = Types.core(), CORE_PACK = Types.corePack(), GEL = Types.gel(), GEL_PACK = Types.gelPack(), GEL_WARM = Types.gelWarm();
+    private static final RenderType CORE = Types.core(), CORE_PACK = Types.corePack(), GEL = Types.gel(), GEL_PACK = Types.gelPack();
     private static final Matrix4f HERE = new Matrix4f();
     private static final Matrix3f UPRIGHT = new Matrix3f();
 
@@ -70,6 +70,7 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
 
     @Override
     public void render(Seeper seeper, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int dim) {
+        if (Goggles.thermal()) return; // it is goo, and exactly as cold as the floor: there is nothing for them to see
         int light = LastMoments.light(seeper, dim);
         SeeperAnimator animator = SeeperAnimator.of(seeper, mesh);
         animator.update(seeper, partial);
@@ -91,8 +92,7 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
         // Red carries how thick the gel is, alpha how much of it is left.
         int alpha = (int) (255 * animator.body), thick = (int) (255 * Mth.lerp(animator.flat, 1f, 0.22f));
         if (!around) {
-            if (Goggles.thermal()) mesh.draw("gel", buffers.getBuffer(GEL_WARM), light);
-            else if (pack) mesh.draw("gel", buffers.getBuffer(GEL_PACK), light, alpha << 24 | 0xFFFFFF);
+            if (pack) mesh.draw("gel", buffers.getBuffer(GEL_PACK), light, alpha << 24 | 0xFFFFFF);
             else WAITING.add(new Waiting(mesh, v.clone(), alpha << 24 | thick << 16 | 0xFFFF, light));
         }
         super.render(seeper, yaw, partial, stack, buffers, light);
@@ -150,6 +150,11 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
     }
 
     @Override
+    protected float getShadowRadius(Seeper seeper) {
+        return Goggles.thermal() ? 0 : super.getShadowRadius(seeper);
+    }
+
+    @Override
     protected boolean shouldShowName(Seeper seeper) {
         return false;
     }
@@ -193,13 +198,6 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
                         bindBehind();
                     }, () -> {}))
                     .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(false));
-        }
-
-        /** To thermal goggles it is one warm lump, and not see-through at all. */
-        static RenderType gelWarm() {
-            return make("halcyon_seeper_gel_warm", false, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_SOLID_SHADER)
-                    .setTextureState(new TextureStateShard(GEL_TEXTURE, false, false))
-                    .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true));
         }
 
         static RenderType gelPack() {

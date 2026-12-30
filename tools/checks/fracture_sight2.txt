@@ -1,4 +1,4 @@
-# Fracture Point's goggles (needs -Pfracture). A cow and five of ours in the dark.
+# Fracture Point's goggles (needs -Pfracture). A cow and five of ours (the Seeper among them, which is cold and must not show) in the dark.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false

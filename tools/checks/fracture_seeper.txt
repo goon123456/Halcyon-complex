@@ -1,0 +1,36 @@
+# Fracture Point's goggles (needs -Pfracture). A cow, and a Seeper beside it: cold goo, which thermal must not show.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+gamemode creative @s
+time set 18000
+summon cow ~-2.5 ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:seeper ~1.5 ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 80
+look 0 6
+wait 10
+vision nvg
+wait 25
+shot fp_seeper_nvg
+vision dual_white
+wait 25
+shot fp_seeper_dual_white
+vision thermal
+wait 25
+shot fp_seeper_thermal
+vision thermal_white
+wait 25
+shot fp_seeper_thermal_white
+vision off
+wait 25
+shot fp_seeper_eyes
+quit
