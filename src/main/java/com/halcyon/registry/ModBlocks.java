@@ -130,7 +130,8 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> TILES = cube("annex_tiles", stone()), GRIMY_TILES = cube("grimy_annex_tiles", stone()), BROKEN_TILES = cube("broken_annex_tiles", stone()), BLOODY_TILES = cube("bloody_annex_tiles", stone()),
             FLOOR = cube("annex_floor", stone()), BLOODY_FLOOR = cube("bloody_annex_floor", stone()), DRAIN = cube("floor_drain", stone()), BLOODY_DRAIN = cube("bloody_floor_drain", stone()),
             CONCRETE = cube("annex_concrete", stone()), STAINED_CONCRETE = cube("stained_annex_concrete", stone()), HAZARD_CONCRETE = cube("hazard_concrete", stone()),
-            PLATING = cube("annex_plating", metal()), RUSTED_PLATING = cube("rusted_annex_plating", metal()), DENTED_PLATING = cube("dented_annex_plating", metal()), CEILING = cube("annex_ceiling", stone().strength(1));
+            PLATING = cube("annex_plating", metal()), RUSTED_PLATING = cube("rusted_annex_plating", metal()), DENTED_PLATING = cube("dented_annex_plating", metal()), CEILING = cube("annex_ceiling", stone().strength(1)),
+            ABYSS_ROCK = cube("abyss_rock", stone().mapColor(MapColor.COLOR_BLACK)); // drawn pure black, so no lamp shows where the hole ends
     public static final DeferredBlock<Shaped> GRATE = block("annex_grate", p -> new Shaped(p, box(0, .875, 0, 1, 1, 1)), metal().sound(walk(SoundType.METAL, ModSounds.STEP_GRATE)).noOcclusion());
 
     static {
