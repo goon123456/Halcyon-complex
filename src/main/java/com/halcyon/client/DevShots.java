@@ -41,7 +41,9 @@ final class DevShots {
     private static String until;
     private static boolean shooting, using;
     private static String screen = "none";
-    private static int tracking, tracked;
+    private static int tracking, tracked, spinTicks;
+    private static float spinRight, spinUp;
+    private static long spun;
     private static String play = "off";
     private static int still;
     private static Vec3 froze = Vec3.ZERO;
@@ -58,6 +60,8 @@ final class DevShots {
         NeoForge.EVENT_BUS.addListener(DevShots::tick);
         NeoForge.EVENT_BUS.addListener(DevShots::frame);
         NeoForge.EVENT_BUS.addListener(DevShots::heard);
+        NeoForge.EVENT_BUS.addListener(DevShots::fired);
+        NeoForge.EVENT_BUS.addListener(DevShots::spin);
         net.minecraft.util.TimeSource.NanoTimeSource real = net.minecraft.Util.timeSource;
         net.minecraft.Util.timeSource = () -> film == null ? real.getAsLong() + ahead : filmed;
     }
@@ -139,6 +143,24 @@ final class DevShots {
         double right = flat || to.length() < 0.01 ? 0 : -to.normalize().dot(new net.minecraft.world.phys.Vec3(ear.getLeftVector()));
         heard.println(String.format(java.util.Locale.ROOT, "%d %s %.3f %.3f %.2f %.2f %d %s %d", frames, s.getSound().getLocation(), s.getVolume(), s.getPitch(), flat ? 0 : to.length(), right, s.getSound().getAttenuationDistance(), s.isLooping(), System.identityHashCode(s)));
         if (s.isLooping() || s instanceof net.minecraft.client.resources.sounds.TickableSoundInstance) synchronized (lasting) { lasting.add(s); }
+    }
+
+    /** The head turns with every picture, as with a mouse. */
+    private static void spin(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+        long now = net.minecraft.Util.getNanos();
+        float ticks = Math.min((now - spun) / 5e7f, 3);
+        spun = now;
+        var me = Minecraft.getInstance().player;
+        if (spinTicks <= 0 || me == null) return;
+        me.setYRot(me.getYRot() + spinRight * ticks);
+        me.setXRot(me.getXRot() - spinUp * ticks);
+    }
+
+    /** How far a bullet of a player leaves from where that player looks, in degrees, and from their eyes, in blocks. */
+    private static void fired(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide || !(event.getEntity() instanceof com.tacz.guns.entity.EntityKineticBullet b) || !(b.getOwner() instanceof net.minecraft.world.entity.player.Player p)) return;
+        double off = Math.toDegrees(Math.acos(Math.min(1, b.getDeltaMovement().normalize().dot(p.getLookAngle()))));
+        Halcyon.LOGGER.info("CHECK bullet off {} from {} {}", String.format("%.3f", off), String.format("%.3f", b.position().distanceTo(p.getEyePosition())), GunWeight.report());
     }
 
     /** Answers prompts through the real keyboard handler, so that the whole way there and back is checked. */
@@ -473,6 +495,7 @@ final class DevShots {
             mc.options.keyUse.setDown(--useTicks > 0);
             return;
         }
+        if (spinTicks > 0) spinTicks--;
         if (server.tickRateManager().isSprinting()) return; // "tick sprint N" has to get there first
         if (wait-- > 0) return;
         wait = 0;
@@ -580,6 +603,20 @@ final class DevShots {
                     mc.player.setYRot(mc.player.getYRot() + Float.parseFloat(w[1].split(" ")[0]));
                     mc.player.setXRot(Float.parseFloat(w[1].split(" ")[1]));
                 }
+                case "spin" -> { // spin RIGHT UP TICKS: turns the head by so many degrees a tick
+                    String[] by = w[1].split(" ");
+                    spinRight = Float.parseFloat(by[0]);
+                    spinUp = Float.parseFloat(by[1]);
+                    spinTicks = Integer.parseInt(by[2]);
+                }
+                case "gunweight" -> { // gunweight on|off|LABEL: how the gun is held, or whether it has any weight at all
+                    if (w[1].equals("on") || w[1].equals("off")) {
+                        ClientConfig.GUN_LIFT.set(w[1].equals("on"));
+                        ClientConfig.GUN_SWING.set(w[1].equals("on") ? 1.0 : 0.0);
+                    }
+                    Halcyon.LOGGER.info("CHECK gunweight {} {}", w[1], GunWeight.report());
+                }
+                case "sights" -> com.tacz.guns.client.input.AimKey.setControllerAimDown(w[1].equals("on")); // sights on|off: aims down them
                 case "key" -> { // key sneak|sprint|forward|use on|off
                     boolean on = w[1].endsWith(" on");
                     if (w[1].startsWith("use")) {
