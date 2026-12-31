@@ -153,6 +153,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.limb.ArmJar>> ARM_JAR = ENTITIES.register("arm_jar",
             () -> EntityType.Builder.<com.halcyon.limb.ArmJar>of(com.halcyon.limb.ArmJar::new, MobCategory.MISC)
                     .sized(0.52f, 1.08f).fireImmune().clientTrackingRange(6).updateInterval(20).build("arm_jar"));
+    /** Sits in a safe room and sells things. As wide as a doorway, and it never moves. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Quartermaster>> QUARTERMASTER = ENTITIES.register("quartermaster",
+            () -> EntityType.Builder.of(com.halcyon.entity.Quartermaster::new, MobCategory.MISC)
+                    .sized(1.3f, 2.1f).eyeHeight(1.8f).fireImmune().clientTrackingRange(6).updateInterval(20).build("quartermaster"));
 
     private ModEntities() {}
 }

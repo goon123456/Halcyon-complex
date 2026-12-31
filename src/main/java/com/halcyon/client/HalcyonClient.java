@@ -82,6 +82,7 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.BROOD_MOTHER.get(), BroodMotherRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.CRAWLER.get(), CrawlerRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.BROOD_HOST.get(), HostRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.QUARTERMASTER.get(), QuartermasterRenderer::new));
         modBus.addListener(Lump::onLayers);
         modBus.addListener(DivingGear::onLayers);
         modBus.addListener(DivingGear::onModels);
@@ -157,6 +158,11 @@ public class HalcyonClient {
         });
         NeoForge.EVENT_BUS.addListener(Gut::onPlayer);
         NeoForge.EVENT_BUS.addListener(Gut::onName);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Goop::onHand);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Stall::onHand);
+        NeoForge.EVENT_BUS.addListener(Goop::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Stall::onButton);
+        NeoForge.EVENT_BUS.addListener(Stall::onTick);
         NeoForge.EVENT_BUS.addListener(LodgerView::onTick);
         NeoForge.EVENT_BUS.addListener(LodgerView::onCamera);
         NeoForge.EVENT_BUS.addListener(LodgerView::onHand);

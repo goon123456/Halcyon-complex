@@ -1981,5 +1981,63 @@
       "halcyon:host_burst1",
       "halcyon:host_burst2"
     ]
+  },
+  "quartermaster.breath": {
+    "subtitle": "subtitles.halcyon.quartermaster.breath",
+    "sounds": [
+      "halcyon:quartermaster_breath1",
+      "halcyon:quartermaster_breath2",
+      "halcyon:quartermaster_breath3"
+    ]
+  },
+  "quartermaster.greet": {
+    "subtitle": "subtitles.halcyon.quartermaster.greet",
+    "sounds": [
+      "halcyon:quartermaster_greet1",
+      "halcyon:quartermaster_greet2",
+      "halcyon:quartermaster_greet3"
+    ]
+  },
+  "quartermaster.give": {
+    "subtitle": "subtitles.halcyon.quartermaster.give",
+    "sounds": [
+      "halcyon:quartermaster_give1",
+      "halcyon:quartermaster_give2"
+    ]
+  },
+  "quartermaster.eat": {
+    "subtitle": "subtitles.halcyon.quartermaster.eat",
+    "sounds": [
+      "halcyon:quartermaster_eat1",
+      "halcyon:quartermaster_eat2"
+    ]
+  },
+  "goop.wipe": {
+    "subtitle": "subtitles.halcyon.goop.wipe",
+    "sounds": [
+      "halcyon:goop_wipe1",
+      "halcyon:goop_wipe2"
+    ]
+  },
+  "goop.flick": {
+    "subtitle": "subtitles.halcyon.goop.flick",
+    "sounds": [
+      "halcyon:goop_flick1",
+      "halcyon:goop_flick2"
+    ]
+  },
+  "quartermaster.no": {
+    "subtitle": "subtitles.halcyon.quartermaster.no",
+    "sounds": [
+      "halcyon:quartermaster_no1",
+      "halcyon:quartermaster_no2"
+    ]
+  },
+  "quartermaster.hurt": {
+    "subtitle": "subtitles.halcyon.quartermaster.hurt",
+    "sounds": [
+      "halcyon:quartermaster_hurt1",
+      "halcyon:quartermaster_hurt2"
+    ]
   }
 }

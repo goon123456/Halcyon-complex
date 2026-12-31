@@ -37,6 +37,9 @@ public final class ModAttachments {
     /** Whether the Surgeon has their other arm. Everyone near is told. Saved with the player, and not kept when they die. See limb/Arms.java. */
     public static final Supplier<AttachmentType<Boolean>> ARM_LOST = ATTACHMENTS.register("arm_lost",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).sync(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
+    /** What the Quartermaster owes somebody for scrap. Their own, and dying does not lose it. */
+    public static final Supplier<AttachmentType<Integer>> POINTS = ATTACHMENTS.register("points",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
 
     private ModAttachments() {}
 }

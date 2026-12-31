@@ -543,6 +543,24 @@ final class DevShots {
                     if (mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer();
                     else if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen) mc.setScreen(null);
                 }
+                case "talk" -> { // right-click the nearest Quartermaster. "talk hit" strikes it instead
+                    mc.level.getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, mc.player.getBoundingBox().inflate(6)).stream().findFirst().ifPresent(q -> {
+                        if (w.length > 1) mc.gameMode.attack(mc.player, q);
+                        else mc.gameMode.interact(mc.player, q, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    });
+                }
+                case "shop" -> server.execute(() -> { // shop: a line about what the nearest one has
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    for (var q : me.level().getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, me.getBoundingBox().inflate(32)))
+                        Halcyon.LOGGER.info("CHECK shop open {} cowers {} at {} yaw {} points {} {}", q.opened(), q.cowers(), q.position(), q.getYRot(), me.getData(com.halcyon.registry.ModAttachments.POINTS), q.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getList("Offers", 10));
+                });
+                case "goopy" -> com.halcyon.entity.Quartermaster.goopy = Float.parseFloat(w[1]); // goopy 0..1: how often what the Quartermaster sells is covered in slime
+                case "mouse" -> { // mouse on|off: the right button itself, as mods get to see it. Says whether one of them took it
+                    boolean took = net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(1, w[1].equals("on") ? 1 : 0, 0);
+                    Halcyon.LOGGER.info("CHECK mouse {} taken {}", w[1], took);
+                }
+                case "aim" -> Stall.aim(w[1]); // aim N|mouth|off: keeps looking at the Quartermaster's Nth thing. "mouse on" then takes it
+                case "closescreen" -> { if (mc.screen != null) mc.screen.onClose(); }
                 case "redraw" -> mc.levelRenderer.allChanged();
                 case "quit" -> mc.stop();
                 default -> server.execute(() -> server.getCommands().performPrefixedCommand(

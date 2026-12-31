@@ -7,6 +7,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_lodger_sounds.py, tools/gen_deco_sounds.py, tools/gen_everyday_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_lodger_sounds.py, tools/gen_quartermaster_sounds.py, tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -53,6 +54,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_SAW = register("surgeon.saw");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARM_KNOCK = register("arm.knock");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARM_SEW = register("arm.sew");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOOP_WIPE = register("goop.wipe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOOP_FLICK = register("goop.flick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_BREATH = register("quartermaster.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_GREET = register("quartermaster.greet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_GIVE = register("quartermaster.give");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_EAT = register("quartermaster.eat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_NO = register("quartermaster.no");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_HURT = register("quartermaster.hurt");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_UNCAP = register("cure.uncap");
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_STAB = register("cure.stab");

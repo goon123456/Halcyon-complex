@@ -85,6 +85,7 @@ public class Halcyon {
         ModParticles.PARTICLES.register(modBus);
         ModAttachments.ATTACHMENTS.register(modBus);
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.minecraft.core.registries.Registries.CHUNK_GENERATOR, id("annex"), () -> com.halcyon.facility.AnnexGenerator.CODEC));
+        modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, id("scrap"), () -> com.halcyon.trade.Scrap.InBoxes.CODEC));
         com.halcyon.facility.SurfaceStructure.TYPES.register(modBus);
         com.halcyon.facility.SurfaceStructure.PIECES.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
@@ -202,6 +203,7 @@ public class Halcyon {
         event.put(ModEntities.CLINGER.get(), com.halcyon.entity.Clinger.createAttributes().build());
         event.put(ModEntities.SURGEON.get(), com.halcyon.entity.Surgeon.createAttributes().build());
         event.put(ModEntities.LODGER.get(), com.halcyon.entity.Lodger.createAttributes().build());
+        event.put(ModEntities.QUARTERMASTER.get(), com.halcyon.entity.Quartermaster.createAttributes().build());
     }
 
     private static void onSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -259,6 +261,10 @@ public class Halcyon {
         registrar.playToServer(com.halcyon.network.RepairTouchPayload.TYPE, com.halcyon.network.RepairTouchPayload.CODEC, com.halcyon.repair.Repairs::onTouch);
         registrar.playToServer(LiftArrivedPayload.TYPE, LiftArrivedPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> Lifts.arrived((net.minecraft.server.level.ServerPlayer) c.player())));
+        registrar.playToClient(com.halcyon.network.ShopPayload.TYPE, com.halcyon.network.ShopPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.Stall.on(p)));
+        registrar.playToClient(com.halcyon.network.GoopPayload.TYPE, com.halcyon.network.GoopPayload.CODEC, (p, c) -> c.enqueueWork(() -> com.halcyon.client.Goop.on(p)));
+        registrar.playToServer(com.halcyon.network.DealPayload.TYPE, com.halcyon.network.DealPayload.CODEC, com.halcyon.entity.Quartermaster::onDeal);
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);
         registrar.playToServer(FlashlightPayload.TYPE, FlashlightPayload.CODEC, FlashlightItem::onKey);

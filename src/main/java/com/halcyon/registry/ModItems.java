@@ -6,6 +6,7 @@ import com.halcyon.infection.SolventItem;
 import com.halcyon.item.FlareItem;
 import com.halcyon.item.FlashlightItem;
 import com.halcyon.item.RadioItem;
+import com.halcyon.trade.Scrap;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -107,6 +108,14 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.CLINGER, 0xB98D84, 0x5B1A1A, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SURGEON_EGG = ITEMS.register("surgeon_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.SURGEON, 0xA88A72, 0x6E8E86, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> QUARTERMASTER_EGG = ITEMS.register("quartermaster_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.QUARTERMASTER, 0xC9A27C, 0x4A5648, new Item.Properties()));
+
+    /** Good for points, see trade/Scrap.java. */
+    public static final java.util.Map<Scrap, DeferredItem<Scrap.Thing>> SCRAP = new java.util.EnumMap<>(Scrap.class);
+    static {
+        for (Scrap s : Scrap.values()) SCRAP.put(s, ITEMS.register(s.id(), () -> new Scrap.Thing(s)));
+    }
 
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
@@ -133,6 +142,7 @@ public final class ModItems {
             event.accept(FATHOM_EGG);
             event.accept(CLINGER_EGG);
             event.accept(SURGEON_EGG);
+            event.accept(QUARTERMASTER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
@@ -155,7 +165,10 @@ public final class ModItems {
             event.accept(TISSUE_SAMPLE);
             event.accept(REACTOR_KEY);
         }
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.accept(LACQUER_SAMPLE);
+            SCRAP.values().forEach(event::accept);
+        }
     }
 
     private ModItems() {}
