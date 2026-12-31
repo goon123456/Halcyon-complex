@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 /**
  * The flooded floor. Every room and hallway of it stands under water to the ceiling; people come down in a dry room above a pool
  * ("dive_station"), take a suit from a locker there, and leave through another pool ("surface_lock"). A few rooms have air under a
- * raised piece of ceiling, with somewhere to fill a tank. Whoever lays the floor out floods its hallways with {@link #flood(Canvas)}.
+ * raised piece of ceiling, with somewhere to fill a tank. The floors call {@link #dress} for every piece of the floor named {@link #FLOOR}, which lets the water in.
  */
 public final class Deep {
     public static final Canvas.Look HALL = new Canvas.Look(ModBlocks.GRIMY_TILES, ModBlocks.RUSTED_PLATING, ModBlocks.HAZARD_CONCRETE, ModBlocks.GRIMY_TILES, ModBlocks.BROKEN_TILES, ModBlocks.STAINED_CONCRETE, .4f),
@@ -46,6 +46,60 @@ public final class Deep {
         return c;
     }
 
+    /** Says how high the water stands in a room, for dress() to fill it once everything is in. */
+    private static Canvas line(Canvas c, int top) {
+        c.marks.add(new Canvas.Mark("waterline", new BlockPos(0, top, 0)));
+        return c;
+    }
+
+    private static final java.util.Set<String> DRY = java.util.Set.of("arrival", "elevator");
+
+    /** Tells the floors what is ours: the rooms by their names, who lives in the water, and the water itself. */
+    public static void join() {
+        Guests.ROOMS.put("dive_station", Deep::diveStation);
+        Guests.ROOMS.put("surface_lock", Deep::surfaceLock);
+        Guests.ROOMS.put("flooded_dorms", Deep::dorms);
+        Guests.ROOMS.put("flooded_lab", Deep::lab);
+        Guests.ROOMS.put("flooded_store", Deep::store);
+        Guests.ROOMS.put("air_bell", Deep::airBell);
+        Guests.ROOMS.put("cistern", Deep::cistern);
+        Guests.ROOMS.put("sump", Deep::sump);
+        Guests.DRESS.put(FLOOR, Deep::dress);
+        Guests.RESIDENTS.put(FLOOR, java.util.List.<java.util.function.Supplier<? extends net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>>>of(
+                com.halcyon.registry.ModEntities.CLINGER, com.halcyon.registry.ModEntities.CLINGER, com.halcyon.registry.ModEntities.CLINGER, com.halcyon.registry.ModEntities.FATHOM));
+    }
+
+    /** The floor this is for, by the name the floors give it. */
+    public static final String FLOOR = "Waterworks";
+
+    /**
+     * Every room and hallway of the flooded floor comes through here when all else is in it. The rooms with the elevators stay dry behind a
+     * skin over each of their doorways, and the one people arrive in has the lockers; everything else fills with water, to its own line.
+     */
+    public static void dress(String name, Canvas c) {
+        if (!DRY.contains(name)) {
+            int top = c.h;
+            for (Canvas.Mark mark : c.marks) if (mark.kind().equals("waterline")) top = mark.at().getY();
+            flood(c, top);
+            return;
+        }
+        for (Canvas.Way way : c.ways) {
+            int[] out = c.on(way.side(), way.along(), -1);
+            if (c.at(out[0], 1, out[1]) instanceof BlockState s && s.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) continue; // walled up
+            for (int i = -1; i <= 1; i++) for (int y = 0; y < 3; y++) {
+                int[] p = c.on(way.side(), way.along() + i, 0);
+                if (c.free(p[0], y, p[1])) c.put(p[0], y, p[1], ModBlocks.CAUL.get().defaultBlockState().setValue(com.halcyon.deco.Caul.AXIS, way.side().getClockWise().getAxis()));
+            }
+        }
+        if (!name.equals("arrival")) return;
+        for (int x : new int[] {0, c.w - 1}) {
+            Direction in = x == 0 ? EAST : WEST;
+            for (int z = 3; z <= 6; z++) if (c.free(x, 0, z) && c.free(x, 1, z)) c.tall(ModBlocks.DIVE_LOCKER, x, 0, z, in);
+            if (c.free(x, 0, c.d - 6) && c.free(x, 1, c.d - 6)) c.tall(ModBlocks.DIVE_RACK, x, 0, c.d - 6, in);
+            if (c.free(x, 1, c.d - 5)) c.prop(ModBlocks.AIR_STATION, x, 1, c.d - 5, in);
+        }
+    }
+
     /** What grows down here, and gives a little light. */
     private static void weed(Canvas c, int pickles, int grass) {
         for (int i = 0; i < pickles + grass; i++) {
@@ -66,7 +120,7 @@ public final class Deep {
         c.put(x1, ceiling + 1, (z0 + z1) / 2, ModBlocks.BLOODY_HANDPRINTS.get().defaultBlockState().setValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(EAST), true));
     }
 
-    /** A dry deck over a flooded room, with a pool in it, and the block of wall that an elevator is cut into. */
+    /** A dry deck over a flooded room, with a pool in it. */
     private static Canvas pool(Canvas c, int px0, int pz0, int px1, int pz1) {
         int mid = c.w / 2;
         c.fill(0, DECK_AT, 0, c.w - 1, DECK_AT, c.d - 1, ModBlocks.PLATING);
@@ -75,10 +129,7 @@ public final class Deep {
             for (int x = -1; x <= c.w; x++) for (int z : new int[] {-1, c.d}) c.wall(DECK, x, y, z, y - DECK_AT);
         }
         for (int x = px0 - 1; x <= px1 + 1; x++) for (int z = pz0 - 1; z <= pz1 + 1; z++) c.put(x, DECK_AT, z, x < px0 || x > px1 || z < pz0 || z > pz1 ? ModBlocks.HAZARD_CONCRETE.get().defaultBlockState() : Canvas.AIR);
-        c.fill(mid - 4, 0, 0, mid + 4, c.h - 1, 7, ModBlocks.CONCRETE); // the elevator's: seven wide, deep and high from two under the deck, behind a wall
-        c.fill(mid - 1, DECK_AT + 1, 7, mid + 1, DECK_AT + 3, 7, ModBlocks.PLATING);
-        c.marks.add(new Canvas.Mark("elevator", new BlockPos(mid, DECK_AT + 1, 8)));
-        flood(c, DECK_AT + 1);
+        line(c, DECK_AT + 1);
         for (int x = px0; x <= px1; x += px1 - px0) for (int y = DECK_AT - 3; y <= DECK_AT; y++) c.put(x, y, pz0, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, SOUTH).setValue(net.minecraft.world.level.block.LadderBlock.WATERLOGGED, true));
         for (int x = px0; x <= px1; x += px1 - px0) for (int y = DECK_AT - 3; y <= DECK_AT; y++) c.put(x, y, pz0 - 1, ModBlocks.PLATING);
         for (int x = 2; x < c.w - 1; x += 4) for (int z = 10; z < c.d - 1; z += 4) if (c.free(x, c.h - 1, z)) c.on(ModBlocks.FLUORESCENT_LIGHT, x, c.h - 1, z, AttachFace.CEILING, EAST);
@@ -142,7 +193,7 @@ public final class Deep {
         c.lamps(4, 5, 4, EAST);
         c.grow(ModBlocks.FLESH_GROWTH, 24, 10, 5, 2);
         weed(c, 5, 10);
-        return flood(c);
+        return line(c, c.h);
     }
 
     /** Specimen tanks, most of them open. */
@@ -160,7 +211,7 @@ public final class Deep {
         c.lamps(5, 5, 4, EAST);
         c.grow(ModBlocks.LACQUER_GROWTH, 30, 10, 9, 2);
         weed(c, 8, 6);
-        return flood(c);
+        return line(c, c.h);
     }
 
     /** Shelves and crates. Whatever is in them is still good. */
@@ -174,7 +225,7 @@ public final class Deep {
         c.lamps(5, 5, 4, EAST);
         c.grow(ModBlocks.BLOOD_SPLATTER, 14, 7, 8, 2);
         weed(c, 5, 6);
-        return flood(c);
+        return line(c, c.h);
     }
 
     /** A small room where the ceiling still holds a bubble of the old air. */
@@ -184,7 +235,7 @@ public final class Deep {
         c.prop(ModBlocks.WASTE_DRUM, 10, 0, 7, WEST);
         c.flat(ModBlocks.BODY_BAG, 8, 0, 3, WEST);
         weed(c, 6, 8);
-        flood(c, 5);
+        line(c, 5);
         pocket(c, 3, 3, 7, 7, 5);
         return c;
     }
@@ -208,7 +259,7 @@ public final class Deep {
         }
         c.grow(ModBlocks.FLESH_GROWTH, 60, 12, 10, 5);
         weed(c, 16, 0);
-        flood(c, 8);
+        line(c, 8);
         pocket(c, 18, 14, 23, 19, 8);
         return c;
     }
@@ -229,6 +280,6 @@ public final class Deep {
         c.prop(ModBlocks.FUSE_BOX, 16, 1, 6, WEST);
         c.lamps(5, 5, 4, EAST);
         c.grow(ModBlocks.LACQUER_GROWTH, 30, 8, 6, 3);
-        return flood(c);
+        return line(c, c.h);
     }
 }

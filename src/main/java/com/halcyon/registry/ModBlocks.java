@@ -95,6 +95,8 @@ public final class ModBlocks {
     /** At the way into flooded parts: a set of suit, tank and knife for whoever opens it, and somewhere to fill the tank again. */
     public static final DeferredBlock<com.halcyon.deco.DiveLocker> DIVE_LOCKER = block("dive_locker", p -> new com.halcyon.deco.DiveLocker(p, box(.04, 0, .1, .96, 1, .98), box(.04, 0, .1, .96, .98, .98)), metal().noOcclusion().lightLevel(s -> 3));
     public static final DeferredBlock<com.halcyon.deco.DiveRack> DIVE_RACK = block("dive_rack", p -> new com.halcyon.deco.DiveRack(p, box(.04, .08, .8, .96, 1, 1), box(.04, 0, .8, .96, .94, 1)), metal().noOcclusion());
+    public static final DeferredBlock<com.halcyon.deco.Caul> CAUL = block("caul", com.halcyon.deco.Caul::new, Properties.of().mapColor(MapColor.COLOR_PINK).noCollission().forceSolidOn().noOcclusion().strength(30, 1200)
+            .sound(SoundType.HONEY_BLOCK).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
     public static final DeferredBlock<com.halcyon.deco.AirStation> AIR_STATION = block("air_station", p -> new com.halcyon.deco.AirStation(p, box(.1, .05, .55, .9, .98, 1)), metal().noOcclusion().lightLevel(s -> 5));
 
     // ---- the cells

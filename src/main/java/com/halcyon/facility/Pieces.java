@@ -76,14 +76,14 @@ public final class Pieces {
         ALL.put("shrine", Works::shrine);
         ALL.put("vault", Works::vault);
         halls("deep_", Deep.HALL); // the flooded floor: whoever lays it out floods these with Deep.flood
-        ALL.put("dive_station", Deep::diveStation);
-        ALL.put("surface_lock", Deep::surfaceLock);
-        ALL.put("flooded_dorms", Deep::dorms);
-        ALL.put("flooded_lab", Deep::lab);
-        ALL.put("flooded_store", Deep::store);
-        ALL.put("air_bell", Deep::airBell);
-        ALL.put("cistern", Deep::cistern);
-        ALL.put("sump", Deep::sump);
+        ALL.put("dive_station", r -> wet(Deep.diveStation(r)));
+        ALL.put("surface_lock", r -> wet(Deep.surfaceLock(r)));
+        ALL.put("flooded_dorms", r -> wet(Deep.dorms(r)));
+        ALL.put("flooded_lab", r -> wet(Deep.lab(r)));
+        ALL.put("flooded_store", r -> wet(Deep.store(r)));
+        ALL.put("air_bell", r -> wet(Deep.airBell(r)));
+        ALL.put("cistern", r -> wet(Deep.cistern(r)));
+        ALL.put("sump", r -> wet(Deep.sump(r)));
         ALL.put("cavern", Core::cavern);
         ALL.put("pool", Core::pool);
         ALL.put("hoard", Core::hoard);
@@ -99,6 +99,9 @@ public final class Pieces {
     public static Canvas make(String name, long seed) {
         return ALL.get(name).apply(RandomSource.create(seed));
     }
+
+    /** A room of the flooded floor with its water in, as the floor would have it. */
+    private static Canvas wet(Canvas c) { Deep.dress("", c); return c; }
 
     private Pieces() {}
 }

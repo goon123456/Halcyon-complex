@@ -61,4 +61,11 @@ band(0, 0, 32, 16, pad, .25); band(8, 8, 16, 16, (.02, .02, .022), .1)          
 im[48*S:64*S, 0:16*S, 3] = 0; im[48*S:64*S, 48*S:64*S, 3] = 0; im[0:16*S, 32*S:64*S, 3] = 0
 p = os.path.join(D, "../src/main/resources/assets/halcyon/textures/models/armor"); os.makedirs(p, exist_ok=True)
 for name in ("diving_layer_1", "diving_layer_2"): Image.fromarray((np.clip(im, 0, 1)*255+.5).astype(np.uint8)).save(os.path.join(p, name+".png"))
+# ---- the caul: a skin over a doorway, thin enough to see light through, with what feeds it
+g = np.random.default_rng(9); k = 128; a = blur(g.standard_normal((k, k)), 9, mode="wrap"); a /= np.abs(a).max(); b = blur(g.standard_normal((k, k)), 3, mode="wrap"); b /= np.abs(b).max()
+vein = np.clip(1-np.abs(a)*9, 0, 1)**2+.6*np.clip(1-np.abs(b)*7, 0, 1)**3*(np.abs(a) < .35); vein = np.clip(vein, 0, 1)
+skin = np.array([.66, .47, .43])*(.85+.25*blur(g.random((k, k)), 5, mode="wrap")[..., None]+.06*g.random((k, k))[..., None]); col = skin*(1-vein[..., None])+np.array([.30, .05, .07])*vein[..., None]
+yy, xx = np.mgrid[0:k, 0:k]/(k-1); rim = np.clip(1-np.minimum(np.minimum(xx, 1-xx), np.minimum(yy, 1-yy))*7, 0, 1); col = col*(1-.45*rim[..., None])
+al = np.clip(.70+.28*vein+.25*rim, 0, 1)
+Image.fromarray((np.clip(np.dstack([col, al]), 0, 1)*255+.5).astype(np.uint8)).save(os.path.join(D, "../src/main/resources/assets/halcyon/textures/block/caul.png"))
 print("done")

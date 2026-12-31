@@ -58,8 +58,6 @@ public final class Underground {
                 if (tries > 200) throw new IllegalStateException("No layout for floor " + i + " of " + seed);
             }
             floor.paint(Theme.of(i).hall);
-            java.util.function.BiConsumer<String, Canvas> dress = Guests.DRESS.get(Theme.of(i).name);
-            if (dress != null) for (Floor.Piece p : floor.pieces()) dress.accept(p.name(), p.canvas());
             floors.add(floor);
             for (Floor.Piece p : floor.pieces()) {
                 pieces.add(p);
@@ -73,6 +71,10 @@ public final class Underground {
             }
         }
         things = new Furnishing(this, RandomSource.create(random.nextLong()));
+        for (int i = 0; i < floors.size(); i++) { // last of all, so that water and webs come over what the floor's things put in
+            java.util.function.BiConsumer<String, Canvas> dress = Guests.DRESS.get(Theme.of(i).name);
+            if (dress != null) for (Floor.Piece p : floors.get(i).pieces()) dress.accept(p.name(), p.canvas());
+        }
     }
 
     /** The middle of the car in a room that says where its elevator is: four behind the mark, which is in front of its doorway to the south. */
