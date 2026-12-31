@@ -125,6 +125,9 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> QUARTERMASTER_EGG = ITEMS.register("quartermaster_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.QUARTERMASTER, 0xC9A27C, 0x4A5648, new Item.Properties()));
 
+    /** A piece of paper to take off a wall, read and pin up again. */
+    public static final DeferredItem<com.halcyon.lore.NoteItem> NOTE = ITEMS.registerItem("note", com.halcyon.lore.NoteItem::new, new Item.Properties().stacksTo(1));
+
     /** Good for points, see trade/Scrap.java. */
     public static final java.util.Map<Scrap, DeferredItem<Scrap.Thing>> SCRAP = new java.util.EnumMap<>(Scrap.class);
     static {
@@ -196,6 +199,7 @@ public final class ModItems {
             event.accept(WARDEN_KEYS);
             event.accept(FUEL_CAN);
             event.accept(BLAST_CHARGE);
+            for (com.halcyon.lore.Notes note : com.halcyon.lore.Notes.values()) if (note.written() && !note.scratched()) event.accept(com.halcyon.lore.NoteItem.of(note.id()));
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(LACQUER_SAMPLE);

@@ -88,6 +88,10 @@
     {
       "id": "halcyon:operating_table",
       "required": false
+    },
+    {
+      "id": "halcyon:note",
+      "required": false
     }
   ]
 }
