@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_lodger_sounds.py, tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_lodger_sounds.py, tools/gen_deco_sounds.py, tools/gen_everyday_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -136,6 +136,25 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_GOOD = register("prompt.good");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_BAD = register("prompt.bad");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_KICK = register("prompt.kick");
+
+    // everyday sounds, cut from public domain recordings: tools/everyday_sounds.md
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_HARD = register("step.hard");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_METAL = register("step.metal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_GRATE = register("step.grate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_FLESH = register("step.flesh");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_WOOD = register("step.wood");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_OPEN = register("locker.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_CLOSE = register("locker.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRATE_OPEN = register("crate.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRATE_CLOSE = register("crate.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CASE_OPEN = register("case.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CASE_CLOSE = register("case.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRAWER_OPEN = register("drawer.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRAWER_CLOSE = register("drawer.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_DOOR_OPEN = register("door.annex_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_DOOR_CLOSE = register("door.annex_close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VALVE = register("valve");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SWITCH = register("switch");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> LAB_DOOR = register("door.lab");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR = register("door.blast");
