@@ -6,8 +6,6 @@ def loop(name, x, s, over, peak):                                      # its end
     k = np.linspace(0,1,N(over)); x = np.asarray(x[:N(s+over)], float).copy(); x[:N(over)] = x[:N(over)]*np.sin(k*np.pi/2)+x[N(s):N(s)+N(over)]*np.cos(k*np.pi/2); x = x[:N(s)]; x = x/np.abs(x).max()*peak; f = f"{TMP}/{name}.wav"
     with wave.open(f, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((x*32767).astype("<i2").tobytes())
     subprocess.run(["ffmpeg","-y","-loglevel","error","-i",f,"-ac","1","-c:a","libvorbis","-q:a","5",f"{OUT}/{name}.ogg"], check=True)
-# a klaxon: a motor drags a toothed wheel over a steel plate, faster and then slower again
-d = .62; t = T(d); u = t/d; f = np.interp(u, [0,.10,.30,.62,1], [120,250,345,335,215]); ph = np.cumsum(f)/SR; teeth = np.maximum(0, np.sin(2*np.pi*ph))**6*2-.6+.35*signal.sawtooth(2*np.pi*ph*2.01,.2); x = np.tanh(bp(teeth*(1+.12*np.sin(2*np.pi*31*t)),300,5200)*2.6)+.5*np.tanh(bp(teeth,780,1500)*3)+.25*np.tanh(bp(teeth,2100,2900)*3); save("annex_klaxon", room((x+bp(noise(d),1500,6000)*.06)*env(d,.03,.14), .45, 1.1, 3000), .92, 1.2)
 # rock moving, steel giving way in the distance
 s = 9.; t = T(s); low = lp(noise(s),75)*(1+.5*smooth(s,2))*5+bp(noise(s),70,260)*(.6+.4*smooth(s,5))*1.1+.35*sweep(31+4*smooth(s,1)); groan = sum(np.pad(at(throat(1.7,f,[0,.25,-.2],.5,[(180,1),(420,.6),(900,.3)],.1)*env(1.7,.5,.8)*.55, a), (0,N(s)))[:N(s)] for f, a in ((47,1.1),(58,4.0),(41,5.7))); loop("annex_rumble", np.tanh((low+groan)*.5), 8., 1., .75)
 for i in range(2):

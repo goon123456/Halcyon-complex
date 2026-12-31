@@ -79,6 +79,7 @@ public final class Meltdown {
         quake = 30;
         someoneOut = false;
         Lifts.get(server).setDirty();
+        Ruin.blackout(server, shaft.id, shaft.epoch);
         for (ServerPlayer player : below(server)) {
             count(player);
             sound(player, ModSounds.ANNEX_BLAST.get(), 0.55f, 1.35f);

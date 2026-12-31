@@ -42,16 +42,19 @@ shot race_02_begun
 look 90 4
 wait 60
 shot race_03
-halcyon annex go reactor 0
-wait 60
-halcyon annex power
-wait 90
+# the reactor was the power: every lamp has to be out by now (log: all dead, power false), also on a floor that nobody was on
+halcyon annex lamps
+halcyon annex go halls 3
+wait 100
+halcyon annex lamps
 shot race_04_hall
 look 90 0
 wait 40
 shot race_05_hall
 wait 60
 shot race_06_hall
+# back to the floor that the car has come to
+halcyon annex go reactor 0
 wait 320
 tp @s 8.5 100 0.5 0 0
 wait 100
