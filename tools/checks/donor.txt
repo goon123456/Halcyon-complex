@@ -1,0 +1,73 @@
+# The machines that run on blood, on their floors: the wrong blood clots, the right one fills it, a bag does as well, and a friend can finish it.
+wait 40
+gamerule doMobSpawning false
+gamerule naturalRegeneration false
+gamerule sendCommandFeedback false
+gamemode survival @s
+effect give @s minecraft:night_vision 900 0 true
+halcyon blood_type 7
+halcyon annex go vein 0
+wait 160
+shot d_idle
+key use on
+wait 9
+shot d_coming
+wait 14
+shot d_in
+wait 22
+shot d_chokes
+view back
+wait 4
+shot d_behind
+view first
+wait 40
+shot d_wrong
+key use off
+wait 10
+shot d_card
+halcyon blood_type 0
+key use on
+wait 100
+key use off
+wait 5
+shot d_dry
+effect clear @s
+effect give @s minecraft:night_vision 900 0 true
+effect give @s minecraft:instant_health 1 5 true
+wait 20
+key use on
+wait 60
+shot d_right
+wait 90
+key use off
+wait 20
+shot d_full
+wait 10
+halcyon annex go card 0
+wait 60
+shot d_clue
+halcyon annex go card 1
+wait 60
+shot d_clue2
+effect give @s minecraft:instant_health 1 5 true
+item replace entity @s weapon.mainhand with halcyon:blood_bag[halcyon:blood=0] 4
+halcyon annex go vein 1
+wait 160
+shot d_bag0
+key use on
+wait 30
+shot d_bag
+key use off
+wait 60
+item replace entity @s weapon.mainhand with air
+friend 0 0
+wait 5
+friend donor in
+tp @s ^-1.7 ^ ^-0.3
+turn 50 8
+wait 40
+shot d_friend
+friend donor out
+wait 15
+friend off
+quit

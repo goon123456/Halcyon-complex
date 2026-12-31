@@ -856,5 +856,9 @@
   "subtitles.halcyon.dog.bark": "A dog barks",
   "subtitles.halcyon.dog.growl": "A dog growls",
   "subtitles.halcyon.dog.hurt": "A dog yelps",
-  "subtitles.halcyon.dog.bite": "Teeth go in"
+  "subtitles.halcyon.dog.bite": "Teeth go in",
+  "block.halcyon.donor_panel": "Donor Station",
+  "block.halcyon.blood_card": "Blood Card",
+  "item.halcyon.blood_bag": "Blood Bag",
+  "item.halcyon.blood_bag.of": "Blood Bag (%s)"
 }

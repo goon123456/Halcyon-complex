@@ -223,6 +223,7 @@ public final class HalcyonCommand {
                 .then(arm())
                 .then(pieces())
                 .then(repairs())
+                .then(Commands.literal("blood_type").then(Commands.argument("kind", IntegerArgumentType.integer(0, 7)).executes(c -> { com.halcyon.donor.BloodType.set(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "kind")); return 1; }))) // see donor/BloodType.java
                 .then(Commands.literal("annex") // checks for the layouts: walks through many of them, or writes one down to draw a map of
                         .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.test(IntegerArgumentType.getInteger(c, "layouts")))))
                         .then(Commands.literal("race").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.race(IntegerArgumentType.getInteger(c, "layouts")))))

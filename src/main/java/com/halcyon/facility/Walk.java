@@ -147,6 +147,7 @@ public final class Walk {
             boolean ready = got == jobs.size() && (!theme.wired || have.contains("power" + floor));
             if (theme.wants != null) ready &= have.stream().filter(h -> h.startsWith(theme.wants + "#")).count() >= theme.many; // all of what they want put in has been found
             if (theme.mode == Theme.Mode.CODE) ready &= things.clues.stream().filter(t -> t.floor() == floor && touched(t.at())).count() == theme.many; // what the dials have to show can be read
+            if (theme.kind.equals(Tasks.VEIN)) ready &= things.clues.stream().filter(t -> t.floor() == floor && touched(t.at())).count() == Furnishing.CARDS && things.finds.stream().filter(f -> f.floor() == floor && f.item().equals("blood_bag") && touched(f.at())).count() == theme.many + 2;
             int expected = switch (theme.mode) { case NONE -> 0; case SAMPLE -> 2; case KEYS -> 1; default -> theme.many; };
             if (theme.mode != Theme.Mode.NONE && (theme.mode == Theme.Mode.SAMPLE ? jobs.size() >= expected : jobs.size() == expected) && ready) more |= have.add("task" + floor);
         }
@@ -309,10 +310,12 @@ public final class Walk {
             player.teleportTo(level, Underground.middleX(id) + feet.x, Underground.LEVEL, Underground.middleZ(epoch) + feet.z, (float) Math.toDegrees(Math.atan2(-look.x, look.z)), (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
             return 1;
         }
-        if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump") || name.equals("note")) {
+        if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump") || name.equals("note") || name.equals("card") || name.equals("vein")) {
             List<BlockPos> all = new ArrayList<>();
             if (name.equals("find")) for (Furnishing.Find f : u.things.finds) { all.add(f.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK find {} is {} on floor {}", which, f.item(), f.floor()); }
             else if (name.equals("note")) all.addAll(u.things.notes);
+            else if (name.equals("vein")) u.things.jobs.stream().filter(t -> t.kind().equals(Tasks.VEIN)).forEach(t -> all.add(t.at()));
+            else if (name.equals("card")) u.things.clues.stream().filter(t -> t.kind().equals("card")).forEach(t -> all.add(t.at()));
             else if (name.equals("breaker")) all.addAll(java.util.Arrays.asList(u.things.breakers));
             else if (name.equals("reactor")) all.add(u.things.reactor);
             else if (name.equals("pump")) for (int bit : u.things.order) u.things.jobs.stream().filter(t -> t.kind().equals("pump") && t.bit() == bit).forEach(t -> all.add(t.at())); // in the order they want

@@ -53,6 +53,8 @@ public final class ModItems {
     public static final DeferredItem<Item> FORKLIFT_BATTERY = ITEMS.registerSimpleItem("forklift_battery", new Item.Properties().stacksTo(1)), SURGICAL_PASS = ITEMS.registerSimpleItem("surgical_pass", new Item.Properties().stacksTo(1)),
             WARDEN_KEYS = ITEMS.registerSimpleItem("warden_keys", new Item.Properties().stacksTo(1)), FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(4)),
             BLAST_CHARGE = ITEMS.registerSimpleItem("blast_charge", new Item.Properties().stacksTo(4));
+    /** For the machines that run on blood, see com.halcyon.donor. */
+    public static final DeferredItem<com.halcyon.donor.BloodBag> BLOOD_BAG = ITEMS.registerItem("blood_bag", com.halcyon.donor.BloodBag::new, new Item.Properties().stacksTo(4));
     /** To patch somebody up without a table, see entity/Fallen.java. */
     public static final DeferredItem<Item> TRAUMA_KIT = ITEMS.registerSimpleItem("trauma_kit", new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
