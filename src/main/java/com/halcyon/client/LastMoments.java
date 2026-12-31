@@ -1337,7 +1337,7 @@ public final class LastMoments {
                 look = ahead.add(down.scale(-0.45)).normalize();
             }
             Sickness.pour(from, look, now, Ending.SURGES, true);
-            for (int at : Ending.PIECES) if (now == at) Gobbets.spit(from, look.scale(0.20), at);
+            if (!Filters.vomit()) for (int at : Ending.PIECES) if (now == at) Gobbets.spit(from, look.scale(0.20), at);
             if (now != Ending.BURST) return;
             for (int i = 0; i < 16; i++) Gobbets.spit(ending.out(0.08 * Mth.sin(i * 2.4f), 0.72 + 0.02 * (i % 5), 0.08), ending.out(0.12 * Mth.sin(i * 1.7f), 0.08 + 0.05 * (i % 4), 0.10 + 0.035 * (i % 5)).subtract(ending.position()), i);
         }
