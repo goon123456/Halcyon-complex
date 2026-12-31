@@ -1,0 +1,18 @@
+# Vasko's ID card lies beside the way into the Core's shelter, and can be picked up and looked at.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+effect give @s night_vision infinite 0 true
+halcyon annex go note 8
+wait 260
+halcyon annex power
+wait 100
+shot card_floor
+click
+wait 30
+bag taken
+look 0 50
+wait 30
+shot card_hand
+quit

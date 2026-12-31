@@ -38,3 +38,29 @@ for name, args in dict(clean=((.86, .85, .81), .4), greasy=((.83, .77, .64), 1, 
         for row in range(5, 24, 3): small[row, 3:3 + rng.integers(10, 17), :3] = (62, 58, 60)
         icon = np.zeros((32, 32, 4), "uint8"); icon[2:30, 5:27] = small
         Image.fromarray(icon).save("src/main/resources/assets/halcyon/textures/item/note.png", optimize=True)
+
+# ---- the card: worn plastic with a clip hole, a red band and a picture somebody scratched the face out of
+from PIL import ImageDraw, ImageFilter
+CW, CH = 416, 262
+mask = Image.new("L", (CW, CH), 0); d = ImageDraw.Draw(mask)
+d.rounded_rectangle((0, 0, CW - 1, CH - 1), 20, fill=255); d.rounded_rectangle((180, 10, 236, 22), 6, fill=0)
+im = Image.new("RGB", (CW, CH), (212, 211, 203)); d = ImageDraw.Draw(im)
+d.rectangle((0, 32, CW, 70), fill=(122, 26, 22))
+for i in range(5): d.rectangle((182, 196 + 11 * i, 182 + int(rng.integers(90, 200)), 200 + 11 * i), fill=(150, 149, 144))
+face = Image.new("RGB", (130, 158), (148, 156, 160)); f = ImageDraw.Draw(face)
+f.ellipse((6, 112, 124, 230), fill=(196, 198, 196)); f.polygon(((52, 114), (78, 114), (65, 150)), fill=(60, 66, 80))
+f.rectangle((54, 88, 76, 120), fill=(168, 136, 116)); f.ellipse((34, 20, 96, 84), fill=(52, 42, 38)); f.ellipse((40, 30, 90, 104), fill=(184, 150, 128)); f.pieslice((36, 20, 94, 80), 180, 360, fill=(52, 42, 38))
+face = face.filter(ImageFilter.GaussianBlur(2.2)); f = ImageDraw.Draw(face)
+for _ in range(46):
+    x, y, a = rng.uniform(34, 96), rng.uniform(34, 98), rng.normal(-.7, .35); l = rng.uniform(14, 40)
+    f.line((x - l * np.cos(a), y - l * np.sin(a), x + l * np.cos(a), y + l * np.sin(a)), fill=tuple(int(v) for v in rng.integers(205, 236, 1).repeat(3)), width=int(rng.integers(1, 4)))
+im.paste(face, (24, 86)); d.rectangle((24, 86, 153, 243), outline=(90, 90, 88), width=2)
+a = np.asarray(im).astype(float) / 255
+grime = np.asarray(Image.fromarray(noise(22)).resize((CW, CH))); a *= (1 - .16 * np.clip(grime, 0, 1))[..., None] * (1 + .02 * rng.standard_normal((CH, CW)))[..., None]
+im = Image.fromarray((np.clip(a, 0, 1) * 255).astype("uint8")); d = ImageDraw.Draw(im)
+for _ in range(16):
+    x, y, t, l = rng.uniform(0, CW), rng.uniform(0, CH), rng.uniform(0, 3.1), rng.uniform(15, 80)
+    d.line((x, y, x + l * np.cos(t), y + l * np.sin(t)), fill=(186, 185, 178), width=1)
+im.putalpha(mask); im.save("src/main/resources/assets/halcyon/textures/note/card.png", optimize=True)
+icon = Image.new("RGBA", (32, 32)); icon.paste(im.resize((28, 18), Image.LANCZOS), (2, 7)); icon.putalpha(icon.getchannel("A").point(lambda v: 255 if v > 100 else 0))
+icon.save("src/main/resources/assets/halcyon/textures/item/note_id_card.png", optimize=True)
