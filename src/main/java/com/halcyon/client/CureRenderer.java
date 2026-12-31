@@ -156,7 +156,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
         boolean right = (who.getMainArm() == HumanoidArm.RIGHT) == (who.getUsedItemHand() == InteractionHand.MAIN_HAND);
         ModelPart hold = right ? model.rightArm : model.leftArm, other = right ? model.leftArm : model.rightArm;
         if (AdrenalineItem.uses(who)) {
-            over(model, hold, other, right ? 1 : -1, t);
+            over(model, who, hold, other, right ? 1 : -1, t);
             return;
         }
         float s = right ? 1 : -1, out = ramp(t, CureItem.PULL, CureItem.LENGTH), up = ramp(t, 0, 7) * (1 - out), raise = ramp(t, 17, 24) * (1 - ramp(t, CureItem.STAB - 3, CureItem.STAB)), reach = ramp(t, 3, 9) * (1 - ramp(t, 14, 19)), arm = ramp(t, 18, 25) * (1 - out);
@@ -172,29 +172,47 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
         model.hat.copyFrom(model.head);
     }
 
-    /** On their knees over somebody: up with both hands, and down. */
-    private static void over(HumanoidModel<?> model, ModelPart hold, ModelPart other, float s, float t) {
+    /** How high above their own feet the skin is that it goes into. Kept, because afterwards nobody lies there any more. */
+    private static final java.util.Map<LivingEntity, Float> HEIGHT = new java.util.WeakHashMap<>();
+    /** In blocks: from the shoulder to the grip, from the grip to the point of the needle, and from the shoulder to the middle. */
+    private static final float ARM_LONG = 0.586f, POINT = 0.19f, SHOULDER = 0.293f;
+
+    /** Beside somebody, on their knees if that one is on the floor: up with both hands, and down. The needle ends up where it does in their own eyes. */
+    private static void over(HumanoidModel<?> model, LivingEntity who, ModelPart hold, ModelPart other, float s, float t) {
+        Bound on = AdrenalineItem.target(who);
+        if (on != null) HEIGHT.put(who, (float) (on.getY() + SKIN - who.getY()));
+        float high = HEIGHT.getOrDefault(who, SKIN), knees = high < 0.6f ? 1 : 0;
         float out = ramp(t, CureItem.PULL + 2, CureItem.LENGTH), k = ramp(t, 0, 9) * (1 - out), raise = ramp(t, 17, 24) * (1 - ramp(t, CureItem.STAB - 3, CureItem.STAB)), cap = ramp(t, 3, 9) * (1 - ramp(t, 14, 19)), both = ramp(t, 18, 24);
-        float shake = t > CureItem.STAB && t < CureItem.PULL ? 0.02f * Mth.sin(t * 2.6f) : 0;
-        model.body.xRot = 0.55f * k;
-        model.body.y += 7.5f * k;
-        model.head.y += 8 * k;
-        model.head.xRot = Mth.lerp(k, model.head.xRot, 0.75f);
+        float shake = t > CureItem.STAB && t < CureItem.PULL ? 0.02f * Mth.sin(t * 2.6f) : 0, down = 11 * knees + 1.4f * (1 - knees), ahead = knees > 0 ? 5.5f : 3;
+        model.body.xRot = Mth.lerp(k, model.body.xRot, 0.88f * knees + 0.25f * (1 - knees));
+        model.body.y += (down - 1.1f) * k;
+        model.body.z -= ahead * k;
+        model.head.y += (down - 0.6f) * k;
+        model.head.z -= ahead * k;
+        model.head.xRot = Mth.lerp(k, model.head.xRot, 0.85f);
+        model.head.yRot = Mth.lerp(k, model.head.yRot, 0);
         model.hat.copyFrom(model.head);
-        for (ModelPart arm : new ModelPart[] {hold, other}) arm.y += 8.6f * k;
-        for (ModelPart leg : new ModelPart[] {model.rightLeg, model.leftLeg}) { // folded under them
+        for (ModelPart arm : new ModelPart[] {hold, other}) {
+            arm.y += down * k;
+            arm.z -= ahead * k;
+        }
+        if (knees > 0) for (ModelPart leg : new ModelPart[] {model.rightLeg, model.leftLeg}) { // folded under them
             boolean up = leg == model.leftLeg == s > 0;
             leg.xRot = Mth.lerp(k, leg.xRot, up ? -0.95f : 1.1f);
             leg.yRot = Mth.lerp(k, leg.yRot, 0);
             leg.y += (up ? 5 : 6.4f) * k;
-            leg.z += 6 * k;
+            leg.z += 4 * k;
         }
-        hold.xRot = Mth.lerp(k, hold.xRot, -0.95f) - 1.35f * raise + shake;
-        hold.yRot = Mth.lerp(k, hold.yRot, -0.42f * s);
+        // how far the arm has to come up for the point to be on the skin, and how far in for it to be in the middle
+        float drop = (22 - down) / 16 * 0.9375f - high, long_ = Mth.sqrt(ARM_LONG * ARM_LONG + POINT * POINT);
+        float bend = (float) (Math.atan2(POINT, ARM_LONG) + Math.acos(Mth.clamp(drop / long_, -1, 1)));
+        float reach = Math.max(SHOULDER, ARM_LONG * Mth.sin(bend) - POINT * Mth.cos(bend)), in = (float) Math.asin(SHOULDER / reach);
+        hold.xRot = Mth.lerp(k, hold.xRot, -bend) - 1.0f * raise + shake;
+        hold.yRot = Mth.lerp(k, hold.yRot, -in * s);
         hold.zRot = Mth.lerp(k, hold.zRot, 0);
         float with = Math.max(cap, both) * k;
-        other.xRot = Mth.lerp(with, other.xRot, cap > both ? -1.25f : -0.95f) - 1.35f * raise + shake;
-        other.yRot = Mth.lerp(with, other.yRot, (cap > both ? 0.65f : 0.42f) * s);
+        other.xRot = Mth.lerp(with, other.xRot, cap > both ? -1.25f : -bend - 0.12f) - 1.0f * raise + shake;
+        other.yRot = Mth.lerp(with, other.yRot, (cap > both ? 0.65f : in * 0.85f) * s);
         other.zRot = Mth.lerp(with, other.zRot, 0);
     }
 
@@ -204,35 +222,59 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
         return AdrenalineItem.uses(who);
     }
 
+    /** Where the skin of their chest is, from the middle of what they lie in: up, and towards their feet. */
+    private static final float SKIN = 0.27f, ALONG = -0.29f;
     /** Where their chest was when it went in, because afterwards they get up. */
     @Nullable private static Vec3 into;
-    private static float fromYaw, fromPitch;
+    /** On which side of them they kneel, or 0 before that is known, and which way they look from there. */
+    private static int side;
+    private static float across, fromYaw, fromPitch;
+
+    /** Next to their chest, on whichever side is nearer and has room for it. Everybody else sees them there too. */
+    private static void beside(LocalPlayer me, float t) {
+        if (!AdrenalineItem.uses(me)) {
+            into = null;
+            side = 0;
+            return;
+        }
+        Bound on = AdrenalineItem.target(me);
+        if (on != null && t < CureItem.DRAINED) {
+            into = on.out(0, SKIN, ALONG);
+            if (side == 0) {
+                fromYaw = me.getYRot();
+                fromPitch = me.getXRot();
+                double left = me.position().subtract(on.position()).yRot(on.getYRot() * Mth.DEG_TO_RAD).x;
+                side = left < 0 ? -1 : 1;
+                if (spot(me, on, side) == null && spot(me, on, -side) != null) side = -side;
+            }
+            across = (float) Mth.wrapDegrees(on.getYRot() + 90 * side);
+            Vec3 to = spot(me, on, side);
+            if (to != null && t < CureItem.STAB) me.move(net.minecraft.world.entity.MoverType.SELF, to.subtract(me.position()).multiply(1, 0, 1).scale(t < 10 ? 0.35 : 1));
+        }
+        if (into == null) return;
+        if (t < 15) {
+            me.setYRot(Mth.approachDegrees(me.getYRot(), across, 25));
+            me.setXRot(Mth.approachDegrees(me.getXRot(), 45, 12));
+        }
+    }
+
+    @Nullable
+    private static Vec3 spot(LocalPlayer me, Bound on, int side) {
+        for (double far = 0.66; far < 1.1; far += 0.06) {
+            Vec3 at = on.out(far * side, 0, ALONG);
+            at = new Vec3(at.x, me.getY(), at.z);
+            if (me.level().noCollision(me, me.getBoundingBox().move(at.subtract(me.position())).deflate(0.01))) return at;
+        }
+        return null;
+    }
 
     /** Down to them, and back up. */
     public static void camera(Entity entity, float partial, Camera now, Torn.Turn view) {
-        if (!(entity instanceof LocalPlayer me) || !AdrenalineItem.uses(me)) {
-            into = null;
-            return;
-        }
-        float t = CureItem.progress(me, partial);
-        Bound on = AdrenalineItem.target(me);
-        if (on != null && t < CureItem.DRAINED) {
-            if (into == null) {
-                fromYaw = me.getViewYRot(partial);
-                fromPitch = me.getViewXRot(partial);
-            }
-            into = on.out(0, 0.27, -0.36);
-        }
-        if (into == null) return;
-        float k = ramp(t, 2, 15) * (1 - ramp(t, CureItem.PULL + 3, CureItem.LENGTH));
-        Vec3 away = now.getPosition().subtract(into).multiply(1, 0, 1);
-        away = away.length() < 0.05 ? Vec3.directionFromRotation(0, fromYaw).reverse() : away.normalize();
-        Vec3 eye = into.add(away.scale(0.62)).add(0, 0.72, 0), to = into.add(0, 0.02, 0).subtract(eye);
-        float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90, pitch = (float) (-Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG);
-        float turned = fromYaw + Mth.wrapDegrees(yaw - fromYaw) * ramp(t, 2, 15); // and that is where they go on looking
-        view.to(now.getPosition().lerp(eye, k), turned, Mth.lerp(k, fromPitch, pitch), 0);
-        me.setYRot(turned);
-        me.setXRot(fromPitch);
+        if (!(entity instanceof LocalPlayer me) || !AdrenalineItem.uses(me) || into == null) return;
+        float t = CureItem.progress(me, partial), k = ramp(t, 2, 15) * (1 - ramp(t, CureItem.PULL + 3, CureItem.LENGTH));
+        Vec3 eye = into.subtract(Vec3.directionFromRotation(0, across).scale(0.44)).add(0, 0.80, 0), to = into.add(0, 0.02, 0).subtract(eye);
+        float pitch = (float) (-Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG);
+        view.to(now.getPosition().lerp(eye, k), fromYaw + Mth.wrapDegrees(across - fromYaw) * ramp(t, 2, 15), Mth.lerp(k, t < 20 ? fromPitch : me.getViewXRot(partial), pitch), 0);
     }
 
     // ------------------------------------------------------------------ what it does to the one using it
@@ -249,6 +291,11 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             return;
         }
         if (mc.isPaused()) return;
+        beside(mc.player, CureItem.progress(mc.player, 1));
+        for (var p : mc.player.clientLevel.players()) if (AdrenalineItem.uses(p) && AdrenalineItem.target(p) instanceof Bound on) { // straight across them, whichever way the head is turned
+            Vec3 way = on.out(0, 0, ALONG).subtract(p.position());
+            if (way.horizontalDistance() > 0.2) p.yBodyRot = Mth.approachDegrees(p.yBodyRot, (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90, 30);
+        }
         rushAge++;
         sinceOld = since;
         float t = CureItem.progress(mc.player, 1);
