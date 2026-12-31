@@ -68,7 +68,9 @@ public class Ending extends Entity {
         /** The Frost: the breath out of them, then the warmth, and then it turns round once. */
         SHATTER(190, 1.18),
         /** The Lodger: folded up, behind a shut door, until there is room for it to stay. There is not. */
-        FOLD(196, LOCKER - Lodger.AHEAD);
+        FOLD(196, LOCKER - Lodger.AHEAD),
+        /** The Brood Mother, or one of hers: laid down with care, filled, and opened again from the inside. */
+        BROOD(224, HELD);
 
         public final int length;
         private final double far;
@@ -80,6 +82,7 @@ public class Ending extends Entity {
 
         private double far(int age) {
             if (this == SHATTER) return far + 0.62 * Tearing.ramp(age, FROZEN + 4, SWING + 4) - 0.72 * Tearing.ramp(age, SMASH + 12, PICK - 4);
+            if (this == BROOD) return far + 0.22 * Tearing.ramp(age, 60, LAID);
             if (this == BIRTH) return age < BURST + 6 ? 0.12 : 0.12 + (far - 0.12) * Math.min(1, (age - BURST - 6) / 60.0);
             return this == MELT ? age < 54 ? 0.95 : far : this != MAUL ? far : age < 52 ? far : age < 70 ? 1.2 : age < 112 ? 2.0 : 2.0 + 0.7 * Math.min(1, (age - 112) / 20.0);
         }
@@ -118,10 +121,17 @@ public class Ending extends Entity {
     // SHATTER: they are ice, it begins to turn, the tails arrive, it picks up a piece, and puts it with the others. art/creatures/frost.py has the same
     public static final int FROZEN = 60, SWING = 78, SMASH = 94, PICK = 126, STUCK = 158;
 
+    // BROOD: how far she holds them from her; they are on the floor, nothing of them moves any more, and they open. art/creatures/brood.py has the same
+    public static final double HELD = 1.18;
+    public static final int LAID = 84, STILL = 104, HATCHED = 150;
+    /** When each of the small ones is on them, and when it is in. */
+    public static final int[][] CLIMBS = {{16, 78}, {30, 92}, {44, 104}};
+
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BY = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> HELD_UP = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.OPTIONAL_UUID);
 
     private int age;
@@ -162,6 +172,7 @@ public class Ending extends Entity {
         e.entityData.set(KIND, kind.ordinal());
         e.entityData.set(BY, by.getId());
         e.entityData.set(OWNER, Optional.of(who.getUUID()));
+        e.entityData.set(HELD_UP, by instanceof BroodMother);
         e.by = by;
         e.who = who;
         e.corpse = Corpses.of(who);
@@ -176,6 +187,7 @@ public class Ending extends Entity {
         builder.define(BY, -1);
         builder.define(AGE, 0);
         builder.define(OWNER, Optional.empty());
+        builder.define(HELD_UP, false);
     }
 
     @Override
@@ -239,6 +251,7 @@ public class Ending extends Entity {
             case BIRTH -> birth(server);
             case SHATTER -> shatter(server);
             case FOLD -> fold(server);
+            case BROOD -> brood(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -246,7 +259,17 @@ public class Ending extends Entity {
 
     /** One body, and it lasts for as long as their things are in it. */
     private void cover() {
-        double middle = switch (kind()) {
+        if (!Corpses.cover(corpse, this, out(0, 0, middle()), getYRot())) corpse = null;
+    }
+
+    /** Whether they lie still, and nothing is busy with them any more. */
+    boolean done() {
+        return age > kind().length + 20 && kind() != Kind.MELT && kind() != Kind.SHATTER && kind() != Kind.DIGEST; // there has to be something left
+    }
+
+    /** How far from where they stood the middle of what is left of them lies. */
+    double middle() {
+        return switch (kind()) {
             case MELT -> 0.27;
             case CRUSH -> -0.42;
             case BEHEAD -> 0.18;
@@ -257,13 +280,13 @@ public class Ending extends Entity {
             case BIRTH -> -0.45;
             case SHATTER -> -0.40;
             case FOLD -> 0.05;
+            case BROOD -> -0.25;
         };
-        if (!Corpses.cover(corpse, this, out(0, 0, middle), getYRot())) corpse = null;
     }
 
     /** Holds it where it has to be. */
     private void keep() {
-        if (by instanceof Lodger) return; // it is where its locker is
+        if (by instanceof Lodger || by instanceof Crawler) return; // it is where its locker is, or already in them
         Vec3 at = out(0, 0, by instanceof Swallower s ? s.reach() : kind().far(age));
         by.getNavigation().stop();
         double most = kind() == Kind.MELT ? 0.05 : 0.22;
@@ -552,6 +575,54 @@ public class Ending extends Entity {
     private void rattle() {
         com.halcyon.deco.StorageEntity locker = by instanceof Lodger l ? l.locker() : null;
         if (locker != null) locker.twitch();
+    }
+
+    private void brood(ServerLevel server) {
+        if (age == 1) {
+            Host.use(this); // they are full already
+        }
+        boolean held = entityData.get(HELD_UP);
+        if (age == 2) voice(this, ModSounds.ENDING_SCREAM.get(), 2.2f, 1.05f);
+        if (age == 4 && held) sound(ModSounds.BROOD_GROWL.get(), 1.6f, 1.15f);
+        for (int i = 0; i < CLIMBS.length; i++) {
+            int on = CLIMBS[i][0], in = CLIMBS[i][1];
+            if (age == on - 10) sound(ModSounds.CRAWLER_CHITTER.get(), 1.4f, 0.95f + 0.08f * i);
+            if (age == on) {
+                sound(ModSounds.CRAWLER_BITE.get(), 1.5f, 1);
+                gore(0.2f);
+            }
+            if (age == on + 5 && i > 0) voice(this, i == 1 ? ModSounds.ENDING_SCREAM.get() : ModSounds.ENDING_CHOKE.get(), 2.3f, 1.12f);
+            if (age > on && age < in && age % 6 == i) bleed(server, out(0.12 * (i - 1), lying(age, held) + 0.25, 0.15), random.nextGaussian() * 0.3, 0.3, random.nextGaussian() * 0.3, 5);
+            if (age == in - 14) sound(ModSounds.CRAWLER_BURROW.get(), 1.7f, 0.95f);
+            if (age == in) sound(ModSounds.ENDING_SQUELCH.get(), 1.6f, 0.85f);
+        }
+        if (age == (held ? LAID : 34)) sound(ModSounds.GORE_DROP.get(), held ? 0.5f : 1.1f, 1.1f);
+        if (age == STILL) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 0.9f);
+        if (age == STILL + 8 || age == STILL + 26) sound(ModSounds.HOST_SWELL.get(), 1.8f, 1);
+        if (age == STILL + 20 || age == STILL + 36) sound(ModSounds.GORE_STRETCH.get(), 1.7f, 1);
+        if (age == HATCHED - 5) sound(ModSounds.ENDING_SNAP.get(), 1.5f, 1.1f);
+        if (age == HATCHED) {
+            sound(ModSounds.HOST_BURST.get(), 2.6f, 0.95f);
+            sound(ModSounds.GORE_TEAR.get(), 1.8f, 1);
+            Vec3 at = out(0, 0.35, -0.5);
+            for (int i = 0; i < 5; i++) bleed(server, at, random.nextGaussian() * 0.5, 0.8, random.nextGaussian() * 0.5, 22);
+            for (int i = 0; i < 3 && Crawler.room(server, at); i++) {
+                Vec3 way = new Vec3(1, 0, 0).yRot(i * Mth.TWO_PI / 3 + 0.5f);
+                Crawler.hatch(server, at.add(way.scale(0.12)), (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90, way.scale(0.15).add(0, 0.17, 0));
+            }
+        }
+        if (age > HATCHED && age < HATCHED + 30 && age % 5 == 0) bleed(server, out(0, 0.3, -0.5), random.nextGaussian() * 0.2, 0.3, random.nextGaussian() * 0.2, 6);
+        if (age == HATCHED + 26 && held) sound(ModSounds.BROOD_SLEEP.get(), 1.8f, 1.15f);
+    }
+
+    /** How high up the middle of them is. client/LastMoments.java has the same. */
+    public static float lying(float t, boolean held) {
+        return held ? Mth.lerp(Tearing.ramp(t, 58, LAID), 1.42f, 0.135f) : Mth.lerp(Tearing.ramp(t, 8, 34), 0.9375f, 0.135f);
+    }
+
+    /** Whether she is there to hold them. One of the small ones can do it alone, but not standing up. */
+    public boolean heldUp() {
+        return entityData.get(HELD_UP);
     }
 
     private void birth(ServerLevel server) {

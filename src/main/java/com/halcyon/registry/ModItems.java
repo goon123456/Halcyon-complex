@@ -61,6 +61,15 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> FROST_EGG = ITEMS.register("frost_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.FROST, 0xB9CCD8, 0x5E3F52, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> BROOD_MOTHER_EGG = ITEMS.register("brood_mother_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.BROOD_MOTHER, 0xA88A7C, 0xB4501C, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> CRAWLER_EGG = ITEMS.register("crawler_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.CRAWLER, 0xC08A7C, 0x5A1018, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> BROOD_HOST_EGG = ITEMS.register("brood_host_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.BROOD_HOST, 0xB4501C, 0x7A1A20, new Item.Properties()));
+
     public static final DeferredItem<DeferredSpawnEggItem> VENT_RAT_EGG = ITEMS.register("vent_rat_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.VENT_RAT, 0x3A2E26, 0xC98672, new Item.Properties()));
 
@@ -85,6 +94,9 @@ public final class ModItems {
             event.accept(OUTGROWTH_EGG);
             event.accept(VENT_RAT_EGG);
             event.accept(FROST_EGG);
+            event.accept(BROOD_MOTHER_EGG);
+            event.accept(CRAWLER_EGG);
+            event.accept(BROOD_HOST_EGG);
             event.accept(LODGER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);

@@ -1,0 +1,62 @@
+# The Brood Mother awake: a noise wakes her, she calls, the prisoners open, and with nobody left she lays them herself.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+attribute @s minecraft:generic.max_health base set 400
+attribute @s minecraft:generic.knockback_resistance base set 1
+effect give @s instant_health 1 12
+play off
+hud off
+effect give @s resistance 1000 3 true
+summon halcyon:brood_host ~-6 ~ ~6 {Rotation:[270f,0f]}
+summon halcyon:brood_host ~-6 ~ ~11 {Rotation:[270f,0f]}
+summon halcyon:brood_host ~6 ~ ~6 {Rotation:[90f,0f]}
+summon halcyon:brood_mother ~ ~ ~9 {Rotation:[180f,0f]}
+wait 60
+log
+shot bh_asleep
+key forward on
+key sprint on
+until REVEAL 60
+key sprint off
+key forward off
+wait 30
+shot bh_wakes
+play right
+hud on
+until INHALE 200
+wait 34
+shot bh_calls
+log
+until HOST_OPENING 200
+wait 20
+shot bh_opening
+until HOST_OPEN 200
+wait 14
+log
+shot bh_open
+until CRAWLER_LATCH 900
+wait 3
+log
+shot bh_latched
+wait 60
+log
+until SLAM 1200
+wait 36
+shot bh_lays
+log
+wait 40
+log
+quit

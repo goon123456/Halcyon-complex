@@ -129,6 +129,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onPiston);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onBreak);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onExplosion);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.halcyon.entity.Host::onDeath);
         NeoForge.EVENT_BUS.addListener(VentRat::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Burrow::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onPlayerTick);
@@ -178,6 +179,9 @@ public class Halcyon {
         event.put(ModEntities.FROST.get(), Frost.createAttributes().build());
         event.put(ModEntities.LIKENESS.get(), Likeness.createAttributes().build());
         event.put(ModEntities.OUTGROWTH.get(), Outgrowth.createAttributes().build());
+        event.put(ModEntities.BROOD_MOTHER.get(), com.halcyon.entity.BroodMother.createAttributes().build());
+        event.put(ModEntities.CRAWLER.get(), com.halcyon.entity.Crawler.createAttributes().build());
+        event.put(ModEntities.BROOD_HOST.get(), com.halcyon.entity.Host.createAttributes().build());
         event.put(ModEntities.VENT_RAT.get(), VentRat.createAttributes().build());
         event.put(ModEntities.LODGER.get(), com.halcyon.entity.Lodger.createAttributes().build());
     }
