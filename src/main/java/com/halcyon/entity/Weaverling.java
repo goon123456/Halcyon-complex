@@ -70,7 +70,7 @@ public class Weaverling extends Prowler {
     }
 
     private static boolean prey(LivingEntity e) {
-        return e instanceof Player p && !Infection.immune(p) && Infection.get(p) < Infection.KIN && !Clutch.has(p) && !(Bound.of(p) != null && Bound.of(p).lying());
+        return e instanceof Player p && !Infection.spared(p) && Infection.get(p) < Infection.KIN && !Clutch.has(p) && !(Bound.of(p) != null && Bound.of(p).lying());
     }
 
     @Override

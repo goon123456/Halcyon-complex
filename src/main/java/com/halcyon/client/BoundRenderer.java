@@ -3,6 +3,7 @@ package com.halcyon.client;
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Bound;
 import com.halcyon.entity.Cocoon;
+import com.halcyon.entity.Fallen;
 import com.halcyon.entity.Surgery;
 import com.halcyon.hunt.Clutch;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -19,6 +20,8 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /** Whoever is wrapped up on the floor, or on a table with the front of them open. */
@@ -71,18 +74,28 @@ public class BoundRenderer extends EntityRenderer<Bound> {
             stack.popPose();
             return;
         }
-        stack.mulPose(Axis.YP.rotationDegrees(-b.getYRot()));
+        Fallen fallen = b instanceof Fallen x ? x : null;
+        Player holder = fallen == null ? null : fallen.holder();
+        boolean slung = fallen != null && fallen.lifted();
+        if (slung) { // wherever whoever has them is drawn
+            Vec3 to = holder.getPosition(partial).subtract(b.getPosition(partial));
+            stack.translate(to.x, to.y, to.z);
+            stack.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partial, holder.yBodyRotO, holder.yBodyRot)));
+            if (holder == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) stack.translate(-0.04f, -0.16f, 0.05f); // so that they can see past them
+        } else stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, b.yRotO, b.getYRot())));
         float t = b.tickCount + partial, grown = Clutch.grown(p, partial), k = Clutch.has(p) && !(b instanceof Surgery) ? 0.30f + 0.25f * grown : 0; // flat on a table, so that there is only them to cut into
         Surgery s = b instanceof Surgery x ? x : null;
         float hurt = s == null ? 0.25f : s.cutOpen() ? 1 : 0.35f, still = s == null ? 1 : s.cutOpen() ? 0.35f + 0.65f * s.vitals() : 0.6f;
-        pose(t, hurt * still, s != null);
+        if (slung) slung(t, holder.walkAnimation.position(partial), holder.walkAnimation.speed(partial));
+        else pose(t, hurt * still, s != null && s.kind() != Surgery.Kind.FLOOR, holder != null);
         Operating hand = SurgeryView.at(s);
         float open = s == null ? 0 : s.open(partial);
         EndingRenderer.patient(p.getSkin(), body, (x, y, z) -> Chest.gone(open, x, y, z), stack.last(), buffers, light, own, (rest, v) -> LastMoments.Scene.bulge(body, rest, v, k, 0, t));
+        if (fallen != null) new Chest(body, stack.last(), buffers, light, t).gashes(0);
         if (s != null) {
             Chest chest = new Chest(body, stack.last(), buffers, light, t);
             chest.draw(s, hand, partial, clutch, pack() ? WET_PACK : WET);
-            Chest.monitor(s, stack, buffers, light, t, hand == null ? 1 : hand.side, p == Minecraft.getInstance().player);
+            if (s.kind() != Surgery.Kind.FLOOR) Chest.monitor(s, stack, buffers, light, t, hand == null ? 1 : hand.side, p == Minecraft.getInstance().player);
             SurgeryView.seen(s, chest.chest());
         }
         if (b instanceof Cocoon c) {
@@ -96,7 +109,7 @@ public class BoundRenderer extends EntityRenderer<Bound> {
     }
 
     /** On their back. */
-    private void pose(float t, float pain, boolean table) {
+    private void pose(float t, float pain, boolean table, boolean dragged) {
         if (body == null) body = new HoundPose(EndingRenderer.bones);
         for (Quaternionf q : body.rotation) q.identity();
         float breath = Mth.sin(t * (0.12f + 0.16f * pain)), twist = pain * Mth.sin(t * 0.43f);
@@ -111,8 +124,36 @@ public class BoundRenderer extends EntityRenderer<Bound> {
             body.turn("arm" + l, table ? 5 * twist : 0, 0, (table ? 9 : -2) * s);
             body.turn("fore" + l, table ? -14 * pain : 0, 0, 0);
         }
+        if (dragged) for (int s = 1; s >= -1; s -= 2) { // by the wrists
+            String l = s > 0 ? "_l" : "_r";
+            body.turn("arm" + l, -172, 0, -7 * s);
+            body.turn("fore" + l, -6, 0, 0);
+            body.turn("leg" + l, 0, 6 * s, (5 + 2 * Mth.sin(t * 0.3f)) * s);
+        }
         body.solve();
     }
+
+    /** Folded over the left shoulder of somebody who walks: their belly on it, their head and arms down the back. */
+    private void slung(float t, float walked, float fast) {
+        if (body == null) body = new HoundPose(EndingRenderer.bones);
+        for (Quaternionf q : body.rotation) q.identity();
+        float step = Math.min(1, fast) * Mth.cos(walked * 0.6662f), bob = Math.min(1, fast) * Math.abs(Mth.sin(walked * 0.6662f));
+        body.root.set(SLUNG[0], SLUNG[1] - 0.03f * bob, SLUNG[2]);
+        body.turn("hips", SLUNG[3], 0, 2 * step);
+        body.turn("chest", SLUNG[4] + 3 * bob, 0, 3 * step);
+        body.turn("head", 14 + 8 * bob, 0, 5 * step);
+        for (int s = 1; s >= -1; s -= 2) {
+            String l = s > 0 ? "_l" : "_r";
+            body.turn("leg" + l, SLUNG[5] + 3 * s * step, 0, 0);
+            body.turn("shin" + l, SLUNG[6] + 4 * bob, 0, 0);
+            body.turn("arm" + l, SLUNG[7] + 7 * step, 0, 3 * s + 3 * step);
+            body.turn("fore" + l, -8, 0, 0);
+        }
+        body.solve();
+    }
+
+    /** The middle of them, then how far the hips, chest, legs, shins and arms are bent. */
+    private static final float[] SLUNG = {-0.44f, 1.53f, -0.27f, 100, 58, -102, 6, -160};
 
     @Override
     protected boolean shouldShowName(Bound b) {

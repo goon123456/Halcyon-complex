@@ -126,7 +126,9 @@ final class Chest {
                 now[j] = at(x, real, over - deep);
                 uv[j] = new float[] {(x * 400 + 640) / 1280, (360 - y * 400) / 720};
             }
+            boolean beside = open >= 0 && name.equals("gashes"); // they end where the hole begins
             if (last != null) for (int j = 0; j < ROWS; j++) {
+                if (beside && j >= SIDE && j < SIDE + IN && Math.abs(x) < 1.05f) continue;
                 vertex(out, last[j], lastUv[j][0], lastUv[j][1], color, light, up);
                 vertex(out, now[j], uv[j][0], uv[j][1], color, light, up);
                 vertex(out, now[j + 1], uv[j + 1][0], uv[j + 1][1], color, light, up);
@@ -149,18 +151,27 @@ final class Chest {
 
     void draw(Surgery s, @Nullable Operating hand, float partial, HoundMesh clutch, RenderType wet) {
         float cut = Math.max(s.cut(), hand == null ? 0 : hand.cut), open = cut < 1 ? 0 : s.open(partial), beat = Mth.sin(t * 0.26f);
-        boolean empty = s.empty();
+        boolean empty = s.ready();
+        if (s.wound()) gashes(open);
         if (cut < 1) {
             sheet("line", 9, WHOLE, 1, 0);
             if (cut > 0) sheet("cut", Mth.lerp(cut, A0, A1), WHOLE, 1, 0.0010f);
         } else if (empty && open < 0.12f) sheet("cut", 9, WHOLE, 1, 0);
         else {
             sheet("open", 9, open, 1, 0);
-            for (float[] v : VESSELS) flat("vessel", v[0], Operating.middle(v[0]) + (v[1] - Operating.middle(v[0])) * open, 0.34f * open * (1 + 0.09f * Math.max(0, beat)), -DEEP * open + 0.034f, 0, 1);
+            for (int i = 0; i < VESSELS.length; i++) {
+                float[] v = VESSELS[i];
+                boolean shut = s.clamped(i);
+                float vy = Operating.middle(v[0]) + (v[1] - Operating.middle(v[0])) * open;
+                flat("vessel", v[0], Operating.middle(v[0]) + (v[1] - Operating.middle(v[0])) * open, 0.34f * open * (shut ? 0.92f : 1 + (s.wound() ? 0.17f : 0.09f) * Math.max(0, beat)), -DEEP * open + 0.034f, 0, 1);
+                if (shut) flat("clamp", v[0], vy, 0.34f * open, -DEEP * open + 0.040f, 0, 1);
+                else if (hand != null && hand.pinching == i) flat("clamp", hand.x, hand.y, 0.34f * open * (1.25f - 0.25f * Math.min(1, hand.pinched / Operating.PINCH)), -DEEP * open + 0.040f, 0, 0.8f);
+            }
         }
         int lies = 0;
         dish();
         for (int i = 0; i < EGGS.length; i++) {
+            if (s.nothing(i)) continue;
             boolean out = s.out(i) || hand != null && hand.gone == i, held = hand != null && hand.holding == i;
             if (!out && (cut < 1 || open < 0.05f)) continue;
             float x = EGGS[i][0], y = Operating.middle(x) + (EGGS[i][1] - Operating.middle(x)) * open, up = -DEEP * open + 0.024f, size = open;
@@ -176,6 +187,11 @@ final class Chest {
                 lies++;
             }
             float wild = held ? 0.25f * Mth.sin(t * 0.7f) : 0.09f * Mth.sin(t * (0.10f + 0.02f * i) + i * 2);
+            if (s.wound()) { // a tooth, or what is left of a claw
+                if (out) flat("tooth" + i / 2, x, y, 0.32f, up, 1.2f + i, 1);
+                else flat("tooth" + i / 2, x, y, 0.36f * size, up + 0.012f, 0.5f + i * 0.9f + (held ? 0.12f * Mth.sin(t * 0.5f) : 0), 1);
+                continue;
+            }
             Vector3f middle = out ? chest.transformPosition(new Vector3f(y * SIZE, restY(x), SKIN + up)) : at(x, y, up);
             clutch.drawAt("egg" + i, new Matrix4f().translation(middle).mul(new Matrix4f(turn)).rotateZ(wild).scale(1 + 0.05f * Mth.sin(t * 0.3f + i), 1, 1), new Matrix3f(turn), EGG * SIZE * size, buffers.getBuffer(wet), light);
         }
@@ -184,6 +200,11 @@ final class Chest {
             else mark(MARKS[i], Operating.path(MARKS[i]));
         }
         if (hand != null) tool(hand, empty);
+    }
+
+    /** What put them down, in their own skin. */
+    void gashes(float open) {
+        sheet("gashes", 9, open < 0.03f ? WHOLE : open, 1, -0.0006f);
     }
 
     /** Four dots of the same pen, two either side of where a staple goes. */

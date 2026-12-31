@@ -13,6 +13,7 @@ public class LocalPlayerMixin {
     @Inject(method = "hasEnoughFoodToStartSprinting", at = @At("HEAD"), cancellable = true)
     private void halcyon$winded(CallbackInfoReturnable<Boolean> cir) {
         LocalPlayer self = (LocalPlayer) (Object) this;
-        if (SprintBar.winded() && !self.isPassenger() && !self.getAbilities().flying) cir.setReturnValue(false);
+        if (com.halcyon.hunt.Down.held(self) != null) cir.setReturnValue(false);
+        else if (SprintBar.winded() && !self.isPassenger() && !self.getAbilities().flying) cir.setReturnValue(false);
     }
 }

@@ -1,0 +1,43 @@
+# Down to another floor in the lift with a friend over the shoulder. They have to come along, and still be held.
+wait 60
+gamerule doMobSpawning false
+difficulty peaceful
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+time set 6000
+gamemode creative
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 40
+halcyon lift
+wait 40
+tp @s 0.5 200 15.5 0 40
+gamemode survival
+friend 0 1.8
+wait 20
+friend down
+wait 20
+key sneak on
+wait 4
+use 4
+wait 4
+key sneak off
+wait 8
+log
+tp @s 0.5 200 17.5 -140 2
+wait 10
+view front
+wait 20
+shot dl_car
+view first
+wait 5
+log
+click
+wait 520
+log
+where after
+view front
+wait 20
+shot dl_below
+quit

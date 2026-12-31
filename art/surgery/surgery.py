@@ -34,6 +34,13 @@ def sliced():
     """One cut, not pulled apart yet, and what has run out of it."""
     d = CLOSE; on = (X > A0) & (X < A1); e = np.where(on, d, np.hypot(d, np.minimum(np.abs(X-A0), np.abs(X-A1)))); w = .0115*(1+.4*F(.05, 91)); run = st(.0, .4, F((.045,.6,.1), 93)+.25-(PATH(X)-Y)*1.6)*(Y < PATH(X))*on
     c = mix((.40,.030,.026), (.13,.004,.006), np.exp(-(e/w)**2)); return .016*np.exp(-((e-.020)/.012)**2)-.05*np.exp(-(e/w)**2)+.008*run, c, .14+0*X, np.clip(1.5*np.exp(-(e/.022)**2)+.9*run, 0, 1)
+def gashes():
+    """What claws have done to the front of somebody: four of them, side by side, and what has run out."""
+    best = np.full((H, W), 9.); run = np.zeros((H, W))
+    for k, (x0, l, w) in enumerate(((-.78,.62,.026),(-.44,.80,.040),(-.08,.78,.043),(.30,.60,.030))):
+        t = np.clip((Y+.62)/1.24, 0, 1); cx = x0+.42*t+.05*np.sin(t*4+k)+.018*F(.07, 140+k); along = np.clip(1-((Y+.03*k)/l)**2, 0, None); r = w*np.sqrt(along)*(1+.5*F(.05, 150+k)); e = np.abs(X-cx)*.95-r; e = np.where(along > 0, e, .2); e = e+.03*(1-st(0, .14, along)); best = np.minimum(best, e); run = np.maximum(run, st(.02, .32, F((.05,.5,.1), 160+k)+.20-np.clip(np.abs(X-cx)-r, 0, None)*3.2)*st(0, .4, along))
+    d = -best; m = F(.025, 170); raw = mix((.40,.036,.030), (.16,.008,.010), np.clip(st(.0, .036, d)+m, 0, 1)); c = mix(raw, (.80,.52,.22), np.exp(-((d-.007)/.005)**2)*.7); c = mix(c, (.34,.024,.022), st(.002, -.010, d)); z = .020*np.exp(-((d+.012)/.014)**2)-.075*st(0, .034, d)+.010*m*(d > 0)+.006*run
+    return z, c, .15+0*X, np.clip(np.maximum(st(-.022, -.004, d+.008*m), .88*run*st(-.16, -.02, d+.05*F(.05, 171))), 0, 1)
 def small(a): return np.asarray(Image.fromarray((np.clip(a[::-1], 0, 1)*255).astype(np.uint8)).resize((W, H)).crop((40, 40, 1640, 940)).resize((1280, 720), Image.LANCZOS))
 def cutout(s, name, z, c, r, a):
     """Only what the last of these says there is."""
@@ -78,6 +85,18 @@ def do(name):
     if name == "line": line()
     elif name == "cut": cutout(clear(), name, *sliced())
     elif name == "open": cutout(clear(), name, *opened())
+    elif name == "gashes": cutout(clear(), name, *gashes())
+    elif name.startswith("tooth"):   # broken off in there, with some of what it was in still on it
+        s = clear(); k = int(name[-1]); g = np.random.default_rng(k+40); bone = mat("b", (.74,.62,.40), .22, sss=.15, coat=.5); wet = mat("w", (.34,.020,.020), .12, sss=.3, coat=.8); bend = .035*(1-k); L_ = [.23,.19,.21][k]; t = np.linspace(0, 1, 18); r = (.042-.004*k)*(1-t)**.62+.0015
+        rod(s, [(-L_/2+.025+L_*a, bend*np.sin(a*3.1)*1.4-.01, .05) for a in t], r, bone, .8, 12)
+        for j in range(9): a = g.uniform(0, 6.28); p = np.array([-L_/2+.029, -.01+.030*np.sin(a), .05+.03*np.cos(a)]); rod(s, [p, p+[-.022, .012*np.sin(a), 0], p+[-.022-g.uniform(.005,.025), .03*np.sin(a), -.03]], [.016,.010,.002], wet)
+        for j in range(5): a = g.uniform(.05, .55); rod(s, [(-L_/2+.025+L_*a, bend*np.sin(a*3.1)*1.4-.03+g.uniform(0,.03), .082), (-L_/2+.025+L_*(a+.12), bend*np.sin(a*3.1+.3)*1.4-.015, .078)], [.009,.002], wet)
+        shoot(s, name, 0, 0, .36, .36, 216, 216, True)
+    elif name == "clamp":     # a small steel clip across an artery
+        s = clear(); steel = mat("st", (.70,.71,.72), .20, 1)
+        for y in (.030, -.030): rod(s, [(-.028, y*4.2, .12), (-.012, y*2.6, .135), (0, y, .14), (0, -y*1.9, .13)], [.012,.015,.014,.008], steel)
+        for i in range(5): rod(s, [(-.016, -.024+i*.012, .152), (.016, -.024+i*.012, .152)], .0035, steel)
+        shoot(s, name, 0, 0, .34, .34, 204, 204, True)
     elif name.startswith("egg"): egg(name, int(name[-1]))
     elif name == "vessel":
         s = clear(); a = np.linspace(-1.5, 1.5, 26); m = mat("v", (.23,.016,.024), .16, sss=.25, coat=.55); rod(s, [(.115*t/1.5, .045*np.sin(t*2.6), .06+.055*np.cos(t)) for t in a], [.038+.007*np.sin(t*7) for t in a], m)
@@ -99,4 +118,4 @@ def do(name):
         for o in hold: o.rotation_euler = (0,0,math.radians(-38))
         shoot(s, name, .5, -.42, 1.10, 1.10, 660, 660, True)
     elif name == "staple": s = clear(); m = mat("st", (.75,.76,.78), .2, 1); rod(s, [(0,.075,-.02),(0,.070,.018),(0,.055,.026),(0,-.055,.026),(0,-.070,.018),(0,-.075,-.02)], .0085, m); shoot(s, name, 0, 0, .2, .2, 120, 120, True)
-for n in want or ["line","cut","open","egg0","egg1","egg2","egg3","egg4","vessel","scalpel","forceps_open","forceps_shut","stapler","staple"]: do(n)
+for n in want or ["line","cut","open","egg0","egg1","egg2","egg3","egg4","vessel","scalpel","forceps_open","forceps_shut","stapler","staple","gashes","tooth0","tooth1","tooth2","clamp"]: do(n)
