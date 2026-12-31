@@ -255,6 +255,9 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Lights::onFire);
         NeoForge.EVENT_BUS.addListener(Lights::onSound);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, Lights::onHand);
+        modBus.addListener(ShrunkTextures::onPacks);
+        NeoForge.EVENT_BUS.addListener(HdTexture::onJoin);
+        NeoForge.EVENT_BUS.addListener(HdTexture::onTick);
         String shots = System.getProperty("halcyon.shots");
         if (shots != null) DevShots.start(shots);
     }
