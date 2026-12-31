@@ -112,6 +112,11 @@ public class HalcyonClient {
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.BANG_STICK.get(), Halcyon.id("loaded"), (stack, level, by, seed) -> com.halcyon.dive.BangStickItem.loaded(stack) ? 1 : 0)));
         ArmRenderer.register(modBus);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SEVERED.get(), PartingView.Off::new));
+        NeoForge.EVENT_BUS.addListener(BoardingView::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, BoardingView::onInput);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, BoardingView::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, BoardingView::onHand);
+        NeoForge.EVENT_BUS.addListener(BoardingView::onStage);
         NeoForge.EVENT_BUS.addListener(PartingView::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, PartingView::onInput);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PartingView::onUse);

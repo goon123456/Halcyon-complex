@@ -311,6 +311,8 @@ public class Halcyon {
         registrar.playToClient(com.halcyon.network.HeldPayload.TYPE, com.halcyon.network.HeldPayload.CODEC, (payload, context) -> com.halcyon.facility.Annex.held(payload.pos()));
         registrar.playToClient(LiftPayload.TYPE, LiftPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.LiftRide.on(p)));
+        registrar.playToClient(com.halcyon.network.BoardingPayload.TYPE, com.halcyon.network.BoardingPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.BoardingView.on(p)));
         registrar.playToClient(com.halcyon.network.PartingPayload.TYPE, com.halcyon.network.PartingPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PartingView.on(p)));
         registrar.playToClient(com.halcyon.network.AnnexEndPayload.TYPE, com.halcyon.network.AnnexEndPayload.CODEC,
