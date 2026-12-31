@@ -267,7 +267,19 @@ public abstract class Swallower extends Prowler {
         } else getNavigation().setSpeedModifier(speed);
     }
 
+    /** Somewhere to go and look, with nobody in mind. Those that lie in wait stay where they are. */
+    public void drift(Vec3 to) {
+        if (isAlive() && !isNoAi() && sated == 0 && getTarget() == null && (state() == State.LURK || state() == State.ROAM)) drift = to;
+    }
+
+    @Nullable private Vec3 drift;
+
     protected void wander(double speed) {
+        if (drift != null) {
+            Vec3 to = drift;
+            drift = null;
+            if (getNavigation().moveTo(to.x, to.y, to.z, speed)) return;
+        }
         if (!getNavigation().isDone() || random.nextInt(60) != 0) return;
         Vec3 to = DefaultRandomPos.getPos(this, 16, 6);
         if (to != null) getNavigation().moveTo(to.x, to.y, to.z, speed);
