@@ -1,0 +1,89 @@
+# The real hunt indoors: somebody stands in the offices of the building above ground, and one creature after the other is hurt by them two rooms away.
+# Each has to come through the doors and round the desks to them: "dist" goes down to about 2. The rest are in hunt_indoors_2.txt and _3.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode spectator @s
+time set 18000
+kill @e[type=!player]
+halcyon surface
+wait 300
+halcyon surface go offices 0
+gamemode survival @s
+effect give @s resistance 1000 4 true
+attribute @s minecraft:generic.max_health base set 500
+tick rate 60
+wait 100
+# inkhound
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:inkhound ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:inkhound,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# seeper
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:seeper ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:seeper,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# moth
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:moth ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:moth,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# echo
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:echo ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:echo,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# viper
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:viper ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:viper,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# rosemaw
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:rosemaw ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:rosemaw,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+quit

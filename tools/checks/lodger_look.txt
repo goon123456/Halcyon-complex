@@ -1,0 +1,44 @@
+# The Lodger up close, in each of the things it does, with nobody in it.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -4 199 -2 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]{Lodger:1b}
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.7 0 5
+time set 6000
+gamemode survival
+play off
+wait 40
+log
+gamemode creative
+hud off
+summon halcyon:lodger 4.5 200 6.5 {NoAI:1b,Pose:"SLEEP",Rotation:[180f,0f]}
+summon halcyon:lodger 7.5 200 6.5 {NoAI:1b,Pose:"HOLD",Rotation:[180f,0f]}
+summon halcyon:lodger 10.5 200 6.5 {NoAI:1b,Pose:"REEL",Rotation:[180f,0f]}
+wait 20
+tp @s 4.5 200 4.4 0 8
+wait 6
+shot l_sleep
+tp @s 7.5 200 3.9 0 8
+wait 6
+shot l_hold
+tp @s 9.0 200 4.4 -30 8
+wait 6
+shot l_reel
+quit

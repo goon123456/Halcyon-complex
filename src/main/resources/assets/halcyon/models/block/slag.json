@@ -1,0 +1,33 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "all": "halcyon:block/slag",
+    "particle": "halcyon:block/slag"
+  },
+  "elements": [
+    {
+      "from": [
+        -4,
+        0.2,
+        -4
+      ],
+      "to": [
+        20,
+        0.2,
+        20
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

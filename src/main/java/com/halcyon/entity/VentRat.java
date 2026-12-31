@@ -91,7 +91,7 @@ public class VentRat extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 2)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 13).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 2)
                 .add(Attributes.FOLLOW_RANGE, 32).add(Attributes.STEP_HEIGHT, 0.6).add(Attributes.SAFE_FALL_DISTANCE, 12);
     }
 
@@ -504,10 +504,11 @@ public class VentRat extends Monster {
         setDeltaMovement(isNoGravity() ? Vec3.ZERO : getDeltaMovement().multiply(0.4, 1, 0.4));
         if (p != null && climbing() == 0) turn(p.position().subtract(position()), 40, true);
         if (stateTicks == BITE_LANDS && p != null && reaches(p, 0.6)) {
+            float before = Infection.vigour(p);
             if (p.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) {
                 playSound(ModSounds.RAT_BITE.get(), 0.9f, 0.9f + random.nextFloat() * 0.2f);
                 if (p instanceof ServerPlayer player) {
-                    Infection.add(player, 0.015f);
+                    Infection.bite(player, 0.015f, before);
                     PacketDistributor.sendToPlayer(player, new GorePayload(0.12f));
                     if (++bites >= 2 && Prompts.free(p) && !Burrow.has(p) && level().getEntitiesOfClass(VentRat.class, p.getBoundingBox().inflate(3), r -> r.host() == p).isEmpty()) {
                         latch(p);
@@ -527,7 +528,7 @@ public class VentRat extends Monster {
 
     private void latch(Player p) {
         grip = GRIP;
-        holdFor = Prompts.window(p, 62);
+        holdFor = Prompts.unhurried(p, 62);
         way.clear();
         enter(State.LATCH);
         entityData.set(HOST, p.getId());
@@ -535,7 +536,7 @@ public class VentRat extends Monster {
         noPhysics = true;
         setNoGravity(true);
         playSound(ModSounds.RAT_SQUEAK.get(), 1f, 0.8f);
-        Prompts.mash(p, this, Prompts.Action.JUMP, "rat", () -> 1 - grip / GRIP, () -> grip -= 2);
+        Prompts.mashFrozen(p, this, Prompts.Action.JUMP, "rat", () -> 1 - grip / GRIP, () -> grip -= 2);
     }
 
     /** Where on them it hangs: on the chest, in front of the face. */

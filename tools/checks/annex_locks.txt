@@ -1,0 +1,176 @@
+# Fuses, power, locks and keycards by hand, at all nine locked doors: first without power, then with it, then with every card.
+# A wall must not come loose (CHECK dig), and the pictures show what each terminal says.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode survival @s
+effect give @s minecraft:night_vision 600 0 true
+halcyon annex go find 0
+wait 260
+click
+wait 20
+shot l_flashlight
+close
+halcyon annex go halls 0
+wait 120
+look 0 85
+wait 10
+dig
+halcyon annex go lock 0
+wait 200
+click
+wait 14
+shot l_0_dead
+halcyon annex power
+wait 5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_0_power
+halcyon annex go lock 1
+wait 200
+click
+wait 14
+shot l_1_dead
+halcyon annex power
+wait 5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_1_power
+halcyon annex go lock 2
+wait 200
+click
+wait 14
+shot l_2_dead
+halcyon annex power
+wait 5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_2_power
+halcyon annex go lock 3
+wait 200
+click
+wait 14
+shot l_3_dead
+halcyon annex power
+wait 5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_3_power
+halcyon annex go lock 4
+wait 200
+click
+wait 14
+shot l_4_dead
+halcyon annex power
+wait 5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_4_power
+halcyon annex go lock 5
+wait 200
+click
+wait 14
+shot l_5_dead
+halcyon annex power
+wait 5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_5_power
+halcyon annex go lock 6
+wait 200
+click
+wait 14
+shot l_6_dead
+halcyon annex power
+wait 5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_6_power
+halcyon annex go lock 7
+wait 200
+click
+wait 14
+shot l_7_dead
+halcyon annex power
+wait 5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_7_power
+halcyon annex go lock 8
+wait 200
+click
+wait 14
+shot l_8_dead
+halcyon annex power
+wait 5
+halcyon annex power
+wait 90
+click
+wait 14
+shot l_8_power
+give @s halcyon:red_keycard
+give @s halcyon:blue_keycard
+give @s halcyon:black_keycard
+wait 20
+halcyon annex go lock 0
+wait 130
+click
+wait 100
+shot l_0_cards
+halcyon annex go lock 1
+wait 130
+click
+wait 100
+shot l_1_cards
+halcyon annex go lock 2
+wait 130
+click
+wait 100
+shot l_2_cards
+halcyon annex go lock 3
+wait 130
+click
+wait 100
+shot l_3_cards
+halcyon annex go lock 4
+wait 130
+click
+wait 100
+shot l_4_cards
+halcyon annex go lock 5
+wait 130
+click
+wait 100
+shot l_5_cards
+halcyon annex go lock 6
+wait 130
+click
+wait 100
+shot l_6_cards
+halcyon annex go lock 7
+wait 130
+click
+wait 100
+shot l_7_cards
+halcyon annex go lock 8
+wait 130
+click
+wait 100
+shot l_8_cards
+quit

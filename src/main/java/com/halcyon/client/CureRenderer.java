@@ -282,10 +282,12 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             now = back < 9 && last >= 0 ? place(last).towards(IDLE, ramp(back, 0, 9)) : IDLE;
             now = new Place(new Vector3f(now.at).add(-0.10f * swing, 0.03f * swing, -0.10f * swing), now.turn);
         }
+        boolean one = com.halcyon.limb.Arms.lost(player); // then it goes in further down, where it cannot be seen, and the cap comes off between their teeth
+        if (one && t >= 0) now = new Place(new Vector3f(now.at).add(-0.10f * ramp(t, 18, 26), -0.34f * ramp(t, 18, 26) * (1 - ramp(t, CureItem.PULL, CureItem.LENGTH)), 0), now.turn);
         Hands hands = new Hands(player, poses, event.getMultiBufferSource(), event.getPackedLight(), right);
         hands.injector(now, t, spent, !spent && t < CureItem.UNCAP);
         hands.fist(true, now, 0.235f, new Vector3f(now.at).add(0.62f, -0.42f, 0.34f));
-        if (t >= 3) free(hands, now, t, partial);
+        if (t >= 3 && !one) free(hands, now, t, partial);
         poses.popPose();
     }
 
@@ -363,6 +365,28 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             if (blood > 0.01f) arm(false, wrist, new Vector3f(wrist).sub(elbow).normalize(), up, FOREARM, 1.45f, -blood);
         }
 
+        /** For client/Goop.java: either arm, with something on its skin. */
+        void smeared(boolean main, Vector3f wrist, Vector3f elbow, Vector3f up, ResourceLocation with, float much) {
+            Vector3f along = new Vector3f(wrist).sub(elbow).normalize();
+            arm(main, wrist, along, up, 0.74f, 1.7f, 0);
+            if (much > 0.01f) arm(main, wrist, along, up, 0.74f, 1.7f, -much, with);
+        }
+
+        /** For client/Daylight.java: the same arm with one or two more pictures on its skin. */
+        void turning(Vector3f wrist, Vector3f elbow, Vector3f up, @Nullable ResourceLocation under, @Nullable ResourceLocation over, float much) {
+            Vector3f along = new Vector3f(wrist).sub(elbow).normalize();
+            arm(false, wrist, along, up, FOREARM, 1.45f, 0);
+            if (under != null) arm(false, wrist, along, up, FOREARM, 1.45f, -1, under);
+            if (over != null && much > 0.01f) arm(false, wrist, along, up, FOREARM, 1.45f, -much, over);
+        }
+
+        /** Puts the origin where the hand ends, +Y the way it points and -Z out of the side that is seen. */
+        void atHand(Vector3f wrist, Vector3f elbow, Vector3f up) {
+            Vector3f along = new Vector3f(wrist).sub(elbow).normalize(), z = new Vector3f(up).sub(new Vector3f(along).mul(up.dot(along))).normalize().negate();
+            basis(wrist, new Vector3f(along).cross(z), along, z);
+            poses.scale(FOREARM, FOREARM, FOREARM);
+        }
+
         private void basis(Vector3f at, Vector3f x, Vector3f y, Vector3f z) {
             poses.translate(at.x, at.y, at.z);
             poses.mulPose(new Matrix4f(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1).getNormalizedRotation(new Quaternionf()));
@@ -370,6 +394,10 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
 
         /** An arm whose hand ends at a point. `front` is the way its inner side faces; veins, 0 to 1, how much lacquer shows through it. */
         private void arm(boolean holding, Vector3f end, Vector3f along, Vector3f front, float size, float stretch, float veins) {
+            arm(holding, end, along, front, size, stretch, veins, veins < 0 ? Sickness.BLOODY : VEINS);
+        }
+
+        private void arm(boolean holding, Vector3f end, Vector3f along, Vector3f front, float size, float stretch, float veins, ResourceLocation layer) {
             PlayerSkin skin = player.getSkin();
             PlayerModel<?> model = ((PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap().get(skin.model())).getModel();
             boolean rightArm = holding == right;
@@ -390,7 +418,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
                 part.loadPose(before);
                 part.visible = was;
             }
-            if (Math.abs(veins) > 0.01f) { // below nothing it is blood
+            if (Math.abs(veins) > 0.01f) { // below nothing it is on the skin
                 boolean was = sleeve.visible;
                 PartPose before = sleeve.storePose();
                 sleeve.loadPose(PartPose.ZERO);
@@ -400,7 +428,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
                     poses.translate(middleX / 32 * (1 - across), 4 / 16f * (1 - 0.965f), 0);
                     poses.scale(across, 0.965f, across);
                 } else poses.scale(1.004f, 1, 1.004f);
-                sleeve.render(poses, buffers.getBuffer(RenderType.entityTranslucent(veins < 0 ? Sickness.BLOODY : VEINS)), light, OverlayTexture.NO_OVERLAY, (int) (Math.abs(veins) * 255) << 24 | 0xFFFFFF);
+                sleeve.render(poses, buffers.getBuffer(RenderType.entityTranslucent(layer)), light, OverlayTexture.NO_OVERLAY, (int) (Math.abs(veins) * 255) << 24 | 0xFFFFFF);
                 sleeve.loadPose(before);
                 sleeve.visible = was;
             }

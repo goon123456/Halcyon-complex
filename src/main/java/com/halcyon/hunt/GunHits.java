@@ -39,10 +39,18 @@ public final class GunHits {
         Echo echo = hurt instanceof Echo e ? e : hurt instanceof EchoPart p ? p.getParent() : null;
         Viper viper = hurt instanceof Viper v ? v : hurt instanceof ViperPart p ? p.getParent() : null;
         Rosemaw rose = hurt instanceof Rosemaw r ? r : null;
-        if (hurt instanceof Butcher butcher) {
+        if ((hurt instanceof com.halcyon.entity.BroodPart p ? p.getParent() : hurt) instanceof Butcher butcher) {
             Vec3 dir = event.getBullet().getDeltaMovement();
             if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
             float share = butcher.shot(event.getBullet().position(), dir.normalize());
+            event.setHeadshot(share > 1);
+            event.setBaseAmount(event.getBaseAmount() * Math.min(1, share));
+            return;
+        }
+        if (hurt instanceof com.halcyon.entity.Lodger lodger) {
+            Vec3 dir = event.getBullet().getDeltaMovement();
+            if (dir.lengthSqr() < 1e-6 && event.getAttacker() != null) dir = event.getAttacker().getViewVector(1f);
+            float share = lodger.shot(event.getBullet().position(), dir.normalize());
             event.setHeadshot(share > 1);
             event.setBaseAmount(event.getBaseAmount() * Math.min(1, share));
             return;

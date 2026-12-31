@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/egg_sac.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/egg_sac",
+    "particle": "halcyon:block/egg_sac"
+  },
+  "render_type": "minecraft:cutout"
+}

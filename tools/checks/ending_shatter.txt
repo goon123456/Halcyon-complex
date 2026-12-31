@@ -1,0 +1,70 @@
+# The Frost on Hard: it freezes someone, smashes them, and keeps an arm.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+difficulty hard
+hud off
+time set 6000
+play off
+damage @s 12
+summon halcyon:frost ~ ~ ~4 {Rotation:[180f,0f],Pose:"CHASE"}
+until HOLD 1500
+wait 12
+shot ending_shatter_held
+log
+until ENDING 1500
+until ENDING6 200
+shot ending_shatter_006
+until ENDING14 200
+shot ending_shatter_014
+until ENDING24 200
+shot ending_shatter_024
+until ENDING34 200
+shot ending_shatter_034
+until ENDING46 200
+shot ending_shatter_046
+until ENDING56 200
+shot ending_shatter_056
+until ENDING66 200
+shot ending_shatter_066
+until ENDING80 200
+shot ending_shatter_080
+until ENDING88 200
+shot ending_shatter_088
+until ENDING93 200
+shot ending_shatter_093
+until ENDING96 200
+shot ending_shatter_096
+until ENDING99 200
+shot ending_shatter_099
+until ENDING104 200
+shot ending_shatter_104
+until ENDING112 200
+shot ending_shatter_112
+until ENDING122 200
+shot ending_shatter_122
+until ENDING130 200
+shot ending_shatter_130
+until ENDING142 200
+shot ending_shatter_142
+until ENDING152 200
+shot ending_shatter_152
+until ENDING160 200
+shot ending_shatter_160
+until ENDING170 200
+shot ending_shatter_170
+until ENDING182 200
+shot ending_shatter_182
+log
+respawn
+wait 20
+log
+quit

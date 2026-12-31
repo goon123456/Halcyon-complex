@@ -30,7 +30,7 @@ public class Glutton extends Swallower {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 270).add(Attributes.MOVEMENT_SPEED, 0.34).add(Attributes.ATTACK_DAMAGE, 7)
+                .add(Attributes.MAX_HEALTH, 415).add(Attributes.MOVEMENT_SPEED, 0.34).add(Attributes.ATTACK_DAMAGE, 7)
                 .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.SAFE_FALL_DISTANCE, 24);
     }
@@ -106,7 +106,7 @@ public class Glutton extends Swallower {
         double d = distanceTo(target);
         double speed = d > 8 ? 7.4 : Pursuit.HEAVY;
         go(Pursuit.cutOff(this, target, speed), Pursuit.pace(this, target, speed));
-        if (!seen || cooldown > 0 || d > 7 || target.isPassenger()) return;
+        if (!seen || cooldown > 0 || d > 7 || target.isPassenger() || Prompts.frozen(target)) return;
         enter(State.WIND);
         ducked = false;
         playSound(ModSounds.GLUTTON_CROAK.get(), 1.6f, 1.2f);

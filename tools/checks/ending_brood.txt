@@ -1,0 +1,62 @@
+# The Brood Mother on Hard: she holds somebody for her young, lays them down, and they come out.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+difficulty hard
+hud off
+play off
+damage @s 12
+summon halcyon:brood_mother ~ ~ ~4 {Rotation:[180f,0f],Pose:"CHASE"}
+until HOLD 1500
+wait 12
+shot eb_held
+log
+until ENDING 1500
+until ENDING4 260
+shot eb_004
+until ENDING12 260
+shot eb_012
+until ENDING22 260
+shot eb_022
+until ENDING36 260
+shot eb_036
+until ENDING50 260
+shot eb_050
+until ENDING64 260
+shot eb_064
+until ENDING78 260
+shot eb_078
+until ENDING90 260
+shot eb_090
+until ENDING104 260
+shot eb_104
+until ENDING120 260
+shot eb_120
+until ENDING140 260
+shot eb_140
+until ENDING148 260
+shot eb_148
+until ENDING152 260
+shot eb_152
+until ENDING158 260
+shot eb_158
+until ENDING170 260
+shot eb_170
+until ENDING190 260
+shot eb_190
+until ENDING214 260
+shot eb_214
+log
+respawn
+wait 20
+log
+quit

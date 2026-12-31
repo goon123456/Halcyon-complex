@@ -19,10 +19,10 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 
 /** Something bigger than a block. It fills several, which are placed together and go together. Cell 0 is the one that thinks. */
-public abstract class Big extends HorizontalDirectionalBlock {
+public abstract class Big extends HorizontalDirectionalBlock implements net.minecraft.world.level.block.SimpleWaterloggedBlock {
     protected Big(Properties properties) {
         super(properties.pushReaction(PushReaction.BLOCK));
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(cell(), 0));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(cell(), 0).setValue(Wet.IN, false));
     }
 
     /** Which of its blocks this is. Called while the block is still being made, so it has to be a constant. */
@@ -33,7 +33,7 @@ public abstract class Big extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, cell());
+        builder.add(FACING, cell(), Wet.IN);
     }
 
     public static BlockPos step(BlockPos from, Direction facing, int east, int up, int south) {
@@ -86,7 +86,7 @@ public abstract class Big extends HorizontalDirectionalBlock {
             for (int i = 0; i < cells.length; i++) {
                 BlockPos at = step(origin, state.getValue(FACING), cells[i].getX(), cells[i].getY(), cells[i].getZ());
                 BlockState other = level.getBlockState(at);
-                if (!at.equals(pos) && other.is(this) && other.getValue(cell()) == i && other.getValue(FACING) == state.getValue(FACING)) level.setBlock(at, Blocks.AIR.defaultBlockState(), 1 | 2 | 32);
+                if (!at.equals(pos) && other.is(this) && other.getValue(cell()) == i && other.getValue(FACING) == state.getValue(FACING)) level.setBlock(at, Wet.left(other), 1 | 2 | 32);
             }
         }
         super.onRemove(state, level, pos, newState, moved);
@@ -100,5 +100,16 @@ public abstract class Big extends HorizontalDirectionalBlock {
     @Override
     protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
         return MapCodec.unit(this);
+    }
+
+    @Override
+    protected net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
+        return Wet.fluid(state);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction side, BlockState neighbor, net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        Wet.stir(state, level, pos);
+        return super.updateShape(state, side, neighbor, level, pos, neighborPos);
     }
 }

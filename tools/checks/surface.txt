@@ -1,0 +1,16 @@
+# The site above ground: every room must be reachable from the gate (SURFACE ... 0 things wrong), and its lift must ride down.
+wait 60
+gamerule doMobSpawning false
+halcyon surface test 100
+gamemode spectator @s
+tp @s 0.5 200 -40.5 0 0
+wait 60
+halcyon surface
+wait 200
+tp @s 0.5 200 53.5 -148 4
+gamemode creative @s
+wait 100
+click
+wait 460
+where below
+shot surface_lift_below

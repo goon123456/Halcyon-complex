@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_breaker_t.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_breaker",
+    "particle": "halcyon:block/machine_breaker"
+  },
+  "render_type": "minecraft:cutout"
+}

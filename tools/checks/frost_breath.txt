@@ -1,0 +1,51 @@
+# The Frost pulls the breath out of someone who lets it, and of someone who holds it. Then it loses them, and goes back to sleep.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+attribute @s minecraft:generic.max_health base set 200
+effect give @s instant_health 1 10
+time set 6000
+play off
+hud off
+effect give @s slowness 1000 0 true
+hud on
+summon halcyon:frost ~ ~ ~8 {Rotation:[180f,0f],Pose:"CHASE"}
+until INHALE 900
+wait 45
+shot fh_breath
+wait 20
+log
+play right
+until CHASE 100
+until INHALE 1200
+effect give @s instant_health 1 10
+wait 65
+log
+hud off
+play off
+view back
+until SWEEP 500
+wait 14
+shot fh_tails1
+wait 2
+shot fh_tails2
+wait 2
+shot fh_tails3
+view first
+gamemode creative @s
+until ROAM 300
+log
+until REST 700
+log
+quit

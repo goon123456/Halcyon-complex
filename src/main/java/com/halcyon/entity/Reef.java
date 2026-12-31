@@ -40,7 +40,7 @@ public class Reef extends Butcher {
     private Vec3 aim = Vec3.ZERO;
     private boolean struck;
     /** Those who jumped, and those it has already reached. */
-    private final Set<UUID> clear = new HashSet<>();
+    private final Set<UUID> clear = new HashSet<>(), asked = new HashSet<>();
 
     public Reef(EntityType<? extends Reef> type, Level level) {
         super(type, level);
@@ -49,7 +49,7 @@ public class Reef extends Butcher {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 230).add(Attributes.MOVEMENT_SPEED, 0.23).add(Attributes.ATTACK_DAMAGE, 10)
+                .add(Attributes.MAX_HEALTH, 360).add(Attributes.MOVEMENT_SPEED, 0.23).add(Attributes.ATTACK_DAMAGE, 10)
                 .add(Attributes.FOLLOW_RANGE, 64).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1).add(Attributes.SAFE_FALL_DISTANCE, 12);
     }
@@ -164,14 +164,17 @@ public class Reef extends Butcher {
         if (stateTicks < SLAM_LANDS - 1 && getTarget() != null) Pursuit.press(this, getTarget(), 1);
         if (stateTicks == 1) {
             clear.clear();
-            for (Player p : level().players()) {
-                double d = gap(p);
-                if (!prey(p) || d > WAVE_REACH || !hasLineOfSight(p) || !Prompts.free(p)) continue;
-                int arrives = SLAM_LANDS + (int) (d / (WAVE - Math.min(0.3, Pursuit.leaving(this, p)))); // the wave has to catch up with them
-                Prompts.timing(p, this, Prompts.Action.JUMP, arrives, Mth.clamp((arrives - 10f) / arrives, 0.3f, 0.7f), 0.96f, "wave", ok -> {
-                    if (ok) clear.add(p.getUUID());
-                });
-            }
+            asked.clear();
+        }
+        for (Player p : level().players()) {
+            double d = gap(p);
+            if (asked.contains(p.getUUID()) || !prey(p) || d > WAVE_REACH || !hasLineOfSight(p) || !Prompts.free(p)) continue;
+            int arrives = SLAM_LANDS + (int) (d / WAVE) - stateTicks + 1;
+            if (arrives > Prompts.window(p, 18) || arrives < 10) continue; // not yet, or too late to be fair
+            asked.add(p.getUUID());
+            Prompts.timing(p, this, Prompts.Action.JUMP, arrives, Mth.clamp((arrives - 10f) / arrives, 0.3f, 0.7f), 0.96f, "wave", ok -> {
+                if (ok) clear.add(p.getUUID());
+            });
         }
         if (stateTicks == 2) playSound(ModSounds.REEF_GROWL.get(), 2f, 1.05f);
         if (stateTicks == SLAM_LANDS) playSound(ModSounds.REEF_SLAM.get(), 3f, 0.9f + random.nextFloat() * 0.1f);

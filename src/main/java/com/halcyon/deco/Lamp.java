@@ -14,23 +14,41 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A light. It is on by itself, and a redstone signal cuts it. */
+/** A light. It is on by itself, and a redstone signal cuts it. In the Annex those of a floor without power are DEAD until it is back. */
 public class Lamp extends Fixture {
     public enum Kind { STEADY, FLICKERING, ALARM }
 
-    public static final BooleanProperty LIT = BlockStateProperties.LIT, POWERED = BlockStateProperties.POWERED;
+    public static final BooleanProperty LIT = BlockStateProperties.LIT, POWERED = BlockStateProperties.POWERED, DEAD = BooleanProperty.create("dead");
     private final Kind kind;
 
     public Lamp(Properties properties, VoxelShape onFloor, Kind kind) {
         super(properties, onFloor, false);
         this.kind = kind;
-        registerDefaultState(defaultBlockState().setValue(LIT, true).setValue(POWERED, false));
+        registerDefaultState(defaultBlockState().setValue(LIT, true).setValue(POWERED, false).setValue(DEAD, false));
+    }
+
+    public Kind kind() {
+        return kind;
+    }
+
+    /** The power is back. */
+    public static void revive(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof Lamp lamp) || !state.getValue(DEAD)) return;
+        level.setBlock(pos, state.setValue(DEAD, false).setValue(LIT, !state.getValue(POWERED)), 2);
+        if (lamp.kind != Kind.STEADY) level.scheduleTick(pos, lamp, 10);
+    }
+
+    /** And gone again. */
+    public static void kill(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof Lamp && !state.getValue(DEAD)) level.setBlock(pos, state.setValue(DEAD, true).setValue(LIT, false), 2);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(LIT, POWERED);
+        builder.add(LIT, POWERED, DEAD);
     }
 
     @Override
@@ -49,13 +67,13 @@ public class Lamp extends Fixture {
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
         boolean powered = level.hasNeighborSignal(pos);
         if (level.isClientSide || powered == state.getValue(POWERED)) return;
-        level.setBlock(pos, state.setValue(POWERED, powered).setValue(LIT, !powered), 3);
+        level.setBlock(pos, state.setValue(POWERED, powered).setValue(LIT, !powered && !state.getValue(DEAD)), 3);
         if (!powered && kind != Kind.STEADY) level.scheduleTick(pos, this, 10);
     }
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (kind == Kind.STEADY || state.getValue(POWERED)) return;
+        if (kind == Kind.STEADY || state.getValue(POWERED) || state.getValue(DEAD)) return;
         boolean lit = !state.getValue(LIT);
         level.setBlock(pos, state.setValue(LIT, lit), 2);
         int wait = 14;

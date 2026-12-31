@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/lever_switch"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/lever_switch.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/lever_switch",
+        "particle": "halcyon:block/lever_switch"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "handle": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/lever_switch_off.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/lever_switch",
+        "particle": "halcyon:block/lever_switch"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

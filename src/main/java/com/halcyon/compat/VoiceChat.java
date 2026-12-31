@@ -7,6 +7,7 @@ import de.maxhenkel.voicechat.api.VoicechatPlugin;
 import de.maxhenkel.voicechat.api.events.EventRegistration;
 import de.maxhenkel.voicechat.api.events.MicrophonePacketEvent;
 import de.maxhenkel.voicechat.api.events.PlayerDisconnectedEvent;
+import de.maxhenkel.voicechat.api.events.VoicechatServerStartedEvent;
 import de.maxhenkel.voicechat.api.events.VoicechatServerStoppedEvent;
 import de.maxhenkel.voicechat.api.opus.OpusDecoder;
 import java.util.HashMap;
@@ -15,11 +16,12 @@ import java.util.UUID;
 
 /**
  * Listens in on Simple Voice Chat. Only that mod loads this class, so nothing else may refer to it.
- * Someone in a private group is still talking out loud, so creatures hear them too.
+ * What people say into a radio goes on from here too, through RadioVoice. Someone in a private group is still talking out loud, so creatures hear them too.
  */
 @ForgeVoicechatPlugin
 public class VoiceChat implements VoicechatPlugin {
     private final Map<UUID, OpusDecoder> decoders = new HashMap<>();
+    private final Map<UUID, RadioVoice> radios = new HashMap<>();
 
     @Override
     public String getPluginId() {
@@ -29,6 +31,8 @@ public class VoiceChat implements VoicechatPlugin {
     @Override
     public void registerEvents(EventRegistration registration) {
         registration.registerEvent(MicrophonePacketEvent.class, this::onMicrophone);
+        registration.registerEvent(VoicechatServerStartedEvent.class, e -> e.getVoicechat().registerVolumeCategory(e.getVoicechat().volumeCategoryBuilder()
+                .setId(RadioVoice.CATEGORY).setName("Halcyon radios").setDescription("How loud voices from radios are").build()));
         registration.registerEvent(PlayerDisconnectedEvent.class, e -> forget(e.getPlayerUuid()));
         registration.registerEvent(VoicechatServerStoppedEvent.class, e -> forgetAll());
     }
@@ -41,9 +45,14 @@ public class VoiceChat implements VoicechatPlugin {
         OpusDecoder decoder = decoders.computeIfAbsent(player, p -> event.getVoicechat().createDecoder());
         if (data.length == 0) { // they stopped talking
             decoder.resetState();
+            RadioVoice radio = radios.get(player);
+            if (radio != null) radio.hush();
             return;
         }
-        Voices.spoke(player, decibels(decoder.decode(data)), event.getPacket().isWhispering());
+        short[] sound = decoder.decode(data);
+        double decibels = decibels(sound);
+        Voices.spoke(player, decibels, event.getPacket().isWhispering());
+        radios.computeIfAbsent(player, RadioVoice::new).send(event.getVoicechat(), sound, decibels);
     }
 
     /** How loud it is on average, where 0 is the loudest there can be. */
@@ -56,10 +65,14 @@ public class VoiceChat implements VoicechatPlugin {
     private synchronized void forget(UUID player) {
         OpusDecoder decoder = decoders.remove(player);
         if (decoder != null) decoder.close();
+        RadioVoice radio = radios.remove(player);
+        if (radio != null) radio.close();
     }
 
     private synchronized void forgetAll() {
         decoders.values().forEach(OpusDecoder::close);
         decoders.clear();
+        radios.values().forEach(RadioVoice::close);
+        radios.clear();
     }
 }

@@ -1,0 +1,54 @@
+# The Frost awake: a noise wakes it, the floor freezes, the tails come round, it pulls the breath out of you, and it goes home.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+attribute @s minecraft:generic.max_health base set 200
+effect give @s instant_health 1 10
+time set 6000
+play off
+hud off
+summon halcyon:frost ~ ~ ~9 {Rotation:[180f,0f]}
+wait 60
+log
+key forward on
+key sprint on
+until REVEAL 60
+key sprint off
+key forward off
+wait 30
+shot fh_wakes
+until CHASE 100
+wait 8
+shot fh_chase
+until SLAM 300
+wait 18
+shot fh_slam
+log
+wait 12
+shot fh_floor
+log
+play right
+hud on
+until SWEEP 400
+wait 14
+shot fh_sweep_prompt
+wait 5
+log
+play wrong
+until SWEEP 500
+wait 18
+shot fh_sweep
+wait 4
+log
+quit

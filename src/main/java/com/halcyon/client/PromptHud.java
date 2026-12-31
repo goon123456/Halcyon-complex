@@ -1,13 +1,14 @@
 package com.halcyon.client;
 
 import com.halcyon.Halcyon;
-import com.halcyon.entity.Swallower;
 import com.halcyon.hunt.Prompts.Action;
 import com.halcyon.hunt.Prompts.Kind;
 import com.halcyon.hunt.Prompts.Outcome;
 import com.halcyon.network.PressPayload;
 import com.halcyon.network.PromptPayload;
 import com.halcyon.registry.ModSounds;
+import com.tacz.guns.api.event.common.GunMeleeEvent;
+import com.tacz.guns.api.event.common.GunShootEvent;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.EnumSet;
@@ -19,6 +20,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -27,23 +29,27 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
 
-/** Shows the timed prompt the server is asking for, and tells it which keys were pressed. */
+/** Shows the key the server is asking for, somewhere on the screen, and tells it which keys were pressed. */
 public final class PromptHud {
     private static final ResourceLocation FONT = Halcyon.id("prompt");
     static final int BONE = 0xE6DFCF, RED = 0xC2281C;
     private static final int FADE = 9;
-    private static final float RADIUS = 21;
 
     @Nullable private static PromptPayload now, last;
-    private static int age, lastAge;
-    private static float loose, looseShown, looseOld, lastFill;
+    private static int age, lastAge, stuck;
+    private static float loose, atX = 0.5f, atY = 0.5f;
+    private static final RandomSource RANDOM = RandomSource.create();
     private static Outcome outcome = Outcome.GONE;
     /** Keys already counted as pressed, so that one press is never two. */
     private static final Set<Action> down = EnumSet.noneOf(Action.class);
@@ -68,20 +74,65 @@ public final class PromptHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.screen instanceof AbstractContainerScreen<?>) mc.player.closeContainer(); // no time for that now
         now = prompt;
-        age = 0;
-        loose = looseShown = looseOld = 0;
+        age = stuck = 0;
+        loose = 0;
+        place();
         play(ModSounds.PROMPT.get(), 1f, 0.7f);
+        if (prompt.freeze() && mc.player != null && !mc.player.isPassenger()) { // on the spot, but whoever is falling goes on falling
+            mc.player.setDeltaMovement(mc.player.getDeltaMovement().multiply(0, 1, 0));
+            mc.player.setSprinting(false);
+        }
     }
 
-    public static void end(int id, Outcome how) {
+    public static void end(int id, Outcome how, int still) {
         if (now == null || now.id() != id) return;
-        lastFill = fill(1);
         last = now;
         lastAge = 0;
         outcome = how;
         now = null;
+        stuck = still;
         if (how == Outcome.GOOD) play(ModSounds.PROMPT_GOOD.get(), 1f, 0.8f);
         else if (how == Outcome.BAD) play(ModSounds.PROMPT_BAD.get(), 1f, 0.9f);
+    }
+
+    // ------------------------------------------------------------------ standing still for it
+
+    /** Whether they are kept on the spot. Should the server never say that it is over, this ends by itself. */
+    static boolean frozen() {
+        return stuck > 0 || now != null && now.freeze() && age < (now.ticks() > 0 ? now.ticks() + 40 : 160);
+    }
+
+    /** Nor can they fight, unless something has hold of them already: then a gun is one way out. */
+    private static boolean disarmed() {
+        LocalPlayer me = Minecraft.getInstance().player;
+        if (me == null || !frozen() || now != null && now.look().kind() == Kind.MASH || Senses.held()) return false;
+        return me.getVehicle() == null || !EntityType.getKey(me.getVehicle().getType()).getNamespace().equals(Halcyon.MODID);
+    }
+
+    static void onInput(MovementInputUpdateEvent event) {
+        if (!frozen()) return;
+        var in = event.getInput();
+        in.forwardImpulse = in.leftImpulse = 0;
+        in.up = in.down = in.left = in.right = in.jumping = false;
+        event.getEntity().setSprinting(false);
+    }
+
+    static void onUse(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!disarmed()) return;
+        event.setCanceled(true);
+        event.setSwingHand(false);
+    }
+
+    static void onShoot(GunShootEvent event) {
+        if (event.getLogicalSide().isClient() && event.getShooter() == Minecraft.getInstance().player && disarmed()) event.setCanceled(true);
+    }
+
+    static void onMelee(GunMeleeEvent event) {
+        if (event.getLogicalSide().isClient() && event.getShooter() == Minecraft.getInstance().player && disarmed()) event.setCanceled(true);
+    }
+
+    static void onScreen(ScreenEvent.Opening event) {
+        if (frozen() && event.getNewScreen() instanceof AbstractContainerScreen<?>) event.setCanceled(true);
     }
 
     public static void loose(float amount) {
@@ -131,6 +182,7 @@ public final class PromptHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {
             now = last = null;
+            stuck = 0;
             down.clear();
             return;
         }
@@ -142,100 +194,62 @@ public final class PromptHud {
         }
         age++;
         lastAge++;
-        looseOld = looseShown;
-        looseShown += (loose - looseShown) * 0.45f;
+        if (now != null && now.look().kind() == Kind.TIMING && age == Math.max(1, Mth.floor(now.from() * now.ticks()) - 1)) play(ModSounds.HEARTBEAT.get(), 1.25f, 0.9f); // a moment ahead of it
+        if (stuck > 0) stuck--;
         if (last != null && lastAge > FADE) last = null;
         if (now != null && now.look().kind() == Kind.MASH && ClientConfig.HOLD_TO_STRUGGLE.get() && age % 4 == 0 && key(now.look().action()).isDown()) pressed(now.look().action());
     }
 
     // ------------------------------------------------------------------ drawing
 
-    /** How much of the ring is lit. */
-    private static float fill(float partial) {
-        if (now == null) return 0;
-        if (now.look().kind() == Kind.MASH) return Mth.lerp(partial, looseOld, looseShown);
-        float t = Mth.clamp((age + partial) / Math.max(1, now.ticks()), 0, 1);
-        return now.look().kind() == Kind.TIMING ? t : 1 - t;
+    /** Somewhere else on the screen every time, so that the eyes have to find it: clear of the edges and the hotbar, and well away from the last one. */
+    private static void place() {
+        float x, y;
+        do {
+            x = Mth.lerp(RANDOM.nextFloat(), 0.14f, 0.86f);
+            y = Mth.lerp(RANDOM.nextFloat(), 0.16f, 0.70f);
+        } while (Mth.square(x - atX) + Mth.square(y - atY) < 0.09f);
+        atX = x;
+        atY = y;
     }
 
     static void draw(GuiGraphics g, DeltaTracker delta) {
-        Player me = Minecraft.getInstance().player;
-        Swallower maw = me != null && me.getVehicle() instanceof Swallower w && w.state() == Swallower.State.JAWS && !me.isDeadOrDying() ? w : null;
-        if (now == null && last == null && maw == null) return;
+        if (now == null && (last == null || outcome == Outcome.GONE)) return;
         float partial = delta.getGameTimeDeltaPartialTick(true);
         PoseStack pose = g.pose();
         pose.pushPose();
-        pose.translate(g.guiWidth() / 2f, g.guiHeight() * 0.68f, 0);
-        float size = ClientConfig.PROMPT_SIZE.get().floatValue();
+        float size = 1.3f * ClientConfig.PROMPT_SIZE.get().floatValue();
+        pose.translate(g.guiWidth() * atX, g.guiHeight() * atY, 0);
         pose.scale(size, size, 1);
-        if (last != null && outcome != Outcome.GONE) ending(g, (lastAge + partial) / FADE);
         if (now != null) prompt(g, partial);
-        if (maw != null) throat(g, maw, partial);
+        else ending(g, (lastAge + partial) / FADE);
         pose.popPose();
     }
 
+    /** Only the key. It reddens as the time runs out; when the moment matters, two marks close on it and it lights up as they arrive. */
     private static void prompt(GuiGraphics g, float partial) {
-        float t = age + partial, in = Mth.clamp(t / 3, 0, 1), left = now.ticks() == 0 ? 1 : 1 - Mth.clamp(t / now.ticks(), 0, 1);
+        float t = age + partial, in = Mth.clamp(t / 3, 0, 1), gone = now.ticks() == 0 ? 0 : Mth.clamp(t / now.ticks(), 0, 1);
         Kind kind = now.look().kind();
         PoseStack pose = g.pose();
         pose.pushPose();
-        float shake = kind == Kind.MASH ? 0.5f : 0.3f + 1.1f * (1 - left); // nobody's hands are steady
+        float shake = kind == Kind.MASH ? 0.5f : 0.3f + 1.1f * gone; // nobody's hands are steady
         pose.translate(Mth.sin(t * 2.9f) * shake * 0.6f, Mth.sin(t * 3.7f + 1) * shake * 0.6f, 0);
-        float grow = 1 + 0.35f * (1 - in) * (1 - in);
-        pose.scale(grow, grow, 1);
         VertexConsumer to = g.bufferSource().getBuffer(RenderType.gui());
         Matrix4f m = pose.last().pose();
-        disc(to, m, 40, 0.62f * in);
-        float fill = fill(partial);
-        arc(to, m, RADIUS, 0.8f, 0, 1, BONE, 0.28f * in);
-        switch (kind) {
-            case PRESS -> arc(to, m, RADIUS, 2.1f, 0, fill, mixed(BONE, RED, Mth.clamp((0.45f - left) / 0.3f, 0, 1)), in);
-            case MASH -> arc(to, m, RADIUS, 2.6f, 0, fill, BONE, in);
-            case TIMING -> {
-                boolean inside = fill >= now.from() && fill <= now.to();
-                arc(to, m, RADIUS, inside ? 4.2f : 3.2f, now.from(), now.to(), BONE, in * (inside ? 1 : 0.6f));
-                arc(to, m, RADIUS, 0.9f, 0, fill, BONE, 0.55f * in);
-                hand(to, m, fill, inside ? BONE : RED, in);
-            }
+        disc(to, m, 26, 0.6f * in);
+        int rgb = BONE;
+        float lit = in;
+        if (kind == Kind.MASH) lit = in * (0.6f + 0.4f * loose); // brighter the nearer they are to being free
+        if (kind == Kind.PRESS) rgb = mixed(BONE, RED, Mth.clamp((gone - 0.55f) / 0.3f, 0, 1));
+        if (kind == Kind.TIMING) {
+            boolean inside = gone >= now.from() && gone <= now.to();
+            if (gone > now.to()) rgb = RED;
+            lit = in * (inside ? 1 : 0.5f);
+            float x = 18 + 30 * Math.max(0, now.from() - gone) / Math.max(0.1f, now.from());
+            for (int s = -1; s <= 1; s += 2) line(to, m, s * x, -6, s * x, 6, inside ? 2.6f : 1.5f, rgb, in * (inside ? 1 : 0.75f));
         }
-        float push = kind == Kind.MASH ? 0.5f + 0.5f * Mth.sin(t * 1.9f) : kind == Kind.TIMING ? 0 : 0.5f + 0.5f * Mth.sin(t * 0.7f);
-        cap(g, now.look().action(), BONE, in, kind == Kind.MASH ? push : 0);
-        chevron(g, now.look().action(), in, push);
-        caption(g, now, BONE, in);
+        cap(g, now.look().action(), rgb, lit, kind == Kind.MASH ? 0.5f + 0.5f * Mth.sin(t * 1.9f) : 0);
         pose.popPose();
-    }
-
-    /** How far down they are: the lips of it at the top, and at the bottom there is no more getting out. */
-    private static void throat(GuiGraphics g, Swallower maw, float partial) {
-        float t = maw.clientStateAge - 1 + partial, in = Mth.clamp(t / 5, 0, 1), deep = maw.deep(partial), bad = Mth.clamp((deep - 0.45f) / 0.35f, 0, 1);
-        int rgb = mixed(BONE, RED, bad);
-        PoseStack pose = g.pose();
-        pose.pushPose();
-        pose.translate(-74 + bad * 0.8f * Mth.sin(t * 3.1f), 0, 0);
-        VertexConsumer to = g.bufferSource().getBuffer(RenderType.gui());
-        Matrix4f m = pose.last().pose();
-        float top = -28, bottom = 28, y = Mth.lerp(deep, top, bottom);
-        disc(to, m, 40, 0.5f * in);
-        for (int i = 0; i < 14; i++) { // it narrows, and it is swallowing
-            float a = i / 14f, b = (i + 1) / 14f, wa = wide(a, t), wb = wide(b, t);
-            for (int s = -1; s <= 1; s += 2) line(to, m, s * wa, Mth.lerp(a, top, bottom), s * wb, Mth.lerp(b, top, bottom), 1.3f, BONE, 0.75f * in);
-        }
-        for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 2; i++) { // teeth
-            float x = s * (7.2f - 3.4f * i);
-            line(to, m, x + s * 1.3f, top - 1, x - s * 0.6f, top + 4.5f, 1.2f, BONE, 0.9f * in);
-        }
-        line(to, m, -4, bottom + 2, 4, bottom + 2, 1.6f, RED, in);
-        g.pose().translate(0, y, 0);
-        m = pose.last().pose();
-        for (float r = 0.5f; r < 2.6f; r++) arc(to, m, r, 1.2f, 0, 1, rgb, in); // whoever it is, feet last
-        line(to, m, 0, -2.5f, 0, -8, 2.6f, rgb, in);
-        line(to, m, -0.6f, -8, -2, -13, 1.4f, rgb, in);
-        line(to, m, 0.6f, -8, 2, -13, 1.4f, rgb, in);
-        pose.popPose();
-    }
-
-    private static float wide(float at, float t) {
-        return 9 - 4.5f * at + 0.9f * Mth.sin(at * 9 - t * 0.35f);
     }
 
     private static void ending(GuiGraphics g, float t) {
@@ -244,28 +258,30 @@ public final class PromptHud {
         float a = (1 - t) * (1 - t);
         PoseStack pose = g.pose();
         pose.pushPose();
-        if (!good) pose.translate(Mth.sin(t * 34) * 4 * (1 - t), t * t * 7, 0);
-        VertexConsumer to = g.bufferSource().getBuffer(RenderType.gui());
-        Matrix4f m = pose.last().pose();
-        if (now == null) disc(to, m, 40, 0.5f * a);
-        if (good) arc(to, m, RADIUS + 15 * (1 - a), 2.6f * (1 - t) + 0.4f, 0, 1, BONE, a);
-        else { // it breaks where it stopped
-            arc(to, m, RADIUS, 2.2f, 0, Math.max(0.04f, lastFill), RED, a);
-            arc(to, m, RADIUS + 5 * t, 1.2f, 0.62f, 0.80f, RED, a * 0.8f);
-            arc(to, m, RADIUS + 9 * t, 1.2f, 0.14f, 0.30f, RED, a * 0.8f);
-        }
-        if (now == null) {
-            cap(g, last.look().action(), good ? BONE : RED, a, good ? 1 : 0);
-            caption(g, last, good ? BONE : RED, a);
-        }
+        if (good) pose.scale(1.4f - 0.4f * a, 1.4f - 0.4f * a, 1);
+        else pose.translate(Mth.sin(t * 34) * 4 * (1 - t), t * t * 7, 0);
+        cap(g, last.look().action(), good ? BONE : RED, a, good ? 1 : 0);
         pose.popPose();
     }
 
-    private static Component text(String s) {
+    /** They feel what they did: thrown the way they went, or jarred by getting it wrong. */
+    static void onCamera(ViewportEvent.ComputeCameraAngles event) {
+        if (last == null || now != null || outcome == Outcome.GONE || lastAge > FADE || !ClientConfig.SHAKE.get() || LastMoments.outside()) return;
+        float t = Mth.clamp((lastAge + (float) event.getPartialTick()) / FADE, 0, 1), swing = Mth.sin(Mth.sqrt(t) * Mth.PI);
+        if (outcome == Outcome.BAD) event.setRoll(event.getRoll() + Mth.sin(t * 22) * 2.6f * (1 - t));
+        else switch (last.look().action()) {
+            case LEFT -> event.setRoll(event.getRoll() - 8 * swing);
+            case RIGHT -> event.setRoll(event.getRoll() + 8 * swing);
+            case SNEAK, FORWARD, ATTACK -> event.setPitch(event.getPitch() + 5 * swing);
+            default -> event.setPitch(event.getPitch() - 5 * swing);
+        }
+    }
+
+    static Component text(String s) {
         return Component.literal(s.toUpperCase(Locale.ROOT)).withStyle(Style.EMPTY.withFont(FONT));
     }
 
-    private static void write(GuiGraphics g, String s, float x, float y, float scale, int rgb, float alpha) {
+    static void write(GuiGraphics g, String s, float x, float y, float scale, int rgb, float alpha) {
         if (alpha < 0.05f) return; // the font takes nearly invisible for fully visible
         var font = Minecraft.getInstance().font;
         Component c = text(s);
@@ -274,10 +290,6 @@ public final class PromptHud {
         g.pose().scale(scale, scale, 1);
         g.drawString(font, c.getVisualOrderText(), -font.width(c) / 2f, -2.1f, rgb | (int) (alpha * 255) << 24, false);
         g.pose().popPose();
-    }
-
-    private static void caption(GuiGraphics g, PromptPayload p, int rgb, float alpha) {
-        write(g, Component.translatable("halcyon.prompt." + p.look().caption()).getString(), 0, RADIUS + 12, 0.95f, rgb, alpha * 0.9f);
     }
 
     /** The key itself: a mouse with the right button lit, or a key with its name on it. */
@@ -307,28 +319,6 @@ public final class PromptHud {
             box(to, m, -half, -9, half, 9, 3, 1.1f, rgb, alpha);
             line(to, m, -half + 3, 7.1f - pushed, half - 3, 7.1f - pushed, 0.8f, rgb, alpha * 0.45f);
             write(g, name, 0, -0.5f, scale, rgb, alpha);
-        }
-        g.pose().popPose();
-    }
-
-    /** An arrow outside the ring on the side to go to, so that nobody has to read the key. */
-    private static void chevron(GuiGraphics g, Action action, float alpha, float push) {
-        float turn = switch (action) {
-            case LEFT -> 180;
-            case RIGHT -> 0;
-            case FORWARD -> 270;
-            case BACK -> 90;
-            default -> -1;
-        };
-        if (turn < 0) return;
-        g.pose().pushPose();
-        g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(turn));
-        VertexConsumer to = g.bufferSource().getBuffer(RenderType.gui());
-        Matrix4f m = g.pose().last().pose();
-        for (int i = 0; i < 2; i++) {
-            float x = RADIUS + 6 + i * 4.5f + push * 2;
-            line(to, m, x, -5, x + 4, 0, 1.6f, BONE, alpha * (i == 0 ? 0.95f : 0.5f));
-            line(to, m, x + 4, 0, x, 5, 1.6f, BONE, alpha * (i == 0 ? 0.95f : 0.5f));
         }
         g.pose().popPose();
     }
@@ -393,11 +383,6 @@ public final class PromptHud {
     private static float fall(float u) {
         float k = 1 - u * u;
         return k * k;
-    }
-
-    private static void hand(VertexConsumer to, Matrix4f m, float at, int rgb, float alpha) {
-        float x = (float) Math.sin(at * Mth.TWO_PI), y = (float) -Math.cos(at * Mth.TWO_PI);
-        line(to, m, x * (RADIUS - 5), y * (RADIUS - 5), x * (RADIUS + 5), y * (RADIUS + 5), 1.8f, rgb, alpha);
     }
 
     static void line(VertexConsumer to, Matrix4f m, float x0, float y0, float x1, float y1, float wide, int rgb, float alpha) {

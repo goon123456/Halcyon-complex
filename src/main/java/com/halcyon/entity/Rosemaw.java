@@ -50,7 +50,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * and it walks behind people and breathes on them, and most of them never know. It only opens for those who turn round.
  * It never wounds anyone. Its shadow, the petals it drops and its voice give it away, and the voice gets quieter as it gets nearer.
  */
-public class Rosemaw extends Monster {
+public class Rosemaw extends Prowler {
     /** Up to BREATHE it is hidden, unless it is hurt. */
     public enum State { ROAM, SEARCH, LEAVE, FOLLOW, BREATHE, BLOOM, OPEN, REACH, HOLD, WILT }
 
@@ -67,7 +67,7 @@ public class Rosemaw extends Monster {
 
     private int stateTicks, lostSight, stared, hidden, colourHold;
     private int bloomCooldown, reachCooldown, breatheCooldown, flinchCooldown, voice = 60, petal = 20;
-    private int due;
+    private int due, window;
     private boolean heldBreath, shoved;
     private float grip;
     @Nullable private Vec3 heard, away;
@@ -83,7 +83,7 @@ public class Rosemaw extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 160).add(Attributes.MOVEMENT_SPEED, 0.26).add(Attributes.FOLLOW_RANGE, 40)
+                .add(Attributes.MAX_HEALTH, 245).add(Attributes.MOVEMENT_SPEED, 0.26).add(Attributes.FOLLOW_RANGE, 40)
                 .add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 0.5).add(Attributes.SAFE_FALL_DISTANCE, 12);
     }
 
@@ -368,8 +368,10 @@ public class Rosemaw extends Monster {
                 due = Integer.MAX_VALUE;
             }
             if (stateTicks == 6) {
-                int window = Prompts.window(target, 24);
+                window = Prompts.window(target, 24);
                 due = stateTicks + Math.max(24, window) + 1;
+            }
+            if (stateTicks == due - window - 1) {
                 Prompts.press(target, Rosemaw.this, Prompts.Action.SNEAK, window, false, "scent", ok -> heldBreath = ok);
             }
             if (stateTicks < due) return;
@@ -412,8 +414,10 @@ public class Rosemaw extends Monster {
             if (stateTicks == 1) {
                 shoved = false;
                 playSound(ModSounds.ROSEMAW_REACH.get(), 1f, 0.95f + random.nextFloat() * 0.1f);
+            }
+            if (stateTicks == Math.max(1, GRAB - 1 - Prompts.window(target, 19))) {
                 // the hand comes round just before its arms close
-                Prompts.timing(target, Rosemaw.this, Prompts.Action.ATTACK, GRAB - 1, 0.45f, 0.86f, "shove", ok -> {
+                Prompts.timing(target, Rosemaw.this, Prompts.Action.ATTACK, GRAB - stateTicks, 0.45f, 0.86f, "shove", ok -> {
                     if (ok && state() == State.REACH) shoved = true;
                 });
             }

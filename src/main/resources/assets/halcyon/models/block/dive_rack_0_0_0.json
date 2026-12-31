@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/dive_rack_0_0_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/dive_rack",
+    "particle": "halcyon:block/dive_rack"
+  },
+  "render_type": "minecraft:cutout"
+}

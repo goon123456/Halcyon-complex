@@ -1,0 +1,11 @@
+# The creative inventory opens, and every creative tab can be filled. A block without an item once broke Halcyon's tab and with it the whole inventory.
+wait 60
+gamemode creative @s
+wait 10
+creative
+wait 40
+shot tab_00_open
+closescreen
+wait 10
+where after
+quit

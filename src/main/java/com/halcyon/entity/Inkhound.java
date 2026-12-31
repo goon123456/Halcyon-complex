@@ -48,7 +48,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Technician O. Brand, six feet of glossy black canine. Hunts by sound, follows at the edge of
  * the light, and either leaves lacquer in the wound or does not leave anything at all.
  */
-public class Inkhound extends Monster {
+public class Inkhound extends Prowler {
     public enum State { ROAM, SEARCH, STALK, STARE, SCREAM, CHASE, BITE, POUNCE, MAUL }
 
     public static final byte EVENT_FLINCH = 71;
@@ -112,7 +112,7 @@ public class Inkhound extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 200).add(Attributes.ARMOR, 3).add(Attributes.MOVEMENT_SPEED, 0.26)
+                .add(Attributes.MAX_HEALTH, 310).add(Attributes.ARMOR, 3).add(Attributes.MOVEMENT_SPEED, 0.26)
                 .add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1.1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.7).add(Attributes.SAFE_FALL_DISTANCE, 9);
     }
@@ -374,22 +374,22 @@ public class Inkhound extends Monster {
             go(Pursuit.cutOff(Inkhound.this, target, 7.7), Pursuit.pace(Inkhound.this, target, 7.7) * (1 - 0.2 * legsLost()));
             if (stateTicks % 26 == 0) playSound(ModSounds.GROWL.get(), 1.3f, 1.1f + random.nextFloat() * 0.15f);
             if (d < 1.5 && biteCooldown == 0) enter(State.BITE);
-            else if (sees && onGround() && pounceCooldown == 0 && legsLost() < 2 && d > 2.6 && d < 6.5 && Math.abs(target.getY() - getY()) < 2.5) coil(target);
+            else if (sees && onGround() && pounceCooldown == 0 && legsLost() < 2 && d > 2.6 && d < 6.5 && Math.abs(target.getY() - getY()) < 2.5 && !Prompts.frozen(target)) coil(target);
         }
 
         private void coil(LivingEntity target) {
             int time = Prompts.window(target, 18);
-            coil = Math.max(1, time - 14); // the leap itself takes the rest
+            coil = Math.max(4, time - 10); // the leap itself takes the rest
             dodged = null;
             if (!Prompts.free(target)) return;
             Vec3 left = Vec3.directionFromRotation(0, target.getYRot() - 90);
             boolean roomLeft = room(target, left), roomRight = room(target, left.scale(-1));
             boolean goLeft = roomLeft == roomRight ? random.nextBoolean() : roomLeft;
+            Vec3 wish = goLeft ? left : left.scale(-1); // from how they stood when it began: they may turn round looking
             Prompts.press(target, Inkhound.this, goLeft ? Prompts.Action.LEFT : Prompts.Action.RIGHT, time, false, "dodge", ok -> {
                 if (!ok || state() != State.POUNCE && coil == 0) return;
                 dodged = target.position();
                 Vec3 line = target.position().subtract(position()).multiply(1, 0, 1).normalize(), side = new Vec3(-line.z, 0, line.x);
-                Vec3 wish = Vec3.directionFromRotation(0, target.getYRot() + (goLeft ? -90 : 90));
                 if (side.dot(wish) < 0) side = side.scale(-1);
                 target.setDeltaMovement(side.x * 0.8, 0.2, side.z * 0.8);
                 target.hurtMarked = true;
@@ -531,11 +531,12 @@ public class Inkhound extends Monster {
         DamageSource source = state() == State.MAUL
                 ? new DamageSource(level().registryAccess().holderOrThrow(Infection.MAULED), this) : damageSources().mobAttack(this);
         target.invulnerableTime = 0;
+        float before = target instanceof Player p ? Infection.vigour(p) : 0;
         if (!target.hurt(source, damage) || blocked) return false;
         // While pinned the camera is inside all this, so there is far less of it.
         boolean close = state() == State.MAUL;
         if (target instanceof ServerPlayer player) {
-            Infection.add(player, infection);
+            Infection.bite(player, infection, before);
             PacketDistributor.sendToPlayer(player, new GorePayload(state() == State.MAUL ? 0.28f : 0.35f));
         }
         return true;

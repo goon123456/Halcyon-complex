@@ -59,6 +59,21 @@ public final class Noise {
         echoes(level, pos, radius, source);
     }
 
+    /** Lets one creature hear something, however far away it is. */
+    public static void tell(net.minecraft.world.entity.Mob mob, Vec3 pos, float loudness, Player who) {
+        switch (mob) {
+            case Inkhound m -> m.hear(pos, loudness, who);
+            case Seeper m -> m.hear(pos, loudness, who);
+            case Moth m -> m.hear(pos, loudness, who);
+            case Viper m -> m.hear(pos, loudness, who);
+            case Rosemaw m -> m.hear(pos, loudness, who);
+            case Butcher m -> m.hear(pos, loudness, who);
+            case Swallower m -> m.hear(pos, loudness, who);
+            case Echo m -> m.hear(pos, loudness, who);
+            default -> {}
+        }
+    }
+
     /** An Echo hears half as far again as anything else, and something very loud right beside it is too much. */
     private static void echoes(ServerLevel level, Vec3 pos, double radius, Entity source) {
         double far = radius * 1.5;
@@ -67,6 +82,11 @@ public final class Noise {
             if (radius >= 64 && d < Echo.TOO_LOUD) echo.deafen();
             if (d <= far) echo.hear(pos, (float) (1 - d / far), source);
         }
+    }
+
+    /** A flare hisses. Only an Echo cares, and it goes for the hiss. With a holder it finds them, without one it finds only the flare. */
+    public static void hiss(ServerLevel level, Vec3 pos, double radius, Entity holder) {
+        echoes(level, pos, radius, holder);
     }
 
     public static void onGameEvent(VanillaGameEvent event) {

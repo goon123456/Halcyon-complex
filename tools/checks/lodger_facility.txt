@@ -1,0 +1,20 @@
+# Lodgers move into the lockers of a floor by themselves, out of sight and not beside anybody.
+wait 60
+gamerule sendCommandFeedback false
+gamerule fallDamage false
+gamemode creative
+difficulty normal
+halcyon annex go dorms 0
+wait 100
+effect give @s resistance 1000 4 true
+gamemode survival
+log
+wait 200
+log
+wait 300
+log
+halcyon annex go kitchen 0
+wait 250
+log
+shot lz_floor
+quit

@@ -1,0 +1,18 @@
+# The hall with its boss in it, lit and unlit. The log must say 0 things wrong over 6 layouts.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode spectator @s
+halcyon annex go furnace_hall 0
+wait 420
+log
+shot ca_dark
+halcyon annex power
+wait 300
+halcyon annex go furnace_hall 0
+wait 160
+log
+shot ca_lit
+halcyon annex test 6
+wait 40
+quit

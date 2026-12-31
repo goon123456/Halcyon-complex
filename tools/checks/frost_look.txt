@@ -1,0 +1,46 @@
+# The Frost: what it looks like, with its ice and without.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+time set 6000
+effect give @s resistance 1000 4 true
+summon halcyon:frost ~ ~ ~4 {NoAI:1b,Rotation:[180f,0f],Pose:"ROAM"}
+wait 40
+shot frost_front
+tp @e[type=halcyon:frost] ~ ~-90 ~
+wait 5
+summon halcyon:frost ~ ~ ~4 {NoAI:1b,Crust:0b,Rotation:[215f,0f],Pose:"ROAM"}
+wait 40
+shot frost_bare
+tp @e[type=halcyon:frost] ~ ~-90 ~
+wait 5
+summon halcyon:frost ~ ~ ~4.5 {NoAI:1b,Rotation:[90f,0f],Pose:"ROAM"}
+fill ~-3 ~ ~2 ~3 ~ ~7 halcyon:rime
+wait 40
+shot frost_side
+tp @e[type=halcyon:frost] ~ ~-90 ~
+wait 5
+summon halcyon:frost ~ ~ ~4 {NoAI:1b,Rotation:[200f,0f],Pose:"REST"}
+wait 40
+look 0 15
+shot frost_asleep
+time set 18000
+setblock ~2 ~ ~2 lantern
+wait 30
+shot frost_asleep_dark
+tp @e[type=halcyon:frost] ~ ~-90 ~
+wait 5
+summon halcyon:frost ~ ~ ~4 {NoAI:1b,Rotation:[20f,0f],Pose:"ROAM"}
+look 0 0
+wait 40
+shot frost_back_dark
+quit

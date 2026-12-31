@@ -1,0 +1,45 @@
+# Pictures of what the Frost does to somebody else, from the side.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+hud off
+gamemode creative @s
+friend mortal
+friend 3 5
+wait 20
+effect give @a resistance 1000 3 true
+execute as @a run attribute @s minecraft:generic.max_health base set 400
+effect give @a instant_health 1 10
+summon halcyon:frost ~-3.5 ~ ~5 {Rotation:[270f,0f],Pose:"CHASE"}
+until SLAM 400
+wait 20
+shot ff_slam
+until SWEEP 500
+wait 11
+shot ff_sweep1
+wait 2
+shot ff_sweep2
+wait 1
+shot ff_sweep3
+wait 2
+shot ff_sweep4
+until STRIKE 100
+wait 7
+shot ff_strike
+until INHALE 900
+wait 40
+shot ff_inhale
+log
+quit

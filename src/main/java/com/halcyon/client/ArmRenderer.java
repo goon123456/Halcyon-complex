@@ -1,0 +1,179 @@
+package com.halcyon.client;
+
+import com.halcyon.Halcyon;
+import com.halcyon.limb.ArmJar;
+import com.halcyon.limb.Arms;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** An arm that is not on anybody, in a hand or in its jar, in its owner's own skin. And whoever it is not on. */
+public final class ArmRenderer extends BlockEntityWithoutLevelRenderer {
+    private static final String[] JAR = {"arm_jar", "arm_jar_fluid", "arm_jar_glass"};
+    /** How much of the arm is still there. */
+    private static final float LEFT = 0.24f;
+
+    private static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
+        private ArmRenderer renderer;
+
+        @Override
+        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+            if (renderer == null) renderer = new ArmRenderer();
+            return renderer;
+        }
+    };
+
+    private ArmRenderer() {
+        super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+    }
+
+    static void register(IEventBus modBus) {
+        modBus.addListener((ModelEvent.RegisterAdditional e) -> {
+            for (String part : JAR) e.register(model(part));
+        });
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(com.halcyon.registry.ModEntities.ARM_JAR.get(), Jar::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(com.halcyon.registry.ModEntities.SURGEON.get(), SurgeonRenderer::new));
+        modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(EXTENSIONS, com.halcyon.registry.ModItems.ARM.get()));
+        modBus.addListener((EntityRenderersEvent.AddLayers e) -> {
+            for (PlayerSkin.Model kind : e.getSkins()) if (e.getSkin(kind) instanceof PlayerRenderer renderer) renderer.addLayer(new Stump(renderer));
+        });
+    }
+
+    private static ModelResourceLocation model(String part) {
+        return ModelResourceLocation.standalone(Halcyon.id("block/" + part));
+    }
+
+    static PlayerSkin skin(UUID who) {
+        Minecraft mc = Minecraft.getInstance();
+        PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(who);
+        return info != null ? info.getSkin() : DefaultPlayerSkin.get(who);
+    }
+
+    /** Its shoulder is at the origin, and the hand below. */
+    private static void arm(Arms.Owner owner, PoseStack stack, MultiBufferSource buffers, int light) {
+        UUID id = owner == null ? net.minecraft.Util.NIL_UUID : owner.id();
+        EndingRenderer.wear(skin(id), owner != null && owner.right() ? "arm_r" : "arm_l", new Vector3f(), new Quaternionf(), 1, stack.last(), buffers, light);
+    }
+
+    @Override
+    public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack poses, MultiBufferSource buffers, int light, int overlay) {
+        if (EndingRenderer.bones == null) return;
+        poses.pushPose();
+        poses.translate(0.5f, 0.5f + 0.28f, 0.5f);
+        arm(Arms.Owner.of(stack), poses, buffers, light);
+        poses.popPose();
+    }
+
+    // ------------------------------------------------------------------ whoever has lost one
+
+    /** After the game has put a model in place: one arm of it is hardly there. The same model is used for everybody, so it is put back too. */
+    public static void pose(HumanoidModel<?> model, LivingEntity who) {
+        boolean lost = Arms.lost(who);
+        HumanoidArm side = Arms.side(who);
+        for (ModelPart arm : new ModelPart[] {model.leftArm, model.rightArm}) {
+            boolean gone = lost && arm == (side == HumanoidArm.LEFT ? model.leftArm : model.rightArm);
+            if (gone) {
+                arm.yScale = LEFT;
+                arm.xRot *= 0.35f;
+                arm.yRot = 0;
+                arm.zRot = side == HumanoidArm.LEFT ? -0.12f : 0.12f;
+            } else if (arm.yScale == LEFT) arm.yScale = 1;
+        }
+    }
+
+    /** The end of what is left. */
+    private static final class Stump extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+        Stump(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, float swing, float amount, float partial, float age, float yaw, float pitch) {
+            if (!Arms.lost(player) || player.isInvisible()) return;
+            boolean left = Arms.side(player) == HumanoidArm.LEFT;
+            stack.pushPose();
+            (left ? getParentModel().leftArm : getParentModel().rightArm).translateAndRotate(stack);
+            stack.scale(1, 1 / LEFT, 1);
+            float middle = (player.getSkin().model() == PlayerSkin.Model.SLIM ? 0.5f : 1) / 16;
+            stack.translate(left ? middle : -middle, 10 / 16f * LEFT - 0.01f, 0);
+            stack.scale(1, -1, -1); // models are upside down
+            EndingRenderer.scrap(new Vector3f(), new Quaternionf(), 0.28f, stack.last(), buffers, light);
+            stack.popPose();
+        }
+    }
+
+    // ------------------------------------------------------------------ the jar
+
+    private static final class Jar extends EntityRenderer<ArmJar> {
+        Jar(EntityRendererProvider.Context context) {
+            super(context);
+            shadowRadius = 0.25f;
+        }
+
+        @Override
+        public void render(ArmJar jar, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+            float age = jar.tickCount + partial, knock = jar.clientKnock + partial, hit = knock < 14 ? Mth.sin(knock * 1.35f) * (float) Math.exp(-knock * 0.22f) : 0;
+            stack.pushPose();
+            stack.mulPose(Axis.YP.rotationDegrees(180 - jar.getYRot()));
+            stack.mulPose(Axis.ZP.rotationDegrees(1.6f * hit));
+            stack.pushPose();
+            if (EndingRenderer.bones != null) { // it stands on what it was cut off by, and the hand feels along the glass
+                stack.translate(0.015f * Mth.sin(age * 0.07f), 0.17f + 0.02f * Mth.sin(age * 0.05f), 0.02f * Mth.cos(age * 0.06f) - 0.05f * hit);
+                stack.mulPose(Axis.ZP.rotationDegrees(180 + 3 * Mth.sin(age * 0.06f)));
+                stack.mulPose(Axis.XP.rotationDegrees(3 * Mth.cos(age * 0.045f) + 6 * hit));
+                stack.mulPose(Axis.YP.rotationDegrees(20 * Mth.sin(age * 0.02f)));
+                arm(jar.owner(), stack, buffers, light);
+            }
+            stack.popPose();
+            stack.translate(-0.5f, 0, -0.5f);
+            Minecraft mc = Minecraft.getInstance();
+            for (String part : JAR) {
+                RenderType type = part.equals("arm_jar") ? RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS) : Sheets.translucentCullBlockSheet();
+                mc.getBlockRenderer().getModelRenderer().renderModel(stack.last(), buffers.getBuffer(type), Blocks.GLASS.defaultBlockState(), mc.getModelManager().getModel(model(part)), 1, 1, 1, light, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+            }
+            stack.popPose();
+            super.render(jar, yaw, partial, stack, buffers, light);
+        }
+
+        @Override
+        public ResourceLocation getTextureLocation(ArmJar jar) {
+            return InventoryMenu.BLOCK_ATLAS;
+        }
+    }
+}

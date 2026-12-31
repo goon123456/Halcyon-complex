@@ -77,7 +77,7 @@ neoForge {
             // gradlew runClient -Pshots=<scene list> plays a scripted check and saves screenshots.
             if (project.hasProperty('shots')) {
                 systemProperty 'halcyon.shots', project.property('shots')
-                gameDirectory = project.file('run-shots')
+                gameDirectory = project.file(project.findProperty('shotsDir') ?: 'run-shots') // one each for checks that run at the same time
                 programArguments.addAll '--width', '1600', '--height', '900'
             }
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
@@ -152,6 +152,9 @@ dependencies {
     // Corpse, optional. Add -Pcorpse to a run to have it in the game.
     compileOnly "maven.modrinth:corpse:${corpse_version}"
     if (project.hasProperty('corpse')) localRuntime "maven.modrinth:corpse:${corpse_version}"
+
+    // Curios, optional: the slots Fracture Point's masks and backpacks are worn in.
+    compileOnly "maven.modrinth:curios:${curios_version}"
 
     // Fracture Point (armour, plates, goggles), only to test with. Add -Pfracture to a run to have it in the game.
     if (project.hasProperty('fracture')) {

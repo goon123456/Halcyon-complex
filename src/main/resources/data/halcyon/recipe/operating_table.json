@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LKL",
+    "PPP",
+    " P "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "K": {
+      "item": "minecraft:black_wool"
+    },
+    "P": {
+      "item": "halcyon:annex_plating"
+    }
+  },
+  "result": {
+    "id": "halcyon:operating_table",
+    "count": 1
+  }
+}

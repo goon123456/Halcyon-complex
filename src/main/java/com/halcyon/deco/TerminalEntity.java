@@ -1,5 +1,6 @@
 package com.halcyon.deco;
 
+import com.halcyon.facility.Annex;
 import com.halcyon.registry.ModBlocks;
 import com.halcyon.registry.ModSounds;
 import java.util.ArrayList;
@@ -22,6 +23,10 @@ import net.minecraft.world.phys.Vec3;
 public class TerminalEntity extends BlockEntity {
     public static final int REACH = 12;
     @Nullable private BlockPos picked;
+    /** On the inner side of a locked door, so that nobody is ever shut in. */
+    private boolean free;
+    /** Not for doors: this is where a floor of the Annex gets its power back. */
+    private boolean breaker;
 
     public TerminalEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.TERMINAL.get(), pos, state);
@@ -56,6 +61,10 @@ public class TerminalEntity extends BlockEntity {
     }
 
     void use(Player player) {
+        if (breaker) {
+            beep(Annex.fuse(player, worldPosition), 1);
+            return;
+        }
         if (player.isSecondaryUseActive()) {
             List<SlidingDoorEntity> doors = doors();
             if (!doors.isEmpty()) {
@@ -75,6 +84,14 @@ public class TerminalEntity extends BlockEntity {
             beep(false, 1);
             return;
         }
+        if (!door.needs().isEmpty() && !free) {
+            Component wrong = Annex.locked(player, door);
+            if (wrong != null) {
+
+                beep(false, 1);
+                return;
+            }
+        }
         door.set(!door.opening());
         beep(true, 1);
         show();
@@ -89,20 +106,24 @@ public class TerminalEntity extends BlockEntity {
     }
 
     private void show() {
-        SlidingDoorEntity door = door();
-        Terminal.Screen screen = door == null ? Terminal.Screen.IDLE : door.opening() ? Terminal.Screen.OPEN : Terminal.Screen.LOCKED;
+        SlidingDoorEntity door = breaker ? null : door();
+        Terminal.Screen screen = breaker ? Annex.powered(level, worldPosition) ? Terminal.Screen.OPEN : Terminal.Screen.LOCKED : door == null ? Terminal.Screen.IDLE : door.opening() ? Terminal.Screen.OPEN : Terminal.Screen.LOCKED;
         if (getBlockState().getValue(Terminal.SCREEN) != screen) level.setBlock(worldPosition, getBlockState().setValue(Terminal.SCREEN, screen), 2);
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        if (free) tag.putBoolean("Free", true);
+        if (breaker) tag.putBoolean("Breaker", true);
         if (picked != null) tag.put("Door", NbtUtils.writeBlockPos(picked));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        free = tag.getBoolean("Free");
+        breaker = tag.getBoolean("Breaker");
         picked = NbtUtils.readBlockPos(tag, "Door").orElse(null);
     }
 }

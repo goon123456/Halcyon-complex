@@ -5,12 +5,15 @@ import com.halcyon.blood.Blood;
 import com.halcyon.compat.Corpses;
 import com.halcyon.network.GorePayload;
 import com.halcyon.registry.ModEntities;
+import com.halcyon.registry.ModBlocks;
 import com.halcyon.registry.ModParticles;
 import com.halcyon.registry.ModSounds;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
@@ -30,6 +33,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -60,7 +64,17 @@ public class Ending extends Entity {
         /** The Likeness: their face goes in between the doors of its chest, and stays there. */
         FACE(166, 0.80),
         /** The infection itself: on their knees, and then it is out of them. */
-        BIRTH(274, 1.25);
+        BIRTH(274, 1.25),
+        /** The Frost: the breath out of them, then the warmth, and then it turns round once. */
+        SHATTER(190, 1.18),
+        /** The Lodger: folded up, behind a shut door, until there is room for it to stay. There is not. */
+        FOLD(196, LOCKER - Lodger.AHEAD),
+        /** The Weaver's eggs: on their back, and out through the middle of them, all at once. */
+        HATCH(204, -0.10),
+        /** The Brood Mother, or one of hers: laid down with care, filled, and opened again from the inside. */
+        BROOD(224, HELD),
+        /** The Cast: their head tipped back, and metal poured in until it runs over. They are left standing. */
+        POUR(210, UNDER_IT);
 
         public final int length;
         private final double far;
@@ -71,10 +85,18 @@ public class Ending extends Entity {
         }
 
         private double far(int age) {
+            if (this == SHATTER) return far + 0.62 * Tearing.ramp(age, FROZEN + 4, SWING + 4) - 0.72 * Tearing.ramp(age, SMASH + 12, PICK - 4);
+            if (this == POUR) return far + 0.42 * Tearing.ramp(age, LETS_GO + 6, LETS_GO + 34);
+            if (this == BROOD) return far + 0.22 * Tearing.ramp(age, 60, LAID);
             if (this == BIRTH) return age < BURST + 6 ? 0.12 : 0.12 + (far - 0.12) * Math.min(1, (age - BURST - 6) / 60.0);
             return this == MELT ? age < 54 ? 0.95 : far : this != MAUL ? far : age < 52 ? far : age < 70 ? 1.2 : age < 112 ? 2.0 : 2.0 + 0.7 * Math.min(1, (age - 112) / 20.0);
         }
     }
+
+    // FOLD: how far off the middle of the locker is; the door shuts, each fold, the door opens, they reach the floor, the door shuts for good
+    public static final double LOCKER = 1.15;
+    public static final int DOOR_SHUT = 26, SEEN = 84, DOOR_OPEN = 128, TIPPED = 134, LANDED = 150, DOOR_LAST = 174;
+    public static final int[] FOLDS = {38, 54, 70};
 
     // CRUSH: when it tightens, when the back breaks, when it lets go, and when they reach the floor
     public static final int[] SQUEEZES = {6, 28, 50, 70};
@@ -86,8 +108,10 @@ public class Ending extends Entity {
     // MELT: when the skin and the flesh start to go, and when nothing joins the bones any more
     public static final int SKIN = 14, FLESH = 74, LOOSE = 134;
 
-    // DIGEST: when the view leaves their eyes, when they go under, when the view leaves the stomach, and when it brings up the bones
-    public static final int STRIPPED = 70, UNDER = 128, OUT = 150, VOMIT = 190;
+    // DIGEST: when they go under, when the view leaves the stomach, and when it brings up the bones
+    public static final int UNDER = 128, OUT = 150, VOMIT = 190;
+    /** In the Anaconda: the arm, a leg, the ribs, the back, the neck. */
+    public static final int[] CRACKS = {12, 36, 62, 90, 118};
     // FLAY: the claws go in at the neck, it starts to come away, it is off, and what is left reaches the floor. art/creatures/guise.py has the same
     public static final int SLIT = 14, PEEL = 44, OFF = 92, DROPPED = 104;
 
@@ -99,10 +123,27 @@ public class Ending extends Entity {
     public static final int[][] SURGES = {{26, 48}, {60, 86}};
     public static final int[] PIECES = {28, 33, 38, 43, 62, 65, 68, 72, 76, 80, 84};
 
+    // SHATTER: they are ice, it begins to turn, the tails arrive, it picks up a piece, and puts it with the others. art/creatures/frost.py has the same
+    public static final int FROZEN = 60, SWING = 78, SMASH = 94, PICK = 126, STUCK = 158;
+
+    // HATCH: on their back, it shows, a hand on it, they are out, and nothing moves but them
+    public static final int LAIN = 20, WRITHE = 58, EGGS_OUT = 98, EGGS_STILL = 134;
+    private static final int[] YOUNG = {0, 3, 7, 12, 18, 25, 33, 42};
+    // BROOD: how far she holds them from her; they are on the floor, nothing of them moves any more, and they open. art/creatures/brood.py has the same
+    public static final double HELD = 1.18;
+    public static final int LAID = 84, STILL = 104, HATCHED = 150;
+    /** When each of the small ones is on them, and when it is in. */
+    public static final int[][] CLIMBS = {{16, 78}, {30, 92}, {44, 104}};
+
+    // POUR: how far they stand from it; their face is up, it opens, it pours, it stops, and it lets go of them. art/creatures/cast.py has the same
+    public static final double UNDER_IT = 1.02;
+    public static final int FACE_UP = 22, POURS = 44, STOPS = 104, LETS_GO = 128;
+
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BY = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> HELD_UP = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.OPTIONAL_UUID);
 
     private int age;
@@ -125,7 +166,7 @@ public class Ending extends Entity {
      * They ask for that much themselves, but Hard difficulty and other mods add to it afterwards, so this has the last word.
      */
     public static void onBlow(LivingDamageEvent.Pre event) {
-        if (!(event.getEntity() instanceof Player p) || !event.getSource().is(DamageTypes.MOB_ATTACK) || !(event.getSource().getEntity() instanceof Mob by)) return;
+        if (!(event.getEntity() instanceof Player p) || !event.getSource().is(DamageTypes.MOB_ATTACK) || !(event.getSource().getEntity() instanceof Mob by) || by instanceof Weaverling) return;
         if (!BuiltInRegistries.ENTITY_TYPE.getKey(by.getType()).getNamespace().equals(Halcyon.MODID) || p.isPassenger() && !(by instanceof Butcher)) return; // nothing else can be done to someone in a boat
         event.setNewDamage(Math.min(event.getNewDamage(), Math.max(0, p.getHealth() + p.getAbsorptionAmount() - 1)));
     }
@@ -138,11 +179,12 @@ public class Ending extends Entity {
         Vec3 from = who.position().add(0, 0.3, 0);
         HitResult floor = level.clip(new ClipContext(from, from.add(0, -4.3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
         Vec3 at = floor.getType() == HitResult.Type.MISS ? who.position() : floor.getLocation(), to = by.position().subtract(at);
-        float yaw = kind == Kind.BIRTH ? who.getYRot() : to.horizontalDistanceSqr() < 0.01 ? by.getYRot() + 180 : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+        float yaw = kind == Kind.BIRTH || kind == Kind.HATCH ? who.getYRot() : to.horizontalDistanceSqr() < 0.01 ? by.getYRot() + 180 : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
         e.moveTo(at.x, at.y, at.z, yaw, 0);
         e.entityData.set(KIND, kind.ordinal());
         e.entityData.set(BY, by.getId());
         e.entityData.set(OWNER, Optional.of(who.getUUID()));
+        e.entityData.set(HELD_UP, by instanceof BroodMother);
         e.by = by;
         e.who = who;
         e.corpse = Corpses.of(who);
@@ -151,12 +193,19 @@ public class Ending extends Entity {
         return e;
     }
 
+    /** They are on their back already. */
+    void lie() {
+        age = LAIN;
+        entityData.set(AGE, age);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(KIND, 0);
         builder.define(BY, -1);
         builder.define(AGE, 0);
         builder.define(OWNER, Optional.empty());
+        builder.define(HELD_UP, false);
     }
 
     @Override
@@ -218,6 +267,11 @@ public class Ending extends Entity {
             case FLAY -> flay(server);
             case FACE -> face(server);
             case BIRTH -> birth(server);
+            case SHATTER -> shatter(server);
+            case FOLD -> fold(server);
+            case HATCH -> hatch(server);
+            case BROOD -> brood(server);
+            case POUR -> pour(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -225,7 +279,17 @@ public class Ending extends Entity {
 
     /** One body, and it lasts for as long as their things are in it. */
     private void cover() {
-        double middle = switch (kind()) {
+        if (!Corpses.cover(corpse, this, out(0, 0, middle()), getYRot())) corpse = null;
+    }
+
+    /** Whether they lie still, and nothing is busy with them any more. */
+    boolean done() {
+        return age > kind().length + 20 && kind() != Kind.MELT && kind() != Kind.SHATTER && kind() != Kind.DIGEST && kind() != Kind.POUR; // there has to be something left
+    }
+
+    /** How far from where they stood the middle of what is left of them lies. */
+    double middle() {
+        return switch (kind()) {
             case MELT -> 0.27;
             case CRUSH -> -0.42;
             case BEHEAD -> 0.18;
@@ -234,12 +298,25 @@ public class Ending extends Entity {
             case FLAY -> -0.35;
             case FACE -> -0.62;
             case BIRTH -> -0.45;
+            case SHATTER -> -0.40;
+            case FOLD -> 0.05;
+            case HATCH -> 0;
+            case BROOD -> -0.25;
+            case POUR -> 0;
         };
-        if (!Corpses.cover(corpse, this, out(0, 0, middle), getYRot())) corpse = null;
     }
 
     /** Holds it where it has to be. */
     private void keep() {
+        if (by instanceof Lodger || by instanceof Crawler) return; // it is where its locker is, or already in them
+        if (kind() == Kind.HATCH) { // in there until it is time, and then it stays to eat
+            if (age < EGGS_OUT) {
+                Vec3 in = out(0, 0.12, -0.12);
+                by.setDeltaMovement(Vec3.ZERO);
+                by.setPos(in.x, in.y, in.z);
+            }
+            return;
+        }
         Vec3 at = out(0, 0, by instanceof Swallower s ? s.reach() : kind().far(age));
         by.getNavigation().stop();
         double most = kind() == Kind.MELT ? 0.05 : 0.22;
@@ -282,6 +359,26 @@ public class Ending extends Entity {
     private void digest(ServerLevel server) {
         if (age == 1) voice(by == null ? this : by, ModSounds.ENDING_DIGEST.get(), 2.4f, 1);
         if (age == 10 || age == 46 || age == 84 || age == 118 || age == 160) sound(ModSounds.STOMACH_GURGLE.get(), 1.9f, 1);
+        if (by instanceof Anaconda) {
+            for (int i = 0; i < CRACKS.length; i++) {
+                if (age == CRACKS[i] - 5) sound(ModSounds.VIPER_CRUSH.get(), 1.4f, 0.9f);
+                if (age != CRACKS[i]) continue;
+                sound(ModSounds.ENDING_SNAP.get(), 1.3f + 0.15f * i, 1.2f - 0.09f * i);
+                if (i > 1) sound(ModSounds.GORE_CRUNCH.get(), 1.2f, 0.85f);
+                gore(0.08f);
+            }
+        } else if (by instanceof Gullet) {
+            if (age > 6 && age < OUT && age % 9 == 0) sound(ModSounds.GORE_CRUNCH.get(), 1.0f + 0.5f * random.nextFloat(), 0.75f + 0.3f * random.nextFloat());
+            if (age == 26 || age == 62 || age == 100 || age == 132) {
+                sound(ModSounds.GORE_TEAR.get(), 1.7f, 1.1f - 0.002f * age);
+                gore(0.12f);
+            }
+            if (age > 20 && age < OUT && age % 24 == 0) bleed(server, out(0, 1.9, by.position().subtract(position()).horizontalDistance() - 0.4), 0, 0.15, -0.5, 7); // it does not keep its mouth shut
+            if (age == VOMIT) bleed(server, out(0, 1.2, 1.4), 0, 0.2, -0.8, 30);
+        } else {
+            if (age == 6 || age == 30 || age == 56 || age == 92) sound(ModSounds.GORE_STRETCH.get(), 1.4f, 0.8f + 0.002f * age);
+            if (age == 40 || age == 78 || age == 122) sound(ModSounds.ENDING_BREATH.get(), 1.2f, 0.62f + 0.001f * age); // the others
+        }
         if (age == 34 || age == 72 || age == 108) sound(ModSounds.ENDING_SLOUGH.get(), 1.3f, age == 108 ? 0.8f : 1);
         if (age == 24 || age == 60 || age == 96 || age == 134) sound(ModSounds.ENDING_SQUELCH.get(), 1.3f, 0.8f);
         if (age == 12 || age == 40) gore(0.12f);
@@ -439,6 +536,165 @@ public class Ending extends Entity {
         if (age == FACE_DOWN + 10) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 0.95f);
         if (age == TRY_ON) sound(ModSounds.LIKENESS_DRESS.get(), 1.6f, 1.1f);
         if (age == TRY_ON + 14) sound(ModSounds.LIKENESS_CALL.get(), 1.8f, 1);
+    }
+
+    private void shatter(ServerLevel server) {
+        if (age == 1) sound(ModSounds.FROST_INHALE.get(), 2.4f, 1.25f);
+        if (age == 3) voice(this, ModSounds.ENDING_SCREAM.get(), 2.2f, 1);
+        if (age == 8) sound(ModSounds.FROST_FREEZE.get(), 2.2f, 1);
+        if (age == 26) voice(this, ModSounds.ENDING_CHOKE.get(), 2f, 1.05f); // there is nothing left to do it with
+        if (age > 8 && age < FROZEN && age % 2 == 0) { // out of them, and into it
+            Vec3 lips = out(0, 1.58, 0.28), way = out(0, 1.92, 0.62).subtract(lips).normalize();
+            for (int i = 0; i < 3; i++) server.sendParticles(age < 44 ? ModParticles.BREATH.get() : ModParticles.FLAKE.get(), lips.x + random.nextGaussian() * 0.04, lips.y, lips.z + random.nextGaussian() * 0.04, 0, way.x, way.y, way.z, 0.12);
+        }
+        if (age == FROZEN - 8 || age == FROZEN + 2) sound(ModSounds.FROST_CHIP.get(), 1.4f, 0.8f);
+        if (age == SWING) sound(ModSounds.FROST_SWEEP.get(), 2.4f, 0.9f);
+        if (age == SMASH) {
+            sound(ModSounds.FROST_SHATTER.get(), 3f, 1);
+            sound(ModSounds.GORE_CRUNCH.get(), 1.6f, 0.8f);
+            for (int i = 0; i < 4; i++) {
+                Vec3 at = out(0, 0.5 + i * 0.4, 0);
+                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.RIME.get().defaultBlockState()), at.x, at.y, at.z, 16, 0.18, 0.2, 0.18, 0.25);
+                server.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, 7, 0.15, 0.2, 0.15, 0.25);
+                bleed(server, at, 0.6, 0.2, -0.5, 5); // not all of it was frozen yet
+            }
+        }
+        if (age == SMASH + 9 || age == SMASH + 13 || age == SMASH + 19) sound(ModSounds.FROST_CHIP.get(), 1.5f, age == SMASH + 9 ? 0.9f : 1.2f);
+        if (age == SMASH + 30) sound(ModSounds.FROST_CHIP.get(), 1.2f, 0.75f); // the leg that was still standing
+        if (age == PICK) sound(ModSounds.FROST_CHIP.get(), 1.1f, 1.1f);
+        if (age == PICK + 10) sound(ModSounds.FROST_GROWL.get(), 1.5f, 1.1f);
+        if (age == STUCK) {
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.8f);
+            sound(ModSounds.GORE_STRETCH.get(), 1.4f, 0.9f);
+        }
+        if (age == STUCK + 16) sound(ModSounds.FROST_FREEZE.get(), 1.3f, 1.3f);
+    }
+
+    private void pour(ServerLevel server) {
+        if (age == 1) sound(ModSounds.CAST_GROWL.get(), 1.8f, 0.75f);
+        if (age == 6) voice(this, ModSounds.ENDING_SCREAM.get(), 2.2f, 1);
+        if (age == FACE_UP + 6) voice(this, ModSounds.ENDING_CHOKE.get(), 1.8f, 1.1f); // with a hand under the jaw
+        if (age == POURS - 4) sound(ModSounds.CAST_FILL.get(), 2.8f, 1);
+        if (age == POURS + 3) voice(this, ModSounds.ENDING_DROWN.get(), 2.2f, 0.95f);
+        if (age > POURS && age < STOPS && age % 2 == 0) server.sendParticles(ModParticles.EMBER.get(), out(0, 1.72, 0.12).x, getY() + 1.72, out(0, 1.72, 0.12).z, 3, 0.10, 0.05, 0.10, 0.09);
+        if (age > POURS + 40 && age < STOPS + 14 && age % 9 == 0) com.halcyon.deco.Slag.spill(server, blockPosition().offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1));
+        if (age == STOPS + 6 || age == STOPS + 58) sound(ModSounds.CAST_SET.get(), 1.8f, age == STOPS + 6 ? 1 : 0.85f);
+        if (age == LETS_GO + 2) sound(ModSounds.CAST_CHIP.get(), 1.2f, 0.7f);
+        if (age == LETS_GO + 34) sound(ModSounds.CAST_GROWL.get(), 1.4f, 0.9f);
+        if (age > STOPS && age < STOPS + 60 && age % 7 == 0) server.sendParticles(ModParticles.STEAM.get(), getX(), getY() + 1.4, getZ(), 1, 0.2, 0.4, 0.2, 0.01);
+    }
+
+    private void fold(ServerLevel server) {
+        if (age == 1) sound(ModSounds.LODGER_GROAN.get(), 1.8f, 0.8f);
+        if (age == 6) voice(this, ModSounds.ENDING_SCREAM.get(), 1.8f, 0.92f);
+        if (age == DOOR_SHUT + 2) sound(ModSounds.LODGER_DOOR.get(), 2.2f, 0.8f);
+        for (int i = 0; i < FOLDS.length; i++) {
+            if (age == FOLDS[i] - 8) sound(ModSounds.GORE_STRETCH.get(), 1.2f, 0.9f);
+            if (age != FOLDS[i]) continue;
+            sound(ModSounds.ENDING_SNAP.get(), 1.8f, 1.05f - 0.12f * i);
+            sound(ModSounds.GORE_CRUNCH.get(), 1.5f, 0.9f - 0.08f * i);
+            voice(this, i < 2 ? ModSounds.ENDING_SQUEEZED.get() : ModSounds.ENDING_CHOKE.get(), 1.7f, 1 - 0.06f * i);
+            rattle();
+            gore(0.35f);
+        }
+        if (age > FOLDS[0] && age < DOOR_OPEN && age % 4 == 0) bleed(server, out(random.nextGaussian() * 0.14, 0.06, LOCKER - 0.55), random.nextGaussian() * 0.08, 0.04, -0.30, 5); // under the door
+        if (age == SEEN + 6 || age == SEEN + 17 || age == SEEN + 31) {
+            rattle();
+            sound(ModSounds.LODGER_KNOCK.get(), 1.8f, 0.8f);
+            sound(age == SEEN + 17 ? ModSounds.ENDING_SNAP.get() : ModSounds.GORE_CRUNCH.get(), 1.3f, 0.75f);
+        }
+        if (age == DOOR_OPEN) sound(ModSounds.LODGER_DOOR.get(), 1.6f, 1);
+        if (age == TIPPED + 2) bleed(server, out(0, 0.9, LOCKER - 0.6), 0, 0.15, -0.6, 26);
+        if (age == LANDED) {
+            sound(ModSounds.GORE_DROP.get(), 1.5f, 0.9f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.8f);
+            sound(ModSounds.ENDING_BONES.get(), 0.9f, 1.1f);
+            bleed(server, out(0, 0.2, 0.1), 0, 0.3, -0.3, 22);
+        }
+        if (age == LANDED + 8) sound(ModSounds.LODGER_BREATH.get(), 1.6f, 0.9f);
+        if (age == DOOR_LAST + 3) sound(ModSounds.LODGER_DOOR.get(), 2f, 0.85f);
+    }
+
+    /** The whole locker shakes. */
+    private void rattle() {
+        com.halcyon.deco.StorageEntity locker = by instanceof Lodger l ? l.locker() : null;
+        if (locker != null) locker.twitch();
+    }
+
+    private void hatch(ServerLevel server) {
+        if (age == 1) voice(this, ModSounds.ENDING_GASP.get(), 1.9f, 1.05f);
+        if (age == LAIN - 1) sound(ModSounds.GORE_DROP.get(), 1.1f, 1.1f);
+        if (age == LAIN + 4 || age == LAIN + 26 || age == WRITHE + 10 || age == WRITHE + 24) sound(ModSounds.EGGS_SQUIRM.get(), 2.2f, 0.95f + 0.003f * age);
+        if (age == LAIN + 6) voice(this, ModSounds.ENDING_SCREAM.get(), 2.4f, 1);
+        if (age == WRITHE - 6 || age == WRITHE + 18) sound(ModSounds.GORE_STRETCH.get(), 1.8f, 1.1f);
+        if (age == WRITHE) voice(this, ModSounds.FIT_SCREAM.get(), 2.8f, 1.06f);
+        if (age == WRITHE + 20 || age == WRITHE + 31) sound(ModSounds.ENDING_SNAP.get(), 1.4f, 1.15f);
+        if (age > LAIN && age < EGGS_OUT && age % 19 == 0) gore(0.2f);
+        if (age > WRITHE + 16 && age < EGGS_OUT && age % 6 == 0) bleed(server, out(0, 0.32, -0.12), random.nextGaussian() * 0.2, 0.3, random.nextGaussian() * 0.2, 5);
+        if (age == EGGS_OUT) {
+            sound(ModSounds.EGGS_HATCH.get(), 3f, 1);
+            sound(ModSounds.GORE_TEAR.get(), 2.2f, 1.05f);
+            for (int s = -1; s <= 1; s++) bleed(server, out(s * 0.08, 0.34, -0.12), s * 0.5, 0.95, s * 0.2 - 0.1, 30);
+            gore(0.8f);
+            if (by instanceof Weaverling w) w.out();
+        }
+        for (int i = 0; i < YOUNG.length; i++) if (age == EGGS_OUT + YOUNG[i]) {
+            double a = i * 2.4 + 0.6, far = 0.10 + 0.05 * random.nextFloat();
+            Vec3 at = out(Math.cos(a) * 0.06, 0.36, -0.12 + Math.sin(a) * 0.08), way = out(Math.cos(a) * far, 0.22 + 0.10 * random.nextFloat(), Math.sin(a) * far).subtract(position());
+            Weaverling.spawn(server, at, way);
+        }
+        if (age > EGGS_OUT && age < EGGS_OUT + 48 && age % 4 == 0) bleed(server, out(random.nextGaussian() * 0.06, 0.30, -0.12), random.nextGaussian() * 0.3, 0.3, random.nextGaussian() * 0.3, 7);
+        if (age == EGGS_OUT + 8) voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1.05f);
+        if (age == EGGS_OUT + 14 || age == EGGS_OUT + 34 || age == EGGS_OUT + 60) sound(ModSounds.ENDING_SLOUGH.get(), 1.5f, 1.1f);
+        if (age == EGGS_STILL + 12) voice(this, ModSounds.ENDING_BREATH.get(), 1.5f, 0.9f);
+    }
+
+    private void brood(ServerLevel server) {
+        if (age == 1) {
+            Host.use(this); // they are full already
+        }
+        boolean held = entityData.get(HELD_UP);
+        if (age == 2) voice(this, ModSounds.ENDING_SCREAM.get(), 2.2f, 1.05f);
+        if (age == 4 && held) sound(ModSounds.BROOD_GROWL.get(), 1.6f, 1.15f);
+        for (int i = 0; i < CLIMBS.length; i++) {
+            int on = CLIMBS[i][0], in = CLIMBS[i][1];
+            if (age == on - 10) sound(ModSounds.CRAWLER_CHITTER.get(), 1.4f, 0.95f + 0.08f * i);
+            if (age == on) {
+                sound(ModSounds.CRAWLER_BITE.get(), 1.5f, 1);
+                gore(0.2f);
+            }
+            if (age == on + 5 && i > 0) voice(this, i == 1 ? ModSounds.ENDING_SCREAM.get() : ModSounds.ENDING_CHOKE.get(), 2.3f, 1.12f);
+            if (age > on && age < in && age % 6 == i) bleed(server, out(0.12 * (i - 1), lying(age, held) + 0.25, 0.15), random.nextGaussian() * 0.3, 0.3, random.nextGaussian() * 0.3, 5);
+            if (age == in - 14) sound(ModSounds.CRAWLER_BURROW.get(), 1.7f, 0.95f);
+            if (age == in) sound(ModSounds.ENDING_SQUELCH.get(), 1.6f, 0.85f);
+        }
+        if (age == (held ? LAID : 34)) sound(ModSounds.GORE_DROP.get(), held ? 0.5f : 1.1f, 1.1f);
+        if (age == STILL) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 0.9f);
+        if (age == STILL + 8 || age == STILL + 26) sound(ModSounds.HOST_SWELL.get(), 1.8f, 1);
+        if (age == STILL + 20 || age == STILL + 36) sound(ModSounds.GORE_STRETCH.get(), 1.7f, 1);
+        if (age == HATCHED - 5) sound(ModSounds.ENDING_SNAP.get(), 1.5f, 1.1f);
+        if (age == HATCHED) {
+            sound(ModSounds.HOST_BURST.get(), 2.6f, 0.95f);
+            sound(ModSounds.GORE_TEAR.get(), 1.8f, 1);
+            Vec3 at = out(0, 0.35, -0.5);
+            for (int i = 0; i < 5; i++) bleed(server, at, random.nextGaussian() * 0.5, 0.8, random.nextGaussian() * 0.5, 22);
+            for (int i = 0; i < 3 && Crawler.room(server, at); i++) {
+                Vec3 way = new Vec3(1, 0, 0).yRot(i * Mth.TWO_PI / 3 + 0.5f);
+                Crawler.hatch(server, at.add(way.scale(0.12)), (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90, way.scale(0.15).add(0, 0.17, 0));
+            }
+        }
+        if (age > HATCHED && age < HATCHED + 30 && age % 5 == 0) bleed(server, out(0, 0.3, -0.5), random.nextGaussian() * 0.2, 0.3, random.nextGaussian() * 0.2, 6);
+        if (age == HATCHED + 26 && held) sound(ModSounds.BROOD_SLEEP.get(), 1.8f, 1.15f);
+    }
+
+    /** How high up the middle of them is. client/LastMoments.java has the same. */
+    public static float lying(float t, boolean held) {
+        return held ? Mth.lerp(Tearing.ramp(t, 58, LAID), 1.42f, 0.135f) : Mth.lerp(Tearing.ramp(t, 8, 34), 0.9375f, 0.135f);
+    }
+
+    /** Whether she is there to hold them. One of the small ones can do it alone, but not standing up. */
+    public boolean heldUp() {
+        return entityData.get(HELD_UP);
     }
 
     private void birth(ServerLevel server) {

@@ -1,0 +1,65 @@
+# Alone, and doing nothing about it: opened, pulled in, eaten, and what is seen of that.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -4 199 -2 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]{Lodger:1b}
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.7 0 5
+time set 6000
+gamemode survival
+play off
+wait 40
+log
+shot le_before
+use 2
+until LODGER_GRAB 40
+wait 3
+shot le_grab
+until LODGER_HOLD 40
+wait 10
+log
+shot le_hold1
+wait 120
+shot le_hold2
+log
+until ENDING2 400
+shot le_e002
+until ENDING20 60
+shot le_e020
+until ENDING33 60
+shot le_e033
+until ENDING56 60
+shot le_e056
+until ENDING90 90
+shot le_e090
+until ENDING120 90
+shot le_e120
+until ENDING134 60
+shot le_e134
+until ENDING142 60
+shot le_e142
+until ENDING160 60
+shot le_e160
+until ENDING180 60
+shot le_e180
+log
+until NO_LODGER 80
+wait 30
+log
+quit

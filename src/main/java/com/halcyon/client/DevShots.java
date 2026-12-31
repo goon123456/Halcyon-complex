@@ -30,7 +30,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "film name|off", "log", "lights", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
- * "mash TICKS" (keep pressing jump), "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "solve N" (work the nearest machine, a touch every N ticks), "poke N" (use one part of it), "type KEY", "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
@@ -43,6 +43,8 @@ final class DevShots {
     private static String screen = "none";
     private static int tracking, tracked;
     private static String play = "off";
+    private static int still;
+    private static Vec3 froze = Vec3.ZERO;
     private static int answered = -1, pressing = -1, lastPrompt = -1;
 
     private DevShots() {}
@@ -67,6 +69,7 @@ final class DevShots {
     private static Process encoder;
     private static volatile long filmed, ahead;
     private static int frames;
+    private static final java.util.List<net.minecraft.client.resources.sounds.SoundInstance> lasting = new java.util.ArrayList<>();
 
     private static void film(Minecraft mc, String name) {
         try {
@@ -86,6 +89,7 @@ final class DevShots {
             var target = mc.getMainRenderTarget();
             filmed = net.minecraft.Util.timeSource.getAsLong();
             frames = 0;
+            synchronized (lasting) { lasting.clear(); }
             heard = new java.io.PrintWriter(new java.io.File(dir, name + ".txt"));
             encoder = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", target.width + "x" + target.height, "-r", "30", "-i", "-",
                     "-vf", "vflip", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", new java.io.File(dir, name + ".mkv").getPath()).redirectOutput(ProcessBuilder.Redirect.INHERIT).redirectError(ProcessBuilder.Redirect.INHERIT).start();
@@ -111,6 +115,13 @@ final class DevShots {
         } finally {
             org.lwjgl.system.MemoryUtil.memFree(pixels);
         }
+        synchronized (lasting) { // the ones that go on, get louder and stop
+            lasting.removeIf(l -> {
+                boolean on = Minecraft.getInstance().getSoundManager().isActive(l);
+                heard.println(String.format(java.util.Locale.ROOT, "%d ~ %d %.3f", frames, System.identityHashCode(l), on ? l.getVolume() : 0));
+                return !on;
+            });
+        }
         frames++;
         filmed += 1_000_000_000L / 30;
     }
@@ -126,7 +137,8 @@ final class DevShots {
         net.minecraft.world.phys.Vec3 to = new net.minecraft.world.phys.Vec3(s.getX(), s.getY(), s.getZ()).subtract(ear.getPosition());
         boolean flat = s.isRelative() || s.getAttenuation() == net.minecraft.client.resources.sounds.SoundInstance.Attenuation.NONE;
         double right = flat || to.length() < 0.01 ? 0 : -to.normalize().dot(new net.minecraft.world.phys.Vec3(ear.getLeftVector()));
-        heard.println(String.format(java.util.Locale.ROOT, "%d %s %.3f %.3f %.2f %.2f %d %s", frames, s.getSound().getLocation(), s.getVolume(), s.getPitch(), flat ? 0 : to.length(), right, s.getSound().getAttenuationDistance(), s.isLooping()));
+        heard.println(String.format(java.util.Locale.ROOT, "%d %s %.3f %.3f %.2f %.2f %d %s %d", frames, s.getSound().getLocation(), s.getVolume(), s.getPitch(), flat ? 0 : to.length(), right, s.getSound().getAttenuationDistance(), s.isLooping(), System.identityHashCode(s)));
+        if (s.isLooping() || s instanceof net.minecraft.client.resources.sounds.TickableSoundInstance) synchronized (lasting) { lasting.add(s); }
     }
 
     /** Answers prompts through the real keyboard handler, so that the whole way there and back is checked. */
@@ -138,6 +150,12 @@ final class DevShots {
         mc.options.keyAttack.setDown(false);
         mc.options.keyUse.setDown(false);
         var p = PromptHud.current();
+        if (PromptHud.frozen() ? ++still == 1 : still > 0) {
+            if (still == 1) froze = mc.player.position();
+            Halcyon.LOGGER.info(still == 1 ? "CHECK froze at {} hp {} ammo {}" : "CHECK thawed after " + still + " ticks, moved {} hp {} ammo {}", still == 1 ? froze : String.format("%.2f", froze.subtract(mc.player.position()).horizontalDistance()), mc.player.getHealth(),
+                    mc.player.getMainHandItem().getItem() instanceof com.tacz.guns.api.item.IGun g ? g.getCurrentAmmoCount(mc.player.getMainHandItem()) : -1);
+            if (!PromptHud.frozen()) still = 0;
+        }
         if (lastPrompt >= 0 && (p == null || p.id() != lastPrompt)) {
             Halcyon.LOGGER.info("CHECK prompt ended {}", PromptHud.outcome());
             lastPrompt = -1;
@@ -173,6 +191,37 @@ final class DevShots {
             friend = null;
             return;
         }
+        if (what.startsWith("shoot ")) { // friend shoot N: that much harm to the nearest creature
+            me.level().getEntitiesOfClass(Butcher.class, me.getBoundingBox().inflate(30)).forEach(b -> b.hurt(me.damageSources().playerAttack(friend), Float.parseFloat(what.substring(6))));
+            return;
+        }
+        if (what.startsWith("open ")) { // friend open X Y Z: opens the locker there
+            String[] at = what.split(" ");
+            var pos = new net.minecraft.core.BlockPos(Integer.parseInt(at[1]), Integer.parseInt(at[2]), Integer.parseInt(at[3]));
+            me.serverLevel().getBlockState(pos).useWithoutItem(me.serverLevel(), friend, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), net.minecraft.core.Direction.SOUTH, pos, false));
+            return;
+        }
+        if (what.startsWith("pull ")) { // friend pull N: turned to the nearest Lodger, for N ticks
+            friendPulls = Integer.parseInt(what.substring(5));
+            return;
+        }
+        if (what.startsWith("help ")) { // friend help N: works the nearest machine, every N ticks
+            helping = Integer.parseInt(what.substring(5));
+            return;
+        }
+        if (what.equals("bare")) {
+            friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
+            return;
+        }
+        if (what.equals("patient")) { // friend patient: they lie down on the table by them, with eggs in them
+            com.halcyon.hunt.Clutch.set(friend, 4000);
+            com.halcyon.entity.Surgery.check(friend);
+            return;
+        }
+        if (what.startsWith("operate ")) { // friend operate right|wrong|off: on whoever lies on a table near them
+            friendOperates = what.substring(8);
+            return;
+        }
         if (what.startsWith("say ")) {
             NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.ServerChatEvent(friend, what.substring(4), net.minecraft.network.chat.Component.literal(what.substring(4))));
             return;
@@ -194,10 +243,37 @@ final class DevShots {
         friend.teleportTo(me.serverLevel(), me.getX() + Double.parseDouble(d[0]), me.getY(), me.getZ() + Double.parseDouble(d[1]), 180, 0);
     }
 
+    private static int friendPulls, solving, helping;
+
+    /** "solve N": does what is right on the nearest machine every N ticks, by looking at the part and using it. "friend help N": so does the friend. */
+    private static void solve(Minecraft mc, MinecraftServer server) {
+        var machine = solving > 0 || helping > 0 ? Machines.nearest() : null;
+        if (machine == null) return;
+        var me = server.getPlayerList().getPlayers().get(0);
+        var at = machine.getBlockPos();
+        if (solving > 0 && mc.level.getGameTime() % solving == 0) server.execute(() -> {
+            int[] hint = com.halcyon.repair.Repairs.hint(me.serverLevel(), at);
+            mc.execute(() -> Machines.work(machine, hint));
+        });
+        if (helping > 0 && friend != null && mc.level.getGameTime() % helping == helping / 2) server.execute(() -> com.halcyon.repair.Repairs.help(friend, at));
+    }
+    private static String friendOperates = "off";
+
+    /** On the server: a friend with both hands on whoever is in the locker, six times a second. */
+    private static void pulls(MinecraftServer server) {
+        if (friend == null || friendPulls <= 0 || --friendPulls % 3 != 0) return;
+        friend.level().getEntitiesOfClass(com.halcyon.entity.Lodger.class, friend.getBoundingBox().inflate(6)).forEach(l -> friend.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, l.bodyAt().add(0, 0.3, 0)));
+        friend.level().getEntitiesOfClass(com.halcyon.entity.Cocoon.class, friend.getBoundingBox().inflate(6)).forEach(c -> friend.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, c.belly()));
+        com.halcyon.hunt.Prompts.push(friend);
+    }
+
+    /** The only kind of creature to aim at, or null for any. */
+    private static String hunted;
+
     private static void track(Minecraft mc) {
         mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(100), m -> net.minecraft.world.entity.EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID)).stream()
                 .min(java.util.Comparator.comparingDouble(m -> m.distanceTo(mc.player))).ifPresent(m -> {
-                    Object state = m instanceof Inkhound h ? h.state() : m instanceof Seeper s ? s.state() : m instanceof Moth t ? t.state() : m instanceof Echo e ? e.state() : m instanceof Viper v ? v.state() : m instanceof Rosemaw r ? r.state() : m instanceof Butcher b ? b.state() : m instanceof VentRat r2 ? r2.state() : "";
+                    Object state = m instanceof Inkhound h ? h.state() : m instanceof Seeper s ? s.state() : m instanceof Moth t ? t.state() : m instanceof Echo e ? e.state() : m instanceof Viper v ? v.state() : m instanceof Rosemaw r ? r.state() : m instanceof Butcher b ? b.state() : m instanceof com.halcyon.entity.Lodger l2 ? l2.state() + String.format(" deep %.2f", l2.deep(1)) : m instanceof VentRat r2 ? r2.state() : m instanceof com.halcyon.entity.Crawler c2 ? c2.state() : m instanceof com.halcyon.entity.Host h2 ? h2.stage() : "";
                     Halcyon.LOGGER.info("CHECK track {} {} {} dist {} hp {} infection {} z {} sprinting {}", tracked, m.getType().toShortString(), state, String.format("%.1f", m.distanceTo(mc.player)),
                             String.format("%.1f", mc.player.getHealth()), String.format("%.3f", Senses.infectionShown(1)), String.format("%.1f", mc.player.getZ()), mc.player.isSprinting());
                 });
@@ -219,17 +295,22 @@ final class DevShots {
         }
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null || mc.level == null) return;
+        if (friendPulls > 0) server.execute(() -> pulls(server));
+        if (friend != null && !friendOperates.equals("off")) server.execute(() -> com.halcyon.entity.Surgery.check(friend, friendOperates.equals("right")));
         play(mc);
+        solve(mc, server);
         String showing = mc.screen == null ? "none" : mc.screen.getClass().getName();
         if (!showing.equals(screen)) Halcyon.LOGGER.info("CHECK screen {} in {} at tick {}", screen = showing, mc.level.dimension().location(), server.getTickCount());
-        if (using) mc.options.keyUse.setDown(true); // it lets go of it every tick
+        if (using || solving > 0 && Machines.pressed) mc.options.keyUse.setDown(true); // it lets go of it every tick
         if (tracking > 0 && ++tracked % tracking == 0) track(mc);
         if (aimTicks > 0) {
             aimTicks--;
             mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(60)).stream()
-                    .filter(h -> h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth || h instanceof Echo || h instanceof Viper || h instanceof Rosemaw || h instanceof Butcher || h instanceof Swallower || h instanceof VentRat))
-                    .min(java.util.Comparator.comparingDouble(h -> h.distanceTo(mc.player))).ifPresent(h -> {
-                        mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h instanceof VentRat ? h.getBoundingBox().getCenter() : h instanceof Swallower w ? aim == com.halcyon.hunt.BodyZone.HEAD ? w.headAt() : w.bodyAt() : h instanceof Butcher b ? aim == com.halcyon.hunt.BodyZone.HEAD ? b.headAt() : b.chestAt() : h instanceof Rosemaw r ? r.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Rosemaw.Zone.HEAD : Rosemaw.Zone.BODY) : h instanceof Viper v ? v.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Viper.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.BELLY ? Viper.Zone.HOOD : Viper.Zone.BODY) : h instanceof Echo e ? e.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Echo.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.NECK ? Echo.Zone.EAR : aim == com.halcyon.hunt.BodyZone.BELLY ? Echo.Zone.WING : Echo.Zone.BODY) : h instanceof Moth m ? m.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Moth.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.BELLY ? Moth.Zone.WING : Moth.Zone.BODY) : h instanceof Seeper s ? s.heart().add(aim == com.halcyon.hunt.BodyZone.BELLY ? 0.5 : 0, aim == com.halcyon.hunt.BodyZone.BELLY ? -0.75 : 0, 0) : aim.center((Inkhound) h));
+                    .filter(h -> h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth || h instanceof Echo || h instanceof Viper || h instanceof Rosemaw || h instanceof Butcher || h instanceof Swallower || h instanceof VentRat || h instanceof com.halcyon.entity.Crawler || h instanceof com.halcyon.entity.Host s2 && s2.stage() != com.halcyon.entity.Host.Stage.OPEN || h instanceof com.halcyon.entity.Lodger) && (hunted == null || net.minecraft.world.entity.EntityType.getKey(h.getType()).getPath().equals(hunted)))
+                    .min(java.util.Comparator.comparingDouble(h -> h.distanceTo(mc.player))).ifPresentOrElse(h -> {
+                        mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h instanceof com.halcyon.entity.Lodger l ? aim == com.halcyon.hunt.BodyZone.HEAD ? l.headAt() : l.bodyAt() : h instanceof VentRat || h instanceof com.halcyon.entity.Crawler || h instanceof com.halcyon.entity.Host ? h.getBoundingBox().getCenter() : h instanceof com.halcyon.entity.BroodMother m2 && aim == com.halcyon.hunt.BodyZone.BELLY ? m2.bellyAt() : h instanceof Swallower w ? aim == com.halcyon.hunt.BodyZone.HEAD ? w.headAt() : w.bodyAt() : h instanceof Butcher b ? aim == com.halcyon.hunt.BodyZone.HEAD ? b.headAt() : b.chestAt() : h instanceof Rosemaw r ? r.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Rosemaw.Zone.HEAD : Rosemaw.Zone.BODY) : h instanceof Viper v ? v.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Viper.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.BELLY ? Viper.Zone.HOOD : Viper.Zone.BODY) : h instanceof Echo e ? e.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Echo.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.NECK ? Echo.Zone.EAR : aim == com.halcyon.hunt.BodyZone.BELLY ? Echo.Zone.WING : Echo.Zone.BODY) : h instanceof Moth m ? m.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Moth.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.BELLY ? Moth.Zone.WING : Moth.Zone.BODY) : h instanceof Seeper s ? s.heart().add(aim == com.halcyon.hunt.BodyZone.BELLY ? 0.5 : 0, aim == com.halcyon.hunt.BodyZone.BELLY ? -0.75 : 0, 0) : aim.center((Inkhound) h));
+                        if (shooting) com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot();
+                    }, () -> { // or straight ahead
                         if (shooting) com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot();
                     });
             return;
@@ -237,6 +318,7 @@ final class DevShots {
         if (untilTicks > 0) {
             untilTicks--;
             if (mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state().name().equals(until))
+                    || Machines.nearest() instanceof com.halcyon.repair.RepairEntity r3 && (until.equals("REPAIRED") && r3.finished() || until.equals("BLOWN") && Machines.wrong(r3))
                     || until.startsWith("ENDING") && LastMoments.clock() >= Integer.parseInt("0" + until.substring(6))
                     || PromptHud.current() != null && PromptHud.current().look().caption().equals(until)
                     || mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(h -> h.state().name().equals(until))
@@ -246,6 +328,22 @@ final class DevShots {
                     || mc.level.getEntitiesOfClass(Rosemaw.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(r -> r.state().name().equals(until))
                     || mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(b -> b.state().name().equals(until))
                     || mc.level.getEntitiesOfClass(VentRat.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(r -> r.state().name().equals(until))
+                    || mc.level.getEntitiesOfClass(com.halcyon.entity.Clinger.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(r -> r.state().name().equals(until))
+                    || mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(l -> until.equals("LODGER_" + l.state().name()) || l.isDeadOrDying() && until.equals("LODGER_DEAD"))
+                    || mc.level.getEntitiesOfClass(com.halcyon.entity.Crawler.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(c -> until.equals("CRAWLER_" + c.state().name()))
+                    || mc.level.getEntitiesOfClass(com.halcyon.entity.Host.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(h -> until.equals((h.prisoner() ? "HOST_" : "SAC_") + h.stage().name()))
+                    || mc.level.getEntitiesOfClass(com.halcyon.entity.BroodMother.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> until.equals("BROOD_BURST") && !m.full() || until.equals("BROOD_DEAD") && m.isDeadOrDying())
+                    || mc.level.getEntitiesOfClass(com.halcyon.entity.Cast.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> until.equals("CAST_BARE") && !m.shelled() || until.equals("CAST_DEAD") && m.isDeadOrDying())
+                    || until.equals("NO_LODGER") && mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).isEmpty()
+                    || until.equals("EGGS") && com.halcyon.hunt.Clutch.has(mc.player)
+                    || until.equals("NO_EGGS") && !com.halcyon.hunt.Clutch.has(mc.player)
+                    || until.equals("FREE") && mc.player.getVehicle() == null
+                    || until.equals("HELD") && mc.player.getVehicle() instanceof com.halcyon.entity.Bound
+                    || until.startsWith("HANDS_") && SurgeryView.check(until.substring(6))
+                    || until.equals("CUT_OPEN") && mc.player.getVehicle() instanceof com.halcyon.entity.Surgery s1 && s1.cut() >= 1
+                    || until.equals("EGG_OUT") && mc.player.getVehicle() instanceof com.halcyon.entity.Surgery s2 && s2.out(1)
+                    || until.equals("EMPTY") && mc.player.getVehicle() instanceof com.halcyon.entity.Surgery s3 && s3.empty()
+                    || until.startsWith("OPERATE") && mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(b -> b.state() == Butcher.State.OPERATE && b.clientStateAge >= Integer.parseInt("0" + until.substring(7)))
                     || until.equals("BURROWED") && com.halcyon.hunt.Burrow.has(mc.player)
                     || mc.level.getEntitiesOfClass(Swallower.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(w -> w.state().name().equals(until))) untilTicks = 0;
             return;
@@ -280,7 +378,17 @@ final class DevShots {
                     aimTicks = Integer.parseInt(w[1].split(" ")[1]);
                     return;
                 }
+                case "hunt" -> hunted = w[1].equals("any") ? null : w[1]; // hunt crawler: aim only at those
                 case "play" -> play = w[1];
+                case "solve" -> {
+                    solving = Integer.parseInt(w[1]);
+                    if (solving == 0) mc.options.keyUse.setDown(Machines.pressed = false);
+                }
+                case "poke" -> { // poke N: uses that part of the nearest machine once
+                    if (Machines.nearest() != null) Machines.poke(Machines.nearest(), Integer.parseInt(w[1]));
+                }
+                case "type" -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), Integer.parseInt(w[1]), 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0); // type N: that key, by its GLFW number
+                case "operate" -> Operating.auto = w[1]; // operate right|wrong|off: plays the surgery by itself
                 case "track" -> { // track N: a short line about the nearest creature every N ticks, 0 for none
                     tracking = Integer.parseInt(w[1]);
                     tracked = 0;
@@ -314,16 +422,49 @@ final class DevShots {
                     mc.player.setYRot(Float.parseFloat(w[1].split(" ")[0]));
                     mc.player.setXRot(Float.parseFloat(w[1].split(" ")[1]));
                 }
+                case "turn" -> { // turn RIGHT PITCH: so many degrees to the right of where they look now
+                    mc.player.setYRot(mc.player.getYRot() + Float.parseFloat(w[1].split(" ")[0]));
+                    mc.player.setXRot(Float.parseFloat(w[1].split(" ")[1]));
+                }
                 case "key" -> { // key sneak|sprint|forward|use on|off
                     boolean on = w[1].endsWith(" on");
-                    if (w[1].startsWith("use")) using = on;
+                    if (w[1].startsWith("use")) {
+                        using = on;
+                        if (on) net.minecraft.client.KeyMapping.click(mc.options.keyUse.getKey());
+                    }
                     else (w[1].startsWith("sneak") ? mc.options.keyShift : w[1].startsWith("jump") ? mc.options.keyJump : w[1].startsWith("back") ? mc.options.keyDown : w[1].startsWith("sprint") ? mc.options.keySprint : mc.options.keyUp).setDown(on);
                 }
                 case "hold" -> Halcyon.LOGGER.info("CHECK hold {}", w[1]); // hold KEY down|up: voice.sh presses the real key, which some mods insist on
                 case "say" -> Halcyon.LOGGER.info("CHECK say {}", w[1]); // tools/checks/voice.sh plays that sound into the microphone
                 case "respawn" -> mc.player.respawn();
+                case "interact" -> { // what TaCZ's key does to a block with a gun in hand, which it does not do in a window without focus
+                    boolean may = mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && com.tacz.guns.config.util.InteractKeyConfigRead.canInteractBlock(mc.level.getBlockState(hit.getBlockPos()));
+                    Halcyon.LOGGER.info("CHECK interact may {}", may);
+                    if (may) try {
+                        var use = Minecraft.class.getDeclaredMethod("startUseItem");
+                        use.setAccessible(true);
+                        com.tacz.guns.client.input.InteractKey.INTERACT_KEY.setDown(true);
+                        use.invoke(mc);
+                        com.tacz.guns.client.input.InteractKey.INTERACT_KEY.setDown(false);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
+                case "peek" -> server.execute(() -> { // the Lodgers nearby look out of their lockers
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    for (var at : net.minecraft.core.BlockPos.betweenClosed(me.blockPosition().offset(-16, -4, -16), me.blockPosition().offset(16, 4, 16)))
+                        if (me.level().getBlockEntity(at) instanceof com.halcyon.deco.StorageEntity box && box.lodged()) com.halcyon.facility.Lodgings.lookOut(me.serverLevel(), box);
+                });
+                case "keep" -> server.execute(() -> { // keep X Y Z: the Surgeon of the operating table there
+                    String[] at = w[1].split(" ");
+                    com.halcyon.entity.Surgeon.keep(server.getPlayerList().getPlayers().get(0).serverLevel(), new net.minecraft.core.BlockPos(Integer.parseInt(at[0]), Integer.parseInt(at[1]), Integer.parseInt(at[2])), net.minecraft.core.Direction.NORTH);
+                });
                 case "friend" -> server.execute(() -> friend(server, w[1])); // friend DX DZ: a second player, that far from the first. "friend say TEXT", "friend off"
                 case "log" -> {
+                    for (com.halcyon.entity.Clinger c : mc.level.getEntitiesOfClass(com.halcyon.entity.Clinger.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK clinger {} hp {} dist {} wet {}", c.state(), c.getHealth(), String.format("%.1f", c.distanceTo(mc.player)), c.isInWater());
+                    server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK diver hp {} air {} tank {} suit {} under {} at {}", p.getHealth(), p.getAirSupply(), com.halcyon.dive.AirTankItem.air(com.halcyon.dive.Diving.tank(p)),
+                            com.halcyon.dive.Diving.suited(p), com.halcyon.dive.Diving.under(p), String.format("%.1f %.1f %.1f", p.getX(), p.getY(), p.getZ())));
                     for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK hound {} hp {} dist {} legs lost {} y {}", h.state(), h.getHealth(),
                                 String.format("%.1f", h.distanceTo(mc.player)), h.legsLost(), String.format("%.1f", h.getY()));
@@ -339,11 +480,41 @@ final class DevShots {
                         Halcyon.LOGGER.info("CHECK rosemaw {} hp {} dist {} colour {} at {} scent {}", r.state(), r.getHealth(), String.format("%.1f", r.distanceTo(mc.player)), String.format("%.2f", r.colour()), r.position(), com.halcyon.hunt.Scent.depth(mc.player));
                     for (Swallower w2 : mc.level.getEntitiesOfClass(Swallower.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK swallower {} hp {} dist {} at {} player {} hp {}", w2.state(), w2.getHealth(), String.format("%.1f", w2.distanceTo(mc.player)), w2.position(), mc.player.position(), mc.player.getHealth());
+                    server.execute(() -> {
+                        var me = server.getPlayerList().getPlayers().get(0);
+                        int n = 0;
+                        StringBuilder in = new StringBuilder();
+                        for (var at : net.minecraft.core.BlockPos.betweenClosed(me.blockPosition().offset(-48, -8, -48), me.blockPosition().offset(48, 8, 48)))
+                            if (me.level().getBlockEntity(at) instanceof com.halcyon.deco.StorageEntity box && box.kind() == com.halcyon.deco.Storage.Kind.LOCKER) {
+                                n++;
+                                if (box.lodged()) in.append(' ').append(at.toShortString()).append(String.format(" (%.0f away)", Math.sqrt(at.distSqr(me.blockPosition()))));
+                            }
+                        Halcyon.LOGGER.info("CHECK lockers {} lodged{}", n, in);
+                        if (friend != null) Halcyon.LOGGER.info("CHECK friend hp {} at {} held {}", friend.getHealth(), friend.position(), friend.getVehicle());
+                    });
+                    for (com.halcyon.entity.Lodger l : mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(64)))
+                        Halcyon.LOGGER.info("CHECK lodger {} deep {} hp {} dist {}", l.state(), String.format("%.2f", l.deep(1)), l.getHealth(), String.format("%.1f", l.distanceTo(mc.player)));
+                    for (com.halcyon.entity.BroodMother m : mc.level.getEntitiesOfClass(com.halcyon.entity.BroodMother.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK brood mother {} full {} hp {}", m.state(), m.full(), m.getHealth());
+                    Halcyon.LOGGER.info("CHECK crawlers {} hosts {}", mc.level.getEntitiesOfClass(com.halcyon.entity.Crawler.class, mc.player.getBoundingBox().inflate(128), net.minecraft.world.entity.LivingEntity::isAlive).stream().map(c -> c.state().name()).toList(),
+                            mc.level.getEntitiesOfClass(com.halcyon.entity.Host.class, mc.player.getBoundingBox().inflate(128)).stream().map(h -> (h.prisoner() ? "prisoner " : "sac ") + h.stage() + (h.spoilt() ? " spoilt" : "")).toList());
                     for (VentRat r : mc.level.getEntitiesOfClass(VentRat.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK rat {} hp {} dist {} at {} climbing {} host {}", r.state(), r.getHealth(), String.format("%.1f", r.distanceTo(mc.player)), r.position(), r.climbing(), r.host() != null);
+                    Halcyon.LOGGER.info("CHECK eggs {} left {} rides {} young {}", com.halcyon.hunt.Clutch.has(mc.player), com.halcyon.hunt.Clutch.left(mc.player), mc.player.getVehicle(), mc.level.getEntitiesOfClass(com.halcyon.entity.Weaverling.class, mc.player.getBoundingBox().inflate(40)).size());
+                    for (com.halcyon.entity.Surgery op : mc.level.getEntitiesOfClass(com.halcyon.entity.Surgery.class, mc.player.getBoundingBox().inflate(40)))
+                        Halcyon.LOGGER.info("CHECK surgery cut {} vitals {} empty {} hands {} patient {}", op.cut(), String.format("%.2f", op.vitals()), op.empty(), op.hands(), op.occupant());
+                    Halcyon.LOGGER.info("CHECK arm lost {} off hand {} riding {} at {}", com.halcyon.limb.Arms.lost(mc.player), mc.player.getOffhandItem(), mc.player.getVehicle(), mc.player.position());
+                    for (com.halcyon.limb.ArmJar j : mc.level.getEntitiesOfClass(com.halcyon.limb.ArmJar.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK jar of {} dist {} at {}", j.owner(), String.format("%.1f", j.distanceTo(mc.player)), j.position());
                     Halcyon.LOGGER.info("CHECK burrowed {} left {}", com.halcyon.hunt.Burrow.has(mc.player), com.halcyon.hunt.Burrow.left(mc.player));
                     for (Butcher b : mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK {} {} hp {} dist {} at {}", b.getType().toShortString(), b.state(), b.getHealth(), String.format("%.1f", b.distanceTo(mc.player)), b.position());
+                    for (com.halcyon.entity.Cast f : mc.level.getEntitiesOfClass(com.halcyon.entity.Cast.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK cast shelled {} heat {} slag {} hot {} burning {}", f.shelled(), String.format("%.2f", f.heat(1)), net.minecraft.core.BlockPos.betweenClosedStream(f.blockPosition().offset(-10, -2, -10), f.blockPosition().offset(10, 2, 10)).filter(at -> mc.level.getBlockState(at).getBlock() instanceof com.halcyon.deco.Slag).count(),
+                                mc.getSingleplayerServer() == null ? 0 : mc.getSingleplayerServer().getPlayerList().getPlayers().stream().map(p -> String.format("%.2f", com.halcyon.hunt.Heat.get(p))).toList(), mc.player.isOnFire());
+                    for (com.halcyon.entity.Frost f : mc.level.getEntitiesOfClass(com.halcyon.entity.Frost.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK frost crusted {} rime {} chill {} air {} moving {}", f.crusted(), net.minecraft.core.BlockPos.betweenClosedStream(f.blockPosition().offset(-10, -2, -10), f.blockPosition().offset(10, 2, 10)).filter(at -> mc.level.getBlockState(at).getBlock() instanceof com.halcyon.deco.Rime).count(),
+                                String.format("%.2f", (double) mc.player.getPercentFrozen()), mc.player.getAirSupply(), String.format("%.3f", mc.player.getDeltaMovement().horizontalDistance()));
                     for (com.halcyon.entity.Guise g : mc.level.getEntitiesOfClass(com.halcyon.entity.Guise.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK guise disguised {} look {} name {} box {} map {}", g.disguised(), g.look(), g.getName().getString(), g.getBoundingBox().getSize(), g.mapLook());
                     for (com.halcyon.entity.Likeness k : mc.level.getEntitiesOfClass(com.halcyon.entity.Likeness.class, mc.player.getBoundingBox().inflate(128)))
@@ -362,9 +533,31 @@ final class DevShots {
                     Halcyon.LOGGER.info("CHECK player hp {} infection {} alive {} pose {}", mc.player.getHealth(),
                             String.format("%.3f", Senses.infectionShown(1)), mc.player.isAlive(), mc.player.getPose());
                 }
+                case "radio" -> HalcyonClient.RADIO.setDown(w[1].equals("down")); // radio down|up: the key to talk on it
                 case "flashlight" -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.halcyon.network.FlashlightPayload());
                 case "click" -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false)); // what is looked at
+                case "hit" -> { // strikes what is looked at with what is in the hand
+                    if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) mc.gameMode.attack(mc.player, hit.getEntity());
+                    else Halcyon.LOGGER.info("CHECK hit nothing: {}", mc.hitResult == null ? null : mc.hitResult.getType());
+                }
+                case "dig" -> { // tries to break what is looked at, the way a player who has dug long enough does
+                    net.minecraft.core.BlockPos at = ((net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false)).getBlockPos();
+                    server.execute(() -> {
+                        var one = server.getPlayerList().getPlayers().get(0);
+                        var was = one.level().getBlockState(at);
+                        one.gameMode.destroyBlock(at);
+                        if (one.level().destroyBlock(at, false, null)) Halcyon.LOGGER.info("CHECK dig: a bullet would have taken it"); // the way they go through glass
+                        Halcyon.LOGGER.info("CHECK dig {} speed {} left {}", was.getBlock(), one.getDigSpeed(was, at), one.level().getBlockState(at).getBlock());
+                    });
+                }
                 case "where" -> Halcyon.LOGGER.info("CHECK where {} {} pose {} server {}", w.length > 1 ? w[1] : "", mc.player.position(), mc.player.getPose(), server.getPlayerList().getPlayers().get(0).position() + " " + server.getPlayerList().getPlayers().get(0).getPose() + " in " + com.halcyon.deco.Crawl.flat(server.getPlayerList().getPlayers().get(0)) + " hp " + mc.player.getHealth());
+                case "flares" -> server.execute(() -> { // where each flare is as the server has it, and what the player holds
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    StringBuilder out = new StringBuilder();
+                    for (var f : me.serverLevel().getEntitiesOfClass(com.halcyon.entity.Flare.class, me.getBoundingBox().inflate(60))) out.append(String.format(" [%.1f away at %.1f %.1f %.1f, %s, moves %.2f, %d ticks left]", f.distanceTo(me), f.getX(), f.getY(), f.getZ(), f.burning() ? "burns" : "out", f.getDeltaMovement().length(), f.end() - f.level().getGameTime()));
+                    Halcyon.LOGGER.info("CHECK flares {} hand {} lit {} off {} lit {} carried {}{}", w.length > 1 ? w[1] : "", me.getMainHandItem(), com.halcyon.item.FlareItem.lit(me.getMainHandItem()), me.getOffhandItem(), com.halcyon.item.FlareItem.lit(me.getOffhandItem()), me.getInventory().countItem(com.halcyon.item.FlareItem.item()), out);
+                });
+                case "slot" -> mc.player.getInventory().selected = Integer.parseInt(w[1]);
                 case "lights" -> Halcyon.LOGGER.info("CHECK lights {}", Lights.report());
                 case "press" -> { // press N: click the Nth button of the open screen, from 0
                     if (mc.screen != null && mc.screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton).skip(Integer.parseInt(w[1])).findFirst().orElse(null) instanceof net.minecraft.client.gui.components.AbstractButton b) {
@@ -372,7 +565,40 @@ final class DevShots {
                         mc.screen.mouseClicked(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0, 0);
                     } else Halcyon.LOGGER.info("CHECK press found nothing on {}", mc.screen);
                 }
-                case "close" -> { if (mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer(); }
+                case "creative" -> { // creative: builds every creative tab and opens the creative inventory
+                    net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(), true, mc.level.registryAccess());
+                    Halcyon.LOGGER.info("CHECK creative tab holds {} things", com.halcyon.registry.ModBlocks.TAB.get().getDisplayItems().size());
+                    mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
+                }
+                case "inventory" -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+                case "bag" -> server.execute(() -> { // every slot that holds something
+                    net.minecraft.world.entity.player.Inventory all = server.getPlayerList().getPlayers().get(0).getInventory();
+                    for (int i = 0; i < all.getContainerSize(); i++) if (!all.getItem(i).isEmpty()) Halcyon.LOGGER.info("CHECK bag {} {} {} {}", w.length > 1 ? w[1] : "", i, all.getItem(i), all.getItem(i).getComponentsPatch());
+                    if (net.neoforged.fml.ModList.get().isLoaded("curios")) Halcyon.LOGGER.info("CHECK bag {} worn {}", w.length > 1 ? w[1] : "", com.halcyon.compat.Trinkets.worn(server.getPlayerList().getPlayers().get(0)));
+                });
+                case "close" -> {
+                    if (mc.player.containerMenu != mc.player.inventoryMenu) mc.player.closeContainer();
+                    else if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen) mc.setScreen(null);
+                }
+                case "talk" -> { // right-click the nearest Quartermaster. "talk hit" strikes it instead
+                    mc.level.getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, mc.player.getBoundingBox().inflate(6)).stream().findFirst().ifPresent(q -> {
+                        if (w.length > 1) mc.gameMode.attack(mc.player, q);
+                        else mc.gameMode.interact(mc.player, q, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    });
+                }
+                case "shop" -> server.execute(() -> { // shop: a line about what the nearest one has
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    for (var q : me.level().getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, me.getBoundingBox().inflate(32)))
+                        Halcyon.LOGGER.info("CHECK shop open {} cowers {} at {} yaw {} points {} {}", q.opened(), q.cowers(), q.position(), q.getYRot(), me.getData(com.halcyon.registry.ModAttachments.POINTS), q.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getList("Offers", 10));
+                });
+                case "goopy" -> com.halcyon.entity.Quartermaster.goopy = Float.parseFloat(w[1]); // goopy 0..1: how often what the Quartermaster sells is covered in slime
+                case "mouse" -> { // mouse on|off: the right button itself, as mods get to see it. Says whether one of them took it
+                    boolean took = net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(1, w[1].equals("on") ? 1 : 0, 0);
+                    Halcyon.LOGGER.info("CHECK mouse {} taken {}", w[1], took);
+                }
+                case "aim" -> Stall.aim(w[1]); // aim N|mouth|off: keeps looking at the Quartermaster's Nth thing. "mouse on" then takes it
+                case "closescreen" -> { if (mc.screen != null) mc.screen.onClose(); }
+                case "redraw" -> mc.levelRenderer.allChanged();
                 case "quit" -> mc.stop();
                 default -> server.execute(() -> server.getCommands().performPrefixedCommand(
                         server.createCommandSourceStack().withSuppressedOutput().withEntity(server.getPlayerList().getPlayers().get(0))

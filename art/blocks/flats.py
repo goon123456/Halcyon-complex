@@ -204,3 +204,18 @@ if len(sys.argv) > 1:   # a sheet to look at
     import glob; fs = [f for f in sorted(glob.glob(path("textures/block/*.png"))) if Image.open(f).size in ((128, 128), (64, 64))]; W = 10; sh = Image.new("RGB", (W*132, -(-len(fs)//W)*132), (70, 80, 95))
     for i, f in enumerate(fs): im = Image.open(f).convert("RGBA").resize((128, 128)); sh.paste(im, (i % W*132, i//W*132), im)
     sh.save(sys.argv[1])
+
+# ---- silk, over whatever is there: a sheet with holes, and ropes that hold it
+def web(seed):
+    g = np.random.default_rng(seed); a = np.zeros((S, S)); hub = [(g.uniform(.3, .7), g.uniform(.3, .7)) for _ in range(2)]
+    def line(x0, y0, x1, y1, w, k, sag=.0):
+        n = 90; t = np.linspace(0, 1, n); xs = x0+(x1-x0)*t; ys = y0+(y1-y0)*t+sag*np.sin(np.pi*t)
+        for x, y in zip(xs, ys): i, j = int(x*S), int(y*S); u = slice(max(j-4, 0), j+5), slice(max(i-4, 0), i+5); a[u] = np.maximum(a[u], k*np.clip(1.25-np.hypot(X[u]-x, Y[u]-y)*S/w, 0, 1))
+    for hx, hy in hub:
+        q = np.sort(g.uniform(0, TAU, 13)); e = [(hx+np.cos(v)*.8, hy+np.sin(v)*.8) for v in q]
+        for x, y in e: line(hx, hy, x if 0 < x < 1 else np.clip(x, .0, .999), y if 0 < y < 1 else np.clip(y, .0, .999), g.uniform(.9, 2.2), g.uniform(.6, 1))
+        for r in np.linspace(.07, .62, 11):
+            for (x0, y0), (x1, y1) in zip(e, e[1:]+e[:1]):
+                if g.random() < .80: b = r*g.uniform(.9, 1.1)/.8; line(*np.clip([hx+(x0-hx)*b, hy+(y0-hy)*b, hx+(x1-hx)*b, hy+(y1-hy)*b], .002, .997), g.uniform(.7, 1.2), g.uniform(.35, .85), .012)
+    sheet = np.clip(creep(seed+5, .16)*1.4, 0, 1)*(.55+.45*np.clip(fractal(S, 3, seed, 3, 1)*.6+.5, 0, 1)); al = np.clip(np.maximum(a, sheet*.85), 0, 1); c = mix(c3(.40,.375,.31), c3(.74,.72,.65), np.clip(a+.3*fractal(S, 2, seed+1, 2), 0, 1)); return relief(c, a*3+sheet*2, .35, .2), al
+for i in range(3): c, a = web(700+i*11); out(f"spider_silk{i or ''}", c, a, 256)

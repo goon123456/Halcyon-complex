@@ -43,7 +43,7 @@ public class Anaconda extends Serpent {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 240).add(Attributes.MOVEMENT_SPEED, 0.34).add(Attributes.ATTACK_DAMAGE, 6)
+                .add(Attributes.MAX_HEALTH, 375).add(Attributes.MOVEMENT_SPEED, 0.34).add(Attributes.ATTACK_DAMAGE, 6)
                 .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.SAFE_FALL_DISTANCE, 24).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1);
     }
@@ -142,7 +142,7 @@ public class Anaconda extends Serpent {
         double speed = d > 9 ? 7.4 : Pursuit.HEAVY;
         go(Pursuit.cutOff(this, target, speed), Pursuit.pace(this, target, speed));
         if (stateTicks % 30 == 5) playSound(ModSounds.ANACONDA_SLIDE.get(), 1.1f, pitch());
-        if (seen && cooldown == 0 && d < 5.4 && Math.abs(target.getY() - getY()) < 2.2 && !target.isPassenger()) {
+        if (seen && cooldown == 0 && d < 5.4 && Math.abs(target.getY() - getY()) < 2.2 && !target.isPassenger() && !Prompts.frozen(target)) {
             enter(State.WIND);
             dodged = false;
             side = random.nextBoolean() ? 1 : -1;

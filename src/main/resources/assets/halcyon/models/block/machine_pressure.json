@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_pressure.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_pressure",
+    "particle": "halcyon:block/machine_pressure"
+  },
+  "render_type": "minecraft:cutout"
+}

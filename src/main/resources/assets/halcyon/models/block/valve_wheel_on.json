@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/valve_wheel"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/valve_wheel.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/valve_wheel",
+        "particle": "halcyon:block/valve_wheel"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "handle": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/valve_wheel_on.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/valve_wheel",
+        "particle": "halcyon:block/valve_wheel"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

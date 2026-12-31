@@ -15,9 +15,12 @@ import javax.annotation.Nullable;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -27,6 +30,11 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * The timed prompts of a fight. A creature asks, the player's screen shows it, and the creature is told how it went.
  * The server decides; the client only says which key was pressed and how long the prompt had been up by then.
  * A player has one prompt at a time. One that is replaced or called off never answers, so nothing may wait for it.
+ *
+ * Whoever is asked to press something in time cannot walk, jump or fight until it is decided, so nobody gets out of one by ignoring it.
+ * After a mistake that lasts until the blow would land. So ask as late as window() allows and let the blow land when the time is up, and
+ * do not start on somebody who is frozen() already. While it lasts no other creature can hurt them, and another creature that asks
+ * straight afterwards gets its prompt but not the freeze, so that a crowd cannot hold anyone still for good.
  */
 public final class Prompts {
     /** PRESS: before the time runs out. TIMING: when the hand is in the marked part. MASH: over and over. */
@@ -38,6 +46,11 @@ public final class Prompts {
 
     /** Presses this soon were meant for something else. */
     private static final int REFLEX = 4;
+    /** Prompts leave this much of the time creatures ask for, but going faster than QUICKEST is not fair on anyone. */
+    private static final float HASTE = 0.75f;
+    private static final int QUICKEST = 13;
+    /** Ticks somebody is stuck after a mistake, past the end of the prompt, and ticks before a different creature can freeze them. */
+    private static final int STUCK = 6, RESPITE = 25;
 
     private static final class Open {
         final int id = ++lastId;
@@ -46,7 +59,7 @@ public final class Prompts {
         Action action;
         int ticks, asked;
         float from, to = 1;
-        boolean strict;
+        boolean strict, freeze;
         BooleanConsumer done = ok -> {};
         Runnable push = () -> {};
         @Nullable Supplier<Float> loose;
@@ -54,7 +67,11 @@ public final class Prompts {
         int lastPush;
     }
 
+    /** Who is being kept still, for whom, and until when. It stays here afterwards, to know how long ago that was. */
+    private record Frozen(int owner, int from, int until) {}
+
     private static final Map<ServerPlayer, Open> OPEN = new WeakHashMap<>();
+    private static final Map<ServerPlayer, Frozen> FROZEN = new WeakHashMap<>();
     private static int lastId;
 
     private Prompts() {}
@@ -67,8 +84,13 @@ public final class Prompts {
         return Math.min(8, player.connection.latency() / 50);
     }
 
-    /** How long someone gets for something that takes this many ticks on normal difficulty with a good connection. */
+    /** How long someone gets for a prompt of this many ticks. It comes out shorter: see HASTE. */
     public static int window(LivingEntity who, int ticks) {
+        return unhurried(who, Math.max(Math.round(ticks * HASTE), Math.min(ticks, QUICKEST)));
+    }
+
+    /** The same without the hurry: for pressing over and over, and for a prompt that comes in the middle of that and wants another key. */
+    public static int unhurried(LivingEntity who, int ticks) {
         float scale = switch (who.level().getDifficulty()) {
             case PEACEFUL, EASY -> 1.35f;
             case NORMAL -> 1f;
@@ -80,6 +102,27 @@ public final class Prompts {
     /** Whether someone can be asked something without taking another prompt away from them. */
     public static boolean free(LivingEntity who) {
         return who instanceof ServerPlayer player && !OPEN.containsKey(player);
+    }
+
+    /** Whether someone is being kept still by a prompt. Leave them alone until they are not. */
+    public static boolean frozen(LivingEntity who) {
+        return who instanceof ServerPlayer player && FROZEN.get(player) instanceof Frozen f && player.tickCount >= f.from && player.tickCount < f.until;
+    }
+
+    private static void freeze(ServerPlayer player, Open o) {
+        Frozen last = FROZEN.get(player);
+        o.freeze = last == null || last.owner == o.owner.getId() || player.tickCount < last.from || player.tickCount >= last.until + RESPITE;
+        if (o.freeze) FROZEN.put(player, new Frozen(o.owner.getId(), player.tickCount, o.kind == Kind.MASH ? Integer.MAX_VALUE - RESPITE : player.tickCount + o.ticks + STUCK + lag(player)));
+    }
+
+    /** Lets them move again, now or in this many ticks. */
+    private static void thaw(ServerPlayer player, Open o, int in) {
+        if (o.freeze) FROZEN.computeIfPresent(player, (p, f) -> new Frozen(f.owner, f.from, p.tickCount + in));
+    }
+
+    /** Whether nothing has hold of a player or is about to. */
+    public static boolean calm(ServerPlayer player) {
+        return !OPEN.containsKey(player);
     }
 
     /** Press the key before the time is up. If strict, any other key is wrong. */
@@ -113,18 +156,44 @@ public final class Prompts {
         open(player, owner, o, action, 0, caption);
     }
 
+    /** For something that clings to them without holding them: they stand still for it. The owner has to end it, and soon. */
+    public static void mashFrozen(LivingEntity who, Entity owner, Action action, String caption, Supplier<Float> loose, Runnable push) {
+        if (!(who instanceof ServerPlayer player)) return;
+        Open o = new Open();
+        o.kind = Kind.MASH;
+        o.freeze = true;
+        o.loose = loose;
+        o.push = push;
+        open(player, owner, o, action, 0, caption);
+    }
+
     private static void open(ServerPlayer player, Entity owner, Open o, Action action, int ticks, String caption) {
         o.owner = owner;
         o.action = action;
         o.ticks = ticks;
         o.asked = player.tickCount;
-        OPEN.put(player, o);
-        PacketDistributor.sendToPlayer(player, new PromptPayload(o.id, new PromptPayload.Look(o.kind, action, caption), ticks, o.from, o.to));
+        Open before = OPEN.put(player, o);
+        if (before != null) thaw(player, before, 0);
+        if (o.kind != Kind.MASH || o.freeze) freeze(player, o);
+        PacketDistributor.sendToPlayer(player, new PromptPayload(o.id, new PromptPayload.Look(o.kind, action, caption), ticks, o.from, o.to, o.freeze));
     }
 
     /** Takes back whatever this creature is asking of anyone. */
     public static void cancel(Entity owner) {
         end(owner, Outcome.GONE);
+    }
+
+    /** Takes back what this creature is asking of one of them. */
+    public static void cancel(Entity owner, ServerPlayer player) {
+        Open o = OPEN.get(player);
+        if (o == null || o.owner != owner) return;
+        close(player, o, Outcome.GONE, 0);
+    }
+
+    /** For checks: a second player who is not really there presses what they are asked to. */
+    public static void push(ServerPlayer player) {
+        Open o = OPEN.get(player);
+        if (o != null && o.kind == Kind.MASH) o.push.run();
     }
 
     /** Too late: what it was about has just happened. */
@@ -136,16 +205,26 @@ public final class Prompts {
         for (ServerPlayer player : List.copyOf(OPEN.keySet())) {
             Open o = OPEN.get(player);
             if (o == null || o.owner != owner) continue;
-            OPEN.remove(player);
             boolean free = o.loose != null && o.loose.get() >= 0.99f; // it let go because it had to
-            PacketDistributor.sendToPlayer(player, new PromptEndPayload(o.id, free ? Outcome.GOOD : outcome));
+            close(player, o, free ? Outcome.GOOD : outcome, 0);
         }
     }
 
     private static void finish(ServerPlayer player, Open o, boolean ok) {
-        OPEN.remove(player);
-        PacketDistributor.sendToPlayer(player, new PromptEndPayload(o.id, ok ? Outcome.GOOD : Outcome.BAD));
+        close(player, o, ok ? Outcome.GOOD : Outcome.BAD, ok ? 0 : Math.max(0, o.asked + o.ticks + STUCK - player.tickCount));
         o.done.accept(ok);
+    }
+
+    private static void close(ServerPlayer player, Open o, Outcome outcome, int stuck) {
+        OPEN.remove(player);
+        thaw(player, o, stuck);
+        PacketDistributor.sendToPlayer(player, new PromptEndPayload(o.id, outcome, o.freeze ? stuck : 0));
+    }
+
+    /** One thing at a time: while they are kept still for one creature, the others cannot hurt them. */
+    public static void onHurt(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !frozen(player) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (event.getSource().getEntity() instanceof LivingEntity by && !(by instanceof Player) && by.getId() != FROZEN.get(player).owner && by != player.getVehicle()) event.setCanceled(true);
     }
 
     public static void onPress(PressPayload press, IPayloadContext context) {
@@ -176,8 +255,7 @@ public final class Prompts {
         Open o = OPEN.get(player);
         if (o == null) return;
         if (!player.isAlive() || o.owner.isRemoved() || o.owner instanceof LivingEntity l && !l.isAlive()) {
-            OPEN.remove(player);
-            PacketDistributor.sendToPlayer(player, new PromptEndPayload(o.id, Outcome.GONE));
+            close(player, o, Outcome.GONE, 0);
         } else if (o.loose != null) {
             float loose = Mth.clamp(o.loose.get(), 0, 1);
             if (Math.abs(loose - o.shown) < 0.01f) return;
@@ -187,6 +265,9 @@ public final class Prompts {
     }
 
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) OPEN.remove(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            OPEN.remove(player);
+            FROZEN.remove(player);
+        }
     }
 }

@@ -1,0 +1,108 @@
+# The stages of the infection, from behind their eyes and as others see them, as a film. Then: python tools/film.py run-shots/film sickness sickness.mp4
+wait 20
+gamerule doMobSpawning false
+kill @e[type=!player]
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a room in the open sky, with enough light to see it on a small screen
+fill ~-11 199 ~-9 ~11 206 ~15 polished_andesite hollow
+fill ~-11 199 ~-9 ~11 199 ~15 smooth_stone
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 18000
+setblock ~-6 ~5 ~-6 sea_lantern
+setblock ~-6 ~5 ~-2 sea_lantern
+setblock ~-6 ~5 ~2 sea_lantern
+setblock ~-6 ~5 ~6 sea_lantern
+setblock ~-6 ~5 ~10 sea_lantern
+setblock ~-2 ~5 ~-6 sea_lantern
+setblock ~-2 ~5 ~-2 sea_lantern
+setblock ~-2 ~5 ~2 sea_lantern
+setblock ~-2 ~5 ~6 sea_lantern
+setblock ~-2 ~5 ~10 sea_lantern
+setblock ~2 ~5 ~-6 sea_lantern
+setblock ~2 ~5 ~-2 sea_lantern
+setblock ~2 ~5 ~2 sea_lantern
+setblock ~2 ~5 ~6 sea_lantern
+setblock ~2 ~5 ~10 sea_lantern
+setblock ~6 ~5 ~-6 sea_lantern
+setblock ~6 ~5 ~-2 sea_lantern
+setblock ~6 ~5 ~2 sea_lantern
+setblock ~6 ~5 ~6 sea_lantern
+setblock ~6 ~5 ~10 sea_lantern
+play off
+tp @s ~-6 ~ ~ 0 5
+wait 20
+view first
+wait 25
+film first_cough
+wait 8
+halcyon fit cough
+wait 60
+film off
+log
+tp @s ~4 ~ ~ 0 5
+wait 25
+film first_cough_blood
+wait 8
+halcyon fit cough_blood
+wait 95
+film off
+log
+tp @s ~4 ~ ~ 0 5
+wait 25
+film first_vomit
+wait 8
+halcyon fit vomit
+wait 115
+film off
+log
+tp @s ~4 ~ ~ 0 5
+wait 25
+film first_vomit_blood
+wait 8
+halcyon fit vomit_blood
+wait 145
+film off
+log
+tp @s ~4 ~ ~ 0 5
+view front
+hud off
+tp @s ~-16 ~ ~-5 0 5
+wait 5
+fill ~-1 200 ~3 ~14 203 ~3 polished_andesite
+wait 25
+film front_cough
+wait 8
+halcyon fit cough
+wait 60
+film off
+log
+tp @s ~4 ~ ~ 0 5
+wait 25
+film front_cough_blood
+wait 8
+halcyon fit cough_blood
+wait 95
+film off
+log
+tp @s ~4 ~ ~ 0 5
+wait 25
+film front_vomit
+wait 8
+halcyon fit vomit
+wait 115
+film off
+log
+tp @s ~4 ~ ~ 0 5
+wait 25
+film front_vomit_blood
+wait 8
+halcyon fit vomit_blood
+wait 145
+film off
+log
+tp @s ~4 ~ ~ 0 5
+quit

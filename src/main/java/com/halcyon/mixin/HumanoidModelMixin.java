@@ -14,6 +14,8 @@ public abstract class HumanoidModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void halcyon$cure(LivingEntity who, float swing, float swingAmount, float age, float yaw, float pitch, CallbackInfo ci) {
         com.halcyon.client.Sickness.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
+        com.halcyon.client.Sitting.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
+        com.halcyon.client.ArmRenderer.pose((HumanoidModel<?>) (Object) this, who);
         CureRenderer.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
     }
 }
