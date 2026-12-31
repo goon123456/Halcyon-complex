@@ -114,7 +114,7 @@ public class Duct extends Pipe {
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(4000) == 0) level.playLocalSound(pos, ModSounds.VENT_SCUTTLE.get(), SoundSource.BLOCKS, 0.7f, 0.85f + random.nextFloat() * 0.3f, false); // something is in there
+        if (random.nextInt(20000) == 0 && state.getFluidState().isEmpty()) level.playLocalSound(pos, ModSounds.VENT_SCUTTLE.get(), SoundSource.BLOCKS, 0.25f, 0.85f + random.nextFloat() * 0.3f, false); // something is in there
         if (hole(state) && random.nextInt(7) == 0) level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.REDSTONE_BLOCK.defaultBlockState()), pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.6, pos.getY() - 0.05, pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.6, 0, 0, 0);
     }
 }
