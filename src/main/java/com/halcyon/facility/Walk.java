@@ -331,9 +331,10 @@ public final class Walk {
                 sides.addFirst(front);
             }
             for (Direction side : sides) for (int r = 1; r < 4; r++) for (int y = -1; y <= 0; y++) {
+                if (name.equals("note") && !(u.at(to.getX() + side.getStepX(), to.getY(), to.getZ() + side.getStepZ()) instanceof BlockState next && next.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty())) continue; // not from behind a wall
                 BlockPos stand = to.relative(side, r).above(y);
                 if (u.at(stand.getX(), stand.getY() - 1, stand.getZ()) instanceof BlockState floor && floor.isAir() || !(u.at(stand.getX(), stand.getY(), stand.getZ()) instanceof BlockState a && room(a) && u.at(stand.getX(), stand.getY() + 1, stand.getZ()) instanceof BlockState b && room(b))) continue;
-                net.minecraft.world.phys.Vec3 feet = net.minecraft.world.phys.Vec3.atBottomCenterOf(stand), look = net.minecraft.world.phys.Vec3.atCenterOf(to).subtract(feet.add(0, 1.62, 0));
+                net.minecraft.world.phys.Vec3 feet = net.minecraft.world.phys.Vec3.atBottomCenterOf(stand), look = (name.equals("note") && u.at(to.getX(), to.getY(), to.getZ()).getValue(com.halcyon.deco.Fixture.FACE) == net.minecraft.world.level.block.state.properties.AttachFace.FLOOR ? net.minecraft.world.phys.Vec3.atBottomCenterOf(to) : net.minecraft.world.phys.Vec3.atCenterOf(to)).subtract(feet.add(0, 1.62, 0));
                 int floor = floor(stand.getY());
                 net.minecraft.server.level.ServerLevel level = player.server.getLevel(com.halcyon.lift.Lift.floor(floor));
                 if (level == null) return 0;
