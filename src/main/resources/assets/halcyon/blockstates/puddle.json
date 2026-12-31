@@ -1,0 +1,128 @@
+{
+  "variants": {
+    "acid=true": [
+      {
+        "model": "halcyon:block/puddle_acid"
+      },
+      {
+        "model": "halcyon:block/puddle_acid",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/puddle_acid",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/puddle_acid",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/puddle_acid1"
+      },
+      {
+        "model": "halcyon:block/puddle_acid1",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/puddle_acid1",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/puddle_acid1",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/puddle_acid2"
+      },
+      {
+        "model": "halcyon:block/puddle_acid2",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/puddle_acid2",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/puddle_acid2",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/puddle_acid3"
+      },
+      {
+        "model": "halcyon:block/puddle_acid3",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/puddle_acid3",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/puddle_acid3",
+        "y": 270
+      }
+    ],
+    "acid=false": [
+      {
+        "model": "halcyon:block/puddle_phlegm"
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm1"
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm1",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm1",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm1",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm2"
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm2",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm2",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm2",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm3"
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm3",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm3",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/puddle_phlegm3",
+        "y": 270
+      }
+    ]
+  }
+}

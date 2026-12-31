@@ -51,6 +51,20 @@ final class Membrane {
         mesh.draw("belly", buffers.getBuffer(ShaderPacks.plain() || shader == null ? pack : thin), light);
     }
 
+    /** For one that has several of them, each its own group: once skinned, any can be drawn. */
+    void skin(HoundPose pose, PoseStack.Pose at) {
+        mesh.skin(pose, at.pose(), at.normal());
+    }
+
+    void draw(String group, MultiBufferSource buffers, int light) {
+        mesh.draw(group, buffers.getBuffer(ShaderPacks.plain() || shader == null ? pack : thin), light);
+    }
+
+    /** The same again, with something else over it. */
+    void draw(String group, RenderType over, MultiBufferSource buffers, int light, int color) {
+        mesh.draw(group, buffers.getBuffer(over), light, color);
+    }
+
     private static final class Types extends RenderStateShard {
         private Types() {
             super("halcyon_membrane", () -> {}, () -> {});

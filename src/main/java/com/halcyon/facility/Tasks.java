@@ -36,7 +36,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class Tasks {
     private Tasks() {}
 
-    /** The machine that a kind of task is worked on, or null for those that are done with one use. Any floor can ask for some: Tasks.with in the rooms, and a line in Furnishing. */
+    /** The machine that a kind of task is worked on, or null for those that are done with one use. Any floor can ask for some: its Theme names the kind. */
     @javax.annotation.Nullable
     private static Repairs.Game game(String kind) {
         return switch (kind) {
@@ -71,13 +71,13 @@ public final class Tasks {
                 return !task.kind().equals("analyser") || finished() || level.players().stream().anyMatch(p -> p.blockPosition().closerThan(at, 6) && p.getInventory().contains(new ItemStack(ModItems.TISSUE_SAMPLE.get()))) ? RepairEntity.WORKS : RepairEntity.WANTS;
             }
             @Override public boolean finished() { return place.finished() || (place.done() >> bit & 1) != 0; }
-            @Override public int number() { return task.kind().equals("pump") ? bit + 1 : 0; }
+            @Override public int number() { return Theme.of(task.floor()).mode == Theme.Mode.ORDER ? bit + 1 : 0; }
             @Override public int lamps() { return all > 1 ? all : 0; }
             @Override public int lit() { return Integer.bitCount(place.done()); }
             @Override public boolean touched(ServerPlayer player) {
-                if (!task.kind().equals("pump") || things.order[Integer.bitCount(place.done())] == bit) return true;
+                if (Theme.of(task.floor()).mode != Theme.Mode.ORDER || things.orders[task.floor()][Integer.bitCount(place.done())] == bit) return true;
                 place.mark(0); // out of turn: they all stop again
-                for (Furnishing.Task other : things.jobs) if (other.kind().equals("pump")) turn(place, other.at(), false);
+                for (Furnishing.Task other : things.jobs) if (other.floor() == task.floor()) turn(place, other.at(), false);
                 sound(place, at, SoundEvents.IRON_DOOR_CLOSE, .5f);
                 return false;
             }
@@ -115,7 +115,7 @@ public final class Tasks {
      * be able to walk there from a door, and not only see it through a window; only where all of the floor is on other levels is that not looked at.
      */
     private static void hang(Canvas c, String kind, RandomSource r) {
-        java.util.Set<Long> walked = walked(c);
+        java.util.Set<Long> walked = Jobs.walked(c);
         for (int pass = 0; pass < 8; pass++) {
             List<int[]> all = new ArrayList<>();
             for (Direction side : Direction.Plane.HORIZONTAL) for (int along = 1; along < c.length(side) - 1; along++) {
@@ -133,28 +133,6 @@ public final class Tasks {
             c.marks.add(new Canvas.Mark(kind, new BlockPos(p[0], 1, p[1])));
             return;
         }
-    }
-
-    /** Where someone gets on the level of the doors, whichever of them turns out to be the one that is used. */
-    private static java.util.Set<Long> walked(Canvas c) {
-        java.util.Set<Long> all = null;
-        for (Canvas.Way way : c.ways) {
-            java.util.Set<Long> been = new java.util.HashSet<>();
-            java.util.ArrayDeque<int[]> open = new java.util.ArrayDeque<>(List.of(c.on(way.side(), way.along(), 0)));
-            while (!open.isEmpty()) {
-                int[] at = open.poll();
-                if (!passed(c, at[0], 0, at[1]) || !passed(c, at[0], 1, at[1]) || !been.add(BlockPos.asLong(at[0], 0, at[1]))) continue;
-                for (Direction side : Direction.Plane.HORIZONTAL) open.add(new int[] {at[0] + side.getStepX(), at[1] + side.getStepZ()});
-            }
-            if (all == null) all = been; else all.retainAll(been);
-        }
-        return all == null ? java.util.Set.of() : all;
-    }
-
-    /** Air, a door, or something that only lies there, like blood. */
-    private static boolean passed(Canvas c, int x, int y, int z) {
-        return x >= 0 && x < c.w && z >= 0 && z < c.d && c.at(x, y, z) instanceof BlockState s && (s.getBlock() instanceof com.halcyon.deco.SlidingDoor || s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock
-            || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty());
     }
 
     /** Nothing at chest and head height there, and a wall behind. */
@@ -223,6 +201,7 @@ public final class Tasks {
                 say(player, "halcyon.task.tank");
             }
             case "reactor" -> {
+                if (com.halcyon.entity.Paunch.on(place.level(), at)) { sound(place, at, ModSounds.LAMP_TICK.get(), .4f); return; } // nothing on it answers with that sitting on it
                 if (place.finished()) { Ruin.overload(player, place); return; }
                 if (!take(player, ModItems.REACTOR_KEY.get())) { say(player, "halcyon.task.keys", count, all); sound(place, at, ModSounds.LAMP_TICK.get(), .5f); return; }
                 place.mark(done | 1 << count);

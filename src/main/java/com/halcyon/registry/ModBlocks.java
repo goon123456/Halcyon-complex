@@ -72,6 +72,9 @@ public final class ModBlocks {
     /** What the Frost leaves on a floor. */
     public static final DeferredBlock<Rime> RIME = block("rime", Rime::new, Properties.of().mapColor(MapColor.ICE).strength(.1f).sound(SoundType.GLASS).noCollission().replaceable().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
 
+    /** And what the Paunch does. */
+    public static final DeferredBlock<com.halcyon.deco.Puddle> PUDDLE = block("puddle", com.halcyon.deco.Puddle::new, Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(0.4f).sound(SoundType.SLIME_BLOCK).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Puddle.ACID) ? 5 : 0).pushReaction(PushReaction.DESTROY));
+
     /** What comes down in the hallways in a lockdown. Nobody carries one, so it has no item. */
     public static final DeferredBlock<com.halcyon.deco.Shutter> SHUTTER = BLOCKS.registerBlock("shutter", com.halcyon.deco.Shutter::new, metal().strength(-1, 3600000).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
             .lightLevel(s -> s.getValue(com.halcyon.deco.Shutter.HEAD) == com.halcyon.deco.Shutter.Head.LAMP ? 7 : 0));

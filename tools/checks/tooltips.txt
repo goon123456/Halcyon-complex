@@ -1,0 +1,4 @@
+# Logs the lines under the name of every Halcyon item. None may say which button to press or how to use the thing.
+wait 40
+tooltips
+quit

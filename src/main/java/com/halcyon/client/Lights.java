@@ -68,7 +68,7 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class Lights {
     private static final int MOST = 16, W = 48, H = 40, HEAD = 64 + 16 + 16 + MOST * 48, SIZE = HEAD + W * H * W / 8;
-    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, FLARE = {1, 0.065f, 0.03f}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, VIOLET = {0.75f, 0.35f, 1}, GUN = {1, 0.74f, 0.42f}, LAMP = {1, 0.93f, 0.78f};
+    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, FLARE = {1, 0.065f, 0.03f}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, VIOLET = {0.75f, 0.35f, 1}, BILE = {0.55f, 1, 0.12f}, SAC = {1, 0.72f, 0.34f}, GUN = {1, 0.74f, 0.42f}, LAMP = {1, 0.93f, 0.78f};
 
     private record Light(Vec3 at, float reach, float r, float g, float b, float size, Vec3 beam, float width, float score) {}
     /** A light that is over at once. It is always drawn once, however slow the game runs. */
@@ -314,6 +314,11 @@ public final class Lights {
                 float t = now + e.getId() * 3.1f;
                 add(middle.add(0.05 * Mth.sin(t * 0.9f), 0.1 + 0.05 * Mth.sin(t * 1.6f), 0.05 * Mth.cos(t * 1.1f)), 8 + e.getBbWidth() * 2, 1.1f + 0.14f * Mth.sin(t * 1.3f) + 0.08f * Mth.sin(t * 2.7f), FIRE, 0.2f);
             }
+            if (e instanceof com.halcyon.entity.Paunch paunch && paunch.isAlive()) for (int i = 0; i < com.halcyon.entity.Paunch.SACS.length; i++) if (!paunch.open(i)) { // what is in the sacs shines through them
+                Vec3 at = feet.add(com.halcyon.entity.Paunch.SACS[i].multiply(1.35, 1, 1.35).yRot(-Mth.rotLerp(partial, paunch.yBodyRotO, paunch.yBodyRot) * Mth.DEG_TO_RAD));
+                add(at, i == 0 ? 7 : 5, (i == 0 ? 0.85f : 0.45f) * (0.8f + 0.2f * Mth.sin(now * 0.16f + i * 1.4f)), i == 0 ? BILE : SAC, 0.8f);
+            }
+            if (e instanceof com.halcyon.entity.Gob gob && gob.kind() == com.halcyon.entity.Spit.ACID) add(middle, 4, 0.7f, BILE, 0.3f);
             if (e instanceof com.halcyon.entity.Cast cast && cast.heat(partial) > 0.04f) { // out of its chest
                 float hot = cast.heat(partial), turn = -Mth.rotLerp(partial, cast.yBodyRotO, cast.yBodyRot) * Mth.DEG_TO_RAD;
                 add(feet.add(new Vec3(-0.08, 1.45, 0.75).yRot(turn)), 5 + 8 * hot, hot * (1.5f + 0.12f * Mth.sin(now * 0.9f) + 0.07f * Mth.sin(now * 2.3f)), LAVA, 0.25f);

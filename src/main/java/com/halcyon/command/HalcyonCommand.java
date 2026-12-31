@@ -139,6 +139,14 @@ public final class HalcyonCommand {
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.BroodMother.nest(c.getSource().getLevel(), p.blockPosition(), p.getYRot()) == null ? 0 : 1;
                 }))
+                .then(Commands.literal("paunch").executes(c -> { // the boss of the Core, in front of whoever asks
+                    var p = c.getSource().getPlayerOrException();
+                    return com.halcyon.entity.Paunch.keep(c.getSource().getLevel(), p.blockPosition().relative(p.getDirection(), 10), p.getDirection().getOpposite().toYRot()) == null ? 0 : 1;
+                }).then(Commands.literal("tear").executes(c -> { // the next of its sacs
+                    for (var p : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Paunch.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(40), com.halcyon.entity.Paunch::isAlive))
+                        for (int i = 0; i < com.halcyon.entity.Paunch.SACS.length; i++) if (!p.open(i)) { p.burst(i); return 1; }
+                    return 0;
+                })))
                 .then(Commands.literal("cast").executes(c -> { // the boss of the Foundry, in front of whoever asks
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.Cast.keep(c.getSource().getLevel(), p.blockPosition().relative(p.getDirection(), 8), p.getDirection().getOpposite().toYRot()) == null ? 0 : 1;

@@ -84,7 +84,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         HoundPose pose = scene.pose(partial);
         PlayerSkin skin = skin(ending);
         Hide hide = hide(skin);
-        boolean pack = pack(), melting = scene.kind == Kind.MELT, headless = LastMoments.ownEyes(scene, t);
+        boolean pack = pack(), melting = scene.kind == Kind.MELT || scene.kind == Kind.DROWNED, headless = LastMoments.ownEyes(scene, t);
 
         String without = WITHOUT.computeIfAbsent(ending, e -> ending.level().getPlayerByUUID(ending.owner()) instanceof net.minecraft.world.entity.player.Player p && com.halcyon.limb.Arms.lost(p) ? com.halcyon.limb.Arms.side(p) == net.minecraft.world.entity.HumanoidArm.LEFT ? "arm_l" : "arm_r" : "");
         missing = without.isEmpty() ? null : without;
@@ -119,7 +119,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         }
         boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, hatching = scene.kind == Kind.HATCH, birth = scene.kind == Kind.BIRTH, bearing = birth || hatching || scene.kind == Kind.BROOD, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
         int burst = hatching ? Ending.EGGS_OUT : birth ? Ending.BURST : Ending.HATCHED;
-        if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
+        if (flaying ? t < scene.kind.length : !melting || scene.eaten(t) < Ending.SKIN + 90) {
             robbed = birth && t >= Ending.TAKE;
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
             hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
@@ -129,7 +129,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (smashed) scene.smash(hide.rest, v, t, true, partial);
             });
         }
-        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > burst - 4)
+        if (melting && scene.eaten(t) > Ending.SKIN && scene.eaten(t) < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > burst - 4)
             flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> {
                 if (melting) scene.run(flayed.made(), v, t, true);
                 if (bearing) scene.swell(flayed.made(), v, t);
@@ -152,7 +152,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             bones.draw("torso", buffers.getBuffer(pack ? BONES_PACK : BONES), light);
         }
         robbed = false;
-        if (melting && t > Ending.FLESH) bones(pose, at, buffers, light, headless);
+        if (melting && scene.eaten(t) > Ending.FLESH) bones(pose, at, buffers, light, headless);
         for (LastMoments.Stump s : scene.stumps(t)) {
             int bone = bones.bone.get(s.bone());
             Quaternionf turn = pose.globalRotation[bone];

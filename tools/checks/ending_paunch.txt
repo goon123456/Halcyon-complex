@@ -1,0 +1,55 @@
+# Somebody who does not get out from under it: the whole of the death.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~-3 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+play off
+difficulty hard
+damage @s 12
+kill @e[type=!player]
+wait 2
+summon halcyon:paunch ~ ~ ~7.5 {Rotation:[180f,0f],Pose:"WATCH"}
+until ENDING 1500
+log
+until ENDING6 260
+shot ep_006
+until ENDING16 260
+shot ep_016
+until ENDING24 260
+shot ep_024
+until ENDING36 260
+shot ep_036
+until ENDING50 260
+shot ep_050
+until ENDING64 260
+shot ep_064
+until ENDING84 260
+shot ep_084
+until ENDING104 260
+shot ep_104
+until ENDING124 260
+shot ep_124
+until ENDING140 260
+shot ep_140
+until ENDING160 260
+shot ep_160
+until ENDING190 260
+shot ep_190
+log
+respawn
+wait 20
+log
+quit

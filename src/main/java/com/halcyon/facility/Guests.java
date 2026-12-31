@@ -47,7 +47,7 @@ public final class Guests {
     public static final Map<String, BiConsumer<String, Canvas>> DRESS = new ConcurrentHashMap<>();
     /** By the floor's name: how far its rooms lie under its elevators. Such a floor brings rooms "arrival@NAME" and "elevator@NAME", each with a mark "elevator". */
     public static final Map<String, Integer> SUNK = new ConcurrentHashMap<>();
-    /** By the kind of mark: "merchant", "operating_table", "nest", "cast". */
+    /** By the kind of mark: "merchant", "operating_table", "nest", "cast", "paunch". */
     public static final Map<String, Keeper> KEEPERS = new ConcurrentHashMap<>();
     /** When a layout is given up for a new one, for those who remember where they were. */
     public static final List<java.util.function.Consumer<ServerLevel>> FORGET = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -57,6 +57,10 @@ public final class Guests {
     static List<Supplier<? extends EntityType<? extends Mob>>> residents(int floor) {
         Theme theme = Theme.of(floor);
         return RESIDENTS.getOrDefault(theme.name, theme.residents);
+    }
+
+    static { // the Core's, on what is left of the reactor
+        KEEPERS.put("paunch", (level, at, facing, depth) -> com.halcyon.entity.Paunch.keep(level, at, facing.toYRot()));
     }
 
     static { // the Foundry's. It looks at the way in, and a new layout is far enough from the old one for it to be there again
