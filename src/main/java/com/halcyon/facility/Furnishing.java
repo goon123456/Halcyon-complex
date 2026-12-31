@@ -103,7 +103,7 @@ final class Furnishing {
             Theme theme = Theme.of(f);
             int floor = f;
             String[][] wanted = switch (theme.mode) {
-                case NONE -> new String[0][];
+                case NONE, TRIALS -> new String[0][];
                 case SAMPLE -> new String[][] {{"tank", "1"}, {"analyser", "1"}};
                 case KEYS -> new String[][] {{"reactor", "1"}};
                 case CODE -> new String[][] {{theme.kind, "" + theme.many}, {"clue", "" + theme.many}};
@@ -164,7 +164,7 @@ final class Furnishing {
             for (Box box : here) {
                 CompoundTag t = new CompoundTag();
                 t.putString("id", "halcyon:storage");
-                t.putString("LootTable", "halcyon:annex/" + (box.piece().room() != null && (box.piece().room().kind == Floor.Kind.SHUT || box.piece().room().kind == Floor.Kind.HIDDEN) ? "vault_" + Theme.of(i).table : ROOMS.getOrDefault(box.piece().name(), Theme.of(i).table)));
+                t.putString("LootTable", Theme.of(i).trials() && box.piece().name().equals("arrival") ? "halcyon:trials" : "halcyon:annex/" + (box.piece().room() != null && (box.piece().room().kind == Floor.Kind.SHUT || box.piece().room().kind == Floor.Kind.HIDDEN) ? "vault_" + Theme.of(i).table : ROOMS.getOrDefault(box.piece().name(), Theme.of(i).table)));
                 t.putLong("LootTableSeed", random.nextLong() | 1);
                 data.put(box.at().asLong(), t);
             }

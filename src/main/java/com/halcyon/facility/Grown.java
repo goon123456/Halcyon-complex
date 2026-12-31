@@ -30,7 +30,7 @@ public final class Grown {
         RandomSource source = RandomSource.create(seed ^ 0x534157);
         for (int i = FIRST; i < Underground.FLOORS; i++) {
             Theme theme = Theme.of(i);
-            if (theme.maze() || theme.name.equals("Waterworks")) continue;
+            if (theme.maze() || theme.trials() || theme.name.equals("Waterworks")) continue;
             List<Floor.Piece> rooms = new ArrayList<>();
             for (Floor.Piece p : u.floors.get(i).pieces()) if (fits(u, p)) rooms.add(p);
             Collections.shuffle(rooms, random);

@@ -1,0 +1,11 @@
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+hud off
+halcyon lift
+wait 40
+halcyon annex test 6
+wait 200
+creative
+quit

@@ -67,6 +67,10 @@ public final class Guests {
         KEEPERS.put("cast", (level, at, facing, depth) -> com.halcyon.entity.Cast.keep(level, at, facing.getOpposite().toYRot()));
     }
 
+    static { // where people are put to sleep
+        ROOMS.put("arrival@The trials", TrialRooms::all);
+    }
+
     static { // those on every fifth floor above it
         Ordeals.join();
     }

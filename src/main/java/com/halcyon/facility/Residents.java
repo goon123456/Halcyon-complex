@@ -65,6 +65,7 @@ final class Residents {
             List<Mob> here = here(zone);
             if (!alone(zone)) Director.tick(zone, players, here); // that one needs nobody to tell it
             if (!more) return; // those that are there go on looking, but nobody new comes
+            if (empty(zone)) return;
             if (zone instanceof Annex.Place place && Lockdown.dark(place)) return; // that brings its own
             Long next = NEXT.putIfAbsent(key, now + 500 + level.random.nextInt(500)); // a while to look round first
             if (next == null || now < next || here.size() >= (alone(zone) ? 1 : zone.atOnce() + players.size() / 3 + Ruin.more(times))) return;
@@ -83,7 +84,7 @@ final class Residents {
     /** Somebody bleeds: it draws whoever is about, and if nobody is, somebody comes. */
     static void smell(Annex.Zone zone, ServerPlayer player) {
         ServerLevel level = zone.level();
-        if (level.getDifficulty() == Difficulty.PEACEFUL || com.halcyon.infection.Infection.immune(player) || alone(zone)) return;
+        if (level.getDifficulty() == Difficulty.PEACEFUL || com.halcyon.infection.Infection.immune(player) || alone(zone) || empty(zone)) return;
         List<Mob> here = here(zone);
         if (!here.isEmpty()) Director.push(zone, List.of(player), here);
         else if (level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) send(zone, List.of(player));
@@ -105,7 +106,7 @@ final class Residents {
 
     private static List<Mob> here(Annex.Zone zone) {
         List<Mob> all = new ArrayList<>();
-        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof com.halcyon.entity.Cast) && !(m instanceof com.halcyon.entity.Paunch) && !(m instanceof com.halcyon.entity.Titan) && !(m instanceof com.halcyon.entity.Stray) && !(m instanceof com.halcyon.entity.Husk) && !(m instanceof com.halcyon.entity.Cud) && !(m instanceof com.halcyon.entity.BroodMother) && !(m instanceof com.halcyon.entity.Crawler) && !(m instanceof com.halcyon.entity.Host) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger) && !(m instanceof com.halcyon.entity.Hollow)
+        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof com.halcyon.entity.Cast) && !(m instanceof com.halcyon.entity.Proctor) && !(m instanceof com.halcyon.entity.Paunch) && !(m instanceof com.halcyon.entity.Titan) && !(m instanceof com.halcyon.entity.Stray) && !(m instanceof com.halcyon.entity.Husk) && !(m instanceof com.halcyon.entity.Cud) && !(m instanceof com.halcyon.entity.BroodMother) && !(m instanceof com.halcyon.entity.Crawler) && !(m instanceof com.halcyon.entity.Host) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger) && !(m instanceof com.halcyon.entity.Hollow)
                 && EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID))) if (zone.equals(Annex.zone(zone.level(), mob.blockPosition()))) all.add(mob);
         return all;
     }
@@ -113,6 +114,11 @@ final class Residents {
     /** Where only one of them ever is. */
     static boolean alone(Annex.Zone zone) {
         return zone instanceof Annex.Place place && Theme.of(place.floor()).maze();
+    }
+
+    /** Where nobody lives but the one who keeps it. */
+    private static boolean empty(Annex.Zone zone) {
+        return zone instanceof Annex.Place place && Theme.of(place.floor()).trials();
     }
 
     static List<Mob> present(Annex.Zone zone) {
@@ -142,6 +148,7 @@ final class Residents {
     /** Tries to bring one more in. */
     @Nullable
     static Mob send(Annex.Zone zone, List<ServerPlayer> players) {
+        if (empty(zone)) return null;
         ServerLevel level = zone.level();
         List<Spot> spots = zone.spots();
         for (int i = 0; i < 60 && !spots.isEmpty(); i++) {

@@ -193,6 +193,7 @@ public final class Lodgings {
     }
 
     private static void settle(Annex.Zone zone, ServerPlayer player) {
+        if (zone instanceof Annex.Place place && Theme.of(place.floor()).trials()) return; // people have to hide in those
         ServerLevel level = zone.level();
         for (Quiet q : QUIET) if (q.level == level && q.at.closerThan(player.blockPosition(), 64) && Math.abs(q.at.getY() - player.getBlockY()) < 12) return;
         List<StorageEntity> all = near(level, player.blockPosition(), RANGE), free = new ArrayList<>(), lodged = new ArrayList<>();

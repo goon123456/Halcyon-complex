@@ -102,6 +102,12 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.PAUNCH, 0xA8806A, 0x86D21C, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> CUD_EGG = ITEMS.register("cud_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.CUD, 0xB08F70, 0xC8AC3A, new Item.Properties()));
+    /** What is hidden in people on the floor of the trials. The key is for what is round somebody's head, the rest for the table with the spikes. */
+    public static final DeferredItem<com.halcyon.facility.TrapKeyItem> TRAP_KEY = ITEMS.registerItem("trap_key", com.halcyon.facility.TrapKeyItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> TRIAL_HEART = ITEMS.registerSimpleItem("trial_heart", new Item.Properties().stacksTo(1)), TRIAL_EYE = ITEMS.registerSimpleItem("trial_eye", new Item.Properties().stacksTo(1)),
+            TRIAL_HAND = ITEMS.registerSimpleItem("trial_hand", new Item.Properties().stacksTo(1));
+    public static final DeferredItem<DeferredSpawnEggItem> PROCTOR_EGG = ITEMS.register("proctor_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.PROCTOR, 0xC2A48C, 0x3E5A3A, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> CALLUS_EGG = ITEMS.register("callus_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.CALLUS, 0x8A5A4C, 0xC9A878, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> CAST_EGG = ITEMS.register("cast_spawn_egg",
@@ -172,6 +178,7 @@ public final class ModItems {
             event.accept(FROST_EGG);
             event.accept(CAST_EGG);
             event.accept(CALLUS_EGG);
+            event.accept(PROCTOR_EGG);
             event.accept(PAUNCH_EGG);
             event.accept(CUD_EGG);
             event.accept(BROOD_MOTHER_EGG);
@@ -215,6 +222,10 @@ public final class ModItems {
             event.accept(WARDEN_KEYS);
             event.accept(FUEL_CAN);
             event.accept(BLAST_CHARGE);
+            event.accept(TRAP_KEY);
+            event.accept(TRIAL_HEART);
+            event.accept(TRIAL_EYE);
+            event.accept(TRIAL_HAND);
             for (com.halcyon.lore.Notes note : com.halcyon.lore.Notes.values()) if (note.written() && !note.scratched()) event.accept(com.halcyon.lore.NoteItem.of(note.id()));
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {

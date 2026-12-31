@@ -1,0 +1,56 @@
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+hud off
+halcyon lift
+wait 40
+difficulty easy
+halcyon annex go arrival 12
+wait 260
+effect give @s minecraft:night_vision 1 0 true
+item replace entity @s armor.head with minecraft:iron_helmet
+item replace entity @s armor.chest with minecraft:iron_chestplate
+item replace entity @s armor.legs with minecraft:iron_leggings
+item replace entity @s armor.feet with minecraft:iron_boots
+item replace entity @s weapon.offhand with minecraft:torch 12
+give @s minecraft:diamond 5
+halcyon trial goto 24.5 18.5
+look 180 0
+wait 30
+shot trial_chamber
+look 90 0
+wait 5
+shot trial_pane
+halcyon trial goto 24.5 14.2
+look 0 0
+halcyon trial
+gamemode survival
+until TAKEN_GAS_44 600
+shot trial_g1
+until TAKEN_GAS_100 600
+shot trial_g2
+until TAKEN_GAS_130 600
+shot trial_g3
+until TAKEN_GAS_152 600
+shot trial_g4
+until TAKEN_GAS_172 600
+shot trial_g5
+until TAKEN_GAS_189 600
+shot trial_g6
+until TAKEN_GAS_204 600
+shot trial_g7
+until TAKEN_DARK_46 600
+shot trial_d1
+until TAKEN_DARK_62 600
+shot trial_d2
+until TAKEN_WAKE_14 600
+halcyon trial
+until TAKEN_WAKE_30 600
+shot trial_w1
+until TAKEN_WAKE_60 600
+shot trial_w2
+wait 40
+shot trial_awake
+halcyon trial
+quit

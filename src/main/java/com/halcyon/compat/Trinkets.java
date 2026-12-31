@@ -19,6 +19,29 @@ public final class Trinkets {
         }).orElse(false);
     }
 
+    public interface Each { void one(String kind, int slot, ItemStack stack); }
+
+    /** Takes everything out of them, and says what was where. */
+    public static void take(Player player, Each each) {
+        CuriosApi.getCuriosInventory(player).ifPresent(all -> all.getCurios().forEach((kind, slots) -> {
+            for (int i = 0; i < slots.getSlots(); i++) {
+                ItemStack stack = slots.getStacks().getStackInSlot(i);
+                if (stack.isEmpty()) continue;
+                each.one(kind, i, stack.copy());
+                slots.getStacks().setStackInSlot(i, ItemStack.EMPTY);
+            }
+        }));
+    }
+
+    /** Puts something back where it was. False if there is something else, or no such slot any more. */
+    public static boolean put(Player player, String kind, int slot, ItemStack stack) {
+        return CuriosApi.getCuriosInventory(player).flatMap(all -> all.getStacksHandler(kind)).map(slots -> {
+            if (slot >= slots.getSlots() || !slots.getStacks().getStackInSlot(slot).isEmpty()) return false;
+            slots.getStacks().setStackInSlot(slot, stack);
+            return true;
+        }).orElse(false);
+    }
+
     /** Everything worn in them. */
     public static List<String> worn(Player player) {
         return CuriosApi.getCuriosInventory(player).stream().flatMap(all -> all.getCurios().entrySet().stream())
