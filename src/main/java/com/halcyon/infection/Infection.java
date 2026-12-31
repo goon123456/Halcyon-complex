@@ -22,8 +22,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The slow way to lose: lacquer in the blood, growing until there is no room left for you. */
 public final class Infection {
-    /** Minutes from a first drop to the end, with no more bites. */
+    /** Minutes it would take from nothing to the end, with no more bites. */
     private static final float MINUTES = 12f;
+    /** From here on it has taken hold and grows by itself. Less than this the body gets rid of. The first cough comes at the same point, so nobody has it for long without knowing. */
+    public static final float HOLD = 0.12f;
+    /** Minutes for the body to get rid of just under that much. */
+    private static final float CLEARS = 3f;
     /** From here on the hounds stop hunting you. They are waiting. */
     public static final float KIN = 0.85f;
     public static final ResourceKey<DamageType> TURNED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("turned"));
@@ -44,7 +48,15 @@ public final class Infection {
 
     public static void add(ServerPlayer player, float amount) {
         if (immune(player)) return;
-        set(player, get(player) + amount);
+        float before = get(player);
+        set(player, before + amount);
+        if (before < HOLD && taken(player)) Halcyon.LOGGER.info("INFECTED {} by {}", player.getScoreboardName(), StackWalker.getInstance().walk(all -> all.map(StackWalker.StackFrame::getClassName)
+                .filter(name -> !name.equals(Infection.class.getName())).findFirst().map(name -> name.substring(name.lastIndexOf('.') + 1)).orElse("?")));
+    }
+
+    /** Whether it has taken hold, and will not go away by itself. */
+    public static boolean taken(Player player) {
+        return get(player) >= HOLD;
     }
 
     /** How much is left in them to lose, taken before a bite for {@link #bite}. */
@@ -75,7 +87,7 @@ public final class Infection {
         float level = get(player);
         if (level <= 0f || player.tickCount % 20 != 0) return;
         if (!immune(player) && !com.halcyon.lift.Escape.watching(player)) {
-            level = Math.min(1f, level + 1f / (MINUTES * 60f));
+            level = level < HOLD ? Math.max(0f, level - HOLD / (CLEARS * 60f)) : Math.min(1f, level + 1f / (MINUTES * 60f));
             set(player, level);
             if (level >= 1f) {
                 turn(player);

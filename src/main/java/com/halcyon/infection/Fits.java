@@ -37,6 +37,7 @@ public final class Fits {
 
         public final int length;
         /** How ill they have to be. */
+        /** How ill somebody has to be. The first is Infection.HOLD. */
         public final float from;
 
         Fit(int length, float from) {
