@@ -537,6 +537,12 @@ final class DevShots {
                     untilTicks = Integer.parseInt(w[1].split(" ")[1]);
                     return;
                 }
+                case "board" -> { // board N: the same for the one who steps into a lift
+                    if (BoardingView.age() < Integer.parseInt(w[1]) && ++parted < 600) {
+                        line--;
+                        return;
+                    }
+                }
                 case "part" -> { // part N: until what happens at the doors of a lift is N ticks old, or for 30 seconds if nothing does
                     if (PartingView.age() < Integer.parseInt(w[1]) && ++parted < 600) {
                         line--;
