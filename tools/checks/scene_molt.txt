@@ -21,6 +21,8 @@ item replace entity @s armor.chest with iron_chestplate
 gamemode creative @s
 summon halcyon:molt ~ ~ ~7 {Rotation:[180f,0f],Stage:3,Hidden:0b,NoAI:1b}
 wait 40
+data get entity @s Inventory
+log
 damage @e[type=halcyon:molt,limit=1] 100000 minecraft:player_attack by @s
 scene 14
 shot ms_014

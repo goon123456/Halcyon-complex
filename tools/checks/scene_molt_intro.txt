@@ -20,6 +20,8 @@ kill @e[type=!player]
 tp @s ~ ~ ~-6 0 0
 gamemode survival @s
 summon halcyon:molt ~ ~ ~12 {Rotation:[180f,0f]}
+wait 60
+tp @s ~ ~ ~2
 scene 5
 shot mi_005
 scene 14

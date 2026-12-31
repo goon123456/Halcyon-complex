@@ -377,7 +377,7 @@ public class Molt extends Walker implements Showing.Staged {
         ServerPlayer near = null;
         for (ServerPlayer p : about(30, false)) if (near == null || p.distanceToSqr(this) < near.distanceToSqr(this)) near = p;
         if (near == null) return;
-        if (!shown && t > 20 && near.distanceTo(this) < 15 && sees(near) && show()) return;
+        if (!shown && t > 20 && (near.distanceTo(this) < 14 && sees(near) || place != null && near.position().distanceTo(Vec3.atBottomCenterOf(place)) < 14 && clear(Vec3.atCenterOf(place.above()), near.getEyePosition())) && show()) return;
         if (t % 80 == 60) sound(position().add(0, 1.4, 0), ModSounds.MOLT_BREATHE.get(), 0.55f, 1.3f); // that is how to find it
         boolean seen = false;
         for (ServerPlayer p : about(30, false)) seen |= looks(p, h);

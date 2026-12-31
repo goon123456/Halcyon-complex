@@ -70,6 +70,8 @@ public final class ShowingView {
     /** The skins that stand there, and the one that is looked at. */
     private static List<Husk> skins = List.of();
     @Nullable private static Husk star;
+    /** From where most of them can be seen at once, and how far back that is from what is looked at. */
+    private static Vector3f all = new Vector3f(), middle = new Vector3f();
 
     private ShowingView() {}
 
@@ -111,6 +113,30 @@ public final class ShowingView {
             skins = new ArrayList<>(mc.level.getEntitiesOfClass(Husk.class, new net.minecraft.world.phys.AABB(payload.base(), payload.base()).inflate(34, 8, 34), Husk::isAlive));
             skins.sort(Comparator.comparingInt(Entity::getId));
             star = skins.stream().filter(Husk::full).findFirst().orElse(skins.isEmpty() ? null : skins.get(0));
+            survey(mc);
+        }
+    }
+
+    private static void survey(Minecraft mc) {
+        float best = -1;
+        for (int i = 0; i < 24; i++) for (int far = 1; far <= 9; far += 2) {
+            Vector3f way = v(Mth.sin(i * Mth.TWO_PI / 24), 0, Mth.cos(i * Mth.TWO_PI / 24)), at = new Vector3f(way).mul(far).add(0, 1.9f, 0), sum = new Vector3f();
+            if (mc.level.clip(new ClipContext(now.base().add(0, 1.6, 0), world(new Vector3f(way).mul(far + 0.6f).add(0, 1.9f, 0)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player)).getType() != HitResult.Type.MISS) continue;
+            float much = 0;
+            int n = 0;
+            for (Husk h : skins) {
+                Vector3f to = local(h.position()).sub(at).mul(1, 0, 1);
+                float d = to.length();
+                if (d < 1.8f && way.dot(to) < 0) much -= 0.5f; // right in front of it
+                if (-way.dot(to) / d < 0.80f) continue;
+                much += 1 / (3 + d);
+                sum.add(local(h.position()));
+                n++;
+            }
+            if (much <= best || n == 0) continue;
+            best = much;
+            all = at;
+            middle = sum.div(n);
         }
     }
 
@@ -267,7 +293,7 @@ public final class ShowingView {
     }
 
     private static Vector3f shoulder(float t, int way) {
-        return eye(t).add(0.31f * way, -0.30f, 0.05f);
+        return own(t) ? eye(t).add(0.40f * way, -0.50f, 0.16f) : eye(t).add(0.31f * way, -0.30f, 0.05f); // their own would fill everything they see
     }
 
     // ------------------------------------------------------------------ the Molt
@@ -292,21 +318,21 @@ public final class ShowingView {
 
     /** The head of what is in there, and its feet. */
     private static Vector3f head(float t) {
-        Vector3f in = belly(null).add(0, 0, -0.30f);
+        Vector3f in = belly(null).add(0, 0, -0.75f + 0.40f * ramp(t, Showing.OPEN, Showing.GRIP));
         float up = 0;
         for (int h : Showing.HITS) up = Math.max(up, ramp(t, h - 7, h - 3) * (1 - Mth.square(Mth.clamp((t - h + 3) / 3, 0, 1))));
         return in.lerp(v(0, 1.42, 2.05), ramp(t, Showing.GRIP + 2, Showing.GRIP + 10)).lerp(v(0, 0.20, 2.42), ramp(t, Showing.GRIP + 9, Showing.OUT)).add(0, 0.62f * up, 0.10f * up);
     }
 
     private static Vector3f tail(float t) {
-        return belly(null).add(0, 1.3f, -0.45f).lerp(v(0.05, 1.75, 0.65), ramp(t, Showing.GRIP + 5, Showing.GRIP + 13)).lerp(v(0.16, 0.16, 0.95), ramp(t, Showing.GRIP + 12, Showing.OUT + 3));
+        return belly(null).add(0, 1.3f, -0.75f).lerp(v(0.05, 1.75, 0.65), ramp(t, Showing.GRIP + 5, Showing.GRIP + 13)).lerp(v(0.16, 0.16, 0.95), ramp(t, Showing.GRIP + 12, Showing.OUT + 3));
     }
 
     private static final float YOUNG = 0.82f;
 
     private static void young(float t, PoseStack stack, MultiBufferSource buffers) {
         HoundMesh mesh = MoltRenderer.young();
-        if (mesh == null || t < Showing.OPEN - 8 || t > kind().falls + 36) return;
+        if (mesh == null || t < Showing.OPEN - 3 || t > kind().falls + 36) return;
         HoundPose pose = new HoundPose(mesh);
         boolean dead = t >= Showing.HITS[2];
         float fights = dead ? 0.35f * hit(t, Showing.HITS[2], 26) : ramp(t, Showing.OPEN, Showing.GRIP);
@@ -361,7 +387,7 @@ public final class ShowingView {
         stack.pushPose();
         stack.translate(at.x - 0.04f * out.x, at.y - 0.04f * out.y, at.z - 0.04f * out.z);
         stack.mulPose(turn);
-        stack.scale(0.35f + 1.05f * open, 1, 0.55f);
+        stack.scale(0.35f + 1.35f * open, 1.25f, 0.5f);
         EndingRenderer.scrap(new Vector3f(), new Quaternionf().rotationX(Mth.HALF_PI), 0.44f * in, stack.last(), buffers, light);
         stack.popPose();
         for (int way = -1; way <= 1; way += 2) { // what is folded back
@@ -413,7 +439,7 @@ public final class ShowingView {
             for (int way = -1; way <= 1; way += 2) {
                 boolean right = way > 0;
                 if (Arms.lost(p) && (Arms.side(p) == HumanoidArm.RIGHT) == right) continue;
-                PartingView.limb(p, right, false, hand(t, way), shoulder(t, way), v(0.5 * way, -0.4, -0.2), 0.95f, 0, stack, buffers, light);
+                PartingView.limb(p, right, false, hand(t, way), shoulder(t, way), v(0.5 * way, -0.4, -0.2), own(t) ? 0.80f : 0.95f, 0, stack, buffers, light);
             }
         }
         if (kind() == Kind.MOLT_ENDS) {
@@ -501,10 +527,6 @@ public final class ShowingView {
     private static Vector3f[] shot(float t) {
         switch (kind()) {
             case MOLT_WAKES -> {
-                Vector3f middle = v(0, 0, 0);
-                for (Husk h : skins) middle.add(local(h.position()));
-                if (!skins.isEmpty()) middle.div(skins.size());
-                Vector3f way = new Vector3f(middle.x, 0, middle.z).add(0, 0, -0.01f).normalize();
                 if (star == null || t < 30) return new Vector3f[] {mix(v(-2.6, 1.5, 2.8), v(-1.0, 1.45, 2.2), t, 6, 30), v(middle.x, 1.25, middle.z)};
                 if (t < Showing.TURNS + 4) {
                     Vec3 face = Vec3.directionFromRotation(0, star.getYRot()), side = face.yRot(Mth.HALF_PI);
@@ -512,7 +534,7 @@ public final class ShowingView {
                     Vector3f at = local(star.position().add(0, 1.56 * s, 0));
                     return new Vector3f[] {mix(local(star.position().add(face.scale(1.5 * s)).add(side.scale(0.45)).add(0, 1.5 * s, 0)), local(star.position().add(face.scale(0.72 * s)).add(side.scale(0.12)).add(0, 1.55 * s, 0)), t, 30, Showing.TURNS), at};
                 }
-                return new Vector3f[] {mix(new Vector3f(middle).add(new Vector3f(way).mul(-7)).add(0, 2.1f, 0), new Vector3f(middle).add(new Vector3f(way).mul(-5.2f)).add(0, 1.8f, 0), t, Showing.TURNS + 4, Showing.GONE), v(middle.x, 1.3, middle.z)};
+                return new Vector3f[] {mix(new Vector3f(all), new Vector3f(all).lerp(v(middle.x, all.y, middle.z), 0.12f), t, Showing.TURNS + 4, Showing.GONE), v(middle.x, 1.25, middle.z)};
             }
             case MOLT_ENDS -> {
                 if (t < Showing.OPEN + 3) return new Vector3f[] {mix(v(-2.7, 2.0, 3.6), v(-2.1, 1.9, 3.1), t, 6, Showing.OPEN), v(0, 1.9, 1.0)};
