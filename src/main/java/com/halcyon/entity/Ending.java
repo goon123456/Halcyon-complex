@@ -76,7 +76,15 @@ public class Ending extends Entity {
         /** The Cast: their head tipped back, and metal poured in until it runs over. They are left standing. */
         POUR(210, UNDER_IT),
         /** The Paunch, or somebody it has filled: on their knees, under all of it, until it has eaten its way through. */
-        DROWNED(216, 1.30);
+        DROWNED(216, 1.30),
+        /** The Long Man: feet first, into a pipe as wide as his hand. */
+        PIPED(214, 2.2),
+        /** The Ward: sewn on, and then in, until only their face is left. */
+        SEWN(236, 1.15),
+        /** The Molt: the same as the Guise does, but this one puts it on. */
+        WORN(236, 0.80),
+        /** The Litter: every head has hold of something else. */
+        QUARTERED(214, 2.35);
 
         public final int length;
         private final double far;
@@ -143,6 +151,34 @@ public class Ending extends Entity {
 
     // DROWNED: it reaches them, and it stops; and by how much later than in the gel everything goes
     public static final int DRENCH = 20, DRENCHED = 88, LATER = 28;
+
+    // PIPED: it has hold of them, when it pulls, how far down they are after each, when a hand comes for the face, and nothing is left up here
+    public static final int[] PULLS = {15, 37, 60, 84, 110, 136, 160, 184};
+    public static final float[] DOWN_BY = {0.30f, 0.58f, 0.86f, 1.06f, 1.26f, 1.46f, 1.86f, 2.45f};
+    public static final int FACE_HELD = 124, GONE = 189;
+
+    /** When the Molt begins to get into them. */
+    public static final int DRESSES = 134;
+
+    public static boolean flays(Kind kind) {
+        return kind == Kind.FLAY || kind == Kind.WORN;
+    }
+
+    /** QUARTERED: when an arm, a leg, the other arm and the other leg go, when they let go of those, and which limb each head has. */
+    public static final int[] PARTED = {74, 50, 96, 124};
+    public static final int GIVES = 160;
+
+    // SEWN: every time a needle goes through them, how far out its skin is, when they begin to go in, and when there is only a face
+    public static final int[] STITCHES = {12, 24, 35, 46, 57, 88, 101, 114, 126, 138};
+    public static final float SKIN_AT = 0.42f;
+    public static final int GOES_IN = 112, ONLY_FACE = 204;
+
+    /** How far down they are. */
+    public static float sunk(float t) {
+        float d = 0;
+        for (int i = 0; i < PULLS.length; i++) d += (DOWN_BY[i] - (i == 0 ? 0 : DOWN_BY[i - 1])) * (Tearing.ramp(t, PULLS[i], PULLS[i] + 3) * 1.12f - 0.12f * Tearing.ramp(t, PULLS[i] + 3, PULLS[i] + 9));
+        return d;
+    }
 
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
@@ -269,7 +305,7 @@ public class Ending extends Entity {
             case BEHEAD -> behead(server);
             case MAUL -> maul(server);
             case DIGEST -> digest(server);
-            case FLAY -> flay(server);
+            case FLAY, WORN -> flay(server);
             case FACE -> face(server);
             case BIRTH -> birth(server);
             case SHATTER -> shatter(server);
@@ -278,6 +314,9 @@ public class Ending extends Entity {
             case BROOD -> brood(server);
             case POUR -> pour(server);
             case DROWNED -> drowned(server);
+            case PIPED -> piped(server);
+            case SEWN -> sewn(server);
+            case QUARTERED -> quartered(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -290,7 +329,7 @@ public class Ending extends Entity {
 
     /** Whether they lie still, and nothing is busy with them any more. */
     boolean done() {
-        return age > kind().length + 20 && kind() != Kind.MELT && kind() != Kind.SHATTER && kind() != Kind.DIGEST && kind() != Kind.POUR && kind() != Kind.DROWNED; // there has to be something left
+        return age > kind().length + 20 && kind() != Kind.MELT && kind() != Kind.SHATTER && kind() != Kind.DIGEST && kind() != Kind.POUR && kind() != Kind.DROWNED && kind() != Kind.PIPED && kind() != Kind.SEWN; // there has to be something left
     }
 
     /** How far from where they stood the middle of what is left of them lies. */
@@ -301,7 +340,7 @@ public class Ending extends Entity {
             case BEHEAD -> 0.18;
             case MAUL -> 0.5;
             case DIGEST -> 0.27;
-            case FLAY -> -0.35;
+            case FLAY, WORN -> -0.35;
             case FACE -> -0.62;
             case BIRTH -> -0.45;
             case SHATTER -> -0.40;
@@ -310,12 +349,15 @@ public class Ending extends Entity {
             case BROOD -> -0.25;
             case POUR -> 0;
             case DROWNED -> 0.27;
+            case PIPED -> 0;
+            case SEWN -> 0.4;
+            case QUARTERED -> 0;
         };
     }
 
     /** Holds it where it has to be. */
     private void keep() {
-        if (by instanceof Lodger || by instanceof Crawler || by instanceof Paunch) return; // it is where its locker is, or already in them
+        if (by instanceof Lodger || by instanceof Crawler || by instanceof Paunch || by instanceof LongMan) return; // it is where its locker is, or already in them
         if (kind() == Kind.HATCH) { // in there until it is time, and then it stays to eat
             if (age < EGGS_OUT) {
                 Vec3 in = out(0, 0.12, -0.12);
@@ -324,7 +366,7 @@ public class Ending extends Entity {
             }
             return;
         }
-        Vec3 at = out(0, 0, by instanceof Swallower s ? s.reach() : kind().far(age));
+        Vec3 at = out(0, 0, by instanceof Swallower s ? s.reach() : by instanceof Molt m ? m.reach() : kind().far(age));
         by.getNavigation().stop();
         double most = kind() == Kind.MELT ? 0.05 : 0.22;
         by.setDeltaMovement(Mth.clamp(at.x - by.getX(), -most, most), Math.min(0, by.getDeltaMovement().y), Mth.clamp(at.z - by.getZ(), -most, most));
@@ -378,6 +420,79 @@ public class Ending extends Entity {
         if (in == 88) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 0.85f);
         if (in > 30 && in < LOOSE && in % 9 == 0) bleed(server, out(random.nextGaussian() * 0.15, 0.9, random.nextGaussian() * 0.15), random.nextGaussian() * 0.2, 0, random.nextGaussian() * 0.2, 4);
         if (in == LOOSE + 26) sound(ModSounds.ENDING_BONES.get(), 1.5f, 1);
+    }
+
+    private void sewn(ServerLevel server) {
+        if (age == 2) voice(this, ModSounds.ENDING_SCREAM.get(), 2.3f, 1);
+        for (int i = 0; i < STITCHES.length; i++) {
+            if (age != STITCHES[i]) continue;
+            sound(ModSounds.WARD_STITCH.get(), 1.8f, 1.05f - 0.02f * i);
+            if (i % 3 == 1) sound(ModSounds.GORE_STRETCH.get(), 1.5f, 0.9f);
+            if (i == 3 || i == 6) voice(this, ModSounds.ENDING_SCREAM.get(), 2.5f, 1.12f);
+            if (i == 8) voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1);
+            Vec3 at = out(random.nextGaussian() * 0.2, 2.9 + random.nextGaussian() * 0.25, 0.2);
+            bleed(server, at, random.nextGaussian() * 0.2, 0.15, -0.4, 5);
+            gore(0.10f);
+        }
+        if (age > GOES_IN && age < ONLY_FACE) {
+            if (age % 24 == 0) sound(ModSounds.ENDING_SQUELCH.get(), 1.6f, 0.8f);
+            if (age % 17 == 0) sound(ModSounds.GORE_STRETCH.get(), 1.2f, 0.7f);
+            if (age % 6 == 0) bleed(server, out(0.25 * random.nextGaussian(), 2.6, 0.35), 0, -0.1, -0.15, 3);
+        }
+        if (age == ONLY_FACE + 6) voice(this, ModSounds.ENDING_BREATH.get(), 1.8f, 1);
+    }
+
+    private void quartered(ServerLevel server) {
+        if (age == 2) voice(this, ModSounds.ENDING_SCREAM.get(), 2.3f, 1);
+        if (age == 14 || age == 30 || age == 44) {
+            sound(ModSounds.GORE_STRETCH.get(), 1.8f, 0.9f + age * 0.004f);
+            if (by != null) by.playSound(ModSounds.DOG_GROWL.get(), 2, 0.75f);
+        }
+        if (age == 32) voice(this, ModSounds.ENDING_SCREAM.get(), 2.7f, 1.12f);
+        double[][] at = {{0.12, 1.45, 0.15}, {-0.28, 2.05, 0.15}, {0.28, 2.05, 0.15}, {-0.12, 1.45, 0.15}};
+        for (int i = 0; i < 4; i++) {
+            if (age > PARTED[i] - 9 && age < PARTED[i] && age % 3 == 0) bleed(server, out(at[i][0], at[i][1], at[i][2]), random.nextGaussian() * 0.2, 0.2, 0.2, 4);
+            if (age == PARTED[i]) {
+                sound(ModSounds.GORE_TEAR.get(), 2.3f, 1.05f - 0.04f * i);
+                sound(ModSounds.GORE_CRUNCH.get(), 1.7f, 1.1f);
+                bleed(server, out(at[i][0], at[i][1], at[i][2]), at[i][0] * 2.4, 0.3, 0.5, 34);
+                gore(0.3f);
+                if (i == 1) voice(this, ModSounds.ENDING_SCREAM.get(), 2.8f, 1.2f);
+                if (i == 0) voice(this, ModSounds.ENDING_CHOKE.get(), 2.3f, 1.05f);
+            }
+            if (age > PARTED[i] && age < PARTED[3] && age % 4 == i) bleed(server, out(at[i][0], at[i][1], at[i][2]), at[i][0], 0.1, 0.1, 6);
+        }
+        if (age == PARTED[3] + 12) {
+            sound(ModSounds.GORE_DROP.get(), 1.8f, 0.9f);
+            sound(ModSounds.ENDING_SQUELCH.get(), 1.7f, 0.85f);
+            bleed(server, out(0, 0.2, 0), 0, 0.3, 0, 24);
+        }
+        if (age > PARTED[3] + 16 && age < GIVES && age % 11 == 0) sound(ModSounds.GORE_CRUNCH.get(), 1.2f, 1.15f); // they are not only holding on
+        if (age == GIVES + 10) sound(ModSounds.GORE_DROP.get(), 1.4f, 1.1f);
+    }
+
+    private void piped(ServerLevel server) {
+        if (age == 1) sound(ModSounds.LONGMAN_ARM.get(), 1.6f, 0.9f);
+        if (age == 3) voice(this, ModSounds.ENDING_SCREAM.get(), 2.3f, 1.05f);
+        for (int i = 0; i < PULLS.length; i++) {
+            if (age != PULLS[i]) continue;
+            sound(ModSounds.LONGMAN_CRACK.get(), 1.5f + 0.1f * i, 1.1f - 0.04f * i);
+            sound(i % 2 == 0 ? ModSounds.GORE_STRETCH.get() : ModSounds.ENDING_SQUELCH.get(), 1.6f, 0.85f);
+            if (i == 1) voice(this, ModSounds.ENDING_SCREAM.get(), 2.7f, 1.15f);
+            if (i == 3) voice(this, ModSounds.ENDING_SQUEEZED.get(), 2.3f, 1);
+            if (i == 4) voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1);
+            if (i == 6) sound(ModSounds.GORE_CRUNCH.get(), 2.2f, 0.75f); // that was their head
+            gore(0.08f + 0.04f * i);
+            if (i > 0) for (int k = 0; k < 5; k++) {
+                double a = k * 1.257 + i;
+                bleed(server, out(0.16 * Math.sin(a), 0.06, 0.16 * Math.cos(a)), 0.35 * Math.sin(a), 0.25 + 0.08 * i, 0.35 * Math.cos(a), 3 + 2 * i);
+            }
+        }
+        if (age == FACE_HELD - 8) sound(ModSounds.LONGMAN_ARM.get(), 1.4f, 1.1f);
+        if (age > PULLS[1] && age < GONE && age % 11 == 0) sound(ModSounds.LONGMAN_CRACK.get(), 0.7f, 1.35f);
+        if (age > PULLS[2] && age < GONE && age % 5 == 0) bleed(server, out(0.12, 0.05, 0.05), random.nextGaussian() * 0.3, 0.3, random.nextGaussian() * 0.3, 3);
+        if (age == GONE + 4) sound(ModSounds.LONGMAN_SLIDE.get(), 1.4f, 0.85f);
+        if (age == GONE + 15) sound(ModSounds.LONGMAN_KNOCK.get(), 0.9f, 0.8f);
     }
 
     private void digest(ServerLevel server) {
@@ -531,7 +646,12 @@ public class Ending extends Entity {
             bleed(server, out(0, 0.2, -0.3), 0, 0.3, -0.2, 20);
         }
         if (age == DROPPED + 16) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 1.05f); // they are not as dead as they should be
-        if (age == DROPPED + 24) sound(ModSounds.GUISE_CALL.get(), 1.5f, 1);
+        if (age == DROPPED + 24 && kind() == Kind.FLAY) sound(ModSounds.GUISE_CALL.get(), 1.5f, 1);
+        if (kind() == Kind.WORN && by != null) {
+            if (age == DRESSES || age == DRESSES + 14 || age == DRESSES + 29) by.playSound(ModSounds.MOLT_PEEL.get(), 2, 0.85f);
+            if (age == DRESSES + 8) by.playSound(ModSounds.GORE_STRETCH.get(), 1.6f, 0.8f);
+            if (age == DRESSES + 52) voice(by, ModSounds.ENDING_BREATH.get(), 2, 0.85f); // it tries their voice as well
+        }
     }
 
     private void face(ServerLevel server) {

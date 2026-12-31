@@ -1,0 +1,105 @@
+# The Ward in the open: its beds, getting up, everything it does, who comes off and who goes back, and how it ends. The log says how many are on it.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~-3 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+kill @e[type=!player]
+gamemode creative @s
+fill ~-3 200 ~8 ~3 200 ~8 halcyon:ward_bed[facing=north,cell=0]
+fill ~-3 200 ~9 ~3 200 ~9 halcyon:ward_bed[facing=north,cell=1]
+fill ~-2 200 ~8 ~-2 200 ~9 air
+fill ~0 200 ~8 ~0 200 ~9 air
+fill ~2 200 ~8 ~2 200 ~9 air
+summon marker ~ ~ ~4 {Tags:['mid']}
+summon halcyon:ward ~ ~ ~8 {Rotation:[180f,0f]}
+wait 30
+watch 3
+shot wl_beds
+data merge entity @e[type=halcyon:ward,limit=1] {Pose:"RISE"}
+wait 14
+shot wl_rise14
+wait 14
+shot wl_rise28
+wait 20
+shot wl_rise48
+wait 30
+shot wl_rise78
+wait 40
+watch 3
+shot wl_up
+halcyon ward tear
+wait 6
+shot wl_tear
+halcyon ward tear
+wait 60
+log
+shot wl_off
+wait 160
+log
+shot wl_back
+effect give @s resistance 1000 4 true
+play right
+gamemode survival @s
+until TITAN_SWEEP 400
+wait 15
+watch 2
+shot wl_sweep
+until TITAN_SLAM 500
+wait 14
+watch 2
+shot wl_slam
+until TITAN_SNATCH 700
+wait 12
+watch 2
+shot wl_snatch
+until ward 100
+wait 12
+shot wl_sew
+wait 60
+log
+tp @s @e[tag=mid,limit=1]
+until TITAN_HURL 600
+wait 12
+watch 2
+shot wl_hurl
+wait 12
+shot wl_hurled
+gamemode creative @s
+halcyon ward tear
+halcyon ward tear
+halcyon ward tear
+halcyon ward tear
+halcyon ward tear
+halcyon ward tear
+halcyon ward tear
+halcyon ward tear
+halcyon ward tear
+wait 30
+watch 3
+shot wl_kneel
+log
+until TITAN_GATHER 400
+wait 30
+watch 3
+shot wl_gather
+wait 100
+log
+kill @e[type=halcyon:ward]
+wait 90
+watch 3
+shot wl_dead
+log
+quit

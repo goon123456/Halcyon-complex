@@ -89,6 +89,12 @@ public final class ModBlocks {
     /** What the floors of the Annex want worked before the way down opens, and the reactor's own console. */
     public static final DeferredBlock<com.halcyon.deco.Control> VALVE_WHEEL = block("valve_wheel", p -> new com.halcyon.deco.Control(p, box(.2, .2, .46, .8, .9, 1)), metal().noOcclusion()),
             LEVER_SWITCH = block("lever_switch", p -> new com.halcyon.deco.Control(p, box(.24, .12, .56, .76, .92, 1)), metal().noOcclusion().lightLevel(s -> 2));
+    /** The coolant main, and what is worked on it, see com.halcyon.deco.Mains. The last is only a hole. */
+    public static final DeferredBlock<com.halcyon.deco.Mains.Length> GLASS_MAIN = block("glass_main", com.halcyon.deco.Mains.Length::new, metal().sound(SoundType.GLASS).lightLevel(s -> s.getValue(com.halcyon.deco.Mains.Length.GLASS) == com.halcyon.deco.Mains.Glass.BROKEN ? 0 : 6).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false));
+    public static final DeferredBlock<com.halcyon.deco.Mains.Joint> MAIN_JOINT = block("main_joint", com.halcyon.deco.Mains.Joint::new, metal().noOcclusion());
+    public static final DeferredBlock<com.halcyon.deco.Mains.Sluice> MAIN_SLUICE = block("main_sluice", com.halcyon.deco.Mains.Sluice::new, metal().noOcclusion().lightLevel(s -> 3));
+    public static final DeferredBlock<com.halcyon.deco.Mains.Wheel> COOLANT_WHEEL = block("coolant_wheel", p -> new com.halcyon.deco.Mains.Wheel(p, box(.12, .05, .4, .88, .98, 1)), metal().noOcclusion());
+    public static final DeferredBlock<Prop> DRAIN_PIPE = prop("drain_pipe", metal().noCollission(), box(.2, 0, .2, .8, .04, .8));
     /** Something to put right, see com.halcyon.repair. */
     public static final DeferredBlock<com.halcyon.repair.RepairPanel> REPAIR_PANEL = block("repair_panel", p -> new com.halcyon.repair.RepairPanel(p, box(0, 0, .86, 1, 1, 1)), metal().noOcclusion().lightLevel(s -> 3));
     public static final DeferredBlock<Pair> REACTOR_CONSOLE = tall("reactor_console", metal().lightLevel(s -> 9), Shapes.or(box(0, 0, .22, 1, .72, 1), box(0, .64, .04, 1, .72, 1), box(0, .72, .58, 1, 1, 1)), box(0, 0, .58, 1, .98, 1));
@@ -160,6 +166,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Prop> SURGICAL_TRAY = prop("surgical_tray", metal().strength(.6f), box(.08, 0, .2, .92, .07, .8));
     /** The Surgeon's. entity/Surgeon.java knows how high it is. */
     public static final DeferredBlock<Pair> OPERATING_TABLE = flat("operating_table", metal(), box(.1, 0, .06, .9, .88, 1), box(.1, 0, 0, .9, .88, .94));
+    public static final DeferredBlock<Pair> WARD_BED = block("ward_bed", p -> new com.halcyon.deco.WardBed(p, box(.06, 0, .0, .94, .72, 1), box(.06, 0, 0, .94, .66, 1)), Properties.of().strength(-1, 3600000).noLootTable().noOcclusion().sound(ON_METAL));
     public static final DeferredBlock<Pair> GURNEY = flat("gurney", metal(), box(.1, .5, .06, .9, .8, 1), box(.1, .5, 0, .9, .8, .94));
     public static final DeferredBlock<Pair> IV_STAND = tall("iv_stand", metal().noCollission(), box(.25, 0, .25, .75, 1, .75), box(.25, 0, .4, .75, .88, .6));
     public static final DeferredBlock<Prop> WASTE_DRUM = prop("waste_drum", metal(), box(.14, 0, .14, .86, .93, .86));

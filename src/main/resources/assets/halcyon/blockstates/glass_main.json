@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "axis=x,glass=whole": {
+      "model": "halcyon:block/glass_main_whole",
+      "y": 90
+    },
+    "axis=x,glass=cold": {
+      "model": "halcyon:block/glass_main_cold",
+      "y": 90
+    },
+    "axis=x,glass=broken": {
+      "model": "halcyon:block/glass_main_broken",
+      "y": 90
+    },
+    "axis=y,glass=whole": {
+      "model": "halcyon:block/glass_main_whole",
+      "x": 90
+    },
+    "axis=y,glass=cold": {
+      "model": "halcyon:block/glass_main_cold",
+      "x": 90
+    },
+    "axis=y,glass=broken": {
+      "model": "halcyon:block/glass_main_broken",
+      "x": 90
+    },
+    "axis=z,glass=whole": {
+      "model": "halcyon:block/glass_main_whole"
+    },
+    "axis=z,glass=cold": {
+      "model": "halcyon:block/glass_main_cold"
+    },
+    "axis=z,glass=broken": {
+      "model": "halcyon:block/glass_main_broken"
+    }
+  }
+}

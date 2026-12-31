@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/drain_pipe"
+    },
+    "facing=east": {
+      "model": "halcyon:block/drain_pipe",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/drain_pipe",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/drain_pipe",
+      "y": 270
+    }
+  }
+}

@@ -2506,5 +2506,418 @@
         "volume": 1.0
       }
     ]
+  },
+  "longman.slide": {
+    "subtitle": "subtitles.halcyon.longman.slide",
+    "sounds": [
+      "halcyon:longman_slide1",
+      "halcyon:longman_slide2",
+      "halcyon:longman_slide3"
+    ]
+  },
+  "longman.knock": {
+    "subtitle": "subtitles.halcyon.longman.knock",
+    "sounds": [
+      "halcyon:longman_knock1",
+      "halcyon:longman_knock2",
+      "halcyon:longman_knock3"
+    ]
+  },
+  "longman.wake": {
+    "subtitle": "subtitles.halcyon.longman.wake",
+    "sounds": [
+      "halcyon:longman_wake"
+    ]
+  },
+  "longman.breathe": {
+    "subtitle": "subtitles.halcyon.longman.breathe",
+    "sounds": [
+      "halcyon:longman_breathe1",
+      "halcyon:longman_breathe2"
+    ]
+  },
+  "longman.arm": {
+    "subtitle": "subtitles.halcyon.longman.arm",
+    "sounds": [
+      "halcyon:longman_arm1",
+      "halcyon:longman_arm2",
+      "halcyon:longman_arm3"
+    ]
+  },
+  "longman.valve": {
+    "subtitle": "subtitles.halcyon.longman.valve",
+    "sounds": [
+      "halcyon:longman_valve1",
+      "halcyon:longman_valve2"
+    ]
+  },
+  "longman.flood": {
+    "subtitle": "subtitles.halcyon.longman.flood",
+    "sounds": [
+      "halcyon:longman_flood"
+    ]
+  },
+  "longman.freeze": {
+    "subtitle": "subtitles.halcyon.longman.freeze",
+    "sounds": [
+      "halcyon:longman_freeze"
+    ]
+  },
+  "longman.shatter": {
+    "subtitle": "subtitles.halcyon.longman.shatter",
+    "sounds": [
+      "halcyon:longman_shatter"
+    ]
+  },
+  "longman.hurt": {
+    "subtitle": "subtitles.halcyon.longman.hurt",
+    "sounds": [
+      "halcyon:longman_hurt1",
+      "halcyon:longman_hurt2",
+      "halcyon:longman_hurt3"
+    ]
+  },
+  "longman.lunge": {
+    "subtitle": "subtitles.halcyon.longman.lunge",
+    "sounds": [
+      "halcyon:longman_lunge"
+    ]
+  },
+  "longman.death": {
+    "subtitle": "subtitles.halcyon.longman.death",
+    "sounds": [
+      "halcyon:longman_death"
+    ]
+  },
+  "longman.crack": {
+    "subtitle": "subtitles.halcyon.longman.crack",
+    "sounds": [
+      "halcyon:longman_crack1",
+      "halcyon:longman_crack2"
+    ]
+  },
+  "ward.breathe": {
+    "subtitle": "subtitles.halcyon.ward.breathe",
+    "sounds": [
+      "halcyon:ward_breathe1",
+      "halcyon:ward_breathe2"
+    ]
+  },
+  "ward.wake": {
+    "subtitle": "subtitles.halcyon.ward.wake",
+    "sounds": [
+      "halcyon:ward_wake"
+    ]
+  },
+  "ward.call": {
+    "subtitle": "subtitles.halcyon.ward.call",
+    "sounds": [
+      "halcyon:ward_call"
+    ]
+  },
+  "ward.step": {
+    "subtitle": "subtitles.halcyon.ward.step",
+    "sounds": [
+      "halcyon:ward_step1",
+      "halcyon:ward_step2",
+      "halcyon:ward_step3",
+      "halcyon:ward_step4"
+    ]
+  },
+  "ward.swing": {
+    "subtitle": "subtitles.halcyon.ward.swing",
+    "sounds": [
+      "halcyon:ward_swing1",
+      "halcyon:ward_swing2"
+    ]
+  },
+  "ward.slam": {
+    "subtitle": "subtitles.halcyon.ward.slam",
+    "sounds": [
+      "halcyon:ward_slam"
+    ]
+  },
+  "ward.crash": {
+    "subtitle": "subtitles.halcyon.ward.crash",
+    "sounds": [
+      "halcyon:ward_crash1",
+      "halcyon:ward_crash2"
+    ]
+  },
+  "ward.stitch": {
+    "subtitle": "subtitles.halcyon.ward.stitch",
+    "sounds": [
+      "halcyon:ward_stitch1",
+      "halcyon:ward_stitch2",
+      "halcyon:ward_stitch3"
+    ]
+  },
+  "ward.rip": {
+    "subtitle": "subtitles.halcyon.ward.rip",
+    "sounds": [
+      "halcyon:ward_rip1",
+      "halcyon:ward_rip2",
+      "halcyon:ward_rip3"
+    ]
+  },
+  "ward.hurt": {
+    "subtitle": "subtitles.halcyon.ward.hurt",
+    "sounds": [
+      "halcyon:ward_hurt1",
+      "halcyon:ward_hurt2",
+      "halcyon:ward_hurt3"
+    ]
+  },
+  "ward.death": {
+    "subtitle": "subtitles.halcyon.ward.death",
+    "sounds": [
+      "halcyon:ward_death"
+    ]
+  },
+  "patient.call": {
+    "subtitle": "subtitles.halcyon.patient.call",
+    "sounds": [
+      "halcyon:patient_call1",
+      "halcyon:patient_call2",
+      "halcyon:patient_call3",
+      "halcyon:patient_call4"
+    ]
+  },
+  "patient.hurt": {
+    "subtitle": "subtitles.halcyon.patient.hurt",
+    "sounds": [
+      "halcyon:patient_hurt1",
+      "halcyon:patient_hurt2",
+      "halcyon:patient_hurt3"
+    ]
+  },
+  "patient.drag": {
+    "subtitle": "subtitles.halcyon.patient.drag",
+    "sounds": [
+      "halcyon:patient_drag1",
+      "halcyon:patient_drag2",
+      "halcyon:patient_drag3"
+    ]
+  },
+  "molt.breathe": {
+    "subtitle": "subtitles.halcyon.molt.breathe",
+    "sounds": [
+      "halcyon:molt_breathe1",
+      "halcyon:molt_breathe2",
+      "halcyon:molt_breathe3"
+    ]
+  },
+  "molt.step": {
+    "subtitle": "subtitles.halcyon.molt.step",
+    "sounds": [
+      "halcyon:molt_step1",
+      "halcyon:molt_step2",
+      "halcyon:molt_step3",
+      "halcyon:molt_step4"
+    ]
+  },
+  "molt.claw": {
+    "subtitle": "subtitles.halcyon.molt.claw",
+    "sounds": [
+      "halcyon:molt_claw1",
+      "halcyon:molt_claw2",
+      "halcyon:molt_claw3"
+    ]
+  },
+  "molt.slam": {
+    "subtitle": "subtitles.halcyon.molt.slam",
+    "sounds": [
+      "halcyon:molt_slam"
+    ]
+  },
+  "molt.split": {
+    "subtitle": "subtitles.halcyon.molt.split",
+    "sounds": [
+      "halcyon:molt_split"
+    ]
+  },
+  "molt.climb": {
+    "subtitle": "subtitles.halcyon.molt.climb",
+    "sounds": [
+      "halcyon:molt_climb"
+    ]
+  },
+  "molt.roar": {
+    "subtitle": "subtitles.halcyon.molt.roar",
+    "sounds": [
+      "halcyon:molt_roar1",
+      "halcyon:molt_roar2"
+    ]
+  },
+  "molt.hurt": {
+    "subtitle": "subtitles.halcyon.molt.hurt",
+    "sounds": [
+      "halcyon:molt_hurt1",
+      "halcyon:molt_hurt2",
+      "halcyon:molt_hurt3"
+    ]
+  },
+  "molt.peel": {
+    "subtitle": "subtitles.halcyon.molt.peel",
+    "sounds": [
+      "halcyon:molt_peel1",
+      "halcyon:molt_peel2",
+      "halcyon:molt_peel3"
+    ]
+  },
+  "molt.husk": {
+    "subtitle": "subtitles.halcyon.molt.husk",
+    "sounds": [
+      "halcyon:molt_husk1",
+      "halcyon:molt_husk2",
+      "halcyon:molt_husk3"
+    ]
+  },
+  "molt.death": {
+    "subtitle": "subtitles.halcyon.molt.death",
+    "sounds": [
+      "halcyon:molt_death"
+    ]
+  },
+  "litter.breathe": {
+    "subtitle": "subtitles.halcyon.litter.breathe",
+    "sounds": [
+      "halcyon:litter_breathe1",
+      "halcyon:litter_breathe2",
+      "halcyon:litter_breathe3"
+    ]
+  },
+  "litter.growl": {
+    "subtitle": "subtitles.halcyon.litter.growl",
+    "sounds": [
+      "halcyon:litter_growl1",
+      "halcyon:litter_growl2",
+      "halcyon:litter_growl3"
+    ]
+  },
+  "litter.bark": {
+    "subtitle": "subtitles.halcyon.litter.bark",
+    "sounds": [
+      "halcyon:litter_bark1",
+      "halcyon:litter_bark2",
+      "halcyon:litter_bark3"
+    ]
+  },
+  "litter.bite": {
+    "subtitle": "subtitles.halcyon.litter.bite",
+    "sounds": [
+      "halcyon:litter_bite1",
+      "halcyon:litter_bite2",
+      "halcyon:litter_bite3"
+    ]
+  },
+  "litter.leap": {
+    "subtitle": "subtitles.halcyon.litter.leap",
+    "sounds": [
+      "halcyon:litter_leap"
+    ]
+  },
+  "litter.land": {
+    "subtitle": "subtitles.halcyon.litter.land",
+    "sounds": [
+      "halcyon:litter_land"
+    ]
+  },
+  "litter.shake": {
+    "subtitle": "subtitles.halcyon.litter.shake",
+    "sounds": [
+      "halcyon:litter_shake"
+    ]
+  },
+  "litter.whistle": {
+    "subtitle": "subtitles.halcyon.litter.whistle",
+    "sounds": [
+      "halcyon:litter_whistle"
+    ]
+  },
+  "litter.rip": {
+    "subtitle": "subtitles.halcyon.litter.rip",
+    "sounds": [
+      "halcyon:litter_rip1",
+      "halcyon:litter_rip2",
+      "halcyon:litter_rip3"
+    ]
+  },
+  "litter.step": {
+    "subtitle": "subtitles.halcyon.litter.step",
+    "sounds": [
+      "halcyon:litter_step1",
+      "halcyon:litter_step2",
+      "halcyon:litter_step3",
+      "halcyon:litter_step4"
+    ]
+  },
+  "litter.hurt": {
+    "subtitle": "subtitles.halcyon.litter.hurt",
+    "sounds": [
+      "halcyon:litter_hurt1",
+      "halcyon:litter_hurt2",
+      "halcyon:litter_hurt3"
+    ]
+  },
+  "litter.man": {
+    "subtitle": "subtitles.halcyon.litter.man",
+    "sounds": [
+      "halcyon:litter_man1",
+      "halcyon:litter_man2",
+      "halcyon:litter_man3"
+    ]
+  },
+  "litter.silent": {
+    "subtitle": "subtitles.halcyon.litter.silent",
+    "sounds": [
+      "halcyon:litter_silent"
+    ]
+  },
+  "litter.rage": {
+    "subtitle": "subtitles.halcyon.litter.rage",
+    "sounds": [
+      "halcyon:litter_rage1",
+      "halcyon:litter_rage2"
+    ]
+  },
+  "litter.death": {
+    "subtitle": "subtitles.halcyon.litter.death",
+    "sounds": [
+      "halcyon:litter_death"
+    ]
+  },
+  "dog.bark": {
+    "subtitle": "subtitles.halcyon.dog.bark",
+    "sounds": [
+      "halcyon:dog_bark1",
+      "halcyon:dog_bark2",
+      "halcyon:dog_bark3",
+      "halcyon:dog_bark4"
+    ]
+  },
+  "dog.growl": {
+    "subtitle": "subtitles.halcyon.dog.growl",
+    "sounds": [
+      "halcyon:dog_growl1",
+      "halcyon:dog_growl2",
+      "halcyon:dog_growl3"
+    ]
+  },
+  "dog.hurt": {
+    "subtitle": "subtitles.halcyon.dog.hurt",
+    "sounds": [
+      "halcyon:dog_hurt1",
+      "halcyon:dog_hurt2",
+      "halcyon:dog_hurt3"
+    ]
+  },
+  "dog.bite": {
+    "subtitle": "subtitles.halcyon.dog.bite",
+    "sounds": [
+      "halcyon:dog_bite1",
+      "halcyon:dog_bite2",
+      "halcyon:dog_bite3"
+    ]
   }
 }

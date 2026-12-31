@@ -1,0 +1,58 @@
+# The Long Man in his hall: whole, pinned, frozen, broken, and out of it. The log says how long he is each time.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+halcyon annex go pipe_hall 0
+wait 260
+kill @e[type=!player,type=!halcyon:long_man]
+halcyon annex power
+wait 120
+halcyon annex go pipe_hall 0
+wait 100
+hud off
+log
+shot lm_hall
+watch 40
+shot lm_near
+wait 100
+watch 5
+shot lm_near2
+halcyon long_man break
+wait 12
+shot lm_broken
+wait 80
+log
+watch 5
+shot lm_open
+halcyon long_man break
+wait 90
+halcyon long_man break
+wait 90
+log
+halcyon long_man break
+gamemode survival @s
+effect give @s resistance 1000 4 true
+until TITAN_EMERGE 900
+wait 10
+watch 5
+shot lm_out
+until TITAN_CRAWL 100
+wait 14
+watch 3
+shot lm_crawl
+until TITAN_LUNGE 200
+wait 11
+shot lm_lunge
+until TITAN_MAUL 200
+wait 12
+shot lm_maul
+log
+gamemode creative @s
+wait 30
+kill @e[type=halcyon:long_man]
+wait 60
+watch 5
+shot lm_dead
+log
+quit

@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/main_joint"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/main_joint.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/main_joint",
+        "particle": "halcyon:block/main_joint"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

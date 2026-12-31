@@ -19,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 public enum Graft {
     NONE(0, null),
     /** Of the Long Man: a third arm, folded on the back. Takes hold of things a long way off. Their hands are not only theirs any more, so they shake. */
-    LONG_ARM(16, null),
+    LONG_ARM(16, ModEntities.LONG_MAN),
     /** Of the Paunch: spits what it is full of. Everything can smell it. */
     BILE_SAC(46, ModEntities.PAUNCH),
     /** Of the Frost: breathe out, and it freezes. There is less in them to run with, and they cannot stand fire. */

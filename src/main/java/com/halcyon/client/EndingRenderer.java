@@ -117,14 +117,30 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             stack.popPose();
             return;
         }
-        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, hatching = scene.kind == Kind.HATCH, birth = scene.kind == Kind.BIRTH, bearing = birth || hatching || scene.kind == Kind.BROOD, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
+        boolean piped = scene.kind == Kind.PIPED;
+        if (piped) {
+            LongManRenderer.drain(ending, scene, pose, t, partial, stack, buffers, light);
+            if (t > Ending.GONE) {
+                stack.popPose();
+                return;
+            }
+        }
+        if (scene.kind == Kind.SEWN) {
+            WardRenderer.sewing(scene, pose, t, stack, buffers, light);
+            if (t > scene.kind.length) { // it has the rest
+                stack.popPose();
+                return;
+            }
+        }
+        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, hatching = scene.kind == Kind.HATCH, birth = scene.kind == Kind.BIRTH, bearing = birth || hatching || scene.kind == Kind.BROOD, flaying = Ending.flays(scene.kind), faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
         int burst = hatching ? Ending.EGGS_OUT : birth ? Ending.BURST : Ending.HATCHED;
-        if (flaying ? t < scene.kind.length : !melting || scene.eaten(t) < Ending.SKIN + 90) {
+        if (flaying ? t < (scene.kind == Kind.WORN ? Ending.DRESSES + 6 : scene.kind.length) : !melting || scene.eaten(t) < Ending.SKIN + 90) {
             robbed = birth && t >= Ending.TAKE;
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
             hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
                 if (melting) scene.run(hide.rest, v, t, false);
                 if (flaying) scene.peel(hide.rest, v, t);
+                if (piped) scene.narrow(v, t);
                 if (bearing) scene.swell(hide.rest, v, t);
                 if (smashed) scene.smash(hide.rest, v, t, true, partial);
             });
@@ -268,6 +284,14 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (out instanceof Cut c) c.flush();
             }
         }
+    }
+
+    /** Where to draw somebody's skin on something that has its own shape. */
+    static void drape(PlayerSkin skin, MultiBufferSource buffers, java.util.function.BiConsumer<VertexConsumer, java.util.function.UnaryOperator<Hide.Look>> draw) {
+        boolean pack = pack();
+        VertexConsumer out = pack ? cut(buffers.getBuffer(PACK.apply(skin.texture()))) : buffers.getBuffer(HIDE.apply(skin.texture()));
+        draw.accept(out, look -> pack ? plain(look) : look);
+        if (out instanceof Cut c) c.flush();
     }
 
     private static void move(float[] rest, float[] to, Matrix4f m, Matrix3f n) {

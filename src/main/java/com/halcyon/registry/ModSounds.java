@@ -277,6 +277,66 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STRIKE = register("outgrowth.strike");
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STEP = register("outgrowth.step");
 
+    // ---- the bosses of every fifth floor, by tools/gen_titan_sounds.py
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_SLIDE = register("longman.slide");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_KNOCK = register("longman.knock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_WAKE = register("longman.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_BREATHE = register("longman.breathe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_ARM = register("longman.arm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_VALVE = register("longman.valve");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_FLOOD = register("longman.flood");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_FREEZE = register("longman.freeze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_SHATTER = register("longman.shatter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_HURT = register("longman.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_LUNGE = register("longman.lunge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_DEATH = register("longman.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_CRACK = register("longman.crack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_BREATHE = register("ward.breathe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_WAKE = register("ward.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_CALL = register("ward.call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_STEP = register("ward.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_SWING = register("ward.swing");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_SLAM = register("ward.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_CRASH = register("ward.crash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_STITCH = register("ward.stitch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_RIP = register("ward.rip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_HURT = register("ward.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WARD_DEATH = register("ward.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PATIENT_CALL = register("patient.call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PATIENT_HURT = register("patient.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PATIENT_DRAG = register("patient.drag");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_BREATHE = register("molt.breathe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_STEP = register("molt.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_CLAW = register("molt.claw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_SLAM = register("molt.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_SPLIT = register("molt.split");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_CLIMB = register("molt.climb");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_ROAR = register("molt.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_HURT = register("molt.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_PEEL = register("molt.peel");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_HUSK = register("molt.husk");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MOLT_DEATH = register("molt.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_BREATHE = register("litter.breathe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_GROWL = register("litter.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_BARK = register("litter.bark");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_BITE = register("litter.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_LEAP = register("litter.leap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_LAND = register("litter.land");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_SHAKE = register("litter.shake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_WHISTLE = register("litter.whistle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_RIP = register("litter.rip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_STEP = register("litter.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_HURT = register("litter.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_MAN = register("litter.man");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_SILENT = register("litter.silent");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_RAGE = register("litter.rage");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LITTER_DEATH = register("litter.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOG_BARK = register("dog.bark");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOG_GROWL = register("dog.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOG_HURT = register("dog.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOG_BITE = register("dog.bite");
+    // titans
+
     // ---- the Paunch and what it brings up, by tools/gen_paunch_sounds.py
     public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_WAKE = register("paunch.wake");
     public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_BREATHE = register("paunch.breathe");

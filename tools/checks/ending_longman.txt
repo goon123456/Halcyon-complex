@@ -1,0 +1,69 @@
+# The Long Man takes somebody down a drain: their own eyes, then from outside, to the end.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~-3 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+play off
+difficulty hard
+damage @s 12
+kill @e[type=!player]
+wait 2
+summon halcyon:long_man ~ ~ ~8 {Rotation:[180f,0f],Loose:1b,Long:8.5f}
+until ENDING 1500
+log
+until ENDING4 260
+shot el_004
+until ENDING12 260
+shot el_012
+until ENDING18 260
+shot el_018
+until ENDING30 260
+shot el_030
+until ENDING40 260
+shot el_040
+until ENDING48 260
+shot el_048
+until ENDING62 260
+shot el_062
+until ENDING78 260
+shot el_078
+until ENDING88 260
+shot el_088
+until ENDING104 260
+shot el_104
+until ENDING114 260
+shot el_114
+until ENDING126 260
+shot el_126
+until ENDING134 260
+shot el_134
+until ENDING142 260
+shot el_142
+until ENDING156 260
+shot el_156
+until ENDING164 260
+shot el_164
+until ENDING176 260
+shot el_176
+until ENDING188 260
+shot el_188
+until ENDING200 260
+shot el_200
+log
+respawn
+wait 20
+log
+quit
