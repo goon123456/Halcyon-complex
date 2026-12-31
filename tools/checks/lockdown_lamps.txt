@@ -1,0 +1,23 @@
+# People who walk away from where the lamps went out, and come back once the power is on again, must find them lit: "0 of N dead" in the log, all but the second time.
+gamemode creative @s
+wait 40
+gamerule doMobSpawning false
+halcyon annex go halls 1
+wait 120
+halcyon annex power
+wait 140
+halcyon annex lamps
+halcyon annex blackout
+wait 80
+halcyon annex lamps
+halcyon annex go breaker 1
+wait 60
+click
+wait 200
+halcyon annex lamps
+halcyon annex go halls 1
+wait 60
+halcyon annex lamps
+wait 100
+halcyon annex lamps
+quit

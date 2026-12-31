@@ -147,6 +147,15 @@ public final class Lockdown {
         return 1;
     }
 
+    /** For commands: how many of the lamps near someone are dead, whether the floor has power or not. */
+    public static int lamps(ServerPlayer player) {
+        Annex.Place place = Annex.place(player.level(), player.blockPosition());
+        if (place == null) return 0;
+        List<BlockPos> near = place.lamps().stream().filter(at -> at.closerThan(player.blockPosition(), 60) && place.level().isLoaded(at)).toList();
+        Halcyon.LOGGER.info("CHECK lamps near: {} of {} dead, power {}", near.stream().filter(at -> place.level().getBlockState(at).getValue(Lamp.DEAD)).count(), near.size(), place.powered());
+        return near.size();
+    }
+
     /** For commands: puts someone inside, in front of one of the shutters, or behind it. */
     public static int go(ServerPlayer player, int which, boolean outside) {
         Lockdown it = NOW.get(Annex.place(player.level(), player.blockPosition()));
@@ -231,7 +240,10 @@ public final class Lockdown {
         double left = Math.max(0, 1 - age / (double) OUT) * 100;
         for (; next < lamps.size() && (age >= OUT || lamps.get(next).distSqr(from) >= left * left); next++) {
             BlockPos at = lamps.get(next);
-            if (!level.isLoaded(at)) continue;
+            if (!level.isLoaded(at)) {
+                Annex.away(level, at);
+                continue;
+            }
             Lamp.kill(level, at);
             if (next % 4 == 0 && at.closerThan(from, 60)) level.playSound(null, at, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 1, .6f + level.random.nextFloat() * .2f);
         }
@@ -275,7 +287,7 @@ public final class Lockdown {
             gate.guest = null;
             if (gate.down > 0) sound(gate, ModSounds.SHUTTER_MOVE.get(), 1.5f);
         }
-        Annex.start(place, at, false);
+        Annex.start(place, at);
         Halcyon.LOGGER.info("CHECK power back on floor {} after {} ticks", place.floor(), age);
     }
 

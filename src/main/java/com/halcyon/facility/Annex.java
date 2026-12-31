@@ -118,7 +118,11 @@ public final class Annex extends SavedData {
 
         @Override public int atOnce() { return Residents.AT_ONCE[floor]; }
         @Override public List<Residents.Spot> spots() { return Residents.spots(this); }
-        @Override public boolean safe(BlockPos at) { return new BlockPos(Underground.middleX(id), at.getY(), Underground.middleZ(epoch)).closerThan(at, 26); } // by the lift
+        @Override public boolean safe(BlockPos at) { // round the lift, in the elevator down and in the safe rooms
+            if (new BlockPos(Underground.middleX(id), at.getY(), Underground.middleZ(epoch)).closerThan(at, 26)) return true;
+            String room = plan().room(plan(at));
+            return Bunks.safe(room) || "elevator".equals(room);
+        }
         @Override public net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> kind(Residents.Spot spot) { return Residents.kind(floor, spot.room(), level.random); }
     }
 
@@ -177,24 +181,20 @@ public final class Annex extends SavedData {
         if (zone == null) return false;
         if (zone instanceof Place place && Lockdown.reset(place, pos)) return true; // it only tripped
         if (zone instanceof Place place && place.floor == Ruin.WORKS && zone.powered() && !place.finished()) { // it knows what order the pumps want
-            player.displayClientMessage(Tasks.order(place.plan()), true);
             return true;
         }
         if (zone.powered()) {
-            player.displayClientMessage(Component.translatable("halcyon.power.running"), true);
             return true;
         }
         int needed = zone.needed(), slot = -1;
         for (int i = 0; i < player.getInventory().getContainerSize() && slot < 0; i++) if (player.getInventory().getItem(i).is(ModItems.FUSE)) slot = i;
         if (slot < 0) {
-            player.displayClientMessage(Component.translatable(zone instanceof Site ? "halcyon.power.missing_site" : "halcyon.power.missing", needed - zone.have(), needed), true);
             return false;
         }
         if (!player.isCreative()) player.getInventory().getItem(slot).shrink(1);
         zone.give(zone.have() + 1);
         zone.level().playSound(null, pos, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 1.4f, 0.6f);
         if (!zone.powered()) {
-            player.displayClientMessage(Component.translatable("halcyon.power.fuse", zone.have(), needed), true);
             return true;
         }
         start(zone, pos);
@@ -229,19 +229,21 @@ public final class Annex extends SavedData {
     private static final List<Wave> WAVES = new ArrayList<>();
     private static final ConcurrentLinkedQueue<Fresh> LOADED = new ConcurrentLinkedQueue<>();
 
-    private static void start(Zone zone, BlockPos from) {
-        start(zone, from, true);
-    }
-
-    static void start(Zone zone, BlockPos from, boolean tell) {
+    static void start(Zone zone, BlockPos from) {
         List<BlockPos> lamps = new ArrayList<>(zone.lamps());
         lamps.sort(Comparator.comparingDouble(at -> at.distSqr(from)));
         WAVES.add(new Wave(zone, lamps, from, new int[1], new int[1]));
         zone.level().playSound(null, from, ModSounds.LIFT_START.get(), SoundSource.BLOCKS, 3, 0.8f);
-        if (tell) for (ServerPlayer player : zone.level().getPlayers(p -> zone.equals(zone(p.level(), p.blockPosition())))) player.displayClientMessage(Component.translatable(zone instanceof Site ? "halcyon.power.on_site" : "halcyon.power.on"), true);
     }
 
     private record Fresh(ServerLevel level, ChunkPos chunk) {}
+
+    /** Chunks that were out of reach when their lamps should have changed. They can come back without being loaded anew, and then no event tells. */
+    private static final java.util.Set<Fresh> AWAY = new java.util.HashSet<>();
+
+    static void away(ServerLevel level, BlockPos lamp) {
+        AWAY.add(new Fresh(level, new ChunkPos(lamp)));
+    }
 
     public static void onChunk(ChunkEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) LOADED.add(new Fresh(level, event.getChunk().getPos()));
@@ -254,17 +256,25 @@ public final class Annex extends SavedData {
             double reach = Math.pow(++wave.time[0] * 1.6, 2);
             for (; wave.next[0] < wave.lamps.size() && wave.lamps.get(wave.next[0]).distSqr(wave.from) < reach; wave.next[0]++) {
                 BlockPos at = wave.lamps.get(wave.next[0]);
-                if (!level.isLoaded(at)) continue;
+                if (!level.isLoaded(at)) {
+                    away(level, at);
+                    continue;
+                }
                 Lamp.revive(level, at);
                 if (wave.next[0] % 5 == 0) level.playSound(null, at, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 0.7f, 0.8f + level.random.nextFloat() * 0.3f);
             }
             return wave.next[0] >= wave.lamps.size();
         });
         Lockdown.tick(event.getServer());
+        if (event.getServer().getTickCount() % 5 == 0) AWAY.removeIf(away -> away.level.hasChunk(away.chunk.x, away.chunk.z) && LOADED.add(away));
         for (int i = LOADED.size(); i > 0; i--) { // those that were not there when the power came back
             Fresh fresh = LOADED.poll();
             if (fresh == null) break;
-            if (event.getServer().getLevel(fresh.level.dimension()) != fresh.level || !fresh.level.hasChunk(fresh.chunk.x, fresh.chunk.z)) continue;
+            if (event.getServer().getLevel(fresh.level.dimension()) != fresh.level) continue;
+            if (!fresh.level.hasChunk(fresh.chunk.x, fresh.chunk.z)) {
+                if (Lift.below(fresh.level)) AWAY.add(fresh);
+                continue;
+            }
             Zone any = zone(fresh.level, fresh.chunk.getMiddleBlockPosition(Lift.below(fresh.level) ? Underground.LEVEL : Site.ANY));
             if (any instanceof Site && any.powered()) any.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
             else if (any instanceof Place place && place.powered()) place.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
@@ -277,6 +287,7 @@ public final class Annex extends SavedData {
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         WAVES.clear();
         LOADED.clear();
+        AWAY.clear();
         Residents.forget();
         Lockdown.forget();
         Ruin.forget();

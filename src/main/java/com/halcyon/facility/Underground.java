@@ -84,7 +84,7 @@ public final class Underground {
                 others.add(room("pumps", open, Looks.PLANT, Quarters::pumps, r));
                 others.add(room("kitchen", open, Looks.WET, Quarters::kitchen, r));
                 for (int k = 0; k < 2; k++) others.add(room("washroom", open, Looks.WET, Quarters::washroom, r));
-                for (int k = 0; k < 2; k++) others.add(room("store", open, Looks.PLANT, Quarters::store, r));
+                for (int k = 0; k < 2; k++) others.add(room("store", k == 0 ? open : hidden, Looks.PLANT, Quarters::store, r)); // the second one's door is long gone: only a duct leads in
                 others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
                 others.add(room("nursery", hidden, Looks.PADDED, Quarters::nursery, r));
                 others.add(room("hideout", hidden, Looks.PLANT, Quarters::hideout, r));
@@ -98,7 +98,7 @@ public final class Underground {
                 others.add(room("compost", open, Looks.PLANT, Tasks.with("valve", Gardens::compost), r));
                 others.add(room("switchroom", open, Looks.PLANT, Gardens::switchroom, r));
                 others.add(room("pumps", open, Looks.PLANT, Tasks.with("valve", Quarters::pumps), r));
-                for (int k = 0; k < 2; k++) others.add(room("store", open, Looks.PLANT, Quarters::store, r));
+                for (int k = 0; k < 2; k++) others.add(room("store", k == 0 ? open : hidden, Looks.PLANT, Quarters::store, r)); // the second one's door is long gone: only a duct leads in
                 others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
                 others.add(room("bower", hidden, Looks.GARDEN, Gardens::bower, r));
             }
@@ -111,7 +111,7 @@ public final class Underground {
                 others.add(room("theatre", open, Looks.LAB, Tasks.with("analyser", Research::theatre), r));
                 others.add(room("security", open, Looks.HALL, Research::security, r));
                 others.add(room("washroom", open, Looks.WET, Quarters::washroom, r));
-                for (int k = 0; k < 2; k++) others.add(room("store", open, Looks.PLANT, Quarters::store, r));
+                for (int k = 0; k < 2; k++) others.add(room("store", k == 0 ? open : hidden, Looks.PLANT, Quarters::store, r)); // the second one's door is long gone: only a duct leads in
                 others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
                 others.add(room("study", hidden, Looks.SAFE, Research::study, r));
                 others.add(room("listening", hidden, Looks.PADDED, Research::listening, r));
@@ -149,6 +149,17 @@ public final class Underground {
             }
         }
         return floor.lay(first, gate, last, others);
+    }
+
+    /** The name of the room that holds a point of the plan, or null in a hallway and in rock. */
+    @javax.annotation.Nullable
+    String room(BlockPos at) {
+        for (Floor.Piece p : pieces) {
+            if (p.room() == null || Math.abs(at.getY() - p.y()) > 20) continue;
+            BlockPos far = new BlockPos(p.canvas().w - 1, 0, p.canvas().d - 1).rotate(p.turn());
+            if (at.getX() >= Math.min(p.x(), p.x() + far.getX()) - 1 && at.getX() <= Math.max(p.x(), p.x() + far.getX()) + 1 && at.getZ() >= Math.min(p.z(), p.z() + far.getZ()) - 1 && at.getZ() <= Math.max(p.z(), p.z() + far.getZ()) + 1) return p.name();
+        }
+        return null;
     }
 
     /** What stands there, in blocks from the middle of the lift's floor. Null for rock. */
