@@ -79,8 +79,7 @@ public final class Meltdown {
         quake = 30;
         someoneOut = false;
         Lifts.get(server).setDirty();
-        ServerLevel under = server.getLevel(Lift.ANNEX);
-        for (ServerPlayer player : below(under)) {
+        for (ServerPlayer player : below(server)) {
             count(player);
             sound(player, ModSounds.ANNEX_BLAST.get(), 0.55f, 1.35f);
         }
@@ -91,8 +90,8 @@ public final class Meltdown {
         if (left > SOON) left = SOON;
     }
 
-    private List<ServerPlayer> below(ServerLevel under) {
-        return under.getPlayers(p -> p.isAlive() && !p.isSpectator() && Ruin.under(p, shaft.id, shaft.epoch));
+    private List<ServerPlayer> below(MinecraftServer server) {
+        return shaft.under(server, p -> p.isAlive() && !p.isSpectator() && Ruin.under(p, shaft.id, shaft.epoch));
     }
 
     private void count(ServerPlayer player) {
@@ -112,10 +111,10 @@ public final class Meltdown {
 
     void tick(MinecraftServer server, Lifts lifts) {
         if (!running()) return;
-        ServerLevel under = server.getLevel(Lift.ANNEX);
+        ServerLevel under = server.getLevel(Lift.floor(Underground.FLOORS - 1));
         if (under == null) return;
         lifts.setDirty();
-        List<ServerPlayer> below = below(under);
+        List<ServerPlayer> below = below(server);
         if (left >= 0) {
             if (left > SOON && someoneOut && below.isEmpty()) left = SOON;
             if (left % 20 == 0 || left == total) below.forEach(this::count);
@@ -143,24 +142,26 @@ public final class Meltdown {
             }
             return;
         }
-        Lift car = shaft.end(server, true);
+        Lift car = shaft.end(server, shaft.below() ? shaft.at : 0);
         List<ServerPlayer> riders = Lifts.players(car).stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        if (shaft.phase == Lifts.Phase.IDLE && shaft.below && !riders.isEmpty()) lifts.send(server, shaft); // it does not wait to be told
+        if (shaft.phase == Lifts.Phase.IDLE && shaft.below() && !riders.isEmpty()) lifts.send(server, shaft, Lifts.TOP); // it does not wait to be told
         if (blast % 5 == 0 && blast > 10) for (ServerPlayer player : riders) if (!in(car, player)) { // out of the doorway
             Vec3 to = Vec3.atBottomCenterOf(car.at(0, 0, 0));
             player.stopRiding();
-            player.teleportTo(under, to.x, to.y, to.z, player.getYRot(), player.getXRot());
+            player.teleportTo(car.level(), to.x, to.y, to.z, player.getYRot(), player.getXRot());
         }
         if (blast == 12) Lifts.tell(riders, LiftPayload.Step.HIT);
         if (blast % 25 == 10 && blast < 120) Ruin.quake(under, below, 1);
         if (++blast >= REACHES) for (ServerPlayer player : below) if (!inCar(server, player)) player.hurt(new DamageSource(under.registryAccess().holderOrThrow(LOST)), Float.MAX_VALUE);
-        if (blast < REACHES + 20 || shaft.phase != Lifts.Phase.IDLE || shaft.below && !riders.isEmpty()) return;
+        if (blast < REACHES + 20 || shaft.phase != Lifts.Phase.IDLE || shaft.below() && !riders.isEmpty()) return;
         // nothing is left of it. The car is up here, whatever became of the one below
         left = blast = -1;
         times++;
         opens = server.overworld().getGameTime() + CHOKED;
         shaft.epoch++;
-        shaft.below = shaft.built = false;
+        shaft.built = false;
+        shaft.at = shaft.to = shaft.left = Lifts.TOP;
+        shaft.deepest = -1;
         shaft.dents.clear();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) PacketDistributor.sendToPlayer(player, new AnnexEndPayload(Step.OVER, 0));
         Halcyon.LOGGER.info("The underground of lift {} is gone, for the {}. time", shaft.id, times);
@@ -172,7 +173,7 @@ public final class Meltdown {
     }
 
     private boolean inCar(MinecraftServer server, ServerPlayer player) {
-        Lift car = shaft.end(server, true);
+        Lift car = shaft.end(server, shaft.below() ? shaft.at : 0);
         return car.level() == player.level() && car.inside().intersects(player.getBoundingBox());
     }
 
@@ -200,7 +201,7 @@ public final class Meltdown {
     }
 
     public static void onJoin(EntityJoinLevelEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Lift.ANNEX || !(event.getEntity() instanceof Mob mob)) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || !Lift.below(level) || !(event.getEntity() instanceof Mob mob)) return;
         Meltdown melt = Lifts.get(level.getServer()).melt(Underground.id(mob.getX()));
         if (melt != null) toughen(mob, melt.times);
     }

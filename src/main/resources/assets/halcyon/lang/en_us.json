@@ -526,5 +526,9 @@
   "subtitles.halcyon.clinger.bite": "Clinger bites",
   "subtitles.halcyon.clinger.suck": "Air hisses out of a hose",
   "subtitles.halcyon.clinger.hurt": "Clinger squeals",
-  "subtitles.halcyon.clinger.death": "Clinger dies"
+  "subtitles.halcyon.clinger.death": "Clinger dies",
+  "halcyon.lift.surface": "the surface",
+  "halcyon.lift.floor": "floor %s, %s",
+  "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
+  "block.halcyon.lift_seat": "Fold-Down Seat"
 }
