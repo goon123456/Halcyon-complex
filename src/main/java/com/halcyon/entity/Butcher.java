@@ -77,6 +77,8 @@ public abstract class Butcher extends Prowler {
     private int dyingFor;
     /** What the Corpse mod left of them, until the halves lie there. */
     @Nullable private UUID corpse;
+    /** And what they had on. */
+    private net.minecraft.nbt.CompoundTag worn = new net.minecraft.nbt.CompoundTag();
     /** Where it last saw, heard or smelt someone. */
     @Nullable protected Vec3 trail;
 
@@ -522,7 +524,7 @@ public abstract class Butcher extends Prowler {
                 float left = 1 - (t - how.tear) / (float) (how.drop + 8 - how.tear);
                 Blood.burst(server, end, way.scale(0.3 + 0.5 * left).add(0, -0.3, 0), 3 + 9 * left, Blood.Kind.RED);
             }
-        if (t == how.drop) for (boolean upper : new boolean[] {true, false}) Remains.drop(this, victim(), upper, how.half(upper, t).in(position(), yBodyRot), corpse);
+        if (t == how.drop) for (boolean upper : new boolean[] {true, false}) Remains.drop(this, victim(), upper, how.half(upper, t).in(position(), yBodyRot), worn, corpse);
         if (t == how.tear + 5 || t == how.tear + 16) playSound(ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.85f);
         if (t == how.drop + 8) playSound(growl(), 1.6f, 0.75f);
         if (t < how.length) return;
@@ -557,6 +559,7 @@ public abstract class Butcher extends Prowler {
             return;
         }
         corpse = Corpses.of(p);
+        worn = Worn.last(p);
         Corpses.cover(corpse, this, null, 0);
         if (p instanceof ServerPlayer player) {
             dying = player;

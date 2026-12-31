@@ -784,7 +784,7 @@ public final class LastMoments {
         private static final float[][] SEEDS = {{0.12f, -0.74f, 0, 0}, {0.12f, -0.90f, 0, 0}, {-0.12f, -0.70f, 0, 1}, {-0.12f, -0.90f, 0, 1}, {-0.35f, 0.14f, 0, 2}, {-0.35f, -0.12f, 0, 2}, {-0.34f, 0.40f, 0, 3}, {0.34f, 0.41f, 0, 4}, {0.35f, 0.18f, 0.02f, 5}, {0.35f, -0.12f, 0, 6},
                 {0.13f, 0.88f, 0.08f, 7}, {-0.12f, 0.80f, -0.10f, 8}, {-0.10f, 0.58f, 0.14f, 9}, {0.12f, 0.58f, -0.06f, 10}, {0.10f, 0.34f, 0.05f, 11}, {-0.12f, 0.36f, 0.02f, 12}, {0.02f, 0.14f, 0.02f, 13}, {0.14f, -0.05f, 0, 14}, {-0.13f, -0.08f, 0.02f, 15}, {0.11f, -0.32f, 0, 16}, {-0.12f, -0.30f, 0.02f, 17}, {0.13f, -0.52f, -0.02f, 18}, {-0.11f, -0.50f, 0, 19}};
         private static final int PARTS = 20, KEPT = 2;
-        private static final Map<float[], int[]> CHUNKS = new java.util.IdentityHashMap<>();
+        private static final Map<float[], int[]> CHUNKS = new java.util.WeakHashMap<>();
         /** The middle of each piece as it stood. */
         private Vector3f[] middle;
 
@@ -801,19 +801,19 @@ public final class LastMoments {
             return at;
         }
 
-        /** Every piece where it is by now. Moves skinned vertices in this space. squares: six at a time belong together. */
-        void smash(float[] rest, float[] v, float t, boolean squares, float partial) {
+        /** Every piece where it is by now. Moves skinned vertices in this space. together: how many of them stay together, 6 for the skin, which says where the pieces are, and 1 for the flesh. */
+        void smash(float[] rest, float[] v, float t, int together, float partial) {
             int[] of = CHUNKS.computeIfAbsent(rest, r -> {
                 int[] c = new int[r.length / 8];
                 for (int i = 0; i < c.length; i++) {
-                    if (!squares) c[i] = chunk(r[i * 8], r[i * 8 + 1], r[i * 8 + 2]);
-                    else if (i % 6 == 0) c[i] = chunk((r[i * 8] + r[i * 8 + 16]) / 2, (r[i * 8 + 1] + r[i * 8 + 17]) / 2, (r[i * 8 + 2] + r[i * 8 + 18]) / 2);
-                    else c[i] = c[i - i % 6];
+                    if (together == 1) c[i] = chunk(r[i * 8], r[i * 8 + 1], r[i * 8 + 2]);
+                    else if (i % together == 0) c[i] = chunk((r[i * 8] + r[i * 8 + 16]) / 2, (r[i * 8 + 1] + r[i * 8 + 17]) / 2, (r[i * 8 + 2] + r[i * 8 + 18]) / 2);
+                    else c[i] = c[i - i % together];
                 }
                 return c;
             });
             if (middle == null) {
-                if (!squares) return;
+                if (together != 6) return;
                 middle = new Vector3f[PARTS];
                 int[] n = new int[PARTS];
                 for (int i = 0; i < PARTS; i++) middle[i] = new Vector3f();

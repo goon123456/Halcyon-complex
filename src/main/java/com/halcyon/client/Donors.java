@@ -330,7 +330,7 @@ public final class Donors implements BlockEntityRenderer<DonorEntity> {
         pose.translate((right ? 1 : -1) * (skin.model() == PlayerSkin.Model.SLIM ? .5f : 1) / 16f, -10 / 16f, 0);
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(skin.texture()));
         for (ModelPart part : new ModelPart[] {arm, sleeve}) {
-            if (part == sleeve && !player.isModelPartShown(right ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE)) continue;
+            if (part == sleeve && (Sleeves.over(player) || !player.isModelPartShown(right ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE))) continue;
             boolean was = part.visible;
             PartPose before = part.storePose();
             part.loadPose(PartPose.ZERO);
@@ -339,6 +339,7 @@ public final class Donors implements BlockEntityRenderer<DonorEntity> {
             part.loadPose(before);
             part.visible = was;
         }
+        Sleeves.draw(pose, buffers, player, right, light);
         pose.popPose();
     }
 

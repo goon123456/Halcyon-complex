@@ -321,8 +321,8 @@ public final class Gut {
 
         // ---- them
         boolean headless = scene == null || scene.within(t);
-        if (scene != null) EndingRenderer.digested(scene, how, t, player.getSkin(), pose, stack.last(), buffers, light, headless);
-        else EndingRenderer.alive(how, t, hurt, player.getSkin(), pose, stack.last(), buffers, light);
+        if (scene != null) EndingRenderer.digested(scene, how, t, player.getSkin(), Armor.dead(scene.ending, scene.ending.owner(), scene.ending.worn()), pose, stack.last(), buffers, light, headless);
+        else EndingRenderer.alive(how, t, hurt, player.getSkin(), Armor.of(player), pose, stack.last(), buffers, light);
         how.others(t, squeezed, scene != null, hurt, pose, stack.last(), buffers, light, lift, pack);
         buffers.endBatch();
 

@@ -222,6 +222,15 @@ final class DevShots {
             helping = Integer.parseInt(what.substring(5));
             return;
         }
+        if (what.equals("wear")) { // friend wear: the same armor as the first player's
+            List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack>> all = new java.util.ArrayList<>();
+            for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) if (slot.isArmor() && slot != net.minecraft.world.entity.EquipmentSlot.BODY) {
+                friend.setItemSlot(slot, me.getItemBySlot(slot).copy());
+                all.add(com.mojang.datafixers.util.Pair.of(slot, friend.getItemBySlot(slot)));
+            }
+            me.serverLevel().getChunkSource().broadcast(friend, new net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(friend.getId(), all)); // they do not tick, so nobody else would say it
+            return;
+        }
         if (what.equals("bare")) {
             friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
             return;

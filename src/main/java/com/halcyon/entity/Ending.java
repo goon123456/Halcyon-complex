@@ -192,6 +192,8 @@ public class Ending extends Entity {
     private static final EntityDataAccessor<Integer> AGE = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> HELD_UP = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.OPTIONAL_UUID);
+    /** What they had on, see Worn. */
+    private static final EntityDataAccessor<CompoundTag> WORN = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.COMPOUND_TAG);
 
     private int age;
     @Nullable private Mob by;
@@ -232,6 +234,7 @@ public class Ending extends Entity {
         e.entityData.set(BY, by.getId());
         e.entityData.set(OWNER, Optional.of(who.getUUID()));
         e.entityData.set(HELD_UP, by instanceof BroodMother);
+        e.entityData.set(WORN, Worn.last(who));
         e.by = by;
         e.who = who;
         e.corpse = Corpses.of(who);
@@ -253,6 +256,7 @@ public class Ending extends Entity {
         builder.define(AGE, 0);
         builder.define(OWNER, Optional.empty());
         builder.define(HELD_UP, false);
+        builder.define(WORN, new CompoundTag());
     }
 
     @Override
@@ -268,6 +272,11 @@ public class Ending extends Entity {
     @Nullable
     public UUID owner() {
         return entityData.get(OWNER).orElse(null);
+    }
+
+    /** What they had on when they died. Only to look at. */
+    public CompoundTag worn() {
+        return entityData.get(WORN);
     }
 
     /** The id of the one that did it. */
@@ -932,6 +941,7 @@ public class Ending extends Entity {
         entityData.set(KIND, tag.getInt("Kind"));
         if (tag.hasUUID("Owner")) entityData.set(OWNER, Optional.of(tag.getUUID("Owner")));
         if (tag.hasUUID("Corpse")) corpse = tag.getUUID("Corpse");
+        entityData.set(WORN, tag.getCompound("Worn"));
         age = Math.max(tag.getInt("Age"), kind().length + 60); // whoever was watching is not any more
         entityData.set(AGE, age);
     }
@@ -942,5 +952,6 @@ public class Ending extends Entity {
         tag.putInt("Age", age);
         if (owner() != null) tag.putUUID("Owner", owner());
         if (corpse != null) tag.putUUID("Corpse", corpse);
+        tag.put("Worn", worn());
     }
 }

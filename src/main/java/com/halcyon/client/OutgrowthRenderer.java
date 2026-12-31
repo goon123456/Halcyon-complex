@@ -50,6 +50,7 @@ public class OutgrowthRenderer extends ButcherRenderer<Outgrowth> {
             PlayerInfo info = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(b.owner());
             skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(b.owner());
         }
+        Armor armor = Armor.dead(b, b.owner(), b.worn()); // it takes what is on them as well, and goes on wearing it
         HoundPose pose = ButcherAnimator.of(b, mesh).pose;
         float size = 0.35f + 0.65f * out, turned = Mth.rotLerp(partial, b.yBodyRotO, b.yBodyRot);
         stack.mulPose(Axis.YP.rotationDegrees(-turned));
@@ -72,7 +73,7 @@ public class OutgrowthRenderer extends ButcherRenderer<Outgrowth> {
                 turn = back.mul(body.globalRotation[from]).slerp(turn, k);
                 grown = Mth.lerp(k, 1 / size, 1);
             }
-            if (grown > 0.02f) EndingRenderer.wear(skin, w.part, at, turn, grown, stack.last(), buffers, light);
+            if (grown > 0.02f) EndingRenderer.wear(skin, w.part.equals("torso") ? Armor.NONE : armor, w.part, at, turn, grown, stack.last(), buffers, light);
         }
         stack.popPose();
     }

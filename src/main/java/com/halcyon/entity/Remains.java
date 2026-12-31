@@ -39,6 +39,9 @@ public class Remains extends Entity {
     /** Whether a click on it opens anything. */
     private static final EntityDataAccessor<Boolean> OPENS = SynchedEntityData.defineId(Remains.class, EntityDataSerializers.BOOLEAN);
 
+    /** What they had on, see Worn. */
+    private static final EntityDataAccessor<CompoundTag> WORN = SynchedEntityData.defineId(Remains.class, EntityDataSerializers.COMPOUND_TAG);
+
     private int age, landed;
     /** The body the Corpse mod left, with their things in it, for as long as it lies under this one. */
     @Nullable private UUID corpse;
@@ -47,11 +50,12 @@ public class Remains extends Entity {
         super(type, level);
     }
 
-    static void drop(Entity by, UUID owner, boolean upper, Tearing.Frame from, @Nullable UUID corpse) {
+    static void drop(Entity by, UUID owner, boolean upper, Tearing.Frame from, CompoundTag worn, @Nullable UUID corpse) {
         Remains r = new Remains(ModEntities.REMAINS.get(), by.level());
         r.setPos(from.at().subtract(0, THICK, 0));
         r.entityData.set(OWNER, Optional.of(owner));
         r.entityData.set(UPPER, upper);
+        r.entityData.set(WORN, worn);
         r.entityData.set(FELL, new Quaternionf(from.turn()));
         Vec3 out = from.at().subtract(by.position()).multiply(1, 0, 1).normalize();
         double push = by instanceof Butcher b && b.tearing() == Tearing.BITE ? 0.11 : 0.05; // the one is dropped, the other flung out of a mouth
@@ -67,11 +71,17 @@ public class Remains extends Entity {
         builder.define(UPPER, true);
         builder.define(FELL, new Quaternionf());
         builder.define(OPENS, false);
+        builder.define(WORN, new CompoundTag());
     }
 
     @Nullable
     public UUID owner() {
         return entityData.get(OWNER).orElse(null);
+    }
+
+    /** What they had on when they died. Only to look at. */
+    public CompoundTag worn() {
+        return entityData.get(WORN);
     }
 
     public boolean upper() {
@@ -164,6 +174,7 @@ public class Remains extends Entity {
         age = tag.getInt("Age");
         landed = 100;
         if (tag.hasUUID("Corpse")) corpse = tag.getUUID("Corpse");
+        entityData.set(WORN, tag.getCompound("Worn"));
         if (tag.hasUUID("Owner")) entityData.set(OWNER, Optional.of(tag.getUUID("Owner")));
         entityData.set(UPPER, tag.getBoolean("Upper"));
         if (tag.contains("Fell")) {
@@ -177,6 +188,7 @@ public class Remains extends Entity {
         tag.putInt("Age", age);
         if (owner() != null) tag.putUUID("Owner", owner());
         if (corpse != null) tag.putUUID("Corpse", corpse);
+        tag.put("Worn", worn());
         tag.putBoolean("Upper", upper());
         Quaternionf q = entityData.get(FELL);
         tag.put("Fell", newFloatList(q.x, q.y, q.z, q.w));
