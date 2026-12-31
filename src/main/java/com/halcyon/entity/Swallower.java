@@ -89,6 +89,8 @@ public abstract class Swallower extends Prowler {
     private static final EntityDataAccessor<Integer> PREY = SynchedEntityData.defineId(Swallower.class, EntityDataSerializers.INT);
 
     protected int stateTicks, cooldown, lost, sated;
+    /** For so long it has ears only for what is crying somewhere. */
+    private int lured;
     private int flinchCooldown, repath, round, rest, pushes, hauling;
     private boolean lettingGo, down, killed;
     @Nullable protected Vec3 trail;
@@ -212,7 +214,7 @@ public abstract class Swallower extends Prowler {
     }
 
     protected boolean prey(@Nullable LivingEntity e) {
-        return e instanceof Player p && p.isAlive() && !Infection.immune(p) && Infection.get(p) < Infection.KIN
+        return lured <= 0 && e instanceof Player p && p.isAlive() && !Infection.immune(p) && Infection.get(p) < Infection.KIN
                 && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
@@ -230,6 +232,15 @@ public abstract class Swallower extends Prowler {
         trail = pos;
         lost = 0;
         if (getTarget() == null) setTarget(p);
+    }
+
+    /** Something small cries there. It forgets whoever it was after, unless it has them already. */
+    public void lure(Vec3 at) {
+        if (!isAlive() || isNoAi() || state().holding()) return;
+        lured = 24;
+        trail = at;
+        lost = 0;
+        setTarget(null);
     }
 
     protected double flat(Entity e) {
@@ -294,6 +305,7 @@ public abstract class Swallower extends Prowler {
             if (busy()) return;
             if (cooldown > 0) cooldown--;
             if (sated > 0) sated--;
+            if (lured > 0) lured--;
             State s = state();
             if (victim() != null && !s.holding()) { // they left the game in there, and are back
                 if (down) {

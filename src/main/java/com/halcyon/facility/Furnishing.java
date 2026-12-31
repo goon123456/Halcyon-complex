@@ -55,6 +55,8 @@ final class Furnishing {
     /** The dead lamps of each floor, by chunk. */
     final List<Map<Long, List<BlockPos>>> lamps = new ArrayList<>();
     final BlockPos[] breakers = new BlockPos[FUSES.length];
+    /** What somebody wrote, where it hangs or lies. Filled by Writings. */
+    final List<BlockPos> notes = new ArrayList<>();
     final List<Find> finds = new ArrayList<>();
     final int[] boxes = new int[FUSES.length];
 
