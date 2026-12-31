@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -35,16 +34,13 @@ public final class Radios {
     /** How poor the sound gets, from 0 for clear to this. */
     public static final int WORST = 3;
     private static final int EVERY = 10, ENOUGH = 3;
-    /** Ticks for which the screen still shows a voice that has gone quiet. */
-    private static final int LINGER = 8;
 
-    public record Station(ServerPlayer player, int channel, ResourceKey<Level> level, Vec3 at) {}
+    public record Station(ServerPlayer player, int channel, ResourceKey<Level> level, int floor, Vec3 at) {}
 
     private static final Map<UUID, Station> STATIONS = new ConcurrentHashMap<>();
     private static final Set<UUID> TALKING = ConcurrentHashMap.newKeySet();
     /** Frames that came out of somebody's radio since it was last counted, and how poor the last of them was. */
     private static final Map<UUID, int[]> HEARD = new ConcurrentHashMap<>();
-    private static final Map<UUID, int[]> SHOWN = new ConcurrentHashMap<>(); // ticks left, and how poor
 
     private Radios() {}
 
@@ -66,15 +62,21 @@ public final class Radios {
         return all;
     }
 
-    /** 0 for clear, up to WORST, and -1 for out of reach. The Annex and the world above it reach each other, badly. */
+    /**
+     * 0 for clear, up to WORST, and -1 for out of reach. The floors of the Annex reach each other, worse for every few floors between them,
+     * and the world above, badly. Each floor is a world of its own, but they lie under each other, so how far it is across still counts.
+     */
     public static int poor(Station from, Station to) {
-        if (!from.level.equals(to.level)) return pair(from.level, to.level) || pair(to.level, from.level) ? 2 : -1;
-        double far = from.at.distanceTo(to.at) / Config.RADIO_RANGE.get();
-        return far > 1 ? -1 : far < 0.5 ? 0 : far < 0.7 ? 1 : far < 0.87 ? 2 : WORST;
-    }
-
-    private static boolean pair(ResourceKey<Level> a, ResourceKey<Level> b) {
-        return a.location().getNamespace().equals("halcyon") && a.location().getPath().startsWith("annex_") && b.equals(Level.OVERWORLD);
+        double range = Config.RADIO_RANGE.get();
+        if (from.level.equals(to.level)) {
+            double far = from.at.distanceTo(to.at) / range;
+            return far > 1 ? -1 : far < 0.5 ? 0 : far < 0.7 ? 1 : far < 0.87 ? 2 : WORST;
+        }
+        if (from.floor < 0 && to.floor < 0) return -1;
+        if (from.floor < 0 || to.floor < 0) return (from.floor < 0 ? from : to).level.equals(Level.OVERWORLD) ? 2 : -1;
+        if (from.at.subtract(to.at).horizontalDistance() > range) return -1; // another Annex
+        int between = Math.abs(from.floor - to.floor);
+        return between == 1 ? 1 : between <= 4 ? 2 : WORST;
     }
 
     /** One frame of a voice came out of this radio. */
@@ -94,10 +96,7 @@ public final class Radios {
         if (!player.isAlive() || player.isSpectator() || TALKING.contains(player.getUUID())) return;
         track(player);
         Station from = STATIONS.get(player.getUUID());
-        if (from == null) {
-            if (player.getInventory().contains(s -> s.getItem() instanceof RadioItem)) player.displayClientMessage(Component.translatable("item.halcyon.radio.off"), true);
-            return;
-        }
+        if (from == null) return;
         TALKING.add(player.getUUID());
         click(player, ModSounds.RADIO_OPEN.get(), 0.25f);
         for (Station to : receivers(from)) click(to.player, ModSounds.RADIO_OPEN.get(), 0.35f);
@@ -116,7 +115,7 @@ public final class Radios {
     private static void track(ServerPlayer player) {
         ItemStack radio = player.isAlive() && !player.isSpectator() ? RadioItem.carried(player) : ItemStack.EMPTY;
         if (!radio.isEmpty()) {
-            STATIONS.put(player.getUUID(), new Station(player, RadioItem.channel(radio), player.level().dimension(), player.position()));
+            STATIONS.put(player.getUUID(), new Station(player, RadioItem.channel(radio), player.level().dimension(), Lift.index(player.level()), player.position()));
             return;
         }
         stop(player); // while the others can still be told
@@ -128,18 +127,14 @@ public final class Radios {
         UUID id = player.getUUID();
         track(player);
         Station here = STATIONS.get(id);
-        int[] shown = SHOWN.get(id);
-        if (shown != null && --shown[0] <= 0) SHOWN.remove(id);
-        int[] frames = HEARD.get(id);
-        if (frames != null && here != null) SHOWN.put(id, shown = new int[]{LINGER, frames[1]});
+        int[] frames;
         if (player.tickCount % EVERY == 0 && (frames = HEARD.remove(id)) != null && frames[0] >= ENOUGH && here != null) {
             double reach = SPEAKER * Config.VOICE_REACH.get(); // it gives away whoever carries it
             if (reach > 0) Noise.emit(player.serverLevel(), player.position(), reach, player);
             if (Boolean.getBoolean("halcyon.radio.log")) Halcyon.LOGGER.info("CHECK radio {} heard {} frames, poor {}", player.getScoreboardName(), frames[0], frames[1]);
         }
-        shown = SHOWN.get(id);
-        int state = here == null ? 0 : RadioState.of(here.channel, TALKING.contains(id), shown != null, shown == null ? 0 : shown[1]);
-        if (state != player.getData(ModAttachments.RADIO)) player.setData(ModAttachments.RADIO, state);
+        boolean sending = TALKING.contains(id);
+        if (sending != player.getData(ModAttachments.ON_AIR)) player.setData(ModAttachments.ON_AIR, sending);
     }
 
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -148,7 +143,6 @@ public final class Radios {
             UUID id = player.getUUID();
             STATIONS.remove(id);
             HEARD.remove(id);
-            SHOWN.remove(id);
         }
     }
 
@@ -156,6 +150,5 @@ public final class Radios {
         STATIONS.clear();
         TALKING.clear();
         HEARD.clear();
-        SHOWN.clear();
     }
 }

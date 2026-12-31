@@ -34,9 +34,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Long>> FIT = ATTACHMENTS.register("fit",
             () -> AttachmentType.builder(() -> 0L).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
 
-    /** What their own radio is doing, for their own screen. See item/RadioState.java. */
-    public static final Supplier<AttachmentType<Integer>> RADIO = ATTACHMENTS.register("radio",
-            () -> AttachmentType.builder(() -> 0).sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+    /** Whether their voice goes out over the radio. Only they are told: it opens their microphone. */
+    public static final Supplier<AttachmentType<Boolean>> ON_AIR = ATTACHMENTS.register("on_air",
+            () -> AttachmentType.builder(() -> false).sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
 
     /** Whether the Surgeon has their other arm. Everyone near is told. Saved with the player, and not kept when they die. See limb/Arms.java. */
     public static final Supplier<AttachmentType<Boolean>> ARM_LOST = ATTACHMENTS.register("arm_lost",

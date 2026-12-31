@@ -54,7 +54,6 @@ public class RadioItem extends Item {
             stack.set(ModComponents.LIT, on);
             sound(player, (on ? ModSounds.RADIO_ON : ModSounds.RADIO_OFF).get());
         }
-        player.displayClientMessage(on(stack) ? Component.translatable("item.halcyon.radio.channel", channel(stack)) : Component.translatable("item.halcyon.radio.off"), true);
         return InteractionResultHolder.consume(stack);
     }
 
