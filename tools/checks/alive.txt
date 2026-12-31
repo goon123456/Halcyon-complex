@@ -1,0 +1,31 @@
+# The living walls of the Core: that they breathe (two pictures of the same wall), bleed when shot, and heal.
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+halcyon annex go halls 24
+wait 120
+halcyon annex power
+halcyon annex power
+wait 50
+hud off
+shot al_a
+flesh
+fps core
+wait 27
+shot al_b
+turn 60 10
+gun tacz:ak47
+wait 25
+shoot
+wait 6
+turn 8 6
+wait 2
+shoot
+wait 6
+shot al_shot
+wait 25
+shot al_run
+wait 170
+shot al_healed
+quit

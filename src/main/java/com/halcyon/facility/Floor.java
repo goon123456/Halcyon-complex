@@ -666,6 +666,18 @@ final class Floor {
         return all;
     }
 
+    /** The middle of a piece of hallway between two crossings, on its floor, and which way it runs. */
+    record Stretch(BlockPos middle, boolean alongX) {}
+
+    List<Stretch> stretches() {
+        List<Stretch> all = new ArrayList<>();
+        for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) {
+            if (east[i][j]) all.add(new Stretch(new BlockPos(baseX + (i - REACH) * STEP + STEP / 2, y, baseZ + (j - REACH) * STEP), true));
+            if (south[i][j]) all.add(new Stretch(new BlockPos(baseX + (i - REACH) * STEP, y, baseZ + (j - REACH) * STEP + STEP / 2), false));
+        }
+        return all;
+    }
+
     private boolean leads(int i, int j, Direction d) {
         return switch (d) {
             case EAST -> east[i][j];

@@ -169,6 +169,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_HARD = register("step.hard");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_METAL = register("step.metal");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_GRATE = register("step.grate");
+    /** The building itself. They are other creatures' recordings, played low. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALIVE_BREATH = register("alive.breath"), ALIVE_WOUND = register("alive.wound"), ALIVE_CLOSE = register("alive.close");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_FLESH = register("step.flesh");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_WOOD = register("step.wood");
     public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_OPEN = register("locker.open");

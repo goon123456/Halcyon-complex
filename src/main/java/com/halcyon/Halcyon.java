@@ -185,6 +185,10 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.dive.Diving::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.dive.Diving::onShoot);
         com.halcyon.facility.Deep.join();
+        NeoForge.EVENT_BUS.addListener(com.halcyon.alive.Living::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.alive.Living::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.alive.Living::onShot);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.alive.Living::onStrike);
         NeoForge.EVENT_BUS.addListener(GunHits::onFire);
         NeoForge.EVENT_BUS.addListener(GunHits::onHit);
         Corpses.register(NeoForge.EVENT_BUS);
@@ -290,6 +294,8 @@ public class Halcyon {
         registrar.playToServer(com.halcyon.network.DealPayload.TYPE, com.halcyon.network.DealPayload.CODEC, com.halcyon.entity.Quartermaster::onDeal);
         registrar.playBidirectional(com.halcyon.network.SurgeryPayload.TYPE, com.halcyon.network.SurgeryPayload.CODEC, new net.neoforged.neoforge.network.handling.DirectionalPayloadHandler<>(
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.SurgeryView.on(p)), com.halcyon.entity.Surgery::onAct));
+        registrar.playToClient(com.halcyon.network.FleshPayload.TYPE, com.halcyon.network.FleshPayload.CODEC, (p, c) -> c.enqueueWork(() -> com.halcyon.client.FleshRenderer.on(p)));
+        registrar.playToClient(com.halcyon.network.WoundPayload.TYPE, com.halcyon.network.WoundPayload.CODEC, (p, c) -> c.enqueueWork(() -> com.halcyon.client.FleshRenderer.on(p)));
         registrar.playToServer(com.halcyon.network.GraftPayload.TYPE, com.halcyon.network.GraftPayload.CODEC, com.halcyon.graft.Grafts::onKey);
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);

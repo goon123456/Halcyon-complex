@@ -394,6 +394,11 @@ final class DevShots {
                     aimTicks = Integer.parseInt(w[1].split(" ")[1]);
                     return;
                 }
+                case "shoot" -> com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot(); // one shot at whatever is in front
+                case "flesh" -> { // flesh [on|off|plain]: how much there is, or not drawn, or as with a shader pack
+                    if (w.length > 1) FleshRenderer.forced = w[1];
+                    Halcyon.LOGGER.info("CHECK flesh {}", FleshRenderer.state());
+                }
                 case "hunt" -> hunted = w[1].equals("any") ? null : w[1]; // hunt crawler: aim only at those
                 case "play" -> play = w[1];
                 case "solve" -> {
@@ -438,7 +443,7 @@ final class DevShots {
                         : w[1].equals("front") ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
                 case "film" -> film(mc, w[1]);
                 case "vision" -> Goggles.hold(w[1]); // vision nvg|thermal|digital|...|off: look through goggles from Fracture Point
-                case "fps" -> Halcyon.LOGGER.info("CHECK fps {} {}", mc.getFps(), w.length > 1 ? w[1] : "");
+                case "fps" -> Halcyon.LOGGER.info("CHECK fps {} {} ms {}", mc.getFps(), mc.getFrameTimeNs() / 1000000, w.length > 1 ? w[1] : "");
                 case "hud" -> mc.options.hideGui = w[1].equals("off");
                 case "look" -> { // look YAW PITCH
                     mc.player.setYRot(Float.parseFloat(w[1].split(" ")[0]));
