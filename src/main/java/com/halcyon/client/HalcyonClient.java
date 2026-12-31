@@ -120,6 +120,7 @@ public class HalcyonClient {
         modBus.addListener(HalcyonClient::onShaders);
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("prompt"), PromptHud::draw));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("annex_end"), Daylight::race));
+        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(Halcyon.id("annex_pressed"), Pressed::layer));
         NeoForge.EVENT_BUS.addListener(DivingGear::onBefore);
         NeoForge.EVENT_BUS.addListener(DivingGear::onAfter);
         Machines.register(modBus);
@@ -128,6 +129,12 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onFrame);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onScroll);
         NeoForge.EVENT_BUS.addListener(Machines::onHighlight);
+        NeoForge.EVENT_BUS.addListener(Pressed::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Pressed::onInput);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Pressed::onUse);
+        NeoForge.EVENT_BUS.addListener(Pressed::onCamera);
+        NeoForge.EVENT_BUS.addListener(Pressed::onFov);
+        NeoForge.EVENT_BUS.addListener(Pressed::onScreen);
         NeoForge.EVENT_BUS.addListener(Daylight::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Daylight::onInput);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Daylight::onUse);
