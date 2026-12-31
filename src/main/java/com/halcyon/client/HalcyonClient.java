@@ -173,6 +173,8 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Torn::onScreen);
         NeoForge.EVENT_BUS.addListener(Torn::onPlayer);
         NeoForge.EVENT_BUS.addListener(LastMoments::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Jammed::onName);
+        NeoForge.EVENT_BUS.addListener(Jammed::onScreen);
         NeoForge.EVENT_BUS.addListener(LastMoments::onGui);
         NeoForge.EVENT_BUS.addListener(LastMoments::onHand);
         NeoForge.EVENT_BUS.addListener(LastMoments::onScreen);
