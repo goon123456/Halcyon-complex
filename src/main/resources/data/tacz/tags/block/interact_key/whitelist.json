@@ -90,6 +90,14 @@
       "required": false
     },
     {
+      "id": "halcyon:main_sluice",
+      "required": false
+    },
+    {
+      "id": "halcyon:coolant_wheel",
+      "required": false
+    },
+    {
       "id": "halcyon:note",
       "required": false
     }

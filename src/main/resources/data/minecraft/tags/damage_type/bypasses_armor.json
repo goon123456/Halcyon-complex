@@ -15,9 +15,13 @@
     "halcyon:digested",
     "halcyon:burrowed",
     "halcyon:annex_lost",
-    "halcyon:annex_crushed",
     "halcyon:folded",
     "halcyon:hatched",
+    "halcyon:piped",
+    "halcyon:sewn",
+    "halcyon:worn",
+    "halcyon:quartered",
+    "halcyon:annex_crushed",
     "halcyon:bled_out"
   ]
 }

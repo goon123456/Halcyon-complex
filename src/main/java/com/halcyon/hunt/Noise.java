@@ -57,6 +57,7 @@ public final class Noise {
             if (d <= radius) s.hear(pos, (float) (1 - d / radius), source);
         }
         for (com.halcyon.entity.Paunch p : level.getEntitiesOfClass(com.halcyon.entity.Paunch.class, AABB.ofSize(pos, 40, 40, 40))) p.hear(pos, radius, source);
+        for (com.halcyon.entity.Titan t : level.getEntitiesOfClass(com.halcyon.entity.Titan.class, AABB.ofSize(pos, 72, 40, 72))) t.hear(pos, radius, source);
         if (radius >= 64) for (VentRat rat : level.getEntitiesOfClass(VentRat.class, AABB.ofSize(pos, 52, 52, 52))) rat.hear(pos, radius);
         echoes(level, pos, radius, source);
     }

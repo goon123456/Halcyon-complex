@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/coolant_wheel"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/coolant_wheel.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/coolant_wheel",
+        "particle": "halcyon:block/coolant_wheel"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "on": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/coolant_wheel_on.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/coolant_wheel",
+        "particle": "halcyon:block/coolant_wheel"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

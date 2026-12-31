@@ -149,6 +149,46 @@ public final class HalcyonCommand {
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.BroodMother.nest(c.getSource().getLevel(), p.blockPosition(), p.getYRot()) == null ? 0 : 1;
                 }))
+                .then(Commands.literal("litter").executes(c -> { // the boss of the kennels
+                    var p = c.getSource().getPlayerOrException();
+                    return com.halcyon.entity.Litter.keep(c.getSource().getLevel(), net.minecraft.core.BlockPos.containing(p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(9))), p.getYRot() + 180) == null ? 0 : 1;
+                }).then(Commands.literal("tear").executes(c -> {
+                    int n = 0;
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Litter.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.tear()) n++;
+                    return n;
+                })).then(Commands.literal("man").executes(c -> { // without the one who tells them what to do
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Litter.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) m.silence();
+                    return 1;
+                })))
+                .then(Commands.literal("molt").executes(c -> { // the boss of the containment floor
+                    var p = c.getSource().getPlayerOrException();
+                    return com.halcyon.entity.Molt.keep(c.getSource().getLevel(), net.minecraft.core.BlockPos.containing(p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(6))), p.getYRot() + 180) == null ? 0 : 1;
+                }).then(Commands.literal("split").executes(c -> {
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Molt.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) m.split();
+                    return 1;
+                })).then(Commands.literal("hide").executes(c -> {
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Molt.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.goHide()) return 1;
+                    return 0;
+                })))
+                .then(Commands.literal("ward").executes(c -> { // the boss of the infirmary, a little way off
+                    var p = c.getSource().getPlayerOrException();
+                    return com.halcyon.entity.Ward.keep(c.getSource().getLevel(), net.minecraft.core.BlockPos.containing(p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(7))), p.getYRot() + 180) == null ? 0 : 1;
+                }).then(Commands.literal("tear").executes(c -> {
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Ward.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.tear()) return 1;
+                    return 0;
+                })))
+                .then(Commands.literal("long_man").executes(c -> { // the boss of the coolant plant, in whatever main is nearest
+                    var p = c.getSource().getPlayerOrException();
+                    var level = c.getSource().getLevel();
+                    var main = net.minecraft.core.BlockPos.findClosestMatch(p.blockPosition(), 24, 10, b -> level.getBlockState(b).getBlock() instanceof com.halcyon.deco.Mains.Length);
+                    return main.isEmpty() || com.halcyon.entity.LongMan.keep(level, main.get()) == null ? 0 : 1;
+                }).then(Commands.literal("flood").executes(c -> { // everything somebody would have to do, but not the shot
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.LongMan.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.drown(c.getSource().getPlayerOrException())) return 1;
+                    return 0;
+                })).then(Commands.literal("break").executes(c -> { // the next stretch of him
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.LongMan.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.snap()) return 1;
+                    return 0;
+                })))
                 .then(Commands.literal("paunch").executes(c -> { // the boss of the Core, in front of whoever asks
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.Paunch.keep(c.getSource().getLevel(), p.blockPosition().relative(p.getDirection(), 10), p.getDirection().getOpposite().toYRot()) == null ? 0 : 1;

@@ -196,6 +196,11 @@ public final class HoundMesh {
         }
     }
 
+    /** The bone that has most of a vertex. */
+    int holder(int v) {
+        return influence[v * 4];
+    }
+
     /** One piece by itself, its middle at the origin of a matrix and about size in radius. */
     void drawAt(String group, Matrix4f at, Matrix3f normal, float size, VertexConsumer out, int light) {
         float[] box = middles.computeIfAbsent(group, g -> {

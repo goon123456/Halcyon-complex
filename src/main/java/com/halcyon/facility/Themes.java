@@ -40,7 +40,7 @@ final class Themes {
             .hidden("hideout", Looks.PLANT, Quarters::hideout, r).hidden("hideout", Looks.PLANT, Quarters::hideout, r).hidden("store", Looks.PLANT, Quarters::store, r)),
         // 5
         new Theme("Infirmary", "infirmary", Looks.WARD, 3, "servers", 5, CODE, "dial", 3, null, true, "power+task", "black_keycard", 1, who(Theme.OUTGROWTH, Theme.ROSEMAW, Theme.NOCTURNAL), (p, r) -> p
-            .open(2, "ward", Looks.LAB, Jobs.clue(Depths::ward), r).open(3, "medbay", Looks.LAB, Jobs.clue(Research::medbay), r).open("pharmacy", Looks.LAB, p.task(skin(Quarters::store, Looks.PLANT, Looks.LAB)), r)
+            .open("long_ward", Looks.LAB, Ordeals::longWard, r).open(2, "ward", Looks.LAB, Jobs.clue(Depths::ward), r).open(3, "medbay", Looks.LAB, Jobs.clue(Research::medbay), r).open("pharmacy", Looks.LAB, p.task(skin(Quarters::store, Looks.PLANT, Looks.LAB)), r)
             .open("showers", Looks.WET, Cells::showers, r).open("washroom", Looks.WET, Quarters::washroom, r).open("records", Looks.LIVING, p.task(Research::library), r)
             .open("servers", Looks.COLD, Research::servers, r).open("scrub_room", Looks.WET, p.task(Depths::scrubRoom), r).safe(r).hidden("study", Looks.SAFE, Research::study, r)),
         // 6
@@ -69,7 +69,7 @@ final class Themes {
             .hide("surgical_pass", 1, "scrub_room"),
         // 10
         new Theme("Containment", "containment", Looks.CONTAINMENT, 3, "servers", 5, COUNT, "pressure", 2, null, true, "power+task", "black_keycard", 2, who(Theme.MOTH, Theme.SEEPER, Theme.REEF), (p, r) -> p
-            .open(2, "glass_cells", Looks.CONTAINMENT, p.task(Depths::glassCells), r).open(3, "containment", Looks.PLANT, p.task(Research::containment), r).open(2, "padded", Looks.CELL, Cells::padded, r)
+            .open("molt_hall", Looks.CONTAINMENT, Ordeals::moltHall, r).open(2, "glass_cells", Looks.CONTAINMENT, p.task(Depths::glassCells), r).open(3, "containment", Looks.PLANT, p.task(Research::containment), r).open(2, "padded", Looks.CELL, Cells::padded, r)
             .open("security", Looks.HALL, Research::security, r).open("servers", Looks.COLD, Research::servers, r).open("specimens", Looks.LAB, p.task(Research::specimens), r)
             .hidden("store", Looks.PLANT, Quarters::store, r).safe(r)),
         // 11
@@ -95,7 +95,7 @@ final class Themes {
             .hide("fuel_can", 1, "store"),
         // 15
         new Theme("Kennels", "kennels", Looks.KENNELS, 3, "guardroom", 5, ORDER, "gate", 3, null, true, "power+task", "black_keycard", 2, who(Theme.VIPER, Theme.INKHOUND, Theme.ANACONDA), (p, r) -> p
-            .open(4, "kennel", Looks.KENNELS, p.task(Depths::kennel), r).open(2, "exercise", Looks.CELL, Cells::exercise, r).open("compost", Looks.PLANT, Gardens::compost, r)
+            .open("dog_run", Looks.KENNELS, Ordeals::dogRun, r).open(4, "kennel", Looks.KENNELS, p.task(Depths::kennel), r).open(2, "exercise", Looks.CELL, Cells::exercise, r).open("compost", Looks.PLANT, Gardens::compost, r)
             .open("kitchen", Looks.WET, Quarters::kitchen, r).open("guardroom", Looks.HALL, Cells::guardroom, r).open("store", Looks.PLANT, Quarters::store, r).safe(r)
             .hidden("burrow", Looks.CELL, Cells::burrow, r)),
         // 16
@@ -120,7 +120,7 @@ final class Themes {
             .hide("blue_keycard", 1, null),
         // 20
         new Theme("Coolant plant", "coolant", Looks.COOLANT, 3, "switchroom", 5, COUNT, "pipes", 2, null, false, "power+task", "blue_keycard", 2, who(Theme.ANACONDA, Theme.SEEPER, Theme.GULLET), (p, r) -> p
-            .open(2, "tank_farm", Looks.COOLANT, p.task(Depths::tankFarm), r).open(3, "valves", Looks.PLANT, p.task(Works::valves), r).open(2, "pumps", Looks.PLANT, p.task(Quarters::pumps), r)
+            .open("pipe_hall", Looks.COOLANT, Ordeals::pipeHall, r).open(2, "tank_farm", Looks.COOLANT, p.task(Depths::tankFarm), r).open(3, "valves", Looks.PLANT, p.task(Works::valves), r).open(2, "pumps", Looks.PLANT, p.task(Quarters::pumps), r)
             .open(2, "maze", Looks.WORKS, p.task(Works::maze), r).open("switchroom", Looks.PLANT, Gardens::switchroom, r).open("store", Looks.PLANT, Quarters::store, r).safe(r)),
         // 21
         new Theme("Excavation", "excavation", Looks.EXCAVATION, 3, "generators", 6, FEED, "charge", 2, "blast_charge", false, "power+task", "black_keycard", 3, who(Theme.ECHO, Theme.REEF, Theme.VIPER, Theme.INKHOUND), (p, r) -> p

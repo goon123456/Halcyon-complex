@@ -80,6 +80,11 @@
     "halcyon:vent_duct",
     "halcyon:rusted_vent_duct",
     "halcyon:torn_vent_duct",
-    "halcyon:cell_bars"
+    "halcyon:cell_bars",
+    "halcyon:glass_main",
+    "halcyon:main_joint",
+    "halcyon:main_sluice",
+    "halcyon:coolant_wheel",
+    "halcyon:drain_pipe"
   ]
 }

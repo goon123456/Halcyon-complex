@@ -11,7 +11,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /** Where in this dimension a Cast has been put, and whether it is still alive, so that nobody has to kill the same one twice. */
 final class Casts extends SavedData {
-    private final Map<BlockPos, Boolean> all = new HashMap<>();
+    final Map<BlockPos, Boolean> all = new HashMap<>();
 
     static Casts get(ServerLevel level) {
         return get(level, "halcyon_casts");
@@ -22,7 +22,7 @@ final class Casts extends SavedData {
         return get(level, "halcyon_paunches");
     }
 
-    private static Casts get(ServerLevel level, String name) {
+    static Casts get(ServerLevel level, String name) {
         return level.getDataStorage().computeIfAbsent(new Factory<>(Casts::new, Casts::load), name);
     }
 
