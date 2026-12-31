@@ -21,12 +21,14 @@ gamemode creative @s
 summon halcyon:molt ~ ~ ~8 {Rotation:[180f,0f]}
 wait 60
 shot ml_skins
-execute at @e[type=halcyon:husk,limit=1] run tp @s ^.5 ^ ^1.6 facing entity @e[type=halcyon:husk,limit=1] eyes
+execute at @e[type=halcyon:husk,limit=1] run tp @s ^.5 ^ ^1.6 facing entity @e[type=halcyon:husk,limit=1] feet
 wait 4
 shot ml_skin
 log
+kill @e[type=halcyon:husk]
 halcyon molt split
-execute at @e[type=halcyon:molt,limit=1] run tp @s ^1 ^ ^3 facing entity @e[type=halcyon:molt,limit=1] eyes
+wait 1
+execute at @e[type=halcyon:molt,limit=1] run tp @s ^1 ^ ^3 facing entity @e[type=halcyon:molt,limit=1] feet
 wait 2
 wait 10
 shot ml_split15
@@ -37,12 +39,12 @@ shot ml_climb21
 wait 16
 shot ml_climb37
 wait 24
-execute at @e[type=halcyon:molt,limit=1] run tp @s ^1.5 ^ ^4 facing entity @e[type=halcyon:molt,limit=1] eyes
+execute at @e[type=halcyon:molt,limit=1] run tp @s ^1.5 ^ ^4 facing entity @e[type=halcyon:molt,limit=1] feet
 wait 2
 shot ml_two
 halcyon molt split
 wait 110
-execute at @e[type=halcyon:molt,limit=1] run tp @s ^1.5 ^ ^5.5 facing entity @e[type=halcyon:molt,limit=1] eyes
+execute at @e[type=halcyon:molt,limit=1] run tp @s ^1.5 ^ ^5.5 facing entity @e[type=halcyon:molt,limit=1] feet
 wait 2
 shot ml_three
 halcyon molt split
@@ -53,12 +55,18 @@ shot ml_climbbig23
 wait 18
 shot ml_climbbig41
 wait 40
-execute at @e[type=halcyon:molt,limit=1] run tp @s ^1.5 ^ ^7 facing entity @e[type=halcyon:molt,limit=1] eyes
+execute at @e[type=halcyon:molt,limit=1] run tp @s ^1.5 ^ ^7 facing entity @e[type=halcyon:molt,limit=1] feet
 wait 2
 shot ml_four
 log
 effect give @s resistance 1000 4 true
+play right
 gamemode survival @s
+until molt 900
+wait 12
+shot ml_hold
+wait 60
+log
 until TITAN_CLAW 400
 wait 9
 watch 2
@@ -69,12 +77,6 @@ watch 2
 shot ml_slam
 wait 9
 shot ml_slammed
-until molt 900
-mash 60
-wait 12
-shot ml_hold
-wait 60
-log
 gamemode creative @s
 halcyon molt hide
 wait 70
@@ -82,7 +84,8 @@ log
 shot ml_hidden
 kill @e[type=halcyon:molt]
 wait 70
-execute at @e[type=halcyon:molt,limit=1] run tp @s ^2 ^ ^5 facing entity @e[type=halcyon:molt,limit=1] eyes
+kill @e[type=halcyon:husk]
+execute at @e[type=halcyon:molt,limit=1] run tp @s ^2 ^ ^5 facing entity @e[type=halcyon:molt,limit=1] feet
 wait 2
 
 shot ml_dead

@@ -38,6 +38,9 @@ public class MoltRenderer extends EntityRenderer<Molt> {
         empty = Mover.Skin.of("molt_husk");
     }
 
+    /** What somebody's skin looks like on it. It does not fit. */
+    private final java.util.Map<HoundMesh, Draped> draped = new java.util.IdentityHashMap<>();
+
     private static float ramp(float t, float a, float b) {
         return Spatter.ramp(t, a, b);
     }
@@ -85,29 +88,11 @@ public class MoltRenderer extends EntityRenderer<Molt> {
         UUID who = e.wears().orElse(null);
         if (who != null) {
             float on = scene != null && scene.ending.owner().equals(who) ? ramp(last, Ending.DRESSES + 4, Ending.DRESSES + 40) : 1;
-            if (on > 0.02f) worn(m, who, on, large, stack, buffers, light);
+            HoundMesh drawn = Mover.beyond(here, 9 + 4 * k) ? large ? grownFar : youngFar : mesh;
+            if (on > 0.02f) draped.computeIfAbsent(drawn, Draped::new).draw(ArmRenderer.skin(who), on, k, buffers, light);
         }
         stack.popPose();
         super.render(e, yaw, partial, stack, buffers, light);
-    }
-
-    /** Somebody's skin, on something that is not them. It does not fit. */
-    private static void worn(Mover m, UUID who, float on, boolean large, PoseStack stack, MultiBufferSource buffers, int light) {
-        String[] parts = {"torso", "arm_l", "arm_r", "head"}, bones = {"chest", "arm_l", "arm_r", "head"};
-        for (int i = 0; i < parts.length; i++) {
-            float k = Mth.clamp(on * 1.6f - 0.2f * i, 0, 1);
-            if (k < 0.02f) continue;
-            int b = m.mesh.bone.get(bones[i]);
-            Quaternionf turn = new Quaternionf(m.pose.globalRotation[b]);
-            Vector3f at = switch (i) {
-                case 0 -> m.place("chest", 0, 0.72f, large ? 0.03f : 0);
-                case 3 -> m.place("head", 0.015f, m.mesh.rest[b].y - 0.045f, m.mesh.rest[b].z + 0.03f);
-                default -> new Vector3f(m.pose.globalPosition[b]);
-            };
-            if (i == 1 || i == 2) turn.rotateZ((i == 1 ? 1 : -1) * 0.48f);
-            if (i == 3) turn.rotateZ(0.20f).rotateY(0.12f); // it has not got the eyes where they belong
-            EndingRenderer.wear(ArmRenderer.skin(who), parts[i], at, turn, (i == 3 ? 1.06f : large ? 1.35f : 1.05f) * k, stack.last(), buffers, light);
-        }
     }
 
     @Override protected boolean shouldShowName(Molt e) { return false; }

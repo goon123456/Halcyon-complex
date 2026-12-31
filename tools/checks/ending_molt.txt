@@ -53,12 +53,13 @@ shot em_190
 until ENDING215 260
 shot em_215
 log
+kill @e[type=halcyon:husk]
 respawn
 gamemode creative @s
 wait 30
 log
 play off
-execute at @e[type=halcyon:molt,limit=1] run tp @s ^ ^1 ^4.4 facing entity @e[type=halcyon:molt,limit=1] eyes
+execute at @e[type=halcyon:molt,limit=1] run tp @s ^2.8 ^ ^1.2 facing entity @e[type=halcyon:molt,limit=1] feet
 wait 5
 shot em_worn
 quit

@@ -74,11 +74,17 @@ def husk(h):
     for i in range(40):                                                # the edges of where it was let out, curled back
         t = rng.uniform(.06,.94)*(len(P)-1); k = int(t); q = A(*P[k])*(1-t+k)+A(*P[k+1])*(t-k); s = 1 if i%2 else -1; r = [.010,.028,.044,.060,.062,.046,.012]; W = r[k]*(1-t+k)+r[k+1]*(t-k); q = onto(skin, q+[s*(W+.006),0,.01], 0); l = rng.uniform(.02,.07); skin.chain([q+[0,0,.01],q+[s*l*.35,rng.uniform(-.01,.01),-.024],q+[s*l,rng.uniform(-.02,.02)-l*.3,-.018]], [.0085,.0080,.0035], .010)
     for c, r in (((0,1.20,.07),(.20,.05,.11)),((0,1.00,.05),(.20,.04,.11)),((.0,.70,.0),(.26,.05,.12)),((.33,1.10,.0),(.08,.03,.08)),((-.33,1.12,.0),(.08,.03,.08)),((.14,.30,0),(.09,.04,.09)),((-.14,.36,0),(.09,.04,.09)),((0,1.36,.06),(.20,.03,.10))):  # it sags
-        i, p = skin.near(.05); k = np.clip(1-np.linalg.norm((p-A(*c))/A(*r), axis=1), 0, 1); skin.d[i] += .022*k; skin.d[i] -= .012*k*np.sin(p[:,1]*230+6*fbm(p,.08,int(c[1]*50)))
+        i, p = skin.near(.05); k = np.clip(1-np.linalg.norm((p-A(*c))/A(*r), axis=1), 0, 1); skin.d[i] += .022*k; skin.d[i] -= .009*k*np.sin(p[:,1]*330+22*fbm(p,.10,int(c[1]*50)))*np.clip(.6+3*fbm(p,.07,71), 0, 1)
     i, p = skin.near(.04); skin.d[i] -= .008*np.abs(fbm(p,(.10,.030,.10),64))-.002+.0022*fbm(p,.022,62)
     for G in (skin, dark): G.d = np.maximum(G.d, -(G.ax[1][None,:,None]-.003))
     return [skin, dark]
-def husk_paint(P, N, w, ao, s): n1, n2 = fbm(P,.16,10), fbm(P,.010,14); c = mix((.500,.300,.140), (.300,.140,.060), .5+1.2*n1); c = mix(c, (.180,.055,.040), .75*veins(P,.12,33,9)); c = mix(c, (.560,.470,.360), .5*np.clip(fbm(P,.05,43)*2.2, 0, 1)); c = mix(c, (.140,.020,.018), .9*np.clip((-P[:,2]-.085)*22, 0, 1)*np.exp(-(P[:,0]/.10)**2)*(P[:,1] > .85)); c = mix(c*(1+.2*n2)[:,None], c*.3, np.clip(1.1-ao*1.3, 0, 1)); d = np.zeros_like(P)+[.010,.002,.002]; return w[:,:1]*c+w[:,1:2]*d, np.clip(w@A(.30,.5)+.1*n2, .05, 1), np.clip(w@A(1.,.0), 0, 1), np.zeros(len(P))
+def husk_paint(P, N, w, ao, s):
+    n1, n2, n3 = fbm(P,.16,10), fbm(P,.010,14), fbm(P,.045,43); hole = fbm(P,(.050,.085,.050),68)
+    c = mix((.300,.200,.115), (.150,.082,.050), np.clip(.5+1.9*n1, 0, 1)); c = mix(c, (.420,.350,.270), .6*np.clip(n3*3, 0, 1)); c = mix(c, (.105,.050,.060), .8*np.clip(fbm(P,.09,77)*3-.35, 0, 1))
+    c = mix(c, (.090,.022,.022), .85*veins(P,.12,33,9)); c = mix(c, (.075,.030,.024), .6*veins(P,.045,35,7))
+    c = mix(c, (.120,.012,.010), np.clip((hole-.10)*9, 0, 1)); c = mix(c, (.007,.002,.002), np.clip((hole-.17)*40, 0, 1)); run = np.clip(fbm(P,(.022,.30,.022),81)*3.2-.25, 0, 1)*np.clip((1.45-P[:,1])*1.6, 0, 1); c = mix(c, (.085,.012,.010), .75*run)
+    c = mix(c, (.140,.020,.018), .9*np.clip((-P[:,2]-.085)*22, 0, 1)*np.exp(-(P[:,0]/.10)**2)*(P[:,1] > .85)); c = mix(c*(1+.35*n2)[:,None], c*.18, np.clip(1.25-ao*1.4, 0, 1)); d = np.zeros_like(P)+[.010,.002,.002]
+    return w[:,:1]*c+w[:,1:2]*d, np.clip(w@A(.34,.5)-.16*run+.25*n3+np.clip((hole-.15)*30, 0, .7), .05, 1), np.clip(w@A(1.,.0)-np.clip((hole-.15)*30, 0, 1), 0, 1), np.zeros(len(P))
 def skinning(which, d):
     V = d["p"]; R = RG if which == "grown" else RY; big = which == "grown"; at = R.at; HEAD = HG if big else HY; k_ = 1.3 if big else 1.; seg = [("pelvis",(0,.98,0),(0,.88,0),.14*k_),("spine",(0,1.05,0),(0,1.15,0),.12*k_),("chest",(-.08*k_,1.32,0),(.08*k_,1.32,0),.17*k_),("chest",(0,1.25,0),(0,1.42,0),.15*k_),("neck",(0,1.46,at("neck")[2]),(0,1.52,at("neck")[2]+.03),.065),("head",tuple(HEAD-[0,.04,0]),tuple(HEAD+[0,.08,0]),.11)]
     for k, m in LR: j = lambda n: at(f"{n}_{k}"); seg += [(f"arm_{k}",j("arm"),j("fore"),.066*k_),(f"fore_{k}",j("fore"),j("hand"),.046*k_),(f"hand_{k}",j("hand"),j("grip"),.040),(f"grip_{k}",j("grip"),j("grip")*2-j("hand"),.045),(f"thigh_{k}",j("thigh"),j("shin"),.085*k_),(f"shin_{k}",j("shin"),j("foot"),.055*k_),(f"foot_{k}",j("foot"),j("foot")*.5+j("toe")*.5,.040),(f"toe_{k}",j("toe"),j("toe")+[0,0,.05],.035)]
@@ -117,7 +123,7 @@ SKIN = {k: (lambda d, k=k: skinning(k, d)) for k in PARTS}
 if __name__ == "__main__":
     what, O, part = sys.argv[1:4]; os.makedirs(O, exist_ok=True); NAME = "molt_"+part; num = [float(a) for a in sys.argv[4:5] if a.replace(".","").isdigit()]; rig, clips = PARTS[part]; HEAD = HG if part == "grown" else HY; near = lambda p: np.linalg.norm(p-HEAD, axis=1) < .17
     if what == "build":
-        if part == "husk": build(NAME, O, husk(num[0] if num else .0062), 5000, husk_paint, near, lambda i, q: .0010*np.abs(fbm(q,(.020,.008,.020),46))+.0005*fbm(q,.006,47), 1024, lambda p: near(p)*1., .0016)
+        if part == "husk": build(NAME, O, husk(num[0] if num else .0055), 13000, husk_paint, near, lambda i, q: -.004*np.clip((fbm(q,(.050,.085,.050),68)-.165)*30, 0, 1)*(i == 0)+.0024*np.abs(fbm(q,(.030,.012,.030),46))+.0010*np.abs(fbm(q,.010,48))+.0005*fbm(q,.005,47), 1024, lambda p: near(p)*1., .0016)
         else: build(NAME, O, make(num[0] if num else .0062, part == "grown"), 15000 if part == "grown" else 11000, paint, near, detail, 2048 if part == "grown" else 1024, lambda p: near(p)*1., .0014)
     elif what == "export":
         d = dict(np.load(f"{O}/{NAME}.npz")); m = d["maps"].copy(); m[...,8] = 0; d["maps"] = m; export(NAME, O, rig, d, SKIN[part](d), {"all": np.ones(len(d["t"]), bool)}, clips)

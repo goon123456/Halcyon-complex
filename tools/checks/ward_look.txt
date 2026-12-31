@@ -50,6 +50,7 @@ wait 160
 log
 shot wl_back
 effect give @s resistance 1000 4 true
+play right
 gamemode survival @s
 until TITAN_SWEEP 400
 wait 15
@@ -64,7 +65,6 @@ wait 12
 watch 2
 shot wl_snatch
 until ward 100
-mash 60
 wait 12
 shot wl_sew
 wait 60

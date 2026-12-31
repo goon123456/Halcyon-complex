@@ -52,6 +52,7 @@ shot ll_call
 wait 100
 log
 effect give @s resistance 1000 4 true
+play right
 gamemode survival @s
 until TITAN_BITE 500
 wait 11
@@ -62,7 +63,6 @@ wait 12
 watch 2
 shot ll_snatch
 until litter 200
-mash 60
 wait 16
 shot ll_pull
 wait 60

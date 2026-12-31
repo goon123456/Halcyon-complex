@@ -286,6 +286,14 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         }
     }
 
+    /** Where to draw somebody's skin on something that has its own shape. */
+    static void drape(PlayerSkin skin, MultiBufferSource buffers, java.util.function.BiConsumer<VertexConsumer, java.util.function.UnaryOperator<Hide.Look>> draw) {
+        boolean pack = pack();
+        VertexConsumer out = pack ? cut(buffers.getBuffer(PACK.apply(skin.texture()))) : buffers.getBuffer(HIDE.apply(skin.texture()));
+        draw.accept(out, look -> pack ? plain(look) : look);
+        if (out instanceof Cut c) c.flush();
+    }
+
     private static void move(float[] rest, float[] to, Matrix4f m, Matrix3f n) {
         Vector3f p = new Vector3f();
         for (int i = 0; i < to.length / 6; i++) {

@@ -841,8 +841,7 @@ public class LongMan extends Titan {
                     setDeltaMovement(d.multiply(1, 0, 1).normalize().scale(Mth.clamp(d.horizontalDistance() * 0.22, 0.6, 1.15)).add(0, 0.30 + Mth.clamp(d.y, 0, 2) * 0.12, 0));
                 }
                 if (t > REAR && t < REAR + 14) for (ServerPlayer p : about(4, false)) if (p.getBoundingBox().intersects(getBoundingBox().inflate(0.35)) && loose(p)) {
-                    p.invulnerableTime = 0;
-                    boolean hit = p.hurt(damageSources().mobAttack(this), 5);
+                    boolean hit = wound(p, 5);
                     lungeIn = 50 + random.nextInt(20);
                     setDeltaMovement(Vec3.ZERO);
                     if (hit && p.isAlive()) {
