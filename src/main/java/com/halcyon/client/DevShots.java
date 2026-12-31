@@ -41,7 +41,9 @@ final class DevShots {
     private static String until;
     private static boolean shooting, using;
     private static String screen = "none";
-    private static int tracking, tracked;
+    private static int tracking, tracked, spinTicks;
+    private static float spinRight, spinUp;
+    private static long spun;
     private static String play = "off";
     private static int still;
     private static Vec3 froze = Vec3.ZERO;
@@ -58,6 +60,8 @@ final class DevShots {
         NeoForge.EVENT_BUS.addListener(DevShots::tick);
         NeoForge.EVENT_BUS.addListener(DevShots::frame);
         NeoForge.EVENT_BUS.addListener(DevShots::heard);
+        NeoForge.EVENT_BUS.addListener(DevShots::fired);
+        NeoForge.EVENT_BUS.addListener(DevShots::spin);
         net.minecraft.util.TimeSource.NanoTimeSource real = net.minecraft.Util.timeSource;
         net.minecraft.Util.timeSource = () -> film == null ? real.getAsLong() + ahead : filmed;
     }
@@ -139,6 +143,25 @@ final class DevShots {
         double right = flat || to.length() < 0.01 ? 0 : -to.normalize().dot(new net.minecraft.world.phys.Vec3(ear.getLeftVector()));
         heard.println(String.format(java.util.Locale.ROOT, "%d %s %.3f %.3f %.2f %.2f %d %s %d", frames, s.getSound().getLocation(), s.getVolume(), s.getPitch(), flat ? 0 : to.length(), right, s.getSound().getAttenuationDistance(), s.isLooping(), System.identityHashCode(s)));
         if (s.isLooping() || s instanceof net.minecraft.client.resources.sounds.TickableSoundInstance) synchronized (lasting) { lasting.add(s); }
+    }
+
+    /** The head turns with every picture, as with a mouse. */
+    private static void spin(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+        long now = net.minecraft.Util.getNanos();
+        float ticks = Math.min((now - spun) / 5e7f, 3);
+        spun = now;
+        var me = Minecraft.getInstance().player;
+        if (spinTicks <= 0 || me == null) return;
+        me.setYRot(me.getYRot() + spinRight * ticks);
+        me.setXRot(me.getXRot() - spinUp * ticks);
+    }
+
+    /** How far a bullet of a player leaves from where the barrel points and from where that player looks, in degrees, and from their eyes, in blocks. */
+    private static void fired(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide || !(event.getEntity() instanceof com.tacz.guns.entity.EntityKineticBullet b) || !(b.getOwner() instanceof net.minecraft.world.entity.player.Player p)) return;
+        double off = Math.toDegrees(Math.acos(Math.min(1, b.getDeltaMovement().normalize().dot(p.getLookAngle()))));
+        double wrong = Math.toDegrees(Math.acos(Math.min(1, b.getDeltaMovement().normalize().dot(com.halcyon.hunt.Barrel.turned(GunWeight.barrel(), p.getXRot(), p.getYRot())))));
+        Halcyon.LOGGER.info("CHECK bullet off barrel {} look {} from {} {}", String.format("%.3f", wrong), String.format("%.3f", off), String.format("%.3f", b.position().distanceTo(p.getEyePosition())), GunWeight.report());
     }
 
     /** Answers prompts through the real keyboard handler, so that the whole way there and back is checked. */
@@ -473,6 +496,7 @@ final class DevShots {
             mc.options.keyUse.setDown(--useTicks > 0);
             return;
         }
+        if (spinTicks > 0) spinTicks--;
         if (server.tickRateManager().isSprinting()) return; // "tick sprint N" has to get there first
         if (wait-- > 0) return;
         wait = 0;
@@ -587,6 +611,20 @@ final class DevShots {
                     mc.player.setYRot(mc.player.getYRot() + Float.parseFloat(w[1].split(" ")[0]));
                     mc.player.setXRot(Float.parseFloat(w[1].split(" ")[1]));
                 }
+                case "spin" -> { // spin RIGHT UP TICKS: turns the head by so many degrees a tick
+                    String[] by = w[1].split(" ");
+                    spinRight = Float.parseFloat(by[0]);
+                    spinUp = Float.parseFloat(by[1]);
+                    spinTicks = Integer.parseInt(by[2]);
+                }
+                case "gunweight" -> { // gunweight on|off|LABEL: how the gun is held, or whether it has any weight at all
+                    if (w[1].equals("on") || w[1].equals("off")) {
+                        ClientConfig.GUN_LIFT.set(w[1].equals("on"));
+                        ClientConfig.GUN_SWING.set(w[1].equals("on") ? 1.0 : 0.0);
+                    }
+                    Halcyon.LOGGER.info("CHECK gunweight {} {}", w[1], GunWeight.report());
+                }
+                case "sights" -> com.tacz.guns.client.input.AimKey.setControllerAimDown(w[1].equals("on")); // sights on|off: aims down them
                 case "key" -> { // key sneak|sprint|forward|use on|off
                     boolean on = w[1].endsWith(" on");
                     if (w[1].startsWith("use")) {
@@ -621,6 +659,32 @@ final class DevShots {
                     com.halcyon.entity.Surgeon.keep(server.getPlayerList().getPlayers().get(0).serverLevel(), new net.minecraft.core.BlockPos(Integer.parseInt(at[0]), Integer.parseInt(at[1]), Integer.parseInt(at[2])), net.minecraft.core.Direction.NORTH);
                 });
                 case "friend" -> server.execute(() -> friend(server, w[1])); // friend DX DZ: a second player, that far from the first. "friend say TEXT", "friend off"
+                case "touch" -> { // a real right click on whatever is under the crosshair, creatures too
+                    Halcyon.LOGGER.info("CHECK touch {}", mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? e.getEntity().getClass().getSimpleName() : mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? mc.level.getBlockState(b.getBlockPos()).toString() : "nothing");
+                    try {
+                        var use = Minecraft.class.getDeclaredMethod("startUseItem");
+                        use.setAccessible(true);
+                        use.invoke(mc);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
+                case "sluice" -> server.execute(() -> { // sluice N: stand in front of the Nth gate of the nearest Long Man and look at its wheel. "sluice shut": shut them all. "sluice" alone: how they are, and he, on the server
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    for (var m : me.serverLevel().getEntitiesOfClass(com.halcyon.entity.LongMan.class, me.getBoundingBox().inflate(60))) if (m.run() != null) {
+                        StringBuilder all = new StringBuilder();
+                        for (int g : m.run().gates) {
+                            if (w.length > 1 && w[1].equals("shut")) com.halcyon.deco.Mains.Sluice.set(me.serverLevel(), m.run().cells.get(g), true);
+                            all.append(' ').append(g).append(me.level().getBlockState(m.run().cells.get(g)).getValue(com.halcyon.deco.Mains.Sluice.SHUT) ? " shut" : " open");
+                        }
+                        Halcyon.LOGGER.info("CHECK sluices{} {} {}", all, m.state(), m.about());
+                        if (w.length < 2 || w[1].equals("shut")) continue;
+                        String[] n = w[1].split(" "); // "sluice N wheel": the coolant wheel of the stretch from there on
+                        var at = n.length > 1 ? m.wheel(me.serverLevel(), Integer.parseInt(n[0])) : m.run().cells.get(m.run().gates[Integer.parseInt(n[0])]);
+                        Vec3 out = Vec3.atLowerCornerOf(me.level().getBlockState(at).getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING).getNormal()), to = Vec3.atCenterOf(at).add(out.scale(1.9)).subtract(0, 1.5, 0);
+                        me.teleportTo(me.serverLevel(), to.x, to.y, to.z, (float) (net.minecraft.util.Mth.atan2(-out.z, -out.x) * net.minecraft.util.Mth.RAD_TO_DEG) - 90, 4);
+                    }
+                });
                 case "log" -> {
                     for (com.halcyon.entity.Clinger c : mc.level.getEntitiesOfClass(com.halcyon.entity.Clinger.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK clinger {} hp {} dist {} wet {}", c.state(), c.getHealth(), String.format("%.1f", c.distanceTo(mc.player)), c.isInWater());
@@ -715,6 +779,18 @@ final class DevShots {
                 case "hit" -> { // strikes what is looked at with what is in the hand
                     if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) mc.gameMode.attack(mc.player, hit.getEntity());
                     else Halcyon.LOGGER.info("CHECK hit nothing: {}", mc.hitResult == null ? null : mc.hitResult.getType());
+                }
+                case "strike" -> { // turns to the nearest creature within reach and strikes it, once the weapon is ready again. Says what it did
+                    double reach = mc.player.entityInteractionRange() + 0.5;
+                    mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(reach + 2)).stream()
+                            .filter(h -> h.isAlive() && h.getBoundingBox().distanceToSqr(mc.player.getEyePosition()) < reach * reach)
+                            .min(java.util.Comparator.comparingDouble(h -> h.distanceTo(mc.player))).ifPresent(h -> {
+                                if (mc.player.getAttackStrengthScale(0) < 0.95f) return;
+                                mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h.getBoundingBox().getCenter());
+                                mc.gameMode.attack(mc.player, h);
+                                mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                                Halcyon.LOGGER.info("CHECK strike {} hp {} with {}", h.getType().toShortString(), String.format("%.1f", h.getHealth()), mc.player.getMainHandItem().getItem());
+                            });
                 }
                 case "dig" -> { // tries to break what is looked at, the way a player who has dug long enough does
                     net.minecraft.core.BlockPos at = ((net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false)).getBlockPos();

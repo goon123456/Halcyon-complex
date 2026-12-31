@@ -41,7 +41,7 @@ import net.minecraft.world.phys.Vec3;
  * off it, and they crawl back and are sewn on again unless somebody finishes them. Without them there is not much to it.
  */
 public class Ward extends Walker {
-    public enum State { BEDS, RISE, HUNT, SWEEP, SLAM, SNATCH, SEW, HURL, GATHER, KNEEL }
+    public enum State { BEDS, RISE, HUNT, SWEEP, SLAM, SNATCH, SEW, HURL, GATHER, KNEEL, CHARGE, ROUSE }
 
     /** Where one of them goes: the bone, the place, which way their head points and which way they look. By art/creatures/slots.py. */
     public record Slot(String bone, float x, float y, float z, float ux, float uy, float uz, float nx, float ny, float nz) {}
@@ -60,17 +60,22 @@ public class Ward extends Walker {
             new Slot("thigh_l", 0.77f, 1.75f, 0.36f, 0.08f, 1.00f, 0.05f, 0.85f, -0.09f, 0.52f),
             new Slot("thigh_r", -0.85f, 1.77f, 0.42f, -0.14f, -0.99f, 0.09f, -0.82f, 0.17f, 0.55f)};
     // the same as in art/creatures/ward.py
-    public static final int RISING = 90, SWEEPS = 32, SWUNG = 16, SLAMS = 40, LANDS = 20, SNATCHES = 26, GRABBED = 14, GATHERS = 60;
-    private static final int KNEELS = 130, ALL = (1 << SLOTS.length) - 1;
+    public static final int RISING = 90, SWEEPS = 32, SWUNG = 16, SLAMS = 40, LANDS = 20, SNATCHES = 26, GRABBED = 14, GATHERS = 60, RUNS = 20;
+    private static final int KNEELS = 70, CRASHED = 34, ROUSES = 56, ALL = (1 << SLOTS.length) - 1;
     /** What one of them is worth to it, and what it takes to get one off. */
-    private static final float EACH = 90, HOLDS = 62;
+    private static final float EACH = 40, HOLDS = 70;
+    /** At these parts of its health it stops, and gets worse. It cannot be shot past one of them. */
+    private static final float[] TURNS = {0.67f, 0.34f, 0};
     public static final ResourceKey<DamageType> SEWN = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("sewn"));
     private static final EntityDataAccessor<Integer> ON = SynchedEntityData.defineId(Ward.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> FACES = SynchedEntityData.defineId(Ward.class, EntityDataSerializers.COMPOUND_TAG);
 
     private final float[] pulled = new float[SLOTS.length];
-    private int aimed = -1, attackIn = 40, hurlIn = 120, snatchIn = 100, sew, low;
+    private int aimed = -1, attackIn = 40, hurlIn = 90, snatchIn = 90, chargeIn = 60, low, stage, crowd = 1, combo, volley, down = KNEELS, waited, alone, until;
     private boolean knelt;
+    @Nullable private UUID chosen;
+    private Vec3 way = Vec3.ZERO;
+    private final java.util.Set<UUID> run = new java.util.HashSet<>();
     /** Only used on the client: the beds, while there still are any. */
     public List<BlockPos> clientBeds = new ArrayList<>();
     public final List<net.minecraft.core.Direction> clientFacing = new ArrayList<>();
@@ -81,7 +86,7 @@ public class Ward extends Walker {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 2600).add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.ATTACK_DAMAGE, 11)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 4200).add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.ATTACK_DAMAGE, 18)
                 .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1).add(Attributes.STEP_HEIGHT, 1.1);
     }
 
@@ -141,10 +146,11 @@ public class Ward extends Walker {
         super.readAdditionalSaveData(tag);
         if (tag.contains("On")) entityData.set(ON, tag.getInt("On"));
         entityData.set(FACES, tag.getCompound("Kept").copy());
+        while (stage < 2 && getHealth() <= getMaxHealth() * TURNS[stage]) stage++;
         if (tag.getBoolean("Up")) enter(State.HUNT);
     }
 
-    @Override public String about() { return "on " + on() + " faces " + faces().size(); }
+    @Override public String about() { return "stage " + stage + " crowd " + crowd + " on " + on() + " faces " + faces().size(); }
 
     /** How much lower it is than when it stands. */
     private float sunk() {
@@ -209,6 +215,7 @@ public class Ward extends Walker {
         if (attackIn > 0) attackIn--;
         if (hurlIn > 0) hurlIn--;
         if (snatchIn > 0) snatchIn--;
+        if (chargeIn > 0) chargeIn--;
         State state = state();
         if (state == State.BEDS) {
             halt();
@@ -220,48 +227,52 @@ public class Ward extends Walker {
             return;
         }
         if (tickCount % 90 == 0 && state != State.RISE) sound(getEyePosition(), ModSounds.WARD_BREATHE.get(), 2, 0.9f);
-        ServerPlayer target = quarry(44);
+        if (tickCount % 20 == 0) company();
+        ServerPlayer target = state == State.CHARGE ? null : choose();
         switch (state) {
             case RISE -> rise(level, t);
             case HUNT -> hunt(target);
             case SWEEP -> {
                 halt();
-                if (target != null && t < SWUNG - 4) face(target.position(), 7);
+                if (target != null && t < SWUNG - 4) face(target.position(), 9);
+                if (t > 5 && t < SWUNG) reach(target, 0.17);
                 if (t == SWUNG - 6) sound(local(1, 2, 1), ModSounds.WARD_SWING.get(), 2.4f, 1);
-                if (t == SWUNG || t == SWUNG + 2) beat(local(t == SWUNG ? 0.9 : -0.7, 1.2, 2.1), 1.7, 11, 1.1, 0.35);
-                if (t >= SWEEPS) rest(24);
+                if (t == SWUNG || t == SWUNG + 2) beat(local(t == SWUNG ? 0.9 : -0.7, 1.2, 2.1), 1.8, 18, 1.1, 0.35);
+                if (t >= SWEEPS) again(target, 16);
             }
             case SLAM -> {
                 halt();
-                if (target != null && t < LANDS - 6) face(target.position(), 5);
+                if (target != null && t < LANDS - 6) face(target.position(), 7);
+                if (t > 6 && t < LANDS - 2) reach(target, 0.15);
                 if (t == LANDS - 8) sound(local(0, 3, 1), ModSounds.WARD_SWING.get(), 2.4f, 0.75f);
                 if (t == LANDS) {
                     Vec3 at = local(0, 0.2, 2.1);
                     sound(at, ModSounds.WARD_SLAM.get(), 4, 1);
                     level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(at).below())), at.x, at.y, at.z, 70, 1.5, 0.1, 1.5, 0.15);
-                    beat(at, 2.2, 15, 0.8, 0.5);
-                    for (ServerPlayer p : about(7.5, false)) if (p.onGround() && p.position().distanceTo(at) > 2.2 && p.position().distanceTo(at) < 5.5) { // the floor jumps under everybody else
-                        p.hurt(damageSources().mobAttack(this), 4);
+                    beat(at, 2.3, 26, 0.8, 0.5);
+                    for (ServerPlayer p : about(7.5, false)) if (p.onGround() && p.position().distanceTo(at) > 2.2 && p.position().distanceTo(at) < 6) { // the floor jumps under everybody else
+                        wound(p, 8);
                         fling(p, p.position().subtract(at).multiply(1, 0, 1).normalize().scale(0.45).add(0, 0.42, 0));
                     }
                 }
-                if (t >= SLAMS) rest(30);
+                if (t >= SLAMS) again(target, 18);
             }
             case SNATCH -> {
                 halt();
-                if (target != null && t < GRABBED - 3) face(target.position(), 9);
+                if (target != null && t < GRABBED - 3) face(target.position(), 11);
+                if (t > 4 && t < GRABBED) reach(target, 0.2);
                 if (t == 3) sound(local(0, 2, 1), ModSounds.WARD_SWING.get(), 2, 1.25f);
                 if (t == GRABBED || t == GRABBED + 1) {
                     ServerPlayer p = catching(local(0, 1.2, 2.0), 1.25);
                     if (p != null) {
-                        if (wound(p, 4) && p.isAlive()) {
+                        if (wound(p, 7) && p.isAlive()) {
                             enter(State.SEW);
                             seize(p, "ward");
                             return;
                         }
                     }
                 }
-                if (t >= SNATCHES) rest(26);
+                if (t >= SNATCHES) rest(14);
             }
             case SEW -> {
                 halt();
@@ -271,7 +282,7 @@ public class Ward extends Walker {
                     if (t % 15 == 8) {
                         sound(p.getEyePosition(), ModSounds.WARD_STITCH.get(), 1.5f, 1);
                         p.invulnerableTime = 0;
-                        p.hurt(damageSources().mobAttack(this), 1);
+                        p.hurt(damageSources().mobAttack(this), 3);
                         if (!p.isAlive()) {
                             Ending.begin(Ending.Kind.SEWN, this, p);
                             keepFace(p.getUUID());
@@ -282,15 +293,15 @@ public class Ward extends Walker {
                         }
                     }
                 }
-                int how = struggle(66);
+                int how = struggle(60);
                 if (how == 0) return;
-                snatchIn = 200 + random.nextInt(120);
+                snatchIn = 130 + random.nextInt(80);
                 enter(State.HUNT);
-                attackIn = 34;
+                attackIn = 26;
                 if (p == null) return;
                 if (how > 0) {
                     fling(p, Vec3.directionFromRotation(0, getYRot()).scale(0.75).add(0, 0.2, 0));
-                    p.hurt(damageSources().mobAttack(this), 3);
+                    p.hurt(damageSources().mobAttack(this), 6);
                 } else if (finish(p, SEWN, Ending.Kind.SEWN)) {
                     keepFace(p.getUUID());
                     attackIn = Ending.Kind.SEWN.length;
@@ -298,13 +309,30 @@ public class Ward extends Walker {
             }
             case HURL -> {
                 halt();
-                if (target != null) face(target.position(), 8);
+                if (target != null) face(target.position(), 14);
                 if (t == 4) sound(local(1, 1, 1), ModSounds.WARD_SWING.get(), 2, 0.9f);
                 if (t == SWUNG && target != null) {
                     Vec3 to = com.halcyon.hunt.Pursuit.ahead(target, 10).add(0, 0.6, 0), from = local(1.0, 2.7, 1.6);
                     Hurled.at(level, this, from, to, Mth.clamp((int) (from.distanceTo(to) * 1.25), 9, 26));
                 }
-                if (t >= SWEEPS) rest(20);
+                if (t < SWUNG + 8) return;
+                if (volley > 0) { // and another one, for somebody else
+                    volley--;
+                    List<ServerPlayer> all = about(44, true);
+                    if (!all.isEmpty()) follow(all.get(random.nextInt(all.size())));
+                    enter(State.GATHER);
+                    enter(State.HURL);
+                } else if (t >= SWEEPS) rest(12);
+            }
+            case CHARGE -> charge(level, t);
+            case ROUSE -> {
+                halt();
+                if (t == 2) sound(getEyePosition(), ModSounds.WARD_CALL.get(), 6, 0.72f);
+                if (t == 12) rouse(level);
+                if (t >= ROUSES) {
+                    chargeIn = 0;
+                    rest(0);
+                }
             }
             case GATHER -> {
                 halt();
@@ -314,8 +342,9 @@ public class Ward extends Walker {
             case KNEEL -> {
                 halt();
                 if (t % 40 == 20) sound(getEyePosition(), ModSounds.WARD_HURT.get(), 2, 0.8f);
-                if (t < KNEELS) return;
-                enter(State.GATHER);
+                if (t < down) return;
+                if (down == KNEELS) enter(State.GATHER);
+                else rest(8);
             }
             default -> {}
         }
@@ -323,7 +352,115 @@ public class Ward extends Walker {
 
     private void rest(int ticks) {
         enter(State.HUNT);
-        attackIn = ticks - (getHealth() < getMaxHealth() * 0.5f ? 10 : 0);
+        attackIn = Math.max(0, ticks - 5 * stage);
+        waited = 0;
+    }
+
+    /** One blow is not always all of it. */
+    private void again(@Nullable ServerPlayer target, int ticks) {
+        if (combo < stage && target != null && target.distanceTo(this) < 5.2 && random.nextInt(10) < 7) {
+            combo++;
+            State now = state();
+            enter(State.HUNT);
+            enter(now == State.SWEEP && random.nextBoolean() ? State.SLAM : snatchIn == 0 && loose(target) ? State.SNATCH : State.SWEEP);
+            return;
+        }
+        combo = 0;
+        rest(ticks);
+    }
+
+    /** It leans into a blow by a step or two. */
+    private void reach(@Nullable ServerPlayer target, double step) {
+        if (target == null || target.position().subtract(position()).horizontalDistance() < 2.5) return;
+        Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(step);
+        setDeltaMovement(ahead.x, getDeltaMovement().y, ahead.z);
+    }
+
+    // ------------------------------------------------------------------ how many there are, and which of them
+
+    public int stage() {
+        return stage;
+    }
+
+    /** Counts who has come. When nobody can be seen for long enough, it mends as far as it can. */
+    private void company() {
+        crowd = Mth.clamp(about(48, false).size(), 1, 4);
+        alone = about(48, true).isEmpty() ? alone + 1 : 0;
+        if (alone > 10 && getHealth() < top()) setHealth(Math.min(top(), getHealth() + 60));
+    }
+
+    private float top() {
+        return stage == 0 ? getMaxHealth() : getMaxHealth() * TURNS[stage - 1];
+    }
+
+    private void follow(ServerPlayer p) {
+        chosen = p.getUUID();
+        until = tickCount + 90 + random.nextInt(80);
+        setTarget(p);
+    }
+
+    /** Not always the nearest, or the others could stand at the far end and shoot in peace. */
+    @Nullable
+    private ServerPlayer choose() {
+        if (tickCount < until && chosen != null && level().getPlayerByUUID(chosen) instanceof ServerPlayer p && prey(p) && p.distanceTo(this) < 44) return p;
+        List<ServerPlayer> all = about(44, true);
+        if (all.size() > 1) {
+            follow(all.get(random.nextInt(all.size())));
+            return all.stream().filter(p -> p.getUUID().equals(chosen)).findFirst().orElse(null);
+        }
+        return quarry(44);
+    }
+
+    // ------------------------------------------------------------------ the length of the hall
+
+    private void charge(ServerLevel level, int t) {
+        ServerPlayer target = choose();
+        if (t < RUNS) {
+            halt();
+            if (t == 2) sound(getEyePosition(), ModSounds.WARD_CALL.get(), 4, 1.15f);
+            if (target != null) face(target.position(), 13);
+            way = Vec3.directionFromRotation(0, getYRot());
+            run.clear();
+            return;
+        }
+        double speed = 0.62 + 0.06 * stage;
+        setDeltaMovement(way.x * speed, getDeltaMovement().y, way.z * speed);
+        if (t % 4 == 0) sound(position(), ModSounds.WARD_STEP.get(), 3, 1.15f);
+        for (ServerPlayer p : about(6, false)) if (!run.contains(p.getUUID()) && p != held && box(0, 1.4, 0.9, 3.6, 3).intersects(p.getBoundingBox())) {
+            run.add(p.getUUID());
+            if (!wound(p, 22)) continue;
+            Vec3 side = new Vec3(-way.z, 0, way.x);
+            fling(p, way.scale(1.1).add(side.scale(p.position().subtract(position()).dot(side) < 0 ? -0.6 : 0.6)).add(0, 0.5, 0));
+            sound(p.position(), ModSounds.GORE_CRUNCH.get(), 1.5f, 0.8f);
+        }
+        if (t > RUNS + 3 && horizontalCollision) { // that is a wall
+            setDeltaMovement(Vec3.ZERO);
+            sound(position().add(0, 2, 0), ModSounds.WARD_SLAM.get(), 4, 0.8f);
+            down = CRASHED;
+            enter(State.KNEEL);
+        } else if (t > RUNS + 44 || target != null && target.position().subtract(position()).dot(way) < -4) rest(10);
+    }
+
+    // ------------------------------------------------------------------ every third of it
+
+    private void turn() {
+        stage++;
+        combo = volley = 0;
+        if (held != null) release();
+        enter(State.ROUSE);
+        Halcyon.LOGGER.info("CHECK ward turns, stage {}, crowd {}, health {}", stage, crowd, getHealth());
+    }
+
+    /** Whoever hangs on it is thrown off it, and more of them fall out of it, and these are not going back. */
+    private void rouse(ServerLevel level) {
+        sound(position().add(0, 2, 0), ModSounds.WARD_RIP.get(), 4, 0.8f);
+        for (ServerPlayer p : about(5.5, false)) if (wound(p, 8)) fling(p, p.position().subtract(position()).multiply(1, 0, 1).normalize().scale(1.2).add(0, 0.45, 0));
+        int n = 1 + stage + crowd;
+        for (int i = 0; i < n; i++) {
+            Vec3 out = new Vec3(0, 0, 1).yRot((i + random.nextFloat() * 0.5f) * Mth.TWO_PI / n), at = position().add(out.scale(1.3)).add(0, 2.2, 0);
+            Patient.off(level, this, at, out).hungry();
+            Blood.burst(level, at, out.scale(0.5).add(0, 0.3, 0), 16, Blood.Kind.RED);
+        }
     }
 
     private void rise(ServerLevel level, int t) {
@@ -341,52 +478,58 @@ public class Ward extends Walker {
     }
 
     private void hunt(@Nullable ServerPlayer target) {
-        boolean angry = getHealth() < getMaxHealth() * 0.5f;
         if (attackIn > 200) { // it is busy with somebody
             halt();
             return;
         }
         long loose = level().getEntitiesOfClass(Patient.class, getBoundingBox().inflate(24), p -> p.isAlive() && getUUID().equals(p.owner)).size();
-        if (attackIn == 0 && loose >= 4 && tickCount - low > 340) {
+        if (attackIn == 0 && loose >= 5 && tickCount - low > 500) {
             low = tickCount;
             enter(State.GATHER);
             return;
         }
         if (target == null) {
-            if (place != null && position().distanceTo(Vec3.atBottomCenterOf(place)) > 2) go(Vec3.atBottomCenterOf(place), 2.2, 4);
+            if (place != null && position().distanceTo(Vec3.atBottomCenterOf(place)) > 2) go(Vec3.atBottomCenterOf(place), 3.2, 5);
             else halt();
             return;
         }
         double d = target.position().subtract(position()).horizontalDistance();
         float off = Mth.degreesDifferenceAbs(getYRot(), yaw(target.position().subtract(position())));
-        boolean level_ = Math.abs(target.getY() - getY()) < 2.4;
-        if (attackIn == 0 && off < 34) {
-            if (level_ && d < 3.5 && snatchIn == 0 && loose(target)) {
+        boolean level_ = Math.abs(target.getY() - getY()) < 2.4, seen = tickCount % 5 == 0 && sees(target);
+        waited++;
+        if (attackIn == 0 && off < 40) {
+            if (level_ && d < 4.4 && snatchIn == 0 && loose(target)) {
                 enter(State.SNATCH);
                 return;
             }
-            if (level_ && d < 3.9) {
+            if (level_ && d < 4.8) {
                 enter(random.nextInt(5) < 3 ? State.SWEEP : State.SLAM);
                 return;
             }
-            if (hurlIn == 0 && d > 7 && sees(target)) {
-                hurlIn = angry ? 90 : 150;
+            if (chargeIn == 0 && level_ && d > 6 && seen) {
+                chargeIn = 190 - 45 * stage + random.nextInt(50);
+                enter(State.CHARGE);
+                return;
+            }
+            if ((hurlIn == 0 && d > 6 || waited > 90) && seen) { // also for whoever stands where it does not fit
+                hurlIn = 110 - 25 * stage;
+                volley = stage;
                 enter(State.HURL);
                 return;
             }
         }
-        if (d > 2.6) go(target.position(), angry ? 5.0 : d > 11 ? 4.2 : 3.1, angry ? 7 : 5);
+        if (d > 2.6) go(target.position(), (d > 9 ? 6 : 4.7) + 0.6 * stage, 8 + stage);
         else {
             halt();
-            face(target.position(), 6);
+            face(target.position(), 9);
         }
-        if (tickCount % (angry ? 10 : 15) == 0) sound(position(), ModSounds.WARD_STEP.get(), 2.2f, angry ? 1.08f : 1);
+        if (tickCount % (d > 9 || stage > 0 ? 8 : 11) == 0) sound(position(), ModSounds.WARD_STEP.get(), 2.2f, stage > 0 ? 1.08f : 1);
     }
 
     // ------------------------------------------------------------------ who is on it
 
     public boolean calls() {
-        return state() == State.GATHER || state() == State.KNEEL && stateTicks > KNEELS - 30;
+        return state() == State.GATHER || state() == State.KNEEL && down == KNEELS && stateTicks > KNEELS - 30;
     }
 
     /** Somebody has crawled all the way back. */
@@ -395,7 +538,7 @@ public class Ward extends Walker {
         for (int k = 0, i = random.nextInt(SLOTS.length); k < SLOTS.length; k++, i = (i + 1) % SLOTS.length) if (!on(i)) {
             pulled[i] = 0;
             entityData.set(ON, entityData.get(ON) | 1 << i);
-            heal(EACH);
+            setHealth(Math.max(getHealth(), Math.min(top(), getHealth() + EACH)));
             sound(slotAt(i), ModSounds.WARD_STITCH.get(), 2.2f, 0.9f);
             Halcyon.LOGGER.info("CHECK ward has {} back, {} on", i, on());
             p.discard();
@@ -413,15 +556,26 @@ public class Ward extends Walker {
         Patient.off(level, this, at.add(out.scale(0.5)), out.add(way.scale(-0.3)).normalize());
         Blood.burst(level, at, out.scale(0.6).add(0, 0.2, 0), 22, Blood.Kind.RED);
         sound(at, ModSounds.WARD_RIP.get(), 3, 1);
-        float left = Math.max(1, getHealth() - EACH);
+        float left = Math.max(bottom(), getHealth() - EACH);
         setHealth(left);
         Halcyon.LOGGER.info("CHECK ward loses {}, {} on, health {}", slot, on(), left);
         if (on() > 5) knelt = false;
-        else if (!knelt && state() != State.SEW && state() != State.RISE) {
+        else if (!knelt && state() != State.SEW && state() != State.RISE && state() != State.ROUSE && !done()) {
             knelt = true;
+            down = KNEELS;
             enter(State.KNEEL);
             sound(getEyePosition(), ModSounds.WARD_HURT.get(), 4, 0.7f);
         }
+    }
+
+    /** It cannot have less than this yet. */
+    private float bottom() {
+        return Math.max(1, getMaxHealth() * TURNS[stage]);
+    }
+
+    /** That was the last of this third. */
+    private boolean done() {
+        return stage < 2 && getHealth() <= bottom() + 0.5f;
     }
 
     /** For the command: whoever is left on it first. */
@@ -441,8 +595,9 @@ public class Ward extends Walker {
         aimed = first(from, dir, at, 0.62);
         Vec3 where = aimed >= 0 ? at.get(aimed) : from.add(dir.scale(Math.max(0, local(0, 2.6 - sunk(), 0).subtract(from).dot(dir) - 0.5)));
         Blood.aim(this, where, from, dir, aimed >= 0 ? 1.2f : 0.7f);
-        if (aimed >= 0) return 0.6f;
-        return state() == State.KNEEL ? 1.7f : on() == 0 ? 1.3f : 0.5f;
+        if (state() == State.ROUSE) return 0.15f;
+        if (state() == State.KNEEL) return 1.2f;
+        return aimed >= 0 ? 0.6f : on() == 0 ? 1 : 0.35f;
     }
 
     @Override
@@ -450,15 +605,21 @@ public class Ward extends Walker {
         int slot = aimed;
         aimed = -1;
         if (state() == State.BEDS && !level().isClientSide && source.getEntity() instanceof LivingEntity by) wake(by);
+        boolean all = source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+        if (!level().isClientSide && !all) {
+            amount /= 1 + 0.5f * (crowd - 1); // it is as much work for each of four as for one
+            if (stage < 2) amount = Math.min(amount, Math.max(0.01f, getHealth() - bottom()));
+        }
         if (!super.hurt(source, amount)) return false;
         if (level().isClientSide || !isAlive() || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
         Vec3 way = source.getEntity() == null ? Vec3.ZERO : position().subtract(source.getEntity().position()).normalize();
         if (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
-            for (int i = 0, n = 0; i < SLOTS.length && n < amount / 14; i++) if (on(i)) {
+            for (int i = 0, n = 0; i < SLOTS.length && n < Math.min(4, amount / 14); i++) if (on(i)) {
                 tear(i, way);
                 n++;
             }
         } else if (slot >= 0 && on(slot) && (pulled[slot] += amount) > HOLDS) tear(slot, way);
+        if (done() && state() != State.RISE && state() != State.BEDS) turn();
         return true;
     }
 

@@ -80,6 +80,7 @@ public class Halcyon {
     public static final boolean CHECKING = System.getProperty("halcyon.shots") != null;
 
     public Halcyon(IEventBus modBus, ModContainer container) {
+        if (CHECKING) com.halcyon.hunt.Barrel.check();
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ModEntities.ENTITIES.register(modBus);
         ModEffects.EFFECTS.register(modBus);
@@ -336,6 +337,7 @@ public class Halcyon {
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);
         registrar.playToServer(FlashlightPayload.TYPE, FlashlightPayload.CODEC, FlashlightItem::onKey);
+        registrar.playToServer(com.halcyon.network.BarrelPayload.TYPE, com.halcyon.network.BarrelPayload.CODEC, com.halcyon.hunt.Barrel::onPayload);
         registrar.playToServer(RadioPayload.TYPE, RadioPayload.CODEC, Radios::onKey);
     }
 }

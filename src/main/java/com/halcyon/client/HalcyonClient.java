@@ -224,6 +224,11 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Gut::onPlayer);
         NeoForge.EVENT_BUS.addListener(Gut::onName);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Goop::onHand);
+        NeoForge.EVENT_BUS.addListener(GunWeight::onTick);
+        NeoForge.EVENT_BUS.addListener(GunWeight::onShoot);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, GunWeight::onFov);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, GunWeight::beforeCrosshair);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, true, GunWeight::afterCrosshair);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Stall::onHand);
         NeoForge.EVENT_BUS.addListener(Goop::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Stall::onButton);
