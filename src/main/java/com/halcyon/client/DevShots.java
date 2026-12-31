@@ -773,6 +773,18 @@ final class DevShots {
                     if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) mc.gameMode.attack(mc.player, hit.getEntity());
                     else Halcyon.LOGGER.info("CHECK hit nothing: {}", mc.hitResult == null ? null : mc.hitResult.getType());
                 }
+                case "strike" -> { // turns to the nearest creature within reach and strikes it, once the weapon is ready again. Says what it did
+                    double reach = mc.player.entityInteractionRange() + 0.5;
+                    mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(reach + 2)).stream()
+                            .filter(h -> h.isAlive() && h.getBoundingBox().distanceToSqr(mc.player.getEyePosition()) < reach * reach)
+                            .min(java.util.Comparator.comparingDouble(h -> h.distanceTo(mc.player))).ifPresent(h -> {
+                                if (mc.player.getAttackStrengthScale(0) < 0.95f) return;
+                                mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h.getBoundingBox().getCenter());
+                                mc.gameMode.attack(mc.player, h);
+                                mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                                Halcyon.LOGGER.info("CHECK strike {} hp {} with {}", h.getType().toShortString(), String.format("%.1f", h.getHealth()), mc.player.getMainHandItem().getItem());
+                            });
+                }
                 case "dig" -> { // tries to break what is looked at, the way a player who has dug long enough does
                     net.minecraft.core.BlockPos at = ((net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false)).getBlockPos();
                     server.execute(() -> {
