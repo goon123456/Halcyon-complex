@@ -1,4 +1,4 @@
-# The game draws creatures its own way for thermal goggles and shader packs, and asks for the .png that the build made into a .jpg. No purple and black squares.
+# The game draws creatures its own way for thermal goggles and shader packs, and asks for the .png that the build made into a .jpg. No purple and black squares. Needs -Pfracture.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
