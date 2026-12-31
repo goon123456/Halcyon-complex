@@ -126,7 +126,7 @@ public final class Deep {
         Canvas c = new Canvas(WIDE, 13, LONG, 14, r);
         c.ways.add(new Canvas.Way(SOUTH, MID));
         c.shell(HALL);
-        BlockState rock = Blocks.BLACK_CONCRETE.defaultBlockState(), rough = Blocks.BLACKSTONE.defaultBlockState();
+        BlockState rock = ModBlocks.ABYSS_ROCK.get().defaultBlockState(), rough = rock; // nothing a lamp could pick out
         // all of it solid, and black round the hole
         for (int z = 0; z < LONG; z++) for (int x = -1; x <= WIDE; x++) for (int y = -14; y <= 13; y++) {
             boolean black = z >= GAP_FROM - 4 && z <= GAP_TO + 4;
