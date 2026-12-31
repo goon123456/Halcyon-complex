@@ -586,7 +586,7 @@ public final class Lifts extends SavedData {
         for (ServerPlayer player : players(car)) {
             Seat sat = Seat.of(player);
             if (sat != null) { sat.lock(true); continue; }
-            if (player.isPassenger() || !car.inside().contains(player.position()) || free.isEmpty()) continue;
+            if (player.isPassenger() || com.halcyon.hunt.Down.held(player) != null || !car.inside().contains(player.position()) || free.isEmpty()) continue;
             int[] best = free.stream().min(Comparator.comparingDouble(s -> car.at(s[0], 0, s[1]).distToCenterSqr(player.position()))).get();
             free.remove(best);
             Seat.sit(player, LiftSeat.spot(car.at(best[0], 0, best[1]), car.seatFacing(best)), car.seatFacing(best).toYRot(), true);

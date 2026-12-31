@@ -551,6 +551,11 @@
           "type": "minecraft:item",
           "name": "halcyon:solvent",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:trauma_kit",
+          "weight": 1
         }
       ]
     }

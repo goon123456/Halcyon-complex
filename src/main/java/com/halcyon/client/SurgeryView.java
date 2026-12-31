@@ -2,8 +2,12 @@ package com.halcyon.client;
 
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Bound;
+import com.halcyon.entity.Fallen;
 import com.halcyon.entity.Surgery;
+import com.halcyon.hunt.Down;
 import com.halcyon.network.SurgeryPayload;
+import com.halcyon.registry.ModAttachments;
+import com.halcyon.registry.ModSounds;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import javax.annotation.Nullable;
@@ -48,6 +52,8 @@ public final class SurgeryView {
     private static float bent, nap = 5, napping;
     private static float fromYaw, fromPitch;
     private static long last;
+    private static boolean slung;
+    private static int beat;
 
     private SurgeryView() {}
 
@@ -102,18 +108,45 @@ public final class SurgeryView {
         return me != null && me.isAlive() && me.getVehicle() instanceof Surgery s ? s : null;
     }
 
+    /** They are down, and nobody has them on a table yet. */
+    @Nullable
+    private static Fallen fallen() {
+        LocalPlayer me = Minecraft.getInstance().player;
+        return me != null && me.isAlive() && me.getVehicle() instanceof Fallen f ? f : null;
+    }
+
+    /** What is left in them while they are down, 0 to 1. */
+    private static float blood(LocalPlayer me) {
+        return Mth.clamp(me.getData(ModAttachments.BLEEDING) / (float) Down.full(), 0, 1);
+    }
+
+    /** What it is to lie there: their own heart, slower and slower, and the floor going by. */
+    private static void lie(Minecraft mc) {
+        Fallen f = fallen();
+        boolean up = f != null && f.lifted();
+        if (up && !slung) look(mc.player, Vec3.directionFromRotation(35, f.holder().yBodyRot + 180)); // down their back
+        else if (!up && slung && f != null) look(mc.player, Vec3.directionFromRotation(-35, f.getYRot()));
+        slung = up;
+        if (f == null || mc.isPaused()) return;
+        if (--beat > 0) return;
+        float left = blood(mc.player);
+        beat = 16 + (int) (18 * (1 - left));
+        mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(ModSounds.HEARTBEAT.get(), 0.75f + 0.15f * left, 0.35f + 0.5f * (1 - left)));
+    }
+
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (hand != null && (mc.player == null || !mc.player.isAlive() || hand.on.isRemoved() || hand.on.occupant() == null || LastMoments.dying())) hand = null;
         if (hand != null) hand.tick();
+        if (mc.player != null) lie(mc);
         Bound in = Bound.of(mc.player);
         boolean down = in instanceof Surgery x && x.behind();
-        if (in != null && in.lying() && (in != on || down != face)) look(mc.player, down ? Vec3.directionFromRotation(48, in.getYRot() + 180) : Vec3.directionFromRotation(38, in.getYRot())); // down along themselves, or at the floor
+        if (in != null && in.lying() && (in != on || down != face)) look(mc.player, down ? Vec3.directionFromRotation(48, in.getYRot() + 180) : Vec3.directionFromRotation(in instanceof Fallen ? 12 : 38, in.getYRot())); // down along themselves, or at the floor
         face = down;
         on = in != null && in.lying() ? in : null;
         Surgery s = lies();
         boolean use = mc.options.keyUse.isDown() && mc.screen == null;
-        if (s != null && hand == null && use && !held && s.tickCount > 12) PacketDistributor.sendToServer(new SurgeryPayload(s.getId(), SurgeryPayload.Act.TAKE_UP, 0));
+        if (s != null && !s.wound() && hand == null && use && !held && s.tickCount > 12) PacketDistributor.sendToServer(new SurgeryPayload(s.getId(), SurgeryPayload.Act.TAKE_UP, 0));
         held = use;
     }
 
@@ -206,7 +239,7 @@ public final class SurgeryView {
     }
 
     static void onLayer(RenderGuiLayerEvent.Pre event) {
-        if (hand == null && lies() == null || event.getName().equals(VanillaGuiLayers.CHAT) || event.getName().equals(VanillaGuiLayers.DEBUG_OVERLAY)) return;
+        if (hand == null && lies() == null && fallen() == null || event.getName().equals(VanillaGuiLayers.CHAT) || event.getName().equals(VanillaGuiLayers.DEBUG_OVERLAY)) return;
         event.setCanceled(true);
     }
 
@@ -214,6 +247,7 @@ public final class SurgeryView {
 
     /** Whoever is open sees little, and whoever does it themselves even less: all of it is soft, the wound and the tool too, and they keep fading. */
     static void onGui(RenderGuiEvent.Pre event) {
+        if (fallen() != null && !LastMoments.dying()) fading(event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(false));
         Surgery s = lies();
         if (s == null || LastMoments.dying()) return;
         GuiGraphics g = event.getGuiGraphics();
@@ -242,6 +276,23 @@ public final class SurgeryView {
             g.fill(0, h - e, w, h, a);
         }
         g.fill(0, 0, w, h, (int) (170 * low * low * (0.75f + 0.25f * Mth.sin(t * 0.2f))) << 24 | 0x080000);
+    }
+
+    /** Whoever is down sees worse as it runs out of them, a little at every beat, and in the end only the middle. */
+    private static void fading(GuiGraphics g, float partial) {
+        LocalPlayer me = Minecraft.getInstance().player;
+        float low = 1 - blood(me), t = me.tickCount + partial, pulse = 0.5f + 0.5f * Mth.sin(t * 0.09f);
+        int w = g.guiWidth(), h = g.guiHeight();
+        blur(g, 1.2f + 5 * low * low + (1 + 2 * low) * pulse, partial);
+        g.fill(0, 0, w, h, (int) (200 * low * low * (0.7f + 0.3f * pulse)) << 24 | 0x080000);
+        int deep = (int) (h * (0.16f + 0.30f * low));
+        for (int i = 0; i < 24; i++) { // from the edges
+            int a = (int) (Math.min(1, 0.35f + 0.65f * low) * 38 * (1 - i / 24f)) << 24, e = deep * (i + 1) / 24, s = e * w / Math.max(1, h);
+            g.fill(0, 0, w, e, a);
+            g.fill(0, h - e, w, h, a);
+            g.fill(0, e, s, h - e, a);
+            g.fill(w - s, e, w, h - e, a);
+        }
     }
 
     /** Round, on an arm that does not hold quite still. Nothing but the glass shows anything. */

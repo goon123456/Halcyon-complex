@@ -223,6 +223,27 @@ final class DevShots {
             com.halcyon.entity.Surgery.check(friend);
             return;
         }
+        if (what.equals("down")) { // friend down: something has left them for dead
+            com.halcyon.hunt.Down.go(friend);
+            return;
+        }
+        if (what.startsWith("take ") || what.equals("release") || what.equals("lay") || what.equals("kit")) { // friend take drag|shoulder, release, lay (on the nearest table) or kit (on the floor): with whoever is down
+            var held = com.halcyon.hunt.Down.held(friend);
+            if (what.equals("release")) held.release();
+            else if (what.equals("lay")) com.halcyon.entity.Surgery.check(friend);
+            else friend.level().getEntitiesOfClass(com.halcyon.entity.Fallen.class, friend.getBoundingBox().inflate(4)).forEach(f -> {
+                friend.setShiftKeyDown(what.endsWith("shoulder"));
+                friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(what.equals("kit") ? com.halcyon.registry.ModItems.TRAUMA_KIT.get() : net.minecraft.world.item.Items.AIR));
+                Halcyon.LOGGER.info("CHECK friend {} {}", what, f.interact(friend, net.minecraft.world.InteractionHand.MAIN_HAND));
+                friend.setShiftKeyDown(false);
+            });
+            return;
+        }
+        if (what.startsWith("walk ")) { // friend walk DX DZ TICKS: that far each tick
+            String[] by = what.split(" ");
+            friendWalks = new double[] {Double.parseDouble(by[1]), Double.parseDouble(by[2]), Integer.parseInt(by[3])};
+            return;
+        }
         if (what.startsWith("operate ")) { // friend operate right|wrong|off: on whoever lies on a table near them
             friendOperates = what.substring(8);
             return;
@@ -263,6 +284,16 @@ final class DevShots {
         if (helping > 0 && friend != null && mc.level.getGameTime() % helping == helping / 2) server.execute(() -> com.halcyon.repair.Repairs.help(friend, at));
     }
     private static String friendOperates = "off";
+    private static double[] friendWalks = {0, 0, 0};
+
+    private static void walks() {
+        if (friend == null || friendWalks[2]-- <= 0) return;
+        float yaw = (float) Math.toDegrees(Math.atan2(-friendWalks[0], friendWalks[1]));
+        friend.setYRot(yaw);
+        friend.setYBodyRot(yaw);
+        friend.setYHeadRot(yaw);
+        friend.setPos(friend.getX() + friendWalks[0], friend.getY(), friend.getZ() + friendWalks[1]);
+    }
 
     /** On the server: a friend with both hands on whoever is in the locker, six times a second. */
     private static void pulls(MinecraftServer server) {
@@ -308,6 +339,7 @@ final class DevShots {
         }
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null || mc.level == null) return;
+        if (friendWalks[2] > 0) server.execute(DevShots::walks);
         if (friendPulls > 0) server.execute(() -> pulls(server));
         if (friend != null && !friendOperates.equals("off")) server.execute(() -> com.halcyon.entity.Surgery.check(friend, friendOperates.equals("right")));
         play(mc);
@@ -353,6 +385,8 @@ final class DevShots {
                     || until.equals("EGGS") && com.halcyon.hunt.Clutch.has(mc.player)
                     || until.equals("UP") && !mc.player.isPassenger()
                     || until.equals("NO_EGGS") && !com.halcyon.hunt.Clutch.has(mc.player)
+                    || until.equals("DOWN") && com.halcyon.hunt.Down.is(mc.player)
+                    || until.equals("UP") && !com.halcyon.hunt.Down.is(mc.player)
                     || until.equals("FREE") && mc.player.getVehicle() == null
                     || until.equals("HELD") && mc.player.getVehicle() instanceof com.halcyon.entity.Bound
                     || until.startsWith("HANDS_") && SurgeryView.check(until.substring(6))
@@ -533,6 +567,9 @@ final class DevShots {
                     Halcyon.LOGGER.info("CHECK arm lost {} off hand {} riding {} at {}", com.halcyon.limb.Arms.lost(mc.player), mc.player.getOffhandItem(), mc.player.getVehicle(), mc.player.position());
                     for (com.halcyon.limb.ArmJar j : mc.level.getEntitiesOfClass(com.halcyon.limb.ArmJar.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK jar of {} dist {} at {}", j.owner(), String.format("%.1f", j.distanceTo(mc.player)), j.position());
+                    for (com.halcyon.entity.Fallen f : mc.level.getEntitiesOfClass(com.halcyon.entity.Fallen.class, mc.player.getBoundingBox().inflate(64)))
+                        Halcyon.LOGGER.info("CHECK fallen {} left {} holder {} lifted {} at {}", f.occupant(), f.occupant() == null ? 0 : f.occupant().getData(com.halcyon.registry.ModAttachments.BLEEDING), f.holder(), f.lifted(), f.position());
+                    Halcyon.LOGGER.info("CHECK down {} left {}", com.halcyon.hunt.Down.is(mc.player), mc.player.getData(com.halcyon.registry.ModAttachments.BLEEDING));
                     Halcyon.LOGGER.info("CHECK burrowed {} left {}", com.halcyon.hunt.Burrow.has(mc.player), com.halcyon.hunt.Burrow.left(mc.player));
                     for (Butcher b : mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK {} {} hp {} dist {} at {}", b.getType().toShortString(), b.state(), b.getHealth(), String.format("%.1f", b.distanceTo(mc.player)), b.position());

@@ -150,7 +150,7 @@ public class Lodger extends Monster {
     }
 
     private static boolean prey(Player p) {
-        return p.isAlive() && !p.isCreative() && !p.isSpectator() && !Infection.immune(p) && Infection.get(p) < Infection.KIN && !p.isPassenger();
+        return p.isAlive() && !p.isCreative() && !p.isSpectator() && !Infection.spared(p) && Infection.get(p) < Infection.KIN && !p.isPassenger();
     }
 
     /** It is not in this one any more. */

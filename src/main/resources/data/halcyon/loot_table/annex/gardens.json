@@ -338,6 +338,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "halcyon:trauma_kit",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
           "name": "halcyon:cure",
           "weight": 1
         }

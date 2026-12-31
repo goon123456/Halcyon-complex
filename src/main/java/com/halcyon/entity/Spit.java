@@ -44,7 +44,7 @@ public enum Spit {
     }
 
     static boolean prey(@Nullable net.minecraft.world.entity.Entity e) {
-        return e instanceof Player p && p.isAlive() && !Infection.immune(p) && p.level().getDifficulty() != Difficulty.PEACEFUL;
+        return e instanceof Player p && p.isAlive() && !Infection.spared(p) && p.level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
     /** Somebody is hit by some of it, from this side. When there is nothing left of them to hurt, that is how they die. */

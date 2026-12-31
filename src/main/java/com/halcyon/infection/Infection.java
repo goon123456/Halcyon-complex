@@ -61,6 +61,11 @@ public final class Infection {
         return player.isCreative() || player.isSpectator();
     }
 
+    /** Whom nothing hunts: those, and whoever is down already. */
+    public static boolean spared(Player player) {
+        return immune(player) || com.halcyon.hunt.Down.is(player);
+    }
+
     private static void sync(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new InfectionPayload(get(player)));
     }

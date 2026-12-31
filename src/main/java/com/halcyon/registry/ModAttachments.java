@@ -45,6 +45,12 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Integer>> POINTS = ATTACHMENTS.register("points",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
 
+    /** Ticks of blood left in somebody who is down, and 0 for everybody else. Everyone near is told. See hunt/Down.java. */
+    public static final Supplier<AttachmentType<Integer>> BLEEDING = ATTACHMENTS.register("bleeding",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+    /** The id of the entity/Fallen.java that somebody has hold of, or 0. */
+    public static final Supplier<AttachmentType<Integer>> HOLDING = ATTACHMENTS.register("holding",
+            () -> AttachmentType.builder(() -> 0).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
     /** Which piece of a boss is sewn into somebody. Everyone near can see it. It stays with their body when they die. See graft/Grafts.java. */
     public static final Supplier<AttachmentType<com.halcyon.graft.Graft>> GRAFT = ATTACHMENTS.register("graft",

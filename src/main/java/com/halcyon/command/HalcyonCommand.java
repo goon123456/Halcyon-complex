@@ -162,6 +162,10 @@ public final class HalcyonCommand {
                     return com.halcyon.entity.Cast.keep(c.getSource().getLevel(), p.blockPosition().relative(p.getDirection(), 8), p.getDirection().getOpposite().toYRot()) == null ? 0 : 1;
                 }))
                 .then(fits())
+                .then(Commands.literal("down").executes(c -> down(List.of(c.getSource().getPlayerOrException())))
+                        .then(Commands.argument("players", EntityArgument.players()).executes(c -> down(EntityArgument.getPlayers(c, "players")))))
+                .then(Commands.literal("up").executes(c -> up(List.of(c.getSource().getPlayerOrException())))
+                        .then(Commands.argument("players", EntityArgument.players()).executes(c -> up(EntityArgument.getPlayers(c, "players")))))
                 .then(Commands.literal("eggs").then(Commands.argument("seconds", IntegerArgumentType.integer(0, 300)).executes(c -> { // lays them, or takes them out again
                     int seconds = IntegerArgumentType.getInteger(c, "seconds");
                     if (seconds == 0) com.halcyon.hunt.Clutch.end(c.getSource().getPlayerOrException());
@@ -312,5 +316,16 @@ public final class HalcyonCommand {
             }
         }
         return done;
+    }
+
+    /** As if something had left them for dead, whether anybody is near or not. */
+    private static int down(java.util.Collection<net.minecraft.server.level.ServerPlayer> who) {
+        who.forEach(com.halcyon.hunt.Down::go);
+        return who.size();
+    }
+
+    private static int up(java.util.Collection<net.minecraft.server.level.ServerPlayer> who) {
+        who.stream().filter(com.halcyon.hunt.Down::is).forEach(p -> com.halcyon.hunt.Down.end(p, 20));
+        return who.size();
     }
 }

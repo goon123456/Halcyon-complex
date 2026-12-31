@@ -20,7 +20,9 @@ public record SurgeryPayload(int table, Act act, float value) implements CustomP
         STAPLE,
         /** Something has been cut that should not have been. */
         SLIP,
-        PUT_DOWN
+        PUT_DOWN,
+        /** value: which artery does not run any more. Only for somebody who is down. */
+        CLAMP
     }
 
     public static final Type<SurgeryPayload> TYPE = new Type<>(Halcyon.id("surgery"));
