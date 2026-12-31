@@ -1,0 +1,56 @@
+# The one who runs the trials cannot be hurt until somebody has opened a locker, and then it can.
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+hud off
+halcyon lift
+wait 40
+difficulty easy
+halcyon annex go arrival 12
+wait 260
+effect give @s minecraft:night_vision 1 0 true
+item replace entity @s armor.head with minecraft:iron_helmet
+item replace entity @s armor.chest with minecraft:iron_chestplate[custom_name='"mine"']
+item replace entity @s weapon.offhand with minecraft:torch 12
+give @s minecraft:diamond 5
+item replace entity @s hotbar.5 with minecraft:bread 7
+halcyon trial goto 24.5 14.2
+bag before
+gamemode survival
+until TAKEN_WAKE_60 700
+wait 40
+halcyon trial skip
+wait 20
+halcyon trial skip
+wait 10
+halcyon trial goto 40.5 47
+wait 20
+effect give @s minecraft:resistance 60 4 true
+damage @e[type=halcyon:proctor,limit=1,sort=nearest] 50 minecraft:player_attack by @s
+wait 5
+halcyon trial
+halcyon trial skip
+wait 20
+halcyon trial goto 39.2 32.5
+look 90 5
+wait 20
+key use on
+wait 2
+key use off
+wait 10
+halcyon trial
+damage @e[type=halcyon:proctor,limit=1,sort=nearest] 50 minecraft:player_attack by @s
+wait 15
+halcyon trial
+tp @s @e[type=halcyon:proctor,limit=1]
+gamemode creative
+tp @s ~ ~ ~-3 0 10
+damage @e[type=halcyon:proctor,limit=1,sort=nearest] 1000 minecraft:player_attack by @s
+wait 12
+shot kill_1
+wait 25
+shot kill_2
+wait 90
+halcyon trial
+quit
