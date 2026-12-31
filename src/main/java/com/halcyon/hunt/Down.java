@@ -79,6 +79,12 @@ public final class Down {
         return by instanceof Player p && p.getData(ModAttachments.HOLDING) != 0 && p.level().getEntity(p.getData(ModAttachments.HOLDING)) instanceof Fallen f && f.holder() == p ? f : null;
     }
 
+    /** Both of their hands are under somebody's arms. Over a shoulder there is one left. */
+    public static boolean drags(@Nullable Entity who) {
+        Fallen f = held(who);
+        return f != null && !f.lifted();
+    }
+
     /** Somebody who is on their feet and could come. */
     public static boolean up(Player p) {
         return p.isAlive() && !p.isSpectator() && !is(p);
@@ -219,7 +225,7 @@ public final class Down {
     /** Hands that cannot be lifted. */
     @SubscribeEvent
     static void onItem(PlayerInteractEvent.RightClickItem event) {
-        if (!is(event.getEntity())) return;
+        if (!is(event.getEntity()) && !drags(event.getEntity())) return;
         event.setCanceled(true);
     }
 
@@ -235,12 +241,12 @@ public final class Down {
 
     @SubscribeEvent
     static void onAttack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
-        if (is(event.getEntity())) event.setCanceled(true);
+        if (is(event.getEntity()) || drags(event.getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent
     static void onShoot(com.tacz.guns.api.event.common.GunShootEvent event) {
-        if (is(event.getShooter())) event.setCanceled(true);
+        if (is(event.getShooter()) || drags(event.getShooter())) event.setCanceled(true);
     }
 
     /** Whoever reaches for them may get the person and not what they lie in. */

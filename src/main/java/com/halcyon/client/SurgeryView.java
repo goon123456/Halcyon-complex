@@ -52,7 +52,8 @@ public final class SurgeryView {
     private static float bent, nap = 5, napping;
     private static float fromYaw, fromPitch;
     private static long last;
-    private static boolean slung;
+    private static boolean slung, hauled;
+    private static float hauledYaw;
     private static int beat;
 
     private SurgeryView() {}
@@ -127,6 +128,12 @@ public final class SurgeryView {
         if (up && !slung) look(mc.player, Vec3.directionFromRotation(35, f.holder().yBodyRot + 180)); // down their back
         else if (!up && slung && f != null) look(mc.player, Vec3.directionFromRotation(-35, f.getYRot()));
         slung = up;
+        if (f != null && f.dragged()) {
+            if (!hauled) look(mc.player, Vec3.directionFromRotation(20, f.getYRot()));
+            else if (!Float.isNaN(hauledYaw)) mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(f.getYRot() - hauledYaw));
+            hauledYaw = f.getYRot();
+        }
+        hauled = f != null && f.dragged();
         if (f == null || mc.isPaused()) return;
         if (--beat > 0) return;
         float left = blood(mc.player);

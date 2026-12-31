@@ -33,15 +33,16 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
- * Somebody who is down, see hunt/Down.java: on their back on the floor, dragged along it by the arms, or over a friend's shoulder.
+ * Somebody who is down, see hunt/Down.java: on their back on the floor, dragged along it by a friend who walks backwards with both hands under their arms, or over that friend's shoulder.
  * Used, they are dragged. Used by somebody who crouches, they are lifted. Whoever has hold of them lets go by crouching, by being hit,
  * or by using a table that somebody can be patched up on. By themselves they can only push themselves along with their heels.
  */
 public class Fallen extends Bound {
     /** How much slower whoever holds them walks, dragging and carrying. */
     private static final double DRAGGING = 0.52, CARRYING = 0.34;
-    /** From the one who pulls to the middle of the one who is pulled. */
-    private static final double ROPE = 1.45;
+    /** From the one who pulls to the middle of the one who is pulled, and how fast the two of them can turn, in degrees a tick. */
+    private static final double REACH = 1.05;
+    private static final float PIVOT = 3.2f;
     private static final EntityDataAccessor<Integer> HOLDER = SynchedEntityData.defineId(Fallen.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LIFTED = SynchedEntityData.defineId(Fallen.class, EntityDataSerializers.BOOLEAN);
 
@@ -78,6 +79,11 @@ public class Fallen extends Bound {
     /** Over a shoulder, and not only by the arms. */
     public boolean lifted() {
         return entityData.get(LIFTED) && holder() != null;
+    }
+
+    /** Held up by the armpits, with only their heels on the floor. */
+    public boolean dragged() {
+        return !entityData.get(LIFTED) && holder() != null;
     }
 
     @Override public boolean lying() { return true; }
@@ -119,8 +125,10 @@ public class Fallen extends Bound {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (player == occupant() || holder() != null || Down.is(player)) return InteractionResult.PASS;
+        if (hand == InteractionHand.MAIN_HAND && level().isClientSide && com.halcyon.infection.AdrenalineItem.ready(player.getMainHandItem()) && !player.isShiftKeyDown()) return InteractionResult.PASS;
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer who) {
             ItemStack with = who.getMainHandItem();
+            if (com.halcyon.infection.AdrenalineItem.ready(with) && !who.isShiftKeyDown()) return InteractionResult.PASS; // then the hand does it
             if (with.is(ModItems.TRAUMA_KIT.get()) && !who.isShiftKeyDown()) here(who, with);
             else take(who, who.isShiftKeyDown());
         }
@@ -259,17 +267,19 @@ public class Fallen extends Bound {
         bleed(on);
     }
 
-    /** By the arms, with their heels after them. */
+    /** Always in front of whoever pulls, who can only turn as fast as the two of them can. */
     private boolean pull(ServerPlayer by) {
-        Vec3 to = by.position().subtract(position()), flat = to.multiply(1, 0, 1);
-        double far = flat.horizontalDistance();
-        if (far > 0.05) setYRot(Mth.approachDegrees(getYRot(), (float) (Mth.atan2(-flat.z, -flat.x) * Mth.RAD_TO_DEG) - 90, 14));
-        Vec3 step = far > ROPE ? flat.scale((far - ROPE) / far) : Vec3.ZERO;
+        Vec3 from = position().subtract(by.position());
+        float way = from.horizontalDistance() < 0.2 ? getYRot() : (float) (Mth.atan2(from.z, from.x) * Mth.RAD_TO_DEG) - 90;
+        way = Mth.approachDegrees(way, by.getYRot(), PIVOT);
+        setYRot(Mth.approachDegrees(getYRot(), way, 14));
+        Vec3 step = by.position().add(Vec3.directionFromRotation(0, way).scale(REACH)).subtract(position()).multiply(1, 0, 1);
+        if (step.length() > 0.6) step = step.normalize().scale(0.6);
         fall = onGround() ? 0 : Math.max(-2, fall - 0.08);
-        double up = to.y > 0.6 && step != Vec3.ZERO && horizontalCollision ? 0.25 : fall - 0.04;
-        if (isInWater()) up = Mth.clamp(to.y * 0.3, -0.2, 0.2);
+        double higher = by.getY() - getY(), up = higher > 0.6 && horizontalCollision ? 0.25 : fall - 0.04;
+        if (isInWater()) up = Mth.clamp(higher * 0.3, -0.2, 0.2);
         move(MoverType.SELF, step.add(0, up, 0));
-        return step.lengthSqr() > 1e-4;
+        return step.horizontalDistance() > 0.02;
     }
 
     /** What they can still do by themselves: a hand's breadth at a time. */
@@ -334,6 +344,10 @@ public class Fallen extends Bound {
     protected void positionRider(Entity rider, MoveFunction move) {
         if (!lifted()) {
             super.positionRider(rider, move);
+            if (dragged()) {
+                Vec3 at = out(0, 0.80, -0.66);
+                move.accept(rider, at.x, at.y, at.z);
+            }
             return;
         }
         Player by = holder();
