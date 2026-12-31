@@ -1,6 +1,6 @@
 #!/bin/sh
 # Two people on a real server: Ben goes down, Ada drags him, lifts him, lays him on a table and takes up the tools. Then Ben leaves the game while he is
-# carried, and comes back. All of it with real keys and buttons. Linux only, about four minutes, 12 GB. Needs Xvfb, xdotool and imagemagick.
+# carried, comes back, and gets an injector in the chest. All of it with real keys and buttons. Linux only, about four minutes, 12 GB. Needs Xvfb, xdotool and imagemagick.
 # Usage: sh tools/checks/down.sh. Pictures go to run-down/out.
 cd "$(dirname "$0")/../.." || exit 1
 root=$PWD
@@ -45,8 +45,8 @@ focus Ada; focus Ben
 tell "damage Ben 100 minecraft:generic"; sleep 2
 state down; shot Ada down_ada; shot Ben down_ben
 use Ada; sleep 1
-tell "tp Ada ~ ~ ~ 180 20"; tell "execute as Ada at @s run tp @s ~ ~ ~ 180 20"; sleep 0.5
-key Ada down w; sleep 4; shot Ada drag_ada; shot Ben drag_ben; key Ada up w; sleep 1
+tell "execute as Ada at @s run tp @s ~ ~ ~ 180 35"; sleep 0.5; shot Ada drag_behind
+key Ada down s; sleep 4; shot Ada drag_ada; shot Ben drag_ben; key Ada up s; sleep 1
 state dragged
 key Ada down shift; sleep 1; key Ada up shift; sleep 1
 state let_go
@@ -68,7 +68,8 @@ tell "say gone"; tell "data get entity Ada Pos"; tell "data get entity Ada neofo
 enter Ben; sleep 12
 state back
 shot Ben back_ben; shot Ada back_ada
-tell "halcyon up Ben"; sleep 2
+tell "item replace entity Ada weapon.mainhand with halcyon:adrenaline"; tell "execute as Ada at Ben run tp @s ~-1.2 -60 ~ -90 50"; sleep 2
+DISPLAY=$(disp Ada) xdotool mousedown 3; sleep 1.7; shot Ada inject_ada; shot Ben inject_ben; sleep 2; DISPLAY=$(disp Ada) xdotool mouseup 3; sleep 1
 state up
 tell stop; sleep 4
 sed -n '/\] down$/,$p' "$work/server.log" | grep -E '\[Server\]|entity data|value of|ERROR|Exception|bled|died|No entity' | sed 's/.*INFO\] *//' | cut -c1-330

@@ -507,6 +507,11 @@
           "type": "minecraft:item",
           "name": "halcyon:cure",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:adrenaline",
+          "weight": 1
         }
       ]
     },

@@ -153,6 +153,7 @@ public class Surgery extends Bound {
         double top = Math.max(0.3, state.getShape(level, event.getPos()).max(Direction.Axis.Y));
         Vec3 middle = Vec3.atBottomCenterOf(at).add(-0.5 * head.getStepX(), top, -0.5 * head.getStepZ());
         Surgery there = level.getEntitiesOfClass(Surgery.class, new net.minecraft.world.phys.AABB(middle, middle).inflate(0.8), s -> s.occupant() != null).stream().findFirst().orElse(null);
+        if (there != null && there.wound() && !player.isShiftKeyDown() && com.halcyon.infection.AdrenalineItem.ready(player.getMainHandItem())) return; // the hand does it
         if (player.isShiftKeyDown() && (there == null || !there.wound())) return;
         Fallen held = Down.held(player);
         Graft part = there != null || held != null || Clutch.has(player) ? Graft.NONE : Graft.of(player.getMainHandItem());
@@ -240,7 +241,7 @@ public class Surgery extends Bound {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (player == occupant()) return InteractionResult.PASS;
+        if (player == occupant() || wound() && !player.isShiftKeyDown() && com.halcyon.infection.AdrenalineItem.ready(player.getMainHandItem())) return InteractionResult.PASS;
         if (player instanceof ServerPlayer who && hand == InteractionHand.MAIN_HAND) {
             if (wound() && who.isShiftKeyDown()) lift(who);
             else takeUp(who);
