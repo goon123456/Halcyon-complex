@@ -47,7 +47,7 @@ final class Ordeals {
         c.prop(ModBlocks.FILING_CABINET, 43, 0, 12, WEST);
         c.prop(ModBlocks.SUPPLY_CRATE, 43, 0, 5, WEST);
         c.prop(ModBlocks.SUPPLY_CRATE, 1, 0, 13, EAST);
-        c.lamps(9, 9, 5, EAST);
+        c.lamps(8, 9, 5, EAST);
         c.grow(ModBlocks.BLOOD_SPLATTER, 46, 22, 9, 9);
         c.marks.add(new Canvas.Mark("ward", new BlockPos(22, 0, 9)));
         return c;
@@ -82,7 +82,7 @@ final class Ordeals {
         }
         c.prop(ModBlocks.CONTROL_CONSOLE, 32, 0, 5, WEST);
         c.prop(ModBlocks.SPECIMEN_CRATE, 0, 0, 15, EAST);
-        c.lamps(8, 10, 6, EAST);
+        c.lamps(8, 7, 5, EAST);
         c.marks.add(new Canvas.Mark("molt", new BlockPos(16, 0, 10)));
         return c;
     }
@@ -113,7 +113,7 @@ final class Ordeals {
         for (int x = 5; x < 30; x++) c.put(x, -1, 12, ModBlocks.BLOODY_DRAIN);
         for (int i = 0; i < 9; i++) c.prop(r.nextBoolean() ? ModBlocks.BONE_PILE : ModBlocks.GUT_PILE, 7 + r.nextInt(21), 0, 5 + r.nextInt(15), Direction.Plane.HORIZONTAL.getRandomDirection(r));
         c.grow(ModBlocks.BLOOD_SPLATTER, 90, 17, 12, 9);
-        c.lamps(9, 12, 6, EAST);
+        c.lamps(7, 9, 6, EAST);
         c.marks.add(new Canvas.Mark("litter", new BlockPos(17, 0, 12)));
         return c;
     }

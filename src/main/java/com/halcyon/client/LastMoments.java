@@ -1297,7 +1297,7 @@ public final class LastMoments {
                 case DROWNED -> killer() instanceof Paunch p ? local(p.mouthAt()) : new Vector3f(0, 0.62f, 0.9f);
                 case PIPED -> new Vector3f(0, 0.05f, 0.34f);
                 case QUARTERED -> new Vector3f(0, 2.75f, 1.1f).lerp(new Vector3f(-0.9f, 2.3f, 0.5f), ramp(t, 26, 36) * (1 - ramp(t, 60, 68))).lerp(new Vector3f(0.4f, 1.2f, 0.7f), ramp(t, 62, 70));
-                case SEWN -> new Vector3f(0.2f, 3.4f, 0.55f).lerp(new Vector3f(-0.45f, 2.9f, 0.5f), ramp(t, 14, 24)).lerp(new Vector3f(0.1f, 2.3f, 0.35f), ramp(t, 34, 44)).lerp(new Vector3f(0, 3.7f, 0.6f), ramp(t, 52, 62));
+                case SEWN -> new Vector3f(0.1f, 4.15f, 0.9f).lerp(new Vector3f(-0.45f, 2.9f, 0.5f), ramp(t, 14, 24)).lerp(new Vector3f(0.1f, 2.3f, 0.35f), ramp(t, 34, 44)).lerp(new Vector3f(0, 3.7f, 0.6f), ramp(t, 52, 62));
                 case MAUL -> t > Ending.ARM + 2 && t < Ending.ARM + 14 ? new Vector3f(0.55f, 0.30f, -0.05f) : new Vector3f(mouth).add(0, 0.12f, 0);
             };
             return ending.out(to.x, to.y, to.z);

@@ -3,28 +3,40 @@ wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
 gamemode creative @s
-halcyon annex go long_ward 0
-wait 260
-halcyon annex power
-wait 60
-halcyon annex go long_ward 0
-wait 40
 hud off
+halcyon annex go long_ward 0
+wait 200
+halcyon annex power
+wait 80
+halcyon annex go long_ward 0
+wait 60
 log
 shot br_ward
 halcyon annex go molt_hall 0
-wait 120
+wait 200
+halcyon annex power
+wait 80
+halcyon annex go molt_hall 0
+wait 60
 log
 shot br_molt
 halcyon annex go dog_run 0
-wait 120
+wait 200
+halcyon annex power
+wait 80
+halcyon annex go dog_run 0
+wait 60
 log
 shot br_litter
-execute at @e[type=halcyon:litter,limit=1,sort=nearest] run tp @s ^3 ^ ^7 facing entity @e[type=halcyon:litter,limit=1,sort=nearest] feet
+execute at @e[type=halcyon:litter,limit=1,sort=nearest] run tp @s ^2 ^ ^6 facing entity @e[type=halcyon:litter,limit=1,sort=nearest] feet
 wait 20
 shot br_litter_near
 halcyon annex go pipe_hall 0
-wait 120
+wait 200
+halcyon annex power
+wait 80
+halcyon annex go pipe_hall 0
+wait 60
 log
 shot br_longman
 halcyon annex go valves 0
