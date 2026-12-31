@@ -37,7 +37,7 @@ shot race_02_begun
 look 90 4
 wait 60
 shot race_03
-halcyon annex go cavern 0
+halcyon annex go reactor 0
 wait 60
 halcyon annex power
 wait 90
