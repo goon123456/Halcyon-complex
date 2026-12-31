@@ -1,0 +1,60 @@
+# Hurting the Quartermaster: it has 20000 health, nothing moves it, and what is left of it stays until the command makes a new one.
+wait 20
+gamemode creative
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 6000
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill 2 199 2 15 199 14 halcyon:annex_floor
+fill 2 200 14 15 203 14 halcyon:annex_tiles
+fill 2 200 2 2 203 14 halcyon:annex_tiles
+fill 15 200 2 15 203 14 halcyon:annex_tiles
+fill 2 204 2 15 204 14 halcyon:annex_ceiling
+setblock 8 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 12 203 10 halcyon:fluorescent_light[face=ceiling]
+tp @s 8.5 200 10.5 0 5
+kill @e[type=!player]
+tp @s 8.5 200 10.5 0 5
+gamemode survival
+clear @s
+gun tacz:ak47
+wait 10
+halcyon merchant 60
+wait 10
+tp @s 8.5 200 10.6 0 5
+wait 60
+shop
+fire CHEST 12
+wait 30
+shop
+damage @e[type=halcyon:quartermaster,limit=1] 5000 minecraft:mob_attack
+wait 15
+shop
+data merge entity @e[type=halcyon:quartermaster,limit=1] {Motion:[1.5d,0.8d,-1.5d]}
+wait 15
+damage @e[type=halcyon:quartermaster,limit=1] 5000 minecraft:player_explosion by @s
+wait 15
+shop
+shot h_hurt
+wait 210
+shot h_open
+shop
+damage @e[type=halcyon:quartermaster,limit=1] 16000 minecraft:player_attack by @s
+wait 40
+shot h_dead
+shop
+halcyon merchant 60
+wait 40
+shop
+shot h_new
+kill @e[type=halcyon:quartermaster]
+wait 10
+shop
+quit

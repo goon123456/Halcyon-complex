@@ -13,6 +13,4 @@ for i in range(2):                                                  # it is hard
     save(f"quartermaster_eat{i+1}", room(mix(*x, at(bp(noise(.35), 150, 700)*env(.35,.05,.2)*1.0, 1.32), at(thud(64, .3, 14)*1.1, 1.42), at(hum(.8, 66, [.1,.25,-.1])*env(.8,.1,.4)*.7, 1.75)), .15, .7), .85)
 for i in range(2): save(f"quartermaster_no{i+1}", room(mix(hum(.32, 78-6*i, [.15,-.05])*env(.32,.03,.1), at(hum(.5, 66-6*i, [0,-.25])*env(.5,.03,.25), .40)), .2, .9), .75)
 for i in range(2): s = 1.3; save(f"quartermaster_hurt{i+1}", room(mix(throat(s, 128-14*i, [.2,.7,.5,-.2,-.5], .8, [(420,1),(880,.7),(1900,.3)], .35)*env(s,.02,.6), at(thud(60, .3, 15)*1.6, .22), at(wet(.5, 700)*1.3, .2), at(snaps(.3, 18, 500, 3600)*.6, .22)), .25, 1.0), .92)
-for i in range(2): save(f"goop_wipe{i+1}", room(mix(wet(.75, 520+120*i, 46)*env(.75,.12,.3)*2.2, at(bp(noise(.6), 300, 1700)*env(.6,.2,.25)*.55, .06), at(wet(.2, 900, 40)*1.2, .5)), .06, .4), .75)   # a palm along something slippery
-for i in range(2): save(f"goop_flick{i+1}", room(mix(bp(noise(.16), 500, 3200)*env(.16,.05,.08)*.7, at(wet(.18, 1000, 60)*1.8, .08), *[at(thud(rng.uniform(150,320), .05, 60)*rng.uniform(.3,.7), t) for t in rng.uniform(.16,.55,6)]), .10, .5), .75)
 print("done")
