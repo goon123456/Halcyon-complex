@@ -84,7 +84,7 @@ public final class Escape {
         boolean out = player.level().canSeeSky(BlockPos.containing(player.getEyePosition())) && player.onGround() && !player.isPassenger();
         int sky = out ? tag.getInt("Sky") + 1 : 0;
         tag.putInt("Sky", sky);
-        if (sky >= 12 || waited > LONGEST && player.onGround()) begin(player, Infection.get(player) > 0);
+        if (sky >= 12 || waited > LONGEST && player.onGround()) begin(player, Infection.taken(player));
     }
 
     public static void onHurt(LivingIncomingDamageEvent event) {
