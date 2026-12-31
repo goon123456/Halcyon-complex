@@ -95,6 +95,7 @@ public class HalcyonClient {
             e.registerEntityRenderer(ModEntities.LONG_MAN.get(), LongManRenderer::new);
             e.registerEntityRenderer(ModEntities.PASSING.get(), LongManRenderer.PassingBy::new);
             e.registerEntityRenderer(ModEntities.GOB.get(), GobRenderer::new);
+            e.registerEntityRenderer(ModEntities.ROOT.get(), RootRenderer::new);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.WEAVER.get(), WeaverRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.WEAVERLING.get(), WeaverlingRenderer::new));

@@ -1,0 +1,79 @@
+# Places in the reactor room where somebody might think that it cannot get at them: outside a door, behind a pillar, down in the pit. In each the log must show them losing health, and next to nothing off what it has.
+wait 120
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule naturalRegeneration false
+gamemode creative @s
+halcyon annex go reactor 0
+wait 260
+halcyon annex power
+wait 40
+kill @e[type=!player,type=!halcyon:paunch]
+hud off
+play off
+attribute @s minecraft:generic.max_health base set 1024
+effect give @s instant_health 1 12
+gamemode survival @s
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~12 180 0
+hunt paunch
+gun tacz:ak47
+fire CHEST 40
+until PAUNCH_WATCH 200
+wait 80
+effect give @s instant_health 1 12
+kill @e[type=halcyon:cud]
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~18 180 -8
+wait 5
+log
+shot pp_door
+gun tacz:ak47
+fire CHEST 60
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~18 180 -8
+gun tacz:ak47
+fire CHEST 60
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~18 180 -8
+wait 120
+log
+effect give @s instant_health 1 12
+kill @e[type=halcyon:cud]
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~13 ~ ~13 135 -8
+wait 5
+log
+shot pp_pillar
+gun tacz:ak47
+fire CHEST 60
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~13 ~ ~13 135 -8
+gun tacz:ak47
+fire CHEST 60
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~13 ~ ~13 135 -8
+wait 120
+log
+effect give @s instant_health 1 12
+kill @e[type=halcyon:cud]
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-24 0 -8
+wait 5
+log
+shot pp_far_door
+gun tacz:ak47
+fire CHEST 60
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-24 0 -8
+gun tacz:ak47
+fire CHEST 60
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-24 0 -8
+wait 120
+log
+effect give @s instant_health 1 12
+kill @e[type=halcyon:cud]
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~-7 ~-4 ~3 -90 -30
+wait 5
+log
+shot pp_pit
+gun tacz:ak47
+fire CHEST 60
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~-7 ~-4 ~3 -90 -30
+gun tacz:ak47
+fire CHEST 60
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~-7 ~-4 ~3 -90 -30
+wait 120
+log
+quit
