@@ -101,7 +101,11 @@ public final class Director {
         ServerLevel level = zone.level();
         long now = level.getGameTime();
         String key = zone.key() + "/" + zone.slot();
-        Mind mind = MINDS.computeIfAbsent(key, k -> new Mind(now));
+        Mind mind = MINDS.get(key);
+        if (mind == null) {
+            MINDS.put(key, mind = new Mind(now));
+            Habits.get(level.getServer()).fresh(zone); // somebody is here for the first time since it started: what belongs to an older layout goes
+        }
         List<ServerPlayer> open = new ArrayList<>();
         for (ServerPlayer p : players) if (!Infection.immune(p) && !p.isPassenger() && !zone.safe(p.blockPosition())) open.add(p);
         Habits habits = Habits.get(level.getServer());
@@ -289,6 +293,9 @@ public final class Director {
         Halcyon.LOGGER.info("DIRECTOR report {} loud {} scent {} safe {} next in {} rests {} worn {} cells {}", key, String.format("%.3f", loud(player)), String.format("%.2f", scent(player)),
                 zone != null && zone.safe(player.blockPosition()), mind == null ? "-" : mind.next - now, mind != null && mind.rests && now - mind.hunted < REST,
                 worn == null ? "-" : BlockPos.containing(worn).toShortString(), Habits.get(player.server).cells(key));
+        Habits habits = Habits.get(player.server);
+        Habits again = Habits.load(habits.save(new CompoundTag(), player.registryAccess()), player.registryAccess());
+        Halcyon.LOGGER.info("DIRECTOR remembers {} and, saved and read again, {}", new java.util.TreeMap<>(habits.sizes()), new java.util.TreeMap<>(again.sizes()));
         if (what.equals("push") && zone != null) push(zone, List.of(player), Residents.present(zone));
         if (what.equals("pass") && zone != null) hint(zone, key, player, Residents.present(zone), trail(player), true);
         return 1;
@@ -311,16 +318,17 @@ public final class Director {
             return BlockPos.asLong(Math.floorDiv(at.getX(), CELL), Math.floorDiv(at.getY(), CELL), Math.floorDiv(at.getZ(), CELL));
         }
 
+        /** What was learnt about the layout before this one is no use any more. */
+        void fresh(Annex.Zone zone) {
+            if (!(zone instanceof Annex.Place place)) return;
+            String lift = place.id() + "/";
+            if (floors.keySet().removeIf(k -> k.startsWith(lift) && !k.startsWith(place.key() + "/"))) setDirty();
+        }
+
         /** They are there now. Hiding counts for more than passing through. */
         void tread(Annex.Zone zone, String key, ServerPlayer player) {
             Map<Long, Integer> cells = floors.get(key);
-            if (cells == null) {
-                if (zone instanceof Annex.Place place) { // a new layout: what was learnt about the one before is no use
-                    String lift = place.id() + "/";
-                    floors.keySet().removeIf(k -> k.startsWith(lift) && !k.startsWith(place.key() + "/"));
-                }
-                floors.put(key, cells = new HashMap<>());
-            }
+            if (cells == null) floors.put(key, cells = new HashMap<>());
             boolean hid = Crawl.inside(player) || player.isCrouching() && tucked(player);
             cells.merge(cell(player.blockPosition()), hid ? 3 : 1, (a, b) -> Math.min(1_000_000, a + b));
             setDirty();
@@ -354,6 +362,13 @@ public final class Director {
                 if (to != null) return to;
             }
             return null;
+        }
+
+        /** How many cells it has for each floor. */
+        Map<String, Integer> sizes() {
+            Map<String, Integer> all = new HashMap<>();
+            floors.forEach((key, cells) -> all.put(key, cells.size()));
+            return all;
         }
 
         int cells(String key) {
