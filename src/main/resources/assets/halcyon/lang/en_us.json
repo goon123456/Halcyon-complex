@@ -472,15 +472,9 @@
   "halcyon.task.locked2": "Lockdown. The analyser in the labs must clear a tissue sample first",
   "halcyon.task.locked3": "Held shut from the cell block. Pull the release levers on this floor: %s of %s",
   "halcyon.task.locked4": "No coolant pressure. Restart the pumps on this floor: %s of %s",
-  "halcyon.task.valve": "Drain valve open. %s of %s",
-  "halcyon.task.lever": "Release lever pulled. %s of %s",
-  "halcyon.task.pump": "Coolant pump %s is running. %s of %s",
-  "halcyon.task.pump_wrong": "Pump %s tripped the line and all of them stopped. The power console of this floor knows the order",
   "halcyon.task.order": "It is running. The pumps restart in this order: %s, %s, %s",
-  "halcyon.task.already": "That is already done",
   "halcyon.task.tank": "You draw a tissue sample from the tank",
   "halcyon.task.tank_have": "You need no more of it",
-  "halcyon.task.analyser_need": "It wants a tissue sample. The specimen tanks are full of it",
   "halcyon.task.key": "Key %s of %s turned",
   "halcyon.task.armed": "Both keys are turned. The console is live",
   "halcyon.task.keys": "It wants two reactor keys, and has %s. One was kept in the Cells, the other in the vault of the Works",
@@ -627,5 +621,6 @@
   "subtitles.halcyon.arm.knock": "Knuckles knock on glass",
   "subtitles.halcyon.arm.sew": "A needle goes through skin",
   "halcyon.configuration.surgeon": "The Surgeon",
-  "block.halcyon.operating_table": "Operating Table"
+  "block.halcyon.operating_table": "Operating Table",
+  "block.halcyon.repair_panel": "Repair Panel"
 }

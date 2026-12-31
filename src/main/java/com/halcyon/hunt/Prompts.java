@@ -120,6 +120,11 @@ public final class Prompts {
         if (o.freeze) FROZEN.computeIfPresent(player, (p, f) -> new Frozen(f.owner, f.from, p.tickCount + in));
     }
 
+    /** Whether nothing has hold of a player or is about to. */
+    public static boolean calm(ServerPlayer player) {
+        return !OPEN.containsKey(player);
+    }
+
     /** Press the key before the time is up. If strict, any other key is wrong. */
     public static void press(LivingEntity who, Entity owner, Action action, int ticks, boolean strict, String caption, BooleanConsumer done) {
         if (!(who instanceof ServerPlayer player)) return;

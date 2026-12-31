@@ -151,7 +151,7 @@ public final class Walk {
             }
             for (int i = 0; i < Underground.HEIGHTS.length; i++) if (fuses[i] >= Furnishing.FUSES[i] && things.breakers[i] != null && touched(things.breakers[i])) more |= have.add("power" + i);
         }
-        for (String all : new String[] {"power0", "power1", "power2", "power3", "power4", "power5", "red_keycard", "blue_keycard", "black_keycard", "id_tag", "task1", "task2", "task3", "task4", "task5"}) if (!have.contains(all)) wrong.add("no way to get " + all + (all.startsWith("power") ? ", fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == all.charAt(5) - 48).map(f -> f.at() + " " + f.room() + " " + touched(f.at())).toList() + " breaker " + things.breakers[all.charAt(5) - 48] : ""));
+        for (String all : new String[] {"power0", "power1", "power2", "power3", "power4", "power5", "red_keycard", "blue_keycard", "black_keycard", "id_tag", "task1", "task2", "task3", "task4", "task5"}) if (!have.contains(all)) wrong.add("no way to get " + all + (all.startsWith("power") ? ", fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == all.charAt(5) - 48).map(f -> f.at() + " " + f.room() + " " + touched(f.at())).toList() + " breaker " + things.breakers[all.charAt(5) - 48] : all.startsWith("task") ? ", " + things.jobs.stream().filter(t -> t.floor() == all.charAt(4) - 48).map(t -> t.kind() + " " + t.at().toShortString() + " " + touched(t.at()) + " " + u.pieces.stream().filter(p -> p.floor() == t.floor() && p.canvas().marks.stream().anyMatch(m -> p.at(m.at()).equals(t.at()))).map(p -> p.name()).toList()).toList() : ""));
         if (!shut.isEmpty()) {
             StringBuilder why = new StringBuilder("doors stay shut:");
             doors.forEach((at, needs) -> { if (shut.contains(at) || true) why.append(' ').append(BlockPos.of(at).toShortString()).append('=').append(needs); });
@@ -221,6 +221,18 @@ public final class Walk {
         }).toList();
         parts.forEach((name, n) -> Halcyon.LOGGER.info("WALK {}: {}% of the floor, at worst {}%", name, n[0] * 100 / Math.max(1, n[1]), n[2]));
         wrong.stream().limit(60).forEach(w -> Halcyon.LOGGER.info("WALK WRONG {}", w));
+        int[] machines = {0, 0};
+        for (int i = 0; i < layouts; i++) { // those that are only half as large, because something is beside them
+            Underground u = new Underground(i * 7919L + 13);
+            for (Furnishing.Task t : u.things.jobs) if (u.at(t.at().getX(), t.at().getY(), t.at().getZ()) instanceof BlockState s && s.is(ModBlocks.REPAIR_PANEL.get())) {
+                Direction side = s.getValue(com.halcyon.deco.Prop.FACING).getClockWise();
+                boolean wide = true;
+                for (int k = -1; k <= 1; k++) for (int y = 0; y < 2; y++) if (k != 0 || y != 0) wide &= u.at(t.at().getX() + side.getStepX() * k, t.at().getY() + y, t.at().getZ() + side.getStepZ() * k) instanceof BlockState b && b.isAir();
+                machines[0]++;
+                if (!wide) machines[1]++;
+            }
+        }
+        Halcyon.LOGGER.info("WALK {} machines, {} of them small", machines[0], machines[1]);
         int ducts = 0, safe = 0, safes = 0;
         for (int i = 0; i < Math.min(layouts, 20); i++) for (Floor floor : new Underground(i * 7919L + 13).floors) for (Floor.Room room : floor.rooms) {
             ducts += room.vents.size();

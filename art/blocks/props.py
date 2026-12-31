@@ -694,6 +694,14 @@ def lever_switch(p):   # on the wall behind (south): a knife switch in a yellow 
     for s, y in (("off", .80), ("on", .16)):
         p.tube([(.5, .48, .835), (.5, y, .60)], .024, "steel", n=6, part=s); p.tube([(.40, y, .60), (.60, y, .60)], .042, "rubber", n=8, col=(.40,.045,.03), part=s)
         p.box(.30, .76, .828, .38, .84, .84, "glow", col=(1., .10, .06) if s == "off" else (.25, 1., .35), part=s, skip="s", noshadow=1)
+@prop(256)
+def repair_panel(p):   # on the wall behind (south): a steel cabinet whose cover has come off its upper hinge, for whatever has to be put right
+    k = dict(col=(.20,.25,.24), rust=.38); x0, x1, y0, y1 = .16, .84, .14, .90; p.box(x0, y0, .82, x1, y1, 1, "paint", skip="s", **k); p.box(x0-.02, y1, .78, x1+.02, y1+.03, 1, "paint", skip="s", **k); p.box(x0+.05, y0+.05, .815, x1-.05, y1-.14, .82, "dark", skip="s"); p.box(x0, y1-.11, .812, x1, y1-.03, .82, "picture", im=HAZ, skip="s")
+    p.tube([(.38, .56, .81), (.38, .56, .785)], .105, "steel", n=14); p.quad((.47, .65, .783), (.29, .65, .783), (.29, .47, .783), (.47, .47, .783), "picture", im=drawn(96, 96, _dial(1)), noshadow=1)
+    for i in range(3): y = .24+i*.065; p.tube([(.24, y, .80), (.50+.03*i, y, .795)], .016, "rusted" if i == 1 else "steel", n=6)
+    for i, c in enumerate(((.42,.05,.03), (.06,.07,.30), (.42,.34,.05))): x = .60+i*.06; p.tube([(x, .70, .80), (x+.02*np.sin(i*2), .55, .76-.015*i), (x-.03*np.cos(i), .38, .775), (x, .22, .80)], .011, "rubber", n=5, col=c, cap=False)
+    for x in (.30, .70): p.tube([(x, y0+.01, .92), (x, .04, .92), (x, .02, 1)], .03, "steel", n=8, cap=False)
+    for s, c in (("off", (1., .10, .06)), ("on", (.25, 1., .35))): p.box(.62, .60, .79, .76, .70, .812, "glow", col=c, part=s, skip="s", noshadow=1)
 def _reactor(d):
     c = (236, 60, 38); d.rectangle([0,0,256,200], fill=(8,5,5)); d.rectangle([5,5,250,194], outline=c, width=3); tx(d, (128,28), "REACTOR 01", 34, c); d.line([14,50,242,50], fill=c, width=2)
     for i in range(3): d.pieslice([24, 62, 96, 134], 90+i*120-30, 90+i*120+30, fill=(226,170,30))

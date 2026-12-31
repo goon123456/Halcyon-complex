@@ -83,7 +83,7 @@ final class Furnishing {
                     tasks.put(at.asLong(), task);
                     if (tall) tasks.put(at.above().asLong(), task);
                     if (want[0].equals("reactor")) reactor = at;
-                } else if (!tall && !want[0].equals("analyser")) p.canvas().put(local.getX(), local.getY(), local.getZ(), Canvas.AIR);
+                } else if (!tall) p.canvas().put(local.getX(), local.getY(), local.getZ(), Canvas.AIR);
             }
         }
         for (int i = 2; i > 0; i--) { int j = random.nextInt(i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
