@@ -27,8 +27,18 @@ tp @s 9.6 200 8.9 90 40
 halcyon eggs 200
 wait 30
 operate off
+item replace entity @s armor.chest with iron_chestplate
+wait 5
+click
+wait 15
+# refused: they are wearing a chestplate
+log
+item replace entity @s armor.chest with air
+wait 5
 click
 until HELD 40
+# put on again while lying there: it comes off
+item replace entity @s armor.chest with iron_chestplate
 wait 30
 shot wa_lie
 use 3

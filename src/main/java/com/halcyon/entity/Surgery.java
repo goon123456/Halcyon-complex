@@ -17,12 +17,15 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -109,8 +112,14 @@ public class Surgery extends Bound {
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
         if (event.getHand() != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer who)) return;
         if (there != null) there.takeUp(who);
+        else if (covered(who)) level.playSound(null, at, SoundEvents.ARMOR_EQUIP_IRON.value(), net.minecraft.sounds.SoundSource.PLAYERS, 1, 0.8f); // nobody can cut through that
         else if (!tray(level, at)) level.playSound(null, at, ModSounds.EGGS_SQUIRM.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1); // nothing here to cut with
         else lieDown(who, middle, head.getOpposite().toYRot());
+    }
+
+    /** A chestplate, or anything else worn there. */
+    private static boolean covered(Player who) {
+        return !who.getItemBySlot(EquipmentSlot.CHEST).isEmpty();
     }
 
     /** For checks too. */
@@ -283,6 +292,11 @@ public class Surgery extends Bound {
             letGo();
             discard();
             return;
+        }
+        if (covered(on)) { // put on since, so it comes off again
+            ItemStack worn = on.getItemBySlot(EquipmentSlot.CHEST);
+            on.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+            on.getInventory().placeItemBackInInventory(worn);
         }
         if (hands() != 0 && !(level().getEntity(hands()) instanceof ServerPlayer p && can(p))) putDown();
         if (!cutOpen()) return;

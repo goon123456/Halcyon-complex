@@ -28,6 +28,11 @@ friend -1.2 -2.4
 friend mortal
 wait 10
 friend patient
+wait 15
+# refused: they are wearing a chestplate
+log
+friend bare
+friend patient
 wait 40
 log
 shot wot_lies
