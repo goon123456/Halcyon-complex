@@ -123,7 +123,7 @@ final class Residents {
         Floor floor = place.plan().floors.get(place.floor());
         List<Spot> spots = new ArrayList<>();
         for (BlockPos at : floor.crossings()) spots.add(new Spot(place.real(at), null));
-        for (Floor.Room room : floor.rooms) if (room.kind == Floor.Kind.OPEN && ROOMS.containsKey(room.name) && !room.used.isEmpty()) {
+        for (Floor.Room room : floor.rooms) if (room.kind == Floor.Kind.OPEN && ROOMS.containsKey(room.name) && !room.used.isEmpty() && !Grown.shut(place, room)) {
             Canvas.Way way = room.used.getFirst();
             int[] p = room.canvas.on(way.side(), way.along(), 2);
             BlockPos in = new BlockPos(p[0] - room.w / 2, 0, p[1] - room.d / 2).rotate(room.turn);

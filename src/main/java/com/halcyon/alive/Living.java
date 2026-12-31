@@ -75,11 +75,13 @@ public final class Living {
     private static boolean hurt(ServerLevel level, BlockPos pos, Direction side, Vec3 at, Vec3 dir, float amount, Entity by) {
         Flesh flesh = by == null ? NOWHERE : FLESH.getOrDefault(by.getUUID(), NOWHERE);
         if (flesh.floor != Lift.index(level)) flesh = NOWHERE;
-        if (!(level.getBlockState(pos).is(ModBlocks.FLESH_BLOCK) || on() && flesh.lives(level, pos, side, at))) return false;
+        com.halcyon.deco.BoneDoorEntity door = ModBlocks.BONE_DOOR.get().entity(level, pos);
+        if (door != null) door.hurt(by);
+        if (!(door != null || level.getBlockState(pos).is(ModBlocks.FLESH_BLOCK) || on() && flesh.lives(level, pos, side, at))) return false;
         Vec3 out = Vec3.atLowerCornerOf(side.getNormal());
         Vec3 back = dir.subtract(out.scale(2 * dir.dot(out))).add(out).normalize(); // back out of the wall
         PacketDistributor.sendToPlayersNear(level, null, at.x, at.y, at.z, 64, new BloodPayload(-1, at.add(out.scale(0.22)), back, amount, Blood.Kind.RED, Blood.Style.CUT));
-        wound(level, at, Math.min(1.5f, 0.6f + amount * 0.05f));
+        if (door == null) wound(level, at, Math.min(1.5f, 0.6f + amount * 0.05f));
         level.playSound(null, at.x, at.y, at.z, ModSounds.ALIVE_WOUND.get(), SoundSource.BLOCKS, 0.8f, 0.85f + level.random.nextFloat() * 0.3f);
         return true;
     }

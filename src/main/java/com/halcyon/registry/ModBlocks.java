@@ -78,6 +78,8 @@ public final class ModBlocks {
     /** What comes down in the hallways in a lockdown. Nobody carries one, so it has no item. */
     public static final DeferredBlock<com.halcyon.deco.Shutter> SHUTTER = BLOCKS.registerBlock("shutter", com.halcyon.deco.Shutter::new, metal().strength(-1, 3600000).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
             .lightLevel(s -> s.getValue(com.halcyon.deco.Shutter.HEAD) == com.halcyon.deco.Shutter.Head.LAMP ? 7 : 0));
+    /** A doorway that has grown shut. Nobody carries that either. */
+    public static final DeferredBlock<com.halcyon.deco.BoneDoor> BONE_DOOR = BLOCKS.registerBlock("bone_door", com.halcyon.deco.BoneDoor::new, Properties.of().mapColor(MapColor.COLOR_RED).strength(-1, 3600000).sound(SoundType.HONEY_BLOCK).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK));
     /** What the Cast leaves on one. */
     public static final DeferredBlock<com.halcyon.deco.Slag> SLAG = block("slag", com.halcyon.deco.Slag::new, Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.BASALT).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Slag.HOT) ? 11 : 0).pushReaction(PushReaction.DESTROY));
 
@@ -194,6 +196,7 @@ public final class ModBlocks {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftPanelEntity>> LIFT = ENTITIES.register("lift_panel", () -> BlockEntityType.Builder.of(LiftPanelEntity::new, LIFT_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.repair.RepairEntity>> REPAIR = ENTITIES.register("repair_panel", () -> BlockEntityType.Builder.of(com.halcyon.repair.RepairEntity::new, REPAIR_PANEL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.deco.BoneDoorEntity>> GROWN = ENTITIES.register("bone_door", () -> BlockEntityType.Builder.of(com.halcyon.deco.BoneDoorEntity::new, BONE_DOOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.donor.DonorEntity>> DONOR = ENTITIES.register("donor_panel", () -> BlockEntityType.Builder.of(com.halcyon.donor.DonorEntity::new, DONOR_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.lore.NoteEntity>> NOTES = ENTITIES.register("note", () -> BlockEntityType.Builder.of(com.halcyon.lore.NoteEntity::new, NOTE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FanEntity>> FAN = ENTITIES.register("fan", () -> BlockEntityType.Builder.of(FanEntity::new, VENT_FAN.get()).build(null));

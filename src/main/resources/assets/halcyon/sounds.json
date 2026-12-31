@@ -3046,5 +3046,48 @@
       "halcyon:dog_bite2",
       "halcyon:dog_bite3"
     ]
+  },
+  "bone_door.saw": {
+    "subtitle": "subtitles.halcyon.bone_door.saw",
+    "sounds": [
+      "halcyon:bone_door_saw1",
+      "halcyon:bone_door_saw2",
+      "halcyon:bone_door_saw3"
+    ]
+  },
+  "bone_door.scream": {
+    "subtitle": "subtitles.halcyon.bone_door.scream",
+    "sounds": [
+      "halcyon:bone_door_scream1",
+      "halcyon:bone_door_scream2",
+      "halcyon:bone_door_scream3"
+    ]
+  },
+  "bone_door.snap": {
+    "subtitle": "subtitles.halcyon.bone_door.snap",
+    "sounds": [
+      "halcyon:bone_door_snap1",
+      "halcyon:bone_door_snap2"
+    ]
+  },
+  "bone_door.tear": {
+    "subtitle": "subtitles.halcyon.bone_door.tear",
+    "sounds": [
+      "halcyon:bone_door_tear1"
+    ]
+  },
+  "bone_door.grow": {
+    "subtitle": "subtitles.halcyon.bone_door.grow",
+    "sounds": [
+      "halcyon:bone_door_grow1",
+      "halcyon:bone_door_grow2"
+    ]
+  },
+  "bone_door.moan": {
+    "subtitle": "subtitles.halcyon.bone_door.moan",
+    "sounds": [
+      "halcyon:bone_door_moan1",
+      "halcyon:bone_door_moan2"
+    ]
   }
 }
