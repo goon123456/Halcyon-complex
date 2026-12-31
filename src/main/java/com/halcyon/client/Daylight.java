@@ -51,6 +51,11 @@ public final class Daylight {
     }
     /** Ticks left, or below nothing. */
     private static int left = -1, begun, heard;
+
+    /** Whether the reactor has been set off and the power is gone. */
+    static boolean racing() {
+        return left >= 0;
+    }
     private static float shock, shockOld;
     /** Ticks since the blast, and when it gets to them: 0 for those in the car. */
     private static int blast = -1, reaches;

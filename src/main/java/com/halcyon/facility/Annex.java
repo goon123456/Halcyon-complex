@@ -132,10 +132,18 @@ public final class Annex extends SavedData {
         /** Every lamp there is, or those of one chunk: also the ones that have a battery, and the alarms. */
         List<BlockPos> everyLamp(@Nullable ChunkPos chunk) {
             List<BlockPos> all = new ArrayList<>(chunk == null ? lamps() : lamps(chunk));
-            java.util.Map<Long, List<BlockPos>> others = plan().things.others.get(floor);
-            if (chunk == null) others.values().forEach(l -> l.forEach(at -> all.add(real(at))));
-            else others.getOrDefault(Furnishing.chunk(chunk.getMiddleBlockPosition(0).offset(-Underground.middleX(id), 0, -Underground.middleZ(epoch))), List.of()).forEach(at -> all.add(real(at)));
+            all.addAll(these(plan().things.others.get(floor), chunk));
             return all;
+        }
+
+        /** The doors that slide, all or those of one chunk. The lift's are not among them. */
+        List<BlockPos> doors(@Nullable ChunkPos chunk) {
+            return these(plan().things.doors.get(floor), chunk);
+        }
+
+        private List<BlockPos> these(java.util.Map<Long, List<BlockPos>> all, @Nullable ChunkPos chunk) {
+            if (chunk == null) return all.values().stream().flatMap(List::stream).map(this::real).toList();
+            return all.getOrDefault(Furnishing.chunk(chunk.getMiddleBlockPosition(0).offset(-Underground.middleX(id), 0, -Underground.middleZ(epoch))), List.of()).stream().map(this::real).toList();
         }
 
         @Override public int atOnce() { return Theme.of(floor).atOnce; }
@@ -208,6 +216,11 @@ public final class Annex extends SavedData {
     }
 
     // ---- power
+    /** Whether the doors here have all let go, and stay open: the power is gone for good and nobody is to be shut in. */
+    public static boolean open(Level level, BlockPos pos) {
+        return Lift.below(level) && place(level, pos) instanceof Place place && Ruin.dark(place);
+    }
+
     /** Someone uses the console that a floor gets its power from. */
     public static boolean fuse(Player player, BlockPos pos) {
         Zone zone = zone(player.level(), pos);
@@ -313,7 +326,10 @@ public final class Annex extends SavedData {
             }
             Zone any = zone(fresh.level, fresh.chunk.getMiddleBlockPosition(Lift.below(fresh.level) ? Underground.LEVEL : Site.ANY));
             if (any instanceof Site && any.powered()) any.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
-            else if (any instanceof Place place && Ruin.dark(place)) place.everyLamp(fresh.chunk).forEach(at -> Lamp.kill(fresh.level, at));
+            else if (any instanceof Place place && Ruin.dark(place)) {
+                place.everyLamp(fresh.chunk).forEach(at -> Lamp.kill(fresh.level, at));
+                place.doors(fresh.chunk).forEach(at -> Ruin.open(fresh.level, at));
+            }
             else if (any instanceof Place place && place.powered()) place.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
             else if (any instanceof Place place && Lockdown.dark(place)) place.lamps(fresh.chunk).forEach(at -> Lamp.kill(fresh.level, at));
         }

@@ -118,9 +118,18 @@ public final class Ruin {
             if (level.getChunkSource().getLoadedChunksCount() == 0) continue; // the rest go out as they are loaded: Annex.onTick
             List<BlockPos> lamps = new ArrayList<>(place.everyLamp(null));
             lamps.sort(java.util.Comparator.comparingDouble(at -> -at.distSqr(from)));
+            for (BlockPos door : place.doors(null)) {
+                if (level.isLoaded(door)) open(level, door);
+                else Annex.away(level, door);
+            }
             GOING.add(new Going(level, lamps, from, new int[1], new int[1]));
             for (ServerPlayer player : level.players()) if (under(player, id, epoch)) player.playNotifySound(ModSounds.BLACKOUT.get(), SoundSource.AMBIENT, 1, .85f);
         }
+    }
+
+    /** Without power nothing holds a door shut. */
+    static void open(ServerLevel level, BlockPos at) {
+        if (level.getBlockEntity(at) instanceof com.halcyon.deco.SlidingDoorEntity door) door.set(true);
     }
 
     private static boolean goOut(Going going) {

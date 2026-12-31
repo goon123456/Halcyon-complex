@@ -63,8 +63,8 @@ public final class ModBlocks {
     public static final DeferredBlock<SlidingDoor> BLAST_DOOR = block("blast_door", p -> SlidingDoor.of(p, SlidingDoor.Kind.BLAST), metal().strength(25, 1200).noOcclusion());
     public static final DeferredBlock<SlidingDoor> CELL_DOOR = block("cell_door", p -> SlidingDoor.of(p, SlidingDoor.Kind.CELL), metal().strength(6, 12).noOcclusion());
     public static final DeferredBlock<DoorBlock> ANNEX_DOOR = block("annex_door", p -> new DoorBlock(steelDoor(), p), metal().strength(4, 8).noOcclusion().pushReaction(PushReaction.DESTROY));
-    public static final DeferredBlock<Terminal.Keypad> DOOR_TERMINAL = block("door_terminal", Terminal.Keypad::new, metal().noOcclusion().noCollission().lightLevel(s -> 4));
-    public static final DeferredBlock<Terminal.Console> CONTROL_CONSOLE = block("control_console", p -> new Terminal.Console(p, Shapes.or(box(0, 0, .1, 1, .74, 1), box(0, .74, .45, 1, .98, 1))), metal().noOcclusion().lightLevel(s -> 6));
+    public static final DeferredBlock<Terminal.Keypad> DOOR_TERMINAL = block("door_terminal", Terminal.Keypad::new, metal().noOcclusion().noCollission().lightLevel(s -> s.getValue(Terminal.SCREEN) == Terminal.Screen.DARK ? 0 : 4));
+    public static final DeferredBlock<Terminal.Console> CONTROL_CONSOLE = block("control_console", p -> new Terminal.Console(p, Shapes.or(box(0, 0, .1, 1, .74, 1), box(0, .74, .45, 1, .98, 1))), metal().noOcclusion().lightLevel(s -> s.getValue(Terminal.SCREEN) == Terminal.Screen.DARK ? 0 : 6));
 
     public static final DeferredBlock<com.halcyon.lift.LiftSeat> LIFT_SEAT = block("lift_seat", p -> new com.halcyon.lift.LiftSeat(p, Shapes.or(box(.06, .2, .2, .94, .34, 1), box(.06, .34, .86, .94, 1, 1))), metal().noOcclusion());
     public static final DeferredBlock<LiftPanel> LIFT_PANEL = block("lift_panel", LiftPanel::new, metal().noOcclusion().noCollission().lightLevel(s -> 3));
