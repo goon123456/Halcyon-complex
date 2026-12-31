@@ -32,6 +32,8 @@ public class Gob extends Entity {
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(Gob.class, EntityDataSerializers.FLOAT);
 
     @Nullable private Mob by;
+    /** Somebody who has a piece of the Paunch in them. Theirs is for creatures, and goes past people. */
+    @Nullable private ServerPlayer from;
     private int landed;
 
     public Gob(EntityType<? extends Gob> type, Level level) {
@@ -54,6 +56,21 @@ public class Gob extends Entity {
         g.setDeltaMovement(way(from, to, ticks));
         level.addFreshEntity(g);
         return g;
+    }
+
+    /** The same thing out of a person. */
+    public static void spit(ServerLevel level, ServerPlayer by, Vec3 at, Vec3 v, float size) {
+        Gob g = new Gob(ModEntities.GOB.get(), level);
+        g.from = by;
+        g.entityData.set(KIND, Spit.ACID.ordinal());
+        g.entityData.set(SIZE, size);
+        g.setPos(at);
+        g.setDeltaMovement(v);
+        level.addFreshEntity(g);
+    }
+
+    private java.util.List<net.minecraft.world.entity.LivingEntity> creatures(ServerLevel level, net.minecraft.world.phys.AABB in) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, in, e -> e.isAlive() && !(e instanceof net.minecraft.world.entity.player.Player));
     }
 
     public Spit kind() {
@@ -80,13 +97,14 @@ public class Gob extends Entity {
         if (wall.getType() != HitResult.Type.MISS) to = wall.getLocation();
         if (level() instanceof ServerLevel server) {
             boolean met = false;
-            for (ServerPlayer p : server.players()) met |= Spit.prey(p) && p.getBoundingBox().inflate(0.15 + size() * 0.3).clip(from, to).isPresent();
+            if (from != null) for (var e : creatures(server, new net.minecraft.world.phys.AABB(position(), to).inflate(1))) met |= e.getBoundingBox().inflate(0.1 + size() * 0.25).clip(position(), to).isPresent();
+            else for (ServerPlayer p : server.players()) met |= Spit.prey(p) && p.getBoundingBox().inflate(0.15 + size() * 0.3).clip(from, to).isPresent();
             if (met || wall.getType() != HitResult.Type.MISS) {
                 setPos(to);
                 land(server, wall.getType() == HitResult.Type.MISS ? Direction.UP : wall.getDirection(), v);
                 return;
             }
-            if (tickCount > 160 || by == null) discard();
+            if (tickCount > 160 || by == null && from == null) discard();
         } else com.halcyon.client.Spatter.trail(this);
         setPos(to);
         setDeltaMovement(v.add(0, -FALL, 0));
@@ -97,6 +115,17 @@ public class Gob extends Entity {
         level.broadcastEntityEvent(this, EVENT_LAND);
         playSound(ModSounds.SPIT_LAND.get(), 0.9f + size(), 1.25f - 0.35f * size() + random.nextFloat() * 0.12f);
         if (kind() == Spit.ACID) playSound(ModSounds.SPIT_HISS.get(), 0.9f, 0.9f + random.nextFloat() * 0.2f);
+        if (from != null) {
+            for (var e : creatures(level, getBoundingBox().inflate(1 + size() * 1.6))) {
+                double d = Math.sqrt(e.getBoundingBox().distanceToSqr(position()));
+                if (d > 0.6 + size() * 1.5) continue;
+                e.invulnerableTime = 0;
+                e.hurt(new DamageSource(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolderOrThrow(com.halcyon.deco.Puddle.DISSOLVING), this, from), (float) (22 * (1 - 0.5 * d / (0.6 + size() * 1.5))));
+            }
+            kind().settle(level, null, position(), on, size());
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
         if (by == null) return;
         double reach = 0.6 + size() * 1.5;
         Set<UUID> had = new HashSet<>();

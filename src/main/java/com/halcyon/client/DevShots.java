@@ -213,6 +213,11 @@ final class DevShots {
             friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
             return;
         }
+        if (what.startsWith("graft ")) { // friend graft KIND: they lie down on the table by them with that in their hand
+            friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, com.halcyon.graft.Graft.of(what.substring(6)).item());
+            com.halcyon.entity.Surgery.check(friend);
+            return;
+        }
         if (what.equals("patient")) { // friend patient: they lie down on the table by them, with eggs in them
             com.halcyon.hunt.Clutch.set(friend, 4000);
             com.halcyon.entity.Surgery.check(friend);
@@ -346,6 +351,7 @@ final class DevShots {
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> until.equals("CUD_" + m.state().name()) || until.equals("CUD_DEAD") && m.isDeadOrDying())
                     || until.equals("NO_LODGER") && mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).isEmpty()
                     || until.equals("EGGS") && com.halcyon.hunt.Clutch.has(mc.player)
+                    || until.equals("UP") && !mc.player.isPassenger()
                     || until.equals("NO_EGGS") && !com.halcyon.hunt.Clutch.has(mc.player)
                     || until.equals("FREE") && mc.player.getVehicle() == null
                     || until.equals("HELD") && mc.player.getVehicle() instanceof com.halcyon.entity.Bound
@@ -403,6 +409,12 @@ final class DevShots {
                     if (Machines.nearest() != null) Machines.poke(Machines.nearest(), Integer.parseInt(w[1]));
                 }
                 case "type" -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), Integer.parseInt(w[1]), 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0); // type N: that key, by its GLFW number
+                case "graft" -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.halcyon.network.GraftPayload()); // graft: what the key for it does
+                case "mobs" -> server.execute(() -> { // mobs: where everything alive or lying about near the player is, and how it is
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    for (var e : me.serverLevel().getEntities(me, me.getBoundingBox().inflate(40)))
+                        Halcyon.LOGGER.info("CHECK mob {} at {} from me {} {}", e.getType().toShortString(), String.format("%.1f %.1f %.1f", e.getX(), e.getY(), e.getZ()), String.format("%.1f", e.distanceTo(me)), e instanceof net.minecraft.world.entity.LivingEntity l ? String.format("hp %.1f of %.0f slow %s target %s%s", l.getHealth(), l.getMaxHealth(), l.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), l instanceof net.minecraft.world.entity.Mob m ? m.getTarget() : null, l instanceof Butcher b ? " " + b.state() : "") : e instanceof net.minecraft.world.entity.item.ItemEntity i ? i.getItem().toString() : "");
+                });
                 case "operate" -> Operating.auto = w[1]; // operate right|wrong|off: plays the surgery by itself
                 case "track" -> { // track N: a short line about the nearest creature every N ticks, 0 for none
                     tracking = Integer.parseInt(w[1]);
@@ -546,8 +558,9 @@ final class DevShots {
                     server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK head data {}", p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).get(net.minecraft.core.component.DataComponents.CUSTOM_DATA)));
                     Halcyon.LOGGER.info("CHECK time {} carries {} wears {} screen {} drops {}", server.overworld().getGameTime(), mc.player.getInventory().items.stream().filter(i -> !i.isEmpty()).toList(), mc.player.getInventory().armor.stream().filter(i -> !i.isEmpty()).toList(), mc.screen, mc.level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, mc.player.getBoundingBox().inflate(64)).size());
                     server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK pulse {} riding {} y {}", String.format("%.2f", com.halcyon.hunt.Pulse.get(p)), p.getVehicle() != null, String.format("%.1f", p.getY())));
-                    server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK stamina {} winded {} shown {} winded {} sprinting {} there {} z {}", String.format("%.2f", com.halcyon.hunt.Stamina.get(p)), com.halcyon.hunt.Stamina.winded(p), String.format("%.2f", SprintBar.left()), SprintBar.winded(), mc.player.isSprinting(), p.isSprinting(), String.format("%.1f", p.getZ())));
+                    server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK stamina {} winded {} shown {} winded {} sprinting {} there {} z {}", String.format("%.2f", com.halcyon.hunt.Stamina.get(p)), com.halcyon.hunt.Stamina.winded(p), String.format("%.2f", Panting.left()), Panting.winded(), mc.player.isSprinting(), p.isSprinting(), String.format("%.1f", p.getZ())));
                     server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK fit {} infection {} alive {} ammo {}", com.halcyon.infection.Fits.fit(p), com.halcyon.infection.Infection.get(p), p.isAlive(), p.getMainHandItem().getItem() instanceof com.tacz.guns.api.item.IGun g ? g.getCurrentAmmoCount(p.getMainHandItem()) : -1));
+                    server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK graft {} hp {} of {} carries {} speed {}", com.halcyon.graft.Grafts.of(p), p.getHealth(), p.getMaxHealth(), p.getInventory().items.stream().filter(i -> com.halcyon.graft.Graft.of(i) != com.halcyon.graft.Graft.NONE).toList(), String.format("%.3f", p.getSpeed())));
                     Halcyon.LOGGER.info("CHECK player hp {} infection {} alive {} pose {}", mc.player.getHealth(),
                             String.format("%.3f", Senses.infectionShown(1)), mc.player.isAlive(), mc.player.getPose());
                 }
