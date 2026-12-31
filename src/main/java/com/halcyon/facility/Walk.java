@@ -309,9 +309,10 @@ public final class Walk {
             player.teleportTo(level, Underground.middleX(id) + feet.x, Underground.LEVEL, Underground.middleZ(epoch) + feet.z, (float) Math.toDegrees(Math.atan2(-look.x, look.z)), (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
             return 1;
         }
-        if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump")) {
+        if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump") || name.equals("note")) {
             List<BlockPos> all = new ArrayList<>();
             if (name.equals("find")) for (Furnishing.Find f : u.things.finds) { all.add(f.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK find {} is {} on floor {}", which, f.item(), f.floor()); }
+            else if (name.equals("note")) all.addAll(u.things.notes);
             else if (name.equals("breaker")) all.addAll(java.util.Arrays.asList(u.things.breakers));
             else if (name.equals("reactor")) all.add(u.things.reactor);
             else if (name.equals("pump")) for (int bit : u.things.order) u.things.jobs.stream().filter(t -> t.kind().equals("pump") && t.bit() == bit).forEach(t -> all.add(t.at())); // in the order they want
