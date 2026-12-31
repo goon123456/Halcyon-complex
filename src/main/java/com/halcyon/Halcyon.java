@@ -180,6 +180,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.repair.Repairs::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.repair.Repairs::onLogout);
         NeoForge.EVENT_BUS.addListener(com.halcyon.repair.Repairs::onStop);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.donor.Donations::onPlayer);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.donor.Donations::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onHit);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onShot);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Ending::onBlow);
@@ -295,6 +297,7 @@ public class Halcyon {
         registrar.playToClient(com.halcyon.network.AnnexEndPayload.TYPE, com.halcyon.network.AnnexEndPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Daylight.on(p)));
         registrar.playToServer(com.halcyon.network.RepairTouchPayload.TYPE, com.halcyon.network.RepairTouchPayload.CODEC, com.halcyon.repair.Repairs::onTouch);
+        registrar.playToServer(com.halcyon.network.DonorPayload.TYPE, com.halcyon.network.DonorPayload.CODEC, com.halcyon.donor.Donations::onHold);
         registrar.playToServer(LiftArrivedPayload.TYPE, LiftArrivedPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> Lifts.arrived((net.minecraft.server.level.ServerPlayer) c.player())));
         registrar.playToClient(com.halcyon.network.ShopPayload.TYPE, com.halcyon.network.ShopPayload.CODEC,
