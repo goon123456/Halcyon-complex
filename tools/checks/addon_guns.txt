@@ -16,16 +16,16 @@ effect give @s resistance 1000 4 true
 gamemode survival @s
 wait 40
 gun elitex:ray_gun_mk2
-wait 60
+wait 90
 shot ad_ray
 gun fzbe:kord_unlim
-wait 60
+wait 90
 shot ad_kord
 gun tacz_fallout:laser_rifle
-wait 60
+wait 90
 shot ad_laser
 gun pb2guns:shotgun_c01s
-wait 60
+wait 90
 shot ad_pb2
 halcyon annex loot 2
 wait 300
