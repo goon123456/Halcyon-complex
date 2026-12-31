@@ -85,7 +85,7 @@ public final class Annex extends SavedData {
         Underground plan() { return Underground.of(level.getSeed(), id, epoch); }
         @Override public String key() { return id + "/" + epoch; }
         @Override public int slot() { return floor; }
-        @Override public int needed() { return Furnishing.FUSES[floor]; }
+        @Override public int needed() { return Furnishing.FUSES[floor] + (Theme.of(floor).mode == Theme.Mode.POWER ? 1 : 0); } // the switch counts as one
         /** Which of this floor's tasks are done, one bit each. They are kept beside the fuses. */
         int done() {
             int[] all = get(level.getServer()).fuses.get("t" + key());
@@ -197,6 +197,17 @@ public final class Annex extends SavedData {
         if (zone.powered()) {
             return true;
         }
+        if (zone instanceof Place place && Theme.of(place.floor).mode == Theme.Mode.POWER && place.have() == Furnishing.FUSES[place.floor]) { // all of them are in: the switch
+            if (!place.finished()) {
+                place.level.playSound(null, pos, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 1.4f, 0.45f);
+                return true;
+            }
+            place.give(place.needed());
+            place.level.playSound(null, pos, ModSounds.SWITCH.get(), SoundSource.BLOCKS, 3, 0.55f);
+            start(place, pos);
+            Maze.thrown(place, player);
+            return true;
+        }
         int needed = zone.needed(), slot = -1;
         for (int i = 0; i < player.getInventory().getContainerSize() && slot < 0; i++) if (player.getInventory().getItem(i).is(ModItems.FUSE)) slot = i;
         if (slot < 0) {
@@ -229,8 +240,10 @@ public final class Annex extends SavedData {
             return true;
         }
         if (zone == null || zone.powered()) return false;
+        if (zone instanceof Place place && Theme.of(place.floor).mode == Theme.Mode.POWER) place.mark(place.plan().things.goal(place.floor));
         zone.give(zone.needed());
         start(zone, player.blockPosition());
+        if (zone instanceof Place place) Maze.thrown(place, player);
         return true;
     }
 
@@ -296,6 +309,7 @@ public final class Annex extends SavedData {
         Guests.tick(event.getServer());
         Ruin.tick();
         Klaxons.tick(event.getServer());
+        Maze.tick(event.getServer());
     }
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
@@ -307,6 +321,7 @@ public final class Annex extends SavedData {
         Alive.forget();
         Ruin.forget();
         Klaxons.forget();
+        Maze.forget();
     }
 
     // ---- nobody digs their way round a lock

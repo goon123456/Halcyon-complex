@@ -111,6 +111,13 @@ final class Floor {
     private final boolean[][] net = new boolean[SIZE][SIZE], taken = new boolean[SIZE][SIZE];
     private final boolean[][] east = new boolean[SIZE][SIZE], south = new boolean[SIZE][SIZE];
     private final List<int[]> rubble = new ArrayList<>();
+    /** Whether the hallways are a maze: narrow, with a hallway wherever there is room for one, and holes through the walls between them. */
+    private boolean maze;
+    /** Half as wide as that is, in points of the grid, and how far out of the middle of a hallway its walls are. */
+    private static final int MAZE = 9;
+    private int half() { return maze ? 1 : 2; }
+    /** The holes: from which point, and which way. And the ends of hallways that lead nowhere, and which way they came. */
+    private final List<int[]> holes = new ArrayList<>(), ends = new ArrayList<>();
     /** Ducts through the rock, from room to room: where they run, and where one goes on to the east or the south. */
     private final boolean[][] duct = new boolean[SIZE][SIZE], ductEast = new boolean[SIZE][SIZE], ductSouth = new boolean[SIZE][SIZE];
 
@@ -120,7 +127,7 @@ final class Floor {
 
     // ---- rooms
     private boolean fits(Room room, List<Room> others) {
-        if (Math.max(Math.abs(room.x) + room.halfX(), Math.abs(room.z) + room.halfZ()) > (REACH - 1) * STEP) return false;
+        if (Math.max(Math.abs(room.x) + room.halfX(), Math.abs(room.z) + room.halfZ()) > ((maze ? MAZE : REACH) - 1) * STEP) return false;
         for (Room o : others) if (Math.abs(room.x - o.x) < room.halfX() + o.halfX() + 10 && Math.abs(room.z - o.z) < room.halfZ() + o.halfZ() + 10) return false;
         for (Room o : others) if (covers(o, room) || covers(room, o)) return false;
         return true;
@@ -238,7 +245,8 @@ final class Floor {
     }
 
     /** @return false if this one did not work out, and another has to be tried */
-    boolean lay(Room first, @Nullable Room gate, @Nullable Room last, List<Room> others) {
+    boolean lay(Room first, @Nullable Room gate, @Nullable Room last, List<Room> others, boolean maze) {
+        this.maze = maze;
         rooms.add(first);
         stairs = last;
         if (gate != null && !placeGate(gate, last)) return false;
@@ -255,6 +263,7 @@ final class Floor {
         for (Room room : rooms) for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++)
             if (Math.abs((i - REACH) * STEP - room.x) < room.halfX() + 5 && Math.abs((j - REACH) * STEP - room.z) < room.halfZ() + 5) taken[i][j] = true;
 
+        if (maze) return carve();
         double[] rows = new double[SIZE], columns = new double[SIZE]; // some lines are liked better than others, which makes long halls
         for (int i = 0; i < SIZE; i++) { rows[i] = 1 + random.nextDouble() * 1.3; columns[i] = 1 + random.nextDouble() * 1.3; }
         boolean started = false;
@@ -280,6 +289,151 @@ final class Floor {
         for (int i = 0, made = 0; i < 120 && made < 6; i++) if (duct(false)) made++;
         for (Room room : rooms) if (room.name.equals("safe_room") && room.vents.isEmpty()) for (int i = 0; i < 20 && !duct(room, true); i++); // a back way out of there
         return true;
+    }
+
+    /** Fills everything between the rooms with one maze that has loops in it, so that there is always another way round, and not always a way out. */
+    private boolean carve() {
+        java.util.Set<Integer> doors = new java.util.HashSet<>();
+        for (Room room : rooms) {
+            boolean one = false;
+            for (Canvas.Way way : room.ways) {
+                int[] p = room.door(way);
+                int i = cell(p[0]), j = cell(p[1]);
+                if (one && room.kind != Kind.OPEN && room.kind != Kind.LANDING || !inMaze(i, j)) continue;
+                room.used.add(way);
+                doors.add(i * SIZE + j);
+                one = true;
+            }
+            if (!one) return false;
+        }
+        int[] order = {0, 1, 2, 3};
+        java.util.ArrayDeque<int[]> trail = new java.util.ArrayDeque<>();
+        int start = doors.stream().min(Integer::compare).orElseThrow();
+        trail.push(new int[] {start / SIZE, start % SIZE});
+        net[start / SIZE][start % SIZE] = true;
+        while (!trail.isEmpty()) {
+            int[] at = trail.peek();
+            shuffle(order);
+            boolean on = false;
+            for (int k : order) {
+                Direction d = Direction.from2DDataValue(k);
+                int i = at[0] + d.getStepX(), j = at[1] + d.getStepZ();
+                if (!inMaze(i, j) || net[i][j]) continue;
+                join(at[0], at[1], d);
+                net[i][j] = true;
+                trail.push(new int[] {i, j});
+                on = true;
+                break;
+            }
+            if (!on) trail.pop();
+        }
+        for (int door : doors) if (!net[door / SIZE][door % SIZE]) return false;
+        for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) { // most dead ends go on after all
+            if (!net[i][j] || joins(i, j) != 1 || doors.contains(i * SIZE + j)) continue;
+            if (random.nextInt(10) < 7) {
+                shuffle(order);
+                Direction best = null;
+                for (int k : order) {
+                    Direction d = Direction.from2DDataValue(k);
+                    int x = i + d.getStepX(), z = j + d.getStepZ();
+                    if (inMaze(x, z) && net[x][z] && !leads(i, j, d) && (best == null || joins(x, z) == 1)) best = d;
+                }
+                if (best != null) { join(i, j, best); continue; }
+            }
+            for (Direction d : Direction.Plane.HORIZONTAL) if (leads(i, j, d)) ends.add(new int[] {i, j, d.get2DDataValue()});
+        }
+        ends.removeIf(e -> joins(e[0], e[1]) != 1); // another one was let through to it
+        List<int[]> walls = new ArrayList<>();
+        for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) for (Direction d : new Direction[] {Direction.EAST, Direction.SOUTH})
+            if (net[i][j] && inMaze(i + d.getStepX(), j + d.getStepZ()) && net[i + d.getStepX()][j + d.getStepZ()] && !leads(i, j, d)) {
+                int round = steps(i * SIZE + j, (i + d.getStepX()) * SIZE + j + d.getStepZ());
+                if (round >= 5) walls.add(new int[] {i, j, d.get2DDataValue(), round});
+            }
+        java.util.Collections.shuffle(walls, new java.util.Random(random.nextLong()));
+        for (int[] w : walls) { // those that save the most come first, but no two side by side
+            if (holes.size() >= 26) break;
+            if (holes.stream().noneMatch(h -> Math.abs(h[0] - w[0]) + Math.abs(h[1] - w[1]) < 2)) holes.add(w);
+        }
+        return net[cell(0)][cell(0)] || holes.size() >= 12;
+    }
+
+    private void shuffle(int[] all) {
+        for (int i = all.length - 1; i > 0; i--) { int j = random.nextInt(i + 1), t = all[i]; all[i] = all[j]; all[j] = t; }
+    }
+
+    private boolean inMaze(int i, int j) { return Math.abs(i - REACH) <= MAZE && Math.abs(j - REACH) <= MAZE && open(i, j); }
+
+    /** How many points of the grid it is from one to another on foot. */
+    private int steps(int from, int to) {
+        int[] far = new int[SIZE * SIZE];
+        Arrays.fill(far, -1);
+        far[from] = 0;
+        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>(List.of(from));
+        while (!queue.isEmpty()) {
+            int at = queue.poll();
+            if (at == to) return far[at];
+            for (Direction d : Direction.Plane.HORIZONTAL) if (leads(at / SIZE, at % SIZE, d)) {
+                int next = at + d.getStepX() * SIZE + d.getStepZ();
+                if (far[next] < 0) { far[next] = far[at] + 1; queue.add(next); }
+            }
+        }
+        return 999;
+    }
+
+    /** What finds its way through here by heart: the points between two places of the plan, the nearest first, and the last of them right by the second. Empty if either is nowhere in particular. */
+    List<BlockPos> route(BlockPos from, BlockPos to) {
+        int a = node(from), b = node(to);
+        if (a < 0 || b < 0) return List.of();
+        int rock = SIZE * SIZE;
+        int[] cost = new int[rock + rooms.size()], back = new int[cost.length];
+        Arrays.fill(cost, Integer.MAX_VALUE);
+        cost[b] = 0;
+        back[b] = b;
+        PriorityQueue<int[]> queue = new PriorityQueue<>((x, y) -> x[1] - y[1]);
+        queue.add(new int[] {b, 0});
+        while (!queue.isEmpty()) {
+            int[] at = queue.poll();
+            if (at[0] == a) break;
+            if (at[1] > cost[at[0]]) continue;
+            for (int[] next : next(at[0])) if (at[1] + next[1] < cost[next[0]]) {
+                cost[next[0]] = at[1] + next[1];
+                back[next[0]] = at[0];
+                queue.add(new int[] {next[0], cost[next[0]]});
+            }
+        }
+        if (cost[a] == Integer.MAX_VALUE) return List.of();
+        List<BlockPos> all = new ArrayList<>();
+        for (int at = a; ; at = back[at]) {
+            all.add(at < rock ? new BlockPos(baseX + (at / SIZE - REACH) * STEP, y, baseZ + (at % SIZE - REACH) * STEP) : new BlockPos(baseX + rooms.get(at - rock).x, y, baseZ + rooms.get(at - rock).z));
+            if (at == b) return all;
+        }
+    }
+
+    /** The room or the point of the hallways that a place belongs to, or -1. */
+    private int node(BlockPos at) {
+        int x = at.getX() - baseX, z = at.getZ() - baseZ;
+        for (int i = 0; i < rooms.size(); i++) if (Math.abs(x - rooms.get(i).x) <= rooms.get(i).halfX() + 2 && Math.abs(z - rooms.get(i).z) <= rooms.get(i).halfZ() + 2) return SIZE * SIZE + i;
+        int i = Math.round(x / (float) STEP) + REACH, j = Math.round(z / (float) STEP) + REACH;
+        return i >= 0 && j >= 0 && i < SIZE && j < SIZE && net[i][j] ? i * SIZE + j : -1;
+    }
+
+    /** The point in front of the door of the room with the elevator down. */
+    @Nullable
+    BlockPos wayDown() {
+        for (Room room : rooms) if (room.kind == Kind.STAIRS && !room.used.isEmpty()) { int[] p = room.door(room.used.getFirst()); return new BlockPos(baseX + p[0], y, baseZ + p[1]); }
+        return null;
+    }
+
+    /** The klaxons between two places, the nearest first, and how far it is from each to the second. */
+    List<Horn> horns(BlockPos from, BlockPos to) {
+        List<BlockPos> way = route(from, to);
+        List<Horn> all = new ArrayList<>();
+        for (int k = 0; k < way.size(); k++) {
+            int node = node(way.get(k));
+            Horn horn = node < 0 ? null : horns[node];
+            if (horn != null) all.add(new Horn(horn.at(), horn.face(), horn.facing(), (way.size() - 1 - k) * STEP, Math.max(1.6f, horn.volume())));
+        }
+        return all;
     }
 
     /** A duct from a room that has a side to spare to another such room, for whoever would rather not use the hallway. */
@@ -365,14 +519,20 @@ final class Floor {
         byte[][] in = new byte[size + 2][size + 2];
         for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) if (net[i][j]) {
             int x = (i - REACH) * STEP, z = (j - REACH) * STEP;
-            mark(in, x - 2, z - 2, x + 2, z + 2, 1);
-            if (east[i][j]) mark(in, x, z - 2, x + STEP, z + 2, 1);
-            if (south[i][j]) mark(in, x - 2, z, x + 2, z + STEP, 1);
+            int h = half();
+            mark(in, x - h, z - h, x + h, z + h, 1);
+            if (east[i][j]) mark(in, x, z - h, x + STEP, z + h, 1);
+            if (south[i][j]) mark(in, x - h, z, x + h, z + STEP, 1);
         }
         for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) { // no wider than whoever crawls through them
             int x = (i - REACH) * STEP, z = (j - REACH) * STEP;
             if (ductEast[i][j]) mark(in, x, z, x + STEP, z, 3);
             if (ductSouth[i][j]) mark(in, x, z, x, z + STEP, 3);
+        }
+        for (int[] h : holes) {
+            Direction d = Direction.from2DDataValue(h[2]);
+            int x = (h[0] - REACH) * STEP, z = (h[1] - REACH) * STEP;
+            mark(in, x + d.getStepX() * 2, z + d.getStepZ() * 2, x + d.getStepX() * 6, z + d.getStepZ() * 6, 3);
         }
         for (Room room : rooms) for (Canvas.Way way : room.vents) {
             for (int off = 2; off <= room.reach(way); off++) {
@@ -385,7 +545,7 @@ final class Floor {
             int half = out.getAxis() == Direction.Axis.X ? room.halfX() : room.halfZ();
             int[] p = room.door(way);
             int far = Math.abs(p[0] - room.x) + Math.abs(p[1] - room.z);
-            for (int off = half + 2; off <= far; off++) for (int i = -2; i <= 2; i++) {
+            for (int off = half + 2; off <= far; off++) for (int i = -half(); i <= half(); i++) {
                 int x = room.x + out.getStepX() * off + side.getStepX() * i, z = room.z + out.getStepZ() * off + side.getStepZ() * i;
                 if (off > half + 2) mark(in, x, z, x, z, 1);
                 else if (room.kind == Kind.HIDDEN ? i == 0 : Math.abs(i) < 2) mark(in, x, z, x, z, room.kind == Kind.HIDDEN ? 3 : 2);
@@ -396,9 +556,9 @@ final class Floor {
             int x = i * STEP + 4, z = j * STEP + 4;
             boolean along = i > 0 && east[i - 1][j] || east[i][j];
             c.lamp(x, 3, z, along ? Direction.EAST : Direction.NORTH);
-            if (east[i][j]) c.lamp(x + STEP / 2, 3, z, Direction.EAST);
-            if (south[i][j]) c.lamp(x, 3, z + STEP / 2, Direction.NORTH);
-            if (joins(i, j) > 2 && random.nextInt(3) == 0) c.sign(random.nextInt(8), x, 2, z, Direction.NORTH);
+            if (east[i][j] && !maze) c.lamp(x + STEP / 2, 3, z, Direction.EAST);
+            if (south[i][j] && !maze) c.lamp(x, 3, z + STEP / 2, Direction.NORTH);
+            if (!maze && joins(i, j) > 2 && random.nextInt(3) == 0) c.sign(random.nextInt(8), x, 2, z, Direction.NORTH);
         }
         for (Room room : rooms) for (Canvas.Way way : room.used) {
             Direction out = room.out(way), side = out.getClockWise();
@@ -406,6 +566,11 @@ final class Floor {
             int x = room.x + MIDDLE + out.getStepX() * off, z = room.z + MIDDLE + out.getStepZ() * off;
             if (room.kind == Kind.HIDDEN) c.on(ModBlocks.VENT_COVER, x, 0, z, AttachFace.WALL, out);
             boolean behind = room.kind == Kind.GATE && way == room.ways.getFirst();
+            if (maze && room.kind != Kind.HIDDEN && (room.kind == Kind.SHUT || room.kind == Kind.STAIRS)) { // no room beside the door for it: over in the wall of the hallway
+                int px = x + out.getStepX() + side.getStepX(), pz = z + out.getStepZ() + side.getStepZ();
+                c.on(ModBlocks.DOOR_TERMINAL, px, 1, pz, AttachFace.WALL, side.getOpposite());
+                continue;
+            }
             if (behind) c.data(x + side.getStepX() * 2, 1, z + side.getStepZ() * 2).putBoolean("Free", true);
             if (behind || room.kind == Kind.SHUT || room.kind == Kind.STAIRS) c.on(ModBlocks.DOOR_TERMINAL, x + side.getStepX() * 2, 1, z + side.getStepZ() * 2, AttachFace.WALL, out);
         }
@@ -416,7 +581,9 @@ final class Floor {
             c.on(ModBlocks.VENT_COVER, x, 0, z, AttachFace.WALL, came);
         }
         for (int[] at : rubble) Halls.rubble(c, at[0] * STEP + 4, at[1] * STEP + 4, Direction.from2DDataValue(at[2]));
-        for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) {
+        if (maze) for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) if (net[i][j]) Halls.maze(c, i * STEP + 4, j * STEP + 4);
+        for (int[] e : ends) Halls.end(c, e[0] * STEP + 4, e[1] * STEP + 4, Direction.from2DDataValue(e[2]));
+        for (int i = 0; i < SIZE && !maze; i++) for (int j = 0; j < SIZE; j++) {
             if (east[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 8, j * STEP + 4, true, depth * 3 / (Underground.FLOORS - 1));
             if (south[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 4, j * STEP + 8, false, depth * 3 / (Underground.FLOORS - 1));
         }

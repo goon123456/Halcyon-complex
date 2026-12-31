@@ -67,7 +67,7 @@ public final class Tasks {
         int bit = task.kind().equals("analyser") ? 0 : task.bit(), all = Furnishing.TASKS[task.floor()];
         return new Machine(Repairs.hard(place.depth(), bit), new Repairs.Owner() {
             @Override public int live() {
-                if (wired(task.kind()) && !place.powered()) return RepairEntity.DEAD;
+                if (Theme.of(task.floor()).mode != Theme.Mode.POWER && wired(task.kind()) && !place.powered()) return RepairEntity.DEAD;
                 return !task.kind().equals("analyser") || finished() || level.players().stream().anyMatch(p -> p.blockPosition().closerThan(at, 6) && p.getInventory().contains(new ItemStack(ModItems.TISSUE_SAMPLE.get()))) ? RepairEntity.WORKS : RepairEntity.WANTS;
             }
             @Override public boolean finished() { return place.finished() || (place.done() >> bit & 1) != 0; }
@@ -89,6 +89,7 @@ public final class Tasks {
                 turn(place, task.at(), true);
                 sound(place, at, task.kind().equals("valve") ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.LEVER_CLICK, .6f);
                 if (place.finished()) finish(place, at);
+                Maze.stir(place, at);
             }
         });
     }
