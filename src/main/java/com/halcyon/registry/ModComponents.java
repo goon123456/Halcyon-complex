@@ -22,5 +22,9 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHANNEL = COMPONENTS.registerComponentType("channel",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** On an arm that is a right one. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> RIGHT = COMPONENTS.registerComponentType("right",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     private ModComponents() {}
 }

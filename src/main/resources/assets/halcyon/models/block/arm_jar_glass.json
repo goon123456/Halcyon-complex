@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/arm_jar_glass.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/arm_jar",
+    "particle": "halcyon:block/arm_jar"
+  },
+  "render_type": "minecraft:translucent"
+}

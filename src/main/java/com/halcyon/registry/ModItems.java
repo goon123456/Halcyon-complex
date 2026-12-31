@@ -26,6 +26,8 @@ public final class ModItems {
     public static final DeferredItem<Item> ID_TAG = ITEMS.registerSimpleItem("id_tag", new Item.Properties().stacksTo(1)), TISSUE_SAMPLE = ITEMS.registerSimpleItem("tissue_sample", new Item.Properties().stacksTo(1)),
             REACTOR_KEY = ITEMS.registerSimpleItem("reactor_key", new Item.Properties().stacksTo(2).rarity(Rarity.RARE));
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
+    /** What the Surgeon took. Whose it is, is on it. */
+    public static final DeferredItem<com.halcyon.limb.ArmItem> ARM = ITEMS.registerItem("arm", com.halcyon.limb.ArmItem::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE));
     public static final DeferredItem<DeferredSpawnEggItem> INKHOUND_EGG = ITEMS.register("inkhound_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.INKHOUND, 0x0B0B10, 0x7A1714, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SEEPER_EGG = ITEMS.register("seeper_spawn_egg",
@@ -67,6 +69,9 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> LODGER_EGG = ITEMS.register("lodger_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.LODGER, 0xB59F90, 0x6B1513, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> SURGEON_EGG = ITEMS.register("surgeon_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.SURGEON, 0xA88A72, 0x6E8E86, new Item.Properties()));
+
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(INKHOUND_EGG);
@@ -86,6 +91,7 @@ public final class ModItems {
             event.accept(VENT_RAT_EGG);
             event.accept(FROST_EGG);
             event.accept(LODGER_EGG);
+            event.accept(SURGEON_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {

@@ -56,7 +56,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public abstract class Butcher extends Monster {
     /** From STALK on it is after someone. */
-    public enum State { ROAM, REST, SEARCH, DAZED, DRESS, WATCH, STALK, SLIP, CHASE, CHARGE, STRIKE, SNATCH, HOLD, KILL, SLAM, REVEAL, SWEEP, INHALE }
+    public enum State { ROAM, REST, SEARCH, DAZED, DRESS, WATCH, STALK, SLIP, CHASE, CHARGE, STRIKE, SNATCH, HOLD, KILL, SLAM, REVEAL, SWEEP, INHALE, DRAG, OPERATE, STASH }
 
     public static final byte EVENT_FLINCH = 74;
     /** Someone with less than this much of their health left can be taken. */
@@ -112,6 +112,30 @@ public abstract class Butcher extends Monster {
     /** Whether it still passes for something harmless, so that nothing should warn of it. */
     public boolean hidden() {
         return false;
+    }
+
+    /** Whether someone has been worn down far enough to be taken. */
+    protected boolean spent(Player p) {
+        return p.getHealth() <= p.getMaxHealth() * SPENT;
+    }
+
+    /** They did not get loose in time. */
+    protected void keep() {
+        pain = 0;
+        enter(State.KILL);
+    }
+
+    /** What it does when whoever it was busy with is not there any more. */
+    protected State bereft() {
+        return State.ROAM;
+    }
+
+    /** Hurt while it is busy with someone. */
+    protected void hurtWhile(State state, float amount) {}
+
+    /** The states in which someone is in its hands. */
+    protected static boolean holding(State s) {
+        return s == State.HOLD || s == State.KILL || s == State.DRAG || s == State.OPERATE;
     }
 
     protected abstract SoundEvent strikeSound();
@@ -170,8 +194,12 @@ public abstract class Butcher extends Monster {
         return entityData.get(VICTIM).orElse(null);
     }
 
+    protected void victim(@Nullable UUID who) {
+        entityData.set(VICTIM, Optional.ofNullable(who));
+    }
+
     protected void enter(State state) {
-        if (state != State.HOLD && state != State.KILL) entityData.set(VICTIM, Optional.empty());
+        if (!holding(state) && state != State.STASH) entityData.set(VICTIM, Optional.empty());
         if (state() == state) clientStateAge = 0;
         entityData.set(STATE, state.ordinal());
         stateTicks = 0;
@@ -261,10 +289,10 @@ public abstract class Butcher extends Monster {
                 setTarget(null);
                 target = null;
             }
-            if (target == null && s.ordinal() >= State.STALK.ordinal() && s != State.KILL) {
-                if (s == State.HOLD) letGo();
+            if (target == null && s.ordinal() >= State.STALK.ordinal() && s != State.KILL && s != State.STASH) {
+                if (holding(s)) letGo();
                 Prompts.cancel(Butcher.this);
-                enter(s = State.ROAM);
+                enter(s = bereft());
             }
             switch (s) {
                 case ROAM -> roam();
@@ -306,7 +334,7 @@ public abstract class Butcher extends Monster {
         double gap = gap(target);
         boolean level = Math.abs(target.getY() - getY()) < 1.6;
         if (seen && level && gap < strikeReach()) {
-            if (snatchCooldown == 0 && target.getHealth() <= target.getMaxHealth() * SPENT && !target.isPassenger()) {
+            if (snatchCooldown == 0 && spent(target) && !target.isPassenger()) {
                 enter(State.SNATCH);
                 return;
             }
@@ -399,8 +427,7 @@ public abstract class Butcher extends Monster {
         if (stateTicks == 14) playSound(growl(), 1.5f, 0.8f);
         if (stateTicks < holdFor) return;
         Prompts.miss(this);
-        pain = 0;
-        enter(State.KILL);
+        keep();
     }
 
     protected void throwOff(Player p) {
@@ -523,7 +550,7 @@ public abstract class Butcher extends Monster {
     /** Held up against a low ceiling is not the same as buried in it, and once it has begun nothing else gets to end it. */
     public static void onHurt(LivingIncomingDamageEvent event) {
         if (!(event.getEntity().getVehicle() instanceof Butcher b)) return;
-        if (event.getSource().is(DamageTypes.IN_WALL) || b.state() == State.KILL && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
+        if (event.getSource().is(DamageTypes.IN_WALL) || holding(b.state()) && b.state() != State.HOLD && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
     }
 
     @Override
@@ -577,6 +604,7 @@ public abstract class Butcher extends Monster {
         if (!hit || level().isClientSide || !isAlive() || isNoAi()) return hit;
         State s = state();
         if (s == State.HOLD) grip -= amount * 1.2f;
+        hurtWhile(s, amount);
         if (s == State.KILL && tearing() != null && stateTicks < tearing().tear && (pain += amount) > 32 && getTarget() instanceof Player p) throwOff(p); // a friend can still stop it
         if (flinchCooldown == 0 && amount >= 3 && s != State.KILL) {
             flinchCooldown = 24;
@@ -640,7 +668,7 @@ public abstract class Butcher extends Monster {
 
     @Override
     public boolean isPushable() {
-        return state() != State.KILL && state() != State.HOLD && super.isPushable();
+        return !holding(state()) && super.isPushable();
     }
 
     @Override

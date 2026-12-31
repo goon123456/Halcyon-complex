@@ -86,6 +86,17 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         Hide hide = hide(skin);
         boolean pack = pack(), melting = scene.kind == Kind.MELT, headless = LastMoments.ownEyes(scene, t);
 
+        String without = WITHOUT.computeIfAbsent(ending, e -> ending.level().getPlayerByUUID(ending.owner()) instanceof net.minecraft.world.entity.player.Player p && com.halcyon.limb.Arms.lost(p) ? com.halcyon.limb.Arms.side(p) == net.minecraft.world.entity.HumanoidArm.LEFT ? "arm_l" : "arm_r" : "");
+        missing = without.isEmpty() ? null : without;
+        try {
+            draw(ending, scene, t, pose, skin, hide, pack, melting, headless, partial, stack, buffers, light);
+        } finally {
+            missing = null;
+        }
+        super.render(ending, yaw, partial, stack, buffers, light);
+    }
+
+    private void draw(Ending ending, LastMoments.Scene scene, float t, HoundPose pose, PlayerSkin skin, Hide hide, boolean pack, boolean melting, boolean headless, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(-ending.getYRot()));
         PoseStack.Pose at = stack.last();
@@ -100,7 +111,6 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (scene.how() == Digestion.TEETH) Digestion.leavings(t, scene.lips(partial), at, buffers, light);
             }
             stack.popPose();
-            super.render(ending, yaw, partial, stack, buffers, light);
             return;
         }
         if (scene.kind == Kind.FOLD && t < Ending.DOOR_OPEN - 2) { // there is a door in front of it
@@ -150,7 +160,6 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             stump.draw("all", buffers.getBuffer(pack ? STUMP_PACK : STUMP), light);
         }
         stack.popPose();
-        super.render(ending, yaw, partial, stack, buffers, light);
     }
 
     static PlayerSkin skin(Ending ending) {
@@ -162,8 +171,13 @@ public class EndingRenderer extends EntityRenderer<Ending> {
     /** Whoever is being drawn has no head and no arms any more. */
     private static boolean robbed;
 
+    /** And this arm is somewhere else. */
+    @javax.annotation.Nullable static String missing;
+    /** Who died without one. By the time they are looked at they may have both again. */
+    private static final Map<Ending, String> WITHOUT = new java.util.WeakHashMap<>();
+
     private static boolean gone(String part, boolean headless) {
-        return part.equals("head") && (headless || robbed) || robbed && part.startsWith("arm");
+        return part.equals(missing) || part.equals("head") && (headless || robbed) || robbed && part.startsWith("arm");
     }
 
     private static boolean pack() {

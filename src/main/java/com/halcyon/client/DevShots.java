@@ -183,6 +183,10 @@ final class DevShots {
             friend = null;
             return;
         }
+        if (what.startsWith("shoot ")) { // friend shoot N: that much harm to the nearest creature
+            me.level().getEntitiesOfClass(Butcher.class, me.getBoundingBox().inflate(30)).forEach(b -> b.hurt(me.damageSources().playerAttack(friend), Float.parseFloat(what.substring(6))));
+            return;
+        }
         if (what.startsWith("open ")) { // friend open X Y Z: opens the locker there
             String[] at = what.split(" ");
             var pos = new net.minecraft.core.BlockPos(Integer.parseInt(at[1]), Integer.parseInt(at[2]), Integer.parseInt(at[3]));
@@ -280,6 +284,7 @@ final class DevShots {
                     || mc.level.getEntitiesOfClass(VentRat.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(r -> r.state().name().equals(until))
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(l -> until.equals("LODGER_" + l.state().name()) || l.isDeadOrDying() && until.equals("LODGER_DEAD"))
                     || until.equals("NO_LODGER") && mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).isEmpty()
+                    || until.startsWith("OPERATE") && mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(b -> b.state() == Butcher.State.OPERATE && b.clientStateAge >= Integer.parseInt("0" + until.substring(7)))
                     || until.equals("BURROWED") && com.halcyon.hunt.Burrow.has(mc.player)
                     || mc.level.getEntitiesOfClass(Swallower.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(w -> w.state().name().equals(until))) untilTicks = 0;
             return;
@@ -356,6 +361,10 @@ final class DevShots {
                 case "hold" -> Halcyon.LOGGER.info("CHECK hold {}", w[1]); // hold KEY down|up: voice.sh presses the real key, which some mods insist on
                 case "say" -> Halcyon.LOGGER.info("CHECK say {}", w[1]); // tools/checks/voice.sh plays that sound into the microphone
                 case "respawn" -> mc.player.respawn();
+                case "keep" -> server.execute(() -> { // keep X Y Z: the Surgeon of the operating table there
+                    String[] at = w[1].split(" ");
+                    com.halcyon.entity.Surgeon.keep(server.getPlayerList().getPlayers().get(0).serverLevel(), new net.minecraft.core.BlockPos(Integer.parseInt(at[0]), Integer.parseInt(at[1]), Integer.parseInt(at[2])), net.minecraft.core.Direction.NORTH);
+                });
                 case "friend" -> server.execute(() -> friend(server, w[1])); // friend DX DZ: a second player, that far from the first. "friend say TEXT", "friend off"
                 case "log" -> {
                     for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(128)))
@@ -389,6 +398,9 @@ final class DevShots {
                         Halcyon.LOGGER.info("CHECK lodger {} deep {} hp {} dist {}", l.state(), String.format("%.2f", l.deep(1)), l.getHealth(), String.format("%.1f", l.distanceTo(mc.player)));
                     for (VentRat r : mc.level.getEntitiesOfClass(VentRat.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK rat {} hp {} dist {} at {} climbing {} host {}", r.state(), r.getHealth(), String.format("%.1f", r.distanceTo(mc.player)), r.position(), r.climbing(), r.host() != null);
+                    Halcyon.LOGGER.info("CHECK arm lost {} off hand {} riding {} at {}", com.halcyon.limb.Arms.lost(mc.player), mc.player.getOffhandItem(), mc.player.getVehicle(), mc.player.position());
+                    for (com.halcyon.limb.ArmJar j : mc.level.getEntitiesOfClass(com.halcyon.limb.ArmJar.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK jar of {} dist {} at {}", j.owner(), String.format("%.1f", j.distanceTo(mc.player)), j.position());
                     Halcyon.LOGGER.info("CHECK burrowed {} left {}", com.halcyon.hunt.Burrow.has(mc.player), com.halcyon.hunt.Burrow.left(mc.player));
                     for (Butcher b : mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK {} {} hp {} dist {} at {}", b.getType().toShortString(), b.state(), b.getHealth(), String.format("%.1f", b.distanceTo(mc.player)), b.position());

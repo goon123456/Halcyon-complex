@@ -113,5 +113,15 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.halcyon.entity.Lodger::new, MobCategory.MONSTER)
                     .sized(0.8f, 1.85f).eyeHeight(1.6f).noSave().clientTrackingRange(8).updateInterval(1).build("lodger"));
 
+    /** It has a theatre of its own, and never comes by itself anywhere else. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Surgeon>> SURGEON = ENTITIES.register("surgeon",
+            () -> EntityType.Builder.of(com.halcyon.entity.Surgeon::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("surgeon"));
+
+    /** What it has taken, on a floor somewhere. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.limb.ArmJar>> ARM_JAR = ENTITIES.register("arm_jar",
+            () -> EntityType.Builder.<com.halcyon.limb.ArmJar>of(com.halcyon.limb.ArmJar::new, MobCategory.MISC)
+                    .sized(0.52f, 1.08f).fireImmune().clientTrackingRange(6).updateInterval(20).build("arm_jar"));
+
     private ModEntities() {}
 }
