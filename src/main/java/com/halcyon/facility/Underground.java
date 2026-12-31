@@ -47,7 +47,7 @@ public final class Underground {
         for (int i = 0; i < HEIGHTS.length; i++) {
             Floor floor = null;
             for (int tries = 0; floor == null; tries++) {
-                floor = new Floor(i, HEIGHTS[i], 0, 0, RandomSource.create(random.nextLong()));
+                floor = new Floor(i, HEIGHTS[i] - Guests.SUNK.getOrDefault(Theme.of(i).name, 0), 0, 0, RandomSource.create(random.nextLong()));
                 if (!lay(floor, i, RandomSource.create(random.nextLong())) || !offers(floor, Theme.of(i))) floor = null;
                 if (tries > 200) throw new IllegalStateException("No layout for floor " + i + " of " + seed);
             }
@@ -58,12 +58,20 @@ public final class Underground {
             for (Floor.Piece p : floor.pieces()) {
                 pieces.add(p);
                 if (p.name().equals("elevator")) {
-                    cars[i] = p.at(Quarters.CAR);
-                    carFacing[i] = p.turn().rotate(Direction.NORTH);
+                    BlockPos own = car(p.canvas());
+                    cars[i] = p.at(own == null ? Quarters.CAR : own);
+                    carFacing[i] = p.turn().rotate(own == null ? Direction.NORTH : Direction.SOUTH);
                 }
             }
         }
         things = new Furnishing(this, RandomSource.create(random.nextLong()));
+    }
+
+    /** The middle of the car in a room that says where its elevator is: four behind the mark, which is in front of its doorway to the south. */
+    @javax.annotation.Nullable
+    private static BlockPos car(Canvas c) {
+        for (Canvas.Mark mark : c.marks) if (mark.kind().equals("elevator")) return mark.at().north(4);
+        return null;
     }
 
     private static Floor.Room room(String name, Floor.Kind kind, Canvas.Look look, Function<RandomSource, Canvas> painter, RandomSource r) {
@@ -84,8 +92,11 @@ public final class Underground {
     }
 
     private static boolean lay(Floor floor, int i, RandomSource r) {
-        Floor.Room first = room("arrival", Floor.Kind.LANDING, Looks.LIVING, Quarters::landing, r), last = null;
-        if (i < HEIGHTS.length - 1) last = room("elevator", Floor.Kind.STAIRS, Looks.PLANT, Quarters::elevator, r);
+        String name = Theme.of(i).name; // a floor may bring its own rooms for the two cars
+        Floor.Room first = room("arrival", Floor.Kind.LANDING, Looks.LIVING, Guests.room("arrival@" + name, Quarters::landing), r), last = null;
+        BlockPos own = car(first.canvas);
+        if (own != null) { first.x = first.canvas.w / 2 - own.getX(); first.z = first.canvas.d / 2 - own.getZ(); }
+        if (i < HEIGHTS.length - 1) last = room("elevator", Floor.Kind.STAIRS, Looks.PLANT, Guests.room("elevator@" + name, Quarters::elevator), r);
         Theme.Plan plan = new Theme.Plan(Theme.of(i));
         plan.theme.rooms.add(plan, r);
         Floor.Room gate = plan.gate;
