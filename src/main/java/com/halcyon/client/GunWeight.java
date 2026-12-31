@@ -1,5 +1,7 @@
 package com.halcyon.client;
 
+import com.halcyon.Halcyon;
+import com.halcyon.hunt.Barrel;
 import com.halcyon.network.BarrelPayload;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -53,6 +55,8 @@ public final class GunWeight {
     private static double fov = 70;
     private static boolean shifted;
 
+    private static final boolean LOG = Boolean.getBoolean("halcyon.barrel.log");
+
     private GunWeight() {}
 
     /** Just before TaCZ draws the gun. The stack is the space of the eye. */
@@ -100,7 +104,13 @@ public final class GunWeight {
 
     /** Before TaCZ tells the server about the shot. */
     static void onShoot(GunShootEvent event) {
-        if (event.getLogicalSide().isClient() && event.getShooter() == Minecraft.getInstance().player) tell();
+        LocalPlayer me = Minecraft.getInstance().player;
+        if (!event.getLogicalSide().isClient() || event.getShooter() != me) return;
+        tell();
+        if (LOG) { // for tools/checks/shots.sh
+            Vec3 to = Barrel.turned(points, me.getXRot(), me.getYRot());
+            Halcyon.LOGGER.info("CHECK shot barrel {} {} {} {} {} look {} {} {}", me.getScoreboardName(), System.currentTimeMillis(), to.x, to.y, to.z, me.getYRot(), me.getXRot(), report());
+        }
     }
 
     static void onFov(ViewportEvent.ComputeFov event) {
