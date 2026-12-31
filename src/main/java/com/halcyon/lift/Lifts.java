@@ -653,11 +653,11 @@ public final class Lifts extends SavedData {
     }
 
     /** The last way up: when those who have it stand up, and before that, when the lamps come back and there is somebody they had not counted, and for how long. */
-    private static final int TURNS_AT = 84, GUEST = 30, GUEST_GONE = 58;
+    private static final int TURNS_AT = 84, GUEST = 30, GUEST_GONE = 62;
 
     private static void guest(Lift car, int t) {
         if (t < 20 || t > GUEST_GONE + 8) return;
-        car.lamps(t == 22 || t >= GUEST && t < GUEST_GONE || t == GUEST_GONE + 3 || t > GUEST_GONE + 5, true);
+        car.lamps(t > 21 && t < 26 || t >= GUEST && t < GUEST_GONE || t == GUEST_GONE + 3 || t > GUEST_GONE + 5, true);
         if (t == GUEST) tell(players(car), LiftPayload.Step.GUEST);
         if (t == 20 || t == GUEST_GONE) car.level().playSound(null, car.at(0, 3, 0), ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 1.4f, 0.6f);
     }

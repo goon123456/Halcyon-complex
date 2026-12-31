@@ -134,7 +134,7 @@ public final class LiftRide {
 
     // ---- the last way up: the lamps fail, and when they come back there is one more of them
     /** Longer than the lamps are on for. */
-    private static final int STAYS = 31;
+    private static final int STAYS = 35;
     @Nullable private static GuiseRenderer.Borrowed guest;
     private static int guestAge;
 
@@ -199,6 +199,7 @@ public final class LiftRide {
         if (closing < 1000) closing++;
         if (relief < 1000) relief++;
         if (slam < 1000) slam++;
+        if (guest != null && guestAge < 16 && mc.player != null) TurningView.look(mc.player, guest.getEyePosition(), 0.22f);
         if (guest != null && (++guestAge > STAYS || dark)) guest = null;
         if (++age > 1500) riding = dark = false; // nothing was heard for over a minute
         shadeOld = shade;

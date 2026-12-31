@@ -93,7 +93,7 @@ public final class Turning {
             ServerPlayer p = player(one);
             put(p, one);
             Escape.turn(p, one.yaw);
-            for (ServerPlayer o : level.players()) if (o != p && o.blockPosition().closerThan(p.blockPosition(), 48)) PacketDistributor.sendToPlayer(o, new AnnexEndPayload(AnnexEndPayload.Step.TURNS, p.getId()));
+            for (ServerPlayer o : level.players()) if (o.blockPosition().closerThan(p.blockPosition(), 48)) PacketDistributor.sendToPlayer(o, new AnnexEndPayload(AnnexEndPayload.Step.TURNS, p.getId()));
         }
         Halcyon.LOGGER.info("TURNING {} of {} aboard", all.size(), car == null ? all.size() : Lifts.players(car).size());
     }

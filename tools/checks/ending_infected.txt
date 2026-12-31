@@ -19,7 +19,7 @@ wait 10
 flashlight
 halcyon annex go halls 3
 wait 160
-halcyon ending overload 25
+halcyon ending overload 35
 wait 50
 shot tremor_1
 wait 60
@@ -34,8 +34,10 @@ wait 40
 shot tremor_6
 gamemode survival @s
 halcyon infection 20
-tp @s 8.5 208 8.5 -140 2
-wait 170
+halcyon annex go reactor 0
+wait 60
+tp @s 8.5 100 8.5 -140 2
+wait 45
 shot infected_blast
 wait 60
 where car

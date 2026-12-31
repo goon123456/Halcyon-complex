@@ -67,8 +67,12 @@ public final class TurningView {
         if (dead >= 0 && ++dead > Ending.BURST + 30) dead = -1;
         boolean looks = dead < 0 ? stare-- > 0 : dead < 30 || dead > Ending.BURST - 14 && dead < Ending.BURST + 14; // as they go down, and as it comes out of them
         if (!looks || lies == null || Daylight.playing() || !me.isAlive() || lies.distanceTo(me.position()) > 12) return;
-        Vec3 way = lies.add(0, dead < 0 ? 1.37 : 0.6, 0).subtract(me.getEyePosition());
-        float k = stare > STARE - 6 ? 0.06f : 0.16f;
+        look(me, lies.add(0, dead < 0 ? 1.37 : 0.6, 0), stare > STARE - 6 ? 0.06f : 0.16f);
+    }
+
+    /** Their head goes that way by itself, by so much of what is left. */
+    static void look(LocalPlayer me, Vec3 at, float k) {
+        Vec3 way = at.subtract(me.getEyePosition());
         me.turn(k * Mth.wrapDegrees((float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90 - me.getYRot()) / 0.15, k * ((float) -(Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG) - me.getXRot()) / 0.15);
     }
 
