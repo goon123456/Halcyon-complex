@@ -231,6 +231,39 @@ public final class Walk {
         return layouts;
     }
 
+    /** For lockdowns: seals off a part round many places of many layouts, and looks whether anyone gets out of it on foot. */
+    public static int seals(int layouts) {
+        int[] sum = new int[4]; // tries, shutters, crossings inside, wrong
+        int most = 0;
+        for (int i = 0; i < layouts; i++) {
+            Underground u = new Underground(i * 7919L + 13);
+            Walk walk = new Walk(u);
+            walk.blocks.long2ObjectEntrySet().fastForEach(e -> { if (e.getValue().is(ModBlocks.VENT_DUCT.get()) || e.getValue().is(ModBlocks.VENT_COVER.get())) walk.ducts.add(e.getLongKey()); });
+            for (Floor floor : u.floors) {
+                List<BlockPos> all = floor.crossings();
+                for (int k = 0; k < 4; k++) {
+                    BlockPos from = all.get((k * 37 + i) % all.size());
+                    Floor.Section section = floor.section(from, Lockdown.REACH);
+                    if (section == null) continue;
+                    walk.shut.clear();
+                    walk.shut.addAll(walk.ducts);
+                    for (Floor.Gate gate : section.gates()) for (BlockPos[] row : Lockdown.rows(u, gate)) for (BlockPos p : row) walk.shut.add(p.asLong());
+                    walk.reached.clear();
+                    walk.go(from);
+                    java.util.Set<BlockPos> inside = new java.util.HashSet<>(section.inside());
+                    List<BlockPos> out = all.stream().filter(p -> !inside.contains(p) && walk.reached.contains(p.asLong())).toList();
+                    sum[0]++; sum[1] += section.gates().size(); sum[2] += inside.size();
+                    most = Math.max(most, section.gates().size());
+                    if (!out.isEmpty() || section.gates().isEmpty()) { sum[3]++; Halcyon.LOGGER.info("SEAL WRONG layout {} floor {} from {}: out at {}", i, floor.depth, from, out.isEmpty() ? "no shutters" : out.getFirst()); }
+                }
+            }
+        }
+        Halcyon.LOGGER.info("SEAL {} places, {} shutters and {} crossings each, at most {} shutters, {} wrong", sum[0], sum[1] / Math.max(1, sum[0]), sum[2] / Math.max(1, sum[0]), most, sum[3]);
+        return layouts;
+    }
+
+    private final LongOpenHashSet ducts = new LongOpenHashSet();
+
     /** Puts someone just inside a room, or into a hallway, looking down it. Which one, if there are several. */
     public static int visit(net.minecraft.server.level.ServerPlayer player, String name, int which) {
         boolean there = com.halcyon.lift.Lift.below(player.level());

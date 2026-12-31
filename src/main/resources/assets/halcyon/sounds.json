@@ -1417,5 +1417,37 @@
     "sounds": [
       "halcyon:annex_burst"
     ]
+  },
+  "blackout": {
+    "subtitle": "subtitles.halcyon.blackout",
+    "sounds": [
+      "halcyon:blackout"
+    ]
+  },
+  "lockdown.horn": {
+    "subtitle": "subtitles.halcyon.lockdown.horn",
+    "sounds": [
+      "halcyon:lockdown_horn"
+    ]
+  },
+  "shutter.move": {
+    "subtitle": "subtitles.halcyon.shutter.move",
+    "sounds": [
+      "halcyon:shutter_move"
+    ]
+  },
+  "shutter.slam": {
+    "subtitle": "subtitles.halcyon.shutter.slam",
+    "sounds": [
+      "halcyon:shutter_slam"
+    ]
+  },
+  "shutter.crank": {
+    "subtitle": "subtitles.halcyon.shutter.crank",
+    "sounds": [
+      "halcyon:shutter_crank1",
+      "halcyon:shutter_crank2",
+      "halcyon:shutter_crank3"
+    ]
   }
 }

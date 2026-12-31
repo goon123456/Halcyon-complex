@@ -98,6 +98,7 @@ public final class Annex extends SavedData {
             annex.fuses.put("t" + key(), all);
             annex.setDirty();
         }
+        @Override public boolean powered() { return Zone.super.powered() && !Lockdown.dark(this); }
         boolean finished() { return done() == (1 << Furnishing.TASKS[floor]) - 1; }
         /** From the plan to the world, and back. A place in the plan may be on any floor, and is then in that floor's dimension. */
         BlockPos real(BlockPos at) { return at.offset(Underground.middleX(id), Underground.LEVEL - Underground.HEIGHTS[floor], Underground.middleZ(epoch)); }
@@ -157,6 +158,7 @@ public final class Annex extends SavedData {
     /** What is missing to open a door, or null if nothing is. */
     @Nullable
     public static Component locked(Player player, SlidingDoorEntity door) {
+        if (Lockdown.dark(place(door.getLevel(), door.getBlockPos()))) return Component.empty(); // it only beeps
         if (!powered(door.getLevel(), door.getBlockPos())) return Component.translatable(Lift.below(door.getLevel()) ? "halcyon.terminal.dead" : "halcyon.terminal.dead_site");
         for (String needs : door.needs().split("\\+")) {
             if (needs.equals("power")) continue;
@@ -177,6 +179,7 @@ public final class Annex extends SavedData {
     public static boolean fuse(Player player, BlockPos pos) {
         Zone zone = zone(player.level(), pos);
         if (zone == null) return false;
+        if (zone instanceof Place place && Lockdown.reset(place, pos)) return true; // it only tripped
         if (zone instanceof Place place && place.floor == Ruin.WORKS && zone.powered() && !place.finished()) { // it knows what order the pumps want
             return true;
         }
@@ -209,6 +212,7 @@ public final class Annex extends SavedData {
     /** For commands: gives the floor or the site someone is on its power back. */
     public static boolean restore(ServerPlayer player) {
         Zone zone = zone(player.level(), player.blockPosition());
+        if (zone instanceof Place place && Lockdown.reset(place, player.blockPosition())) return true;
         if (zone instanceof Place place && place.powered() && !place.finished()) { // asked twice: what else the floor wants is done as well
             place.mark((1 << Furnishing.TASKS[place.floor]) - 1);
             return true;
@@ -226,6 +230,10 @@ public final class Annex extends SavedData {
     private static final ConcurrentLinkedQueue<Fresh> LOADED = new ConcurrentLinkedQueue<>();
 
     private static void start(Zone zone, BlockPos from) {
+        start(zone, from, true);
+    }
+
+    static void start(Zone zone, BlockPos from, boolean tell) {
         List<BlockPos> lamps = new ArrayList<>(zone.lamps());
         lamps.sort(Comparator.comparingDouble(at -> at.distSqr(from)));
         WAVES.add(new Wave(zone, lamps, from, new int[1], new int[1]));
@@ -251,6 +259,7 @@ public final class Annex extends SavedData {
             }
             return wave.next[0] >= wave.lamps.size();
         });
+        Lockdown.tick(event.getServer());
         for (int i = LOADED.size(); i > 0; i--) { // those that were not there when the power came back
             Fresh fresh = LOADED.poll();
             if (fresh == null) break;
@@ -258,6 +267,7 @@ public final class Annex extends SavedData {
             Zone any = zone(fresh.level, fresh.chunk.getMiddleBlockPosition(Lift.below(fresh.level) ? Underground.LEVEL : Site.ANY));
             if (any instanceof Site && any.powered()) any.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
             else if (any instanceof Place place && place.powered()) place.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
+            else if (any instanceof Place place && Lockdown.dark(place)) place.lamps(fresh.chunk).forEach(at -> Lamp.kill(fresh.level, at));
         }
         Residents.tick(event.getServer());
         Ruin.tick();
@@ -267,6 +277,7 @@ public final class Annex extends SavedData {
         WAVES.clear();
         LOADED.clear();
         Residents.forget();
+        Lockdown.forget();
         Ruin.forget();
     }
 

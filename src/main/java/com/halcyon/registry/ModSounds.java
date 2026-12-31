@@ -143,6 +143,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_ALARM = register("annex.alarm");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_RUMBLE = register("annex.rumble");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_QUAKE = register("annex.quake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLACKOUT = register("blackout"), LOCKDOWN_HORN = register("lockdown.horn"),
+            SHUTTER_MOVE = register("shutter.move"), SHUTTER_SLAM = register("shutter.slam"), SHUTTER_CRANK = register("shutter.crank");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_BLAST = register("annex.blast");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_OUTSIDE = register("annex.outside");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_TURNING = register("annex.turning");
