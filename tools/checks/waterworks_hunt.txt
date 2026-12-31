@@ -1,0 +1,316 @@
+# The flooded floor with what lives there: a diver in the usual gear (-Pfracture) swims out with the wrench, strikes whatever comes within reach and answers every prompt. The log says what came, what it cost in air and health, and whether a Fathom follows into a room.
+wait 60
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+halcyon annex go arrival 16
+wait 120
+gamemode survival @s
+clear @s
+testkit
+wait 20
+item replace entity @s armor.chest with halcyon:diving_suit
+item replace entity @s hotbar.5 with halcyon:air_tank
+item replace entity @s hotbar.4 with halcyon:pipe_wrench
+item replace entity @s hotbar.3 with halcyon:bang_stick[halcyon:loaded=true]
+give @s halcyon:powerhead_round 2
+slot 4
+play right
+execute at @s rotated ~ 0 run tp @s ^ ^ ^4
+turn 180 0
+wait 10
+key forward on
+wait 200
+key forward off
+where out
+mobs
+track 40
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_09
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_19
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_29
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_39
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_49
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_59
+halcyon annex go flooded_lab 0
+wait 40
+execute at @s rotated ~ 0 run tp @s ^ ^ ^7
+turn 180 0
+where lab
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_lab_09
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_lab_19
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_lab_29
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_lab_39
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_lab_49
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+strike
+wait 20
+log
+mobs
+shot h_lab_59
+quit

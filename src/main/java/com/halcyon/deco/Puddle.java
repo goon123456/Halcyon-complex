@@ -58,12 +58,12 @@ public class Puddle extends Block {
         if (!(entity instanceof Player p) || p.isSpectator() || p.isCreative() || p.getY() > pos.getY() + 0.2) return;
         if (!state.getValue(ACID)) p.makeStuckInBlock(state, GLUE);
         else if (level instanceof ServerLevel server && p.tickCount % 10 == 0 && p.getHealth() > 2)
-            p.hurt(new DamageSource(server.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DISSOLVING)), 1.5f);
+            p.hurt(new DamageSource(server.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(com.halcyon.hunt.Venom.SOURCE)), 1);
     }
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
-        level.scheduleTick(pos, this, state.getValue(ACID) ? 150 + level.random.nextInt(90) : 260 + level.random.nextInt(140));
+        level.scheduleTick(pos, this, state.getValue(ACID) ? 300 + level.random.nextInt(160) : 300 + level.random.nextInt(140));
     }
 
     @Override

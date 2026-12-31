@@ -23,8 +23,13 @@ import net.minecraft.world.phys.Vec3;
 public class WeaverRenderer extends ButcherRenderer<Weaver> {
     private static final RenderType THREAD = RenderType.entityCutoutNoCull(Halcyon.id("textures/entity/silk.png"));
 
+    /** What it is to somebody with the filter for spiders on: on two legs. */
+    static final String STAND_IN = "nocturnal";
+    private final ButcherRenderer<Weaver> standIn;
+
     public WeaverRenderer(EntityRendererProvider.Context context) {
         super(context, "weaver", 0.7f);
+        standIn = new ButcherRenderer<>(context, STAND_IN, 0.7f);
     }
 
     @Override
@@ -39,10 +44,11 @@ public class WeaverRenderer extends ButcherRenderer<Weaver> {
             stack.translate(0, -Weaver.HEIGHT / 2, 0);
             stack.mulPose(Axis.YP.rotationDegrees(-turn));
         }
-        super.render(w, yaw, partial, stack, buffers, light);
+        if (Filters.spiders()) standIn.render(w, yaw, partial, stack, buffers, light);
+        else super.render(w, yaw, partial, stack, buffers, light);
         if (over > 0) stack.popPose();
         VertexConsumer out = null;
-        if (over > 0.02f || w.state() == Butcher.State.SLIP) {
+        if (!Filters.spiders() && (over > 0.02f || w.state() == Butcher.State.SLIP)) {
             Vec3 from = at.add(0, 0.8, 0);
             HitResult top = w.level().clip(new ClipContext(from, from.add(0, 9.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, w));
             if (top.getType() != HitResult.Type.MISS) {
@@ -52,7 +58,7 @@ public class WeaverRenderer extends ButcherRenderer<Weaver> {
             }
         }
         Entity to = w.strand();
-        if (to != null) {
+        if (to != null && !Filters.spiders()) {
             float gone = Mth.clamp((w.clientStrandAge + partial) / 4, 0, 1);
             Vec3 from = new Vec3(0, 1.9, 0.35).yRot(turn * Mth.DEG_TO_RAD), end = to.getPosition(partial).add(0, 0.7, 0).subtract(at);
             out = buffers.getBuffer(THREAD);

@@ -1,10 +1,15 @@
 package com.halcyon.hunt;
 
+import com.halcyon.Halcyon;
 import com.halcyon.network.BarrelPayload;
+import com.tacz.guns.api.event.server.AmmoHitBlockEvent;
+import com.tacz.guns.entity.EntityKineticBullet;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.joml.Vector3f;
 
@@ -21,6 +26,21 @@ public final class Barrel {
         Vector3f way = new Vector3f(to.right(), to.up(), to.back());
         if (!way.isFinite() || way.length() < 0.5f || way.x * way.x + way.y * way.y < 1e-6f && way.z < 0) pointing.remove(context.player());
         else pointing.put(context.player(), way.normalize());
+    }
+
+    /** For tools/checks/shots.sh: which way each bullet starts and where in a wall it ends, as the server has it. */
+    public static void check() {
+        NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
+            if (!e.getLevel().isClientSide && e.getEntity() instanceof EntityKineticBullet b && b.getOwner() instanceof Player p)
+                log("start", b, p, b.getDeltaMovement().normalize());
+        });
+        NeoForge.EVENT_BUS.addListener((AmmoHitBlockEvent e) -> {
+            if (!e.getLevel().isClientSide && e.getAmmo().getOwner() instanceof Player p) log("end", e.getAmmo(), p, e.getHitResult().getLocation());
+        });
+    }
+
+    private static void log(String what, EntityKineticBullet b, Player p, Vec3 at) {
+        Halcyon.LOGGER.info("CHECK shot {} {} {} {} {} {} {} look {} {}", what, p.getScoreboardName(), System.currentTimeMillis(), b.getId(), at.x, at.y, at.z, p.getYRot(), p.getXRot());
     }
 
     /** Pitch, or yaw, of a shot by somebody who looks there. */
