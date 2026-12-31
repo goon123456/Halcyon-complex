@@ -40,7 +40,8 @@ public final class Sickness {
     }
 
     private static Fit of(Entity who) {
-        return who instanceof Player p && p.isAlive() ? Fits.fit(p) : Fit.NONE;
+        Fit fit = who instanceof Player p && p.isAlive() ? Fits.fit(p) : Fit.NONE;
+        return fit != Fit.NONE && Filters.vomit() ? Fit.COUGH : fit; // with that filter on, this is all anybody ever has
     }
 
     // ------------------------------------------------------------------ what they can still do
@@ -264,6 +265,7 @@ public final class Sickness {
 
     /** What is brought up, from this mouth, this way, at this tick. */
     static void pour(Vec3 mouth, Vec3 look, int t, int[][] surges, boolean blood) {
+        if (Filters.vomit()) return;
         for (int[] s : surges) {
             if (t < s[0] || t > s[1]) continue;
             float in = (t - s[0]) / (float) (s[1] - s[0]), much = (0.45f + 0.55f * Mth.sin(in * Mth.PI)) * (0.7f + 0.3f * Mth.sin(t * 1.7f));

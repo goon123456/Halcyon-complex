@@ -761,6 +761,14 @@ final class DevShots {
                 }
                 case "slot" -> mc.player.getInventory().selected = Integer.parseInt(w[1]);
                 case "lights" -> Halcyon.LOGGER.info("CHECK lights {}", Lights.report());
+                case "option" -> { // option N: the same for a button in a list, as the settings have
+                    if (mc.screen != null) mc.screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.ContainerObjectSelectionList<?>).flatMap(c -> ((net.minecraft.client.gui.components.ContainerObjectSelectionList<?>) c).children().stream())
+                            .flatMap(e -> e.children().stream()).filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton).skip(Integer.parseInt(w[1])).findFirst().ifPresent(c -> {
+                                var b = (net.minecraft.client.gui.components.AbstractButton) c;
+                                Halcyon.LOGGER.info("CHECK option {}", b.getMessage().getString());
+                                b.onPress();
+                            });
+                }
                 case "press" -> { // press N: click the Nth button of the open screen, from 0
                     if (mc.screen != null && mc.screen.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.AbstractButton).skip(Integer.parseInt(w[1])).findFirst().orElse(null) instanceof net.minecraft.client.gui.components.AbstractButton b) {
                         Halcyon.LOGGER.info("CHECK press {} on {}", b.getMessage().getString(), mc.screen.getClass().getSimpleName());
@@ -815,6 +823,12 @@ final class DevShots {
                 });
                 case "aim" -> Stall.aim(w[1]); // aim N|mouth|off: keeps looking at the Quartermaster's Nth thing. "mouse on" then takes it
                 case "closescreen" -> { if (mc.screen != null) mc.screen.onClose(); }
+                case "filter" -> { // filter water|spiders|vomit on|off: the phobia filters
+                    String[] f = w[1].split(" ");
+                    (f[0].equals("water") ? PhobiaConfig.NO_WATER : f[0].equals("spiders") ? PhobiaConfig.NO_SPIDERS : PhobiaConfig.NO_VOMIT).set(f[1].equals("on"));
+                }
+                case "config" -> mc.setScreen(new net.neoforged.neoforge.client.gui.ConfigurationScreen(net.neoforged.fml.ModList.get().getModContainerById(Halcyon.MODID).orElseThrow(), new net.minecraft.client.gui.screens.TitleScreen())); // Mods > Halcyon Annex > Config
+                case "wet" -> Halcyon.LOGGER.info("CHECK wet {} under {} hidden {} air {} hp {} pose {} at {}", mc.player.isInWater(), mc.player.isUnderWater(), Filters.hidesWater(), mc.player.getAirSupply(), mc.player.getHealth(), mc.player.getPose(), String.format("%.1f %.1f %.1f", mc.player.getX(), mc.player.getY(), mc.player.getZ()));
                 case "redraw" -> mc.levelRenderer.allChanged();
                 case "quit" -> mc.stop();
                 default -> server.execute(() -> server.getCommands().performPrefixedCommand(

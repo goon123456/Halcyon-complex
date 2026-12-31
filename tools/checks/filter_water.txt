@@ -1,0 +1,58 @@
+# The flooded floor with the filter for water on and off: swum through as ever, without a suit and with one, and nothing of the water to see or hear.
+wait 60
+gamerule doMobSpawning false
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+halcyon annex go cistern 0
+wait 160
+gamemode survival @s
+clear @s
+effect give @s minecraft:night_vision 900 0 true
+wait 20
+wet
+shot fw_00_off
+filter water on
+wait 60
+wet
+shot fw_01_on
+execute at @s rotated ~ 0 run summon halcyon:fathom ^3 ^0.5 ^6 {NoAI:1b}
+item replace entity @s armor.chest with halcyon:diving_suit
+item replace entity @s hotbar.8 with halcyon:air_tank
+effect give @s minecraft:instant_health 1 4 true
+wait 30
+shot fw_02_fathom
+halcyon annex go arrival 16
+wait 80
+execute at @s rotated ~ 0 run tp @s ^ ^ ^4
+turn 180 0
+wait 20
+shot fw_03_doorway
+key forward on
+key sprint on
+wait 90
+wet
+shot fw_04_swimming
+key jump on
+wait 30
+wet
+key jump off
+key forward off
+key sprint off
+gun tacz:ak47
+wait 30
+shoot
+wait 10
+log
+filter water off
+wait 60
+wet
+shot fw_05_off_again
+quit

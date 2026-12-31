@@ -19,15 +19,28 @@ import net.minecraft.world.phys.Vec3;
 /** Draws what was in the eggs. */
 public class WeaverlingRenderer extends EntityRenderer<Weaverling> {
     private static final ResourceLocation TEXTURE = Halcyon.id("textures/entity/weaverling.png");
-    private static final RenderType FLESH = InkhoundRenderer.Types.flesh("weaverling"), PACK = InkhoundRenderer.Types.pack("weaverling", TEXTURE);
-    private final HoundMesh mesh;
+    private final Look own, standIn;
+
+    /** What it is drawn as: itself, or a small one of what the Weaver is to somebody with the filter for spiders on. */
+    private record Look(HoundMesh mesh, RenderType flesh, RenderType pack) {
+        static Look load(EntityRendererProvider.Context context, String name) {
+            for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/" + name + map), Halcyon.id("textures/entity/" + name + map + ".png"));
+            try {
+                return new Look(HoundMesh.load(context.getResourceManager(), Halcyon.id("creature/" + name + ".hmdl")), InkhoundRenderer.Types.flesh(name), InkhoundRenderer.Types.pack(name, Halcyon.id("textures/entity/" + name + ".png")));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+    }
 
     private static final class Motion {
+        final HoundMesh of;
         final HoundPose pose;
         float last = -1, speed, walk, run, going, steep;
         Vec3 at = Vec3.ZERO;
 
         Motion(HoundMesh mesh) {
+            of = mesh;
             pose = new HoundPose(mesh);
         }
     }
@@ -35,16 +48,12 @@ public class WeaverlingRenderer extends EntityRenderer<Weaverling> {
     public WeaverlingRenderer(EntityRendererProvider.Context context) {
         super(context);
         shadowRadius = 0.25f;
-        try {
-            mesh = HoundMesh.load(context.getResourceManager(), Halcyon.id("creature/weaverling.hmdl"));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/weaverling" + map), Halcyon.id("textures/entity/weaverling" + map + ".png"));
+        own = Look.load(context, "weaverling");
+        standIn = Look.load(context, WeaverRenderer.STAND_IN);
     }
 
-    private Motion move(Weaverling w, float partial) {
-        Motion m = w.clientAnimation instanceof Motion old && old.pose.rotation.length == mesh.boneCount ? old : new Motion(mesh);
+    private Motion move(HoundMesh mesh, Weaverling w, float partial) {
+        Motion m = w.clientAnimation instanceof Motion old && old.of == mesh ? old : new Motion(mesh);
         Vec3 at = w.getPosition(partial);
         float time = w.tickCount + partial;
         if (m.last < 0) {
@@ -77,11 +86,13 @@ public class WeaverlingRenderer extends EntityRenderer<Weaverling> {
     @Override
     public void render(Weaverling w, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
         if (w.isInvisible()) return;
-        Motion m = move(w, partial);
+        Look look = Filters.spiders() ? standIn : own;
+        HoundMesh mesh = look.mesh;
+        Motion m = move(mesh, w, partial);
         light = LightTexture.pack(Math.max(LightTexture.block(light), LastMoments.dying() ? 9 : 0), LightTexture.sky(light));
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, w.yBodyRotO, w.yBodyRot)));
-        if (m.steep > 0.01f) { // up a wall, belly to it
+        if (m.steep > 0.01f && look == own) { // up a wall, belly to it
             stack.translate(0, 0.25 * m.steep, 0.22 * m.steep);
             stack.mulPose(Axis.XP.rotationDegrees(-88 * m.steep));
         }
@@ -89,7 +100,7 @@ public class WeaverlingRenderer extends EntityRenderer<Weaverling> {
         stack.scale(size, size, size);
         mesh.skin(m.pose, stack.last().pose(), stack.last().normal());
         stack.popPose();
-        VertexConsumer out = buffers.getBuffer(ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? PACK : FLESH);
+        VertexConsumer out = buffers.getBuffer(ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? look.pack : look.flesh);
         mesh.draw("body", out, light);
         mesh.draw("eyes", out, LightTexture.pack(Math.max(LightTexture.block(light), w.isAlive() ? 13 : 0), LightTexture.sky(light)));
         super.render(w, yaw, partial, stack, buffers, light);

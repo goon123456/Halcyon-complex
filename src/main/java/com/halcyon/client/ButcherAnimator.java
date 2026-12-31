@@ -93,8 +93,11 @@ public final class ButcherAnimator {
             case DRESS -> play("rise", b instanceof Outgrowth ? born(b, partial) : Guise.REVEAL_TICKS * (1 - Math.min(1, t / Guise.DRESS_TICKS)), 1);
             case SLAM -> play("slam", b instanceof com.halcyon.entity.Callus ? t % 20 : t, 1); // that one goes on and on
             case SWEEP -> play("sweep", t, 1);
-            case INHALE -> play("inhale", t, 1);
-            case REST -> pose.clip("rest", b.tickCount / 20f / mesh.clips.get("rest").seconds() + partial / 20f / mesh.clips.get("rest").seconds(), 1);
+            case INHALE -> play(mesh.clips.containsKey("inhale") ? "inhale" : "strike", t, 1);
+            case REST -> {
+                String rest = mesh.clips.containsKey("rest") ? "rest" : "idle";
+                pose.clip(rest, b.tickCount / 20f / mesh.clips.get(rest).seconds() + partial / 20f / mesh.clips.get(rest).seconds(), 1);
+            }
             default -> {
                 pose.clip("idle", idlePhase, 1);
                 if (state == State.WATCH) play("watch", t, Math.min(1, t / 12));
