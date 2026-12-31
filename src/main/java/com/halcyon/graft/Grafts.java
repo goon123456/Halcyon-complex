@@ -151,7 +151,11 @@ public final class Grafts {
     // ------------------------------------------------------------------ when they want it to
 
     public static void onKey(GraftPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> { if (context.player() instanceof ServerPlayer p) act(p); });
+        context.enqueueWork(() -> { 
+            if (!(context.player() instanceof ServerPlayer p)) return;
+            if (payload.rude()) rude(p);
+            else act(p);
+        });
     }
 
     /** @return whether it did anything */
@@ -202,6 +206,17 @@ public final class Grafts {
         return true;
     }
 
+    /** What the arm has hold of when it is only being rude, and for how long it is. */
+    public static final int NOTHING = -1, RUDE = 46;
+
+    /** It has one finger for anybody they look at. Only the arm has a hand big enough. */
+    public static boolean rude(ServerPlayer who) {
+        if (of(who) != Graft.LONG_ARM || !who.isAlive() || who.isSpectator() || Prompts.frozen(who) || Bound.of(who) != null || since(who) < Math.max(Graft.LONG_ARM.rest, use(who).ticks)) return false;
+        begin(who, RUDE, NOTHING, who.position());
+        sound(who, ModSounds.ENDING_BONES.get(), 0.7f, 1.7f);
+        return true;
+    }
+
     private static void begin(ServerPlayer who, int ticks, int target, Vec3 to) {
         who.setData(ModAttachments.GRAFT_USE, new Use(who.level().getGameTime(), ticks, target, to));
     }
@@ -248,6 +263,7 @@ public final class Grafts {
     private static void arm(ServerLevel level, ServerPlayer who) {
         Use use = use(who);
         int t = (int) since(who), out = (use.ticks - CLOSES) / 2;
+        if (use.target == NOTHING) return;
         if (use.target == 0 || t < out || t > use.ticks) {
             if (use.target == 0 && t == out && use.ticks > 0) level.playSound(null, use.to.x, use.to.y, use.to.z, ModSounds.VENT_CRAWL.get(), who.getSoundSource(), 0.6f, 1.3f);
             return;

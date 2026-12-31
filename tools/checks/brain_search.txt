@@ -1,0 +1,26 @@
+# Losing somebody. A hound is after them in the offices, then they are gone to the loading bay. The log says
+# "SEARCH inkhound look 1 at ..." where it last saw them, then three more looks further out, some of them "hide true": by a locker or a duct.
+wait 60
+gamerule sendCommandFeedback false
+gamerule doMobSpawning false
+gamemode spectator @s
+time set 6000
+halcyon surface
+wait 300
+kill @e[type=!player]
+halcyon surface go offices 0
+gamemode survival @s
+effect give @s resistance 1000 4 true
+attribute @s minecraft:generic.max_health base set 500
+effect give @s instant_health 1 10
+tick rate 60
+wait 20
+summon halcyon:inkhound ~2 ~ ~
+wait 20
+damage @e[type=halcyon:inkhound,limit=1] 1 minecraft:player_attack by @s
+track 60
+wait 200
+halcyon surface go loading_bay 0
+wait 800
+track 0
+quit

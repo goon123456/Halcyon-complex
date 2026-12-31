@@ -25,9 +25,25 @@ import net.neoforged.fml.LogicalSide;
 public final class GunHits {
     private GunHits() {}
 
+    /** How far a shot is heard, and how far one through a silencer. */
+    public static final double LOUD = 64, QUIET = 16;
+
     public static void onFire(GunFireEvent event) {
         if (event.getLogicalSide() == LogicalSide.SERVER && event.getShooter().level() instanceof ServerLevel level)
-            Noise.emit(level, event.getShooter().position(), 64, event.getShooter());
+            Noise.emit(level, event.getShooter().position(), silenced(event) ? QUIET : LOUD, event.getShooter());
+    }
+
+    /** Whether what they fire has a silencer on it, or is silent as it comes. A quiet shot does not carry, and does not deafen an Echo either. */
+    private static boolean silenced(GunFireEvent event) {
+        try { // what Timeless and Classics itself goes by, which also knows the attachments of gun packs
+            var cache = com.tacz.guns.api.entity.IGunOperator.fromLivingEntity(event.getShooter()).getCacheProperty();
+            it.unimi.dsi.fastutil.Pair<Integer, Boolean> silence = cache == null ? null : cache.getCache(com.tacz.guns.resource.modifier.custom.SilenceModifier.ID);
+            if (silence != null) return silence.right();
+        } catch (RuntimeException | LinkageError ignored) {}
+        var stack = event.getGunItemStack();
+        var gun = com.tacz.guns.api.item.IGun.getIGunOrNull(stack);
+        return gun != null && (gun.getAttachmentId(stack, com.tacz.guns.api.item.attachment.AttachmentType.MUZZLE).getPath().contains("silencer")
+                || gun.getBuiltInAttachmentId(stack, com.tacz.guns.api.item.attachment.AttachmentType.MUZZLE).getPath().contains("silencer"));
     }
 
     public static void onHit(EntityHurtByGunEvent.Pre event) {

@@ -5,7 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Settings that belong to the world and not to the screen. In multiplayer the server's copy counts. */
 public final class Config {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.DoubleValue REACTION_TIME, FLESH_MOVEMENT, LOCKDOWN_MINUTES, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE;
+    public static final ModConfigSpec.DoubleValue REACTION_TIME, FLESH_MOVEMENT, LOCKDOWN_MINUTES, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE, HUNT_PRESSURE;
     public static final ModConfigSpec.BooleanValue LIKENESS_TALKS;
     public static final ModConfigSpec.IntValue FLARE_SECONDS;
     public static final ModConfigSpec.BooleanValue VENT_RATS, LODGERS, SURGEON, LIVING_WALLS;
@@ -19,6 +19,7 @@ public final class Config {
         VOICE_REACH = b.comment("How far creatures hear you talk in Simple Voice Chat. 1 is normal, 2 is twice as far (60 blocks at most), 0 turns it off.").defineInRange("voiceReach", 1.0, 0, 2);
         RADIO_RANGE = b.comment("How far radios reach, in blocks. From halfway there the voice breaks up more and more.").defineInRange("radioRange", 2000.0, 50, 100000);
         CREATURE_SPEED = b.comment("How fast creatures come after you. 1 is normal: walking never gets you away from one. At 0.7 most of them are slower than a walk.").defineInRange("creatureSpeed", 1.0, 0.5, 1.5);
+        HUNT_PRESSURE = b.comment("How hard the facility steers its creatures towards the people in it. They are only ever given a wide area to look in. 1 is normal, 2 is twice as often, 0 leaves them to find people by themselves.").defineInRange("huntPressure", 1.0, 0, 3);
         LIKENESS_TALKS = b.comment("Whether a Likeness repeats, to whoever it is following, things that the player it looks like has said in the chat.").define("likenessTalks", true);
         VENT_RATS = b.comment("Whether rats turn up by themselves in vent ducts of eight blocks or more.").define("ventRats", true);
         LODGERS = b.comment("Whether Lodgers move into the lockers of the facility by themselves.").define("lodgers", true);

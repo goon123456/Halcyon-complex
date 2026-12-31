@@ -195,6 +195,13 @@ public class Viper extends Prowler {
                 && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
+    /** Somewhere to go and lie in wait, with nobody in mind. */
+    public void drift(Vec3 to) {
+        if (!isAlive() || getTarget() != null || state() != State.COIL && state() != State.ROAM) return;
+        enter(State.ROAM);
+        going = to;
+    }
+
     /** Something made the ground shake. */
     public void hear(Vec3 pos, float loudness, @Nullable Entity source) {
         if (!isAlive() || !(source instanceof LivingEntity e) || !prey(e)) return;

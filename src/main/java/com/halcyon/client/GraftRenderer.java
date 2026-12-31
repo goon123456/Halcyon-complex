@@ -69,6 +69,7 @@ import org.lwjgl.glfw.GLFW;
 final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
     /** Works with a gun in the hands. The left thumb finds it, and neither TaCZ nor Fracture Point nor the game has it. */
     static final KeyMapping KEY = new KeyMapping("key.halcyon.graft", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.halcyon");
+    static final KeyMapping RUDE = new KeyMapping("key.halcyon.rude", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.halcyon");
     private static final String[] MESHES = {"hand", "sac", "lungs", "iron", "pouch", "sewer"};
     private static final Map<Graft, String> LOOKS = new EnumMap<>(Map.of(Graft.LONG_ARM, "hand", Graft.BILE_SAC, "sac", Graft.FROST_LUNGS, "lungs", Graft.LIVING_IRON, "iron", Graft.BROOD_POUCH, "pouch", Graft.SEWING_HANDS, "sewer"));
     private static final Map<String, Piece> PIECES = new java.util.HashMap<>();
@@ -147,13 +148,17 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
             register("graft_sleeve", "", "_n", "_s");
         }));
         modBus.addListener((RegisterClientExtensionsEvent e) -> ModItems.GRAFTS.values().forEach(item -> e.registerItem(EXTENSIONS, item.get())));
-        modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(KEY));
+        modBus.addListener((RegisterKeyMappingsEvent e) -> {
+            e.register(KEY);
+            e.register(RUDE);
+        });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.FOUNDLING.get(), Crying::new));
         modBus.addListener((EntityRenderersEvent.AddLayers e) -> {
             for (PlayerSkin.Model kind : e.getSkins()) if (e.getSkin(kind) instanceof PlayerRenderer renderer) renderer.addLayer(new Worn(renderer));
         });
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
-            while (KEY.consumeClick()) if (Grafts.of(Minecraft.getInstance().player) != Graft.NONE) PacketDistributor.sendToServer(new GraftPayload());
+            while (KEY.consumeClick()) if (Grafts.of(Minecraft.getInstance().player) != Graft.NONE) PacketDistributor.sendToServer(new GraftPayload(false));
+            while (RUDE.consumeClick()) if (Grafts.of(Minecraft.getInstance().player) == Graft.LONG_ARM) PacketDistributor.sendToServer(new GraftPayload(true));
         });
         NeoForge.EVENT_BUS.addListener(GraftRenderer::onLevel);
         NeoForge.EVENT_BUS.addListener(GraftRenderer::shake);
@@ -242,6 +247,10 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
     /** Folded on the back, with the fingers never quite still, until it goes for something: then it is as long as it has to be. */
     private static void arm(AbstractClientPlayer who, Matrix4f at, Matrix3f turn, MultiBufferSource buffers, int light, float t, float since, float partial) {
         Grafts.Use use = Grafts.use(who);
+        if (use.target() == Grafts.NOTHING && since < Grafts.RUDE) {
+            rude(at, turn, buffers, light, t, since);
+            return;
+        }
         float out = (use.ticks() - Grafts.CLOSES) / 2f, go = since < use.ticks() + 5 ? ramp(since, 0, out) * (1 - ramp(since, out + Grafts.CLOSES, use.ticks() + 4)) : 0;
         Vector3f to = new Vector3f();
         if (go > 0) {
@@ -267,11 +276,19 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
             line[i].lerp(straight, go);
         }
         float spread = go <= 0 ? 0 : ramp(since, 0, out * 0.6f) * (1 - ramp(since, out - 1, out + 2)), grip = go <= 0 ? 0 : ramp(since, out - 1, out + 2) * (1 - ramp(since, use.ticks(), use.ticks() + 5));
-        limb(line, new Matrix4f(at), turn, buffers, light, t, spread, grip, go, Mth.lerp(go, 0.62f, 1), true);
+        limb(line, new Matrix4f(at), turn, buffers, light, t, spread, grip, go, Mth.lerp(go, 0.62f, 1), true, 0);
+    }
+
+    /** Up over the shoulder and out in front, back of the hand first. It means it, so it says it twice. */
+    private static void rude(Matrix4f at, Matrix3f turn, MultiBufferSource buffers, int light, float t, float since) {
+        float go = ramp(since, 0, 9) * (1 - ramp(since, Grafts.RUDE - 9, Grafts.RUDE)), up = 0.10f * (Math.max(0, Mth.sin((since - 14) * 0.42f)) * ramp(since, 13, 15) * (1 - ramp(since, 28, 30)));
+        Vector3f[] to = {FOLDED[0].toVector3f(), OUT, OVER, new Vector3f(-0.54f, 0.42f + up * 0.4f, 0.24f), new Vector3f(-0.46f, 0.28f + up, 0.54f), new Vector3f(-0.41f, 0.50f + up, 0.60f)}, line = new Vector3f[to.length];
+        for (int i = 0; i < line.length; i++) line[i] = FOLDED[i].toVector3f().lerp(to[i], go).add(0.004f * i * Mth.sin(t * 0.23f + i), 0, 0);
+        limb(line, at, turn, buffers, light, t, 0, 0, go, Mth.lerp(go, 0.62f, 1.10f), true, ramp(since, 7, 12) * (1 - ramp(since, Grafts.RUDE - 8, Grafts.RUDE - 2)));
     }
 
     /** Along these joints, thick at each of them, and the hand at the end of it. */
-    private static void limb(Vector3f[] line, Matrix4f at, Matrix3f turn, MultiBufferSource buffers, int light, float t, float spread, float grip, float straight, float size, boolean behind) {
+    private static void limb(Vector3f[] line, Matrix4f at, Matrix3f turn, MultiBufferSource buffers, int light, float t, float spread, float grip, float straight, float size, boolean behind, float rude) {
         int legs = line.length - 1;
         for (int i = 0; i < RINGS; i++) {
             float s = i / (RINGS - 1f) * legs;
@@ -294,11 +311,13 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
         hand.pose.clip("rest", rest, 1);
         hand.pose.clip("splay", 0, spread);
         if (grip > 0) hand.pose.clip("grab", 0.8f, grip);
+        if (rude > 0) hand.pose.clip("rude", 0, rude);
         hand.pose.solve();
         Vector3f way = new Vector3f(line[legs]).sub(line[legs - 1]).normalize();
         // the palm is on the inside: towards whoever it hangs on when it is folded, and down when it reaches
         float in = behind ? 1 - straight : straight - 1;
         Vector3f palm = new Vector3f(0, -straight, in).sub(new Vector3f(way).mul(way.dot(0, -straight, in)));
+        if (rude > 0) palm.lerp(new Vector3f(0, 0, -1).sub(new Vector3f(way).mul(-way.z)), rude);
         if (palm.lengthSquared() < 1e-4f) palm.set(0, 0, behind ? 1 : -1);
         palm.normalize();
         Vector3f left = new Vector3f(way).cross(palm);
@@ -402,7 +421,7 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
         if (PIECES.isEmpty() || kind == Graft.NONE) return;
         if (kind == Graft.LONG_ARM) { // folded up on itself, and it still opens and closes
             Vector3f[] line = {new Vector3f(0.10f, -0.36f, -0.03f), new Vector3f(-0.16f, -0.12f, 0.05f), new Vector3f(0.14f, 0.10f, 0.02f), new Vector3f(0.02f, -0.20f, 0.13f), new Vector3f(-0.06f, 0.06f, 0.15f)};
-            limb(line, stack.last().pose(), stack.last().normal(), buffers, light, t, 0.4f * Math.max(0, Mth.sin(t * 0.06f)), 0, 0, 1, false);
+            limb(line, stack.last().pose(), stack.last().normal(), buffers, light, t, 0.4f * Math.max(0, Mth.sin(t * 0.06f)), 0, 0, 1, false, 0);
             return;
         }
         if (kind == Graft.SEWING_HANDS) {

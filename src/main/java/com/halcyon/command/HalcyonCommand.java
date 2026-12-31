@@ -258,6 +258,9 @@ public final class HalcyonCommand {
                 })))
                 .then(Commands.literal("merchant").executes(c -> merchant(c.getSource(), 50)).then(Commands.argument("depth", IntegerArgumentType.integer(0, 100)).executes(c -> merchant(c.getSource(), IntegerArgumentType.getInteger(c, "depth")))))
                 .then(ending())
+                .then(Commands.literal("brain").executes(c -> com.halcyon.facility.Director.report(c.getSource().getPlayerOrException(), "")) // what the director makes of you, in the log
+                        .then(Commands.literal("push").executes(c -> com.halcyon.facility.Director.report(c.getSource().getPlayerOrException(), "push")))
+                        .then(Commands.literal("pass").executes(c -> com.halcyon.facility.Director.report(c.getSource().getPlayerOrException(), "pass"))))
                 .then(Commands.literal("surface").executes(c -> { // the whole site, its gate a little ahead to the south
                     ServerPlayer player = c.getSource().getPlayerOrException();
                     if (Lift.below(player.serverLevel())) return 0;
