@@ -334,6 +334,7 @@ public class Halcyon {
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);
         registrar.playToServer(FlashlightPayload.TYPE, FlashlightPayload.CODEC, FlashlightItem::onKey);
+        registrar.playToServer(com.halcyon.network.BarrelPayload.TYPE, com.halcyon.network.BarrelPayload.CODEC, com.halcyon.hunt.Barrel::onPayload);
         registrar.playToServer(RadioPayload.TYPE, RadioPayload.CODEC, Radios::onKey);
     }
 }

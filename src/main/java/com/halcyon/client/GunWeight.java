@@ -1,8 +1,10 @@
 package com.halcyon.client;
 
+import com.halcyon.network.BarrelPayload;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
+import com.tacz.guns.api.event.common.GunShootEvent;
 import com.tacz.guns.client.animation.screen.RefitTransform;
 import com.tacz.guns.client.model.BedrockGunModel;
 import com.tacz.guns.client.model.bedrock.BedrockPart;
@@ -15,7 +17,13 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.List;
@@ -24,7 +32,7 @@ import java.util.WeakHashMap;
 
 /**
  * A gun has length and weight in the hands of whoever looks: its barrel goes up when there is no room for it in front, and swings with the turning of the head.
- * Only the picture of the gun moves. Where the player looks, and so where TaCZ sends the bullets, is never touched.
+ * Its bullets go where it points, not where the player looks: the server is told, see hunt/Barrel.java. Down the sights the two are the same, until there is no room.
  */
 public final class GunWeight {
     /** Where the hand holds it, in the space of the eye: what it turns around. TaCZ holds its guns far out and draws them long. */
@@ -40,6 +48,10 @@ public final class GunWeight {
     private static final Spring lift = new Spring(), yaw = new Spring(), pitch = new Spring();
     private static float lastYaw, lastPitch, turning, nodding, aimed;
     private static long last;
+    /** Which way it points, seen from the eye, and what the server knows of that. */
+    private static final Vector3f points = new Vector3f(0, 0, -1), told = new Vector3f(0, 0, -1);
+    private static double fov = 70;
+    private static boolean shifted;
 
     private GunWeight() {}
 
@@ -47,6 +59,7 @@ public final class GunWeight {
     public static void apply(LocalPlayer player, BedrockGunModel model, PoseStack poses, float partial) {
         move(player, model, partial);
         float free = 1 - RefitTransform.getOpeningProgress();
+        points.set(0, 0, -1);
         if (free <= 0) return;
         float up = lift.at * free, swing = (float) (ClientConfig.GUN_SWING.get() * free), hip = 1 - aimed;
         float share = up / STEEPEST, size = Mth.clamp(reach(model) / 1.06f, 0.4f, 1.2f);
@@ -54,13 +67,67 @@ public final class GunWeight {
         // Pressed against something it also comes back to the chest, and to the right, so that what is aimed at stays in sight.
         poses.translate((0.13f + 0.10f * aimed) * share * size, -(0.10f + 0.15f * aimed) * share * size * size, 0.35f * share * size);
         poses.translate(GRIP_X * hip, GRIP_Y, GRIP_Z);
-        poses.mulPose(Axis.ZP.rotation(0.16f * share));
-        poses.mulPose(Axis.XP.rotation(up));
-        poses.mulPose(Axis.YP.rotation(-yaw.at * SWING_YAW * swing * hip));
-        poses.mulPose(Axis.XP.rotation(pitch.at * SWING_PITCH * swing * hip));
+        Quaternionf turn = new Quaternionf().rotateZ(0.16f * share).rotateX(up).rotateY(-yaw.at * SWING_YAW * swing * hip).rotateX(pitch.at * SWING_PITCH * swing * hip);
+        poses.mulPose(turn);
+        turn.transform(points);
         poses.translate(-GRIP_X * hip, -GRIP_Y, -GRIP_Z);
         // Behind the sights it only leans, around the very line that is aimed along: what they point at stays what is hit.
         poses.mulPose(Axis.ZP.rotation(-yaw.at * SWING_ROLL * swing));
+    }
+
+    /** Straight ahead when the gun was not drawn just now: seen from outside, put away, or in a scene. */
+    private static Vector3f pointing() {
+        if (Util.getNanos() - last > 400_000_000L || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) points.set(0, 0, -1);
+        return points;
+    }
+
+    private static void tell() {
+        if (Minecraft.getInstance().player == null || Minecraft.getInstance().getConnection() == null) {
+            told.set(0, 0, -1);
+            return;
+        }
+        Vector3f now = pointing();
+        boolean straight = now.z < -0.99999f;
+        if (now.equals(told) || !straight && now.distanceSquared(told) < 4e-6f) return;
+        if (straight && told.z < -0.99999f) return;
+        told.set(now);
+        PacketDistributor.sendToServer(new BarrelPayload(now.x, now.y, now.z));
+    }
+
+    static void onTick(ClientTickEvent.Post event) {
+        tell();
+    }
+
+    /** Before TaCZ tells the server about the shot. */
+    static void onShoot(GunShootEvent event) {
+        if (event.getLogicalSide().isClient() && event.getShooter() == Minecraft.getInstance().player) tell();
+    }
+
+    static void onFov(ViewportEvent.ComputeFov event) {
+        if (event.usedConfiguredFov()) fov = event.getFOV();
+    }
+
+    /** TaCZ's crosshair, and its mark of a hit, stand where the gun points. */
+    static void beforeCrosshair(RenderGuiLayerEvent.Pre event) {
+        shifted = false;
+        if (!event.getName().equals(VanillaGuiLayers.CROSSHAIR)) return;
+        Vector3f to = pointing();
+        if (to.z < -0.99999f) return;
+        float scale = event.getGuiGraphics().guiHeight() / 2f / (float) Math.tan(Math.toRadians(fov / 2)) / Math.max(-to.z, 0.05f);
+        event.getGuiGraphics().pose().pushPose();
+        event.getGuiGraphics().pose().translate(to.x * scale, -to.y * scale, 0);
+        shifted = true;
+    }
+
+    static void afterCrosshair(RenderGuiLayerEvent.Pre event) {
+        if (!shifted) return;
+        event.getGuiGraphics().pose().popPose();
+        shifted = false;
+    }
+
+    /** For the checks. */
+    static Vector3f barrel() {
+        return points;
     }
 
     private static void move(LocalPlayer player, BedrockGunModel model, float partial) {
