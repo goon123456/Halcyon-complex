@@ -1,0 +1,268 @@
+package com.halcyon.client;
+
+import com.halcyon.Halcyon;
+import com.halcyon.entity.Bound;
+import com.halcyon.entity.Surgery;
+import com.halcyon.network.SurgeryPayload;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.RenderSystem;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.PostChain;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.lwjgl.glfw.GLFW;
+
+/** What it is like to lie on a table with eggs in you, and to be the one who has to get them out: bent over it, with the tool where they look. */
+public final class SurgeryView {
+    private static PostChain blur;
+    private static int width, height;
+    private static boolean broken, held;
+    @Nullable private static Operating hand;
+    @Nullable private static Bound on;
+    /** From the camera to the belly, as it was last drawn. */
+    @Nullable private static Matrix4f body;
+    /** 0 to 1: how far they have bent over it. */
+    private static float bent, nap = 5, napping;
+    private static float fromYaw, fromPitch;
+    private static long last;
+
+    private SurgeryView() {}
+
+    static void reload(ResourceManager resources) {
+        if (blur != null) blur.close();
+        blur = null;
+        broken = false;
+    }
+
+    /** From the server: the scalpel is theirs, or it is not any more. */
+    public static void on(SurgeryPayload p) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        if (p.act() == SurgeryPayload.Act.PUT_DOWN) hand = null;
+        else if (p.act() == SurgeryPayload.Act.TAKE_UP && mc.level.getEntity(p.table()) instanceof Surgery s) {
+            boolean own = s.occupant() == mc.player;
+            Vec3 to = mc.player.position().subtract(s.position()).yRot(s.getYRot() * Mth.DEG_TO_RAD);
+            hand = new Operating(s, own, to.x < 0 ? -1 : 1);
+            bent = 0;
+            body = null;
+            fromYaw = mc.player.getYRot();
+            fromPitch = mc.player.getXRot();
+            look(mc.player, eye(hand).vectorTo(s.out(hand.y * Operating.SIZE, 0.28, -0.24 - Belly.restY(hand.x))));
+        }
+    }
+
+    @Nullable
+    static Operating at(@Nullable Surgery s) {
+        return hand != null && hand.on == s ? hand : null;
+    }
+
+    static void seen(Surgery s, Matrix4f chest) {
+        if (at(s) != null) body = chest;
+    }
+
+    /** Where their eyes are, bent over it: from the side, or up on their elbows. */
+    private static Vec3 eye(Operating h) {
+        return h.alone ? h.on.out(0, 0.63, -0.62) : h.on.out(0.25 * h.side, 0.72, -0.33);
+    }
+
+    private static void look(LocalPlayer me, Vec3 way) {
+        float yaw = me.getYRot() + Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-way.x, way.z)) - me.getYRot());
+        me.setYRot(yaw);
+        me.setXRot((float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
+        me.yRotO = yaw;
+        me.xRotO = me.getXRot();
+    }
+
+    @Nullable
+    private static Surgery lies() {
+        LocalPlayer me = Minecraft.getInstance().player;
+        return me != null && me.isAlive() && me.getVehicle() instanceof Surgery s ? s : null;
+    }
+
+    static void onTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (hand != null && (mc.player == null || !mc.player.isAlive() || hand.on.isRemoved() || hand.on.occupant() == null || LastMoments.dying())) hand = null;
+        if (hand != null) hand.tick();
+        Bound in = Bound.of(mc.player);
+        if (in != null && in.lying() && in != on) look(mc.player, Vec3.directionFromRotation(38, in.getYRot())); // down along themselves
+        on = in != null && in.lying() ? in : null;
+        Surgery s = lies();
+        boolean down = mc.options.keyUse.isDown() && mc.screen == null;
+        if (s != null && hand == null && down && !held && s.tickCount > 12) PacketDistributor.sendToServer(new SurgeryPayload(s.getId(), SurgeryPayload.Act.TAKE_UP, 0));
+        held = down;
+    }
+
+    /** Either button is the hand. Nothing else hears of it, guns included. */
+    static void onMouse(InputEvent.MouseButton.Pre event) {
+        if (hand == null || Minecraft.getInstance().screen != null || event.getButton() > 1) return;
+        boolean down = event.getAction() == GLFW.GLFW_PRESS;
+        if (Operating.auto.equals("off")) hand.press(down);
+        if (down) event.setCanceled(true);
+    }
+
+    /** Whoever bends over somebody stands still, until they step back from it. */
+    static void onInput(MovementInputUpdateEvent event) {
+        if (hand == null || hand.alone) return;
+        var in = event.getInput();
+        if (in.shiftKeyDown || in.jumping) {
+            PacketDistributor.sendToServer(new SurgeryPayload(hand.on.getId(), SurgeryPayload.Act.PUT_DOWN, 0));
+            hand = null;
+        }
+        in.forwardImpulse = in.leftImpulse = 0;
+        in.up = in.down = in.left = in.right = in.jumping = in.shiftKeyDown = false;
+    }
+
+    /** Bends over, and moves the hand to where they look now. Once a frame. */
+    public static void camera(float partial, Camera camera, Torn.Turn view) {
+        Minecraft mc = Minecraft.getInstance();
+        long now = Util.getMillis();
+        float dt = Math.min(0.4f, (now - last) / 1000f);
+        last = now;
+        if (hand == null || mc.player == null) return;
+        bent = Math.min(1, bent + dt * 2.2f);
+        float k = bent * bent * (3 - 2 * bent), t = hand.clock;
+        if (!Operating.auto.equals("off") && body != null) { // for checks: they look where it goes
+            Vector3f to = body.transformPosition(new Vector3f(hand.y * Operating.SIZE, Belly.restY(hand.x), Operating.SKIN));
+            look(mc.player, new Vec3(to));
+        }
+        float yaw = mc.player.getViewYRot(partial), pitch = mc.player.getViewXRot(partial), shake = hand.jolt * hand.jolt;
+        float weak = hand.alone ? 1 - 0.7f * hand.on.vitals() : 0;
+        Vec3 at = camera.getPosition().lerp(eye(hand), k).add(0, 0.006 * Mth.sin(t * 1.7f), 0);
+        view.to(at, fromYaw + Mth.wrapDegrees(yaw - fromYaw) * k + 2.5f * shake * Mth.sin(t * 47), Mth.lerp(k, fromPitch, pitch) + 2.5f * shake * Mth.sin(t * 39), 5 * weak * Mth.sin(t * 0.7f));
+        if (mc.isPaused()) return;
+        if (body != null && k > 0.6f && Operating.auto.equals("off")) {
+            Matrix4f in = new Matrix4f(body).invert();
+            Vector3f from = in.transformPosition(new Vector3f()), way = in.transformDirection(new Vector3f(camera.getLookVector()));
+            float far = way.z > -0.01f ? 3 : (Operating.SKIN - from.z) / way.z;
+            hand.toX = Mth.clamp(Belly.px(from.y + way.y * far), -1.6f, 1.6f);
+            hand.toY = Mth.clamp((from.x + way.x * far) / Operating.SIZE, -0.95f, 0.95f);
+        }
+        if (k > 0.6f) hand.frame(dt);
+    }
+
+    /** For checks: how far the one with the scalpel has got. */
+    static boolean check(String what) {
+        if (hand == null) return what.equals("DONE");
+        int out = 0;
+        for (int i = 0; i < Surgery.EGGS; i++) if (hand.on.out(i)) out++;
+        return switch (what) {
+            case "CUT" -> hand.cut > 0.45f;
+            case "OPEN" -> hand.cut >= 1;
+            case "HOLD" -> hand.holding >= 0 && hand.x > 0.3f;
+            case "THREE" -> out >= 3 && hand.holding >= 0;
+            case "EMPTY" -> hand.on.empty() && hand.on.closed(1);
+            default -> false;
+        };
+    }
+
+    static void onFov(ViewportEvent.ComputeFov event) {
+        if (hand != null && event.usedConfiguredFov()) event.setFOV(event.getFOV() * (1 - 0.18 * bent));
+    }
+
+    // ------------------------------------------------------------------ what is not drawn meanwhile
+
+    private static boolean lying(@Nullable Entity who) {
+        return who != null && who.isAlive() && Bound.of(who) != null && Bound.of(who).lying();
+    }
+
+    static void onHand(RenderHandEvent event) {
+        if (hand != null || lying(Minecraft.getInstance().player)) event.setCanceled(true);
+    }
+
+    /** BoundRenderer draws them. */
+    static void onPlayer(RenderPlayerEvent.Pre event) {
+        if (lying(event.getEntity())) event.setCanceled(true);
+    }
+
+    static void onName(RenderNameTagEvent event) {
+        if (lying(event.getEntity())) event.setCanRender(TriState.FALSE);
+    }
+
+    static void onLayer(RenderGuiLayerEvent.Pre event) {
+        if (hand == null && lies() == null || event.getName().equals(VanillaGuiLayers.CHAT) || event.getName().equals(VanillaGuiLayers.DEBUG_OVERLAY)) return;
+        event.setCanceled(true);
+    }
+
+    // ------------------------------------------------------------------ what they can still see
+
+    /** Whoever is open sees little, and whoever does it themselves even less: all of it is soft, the wound and the tool too, and they keep fading. */
+    static void onGui(RenderGuiEvent.Pre event) {
+        Surgery s = lies();
+        if (s == null || LastMoments.dying()) return;
+        GuiGraphics g = event.getGuiGraphics();
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), t = s.tickCount + partial, low = 1 - s.vitals(), soft = 0;
+        int w = g.guiWidth(), h = g.guiHeight();
+        if (hand != null && hand.alone) soft = 2.4f + 1.3f * Mth.sin(t * 0.045f) + 3.5f * low + 4 * hand.jolt;
+        else if (s.cutOpen()) soft = 2.5f + 6 * low + 2.5f * Math.max(0, Mth.sin(t * 0.09f));
+        if (soft <= 0) return;
+        float dt = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks() / 20f;
+        if (hand != null) {
+            nap -= dt;
+            if (nap < 0) { // they are not always there
+                nap = 5.5f + 4 * RandomSource.create().nextFloat();
+                napping = 1;
+            }
+        }
+        napping = Math.max(0, napping - dt * 1.25f);
+        float dark = Math.min(1, Mth.sin(Mth.PI * napping) * 1.25f);
+        blur(g, soft + 6 * dark, partial);
+        int lid = Math.round(h * 0.45f * dark);
+        if (dark > 0.02f) for (int i = 0; i < 6; i++) {
+            int e = lid + i * h / 40, a = (int) (230 * dark * (1 - i / 6f)) << 24;
+            g.fill(0, 0, w, e, a);
+            g.fill(0, h - e, w, h, a);
+        }
+        g.fill(0, 0, w, h, (int) (170 * low * low * (0.75f + 0.25f * Mth.sin(t * 0.2f))) << 24 | 0x080000);
+    }
+
+    /** Everything that has been drawn so far goes soft. radius in pixels of a screen 480 high. */
+    private static void blur(GuiGraphics g, float radius, float partial) {
+        if (broken || radius < 0.5f) return;
+        g.flush();
+        Minecraft mc = Minecraft.getInstance();
+        RenderTarget main = mc.getMainRenderTarget();
+        try {
+            if (blur == null) {
+                blur = new PostChain(mc.getTextureManager(), mc.getResourceManager(), main, ResourceLocation.withDefaultNamespace("shaders/post/blur.json"));
+                width = 0;
+            }
+            if (width != main.width || height != main.height) blur.resize(width = main.width, height = main.height);
+        } catch (Exception e) {
+            Halcyon.LOGGER.error("The blur could not be loaded, so it is off", e);
+            broken = true;
+            return;
+        }
+        blur.setUniform("Radius", Math.min(24, radius * main.height / 480f));
+        RenderSystem.disableBlend();
+        RenderSystem.disableDepthTest();
+        RenderSystem.resetTextureMatrix();
+        blur.process(partial);
+        main.bindWrite(true);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableDepthTest();
+    }
+}

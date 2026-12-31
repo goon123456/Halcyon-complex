@@ -902,11 +902,35 @@ def dive_rack(p):   # on the wall behind (south), two blocks high: a board with 
     p.quad((.90, 1.86, .9545), (.54, 1.86, .9545), (.54, 1.70, .9545), (.90, 1.70, .9545), "picture", noshadow=1, im=drawn(216, 96, lambda d: (d.rectangle([0,0,216,96], fill=(170,130,24)), tx(d, (108,30), "NO FIREARMS", 30, (20,20,20)), tx(d, (108,68), "BELOW THE WATERLINE", 22, (20,20,20)))))
     p.quad((.94, .30, .9545), (.06, .30, .9545), (.06, .22, .9545), (.94, .22, .9545), "picture", noshadow=1, im=HAZ[:, :240])
 
+@mat
+def silk(P, N, U, W, o):   # spun, one turn over the other
+    q = P*[1, 2.6, 1]; s = np.sin(noise(q, 1.6, 101, 2)*9+P[..., 1]*o.get("turns", 90)+np.arctan2(P[..., 0]-.5, P[..., 2]-.5)*1.5); f = noise(P*[1, 3, 1], 16, 102, 3); c = mix(c3(.52,.50,.43), c3(.30,.27,.205), step(-.6, 1.6, noise(P, 4, 103)-.5*s)); c = c*(1+.16*s+.10*f)[..., None]; g = .22
+    c, g = blood(P, noise(P, 4, 104)*.45+o.get("wet", -.42), c, g); return c, s*.006+f*.003, g
+@mat
+def sac(P, N, U, W, o):   # skin, thin enough to see that it is full
+    v = step(.10, 0, np.abs(noise(P, 6, 111, 3))); e = noise(P, 9, 112, 1); c = mix(c3(.62,.42,.24), c3(.30,.055,.045), step(-.4, 1.0, -e)); c = mix(c, c3(.17,.012,.030), v*.75); c = mix(c, c3(.085,.040,.030), step(.9, 1.7, e)*.7); return c, step(-.5, 1.2, e)*.022+v*.004, .82
+@prop(128)
+def egg_sac(p):   # on the floor, held down by its own silk
+    for x, z, r, h, k in ((.50,.50,.27,.33,0), (.29,.36,.15,.17,1), (.72,.68,.16,.19,2), (.70,.29,.12,.13,3), (.27,.71,.12,.14,4)): p.blob((x, h*.82, z), (r, h, r), "sac", n=16 if k == 0 else 12, m=11 if k == 0 else 8, bump=lambda D, k=k: .09*noise(D*.5+k, 2.2, 113+k, 2))
+    g = np.random.default_rng(8)
+    for i in range(17): a = i/17*TAU+g.normal(0, .12); r = g.uniform(.40, .49); h = g.uniform(.18, .52); p.tube([(.5+.20*np.cos(a), h, .5+.20*np.sin(a)), (.5+.31*np.cos(a), h*.42, .5+.31*np.sin(a)), (.5+r*np.cos(a), .004, .5+r*np.sin(a))], [.012, .009, .016], "silk", n=4, cap=False)
+@prop(256, cells=True)
+def cocoon(p):   # somebody, head down, from the ceiling. One hand has come through
+    t = np.linspace(0, 1, 19); r = np.interp(t, [0, .06, .2, .42, .62, .75, .84, .95, 1], [.03, .07, .13, .19, .27, .24, .16, .15, .02]); y = 1.72-1.58*t
+    G = np.array([[(.5+q*1.08*np.sin(a)*(1+.05*np.sin(3*a+h*7)), h, .5+q*.80*np.cos(a)*(1+.05*np.sin(2*a+h*9))) for a in np.linspace(0, TAU, 21)] for h, q in zip(y, r)]); p.grid(G, "silk", wrap=True)
+    g = np.random.default_rng(4); p.tube([(.5, 2.0, .5), (.51, 1.85, .5), (.5, 1.68, .5)], [.05, .022, .04], "silk", n=6, cap=False)
+    for i in range(8): a = i/8*TAU+.2; p.tube([(.5+.03*np.cos(a), 1.80, .5+.03*np.sin(a)), (.5+.20*np.cos(a), 1.93, .5+.20*np.sin(a)), (.5+.42*np.cos(a), 1.998, .5+.42*np.sin(a))], [.012, .008, .012], "silk", n=4, cap=False)
+    p.tube([(.40, .72, .30), (.35, .58, .20), (.33, .40, .19)], [.045, .036, .026], "pale", n=7); p.blob((.33, .355, .19), (.034, .052, .018), "pale", n=8, m=6)
+    for i in range(4): x = .305+i*.017; p.tube([(x, .32, .19), (x-.004, .26-.012*(i in (1, 2)), .175), (x, .215-.016*(i in (1, 2)), .19)], [.0095, .0085, .006], "pale", n=5)
+    p.blob((.52, .335, .345), (.085, .105, .055), "pale", n=10, m=8)   # and most of a face
+    for x in (.488, .553): p.blob((x, .312, .296), (.017, .012, .008), "dark", n=6, m=4)
+    p.blob((.52, .395, .300), (.026, .030, .012), "dark", n=8, m=5)
+    for i in range(5): a = g.uniform(0, TAU); h = g.uniform(.4, 1.3); p.tube([(.5+.2*np.cos(a), h, .5+.16*np.sin(a)), (.5+.27*np.cos(a), h-.06, .5+.22*np.sin(a)), (.5+.27*np.cos(a), h-.22, .5+.22*np.sin(a))], [.008, .006, .002], "silk", n=4, cap=False)
 
 def build(n):
     f, size, cells, k = PROPS[n]; p = Prop(); f(p); count = bake(n, p, size, cells=cells, **k)
     if not os.environ.get("SHEET"): return None
-    names = [t for t in count if t not in ("off", "idle", "open", "lacquer")]; long_ = n in ("gurney", "operating_table", "body_bag", "prison_bunk"); tall = n in ("reactor_console", "metal_shelf", "gas_cylinders", "cell_door", "server_rack", "locker", "specimen_tank", "iv_stand", "hanging_body_bag")
+    names = [t for t in count if t not in ("off", "idle", "open", "lacquer")]; long_ = n in ("gurney", "operating_table", "body_bag", "prison_bunk"); tall = n in ("reactor_console", "metal_shelf", "gas_cylinders", "cell_door", "server_rack", "locker", "specimen_tank", "iv_stand", "hanging_body_bag", "cocoon")
     c, s = ((1, 1, .5), 2.9) if n == "lab_door" else ((1.5, 1.5, .5), 4.2) if n == "blast_door" else ((.5, 1, .5), 2.4) if tall else ((.5, .4, 1), 2.4) if long_ else ((.5, .5, .5), 1.5)
     top = n in ("wooden_pallet", "broken_vent_cover", "door_terminal", "vent_cover", "surgical_tray", "alarm_light", "fluorescent_light", "gurney", "operating_table", "body_bag", "prison_bunk", "gut_pile"); return preview(n, names, yaw=60 if long_ else 28, pitch=48 if top else 16, center=c, span=s)
 if __name__ == "__main__":

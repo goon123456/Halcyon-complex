@@ -161,6 +161,10 @@ public final class ModBlocks {
     public static final DeferredBlock<Prop> GUT_PILE = prop("gut_pile", soft().noCollission(), box(.12, 0, .12, .88, .28, .88)), BONE_PILE = prop("bone_pile", Properties.of().mapColor(MapColor.SAND).strength(.8f).sound(SoundType.BONE_BLOCK), box(.15, 0, .15, .85, .3, .85));
     public static final DeferredBlock<Pair> BODY_BAG = flat("body_bag", soft(), box(.18, 0, .08, .82, .28, 1), box(.2, 0, 0, .8, .26, .92));
     public static final DeferredBlock<Pair> HANGING_BODY_BAG = tall("hanging_body_bag", soft(), box(.22, .1, .27, .78, 1, .73), box(.28, 0, .3, .72, .55, .7));
+    /** The Weavers' floor. The sac gives way when somebody walks past it, or breaks it. */
+    public static final DeferredBlock<Growth> SPIDER_SILK = growth("spider_silk", SoundType.WOOL, MapColor.SNOW);
+    public static final DeferredBlock<com.halcyon.deco.EggSac> EGG_SAC = block("egg_sac", p -> new com.halcyon.deco.EggSac(p, box(.2, 0, .2, .8, .62, .8)), soft().noOcclusion().noCollission());
+    public static final DeferredBlock<Pair> COCOON = tall("cocoon", cloth().noCollission(), box(.26, .1, .28, .74, 1, .72), box(.32, 0, .32, .68, 1, .68));
     public static final DeferredBlock<Prop> MEAT_HOOK = prop("meat_hook", metal().noCollission(), box(.3, .15, .42, .55, 1, .58));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SlidingDoorEntity>> SLIDING_DOOR = ENTITIES.register("sliding_door", () -> BlockEntityType.Builder.of(SlidingDoorEntity::new, LAB_DOOR.get(), BLAST_DOOR.get(), CELL_DOOR.get()).build(null));

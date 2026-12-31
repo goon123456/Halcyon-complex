@@ -209,6 +209,15 @@ final class DevShots {
             helping = Integer.parseInt(what.substring(5));
             return;
         }
+        if (what.equals("patient")) { // friend patient: they lie down on the table by them, with eggs in them
+            com.halcyon.hunt.Clutch.set(friend, 4000);
+            com.halcyon.entity.Surgery.check(friend);
+            return;
+        }
+        if (what.startsWith("operate ")) { // friend operate right|wrong|off: on whoever lies on a table near them
+            friendOperates = what.substring(8);
+            return;
+        }
         if (what.startsWith("say ")) {
             NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.ServerChatEvent(friend, what.substring(4), net.minecraft.network.chat.Component.literal(what.substring(4))));
             return;
@@ -244,11 +253,13 @@ final class DevShots {
         });
         if (helping > 0 && friend != null && mc.level.getGameTime() % helping == helping / 2) server.execute(() -> com.halcyon.repair.Repairs.help(friend, at));
     }
+    private static String friendOperates = "off";
 
     /** On the server: a friend with both hands on whoever is in the locker, six times a second. */
     private static void pulls(MinecraftServer server) {
         if (friend == null || friendPulls <= 0 || --friendPulls % 3 != 0) return;
         friend.level().getEntitiesOfClass(com.halcyon.entity.Lodger.class, friend.getBoundingBox().inflate(6)).forEach(l -> friend.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, l.bodyAt().add(0, 0.3, 0)));
+        friend.level().getEntitiesOfClass(com.halcyon.entity.Cocoon.class, friend.getBoundingBox().inflate(6)).forEach(c -> friend.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, c.belly()));
         com.halcyon.hunt.Prompts.push(friend);
     }
 
@@ -281,6 +292,7 @@ final class DevShots {
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null || mc.level == null) return;
         if (friendPulls > 0) server.execute(() -> pulls(server));
+        if (friend != null && !friendOperates.equals("off")) server.execute(() -> com.halcyon.entity.Surgery.check(friend, friendOperates.equals("right")));
         play(mc);
         solve(mc, server);
         String showing = mc.screen == null ? "none" : mc.screen.getClass().getName();
@@ -318,6 +330,14 @@ final class DevShots {
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Host.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(h -> until.equals((h.prisoner() ? "HOST_" : "SAC_") + h.stage().name()))
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.BroodMother.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> until.equals("BROOD_BURST") && !m.full() || until.equals("BROOD_DEAD") && m.isDeadOrDying())
                     || until.equals("NO_LODGER") && mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).isEmpty()
+                    || until.equals("EGGS") && com.halcyon.hunt.Clutch.has(mc.player)
+                    || until.equals("NO_EGGS") && !com.halcyon.hunt.Clutch.has(mc.player)
+                    || until.equals("FREE") && mc.player.getVehicle() == null
+                    || until.equals("HELD") && mc.player.getVehicle() instanceof com.halcyon.entity.Bound
+                    || until.startsWith("HANDS_") && SurgeryView.check(until.substring(6))
+                    || until.equals("CUT_OPEN") && mc.player.getVehicle() instanceof com.halcyon.entity.Surgery s1 && s1.cut() >= 1
+                    || until.equals("EGG_OUT") && mc.player.getVehicle() instanceof com.halcyon.entity.Surgery s2 && s2.out(1)
+                    || until.equals("EMPTY") && mc.player.getVehicle() instanceof com.halcyon.entity.Surgery s3 && s3.empty()
                     || until.startsWith("OPERATE") && mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(b -> b.state() == Butcher.State.OPERATE && b.clientStateAge >= Integer.parseInt("0" + until.substring(7)))
                     || until.equals("BURROWED") && com.halcyon.hunt.Burrow.has(mc.player)
                     || mc.level.getEntitiesOfClass(Swallower.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(w -> w.state().name().equals(until))) untilTicks = 0;
@@ -363,6 +383,7 @@ final class DevShots {
                     if (Machines.nearest() != null) Machines.poke(Machines.nearest(), Integer.parseInt(w[1]));
                 }
                 case "type" -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), Integer.parseInt(w[1]), 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0); // type N: that key, by its GLFW number
+                case "operate" -> Operating.auto = w[1]; // operate right|wrong|off: plays the surgery by itself
                 case "track" -> { // track N: a short line about the nearest creature every N ticks, 0 for none
                     tracking = Integer.parseInt(w[1]);
                     tracked = 0;
@@ -474,6 +495,9 @@ final class DevShots {
                             mc.level.getEntitiesOfClass(com.halcyon.entity.Host.class, mc.player.getBoundingBox().inflate(128)).stream().map(h -> (h.prisoner() ? "prisoner " : "sac ") + h.stage() + (h.spoilt() ? " spoilt" : "")).toList());
                     for (VentRat r : mc.level.getEntitiesOfClass(VentRat.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK rat {} hp {} dist {} at {} climbing {} host {}", r.state(), r.getHealth(), String.format("%.1f", r.distanceTo(mc.player)), r.position(), r.climbing(), r.host() != null);
+                    Halcyon.LOGGER.info("CHECK eggs {} left {} rides {} young {}", com.halcyon.hunt.Clutch.has(mc.player), com.halcyon.hunt.Clutch.left(mc.player), mc.player.getVehicle(), mc.level.getEntitiesOfClass(com.halcyon.entity.Weaverling.class, mc.player.getBoundingBox().inflate(40)).size());
+                    for (com.halcyon.entity.Surgery op : mc.level.getEntitiesOfClass(com.halcyon.entity.Surgery.class, mc.player.getBoundingBox().inflate(40)))
+                        Halcyon.LOGGER.info("CHECK surgery cut {} vitals {} empty {} hands {} patient {}", op.cut(), String.format("%.2f", op.vitals()), op.empty(), op.hands(), op.occupant());
                     Halcyon.LOGGER.info("CHECK arm lost {} off hand {} riding {} at {}", com.halcyon.limb.Arms.lost(mc.player), mc.player.getOffhandItem(), mc.player.getVehicle(), mc.player.position());
                     for (com.halcyon.limb.ArmJar j : mc.level.getEntitiesOfClass(com.halcyon.limb.ArmJar.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK jar of {} dist {} at {}", j.owner(), String.format("%.1f", j.distanceTo(mc.player)), j.position());

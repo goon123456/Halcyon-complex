@@ -69,6 +69,8 @@ public class Ending extends Entity {
         SHATTER(190, 1.18),
         /** The Lodger: folded up, behind a shut door, until there is room for it to stay. There is not. */
         FOLD(196, LOCKER - Lodger.AHEAD),
+        /** The Weaver's eggs: on their back, and out through the middle of them, all at once. */
+        HATCH(204, -0.10),
         /** The Brood Mother, or one of hers: laid down with care, filled, and opened again from the inside. */
         BROOD(224, HELD);
 
@@ -121,6 +123,9 @@ public class Ending extends Entity {
     // SHATTER: they are ice, it begins to turn, the tails arrive, it picks up a piece, and puts it with the others. art/creatures/frost.py has the same
     public static final int FROZEN = 60, SWING = 78, SMASH = 94, PICK = 126, STUCK = 158;
 
+    // HATCH: on their back, it shows, a hand on it, they are out, and nothing moves but them
+    public static final int LAIN = 20, WRITHE = 58, EGGS_OUT = 98, EGGS_STILL = 134;
+    private static final int[] YOUNG = {0, 3, 7, 12, 18, 25, 33, 42};
     // BROOD: how far she holds them from her; they are on the floor, nothing of them moves any more, and they open. art/creatures/brood.py has the same
     public static final double HELD = 1.18;
     public static final int LAID = 84, STILL = 104, HATCHED = 150;
@@ -154,7 +159,7 @@ public class Ending extends Entity {
      * They ask for that much themselves, but Hard difficulty and other mods add to it afterwards, so this has the last word.
      */
     public static void onBlow(LivingDamageEvent.Pre event) {
-        if (!(event.getEntity() instanceof Player p) || !event.getSource().is(DamageTypes.MOB_ATTACK) || !(event.getSource().getEntity() instanceof Mob by)) return;
+        if (!(event.getEntity() instanceof Player p) || !event.getSource().is(DamageTypes.MOB_ATTACK) || !(event.getSource().getEntity() instanceof Mob by) || by instanceof Weaverling) return;
         if (!BuiltInRegistries.ENTITY_TYPE.getKey(by.getType()).getNamespace().equals(Halcyon.MODID) || p.isPassenger() && !(by instanceof Butcher)) return; // nothing else can be done to someone in a boat
         event.setNewDamage(Math.min(event.getNewDamage(), Math.max(0, p.getHealth() + p.getAbsorptionAmount() - 1)));
     }
@@ -167,7 +172,7 @@ public class Ending extends Entity {
         Vec3 from = who.position().add(0, 0.3, 0);
         HitResult floor = level.clip(new ClipContext(from, from.add(0, -4.3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
         Vec3 at = floor.getType() == HitResult.Type.MISS ? who.position() : floor.getLocation(), to = by.position().subtract(at);
-        float yaw = kind == Kind.BIRTH ? who.getYRot() : to.horizontalDistanceSqr() < 0.01 ? by.getYRot() + 180 : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+        float yaw = kind == Kind.BIRTH || kind == Kind.HATCH ? who.getYRot() : to.horizontalDistanceSqr() < 0.01 ? by.getYRot() + 180 : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
         e.moveTo(at.x, at.y, at.z, yaw, 0);
         e.entityData.set(KIND, kind.ordinal());
         e.entityData.set(BY, by.getId());
@@ -179,6 +184,12 @@ public class Ending extends Entity {
         e.cover();
         level.addFreshEntity(e);
         return e;
+    }
+
+    /** They are on their back already. */
+    void lie() {
+        age = LAIN;
+        entityData.set(AGE, age);
     }
 
     @Override
@@ -251,6 +262,7 @@ public class Ending extends Entity {
             case BIRTH -> birth(server);
             case SHATTER -> shatter(server);
             case FOLD -> fold(server);
+            case HATCH -> hatch(server);
             case BROOD -> brood(server);
         }
         cover();
@@ -280,6 +292,7 @@ public class Ending extends Entity {
             case BIRTH -> -0.45;
             case SHATTER -> -0.40;
             case FOLD -> 0.05;
+            case HATCH -> 0;
             case BROOD -> -0.25;
         };
     }
@@ -287,6 +300,14 @@ public class Ending extends Entity {
     /** Holds it where it has to be. */
     private void keep() {
         if (by instanceof Lodger || by instanceof Crawler) return; // it is where its locker is, or already in them
+        if (kind() == Kind.HATCH) { // in there until it is time, and then it stays to eat
+            if (age < EGGS_OUT) {
+                Vec3 in = out(0, 0.12, -0.12);
+                by.setDeltaMovement(Vec3.ZERO);
+                by.setPos(in.x, in.y, in.z);
+            }
+            return;
+        }
         Vec3 at = out(0, 0, by instanceof Swallower s ? s.reach() : kind().far(age));
         by.getNavigation().stop();
         double most = kind() == Kind.MELT ? 0.05 : 0.22;
@@ -575,6 +596,34 @@ public class Ending extends Entity {
     private void rattle() {
         com.halcyon.deco.StorageEntity locker = by instanceof Lodger l ? l.locker() : null;
         if (locker != null) locker.twitch();
+    }
+
+    private void hatch(ServerLevel server) {
+        if (age == 1) voice(this, ModSounds.ENDING_GASP.get(), 1.9f, 1.05f);
+        if (age == LAIN - 1) sound(ModSounds.GORE_DROP.get(), 1.1f, 1.1f);
+        if (age == LAIN + 4 || age == LAIN + 26 || age == WRITHE + 10 || age == WRITHE + 24) sound(ModSounds.EGGS_SQUIRM.get(), 2.2f, 0.95f + 0.003f * age);
+        if (age == LAIN + 6) voice(this, ModSounds.ENDING_SCREAM.get(), 2.4f, 1);
+        if (age == WRITHE - 6 || age == WRITHE + 18) sound(ModSounds.GORE_STRETCH.get(), 1.8f, 1.1f);
+        if (age == WRITHE) voice(this, ModSounds.FIT_SCREAM.get(), 2.8f, 1.06f);
+        if (age == WRITHE + 20 || age == WRITHE + 31) sound(ModSounds.ENDING_SNAP.get(), 1.4f, 1.15f);
+        if (age > LAIN && age < EGGS_OUT && age % 19 == 0) gore(0.2f);
+        if (age > WRITHE + 16 && age < EGGS_OUT && age % 6 == 0) bleed(server, out(0, 0.32, -0.12), random.nextGaussian() * 0.2, 0.3, random.nextGaussian() * 0.2, 5);
+        if (age == EGGS_OUT) {
+            sound(ModSounds.EGGS_HATCH.get(), 3f, 1);
+            sound(ModSounds.GORE_TEAR.get(), 2.2f, 1.05f);
+            for (int s = -1; s <= 1; s++) bleed(server, out(s * 0.08, 0.34, -0.12), s * 0.5, 0.95, s * 0.2 - 0.1, 30);
+            gore(0.8f);
+            if (by instanceof Weaverling w) w.out();
+        }
+        for (int i = 0; i < YOUNG.length; i++) if (age == EGGS_OUT + YOUNG[i]) {
+            double a = i * 2.4 + 0.6, far = 0.10 + 0.05 * random.nextFloat();
+            Vec3 at = out(Math.cos(a) * 0.06, 0.36, -0.12 + Math.sin(a) * 0.08), way = out(Math.cos(a) * far, 0.22 + 0.10 * random.nextFloat(), Math.sin(a) * far).subtract(position());
+            Weaverling.spawn(server, at, way);
+        }
+        if (age > EGGS_OUT && age < EGGS_OUT + 48 && age % 4 == 0) bleed(server, out(random.nextGaussian() * 0.06, 0.30, -0.12), random.nextGaussian() * 0.3, 0.3, random.nextGaussian() * 0.3, 7);
+        if (age == EGGS_OUT + 8) voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1.05f);
+        if (age == EGGS_OUT + 14 || age == EGGS_OUT + 34 || age == EGGS_OUT + 60) sound(ModSounds.ENDING_SLOUGH.get(), 1.5f, 1.1f);
+        if (age == EGGS_STILL + 12) voice(this, ModSounds.ENDING_BREATH.get(), 1.5f, 0.9f);
     }
 
     private void brood(ServerLevel server) {

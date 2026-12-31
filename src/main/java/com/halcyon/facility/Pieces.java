@@ -89,6 +89,13 @@ public final class Pieces {
         ALL.put("hoard", Core::hoard);
     }
 
+    /** The same with the Weavers in it, to look at. */
+    public static Canvas webbed(String name, long seed, float thick) {
+        Canvas c = make(name, seed);
+        Webs.dress(c, RandomSource.create(seed + 1), thick);
+        return c;
+    }
+
     public static Canvas make(String name, long seed) {
         return ALL.get(name).apply(RandomSource.create(seed));
     }

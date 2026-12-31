@@ -80,6 +80,14 @@
     {
       "id": "halcyon:prison_bunk",
       "required": false
+    },
+    {
+      "id": "halcyon:gurney",
+      "required": false
+    },
+    {
+      "id": "halcyon:operating_table",
+      "required": false
     }
   ]
 }

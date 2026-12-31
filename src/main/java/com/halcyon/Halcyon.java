@@ -158,6 +158,13 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Bound::onMount);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Bound::onHurt);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, com.halcyon.entity.Bound::onLogout); // before how long the eggs have left is written down
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Surgery::onUse);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogout);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onUse);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Tasks::onUse);
@@ -201,6 +208,8 @@ public class Halcyon {
         event.put(ModEntities.VENT_RAT.get(), VentRat.createAttributes().build());
         event.put(ModEntities.FATHOM.get(), com.halcyon.entity.Fathom.createAttributes().build());
         event.put(ModEntities.CLINGER.get(), com.halcyon.entity.Clinger.createAttributes().build());
+        event.put(ModEntities.WEAVER.get(), com.halcyon.entity.Weaver.createAttributes().build());
+        event.put(ModEntities.WEAVERLING.get(), com.halcyon.entity.Weaverling.createAttributes().build());
         event.put(ModEntities.SURGEON.get(), com.halcyon.entity.Surgeon.createAttributes().build());
         event.put(ModEntities.LODGER.get(), com.halcyon.entity.Lodger.createAttributes().build());
         event.put(ModEntities.QUARTERMASTER.get(), com.halcyon.entity.Quartermaster.createAttributes().build());
@@ -265,6 +274,8 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Stall.on(p)));
         registrar.playToClient(com.halcyon.network.GoopPayload.TYPE, com.halcyon.network.GoopPayload.CODEC, (p, c) -> c.enqueueWork(() -> com.halcyon.client.Goop.on(p)));
         registrar.playToServer(com.halcyon.network.DealPayload.TYPE, com.halcyon.network.DealPayload.CODEC, com.halcyon.entity.Quartermaster::onDeal);
+        registrar.playBidirectional(com.halcyon.network.SurgeryPayload.TYPE, com.halcyon.network.SurgeryPayload.CODEC, new net.neoforged.neoforge.network.handling.DirectionalPayloadHandler<>(
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.SurgeryView.on(p)), com.halcyon.entity.Surgery::onAct));
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);
         registrar.playToServer(FlashlightPayload.TYPE, FlashlightPayload.CODEC, FlashlightItem::onKey);

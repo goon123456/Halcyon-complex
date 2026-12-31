@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/spider_silk"
+        },
+        {
+          "model": "halcyon:block/spider_silk1"
+        },
+        {
+          "model": "halcyon:block/spider_silk2"
+        }
+      ]
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/spider_silk",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/spider_silk1",
+          "y": 90
+        },
+        {
+          "model": "halcyon:block/spider_silk2",
+          "y": 90
+        }
+      ]
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/spider_silk",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/spider_silk1",
+          "y": 180
+        },
+        {
+          "model": "halcyon:block/spider_silk2",
+          "y": 180
+        }
+      ]
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/spider_silk",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/spider_silk1",
+          "y": 270
+        },
+        {
+          "model": "halcyon:block/spider_silk2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/spider_silk",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/spider_silk1",
+          "x": 270
+        },
+        {
+          "model": "halcyon:block/spider_silk2",
+          "x": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": [
+        {
+          "model": "halcyon:block/spider_silk",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/spider_silk1",
+          "x": 90
+        },
+        {
+          "model": "halcyon:block/spider_silk2",
+          "x": 90
+        }
+      ]
+    }
+  ]
+}

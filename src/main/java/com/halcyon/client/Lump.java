@@ -27,7 +27,10 @@ final class Lump {
     private Lump() {}
 
     static void onLayers(EntityRenderersEvent.AddLayers event) {
-        for (PlayerSkin.Model kind : event.getSkins()) if (event.getSkin(kind) instanceof PlayerRenderer renderer) renderer.addLayer(new Layer(renderer));
+        for (PlayerSkin.Model kind : event.getSkins()) if (event.getSkin(kind) instanceof PlayerRenderer renderer) {
+            renderer.addLayer(new Layer(renderer));
+            renderer.addLayer(new Belly(renderer));
+        }
     }
 
     private static final class Layer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -42,6 +45,26 @@ final class Lump {
             VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(player.getSkin().texture()));
             // over the chest and round to the back, where it cannot be reached
             draw(getParentModel().body, stack, out, light, player.getSkin().texture(), 3.4f * Mth.sin(t * 0.051f), 5.5f + 4 * Mth.sin(t * 0.037f + 1), Mth.sin(t * 0.019f) > -0.5f ? -1.8f : 1.8f, 2.6f * s, 3.0f * s, 2.4f * s, 16, 16, 24, 1.2f * Mth.sin(t * 0.09f));
+        }
+    }
+
+    /** The Weaver's eggs. There are five of them, and they do not lie still. */
+    private static final class Belly extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+        Belly(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+            super(parent);
+        }
+
+        @Override
+        public void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, float swing, float amount, float partial, float age, float yaw, float pitch) {
+            if (!com.halcyon.hunt.Clutch.has(player) || player.isInvisible()) return;
+            float g = com.halcyon.hunt.Clutch.grown(player, partial), t = time(player, partial), s = 0.62f + 0.38f * g;
+            ResourceLocation skin = player.getSkin().texture();
+            VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(skin));
+            draw(getParentModel().body, stack, out, light, skin, 0, 8.2f, -1.1f, 3.7f * s, 3.4f * s, 3.1f * s, 16, 16, 24, 0);
+            for (int i = 0; i < 5; i++) {
+                float a = i * 1.257f, push = 0.25f + 0.55f * Math.max(0, Mth.sin(t * (0.11f + 0.03f * i) + i * 2)) * (0.5f + g);
+                draw(getParentModel().body, stack, out, light, skin, 1.75f * s * Mth.sin(a), 8.2f - 1.7f * s * Mth.cos(a), -2.1f * s - push, 1.25f, 1.35f, 1.5f, 16, 16, 24, 0);
+            }
         }
     }
 

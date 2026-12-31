@@ -23,7 +23,7 @@ final class Chase {
             {"foyer", "offices"}, {"offices", "lockers"}, {"lift hall", "ward"}, {"ward", "records"}, {"security", "loading bay"}, {"records", "foyer"}, {"loading bay", "lift hall"},
             {"foyer", "canteen"}, {"canteen", "lab"}, {"bunks", "director"}, {"director", "bay gallery"}, {"control room", "meeting"}, {"gate", "security"}, {"truck yard", "offices"}};
     private static final List<Supplier<? extends EntityType<? extends Mob>>> KINDS = List.of(ModEntities.INKHOUND, ModEntities.SEEPER, ModEntities.MOTH, ModEntities.ECHO, ModEntities.VIPER, ModEntities.ROSEMAW, ModEntities.NOCTURNAL,
-            ModEntities.REEF, ModEntities.GUISE, ModEntities.ANACONDA, ModEntities.GULLET, ModEntities.GLUTTON, ModEntities.OUTGROWTH, ModEntities.LIKENESS, ModEntities.FROST, ModEntities.BROOD_MOTHER, ModEntities.CRAWLER, ModEntities.SURGEON);
+            ModEntities.REEF, ModEntities.GUISE, ModEntities.ANACONDA, ModEntities.GULLET, ModEntities.GLUTTON, ModEntities.OUTGROWTH, ModEntities.LIKENESS, ModEntities.FROST, ModEntities.WEAVER, ModEntities.WEAVERLING, ModEntities.BROOD_MOTHER, ModEntities.CRAWLER, ModEntities.SURGEON);
     private static final int LIMIT = 700;
 
     private static final class Runner {
@@ -79,6 +79,7 @@ final class Chase {
                 mob.moveTo(from.x, from.y, from.z, 0, 0);
                 mob.goalSelector.removeAllGoals(g -> true);
                 mob.targetSelector.removeAllGoals(g -> true);
+                if (mob instanceof com.halcyon.entity.Weaver weaver) weaver.stayDown();
                 level.addFreshEntity(mob);
                 board.addPlayerToTeam(mob.getScoreboardName(), team);
                 running.add(new Runner(mob));

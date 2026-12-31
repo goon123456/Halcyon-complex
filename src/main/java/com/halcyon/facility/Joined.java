@@ -21,5 +21,10 @@ final class Joined {
             c.marks.add(new Canvas.Mark("operating_table", new BlockPos(6, 0, 7)));
             return c;
         });
+        Guests.RESIDENTS.put("The webs", java.util.List.of(com.halcyon.registry.ModEntities.WEAVER, com.halcyon.registry.ModEntities.WEAVERLING));
+        Guests.DRESS.put("The webs", (name, c) -> { // silk over everything but where people mend themselves and rest
+            if (name.equals("medbay") || name.equals("safe_room") || name.equals("arrival") || name.equals("elevator")) return;
+            Webs.dress(c, net.minecraft.util.RandomSource.create(name.hashCode() * 31L + c.marks.size()), name.equals("halls") ? 0.35f : 0.6f);
+        });
     }
 }

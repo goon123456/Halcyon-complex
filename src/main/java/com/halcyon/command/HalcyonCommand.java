@@ -140,6 +140,18 @@ public final class HalcyonCommand {
                     return com.halcyon.entity.BroodMother.nest(c.getSource().getLevel(), p.blockPosition(), p.getYRot()) == null ? 0 : 1;
                 }))
                 .then(fits())
+                .then(Commands.literal("eggs").then(Commands.argument("seconds", IntegerArgumentType.integer(0, 300)).executes(c -> { // lays them, or takes them out again
+                    int seconds = IntegerArgumentType.getInteger(c, "seconds");
+                    if (seconds == 0) com.halcyon.hunt.Clutch.end(c.getSource().getPlayerOrException());
+                    else com.halcyon.hunt.Clutch.set(c.getSource().getPlayerOrException(), seconds * 20L);
+                    return 1;
+                })))
+                .then(Commands.literal("webs").then(Commands.argument("room", com.mojang.brigadier.arguments.StringArgumentType.word()).then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(c -> { // a room as the Weavers have it
+                    CommandSourceStack source = c.getSource();
+                    Pieces.webbed(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), source.getLevel().random.nextLong(), IntegerArgumentType.getInteger(c, "percent") / 100f)
+                            .place(source.getLevel(), BlockPos.containing(source.getPosition()).offset(2, 0, 2), Rotation.NONE, true);
+                    return 1;
+                }))))
                 .then(arm())
                 .then(pieces())
                 .then(repairs())

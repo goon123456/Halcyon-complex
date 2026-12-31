@@ -1,0 +1,67 @@
+# The same as weaver_hands.txt, on an operating table, which stands higher.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+setblock 8 200 8 halcyon:operating_table[facing=north,cell=0]
+setblock 8 200 9 halcyon:operating_table[facing=north,cell=1]
+setblock 10 200 8 halcyon:steel_table
+setblock 10 201 8 halcyon:surgical_tray
+gamemode survival
+tp @s 10.3 200 11.5 150 20
+friend -1.2 -2.4
+friend mortal
+wait 10
+friend patient
+wait 40
+log
+shot wot_lies
+tp @s 9.8 200 8.7 90 40
+wait 30
+operate off
+click
+wait 25
+shot wot_bent
+operate right
+until HANDS_CUT 200
+shot wot_cut
+until HANDS_OPEN 400
+wait 18
+shot wot_open
+until HANDS_HOLD 400
+wait 5
+shot wot_egg
+until HANDS_THREE 900
+shot wot_three
+until HANDS_EMPTY 900
+wait 22
+shot wot_staple
+until HANDS_DONE 600
+wait 20
+log
+shot wot_done
+friend patient
+wait 20
+operate wrong
+click
+until HANDS_CUT 200
+until HANDS_DONE 1800
+wait 40
+log
+shot wot_lost
+quit

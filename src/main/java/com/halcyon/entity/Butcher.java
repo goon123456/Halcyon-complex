@@ -107,6 +107,19 @@ public abstract class Butcher extends Prowler {
     /** The states only one of them has. */
     protected abstract void special(State state, @Nullable Player target);
 
+    /** In something it cannot take them out of. */
+    protected boolean busy(Player p) {
+        return p.isPassenger();
+    }
+
+    /** Just before it lifts someone. */
+    protected void taking(Player p) {}
+
+    /** How many ticks into the end of it a friend can still shoot them loose. */
+    protected int savedUntil() {
+        return tearing() == null ? 0 : tearing().tear;
+    }
+
     protected abstract ResourceKey<DamageType> death();
 
     /** Whether it still passes for something harmless, so that nothing should warn of it. */
@@ -334,7 +347,7 @@ public abstract class Butcher extends Prowler {
         double gap = gap(target);
         boolean level = Math.abs(target.getY() - getY()) < 1.6;
         if (seen && level && gap < strikeReach()) {
-            if (snatchCooldown == 0 && spent(target) && !target.isPassenger()) {
+            if (snatchCooldown == 0 && spent(target) && !busy(target)) {
                 enter(State.SNATCH);
                 return;
             }
@@ -390,7 +403,7 @@ public abstract class Butcher extends Prowler {
         if (stateTicks <= SNATCH_CLOSES) Pursuit.press(this, target, 0.4);
         if (stateTicks < SNATCH_CLOSES - 1) face(target.position(), 14);
         if (stateTicks == 2) playSound(growl(), 1.3f, 1.25f);
-        if (stateTicks == SNATCH_CLOSES && inFront(target, strikeReach() - 0.25) && !target.isPassenger() && roomAbove()) {
+        if (stateTicks == SNATCH_CLOSES && inFront(target, strikeReach() - 0.25) && !busy(target) && roomAbove()) {
             take(target);
             return;
         }
@@ -405,6 +418,7 @@ public abstract class Butcher extends Prowler {
     }
 
     private void take(Player p) {
+        taking(p);
         grip = GRIP;
         holdFor = Prompts.unhurried(p, 62);
         entityData.set(VICTIM, Optional.of(p.getUUID()));
@@ -605,7 +619,7 @@ public abstract class Butcher extends Prowler {
         State s = state();
         if (s == State.HOLD) grip -= amount * 1.2f;
         hurtWhile(s, amount);
-        if (s == State.KILL && tearing() != null && stateTicks < tearing().tear && (pain += amount) > 32 && getTarget() instanceof Player p) throwOff(p); // a friend can still stop it
+        if (s == State.KILL && stateTicks < savedUntil() && (pain += amount) > 32 && getTarget() instanceof Player p) throwOff(p); // a friend can still stop it
         if (flinchCooldown == 0 && amount >= 3 && s != State.KILL) {
             flinchCooldown = 24;
             level().broadcastEntityEvent(this, EVENT_FLINCH);

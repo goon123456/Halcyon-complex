@@ -9,8 +9,7 @@ import com.halcyon.entity.Outgrowth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
-/** Picks and blends the clips for the Nocturnal, the Reef, the Guise, the Likeness, the Frost and the Brood Mother, which have the same names. */
-/** Picks and blends the clips for the Nocturnal, the Reef, the Guise, the Likeness, the Frost and the Surgeon, which have the same names. */
+/** Picks and blends the clips for the Nocturnal, the Reef, the Guise, the Likeness, the Frost, the Surgeon and the Brood Mother, which have the same names. */
 public final class ButcherAnimator {
     private final HoundMesh mesh;
     public final HoundPose pose;
@@ -127,7 +126,7 @@ public final class ButcherAnimator {
         }
         // It is taller than a mine tunnel, so it goes through one bent over.
         BlockPos over = BlockPos.containing(b.getX(), b.getY() + 2.2, b.getZ());
-        boolean low = (b instanceof Nocturnal || b.tearing() == null && state != State.REVEAL && state != State.DRESS && state != State.REST && state != State.OPERATE) && !dead && state != State.KILL && !b.level().getBlockState(over).getCollisionShape(b.level(), over).isEmpty();
+        boolean low = (b instanceof Nocturnal || b.tearing() == null && !(b instanceof com.halcyon.entity.Weaver) && state != State.REVEAL && state != State.DRESS && state != State.REST && state != State.OPERATE) && !dead && state != State.KILL && !b.level().getBlockState(over).getCollisionShape(b.level(), over).isEmpty();
         stoop += ((low ? 1 : 0) - stoop) * (1 - (float) Math.exp(-dt * 0.25f));
         if (stoop > 0.01f) {
             pose.turn("spine", 22 * stoop, 0, 0);

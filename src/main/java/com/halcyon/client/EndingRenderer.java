@@ -117,8 +117,8 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             stack.popPose();
             return;
         }
-        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, birth = scene.kind == Kind.BIRTH, bearing = birth || scene.kind == Kind.BROOD, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
-        float opens = birth ? Ending.BURST : Ending.HATCHED;
+        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, hatching = scene.kind == Kind.HATCH, birth = scene.kind == Kind.BIRTH, bearing = birth || hatching || scene.kind == Kind.BROOD, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
+        int burst = hatching ? Ending.EGGS_OUT : birth ? Ending.BURST : Ending.HATCHED;
         if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
             robbed = birth && t >= Ending.TAKE;
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
@@ -129,7 +129,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (smashed) scene.smash(hide.rest, v, t, true, partial);
             });
         }
-        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > opens - 4)
+        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > burst - 4)
             flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> {
                 if (melting) scene.run(flayed.made(), v, t, true);
                 if (bearing) scene.swell(flayed.made(), v, t);
@@ -147,7 +147,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             }
         }
         if (scene.kind == Kind.BROOD) scene.climbers(pose, t, stack, buffers, light);
-        if (bearing && t > opens) {
+        if (bearing && t > burst) {
             bones.skin(pose, view, normal);
             bones.draw("torso", buffers.getBuffer(pack ? BONES_PACK : BONES), light);
         }
@@ -329,6 +329,33 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 return Math.abs(x) > 0.2355f && y > -0.24f ? 0 : (int) (255 * Mth.clamp(wet * 1.3f - 0.4f - y * 1.4f + 0.12f * Mth.sin(x * 40 + z * 31), 0, 1));
             }
         }, at, buffers, light, headless, run);
+    }
+
+    /** Whoever is on a table. hole: how much of them is gone at a place, for the skin and for what is under it. cut: there is something to see in there. */
+    static void patient(PlayerSkin skin, HoundPose pose, float wet, Hole hole, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, boolean cut, java.util.function.BiConsumer<float[], float[]> run) {
+        Hide hide = hide(skin);
+        hide.pressed = 0;
+        for (int layer = cut ? 0 : 1; layer < 2; layer++) {
+            boolean flesh = layer == 0;
+            Hide.Look look = new Hide.Look() {
+                @Override
+                public int color(float x, float y, float z) {
+                    return (int) (255 * Mth.clamp(hole.gone(x, y, z, flesh), 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+                }
+
+                @Override
+                public int mark(float x, float y, float z) {
+                    float near = z < 0.05f || y > 0.4687f || Math.abs(x) > 0.2355f ? 0 : 1.7f * (float) Math.exp(-Math.sqrt(Mth.square(x * 0.6f) + Mth.square(Math.min(0, y - 0.06f) * 0.55f + Math.max(0, y - 0.06f))) / 0.055f);
+                    return (int) (255 * Mth.clamp(wet * near, 0, 1));
+                }
+            };
+            if (flesh) flesh(pose, look, at, buffers, light, headless, v -> run.accept(flayed.made(), v));
+            else hide(hide, skin, pose, look, at, buffers, light, headless, v -> run.accept(hide.rest, v));
+        }
+    }
+
+    interface Hole {
+        float gone(float x, float y, float z, boolean flesh);
     }
 
     /** A torn-off piece of somebody. */
