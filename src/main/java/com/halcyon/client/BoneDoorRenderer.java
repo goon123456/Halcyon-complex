@@ -40,6 +40,7 @@ import org.joml.Vector3f;
 /** A doorway grown shut (deco/BoneDoor), made by art/creatures/bone_door.py, and the arm that saws at it. */
 public final class BoneDoorRenderer implements BlockEntityRenderer<BoneDoorEntity> {
     private static final RenderType FLESH = InkhoundRenderer.Types.flesh("bone_door"), PACK = InkhoundRenderer.Types.pack("bone_door", Halcyon.id("textures/entity/bone_door.png"));
+    private static final net.minecraft.resources.ResourceLocation TEXTURE = Halcyon.id("textures/entity/bone_door.png");
     private static final String[] GROUPS = {"flesh", "bar0", "bar1", "bar2"};
     private static HoundMesh mesh;
     private static HoundPose pose;
@@ -76,7 +77,7 @@ public final class BoneDoorRenderer implements BlockEntityRenderer<BoneDoorEntit
 
     @Override
     public void render(BoneDoorEntity door, float partial, PoseStack stack, MultiBufferSource buffers, int light, int overlay) {
-        if (mesh == null || door.getLevel() == null) return;
+        if (mesh == null || door.getLevel() == null || !HdTexture.ready(TEXTURE)) return;
         float t = door.getLevel().getGameTime() % 100000 + partial + (door.getBlockPos().asLong() & 63), torn = door.torn(partial), cry = door.cry(partial), alive = 1 - .7f * torn;
         for (int i = 0; i < mesh.boneCount; i++) {
             pose.globalRotation[i].identity();
