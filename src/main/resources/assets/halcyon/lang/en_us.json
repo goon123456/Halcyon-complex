@@ -759,6 +759,7 @@
   "item.halcyon.sewing_hands": "The Surgeon's hands",
   "entity.halcyon.foundling": "Foundling",
   "key.halcyon.graft": "Use what is sewn into you",
+  "key.halcyon.rude": "Say what you think with the third arm",
   "death.attack.halcyon.bled_out": "%1$s bled out on the table",
   "death.attack.halcyon.bled_out.player": "%1$s bled out on the table"
 }
