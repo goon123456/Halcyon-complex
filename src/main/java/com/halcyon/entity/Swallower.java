@@ -51,7 +51,7 @@ import org.joml.Vector3f;
  * a fight in its mouth, one thing asked after another, each hauling them out a little or losing them a little to the throat. Whoever
  * wins it gets out. Whoever loses is swallowed, and nothing gets them out after that: it digests them alive, and the rest is Ending.Kind.DIGEST.
  */
-public abstract class Swallower extends Monster {
+public abstract class Swallower extends Prowler {
     public enum State {
         /** Keeping still, or out of sight. */
         LURK,

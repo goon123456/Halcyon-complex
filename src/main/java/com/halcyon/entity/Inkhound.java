@@ -48,7 +48,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * Technician O. Brand, six feet of glossy black canine. Hunts by sound, follows at the edge of
  * the light, and either leaves lacquer in the wound or does not leave anything at all.
  */
-public class Inkhound extends Monster {
+public class Inkhound extends Prowler {
     public enum State { ROAM, SEARCH, STALK, STARE, SCREAM, CHASE, BITE, POUNCE, MAUL }
 
     public static final byte EVENT_FLINCH = 71;
@@ -112,7 +112,7 @@ public class Inkhound extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 240).add(Attributes.ARMOR, 3).add(Attributes.MOVEMENT_SPEED, 0.26)
+                .add(Attributes.MAX_HEALTH, 310).add(Attributes.ARMOR, 3).add(Attributes.MOVEMENT_SPEED, 0.26)
                 .add(Attributes.ATTACK_DAMAGE, 6).add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1.1)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.7).add(Attributes.SAFE_FALL_DISTANCE, 9);
     }
