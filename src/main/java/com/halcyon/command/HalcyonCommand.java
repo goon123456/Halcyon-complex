@@ -340,7 +340,18 @@ public final class HalcyonCommand {
                             Lifts.get(c.getSource().getServer()).hitNext();
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.lift.roof"), false);
                             return 1;
-                        })).then(Commands.literal("stray").executes(c -> { // the next ride stops where there is no stop
+                        })).then(Commands.literal("part").then(Commands.argument("how", com.mojang.brigadier.arguments.StringArgumentType.word()).suggests((c, b) -> {
+                            for (var kind : com.halcyon.lift.Parting.Kind.values()) b.suggest(kind.name().toLowerCase(java.util.Locale.ROOT));
+                            return b.buildFuture();
+                        }).executes(c -> { // what happens at the doors the next time
+                            try {
+                                String[] how = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "how").split("_", 2); // "taken_weaver": by one of those
+                                Lifts.get(c.getSource().getServer()).partNext(com.halcyon.lift.Parting.Kind.valueOf(how[0].toUpperCase(java.util.Locale.ROOT)), how.length > 1 ? how[1] : "");
+                            } catch (IllegalArgumentException e) {
+                                return 0;
+                            }
+                            return 1;
+                        }))).then(Commands.literal("stray").executes(c -> { // the next ride stops where there is no stop
                             Lifts.get(c.getSource().getServer()).strayNext();
                             com.halcyon.Halcyon.LOGGER.info("CHECK the next ride strays");
                             return 1;

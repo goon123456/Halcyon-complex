@@ -30,7 +30,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "film name|off", "log", "lights", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
- * "mash TICKS" (keep pressing jump), "solve N" (work the nearest machine, a touch every N ticks), "poke N" (use one part of it), "type KEY", "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "left on|off" (the left button), "hidden" (who is in a locker), "friend hide X Y Z", "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "solve N" (work the nearest machine, a touch every N ticks), "poke N" (use one part of it), "type KEY", "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "left on|off" (the left button), "hidden" (who is in a locker), "friend hide X Y Z", "friend press" (the button in the lift), "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
@@ -178,12 +178,15 @@ final class DevShots {
     }
 
     private static net.minecraft.server.level.ServerPlayer friend;
+    private static int parted;
 
     /** Somebody else in the same world, as the server sees it: on its list, on the client's list, and with a place of their own. */
     private static void friend(MinecraftServer server, String what) {
         var me = server.getPlayerList().getPlayers().get(0);
         if (what.equals("mortal")) {
-            if (friend != null) friend.setInvulnerable(false);
+            if (friend == null) return;
+            friend.setInvulnerable(false);
+            friend.hasChangedDimension(); // which their game would have said, and until then nothing hurts them
             return;
         }
         if (what.equals("off")) {
@@ -247,6 +250,12 @@ final class DevShots {
                 Halcyon.LOGGER.info("CHECK friend {} {}", what, f.interact(friend, net.minecraft.world.InteractionHand.MAIN_HAND));
                 friend.setShiftKeyDown(false);
             });
+            return;
+        }
+        if (what.equals("press")) { // friend press: the button of the lift they are in
+            net.minecraft.core.BlockPos.betweenClosedStream(friend.blockPosition().offset(-4, -1, -4), friend.blockPosition().offset(4, 3, 4)).map(net.minecraft.core.BlockPos::immutable)
+                .filter(at -> friend.level().getBlockEntity(at) instanceof com.halcyon.lift.LiftPanelEntity).min(java.util.Comparator.comparingDouble(at -> at.distToCenterSqr(friend.position()))) // the one in the car, not the one in the hall
+                .ifPresent(at -> friend.level().getBlockState(at).useWithoutItem(friend.level(), friend, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false)));
             return;
         }
         if (what.startsWith("walk ")) { // friend walk DX DZ TICKS: that far each tick
@@ -517,6 +526,12 @@ final class DevShots {
                     until = w[1].split(" ")[0];
                     untilTicks = Integer.parseInt(w[1].split(" ")[1]);
                     return;
+                }
+                case "part" -> { // part N: until what happens at the doors of a lift is N ticks old, or for 30 seconds if nothing does
+                    if (PartingView.age() < Integer.parseInt(w[1]) && ++parted < 600) {
+                        line--;
+                        return;
+                    }
                 }
                 case "mash" -> {
                     mashTicks = Integer.parseInt(w[1]);

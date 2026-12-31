@@ -1,0 +1,45 @@
+# The reactor goes while the last one is still in the hallway and nobody is in the car: it leaves without them all the same (PARTING ALONE), they beat on the doors, and it reaches them ("where dead" has hp 0.0).
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 13000
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+hud off
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+where below
+kill @e[type=!player]
+tp @s 8.5 100 -1.5 0 2
+gamemode survival @s
+wait 10
+halcyon ending overload 6
+part 20
+wait 1
+shot part_alone_1
+part 44
+wait 1
+shot part_alone_2
+part 62
+wait 1
+shot part_alone_3
+part 81
+wait 1
+shot part_alone_4
+part 96
+wait 1
+shot part_alone_5
+part 120
+wait 1
+shot part_alone_6
+wait 40
+where dead
+quit

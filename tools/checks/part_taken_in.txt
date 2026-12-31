@@ -1,0 +1,60 @@
+# The doors of the lift with somebody on either side of them: "taken_weaver", seen by the one who is in (first). "tick rate 5" so that each picture is of its own moment.
+gamemode creative @s
+difficulty peaceful
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+hud off
+tp @s 0.5 200 17.5 -140 2
+wait 20
+friend 0 -9
+wait 20
+halcyon lift part taken_weaver
+view first
+tick rate 5
+wait 5
+click
+wait 3
+part 34
+wait 1
+shot part_taken_in_034
+part 40
+wait 1
+shot part_taken_in_040
+part 44
+wait 1
+shot part_taken_in_044
+part 48
+wait 1
+shot part_taken_in_048
+part 53
+wait 1
+shot part_taken_in_053
+part 58
+wait 1
+shot part_taken_in_058
+part 64
+wait 1
+shot part_taken_in_064
+part 72
+wait 1
+shot part_taken_in_072
+part 84
+wait 1
+shot part_taken_in_084
+part 100
+wait 1
+shot part_taken_in_100
+where end
+tick rate 20
+wait 60
+log
+quit

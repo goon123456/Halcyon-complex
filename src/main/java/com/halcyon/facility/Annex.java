@@ -40,6 +40,12 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /** What people have done to the undergrounds: which floors have power again, and how many fuses the others already got. */
 public final class Annex extends SavedData {
+    /** What a floor is called, or nothing if it is none. */
+    public static String floorName(net.minecraft.world.level.Level level) {
+        int floor = com.halcyon.lift.Lift.index(level);
+        return floor < 0 || floor >= Underground.FLOORS ? "" : Theme.of(floor).name;
+    }
+
     private static final TagKey<Block> PART = TagKey.create(Registries.BLOCK, Halcyon.id("annex_walls"));
 
     private final Map<String, int[]> fuses = new HashMap<>(); // by lift and layout, how many each floor has

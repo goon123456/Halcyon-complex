@@ -93,7 +93,7 @@ final class DecoRenderers {
                     for (int side = -1; side <= 1; side += 2) leaf(side < 0 ? "lab_door_l" : "lab_door_r", side * gone, state, pose, buffers, light, true);
                 }
                 case BLAST -> { // it lets go with a jolt, then grinds
-                    float s = Mth.clamp((t - 0.10f) / 0.90f, 0, 1), gone = s * s * (3 - 2 * s) * 1.53f;
+                    float s = Mth.clamp((PartingView.ajar(door, t, partial) - 0.10f) / 0.90f, 0, 1), gone = s * s * (3 - 2 * s) * 1.53f;
                     boolean moving = door.moving();
                     float shake = moving ? Mth.sin((door.getLevel().getGameTime() + partial) * 2.9f) * 0.004f : 0;
                     float bent = LiftRide.bent(door, partial); // something is beating on it from outside

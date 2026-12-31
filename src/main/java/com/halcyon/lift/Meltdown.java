@@ -58,6 +58,8 @@ public final class Meltdown {
         this.shaft = shaft;
     }
 
+    /** The time is up. */
+    boolean over() { return blast >= 0; }
     public boolean running() { return left >= 0 || blast >= 0; }
     public int times() { return times; }
     public int epoch() { return shaft.epoch; }
@@ -148,15 +150,15 @@ public final class Meltdown {
         }
         Lift car = shaft.end(server, shaft.below() ? shaft.at : 0);
         List<ServerPlayer> riders = Lifts.players(car).stream().filter(p -> p.isAlive() && !p.isSpectator()).toList();
-        if (shaft.phase == Lifts.Phase.IDLE && shaft.below() && !riders.isEmpty()) lifts.send(server, shaft, Lifts.TOP); // it does not wait to be told
-        if (blast % 5 == 0 && blast > 10) for (ServerPlayer player : riders) if (!in(car, player)) { // out of the doorway
+        if (shaft.phase == Lifts.Phase.IDLE && shaft.below() && blast < 20 && (!riders.isEmpty() || Parting.anyoneNear(car)) || shaft.phase == Lifts.Phase.IDLE && shaft.below() && !riders.isEmpty()) lifts.send(server, shaft, Lifts.TOP); // it does not wait to be told
+        if (blast % 5 == 0 && blast > 10) for (ServerPlayer player : riders) if (!in(car, player) && !Parting.has(player)) { // out of the doorway
             Vec3 to = Vec3.atBottomCenterOf(car.at(0, 0, 0));
             player.stopRiding();
             player.teleportTo(car.level(), to.x, to.y, to.z, player.getYRot(), player.getXRot());
         }
         if (blast == 12) Lifts.tell(riders, LiftPayload.Step.HIT);
         if (blast % 25 == 10 && blast < 120) Ruin.quake(under, below, 1);
-        if (++blast >= REACHES) for (ServerPlayer player : below) if (!inCar(server, player)) player.hurt(new DamageSource(under.registryAccess().holderOrThrow(LOST)), Float.MAX_VALUE);
+        if (++blast >= REACHES) for (ServerPlayer player : below) if (!inCar(server, player) && !Parting.has(player)) player.hurt(new DamageSource(under.registryAccess().holderOrThrow(LOST)), Float.MAX_VALUE);
         if (blast < REACHES + 20 || shaft.phase != Lifts.Phase.IDLE || shaft.below() && !riders.isEmpty()) return;
         // nothing is left of it. The car is up here, whatever became of the one below
         left = blast = -1;

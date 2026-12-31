@@ -50,6 +50,9 @@ public final class Purge {
 
     public boolean running() { return ends != 0; }
 
+    /** The time is up. */
+    boolean closing() { return closing >= 0; }
+
     /** Seconds left of the warning, 0 when there is none or the walls are coming. */
     public int seconds() { return ends == 0 || closing >= 0 ? 0 : (int) Math.max(0, (ends - Lifts.now()) / 1000); }
 
@@ -100,9 +103,11 @@ public final class Purge {
         }
         // the walls: a ring round each of them that gets smaller, and then there is no room left
         BlockState wall = ModBlocks.CONCRETE.get().defaultBlockState();
+        if (closing < 20 && shaft.phase == Lifts.Phase.IDLE && shaft.below() && shaft.end(server, shaft.at) instanceof Lift car
+                && (Lifts.players(car).stream().anyMatch(p -> p.isAlive() && !p.isSpectator()) || Parting.anyoneNear(car))) lifts.send(server, shaft, Lifts.TOP); // it does not wait to be told
         boolean leaving = shaft.phase != Lifts.Phase.IDLE;
         for (ServerPlayer player : below) {
-            if (leaving && inCar(server, player)) continue; // the doors shut in time
+            if (leaving && inCar(server, player) || Parting.has(player)) continue; // the doors shut in time
             if (closing % 10 == 0) {
                 PacketDistributor.sendToPlayer(player, new AnnexEndPayload(Step.QUAKE, 60 + 40 * closing / CLOSING));
                 player.playNotifySound(ModSounds.ANNEX_QUAKE.get(), SoundSource.AMBIENT, 1.1f, 0.6f);
