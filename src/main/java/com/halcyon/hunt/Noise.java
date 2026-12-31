@@ -27,6 +27,7 @@ public final class Noise {
 
     /** Every creature within reach of the sound turns towards it. */
     public static void emit(ServerLevel level, Vec3 pos, double radius, Entity source) {
+        com.halcyon.facility.Director.noise(source, radius);
         for (Inkhound hound : level.getEntitiesOfClass(Inkhound.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
             double d = hound.position().distanceTo(pos);
             if (d <= radius) hound.hear(pos, (float) (1 - d / radius), source);

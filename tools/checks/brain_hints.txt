@@ -1,0 +1,39 @@
+# The director. Somebody stands still and silent in the offices of the building above ground, a hound is in the loading bay, far off.
+# "halcyon brain push" gives it a place in a wide area round them ("DIRECTOR ... area N wide"): "track" shows it come nearer though nobody was seen or heard.
+# "halcyon brain pass" walks one past them, out of sight. After a while in the bunks, "halcyon brain" names that place as "worn".
+wait 60
+gamerule sendCommandFeedback false
+gamerule doMobSpawning false
+gamemode spectator @s
+time set 6000
+halcyon surface
+wait 300
+kill @e[type=!player]
+halcyon surface go bunks 0
+gamemode survival @s
+tick rate 60
+wait 2400
+halcyon brain
+# an area
+halcyon surface go loading_bay 0
+wait 10
+summon halcyon:rosemaw ~ ~ ~
+halcyon surface go offices 0
+wait 20
+track 60
+halcyon brain push
+wait 500
+track 0
+kill @e[type=!player]
+# walked past
+halcyon surface go loading_bay 0
+wait 10
+summon halcyon:rosemaw ~ ~ ~
+halcyon surface go offices 0
+wait 20
+track 60
+halcyon brain pass
+wait 500
+track 0
+kill @e[type=!player]
+quit
