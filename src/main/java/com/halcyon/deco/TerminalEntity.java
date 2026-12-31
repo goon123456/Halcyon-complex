@@ -84,6 +84,10 @@ public class TerminalEntity extends BlockEntity {
             beep(false, 1);
             return;
         }
+        if (Annex.open(level, door.getBlockPos())) { // they all stand open, and nothing here has power
+            beep(false, 1);
+            return;
+        }
         if (!door.needs().isEmpty() && !free) {
             Component wrong = Annex.locked(player, door);
             if (wrong != null) {
@@ -107,7 +111,7 @@ public class TerminalEntity extends BlockEntity {
 
     private void show() {
         SlidingDoorEntity door = breaker ? null : door();
-        Terminal.Screen screen = breaker ? Annex.powered(level, worldPosition) ? Terminal.Screen.OPEN : Terminal.Screen.LOCKED : door == null ? Terminal.Screen.IDLE : door.opening() ? Terminal.Screen.OPEN : Terminal.Screen.LOCKED;
+        Terminal.Screen screen = Annex.open(level, worldPosition) ? Terminal.Screen.DARK : breaker ? Annex.powered(level, worldPosition) ? Terminal.Screen.OPEN : Terminal.Screen.LOCKED : door == null ? Terminal.Screen.IDLE : door.opening() ? Terminal.Screen.OPEN : Terminal.Screen.LOCKED;
         if (getBlockState().getValue(Terminal.SCREEN) != screen) level.setBlock(worldPosition, getBlockState().setValue(Terminal.SCREEN, screen), 2);
     }
 

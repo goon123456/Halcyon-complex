@@ -56,6 +56,8 @@ final class Furnishing {
     final List<Map<Long, List<BlockPos>>> lamps = new ArrayList<>();
     /** All the others that burn: those with a battery, and the alarms. They only go out when everything does. */
     final List<Map<Long, List<BlockPos>>> others = new ArrayList<>();
+    /** The doors that slide, of every floor and by chunk. */
+    final List<Map<Long, List<BlockPos>>> doors = new ArrayList<>();
     final BlockPos[] breakers = new BlockPos[FUSES.length];
     /** What somebody wrote, where it hangs or lies. Filled by Writings. */
     final List<BlockPos> notes = new ArrayList<>();
@@ -64,7 +66,7 @@ final class Furnishing {
 
     Furnishing(Underground u, RandomSource random) {
         List<List<Box>> all = new ArrayList<>();
-        for (int i = 0; i < FUSES.length; i++) { lamps.add(new java.util.HashMap<>()); others.add(new java.util.HashMap<>()); all.add(new ArrayList<>()); }
+        for (int i = 0; i < FUSES.length; i++) { lamps.add(new java.util.HashMap<>()); others.add(new java.util.HashMap<>()); doors.add(new java.util.HashMap<>()); all.add(new ArrayList<>()); }
         for (Floor.Piece p : u.pieces) {
             Canvas c = p.canvas();
             for (int y = -c.deep; y <= c.h; y++) for (int z = -1; z <= c.d; z++) for (int x = -1; x <= c.w; x++) {
@@ -78,6 +80,10 @@ final class Furnishing {
                 } else if (state.getBlock() instanceof Lamp) {
                     BlockPos at = p.at(local);
                     others.get(p.floor()).computeIfAbsent(chunk(at), k -> new ArrayList<>()).add(at);
+                }
+                if (state.getBlock() instanceof SlidingDoor door && door.newBlockEntity(BlockPos.ZERO, state) != null) {
+                    BlockPos at = p.at(local);
+                    doors.get(p.floor()).computeIfAbsent(chunk(at), k -> new ArrayList<>()).add(at);
                 }
                 if (state.getBlock() instanceof Storage && ((EntityBlock) state.getBlock()).newBlockEntity(BlockPos.ZERO, state) != null) all.get(p.floor()).add(new Box(p.at(local), local, p));
                 if (state.is(ModBlocks.CONTROL_CONSOLE.get()) && breakers[p.floor()] == null && p.name().equals(SOURCES[p.floor()])) breaker(p, local);

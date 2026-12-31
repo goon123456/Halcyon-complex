@@ -124,7 +124,7 @@ public final class Lights {
     }
 
     private static boolean glowing(BlockState state) {
-        return state.getBlock() instanceof Terminal || state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get()) || shutter(state) || state.is(ModBlocks.KLAXON.get()) && state.getValue(com.halcyon.deco.Klaxon.LIT) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED) && !state.getValue(Lamp.DEAD);
+        return state.getBlock() instanceof Terminal && state.getValue(Terminal.SCREEN) != Terminal.Screen.DARK || !Daylight.racing() && (state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get())) || shutter(state) || state.is(ModBlocks.KLAXON.get()) && state.getValue(com.halcyon.deco.Klaxon.LIT) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED) && !state.getValue(Lamp.DEAD);
     }
 
     /** The red lamp over one that has come down. */
@@ -360,7 +360,7 @@ public final class Lights {
                 add(at, 17, 2.4f * near, RED, 0.06f, beam.subtract(n.scale(2 * beam.dot(n) - 0.6)).scale(-1).add(n.scale(0.95)).normalize(), 0.62f);
                 add(at, 5, 0.55f * near, RED, 0.06f);
             } else if (state.getBlock() instanceof Terminal) {
-                float[] colour = switch (state.getValue(Terminal.SCREEN)) { case IDLE -> TEAL; case LOCKED -> RED; case OPEN -> GREEN; };
+                float[] colour = switch (state.getValue(Terminal.SCREEN)) { case IDLE -> TEAL; case LOCKED -> RED; case OPEN -> GREEN; case DARK -> new float[3]; };
                 Direction out = state.getBlock() instanceof Terminal.Keypad ? switch (state.getValue(Lamp.FACE)) { case FLOOR -> Direction.UP; case CEILING -> Direction.DOWN; case WALL -> state.getValue(Lamp.FACING); } : Direction.UP;
                 add(middle.add(Vec3.atLowerCornerOf(out.getNormal()).scale(out == Direction.UP ? 0.6 : 0.1)), 4.5f, 0.75f * near, colour, 0.12f);
             } else if (state.is(ModBlocks.KLAXON.get())) add(middle.add(Vec3.atLowerCornerOf(state.getValue(Lamp.FACING).getNormal()).scale(0.3)).add(0, -0.25, 0), 15, 2.6f * near, AMBER, 0.12f);

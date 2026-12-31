@@ -21,7 +21,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** What the two terminals that work doors share. {@link TerminalEntity} finds the door. */
 public interface Terminal extends EntityBlock {
     enum Screen implements StringRepresentable {
-        IDLE, LOCKED, OPEN;
+        IDLE, LOCKED, OPEN,
+        /** No power at all, not even that of a battery. */
+        DARK;
 
         @Override
         public String getSerializedName() {

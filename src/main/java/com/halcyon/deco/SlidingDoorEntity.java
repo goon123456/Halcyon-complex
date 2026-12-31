@@ -1,5 +1,6 @@
 package com.halcyon.deco;
 
+import com.halcyon.facility.Annex;
 import com.halcyon.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -67,7 +68,7 @@ public class SlidingDoorEntity extends BlockEntity {
 
     /** Like {@link #set}, for the lift itself. */
     public void hold(boolean open) {
-        if (level == null || level.isClientSide || open == opening) return;
+        if (level == null || level.isClientSide || open == opening || !open && !lift && Annex.open(level, worldPosition)) return;
         opening = open;
         sound((open ? door().kind.opening : door().kind.closing).get());
         level.gameEvent(null, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, worldPosition);
