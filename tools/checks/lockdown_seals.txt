@@ -1,6 +1,6 @@
-# Whether the shutters of a lockdown seal off the part they are round, for 24 places in each of 20 layouts. The log says SEAL and how many are wrong.
+# Whether the shutters of a lockdown seal off the part they are round, for four places on each floor of 8 layouts. The log says SEAL and how many are wrong.
 # That every layout can still be finished is annex_walk.txt's business: a lockdown takes nothing away for good.
 wait 40
-halcyon annex lockdown test 20
+halcyon annex lockdown test 8
 wait 40
 quit

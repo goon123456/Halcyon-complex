@@ -248,32 +248,39 @@ public final class Walk {
 
     /** For lockdowns: seals off a part round many places of many layouts, and looks whether anyone gets out of it on foot. */
     public static int seals(int layouts) {
-        int[] sum = new int[4]; // tries, shutters, crossings inside, wrong
-        int most = 0;
-        for (int i = 0; i < layouts; i++) {
+        int[] sum = new int[5]; // tries, shutters, crossings inside, wrong, the most shutters
+        java.util.TreeMap<Integer, int[]> floors = new java.util.TreeMap<>(); // tries and wrong
+        IntStream.range(0, layouts * Underground.FLOORS).parallel().forEach(n -> {
+            int i = n / Underground.FLOORS, index = n % Underground.FLOORS;
             Underground u = new Underground(i * 7919L + 13);
-            for (Floor floor : u.floors) {
-                Walk walk = new Walk(u, floor.depth);
-                walk.blocks.long2ObjectEntrySet().fastForEach(e -> { if (e.getValue().is(ModBlocks.VENT_DUCT.get()) || e.getValue().is(ModBlocks.VENT_COVER.get())) walk.ducts.add(e.getLongKey()); });
-                List<BlockPos> all = floor.crossings();
-                for (int k = 0; k < 4; k++) {
-                    BlockPos from = all.get((k * 37 + i) % all.size());
-                    Floor.Section section = floor.section(from, Lockdown.REACH);
-                    if (section == null) continue;
-                    walk.shut.clear();
-                    walk.shut.addAll(walk.ducts);
-                    for (Floor.Gate gate : section.gates()) for (BlockPos[] row : Lockdown.rows(u, gate)) for (BlockPos p : row) walk.shut.add(p.asLong());
-                    walk.reached.clear();
-                    walk.go(from);
-                    java.util.Set<BlockPos> inside = new java.util.HashSet<>(section.inside());
-                    List<BlockPos> out = all.stream().filter(p -> !inside.contains(p) && walk.reached.contains(p.asLong())).toList();
+            Floor floor = u.floors.get(index);
+            Walk walk = new Walk(u, index);
+            walk.blocks.long2ObjectEntrySet().fastForEach(e -> { if (e.getValue().is(ModBlocks.VENT_DUCT.get()) || e.getValue().is(ModBlocks.VENT_COVER.get())) walk.ducts.add(e.getLongKey()); });
+            List<BlockPos> all = floor.crossings();
+            for (int k = 0; k < 4; k++) {
+                BlockPos from = all.get((k * 37 + i) % all.size());
+                Floor.Section section = floor.section(from, Lockdown.REACH);
+                if (section == null || Lockdown.flooded(u, section)) continue;
+                walk.shut.clear();
+                walk.shut.addAll(walk.ducts);
+                for (Floor.Gate gate : section.gates()) for (BlockPos[] row : Lockdown.rows(u, gate)) for (BlockPos p : row) walk.shut.add(p.asLong());
+                walk.reached.clear();
+                walk.go(from);
+                java.util.Set<BlockPos> inside = new java.util.HashSet<>(section.inside());
+                List<BlockPos> out = all.stream().filter(p -> !inside.contains(p) && walk.reached.contains(p.asLong())).toList();
+                boolean wrong = !out.isEmpty() || section.gates().isEmpty();
+                synchronized (sum) {
                     sum[0]++; sum[1] += section.gates().size(); sum[2] += inside.size();
-                    most = Math.max(most, section.gates().size());
-                    if (!out.isEmpty() || section.gates().isEmpty()) { sum[3]++; Halcyon.LOGGER.info("SEAL WRONG layout {} floor {} from {}: out at {}", i, floor.depth, from, out.isEmpty() ? "no shutters" : out.getFirst()); }
+                    sum[4] = Math.max(sum[4], section.gates().size());
+                    int[] here = floors.computeIfAbsent(index, x -> new int[2]);
+                    here[0]++;
+                    if (wrong) { sum[3]++; here[1]++; }
                 }
+                if (wrong) Halcyon.LOGGER.info("SEAL WRONG layout {} floor {} from {}: out at {}", i, index, from, out.isEmpty() ? "no shutters" : out.getFirst());
             }
-        }
-        Halcyon.LOGGER.info("SEAL {} places, {} shutters and {} crossings each, at most {} shutters, {} wrong", sum[0], sum[1] / Math.max(1, sum[0]), sum[2] / Math.max(1, sum[0]), most, sum[3]);
+        });
+        floors.forEach((index, n) -> Halcyon.LOGGER.info("SEAL floor {} ({}): {} places, {} wrong", index, Theme.of(index).name, n[0], n[1]));
+        Halcyon.LOGGER.info("SEAL {} places, {} shutters and {} crossings each, at most {} shutters, {} wrong", sum[0], sum[1] / Math.max(1, sum[0]), sum[2] / Math.max(1, sum[0]), sum[4], sum[3]);
         return layouts;
     }
 

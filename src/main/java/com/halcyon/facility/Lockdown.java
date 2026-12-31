@@ -208,7 +208,12 @@ public final class Lockdown {
         BlockPos local = place.plan(at);
         if (Math.abs(local.getY() - floor.y - 2) > 6) return null;
         Floor.Section section = floor.section(local, REACH);
-        return section == null || section.gates().isEmpty() ? null : section;
+        return section == null || section.gates().isEmpty() || flooded(place.plan(), section) ? null : section;
+    }
+
+    /** Whether the hallways are under water there, where no shutter can come down. */
+    static boolean flooded(Underground plan, Floor.Section section) {
+        return section.gates().stream().anyMatch(gate -> gate.middles().stream().allMatch(at -> plan.at(at.getX(), at.getY() + 1, at.getZ()) instanceof BlockState s && !s.getFluidState().isEmpty()));
     }
 
     private static void begin(Annex.Place place, BlockPos from, @Nullable Floor.Section section) {
@@ -293,7 +298,7 @@ public final class Lockdown {
 
     // ---- the shutters
     private static boolean fills(@Nullable BlockState state) {
-        return state != null && (state.isAir() || state.getBlock() instanceof Growth || state.getBlock() instanceof Pipe);
+        return state != null && (state.isAir() || state.getBlock() instanceof Growth || state.getBlock() instanceof Pipe || state.is(Blocks.COBWEB));
     }
 
     /** Of the places it could go, the one with the least in its way. */
@@ -327,7 +332,7 @@ public final class Lockdown {
         if (!level.isLoaded(gate.middle)) return;
         if (gate.guest != null) follow(gate);
         if (gate.open) gate.down = Math.max(0, gate.down - .5f);
-        else if (gate.down < gate.steps && level.getGameTime() - gate.forced > 8 && level.getEntitiesOfClass(LivingEntity.class, gate.way(), e -> e.isAlive() && !e.isSpectator()).isEmpty()) { // not on anyone
+        else if (gate.down < gate.steps && level.getGameTime() - gate.forced > 12 && level.getEntitiesOfClass(LivingEntity.class, gate.way(), e -> e.isAlive() && !e.isSpectator()).isEmpty()) { // not on anyone
             gate.down = Math.min(gate.steps, gate.down + (gate.landed ? .12f : .5f));
             if (gate.down == gate.steps) {
                 if (!gate.landed) {
@@ -381,7 +386,7 @@ public final class Lockdown {
         FORCED.put(player.getUUID(), now);
         gate.forced = now;
         int before = (int) ((gate.steps - gate.down) * 2);
-        gate.down -= FORCE;
+        gate.down -= last == null || now - last > 12 || now < last ? FORCE : FORCE * (now - last) / 4f; // by time, so that a game that stutters is no slower at it
         float done = (gate.steps - gate.down) / GIVES;
         if ((int) ((gate.steps - gate.down) * 2) != before || done <= FORCE / GIVES * 1.5f) {
             level.playSound(null, pos, ModSounds.SHUTTER_CRANK.get(), SoundSource.BLOCKS, 1.4f, .9f + level.random.nextFloat() * .2f);
