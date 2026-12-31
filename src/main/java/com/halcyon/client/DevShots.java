@@ -614,6 +614,32 @@ final class DevShots {
                     com.halcyon.entity.Surgeon.keep(server.getPlayerList().getPlayers().get(0).serverLevel(), new net.minecraft.core.BlockPos(Integer.parseInt(at[0]), Integer.parseInt(at[1]), Integer.parseInt(at[2])), net.minecraft.core.Direction.NORTH);
                 });
                 case "friend" -> server.execute(() -> friend(server, w[1])); // friend DX DZ: a second player, that far from the first. "friend say TEXT", "friend off"
+                case "touch" -> { // a real right click on whatever is under the crosshair, creatures too
+                    Halcyon.LOGGER.info("CHECK touch {}", mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? e.getEntity().getClass().getSimpleName() : mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? mc.level.getBlockState(b.getBlockPos()).toString() : "nothing");
+                    try {
+                        var use = Minecraft.class.getDeclaredMethod("startUseItem");
+                        use.setAccessible(true);
+                        use.invoke(mc);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
+                case "sluice" -> server.execute(() -> { // sluice N: stand in front of the Nth gate of the nearest Long Man and look at its wheel. "sluice shut": shut them all. "sluice" alone: how they are, and he, on the server
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    for (var m : me.serverLevel().getEntitiesOfClass(com.halcyon.entity.LongMan.class, me.getBoundingBox().inflate(60))) if (m.run() != null) {
+                        StringBuilder all = new StringBuilder();
+                        for (int g : m.run().gates) {
+                            if (w.length > 1 && w[1].equals("shut")) com.halcyon.deco.Mains.Sluice.set(me.serverLevel(), m.run().cells.get(g), true);
+                            all.append(' ').append(g).append(me.level().getBlockState(m.run().cells.get(g)).getValue(com.halcyon.deco.Mains.Sluice.SHUT) ? " shut" : " open");
+                        }
+                        Halcyon.LOGGER.info("CHECK sluices{} {} {}", all, m.state(), m.about());
+                        if (w.length < 2 || w[1].equals("shut")) continue;
+                        String[] n = w[1].split(" "); // "sluice N wheel": the coolant wheel of the stretch from there on
+                        var at = n.length > 1 ? m.wheel(me.serverLevel(), Integer.parseInt(n[0])) : m.run().cells.get(m.run().gates[Integer.parseInt(n[0])]);
+                        Vec3 out = Vec3.atLowerCornerOf(me.level().getBlockState(at).getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING).getNormal()), to = Vec3.atCenterOf(at).add(out.scale(1.9)).subtract(0, 1.5, 0);
+                        me.teleportTo(me.serverLevel(), to.x, to.y, to.z, (float) (net.minecraft.util.Mth.atan2(-out.z, -out.x) * net.minecraft.util.Mth.RAD_TO_DEG) - 90, 4);
+                    }
+                });
                 case "log" -> {
                     for (com.halcyon.entity.Clinger c : mc.level.getEntitiesOfClass(com.halcyon.entity.Clinger.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK clinger {} hp {} dist {} wet {}", c.state(), c.getHealth(), String.format("%.1f", c.distanceTo(mc.player)), c.isInWater());

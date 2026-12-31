@@ -39,6 +39,17 @@ public class TitanPart extends PartEntity<Titan> {
 
     @Override public boolean isPickable() { return there && getParent().isAlive(); }
     @Override public boolean hurt(DamageSource source, float amount) { return !isInvulnerableTo(source) && getParent().struck(which, source, amount); }
+    /** What is behind it is what was meant: nobody is to be kept from a wheel by an arm that is in the way. */
+    @Override
+    public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        if (hand != net.minecraft.world.InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResult.PASS;
+        net.minecraft.world.phys.HitResult hit = player.pick(player.blockInteractionRange() + 0.5, 1, false);
+        if (!(hit instanceof net.minecraft.world.phys.BlockHitResult block) || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return net.minecraft.world.InteractionResult.PASS;
+        var state = level().getBlockState(block.getBlockPos());
+        if (!(state.getBlock() instanceof com.halcyon.deco.Mains.Sluice || state.getBlock() instanceof com.halcyon.deco.Mains.Wheel)) return net.minecraft.world.InteractionResult.PASS;
+        return state.useWithoutItem(level(), player, block);
+    }
+
     @Override public boolean is(Entity entity) { return this == entity || getParent() == entity; }
     @Override public EntityDimensions getDimensions(Pose pose) { return EntityDimensions.fixed(0.8f, 0.8f); }
     @Override public boolean shouldBeSaved() { return false; }

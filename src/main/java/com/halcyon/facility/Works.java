@@ -172,6 +172,8 @@ final class Works {
     /** This floor's safe room. */
     static Canvas shelter(RandomSource r) {
         Canvas c = room(Looks.SAFE, 13, 4, 9, r, SOUTH);
+        for (int i = -1; i <= 1; i++) for (int y = 0; y < 3; y++) c.put(6 + i, y, 9, i == 0 && y < 2 ? ModBlocks.ANNEX_DOOR.get().defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, NORTH)
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF, y == 0 ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) : ModBlocks.PLATING.get().defaultBlockState());
         for (int x = 1; x < 12; x += 3) if (x != 7) c.flat(ModBlocks.PRISON_BUNK, x, 0, 0, NORTH);
         for (int x : new int[] {6, 7, 8}) c.tall(ModBlocks.LOCKER, x, 0, 0, SOUTH);
         for (int z = 2; z < 7; z++) c.tall(ModBlocks.METAL_SHELF, 12, 0, z, WEST);

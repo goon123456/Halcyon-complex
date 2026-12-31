@@ -1,0 +1,44 @@
+# A Molt that is shot at from the safe room of its floor, with somebody standing right where the door comes down. In the log: "bolted for halcyon:molt", "slammed",
+# "where pushed" is clear of the door (more than 0.3 from its outer edge), then a hound that stays: "does not open"; after two minutes of that, from the inside, it opens for a moment and "slammed" again.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+effect give @s minecraft:night_vision 900 0 true
+halcyon annex go safe_room 7
+wait 160
+kill @e[type=!player,type=!halcyon:quartermaster]
+where in
+turn 180 10
+wait 10
+click
+wait 10
+execute at @s rotated ~ 0 run summon halcyon:molt ^ ^ ^9 {Hidden:0b}
+wait 20
+damage @e[type=halcyon:molt,limit=1] 5 minecraft:player_attack by @s
+execute at @s rotated ~ 0 run tp @s ^ ^ ^1.4
+wait 40
+where pushed
+shot sb_00_pushed
+kill @e[type=halcyon:molt]
+halcyon annex go safe_room 7
+wait 90
+turn 180 10
+wait 10
+execute at @s rotated ~ 0 run summon halcyon:inkhound ^ ^ ^7
+wait 8
+effect give @e[type=halcyon:inkhound] slowness 1000 200 true
+wait 20
+click
+wait 10
+tick rate 100
+wait 620
+tick rate 20
+wait 10
+where before
+click
+wait 20
+shot sb_01_let_out
+wait 150
+shot sb_02_shut_again
+quit

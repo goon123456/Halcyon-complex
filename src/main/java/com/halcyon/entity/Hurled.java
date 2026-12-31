@@ -71,7 +71,7 @@ public class Hurled extends Entity {
         boolean hit = horizontalCollision || verticalCollision;
         for (Player p : level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(0.45))) if (Spit.prey(p)) {
             p.invulnerableTime = 0;
-            p.hurt(by != null ? damageSources().mobAttack(by) : damageSources().generic(), 9);
+            p.hurt(by != null ? damageSources().mobAttack(by) : damageSources().generic(), 16);
             p.setDeltaMovement(v.multiply(1, 0, 1).normalize().scale(0.8).add(0, 0.3, 0));
             p.hurtMarked = true;
             hit = true;
