@@ -97,6 +97,7 @@ public final class Deep {
         c.prop(ModBlocks.AIR_STATION, 0, y + 1, 17, EAST);
         c.sign(2, 0, y + 1, 19, EAST);
         for (int z = 10; z <= 13; z++) c.tall(ModBlocks.DIVE_LOCKER, 20, y, z, WEST);
+        c.tall(ModBlocks.DIVE_RACK, 20, y, 14, WEST);
         c.tall(ModBlocks.GAS_CYLINDERS, 20, y, 15, WEST);
         c.prop(ModBlocks.STEEL_TABLE, 20, y, 17, WEST);
         c.prop(ModBlocks.LAB_MONITOR, 20, y + 1, 17, WEST);
@@ -118,6 +119,7 @@ public final class Deep {
         int y = DECK_AT + 1;
         c.prop(ModBlocks.AIR_STATION, 0, y + 1, 12, EAST);
         c.tall(ModBlocks.DIVE_LOCKER, 0, y, 14, EAST);
+        c.tall(ModBlocks.DIVE_RACK, 0, y, 15, EAST);
         c.tall(ModBlocks.LOCKER, 16, y, 11, WEST);
         c.tall(ModBlocks.LOCKER, 16, y, 12, WEST);
         c.flat(ModBlocks.BODY_BAG, 14, y, 16, WEST);

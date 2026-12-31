@@ -502,5 +502,12 @@
   "halcyon.lift.surface": "the surface",
   "halcyon.lift.floor": "floor %s, %s",
   "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
-  "block.halcyon.lift_seat": "Fold-Down Seat"
+  "block.halcyon.lift_seat": "Fold-Down Seat",
+  "block.halcyon.dive_rack": "Diver's Rack",
+  "item.halcyon.pole_spear": "Pole Spear",
+  "item.halcyon.pipe_wrench": "Pipe Wrench",
+  "item.halcyon.bang_stick": "Bang Stick",
+  "item.halcyon.powerhead_round": "Powerhead Round",
+  "subtitles.halcyon.dive.bang": "Bang stick fires",
+  "subtitles.halcyon.dive.load": "Chamber closes"
 }

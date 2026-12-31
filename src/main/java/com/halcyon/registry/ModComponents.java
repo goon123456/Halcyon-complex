@@ -26,5 +26,9 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> AIR = COMPONENTS.registerComponentType("air",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** Whether a bang stick has a round in its chamber. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> LOADED = COMPONENTS.registerComponentType("loaded",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     private ModComponents() {}
 }

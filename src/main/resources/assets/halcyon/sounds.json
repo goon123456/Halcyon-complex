@@ -1520,5 +1520,17 @@
     "sounds": [
       "halcyon:clinger_death"
     ]
+  },
+  "dive.bang": {
+    "subtitle": "subtitles.halcyon.dive.bang",
+    "sounds": [
+      "halcyon:dive_bang"
+    ]
+  },
+  "dive.load": {
+    "subtitle": "subtitles.halcyon.dive.load",
+    "sounds": [
+      "halcyon:dive_load"
+    ]
   }
 }

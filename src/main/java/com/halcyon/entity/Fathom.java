@@ -45,7 +45,7 @@ public class Fathom extends Swallower {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 130).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 7)
+                .add(Attributes.MAX_HEALTH, 170).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 7)
                 .add(Attributes.FOLLOW_RANGE, 40).add(Attributes.KNOCKBACK_RESISTANCE, 1);
     }
 
@@ -137,8 +137,21 @@ public class Fathom extends Swallower {
         } else super.travel(input);
     }
 
+    private int bumped, around;
+
     private void swim(Vec3 to, double speed, boolean direct) {
         pace = speed;
+        // straight at what it sees is no good when its body does not fit past a corner or a prop: then it finds a way round for a while
+        if (direct && around > 0) {
+            around--;
+            direct = false;
+        } else if (direct && (horizontalCollision || verticalCollision) && getDeltaMovement().lengthSqr() < 0.03 * 0.03) {
+            if (++bumped > 10) {
+                bumped = 0;
+                around = 60;
+                repath = 0;
+            }
+        } else if (bumped > 0) bumped--;
         if (direct) {
             getNavigation().stop();
             getMoveControl().setWantedPosition(to.x, to.y, to.z, 1);

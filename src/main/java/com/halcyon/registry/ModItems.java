@@ -30,6 +30,22 @@ public final class ModItems {
     public static final DeferredItem<com.halcyon.dive.AirTankItem> AIR_TANK = ITEMS.registerItem("air_tank", com.halcyon.dive.AirTankItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.SwordItem> DIVE_KNIFE = ITEMS.registerItem("dive_knife", p -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON, p),
             new Item.Properties().attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.0f)));
+    /** Other things to hand down there. The spear reaches further, the wrench hits harder and slower, and the bang stick fires one round into what it touches. */
+    public static final DeferredItem<Item> POLE_SPEAR = ITEMS.registerSimpleItem("pole_spear", new Item.Properties().stacksTo(1).attributes(melee(7, -2.7f, 1.5, 0))),
+            PIPE_WRENCH = ITEMS.registerSimpleItem("pipe_wrench", new Item.Properties().stacksTo(1).attributes(melee(10, -3.1f, 0, 1.2))), POWERHEAD_ROUND = ITEMS.registerSimpleItem("powerhead_round", new Item.Properties().stacksTo(8));
+    public static final DeferredItem<com.halcyon.dive.BangStickItem> BANG_STICK = ITEMS.registerItem("bang_stick", com.halcyon.dive.BangStickItem::new, new Item.Properties().stacksTo(1).attributes(melee(4, -2.8f, 0.75, 0)));
+
+    /** What something does in the hand: damage in all, the usual slowness, and how much further it reaches and throws back. */
+    private static net.minecraft.world.item.component.ItemAttributeModifiers melee(double damage, float speed, double reach, double knock) {
+        var slot = net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND;
+        var add = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
+        var b = net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, new net.minecraft.world.entity.ai.attributes.AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, damage - 1, add), slot)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, new net.minecraft.world.entity.ai.attributes.AttributeModifier(Item.BASE_ATTACK_SPEED_ID, speed, add), slot);
+        if (reach != 0) b.add(net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE, new net.minecraft.world.entity.ai.attributes.AttributeModifier(com.halcyon.Halcyon.id("reach"), reach, add), slot);
+        if (knock != 0) b.add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK, new net.minecraft.world.entity.ai.attributes.AttributeModifier(com.halcyon.Halcyon.id("knock"), knock, add), slot);
+        return b.build();
+    }
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<DeferredSpawnEggItem> INKHOUND_EGG = ITEMS.register("inkhound_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.INKHOUND, 0x0B0B10, 0x7A1714, new Item.Properties()));
@@ -106,6 +122,10 @@ public final class ModItems {
             event.accept(DIVING_SUIT);
             event.accept(AIR_TANK);
             event.accept(DIVE_KNIFE);
+            event.accept(POLE_SPEAR);
+            event.accept(PIPE_WRENCH);
+            event.accept(BANG_STICK);
+            event.accept(POWERHEAD_ROUND);
             event.accept(CURE);
             event.accept(FUSE);
             event.accept(RED_KEYCARD);

@@ -244,7 +244,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FROST_SHATTER = register("frost.shatter");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> DIVE_BREATH = register("dive.breath"), DIVE_LOW = register("dive.low"), DIVE_EMPTY = register("dive.empty"), DIVE_FILL = register("dive.fill"),
-            DIVE_LOCKER = register("dive.locker"), DIVE_GUN = register("dive.gun");
+            DIVE_LOCKER = register("dive.locker"), DIVE_GUN = register("dive.gun"), DIVE_BANG = register("dive.bang"), DIVE_LOAD = register("dive.load");
     public static final DeferredHolder<SoundEvent, SoundEvent> FATHOM_CALL = register("fathom.call"), FATHOM_LURE = register("fathom.lure"), FATHOM_STRIKE = register("fathom.strike"), FATHOM_HURT = register("fathom.hurt"),
             FATHOM_DEATH = register("fathom.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> CLINGER_CHITTER = register("clinger.chitter"), CLINGER_BITE = register("clinger.bite"), CLINGER_SUCK = register("clinger.suck"), CLINGER_HURT = register("clinger.hurt"),

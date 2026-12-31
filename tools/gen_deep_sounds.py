@@ -17,6 +17,8 @@ save("dive_low", mix(*(at(np.sin(2*np.pi*1900*T(.07))*env(.07, .004, .02), t) fo
 s = 1.6; save("dive_empty", room(mix(bp(noise(.5), 900, 4000)*np.linspace(1, 0, N(.5))**2*.8, at(thud(140, .12, 40), .5), at(lp(noise(.9), 500)*env(.9, .05, .7)*.5, .55), at(bubbles(.6, 14)*.5, .6)), .2, .6, 1600), .7)
 s = 1.8; save("dive_fill", room(mix(bp(noise(s), 1800, 7500)*env(s, .05, .5)*(.8+.2*np.sin(2*np.pi*np.cumsum(np.linspace(30, 90, N(s)))/SR)), at(thud(170, .08, 50), 0), at(pipe(620, .3)*.4, 1.55), at(thud(150, .1, 45), 1.55)), .2, .7), .7)
 s = 1.0; save("dive_locker", room(mix(pipe(240, .5)*.5, bp(noise(.1), 600, 6000)*np.exp(-T(.1)*40)*1.5, at(bp(noise(.5), 300, 2400)*np.clip(smooth(.5, 30), 0, 1)*env(.5, .05, .3)*.9, .15), at(pipe(410, .3)*.35, .55), at(thud(90, .2, 25)*.8, .6)), .25, .8), .7)
+save("dive_bang", deep(mix(thud(70, .5, 9)*1.6, bp(noise(.06), 300, 5000)*np.exp(-T(.06)*60)*2.2, at(lp(noise(1.2), 260)*np.exp(-T(1.2)*3.5)*1.1, .02), at(bubbles(1.3, 60, 200, 1500)*.8, .08)), .35, 1100), .95)
+save("dive_load", room(mix(pipe(900, .12)*.5, bp(noise(.02), 1500, 7000)*np.exp(-T(.02)*150)*1.4, at(thud(260, .04, 80), .22), at(bp(noise(.03), 1200, 6000)*np.exp(-T(.03)*110)*1.6, .22), at(pipe(1300, .1)*.3, .23)), .1, .4), .6)
 save("dive_gun", deep(mix(thud(210, .05, 70)*1.2, bp(noise(.03), 800, 3000)*np.exp(-T(.03)*120), at(bubbles(.35, 12, 300, 1200)*.7, .03)), .2, 1200), .6)
 for i in range(2):                                                  # many voices in one chest, and none of them has air
     s = 3.6+.4*i; v = [throat(s, f, b, .5, fm, .15)*env(s, .5, 1.5) for f, b, fm in ((58+6*i, [0,.12,.2,.05,-.3], [(210,1),(480,.6)]), (117, [.05,.2,.1,.3,-.2], [(330,1),(700,.5),(1100,.2)]), (176-10*i, [.2,.1,.35,.2,-.4], [(520,1),(900,.5)]), (233, [-.1,.3,.25,.1,-.5], [(640,1),(1250,.4)]))]
@@ -36,14 +38,27 @@ s = 1.2; save("clinger_death", deep(mix(squeak(.7, 1700, [.4,.2,-.6,-1.2])*env(.
 
 # ---- the suit as it is worn: one piece over the whole body, laid out like a player's skin
 from PIL import Image
-g = np.random.default_rng(5); n = g.random((64, 64)); im = np.zeros((64, 64, 4)); rub = np.array([.085, .09, .095]); yel = np.array([.72, .55, .10]); brass = np.array([.56, .42, .16])
-im[..., :3] = rub*(.75+.5*n[..., None]); im[..., 3] = 1
-def band(x0, y0, x1, y1, c, k=.25): im[y0:y1, x0:x1, :3] = c*(1-k+2*k*n[y0:y1, x0:x1, None])
-for x0, y0, w in ((40, 16, 16), (32, 48, 16), (0, 16, 16), (16, 48, 16)): band(x0, y0+6, x0+w, y0+7, yel); band(x0, y0+13, x0+w, y0+14, yel)      # arms and legs: stripes at elbow and cuff
-band(16, 20, 40, 21, yel); band(19, 22, 21, 30, yel); band(27, 22, 29, 30, yel); band(20, 24, 28, 26, np.array([.3, .31, .3]))                      # harness on the chest
-band(0, 32, 32, 48, brass, .15); band(9, 42, 15, 46, np.array([.07, .12, .12]), .1); band(8, 41, 16, 42, np.array([.5, .5, .48])); band(8, 46, 16, 47, np.array([.5, .5, .48])); band(11, 33, 13, 35, np.array([1., .93, .74]), 0)   # the helmet, its window and lamp
-band(32, 32, 50, 46, yel, .2); band(32, 39, 50, 40, rub); band(32, 44, 50, 45, rub); band(50, 32, 58, 36, np.array([.5, .5, .48]))                  # the tank and its valve
-im[48:64, 0:16, 3] = 0; im[48:64, 48:64, 3] = 0; im[0:16, 32:64, 3] = 0
+# It is a dry suit of black rubber over cloth: seams, a zip across the chest, patches at knee and elbow, seals at wrist and ankle. Four texels to each of the skin's.
+from scipy.ndimage import gaussian_filter as blur
+S = 4; g = np.random.default_rng(5); fine = g.random((64*S, 64*S)); soft = blur(g.standard_normal((64*S, 64*S)), 6); soft /= np.abs(soft).max(); im = np.zeros((64*S, 64*S, 4)); rub = np.array([.060, .064, .070])
+im[..., :3] = rub*(.82+.22*fine[..., None]+.30*soft[..., None]); im[..., 3] = 1
+def band(x0, y0, x1, y1, c, k=.12, a=1.):
+    x0, y0, x1, y1 = (int(round(v*S)) for v in (x0, y0, x1, y1)); im[y0:y1, x0:x1, :3] = im[y0:y1, x0:x1, :3]*(1-a)+a*np.array(c)*(1-k+2*k*fine[y0:y1, x0:x1, None])
+seam, pad, seal, zipc, pipe_ = (.115, .12, .125), (.035, .037, .042), (.16, .16, .155), (.30, .29, .26), (.50, .38, .08)
+for x0, y0 in ((40, 16), (0, 16)):                                   # an arm, a leg: each is four sides of four across, under a cap
+    for i in range(5): band(x0+i*4-.12, y0+4, x0+i*4+.12, y0+16, seam)          # seams down the corners
+    leg = x0 == 0
+    band(x0, y0+(9 if leg else 8), x0+16, y0+(12.5 if leg else 11), pad, .3); band(x0, y0+(8.8 if leg else 7.8), x0+16, y0+(9 if leg else 8), seam); band(x0, y0+(12.5 if leg else 11), x0+16, y0+(12.7 if leg else 11.2), seam)   # knee, elbow
+    band(x0, y0+14.6, x0+16, y0+16, seal, .2); band(x0, y0+14.3, x0+16, y0+14.6, pipe_ if not leg else seam)                                 # the seal at wrist or ankle
+    band(x0+4, y0, x0+12, y0+4, pad, .3)
+for x in (16, 20, 28, 32, 40): band(x-.12, 20, x+.12, 32, seam)                                        # the trunk
+band(20, 20.6, 28, 21.0, pipe_, .2, .8); band(32, 20.6, 40, 21.0, pipe_, .2, .8)                       # piping across the shoulders
+for i in range(34):                                                                                     # the zip, from the left shoulder to the right hip
+    t = i/33; x = 20.5+7*t; y = 21.5+6*t; band(x, y, x+.28, y+.3, zipc, .3)
+band(27.3, 27.3, 27.9, 28.4, (.42, .41, .38), .2)                                                      # its pull
+band(20, 30.6, 28, 31.0, seam); band(32, 30.6, 40, 31.0, seam); band(21.5, 29.2, 23.5, 30.4, pad, .3)  # waist seam, a pocket
+band(0, 0, 32, 16, pad, .25); band(8, 8, 16, 16, (.02, .02, .022), .1)                                 # the hood under the helmet
+im[48*S:64*S, 0:16*S, 3] = 0; im[48*S:64*S, 48*S:64*S, 3] = 0; im[0:16*S, 32*S:64*S, 3] = 0
 p = os.path.join(D, "../src/main/resources/assets/halcyon/textures/models/armor"); os.makedirs(p, exist_ok=True)
 for name in ("diving_layer_1", "diving_layer_2"): Image.fromarray((np.clip(im, 0, 1)*255+.5).astype(np.uint8)).save(os.path.join(p, name+".png"))
 print("done")
