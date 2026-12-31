@@ -210,6 +210,13 @@ public abstract class Titan extends Monster {
         return Prompts.free(p) && !Prompts.frozen(p) && !p.isPassenger();
     }
 
+    /** A blow, and whether it got through. Blows alone never kill here, so one that finds nothing left to take counts as well. */
+    protected boolean wound(ServerPlayer p, float amount) {
+        p.invulnerableTime = 0;
+        DamageSource how = damageSources().mobAttack(this);
+        return p.hurt(how, amount) || p.isAlive() && p.getHealth() <= 1.01f && !p.isInvulnerableTo(how) && !p.isDamageSourceBlocked(how) && !p.getAbilities().invulnerable;
+    }
+
     /** They cannot get away from now on, other than by what the prompt says. */
     protected void seize(ServerPlayer p, String caption) {
         held = p;

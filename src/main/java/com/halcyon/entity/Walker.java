@@ -98,8 +98,7 @@ public abstract class Walker extends Titan {
         List<ServerPlayer> hit = new ArrayList<>();
         for (ServerPlayer p : ((ServerLevel) level()).players()) {
             if (!prey(p) || p == held || p.getBoundingBox().distanceToSqr(at) > reach * reach || !clear(position().add(0, 1.4, 0), p.getEyePosition())) continue;
-            p.invulnerableTime = 0;
-            if (!p.hurt(damageSources().mobAttack(this), damage)) continue;
+            if (!wound(p, damage)) continue;
             fling(p, p.position().subtract(position()).multiply(1, 0, 1).normalize().scale(push).add(0, up, 0));
             hit.add(p);
         }

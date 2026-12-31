@@ -11,7 +11,7 @@ fill ~-14 200 ~-6 ~14 211 ~22 air
 fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
 fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
 fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
-tp @s ~ 200 ~-3 0 -8
+tp @s ~ 200 ~5 0 -8
 wait 40
 time set 6000
 kill @e[type=!player]
@@ -64,8 +64,7 @@ gamemode creative @s
 wait 30
 log
 play off
-tp @s ~ 200 ~-3 0 0
+execute at @e[type=halcyon:ward,limit=1] run tp @s ^ ^1.4 ^4.6 facing entity @e[type=halcyon:ward,limit=1] eyes
 wait 5
-watch 3
 shot ew_face
 quit

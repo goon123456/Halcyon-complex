@@ -1,0 +1,96 @@
+# The Litter in the open: asleep, everything it does, who rips loose and comes back, him, and what happens without him.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~-3 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+kill @e[type=!player]
+gamemode creative @s
+summon halcyon:litter ~ ~ ~9 {Rotation:[180f,0f]}
+wait 40
+execute at @e[type=halcyon:litter,limit=1] run tp @s ^1.5 ^0 ^4.5 facing entity @e[type=halcyon:litter,limit=1] eyes
+wait 2
+shot ll_asleep
+data merge entity @e[type=halcyon:litter,limit=1] {Pose:"WAKE"}
+wait 20
+shot ll_wake
+wait 40
+execute at @e[type=halcyon:litter,limit=1] run tp @s ^1.2 ^0 ^5.5 facing entity @e[type=halcyon:litter,limit=1] eyes
+wait 2
+shot ll_front
+execute at @e[type=halcyon:litter,limit=1] run tp @s ^4.6 ^0.4 ^0.2 facing entity @e[type=halcyon:litter,limit=1] eyes
+wait 2
+shot ll_side
+halcyon litter tear
+halcyon litter tear
+halcyon litter tear
+halcyon litter tear
+wait 8
+execute at @e[type=halcyon:litter,limit=1] run tp @s ^3.0 ^0.3 ^-0.3 facing entity @e[type=halcyon:litter,limit=1] eyes
+wait 2
+shot ll_man
+wait 30
+shot ll_pack
+log
+until TITAN_CALL 900
+wait 24
+execute at @e[type=halcyon:litter,limit=1] run tp @s ^3.4 ^0.3 ^2.2 facing entity @e[type=halcyon:litter,limit=1] eyes
+wait 2
+shot ll_call
+wait 100
+log
+effect give @s resistance 1000 4 true
+gamemode survival @s
+until TITAN_BITE 500
+wait 11
+watch 2
+shot ll_bite
+until TITAN_SNATCH 900
+wait 12
+watch 2
+shot ll_snatch
+until litter 200
+mash 60
+wait 16
+shot ll_pull
+wait 60
+log
+tp @s ~ ~ ~-9
+until TITAN_LEAP 700
+wait 16
+watch 2
+shot ll_leap
+until TITAN_SHAKE 900
+wait 20
+watch 2
+shot ll_shake
+gamemode creative @s
+halcyon litter man
+wait 16
+execute at @e[type=halcyon:litter,limit=1] run tp @s ^4.4 ^0.6 ^2.4 facing entity @e[type=halcyon:litter,limit=1] eyes
+wait 2
+shot ll_rage
+wait 60
+execute at @e[type=halcyon:litter,limit=1] run tp @s ^-4.4 ^0.6 ^2.4 facing entity @e[type=halcyon:litter,limit=1] eyes
+wait 2
+shot ll_rage2
+log
+until TITAN_DEAD 1200
+wait 70
+execute at @e[type=halcyon:litter,limit=1] run tp @s ^4.4 ^1 ^2.4 facing entity @e[type=halcyon:litter,limit=1] eyes
+wait 2
+shot ll_dead
+log
+quit

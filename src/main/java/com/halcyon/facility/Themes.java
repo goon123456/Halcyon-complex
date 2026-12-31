@@ -96,7 +96,7 @@ final class Themes {
             .hide("fuel_can", 1, "store"),
         // 15
         new Theme("Kennels", "kennels", Looks.KENNELS, 3, "guardroom", 5, ORDER, "gate", 3, null, true, "power+task", "black_keycard", 2, who(Theme.VIPER, Theme.INKHOUND, Theme.ANACONDA), (p, r) -> p
-            .open(4, "kennel", Looks.KENNELS, p.task(Depths::kennel), r).open(2, "exercise", Looks.CELL, Cells::exercise, r).open("compost", Looks.PLANT, Gardens::compost, r)
+            .open("dog_run", Looks.KENNELS, Ordeals::dogRun, r).open(4, "kennel", Looks.KENNELS, p.task(Depths::kennel), r).open(2, "exercise", Looks.CELL, Cells::exercise, r).open("compost", Looks.PLANT, Gardens::compost, r)
             .open("kitchen", Looks.WET, Quarters::kitchen, r).open("guardroom", Looks.HALL, Cells::guardroom, r).open("store", Looks.PLANT, Quarters::store, r).safe(r)
             .hidden("burrow", Looks.CELL, Cells::burrow, r)),
         // 16

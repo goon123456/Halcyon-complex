@@ -93,6 +93,11 @@ public abstract class Stray extends Prowler {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getEntity() instanceof Titan || source.getEntity() instanceof Stray) return false;
+        return bitten(source, amount);
+    }
+
+    /** Hurt, whoever did it. */
+    protected boolean bitten(DamageSource source, float amount) {
         boolean hit = super.hurt(source, amount);
         if (hit && !level().isClientSide && isAlive()) level().broadcastEntityEvent(this, Titan.EVENT_FLINCH);
         return hit;

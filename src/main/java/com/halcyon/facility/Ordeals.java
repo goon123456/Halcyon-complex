@@ -25,6 +25,7 @@ final class Ordeals {
         Guests.KEEPERS.put("long_man", (level, at, facing, depth) -> com.halcyon.entity.LongMan.keep(level, at));
         Guests.KEEPERS.put("main", (level, at, facing, depth) -> com.halcyon.entity.Passing.keep(level, at));
         Guests.KEEPERS.put("ward", (level, at, facing, depth) -> com.halcyon.entity.Ward.keep(level, at, facing.toYRot()));
+        Guests.KEEPERS.put("litter", (level, at, facing, depth) -> com.halcyon.entity.Litter.keep(level, at, facing.toYRot()));
         Guests.KEEPERS.put("molt", (level, at, facing, depth) -> com.halcyon.entity.Molt.keep(level, at, facing.toYRot()));
         Guests.DRESS.put("Coolant plant", Ordeals::mains);
     }
@@ -83,6 +84,37 @@ final class Ordeals {
         c.prop(ModBlocks.SPECIMEN_CRATE, 0, 0, 15, EAST);
         c.lamps(8, 10, 6, EAST);
         c.marks.add(new Canvas.Mark("molt", new BlockPos(16, 0, 10)));
+        return c;
+    }
+
+    // ------------------------------------------------------------------ the kennels
+
+    /** Where they were let out to run: cages round three sides, all of them open, and what they were fed on in the middle. */
+    static Canvas dogRun(RandomSource r) {
+        Canvas c = Quarters.room(Looks.KENNELS, 35, 8, 25, r, SOUTH, NORTH);
+        for (int side = 0; side < 2; side++) for (int k = 0; k < 5; k++) { // east and west, one above the other
+            int z0 = 2 + k * 4;
+            for (int d = 0; d < 4; d++) for (int y = 0; y < 6; y++) {
+                int x = side == 0 ? d : 34 - d;
+                c.put(x, y, z0 - 1, y == 3 ? ModBlocks.PLATING : ModBlocks.CELL_BARS);
+                if (k == 4) c.put(x, y, z0 + 4, y == 3 ? ModBlocks.PLATING : ModBlocks.CELL_BARS);
+                if (y == 3) for (int z = z0; z < z0 + 4; z++) c.put(x, y, z, ModBlocks.GRATE);
+            }
+            int x = side == 0 ? 3 : 31;
+            for (int z = z0; z < z0 + 3; z++) for (int y = 0; y < 6; y++) if (y != 3 && (y > 3 ? r.nextInt(5) > 0 : y == 2 && r.nextInt(3) > 0 || z == z0 && r.nextBoolean())) c.put(x, y, z, ModBlocks.CELL_BARS);
+            c.prop(r.nextInt(3) == 0 ? ModBlocks.GUT_PILE : ModBlocks.BONE_PILE, side == 0 ? 1 : 33, 0, z0 + r.nextInt(3), side == 0 ? EAST : WEST);
+            if (r.nextBoolean()) c.prop(ModBlocks.SHACKLES, side == 0 ? 0 : 34, 1, z0 + 1, side == 0 ? EAST : WEST);
+        }
+        for (int z : new int[] {0, 24}) for (int x = 6; x < 30; x++) if (Math.abs(x - 17) > 3) {
+            if (x % 6 == 0) c.tall(ModBlocks.LOCKER, x, 0, z, z == 0 ? SOUTH : NORTH);
+            else if (x % 6 == 3) c.prop(ModBlocks.WASTE_DRUM, x, 0, z, z == 0 ? SOUTH : NORTH);
+            if (x % 6 == 1) c.on(ModBlocks.FLUORESCENT_LIGHT, x, 3, z, net.minecraft.world.level.block.state.properties.AttachFace.WALL, z == 0 ? SOUTH : NORTH);
+        }
+        for (int x = 5; x < 30; x++) c.put(x, -1, 12, ModBlocks.BLOODY_DRAIN);
+        for (int i = 0; i < 9; i++) c.prop(r.nextBoolean() ? ModBlocks.BONE_PILE : ModBlocks.GUT_PILE, 7 + r.nextInt(21), 0, 5 + r.nextInt(15), Direction.Plane.HORIZONTAL.getRandomDirection(r));
+        c.grow(ModBlocks.BLOOD_SPLATTER, 90, 17, 12, 9);
+        c.lamps(9, 12, 6, EAST);
+        c.marks.add(new Canvas.Mark("litter", new BlockPos(17, 0, 12)));
         return c;
     }
 

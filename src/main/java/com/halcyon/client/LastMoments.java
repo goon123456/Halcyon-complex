@@ -87,7 +87,7 @@ public final class LastMoments {
         pose.globalPosition[b].set(one).rotate(pose.globalRotation[a]).add(from);
     }
 
-    private static final Vector3f HAND_L = new Vector3f(0.3516f, -0.2f, 0), HAND_R = new Vector3f(-0.3516f, -0.2f, 0), FOOT_R = new Vector3f(-0.117f, -0.86f, 0);
+    private static final Vector3f HAND_L = new Vector3f(0.3516f, -0.2f, 0), HAND_R = new Vector3f(-0.3516f, -0.2f, 0), FOOT_L = new Vector3f(0.117f, -0.86f, 0), FOOT_R = new Vector3f(-0.117f, -0.86f, 0);
 
     static void hand(HoundPose pose, boolean left, float x, float y, float z, float k) {
         limb(pose, left ? "arm_l" : "arm_r", left ? "fore_l" : "fore_r", left ? HAND_L : HAND_R, new Vector3f(x, y, z), new Vector3f(left ? 0.7f : -0.7f, -0.7f, -0.2f), k);
@@ -128,11 +128,11 @@ public final class LastMoments {
             Vec3 lands = ending.out(side * 1.05 * room, 0.6, -1.8 * room);
             HitResult floor = level.clip(new ClipContext(lands, lands.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ending));
             headFloor = floor.getType() == HitResult.Type.MISS ? 0 : (float) (floor.getLocation().y - ending.getY());
-            float want = kind == Kind.FOLD ? 130 : kind == Kind.BIRTH ? 52 : kind == Kind.HATCH ? 62 : kind == Kind.MAUL ? 105 : kind == Kind.CRUSH ? 92 : kind == Kind.SEWN ? 168 : 80;
+            float want = kind == Kind.FOLD ? 130 : kind == Kind.BIRTH ? 52 : kind == Kind.HATCH ? 62 : kind == Kind.MAUL ? 105 : kind == Kind.CRUSH ? 92 : kind == Kind.SEWN ? 168 : kind == Kind.QUARTERED ? 122 : 80;
             best = -1;
             for (float turn : new float[] {0, 30, -30, 60, -50, 80}) for (int s = kind == Kind.CRUSH ? -1 : 1, i = 0; i < 2; s = -s, i++) {
                 float a = s * (want + turn);
-                double free = Math.min(3, free(level, ending.out(0, 1.1, 0.3), outside(a, kind == Kind.DIGEST ? 4.4f : 3.2f, 1.4f)));
+                double free = Math.min(3, free(level, ending.out(0, 1.1, 0.3), outside(a, kind == Kind.DIGEST ? 4.4f : 3.2f, 1.4f))) + (kind == Kind.SEWN && Math.abs(turn) <= 30 ? 1.3 : 0); // from the side its arms are in the way
                 if (free > best + 0.25) {
                     best = free;
                     angle = a;
@@ -171,6 +171,7 @@ public final class LastMoments {
                 case DROWNED -> 62;
                 case PIPED -> Ending.PULLS[1] + 5;
                 case SEWN -> 72;
+                case QUARTERED -> Ending.PARTED[0] - 2;
             };
         }
 
@@ -228,6 +229,7 @@ public final class LastMoments {
                 case DROWNED -> drenched(t);
                 case PIPED -> piped(t);
                 case SEWN -> sewn(t);
+                case QUARTERED -> quartered(t);
             }
             return pose;
         }
@@ -353,6 +355,66 @@ public final class LastMoments {
                 else hand(s > 0, -s * (0.66f - 0.16f * in), y + 0.80f - 0.25f * in + 0.05f * shake, 0.26f + 0.75f * in, ramp(t, cut() + 6, cut() + 18)); // each where a thread has pulled it
             }
         }
+
+        // ---- the Litter
+
+        /** What each head has hold of: the left leg, the right arm, the left arm, the right leg. */
+        private static final String[][] TAKEN = {{"leg_l", "shin_l"}, {"arm_r", "fore_r"}, {"arm_l", "fore_l"}, {"leg_r", "shin_r"}};
+        private final Vector3f[] bites = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
+        private final Quaternionf[] torn = {new Quaternionf(), new Quaternionf(), new Quaternionf(), new Quaternionf()};
+
+        /** Where the teeth of that head have to be, or null when it has let go. */
+        @Nullable
+        Vector3f held(int head, float partial) {
+            float t = time(partial);
+            if (kind != Kind.QUARTERED || t > Ending.GIVES) return null;
+            pose(partial);
+            return bites[head];
+        }
+
+        private void quartered(float t) {
+            float up = ramp(t, 0, 14), limp = ramp(t, Ending.PARTED[2] - 4, Ending.PARTED[2] + 14), alive = 1 - limp, drop = Mth.clamp((t - Ending.PARTED[3]) / 11, 0, 1), fell = drop * drop, tug = 0;
+            for (int s : new int[] {14, 30, 44, Ending.PARTED[1], Ending.PARTED[0], Ending.PARTED[2], Ending.PARTED[3]}) tug = Math.max(tug, ramp(t, s - 2, s + 2) * (1 - ramp(t, s + 3, s + 14)));
+            float shake = alive * Mth.sin(t * 2.2f) * (0.3f + tug), swing = Mth.sin(t * 0.23f) * (1 - drop), leftArm = ramp(t, Ending.PARTED[2], Ending.PARTED[2] + 12) * (1 - drop), hang = ramp(t, Ending.PARTED[2], Ending.PARTED[2] + 16) * (1 - drop);
+            pose.root.set(Mth.lerp(drop, 0.05f * swing + 0.03f * shake - 0.15f * hang, -0.05f), Mth.lerp(fell, WAIST + 0.80f * up - 0.10f * hang, 0.135f), Mth.lerp(drop, 0.12f * up + 0.06f * swing, 0.05f));
+            // by the last leg only, the rest of them hangs from it
+            turn("hips", (-14 + 6 * swing) * up * (1 - drop) - 88 * drop, 8 * swing, (5 * shake + 7 * swing) * (1 - drop) - 38 * hang);
+            turn("chest", -9 * tug * alive + 14 * leftArm + 4 * shake, 6 * swing + 5 * shake, 6 * swing);
+            turn("head", -22 * tug * alive + 30 * limp * (1 - drop) + 8 * drop, 14 * alive * Mth.sin(t * 0.35f) + 38 * drop, 12 * limp + 8 * shake);
+            turn("jaw", 24 * alive * (0.5f + 0.5f * tug) + 12 * limp, 0, 0);
+            pose.solve();
+            // pulled out straight, each its own way
+            float far = 0.75f + 0.25f * tug;
+            Vector3f[] to = {new Vector3f(0.52f, pose.root.y - 0.55f, 0.62f), new Vector3f(-1.05f * far, pose.root.y + 0.78f, 0.42f), new Vector3f(1.05f * far, pose.root.y + 0.72f, 0.42f), new Vector3f(-0.42f, pose.root.y - 0.62f, 0.50f)};
+            Vector3f[] back = {new Vector3f(0.40f, 2.75f, 0.75f), new Vector3f(-1.45f, 2.55f, 0.85f), new Vector3f(1.40f, 2.45f, 0.80f), new Vector3f(-0.55f, 1.35f, 0.75f)};
+            Vector3f[] floor = {new Vector3f(0.85f, 0.115f, 0.95f), new Vector3f(-1.25f, 0.115f, 0.55f), new Vector3f(1.35f, 0.115f, 0.15f), new Vector3f(-0.55f, 0.115f, 1.25f)};
+            for (int i = 0; i < 4; i++) {
+                boolean arm = i == 1 || i == 2, left = i == 0 || i == 2;
+                Vector3f end = arm ? left ? HAND_L : HAND_R : left ? FOOT_L : FOOT_R;
+                String upper = TAKEN[i][0], lower = TAKEN[i][1];
+                float gone = t - Ending.PARTED[i];
+                if (gone <= 0) {
+                    limb(upper, lower, end, to[i], new Vector3f(arm ? 0 : left ? 0.3f : -0.3f, arm ? -1 : 0.2f, arm ? -0.4f : 1), up);
+                    int b = bone(lower);
+                    torn[i].set(pose.globalRotation[b]);
+                    bites[i].set(end).sub(EndingRenderer.bones.rest[b]).mul(0.8f).rotate(pose.globalRotation[b]).add(pose.globalPosition[b]); // a little up from the end
+                    from[i].set(end).sub(EndingRenderer.bones.rest[b]).rotate(pose.globalRotation[b]).add(pose.globalPosition[b]);
+                    continue;
+                }
+                // it has it now, and shakes it
+                float give = Mth.clamp((t - Ending.GIVES - i * 2) / 10, 0, 1), snap = ramp(gone, 0, 9), worry = (1 - ramp(gone, 26, 44)) * (1 - give);
+                Vector3f at = new Vector3f(from[i].lengthSquared() == 0 ? to[i] : from[i]).lerp(back[i], snap).add(0.16f * worry * Mth.sin(gone * 0.9f), 0.10f * worry * Mth.sin(gone * 1.3f), 0);
+                Quaternionf turn = new Quaternionf(torn[i]).slerp(new Quaternionf().rotationZ((left ? 150 : -150) * DEG), snap).rotateLocalX(0.5f * worry * Mth.sin(gone * 0.9f - 0.8f));
+                bites[i].set(at);
+                if (give > 0) {
+                    at.set(Mth.lerp(give, at.x, floor[i].x), Mth.lerp(give * give, at.y, floor[i].y), Mth.lerp(give, at.z, floor[i].z));
+                    turn.slerp(new Quaternionf().rotationYXZ((40 + 95 * i) * DEG, 90 * DEG, 0), give);
+                }
+                loose(upper, lower, end, at, turn, 22 * (1 - give) + 8);
+            }
+        }
+
+        private final Vector3f[] from = {new Vector3f(), new Vector3f(), new Vector3f(), new Vector3f()};
 
         // ---- the Long Man
 
@@ -1120,6 +1182,7 @@ public final class LastMoments {
                 case POUR, DROWNED -> 0;
                 case PIPED -> ramp(t, Ending.PULLS[0], Ending.PULLS[2]);
                 case SEWN -> ramp(t, 14, 110);
+                case QUARTERED -> 1;
             }, open = ramp(t, bursts(), bursts() + 10), took = ramp(t, Ending.TAKE, Ending.TAKE + 8), wet1 = ramp(t, Ending.THROAT, Ending.THROAT + 16), wet2 = ramp(t, Ending.LEG_BITE, Ending.LEG + 14), blue = kind == Kind.CRUSH ? 0.95f * ramp(t, 10, 86) : kind == Kind.SHATTER ? 0.75f * ramp(t, 4, 34) : 0;
             return new Hide.Look() {
                 @Override
@@ -1137,6 +1200,11 @@ public final class LastMoments {
                         case DIGEST -> 0;
                         case MELT, SHATTER, POUR, DROWNED -> 0;
                         case SEWN -> wet0 * Mth.clamp(0.75f + 0.9f * Mth.sin(x * 21 + y * 9) * Mth.sin(y * 17 + z * 13), 0, 1.4f) * (y > 1.5f ? 0.6f : 1);
+                        case QUARTERED -> { // round every joint, before it goes and after
+                            float w = 0;
+                            for (int i = 0; i < 4; i++) w = Math.max(w, ramp(t, Ending.PARTED[i] - 20, Ending.PARTED[i] + 14) * (i % 3 == 0 ? near(x, y, z, i == 0 ? 0.117f : -0.117f, -0.26f, 0, 0.2f) : near(x, y, z, i == 2 ? 0.26f : -0.26f, 0.32f, 0, 0.2f)));
+                            yield 1.6f * w;
+                        }
                         case PIPED -> wet0 * Math.max(1.25f - (y + WAIST - Ending.sunk(t)) * 2.6f + 0.25f * Mth.sin(x * 31 + z * 23), 1.5f * ramp(t, Ending.PULLS[3], Ending.PULLS[4]) * near(x, y, z, 0, 0.54f, 0.235f, 0.085f));
                         case BIRTH -> Math.max(1.6f * wet0 * near(x, y > 0.4687f ? y : y * 0.5f + 0.234f, z, 0, 0.52f, 0.22f, 0.10f), Math.max(1.5f * open * near(x, y, z, 0, 0.06f, 0.12f, 0.19f), 1.4f * took * Math.max(near(x, y, z, 0, 0.4687f, 0, 0.12f), near(Math.abs(x), y, z, 0.2344f, 0.36f, 0, 0.11f))));
                         case HATCH -> 1.6f * open * near(x, y, z, 0, 0.06f, 0.12f, 0.21f);
@@ -1189,6 +1257,12 @@ public final class LastMoments {
                     all.add(new Stump("leg_r", new Vector3f(-0.1172f, -0.2344f, 0), new Quaternionf()));
                 }
             }
+            if (kind == Kind.QUARTERED) for (int i = 0; i < 4; i++) if (t > Ending.PARTED[i]) {
+                boolean arm = i == 1 || i == 2, left = i == 0 || i == 2;
+                int s = left ? 1 : -1;
+                all.add(arm ? new Stump("chest", new Vector3f(s * 0.2344f, 0.352f, 0), new Quaternionf().rotationZ(-s * Mth.HALF_PI)) : new Stump("hips", new Vector3f(s * 0.1172f, -0.2344f, 0), new Quaternionf().rotationX(Mth.PI)));
+                all.add(arm ? new Stump(left ? "arm_l" : "arm_r", new Vector3f(s * 0.3516f, 0.4687f, 0), new Quaternionf()) : new Stump(left ? "leg_l" : "leg_r", new Vector3f(s * 0.1172f, -0.2344f, 0), new Quaternionf()));
+            }
             return all;
         }
 
@@ -1222,6 +1296,7 @@ public final class LastMoments {
                 case POUR -> new Vector3f(0, 1.95f, 0.85f).lerp(new Vector3f(-0.02f, 1.80f, 0.74f), ramp(t, 8, Ending.POURS));
                 case DROWNED -> killer() instanceof Paunch p ? local(p.mouthAt()) : new Vector3f(0, 0.62f, 0.9f);
                 case PIPED -> new Vector3f(0, 0.05f, 0.34f);
+                case QUARTERED -> new Vector3f(0, 2.75f, 1.1f).lerp(new Vector3f(-0.9f, 2.3f, 0.5f), ramp(t, 26, 36) * (1 - ramp(t, 60, 68))).lerp(new Vector3f(0.4f, 1.2f, 0.7f), ramp(t, 62, 70));
                 case SEWN -> new Vector3f(0.2f, 3.4f, 0.55f).lerp(new Vector3f(-0.45f, 2.9f, 0.5f), ramp(t, 14, 24)).lerp(new Vector3f(0.1f, 2.3f, 0.35f), ramp(t, 34, 44)).lerp(new Vector3f(0, 3.7f, 0.6f), ramp(t, 52, 62));
                 case MAUL -> t > Ending.ARM + 2 && t < Ending.ARM + 14 ? new Vector3f(0.55f, 0.30f, -0.05f) : new Vector3f(mouth).add(0, 0.12f, 0);
             };
@@ -1386,6 +1461,13 @@ public final class LastMoments {
                         up = 1.55f - 0.15f * down;
                         round = 26 * slow;
                     }
+                    case QUARTERED -> { // all of them at it, and what is left on the floor
+                        float down = ramp(t, Ending.PARTED[3], Ending.PARTED[3] + 24);
+                        focus = ending.out(0, 1.75 - 1.1 * down, 0.45 - 0.35 * down);
+                        away = 4.3f - 0.8f * down;
+                        up = 1.9f - 0.1f * down;
+                        round = 30 * slow;
+                    }
                     case SEWN -> { // all of it, and then their face
                         float near = ramp(t, Ending.GOES_IN + 10, Ending.ONLY_FACE + 6);
                         focus = ending.out(0, 2.75 + 0.55 * near, 0.35);
@@ -1445,6 +1527,7 @@ public final class LastMoments {
                 case HATCH -> within(t) ? 0.30f * ramp(t, Ending.WRITHE, Ending.EGGS_OUT) : 0;
                 case BROOD -> within(t) ? 0.35f * ramp(t, 20, 56) : 0;
                 case SHATTER -> within(t) ? 0.75f * ramp(t, 16, Ending.FROZEN) : 0;
+                case QUARTERED -> within(t) ? 0.2f * ramp(t, 14, 48) + 0.3f * ramp(t, Ending.PARTED[1], Ending.PARTED[1] + 16) : 0;
                 case SEWN -> within(t) ? 0.35f * ramp(t, 12, 66) : 0;
                 case PIPED -> within(t) ? 0.25f * ramp(t, 8, 36) : 0;
                 case DROWNED -> within(t) ? 0.5f * ramp(t, Ending.DRENCH + 8, 60) : 0;

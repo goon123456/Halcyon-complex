@@ -139,6 +139,17 @@ public final class HalcyonCommand {
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.BroodMother.nest(c.getSource().getLevel(), p.blockPosition(), p.getYRot()) == null ? 0 : 1;
                 }))
+                .then(Commands.literal("litter").executes(c -> { // the boss of the kennels
+                    var p = c.getSource().getPlayerOrException();
+                    return com.halcyon.entity.Litter.keep(c.getSource().getLevel(), net.minecraft.core.BlockPos.containing(p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(9))), p.getYRot() + 180) == null ? 0 : 1;
+                }).then(Commands.literal("tear").executes(c -> {
+                    int n = 0;
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Litter.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.tear()) n++;
+                    return n;
+                })).then(Commands.literal("man").executes(c -> { // without the one who tells them what to do
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Litter.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) m.silence();
+                    return 1;
+                })))
                 .then(Commands.literal("molt").executes(c -> { // the boss of the containment floor
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.Molt.keep(c.getSource().getLevel(), net.minecraft.core.BlockPos.containing(p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(6))), p.getYRot() + 180) == null ? 0 : 1;

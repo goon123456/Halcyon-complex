@@ -254,8 +254,7 @@ public class Ward extends Walker {
                 if (t == GRABBED || t == GRABBED + 1) {
                     ServerPlayer p = catching(local(0, 1.2, 2.0), 1.25);
                     if (p != null) {
-                        p.invulnerableTime = 0;
-                        if (p.hurt(damageSources().mobAttack(this), 4) && p.isAlive()) {
+                        if (wound(p, 4) && p.isAlive()) {
                             enter(State.SEW);
                             seize(p, "ward");
                             return;

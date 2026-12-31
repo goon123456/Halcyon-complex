@@ -255,7 +255,7 @@ public class Molt extends Walker {
             case HUNT -> hunt(target, stage, k);
             case CLAW -> {
                 if (target != null && t < CLAWED - 2) face(target.position(), 14);
-                if (t < CLAWED) step(0.10 * k);
+                if (t < CLAWED) near(target, 0.10 * k);
                 else halt();
                 if (t == CLAWED - 4) sound(getEyePosition(), ModSounds.MOLT_CLAW.get(), 1.5f, 1.3f - 0.18f * k);
                 if (t == CLAWED) beat(local(0, 1.1 * Math.min(k, 1.6), 0.95 * k), 0.75 * k + 0.35, HIT[stage], 0.35 + 0.25 * k, 0.2 + 0.05 * k);
@@ -274,13 +274,12 @@ public class Molt extends Walker {
             }
             case SNATCH -> {
                 if (target != null && t < GRABBED - 2) face(target.position(), 12);
-                if (t < GRABBED) step(0.08 * k);
+                if (t < GRABBED) near(target, 0.08 * k);
                 else halt();
                 if (t == GRABBED || t == GRABBED + 1) {
                     ServerPlayer p = catching(local(0, 1.0, 0.8 * k), 0.45 * k + 0.5);
                     if (p != null) {
-                        p.invulnerableTime = 0;
-                        if (p.hurt(damageSources().mobAttack(this), 4) && p.isAlive()) {
+                        if (wound(p, 4) && p.isAlive()) {
                             enter(State.PEEL);
                             seize(p, "molt");
                             return;
@@ -353,6 +352,14 @@ public class Molt extends Walker {
         setDeltaMovement(d.x, getDeltaMovement().y, d.z);
     }
 
+    /** Up to them, not through them. */
+    private void near(@Nullable ServerPlayer target, double much) {
+        double d = target == null ? 9 : target.position().subtract(position()).horizontalDistance(), want = 0.45 + 0.45 * size();
+        if (d > want) step(Math.min(much, d - want));
+        else if (d < want * 0.6) step(-0.12);
+        else halt();
+    }
+
     private void rest(int ticks) {
         enter(State.HUNT);
         attackIn = ticks;
@@ -420,7 +427,7 @@ public class Molt extends Walker {
         }
         if (d > near * 0.7) go(target.position(), d > 9 ? SPEED[stage] + 1 : SPEED[stage], 13 - 2 * stage);
         else {
-            halt();
+            near(target, 0);
             face(target.position(), 12);
         }
         if (tickCount % (7 + 2 * stage) == 0 && getDeltaMovement().horizontalDistanceSqr() > 0.002) sound(position(), ModSounds.MOLT_STEP.get(), 0.7f + 0.5f * k, 1.35f - 0.2f * k);

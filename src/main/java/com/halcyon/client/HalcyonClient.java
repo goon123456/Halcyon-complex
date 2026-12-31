@@ -83,6 +83,8 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModEntities.PAUNCH.get(), PaunchRenderer::new);
             e.registerEntityRenderer(ModEntities.CUD.get(), CudRenderer::new);
+            e.registerEntityRenderer(ModEntities.LITTER.get(), LitterRenderer::new);
+            e.registerEntityRenderer(ModEntities.DOG.get(), LitterRenderer.OnTheirOwn::new);
             e.registerEntityRenderer(ModEntities.MOLT.get(), MoltRenderer::new);
             e.registerEntityRenderer(ModEntities.HUSK.get(), MoltRenderer.Skins::new);
             e.registerEntityRenderer(ModEntities.WARD.get(), WardRenderer::new);

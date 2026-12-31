@@ -117,6 +117,13 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.LongMan>> LONG_MAN = ENTITIES.register("long_man",
             () -> EntityType.Builder.of(com.halcyon.entity.LongMan::new, MobCategory.MONSTER)
                     .sized(0.9f, 0.9f).eyeHeight(0.55f).fireImmune().clientTrackingRange(8).updateInterval(1).build("long_man"));
+    /** Every dog of the kennels, and one of them. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Litter>> LITTER = ENTITIES.register("litter",
+            () -> EntityType.Builder.of(com.halcyon.entity.Litter::new, MobCategory.MONSTER)
+                    .sized(2.0f, 2.9f).fireImmune().clientTrackingRange(8).updateInterval(1).build("litter"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Dog>> DOG = ENTITIES.register("dog",
+            () -> EntityType.Builder.of(com.halcyon.entity.Dog::new, MobCategory.MONSTER)
+                    .sized(0.75f, 0.95f).clientTrackingRange(8).updateInterval(1).build("dog"));
     /** What outgrows its skin, and the skins. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Molt>> MOLT = ENTITIES.register("molt",
             () -> EntityType.Builder.of(com.halcyon.entity.Molt::new, MobCategory.MONSTER)

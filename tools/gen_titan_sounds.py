@@ -60,6 +60,35 @@ if "molt" in WHICH:
     out("molt.peel", "Skin comes away", *((room(mix(tear(.8,200+50*i,90)*1.0*env(.8,.15,.3), wet(.8,300,14)*.6), .1), .85) for i in range(3)))
     out("molt.husk", "An empty skin crumples", *((room(mix(bp(noise(.8),700,7000)*env(.8,.05,.6)*(.3+.7*np.abs(smooth(.8,40)))*.9, tear(.5,420+80*i,200)*.35, at(thud(120,.15,30)*.5,.25)), .1), .7) for i in range(3)))
     out("molt.death", "There is nothing more in it", (room(mix(man(3.0,95,[-.1,.6,.3,.0,-.5,-1.4],0,1.4)*1.3, at(man(2.4,48,[0,.1,-.4,-1.2],2,1.2)*1.0,.6), at(thud(38,1.0,6)*2.6,2.7), at(splat(.9,100)*1.5,2.7), at(wet(1.8,130,30)*.9,2.8)), .3, 2.0), .98, 6))
+def bark(f=300, s=.26, rough=.8):
+    """One bark: a voice that jumps up and falls, torn at the edges, through a long mouth."""
+    t = T(s); p = f*(1+.55*np.sin(np.pi*np.clip(t/s*1.25,0,1))**1.3-.25*t/s); ph = 2*np.pi*np.cumsum(p*(1+.05*noise(s)*rough))/SR; v = sum(np.sin(ph*k+k)*k**-.8 for k in range(1,14)); v = v*(1+.6*rough*np.sin(ph*.5)); e = env(s,.018,s*.72)
+    return (bp(v,420,1250)*1.0+bp(v,1500,3000)*.55+v*.08+bp(noise(s),700,4200)*.55*rough)*e*.55
+def snarl(s=1.0, f=62):
+    t = T(s); p = f*(1+.18*smooth(s,5)); ph = 2*np.pi*np.cumsum(p)/SR; g = np.maximum(np.sin(ph),0)**3; return (bp(g*noise(s),220,1500)*2.6+bp(g*noise(s),1700,4200)*1.0+np.sin(ph)*.25)*env(s,s*.25,s*.35)
+def whine(s=.7, f=900): t = T(s); p = f*(1+.25*np.sin(np.pi*t/s)-.35*t/s+.02*np.sin(2*np.pi*7*t)); ph = 2*np.pi*np.cumsum(p)/SR; return (np.sin(ph)+.35*np.sin(2*ph)+.12*noise(s))*env(s,.05,s*.5)*.5
+def blow(s, trill=28): t = T(s); p = 2650*(1+.022*np.sin(2*np.pi*trill*t)); ph = 2*np.pi*np.cumsum(p)/SR; return (np.sin(ph)*.7+np.sin(ph*1.012)*.4+bp(noise(s),2000,6500)*.35)*(.55+.45*np.sin(2*np.pi*trill*t))*env(s,.03,.08)
+def packs(s, n, big=1.): return mix(np.zeros(len(T(s))), *(at(bark(rng.uniform(170,420)*big, rng.uniform(.16,.34), rng.uniform(.5,1.1))*rng.uniform(.4,1), rng.uniform(0,s-.35)) for _ in range(n)))
+if "litter" in WHICH:
+    out("litter.breathe", "Many dogs pant at once", *((room(mix(*(at(bp(noise(.22),600,3200)*env(.22,.08,.1)*rng.uniform(.15,.5), rng.uniform(0,2.0)) for _ in range(26)), at(lp(man(1.4,86+8*i,[0,-.15,-.4],1,1),1000)*.35,.4), snarl(2.0,48)*.35), .14), .6) for i in range(3)))
+    out("litter.growl", "A great many dogs growl", *((room(mix(snarl(1.9,44+6*i)*1.2, at(snarl(1.5,71+5*i)*.8,.15), at(snarl(1.3,93)*.6,.4), wet(1.8,200,10)*.2), .2, 1.2), .9) for i in range(3)))
+    out("litter.bark", "All of its heads bark", *((room(mix(packs(1.3,9,.62)*1.2, bark(120+15*i,.45,1.2)*1.6, thud(60,.3,12)*.7), .26, 1.5), .96) for i in range(3)))
+    out("litter.bite", "Jaws snap shut", *((room(mix(bark(150,.2,1.2)*.8, *(at(mix(thud(rng.uniform(170,260),.08,50)*1.3, ring(rng.uniform(900,1700),.05,80,1.2)*.6, splat(.18,300)*.5), .12+.06*k) for k in range(4+i))), .14), .92) for i in range(3)))
+    out("litter.leap", "Something enormous jumps", (room(mix(packs(.8,5,.6)*.9, bp(noise(.9),120,1200)*env(.9,.3,.4)*.8, at(thud(44,.7,8)*2.2,.62), at(splat(.4,150)*.8,.64)), .22, 1.3), .96))
+    out("litter.land", "It comes down", (room(mix(thud(38,.9,7)*2.8, bp(noise(.6),200,3500)*np.exp(-T(.6)*9), at(packs(.7,4,.7)*.6,.05)), .24, 1.3), .96))
+    out("litter.shake", "It shakes itself, and some of them do not hold", (room(mix(*(at(mix(bp(noise(.13),300,2800)*env(.13,.03,.08), splat(.13,260)*.6), .15+.115*k) for k in range(14)), *(at(tear(.5,rng.uniform(140,260),70)*.7, rng.uniform(.5,1.5)) for _ in range(5)), *(at(whine(.5,rng.uniform(700,1100))*.4, rng.uniform(.6,1.6)) for _ in range(4))), .18, 1.2), .94))
+    out("litter.whistle", "Somebody blows a whistle inside it", (room(mix(at(blow(.16),.0), at(blow(.16),.28), at(blow(1.0)*1.1,.56), at(bp(noise(.5),300,2500)*env(.5,.2,.2)*.3,1.6)), .22, 1.8, 9000), .85))
+    out("litter.rip", "One of them tears loose", *((room(mix(tear(.7,170+30*i,70)*1.1*env(.7,.02,.4), at(whine(.6,820+90*i)*.7,.12), at(splat(.4,170)*1.1,.3), at(bark(330,.2)*.8,.62)), .16), .92) for i in range(3)))
+    out("litter.step", "Something heavy walks on claws", *((room(mix(thud(58+7*i,.3,14)*1.6, *(at(ring(rng.uniform(1500,2600),.03,120,.9)*.35, .01+.012*k) for k in range(4)), at(wet(.3,180,6)*.2,.03)), .16), .75) for i in range(4)))
+    out("litter.hurt", "Many dogs yelp", *((room(mix(*(at(whine(rng.uniform(.3,.6),rng.uniform(520,1000))*.7, rng.uniform(0,.25)) for _ in range(5)), snarl(.8,70)*.8, splat(.4,210)*.6), .2, 1.2), .92) for i in range(3)))
+    out("litter.man", "A man cries out inside it", *((room(mix(lp(man(1.1,150+30*i,[-.2,.7,.4,-.7],0,1.4),3200)*1.3, splat(.4,240)*.6), .24, 1.3), .93) for i in range(3)))
+    out("litter.silent", "Nobody tells them what to do any more", (room(mix(lp(man(2.0,170,[-.1,.7,.5,.1,-.9],0,1.5),3400)*1.3, at(blow(.9,17)*.35,.9), at(packs(2.2,24,.8)*1.3,1.7), at(snarl(2.0,52)*1.1,1.8)), .28, 1.8), .98, 5))
+    out("litter.rage", "They are tearing each other apart", *((room(mix(packs(2.2,20,.75)*1.1, snarl(2.0,57+7*i)*1.0, *(at(tear(.4,rng.uniform(150,260),70)*.7, rng.uniform(.1,1.7)) for _ in range(4)), *(at(whine(.5,rng.uniform(600,1000))*.5, rng.uniform(.1,1.6)) for _ in range(3)), wet(2.0,190,20)*.4), .22, 1.3), .95) for i in range(2)))
+    out("litter.death", "The last of them stops", (room(mix(*(at(whine(1.4,rng.uniform(420,760))*.6, rng.uniform(0,.8)) for _ in range(7)), snarl(1.8,46)*1.0, at(thud(38,1.0,6)*2.8,1.4), at(splat(.8,120)*1.3,1.42), at(whine(1.2,620)*.35,2.9)), .3, 2.0), .98, 5))
+    out("dog.bark", "A dog barks", *((room(mix(bark(290+45*i,.24,.9)*1.2, at(bark(310+40*i,.2,.9)*.9,.33) if i%2 else np.zeros(9)), .14), .85) for i in range(4)))
+    out("dog.growl", "A dog growls", *((room(mix(snarl(1.1,78+12*i)), .1), .7) for i in range(3)))
+    out("dog.hurt", "A dog yelps", *((room(mix(whine(.42,980+110*i)*1.1, splat(.25,280)*.5), .12), .85) for i in range(3)))
+    out("dog.bite", "Teeth go in", *((room(mix(thud(210+20*i,.07,55)*1.1, splat(.25,300+40*i)*.8, snarl(.4,90)*.7, ring(1200,.05,90,1)*.4), .1), .85) for i in range(3)))
 exec(open(os.path.join(D, "gen_titan_sounds_more.py")).read()) if os.path.exists(os.path.join(D, "gen_titan_sounds_more.py")) else None
 f = os.path.join(R, "sounds.json"); j = json.load(open(f)); f2 = os.path.join(R, "lang/en_us.json"); l = json.load(open(f2))
 f3 = os.path.join(D, "../src/main/java/com/halcyon/registry/ModSounds.java"); code = open(f3).read()

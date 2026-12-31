@@ -209,6 +209,8 @@ public class Halcyon {
         com.halcyon.mixin.RangedAttributeMixin most = (com.halcyon.mixin.RangedAttributeMixin) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value();
         if (((net.minecraft.world.entity.ai.attributes.RangedAttribute) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()).getMaxValue() < 20000) most.halcyon$setMaxValue(20000); // it stops at 1024
         event.put(ModEntities.PAUNCH.get(), com.halcyon.entity.Paunch.createAttributes().build());
+        event.put(ModEntities.LITTER.get(), com.halcyon.entity.Litter.createAttributes().build());
+        event.put(ModEntities.DOG.get(), com.halcyon.entity.Dog.createAttributes().build());
         event.put(ModEntities.MOLT.get(), com.halcyon.entity.Molt.createAttributes().build());
         event.put(ModEntities.HUSK.get(), com.halcyon.entity.Husk.createAttributes().build());
         event.put(ModEntities.WARD.get(), com.halcyon.entity.Ward.createAttributes().build());
