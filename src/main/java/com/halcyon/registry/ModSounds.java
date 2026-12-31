@@ -243,6 +243,29 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FROST_FREEZE = register("frost.freeze");
     public static final DeferredHolder<SoundEvent, SoundEvent> FROST_SHATTER = register("frost.shatter");
 
+    // ---- the Weaver, what it leaves in people and how that comes out again, by tools/gen_weaver_sounds.py
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_GROWL = register("weaver.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_STEP = register("weaver.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_STRIKE = register("weaver.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_HURT = register("weaver.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_DEATH = register("weaver.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_SPIT = register("weaver.spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_WRAP = register("weaver.wrap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_LAY = register("weaver.lay");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_DROP = register("weaver.drop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVERLING_CHITTER = register("weaverling.chitter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVERLING_HURT = register("weaverling.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WEAVERLING_DEATH = register("weaverling.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGGS_SQUIRM = register("eggs.squirm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EGGS_HATCH = register("eggs.hatch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_CUT = register("surgery.cut");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_PULL = register("surgery.pull");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_SLIP = register("surgery.slip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_STAPLE = register("surgery.staple");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_BEEP = register("surgery.beep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_FLAT = register("surgery.flat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SILK_TEAR = register("silk.tear");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));
     }

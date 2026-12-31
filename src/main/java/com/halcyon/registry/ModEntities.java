@@ -113,5 +113,24 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.halcyon.entity.Lodger::new, MobCategory.MONSTER)
                     .sized(0.8f, 1.85f).eyeHeight(1.6f).noSave().clientTrackingRange(8).updateInterval(1).build("lodger"));
 
+    /** Low and wide. Its legs reach a good way past this, and through walls. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Weaver>> WEAVER = ENTITIES.register("weaver",
+            () -> EntityType.Builder.of(com.halcyon.entity.Weaver::new, MobCategory.MONSTER)
+                    .sized(0.95f, 1.5f).eyeHeight(1.05f).clientTrackingRange(8).updateInterval(1).build("weaver"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Weaverling>> WEAVERLING = ENTITIES.register("weaverling",
+            () -> EntityType.Builder.of(com.halcyon.entity.Weaverling::new, MobCategory.MONSTER)
+                    .sized(0.5f, 0.4f).eyeHeight(0.25f).clientTrackingRange(6).updateInterval(2).build("weaverling"));
+
+    /** Silk with somebody in it. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Cocoon>> COCOON = ENTITIES.register("cocoon",
+            () -> EntityType.Builder.<com.halcyon.entity.Cocoon>of(com.halcyon.entity.Cocoon::new, MobCategory.MISC)
+                    .sized(0.7f, 0.4f).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1).build("cocoon"));
+
+    /** Somebody on a table who is being cut open. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Surgery>> SURGERY = ENTITIES.register("surgery",
+            () -> EntityType.Builder.<com.halcyon.entity.Surgery>of(com.halcyon.entity.Surgery::new, MobCategory.MISC)
+                    .sized(0.7f, 0.4f).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1).build("surgery"));
+
     private ModEntities() {}
 }

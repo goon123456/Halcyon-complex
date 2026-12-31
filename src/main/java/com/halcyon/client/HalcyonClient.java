@@ -68,6 +68,11 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.VENT_RAT.get(), RatRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.OUTGROWTH.get(), OutgrowthRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.FROST.get(), FrostRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.WEAVER.get(), WeaverRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.WEAVERLING.get(), WeaverlingRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.COCOON.get(), BoundRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SURGERY.get(), BoundRenderer::new));
+        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) SurgeryView::reload));
         modBus.addListener(Lump::onLayers);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
@@ -124,6 +129,15 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(LodgerView::onPlayer);
         NeoForge.EVENT_BUS.addListener(LodgerView::onName);
         NeoForge.EVENT_BUS.addListener(LodgerView::onGui);
+        NeoForge.EVENT_BUS.addListener(SurgeryView::onTick);
+        NeoForge.EVENT_BUS.addListener(SurgeryView::onHand);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, SurgeryView::onMouse);
+        NeoForge.EVENT_BUS.addListener(SurgeryView::onInput);
+        NeoForge.EVENT_BUS.addListener(SurgeryView::onFov);
+        NeoForge.EVENT_BUS.addListener(SurgeryView::onLayer);
+        NeoForge.EVENT_BUS.addListener(SurgeryView::onPlayer);
+        NeoForge.EVENT_BUS.addListener(SurgeryView::onName);
+        NeoForge.EVENT_BUS.addListener(SurgeryView::onGui);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onTick);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onHand);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onCamera);

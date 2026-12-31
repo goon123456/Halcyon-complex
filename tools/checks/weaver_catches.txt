@@ -1,0 +1,90 @@
+# Caught by the Weaver, wrapped, given eggs, left on the floor, and loose again. Then the eggs hatch. Seen from outside and from within.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+gamemode survival
+play off
+tp @s 8.5 200 2 0 5
+friend 8 0
+summon halcyon:weaver 8.5 200 9.5 {Rotation:[180f,0f]}
+track 40
+until INHALE 200
+wait 6
+shot wc_spit
+until HELD 100
+wait 4
+view back
+wait 3
+shot wc_webbed
+view first
+until SNATCH 200
+until HOLD 60
+wait 10
+shot wc_hold
+view back
+until KILL 200
+wait 30
+shot wc_wrap1
+wait 20
+shot wc_wrap2
+view first
+wait 20
+shot wc_stung
+view front
+wait 12
+shot wc_stung2
+view first
+until EGGS 100
+wait 8
+log
+wait 24
+shot wc_floor
+view back
+wait 4
+shot wc_floor2
+view first
+play right
+until FREE 300
+play off
+wait 5
+log
+shot wc_free
+kill @e[type=halcyon:weaver]
+wait 30
+view back
+wait 10
+shot wc_belly
+view first
+halcyon eggs 4
+until ENDING14 200
+shot wc_hatch1
+until ENDING70 200
+shot wc_hatch2
+until ENDING97 200
+shot wc_hatch3
+until ENDING116 200
+shot wc_hatch4
+until ENDING140 200
+shot wc_hatch5
+until ENDING175 200
+shot wc_hatch6
+log
+wait 60
+shot wc_dead
+quit

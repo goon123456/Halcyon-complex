@@ -121,7 +121,7 @@ public final class ButcherAnimator {
         }
         // It is taller than a mine tunnel, so it goes through one bent over.
         BlockPos over = BlockPos.containing(b.getX(), b.getY() + 2.2, b.getZ());
-        boolean low = (b instanceof Nocturnal || b.tearing() == null && state != State.REVEAL && state != State.DRESS && state != State.REST) && !dead && state != State.KILL && !b.level().getBlockState(over).getCollisionShape(b.level(), over).isEmpty();
+        boolean low = (b instanceof Nocturnal || b.tearing() == null && !(b instanceof com.halcyon.entity.Weaver) && state != State.REVEAL && state != State.DRESS && state != State.REST) && !dead && state != State.KILL && !b.level().getBlockState(over).getCollisionShape(b.level(), over).isEmpty();
         stoop += ((low ? 1 : 0) - stoop) * (1 - (float) Math.exp(-dt * 0.25f));
         if (stoop > 0.01f) {
             pose.turn("spine", 22 * stoop, 0, 0);

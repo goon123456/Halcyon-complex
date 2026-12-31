@@ -64,6 +64,10 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> VENT_RAT_EGG = ITEMS.register("vent_rat_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.VENT_RAT, 0x3A2E26, 0xC98672, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> WEAVER_EGG = ITEMS.register("weaver_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.WEAVER, 0x8F7A6A, 0xD9D2BE, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> WEAVERLING_EGG = ITEMS.register("weaverling_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.WEAVERLING, 0xC4A06A, 0x3A1512, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> LODGER_EGG = ITEMS.register("lodger_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.LODGER, 0xB59F90, 0x6B1513, new Item.Properties()));
 
@@ -86,6 +90,8 @@ public final class ModItems {
             event.accept(VENT_RAT_EGG);
             event.accept(FROST_EGG);
             event.accept(LODGER_EGG);
+            event.accept(WEAVER_EGG);
+            event.accept(WEAVERLING_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
