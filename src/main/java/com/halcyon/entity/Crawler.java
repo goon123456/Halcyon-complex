@@ -41,7 +41,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * What the Brood Mother has. It has no eyes and four hands. It jumps at people and holds on, and it gets into anybody that is lying
  * about, where it stops being one and starts being three.
  */
-public class Crawler extends Monster {
+public class Crawler extends Prowler {
     public enum State { HATCH, ROAM, HUNT, LEAP, LATCH, SEEK, BURROW }
 
     public static final byte EVENT_FLINCH = 74;
@@ -70,7 +70,7 @@ public class Crawler extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 12).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 2.5)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 15).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 2.5)
                 .add(Attributes.FOLLOW_RANGE, 32).add(Attributes.STEP_HEIGHT, 1).add(Attributes.SAFE_FALL_DISTANCE, 16);
     }
 
@@ -376,7 +376,7 @@ public class Crawler extends Monster {
         if (grip <= 0) {
             playSound(ModSounds.CRAWLER_HURT.get(), 1, 1);
             back(p.getViewVector(1));
-            hurt(damageSources().playerAttack(p), 5);
+            hurt(damageSources().playerAttack(p), 6);
             return;
         }
         grip = Math.min(GRIP, grip + 0.05f);

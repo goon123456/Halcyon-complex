@@ -63,7 +63,7 @@ public class BroodMother extends Butcher {
     private static final int[] BIRTHS = {21, 31, 41};
     private static final double CALL_REACH = 9;
     /** This much hurt before the first of them has heard her stops the call. */
-    private static final float CHOKES = 26;
+    private static final float CHOKES = 34;
     private static final int[] HEARD = {30, 44, 55};
 
     private static final EntityDataAccessor<Boolean> FULL = SynchedEntityData.defineId(BroodMother.class, EntityDataSerializers.BOOLEAN);
@@ -85,7 +85,7 @@ public class BroodMother extends Butcher {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 420).add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.ATTACK_DAMAGE, 7)
+                .add(Attributes.MAX_HEALTH, 545).add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.ATTACK_DAMAGE, 7)
                 .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.SAFE_FALL_DISTANCE, 24);
     }
@@ -180,10 +180,6 @@ public class BroodMother extends Butcher {
     @Override
     public void tick() {
         if (!level().isClientSide && !begun) settle();
-        if (!level().isClientSide && home == null) {
-            home = blockPosition();
-            homeYaw = getYRot();
-        }
         super.tick();
         for (BroodPart part : parts) {
             Vec3 old = part.position(), at = bellyAt();
