@@ -1,0 +1,7 @@
+{
+  "type": "halcyon:ruin",
+  "biomes": "#halcyon:has_ruin",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

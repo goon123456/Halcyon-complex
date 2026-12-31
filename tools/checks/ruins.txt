@@ -1,0 +1,10 @@
+# The small ruins above ground: all of them drawn many times (RUIN 0 things wrong), then each stood on flat grass, seen from above and from the ground.
+wait 60
+gamerule doMobSpawning false
+halcyon ruin test 200
+time set 6000
+weather clear
+gamemode creative @s
+halcyon ruin near 10
+wait 100
+quit

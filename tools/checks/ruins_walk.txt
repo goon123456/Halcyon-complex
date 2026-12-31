@@ -1,0 +1,54 @@
+# By hand: down the ladder of the shaft (y 188 at its foot), through the duct to the box at its end, and the compass of the truck, whose needle points at the facility and not at the spawn
+wait 60
+gamerule doMobSpawning false
+time set 6000
+weather clear
+effect give @s night_vision 1000 0 true
+gamemode spectator @s
+tp @s 8.5 200.0 -20.5 0 0
+wait 20
+fill -16 184 -18 30 198 18 dirt
+fill -24 199 -30 40 199 40 stone
+fill -24 199 -30 40 199 40 grass_block
+wait 5
+halcyon ruin shaft
+wait 20
+tp @s 9.5 200 -11.5 0 0
+wait 5
+gamemode survival @s
+wait 20
+key forward on
+wait 9
+key forward off
+wait 90
+where ladder
+shot w_ladder
+tp @s 10.5 188 -5.5 0 20
+wait 20
+key forward on
+wait 260
+key forward off
+where duct_end
+shot w_duct_end
+gamemode spectator @s
+tp @s 8.5 200.0 -20.5 0 0
+fill -24 200 -30 40 206 40 air
+fill -24 199 -30 40 199 40 stone
+wait 5
+halcyon ruin truck
+wait 20
+item replace entity @s hotbar.0 from block 7 202 -8 container.13
+item replace entity @s hotbar.0 from block 11 200 -8 container.13
+slot 0
+wait 60
+shot w_compass
+gamemode spectator @s
+tp @s 2680.5 78 -6385.5 0 25
+wait 500
+shot w_world_truck
+clear @s
+item replace entity @s hotbar.0 from block 2679 67 -6365 container.13
+item replace entity @s hotbar.0 from block 2683 65 -6365 container.13
+bag
+wait 10
+quit

@@ -89,6 +89,7 @@ public class Halcyon {
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.minecraft.core.registries.Registries.CHUNK_GENERATOR, id("annex"), () -> com.halcyon.facility.AnnexGenerator.CODEC));
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, id("scrap"), () -> com.halcyon.trade.Scrap.InBoxes.CODEC));
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, id("gear"), () -> com.halcyon.trade.Gear.InBoxes.CODEC));
+        com.halcyon.facility.RuinStructure.init(); // before the next two, which it adds to
         com.halcyon.facility.SurfaceStructure.TYPES.register(modBus);
         com.halcyon.facility.SurfaceStructure.PIECES.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
