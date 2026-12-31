@@ -126,7 +126,8 @@ public final class Fits {
         Fit now = fit(player);
         if (!player.isAlive()) return;
         if (com.halcyon.lift.Escape.watching(player)) {
-            stop(player);
+            if (!com.halcyon.lift.Escape.coughs(player)) stop(player);
+            else if (now != Fit.NONE) act(player, now, (int) time(player, 0));
             return;
         }
         if (now != Fit.NONE) {

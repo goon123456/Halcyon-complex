@@ -481,7 +481,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_LAND = register("airdrop.land");
     public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_PRY = register("airdrop.pry");
     public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_LID = register("airdrop.lid");
-    public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_KNOCK = register("airdrop.knock");
     public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_TAKE = register("airdrop.take");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_BREATH = register("proctor.breath");

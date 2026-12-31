@@ -73,9 +73,9 @@ public final class Infection {
         return player.isCreative() || player.isSpectator();
     }
 
-    /** Whom nothing hunts: those, whoever is down already, and whoever is behind the door of a locker. */
+    /** Whom nothing hunts: those, whoever is down already, whoever is behind the door of a locker, and whoever is out of the building above ground. */
     public static boolean spared(Player player) {
-        return immune(player) || com.halcyon.hunt.Down.is(player) || com.halcyon.entity.Hideout.hides(player);
+        return immune(player) || com.halcyon.facility.Indoors.out(player) || com.halcyon.hunt.Down.is(player) || com.halcyon.entity.Hideout.hides(player);
     }
 
     private static void sync(ServerPlayer player) {
@@ -100,7 +100,8 @@ public final class Infection {
     }
 
     /** The player is gone. Something that remembers them stands up in the same place. */
-    public static void turn(ServerPlayer player) {
+    @javax.annotation.Nullable
+    public static Outgrowth turn(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Fits.stop(player);
         com.halcyon.entity.Hideout.leave(player);
@@ -113,7 +114,10 @@ public final class Infection {
         if (player.isAlive()) { // a totem buys a little time
             set(player, 0.9f);
             if (out != null) out.discard();
-        } else if (out != null) out.comeOut(player);
+            return null;
+        }
+        if (out != null) out.comeOut(player);
+        return out;
     }
 
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {

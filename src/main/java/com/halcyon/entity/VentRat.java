@@ -644,9 +644,18 @@ public class VentRat extends Monster {
 
     // ------------------------------------------------------------------ the rest
 
+    /** Keeps it in the building above ground, if it is in there. */
+    public final com.halcyon.facility.Indoors.Leash leash = new com.halcyon.facility.Indoors.Leash(this);
+
+    @Override
+    public void move(net.minecraft.world.entity.MoverType type, Vec3 by) {
+        super.move(type, level().isClientSide ? by : leash.step(by));
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!level().isClientSide && isAlive()) leash.tick();
         if (level().isClientSide) {
             clientFlinchAge++;
             clientStateAge++;
@@ -721,7 +730,7 @@ public class VentRat extends Monster {
         if (all.size() < 8) return false; // too short to live in
         all.removeIf(c -> {
             double d = c.getCenter().distanceTo(player.position());
-            return d < 9 || d > 40 || Duct.hole(level.getBlockState(c));
+            return d < 9 || d > 40 || Duct.hole(level.getBlockState(c)) || com.halcyon.facility.Indoors.outside(level, c.getCenter()); // none above ground but in the building
         });
         VentRat rat = all.isEmpty() ? null : ModEntities.VENT_RAT.get().create(level);
         if (rat == null) return false;

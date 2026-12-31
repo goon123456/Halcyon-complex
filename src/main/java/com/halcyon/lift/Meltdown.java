@@ -52,6 +52,9 @@ public final class Meltdown {
     private int times;
     private long opens;
     private boolean someoneOut;
+    /** Who runs for the car just now, and who has done so already. */
+    @javax.annotation.Nullable private Rush rush;
+    private final java.util.Set<java.util.UUID> ran = new java.util.HashSet<>();
     private long armed = Long.MIN_VALUE / 2;
 
     Meltdown(Lifts.Shaft shaft) {
@@ -80,6 +83,8 @@ public final class Meltdown {
         blast = -1;
         quake = 30;
         someoneOut = false;
+        rush = null;
+        ran.clear();
         Lifts.get(server).setDirty();
         Ruin.blackout(server, shaft.id, shaft.epoch);
         for (ServerPlayer player : below(server)) {
@@ -118,6 +123,23 @@ public final class Meltdown {
         lifts.setDirty();
         List<ServerPlayer> below = below(server);
         if (left >= 0) {
+            Lift here = shaft.end(server, shaft.at);
+            if (rush != null) { // the clock waits for them
+                if (rush.tick()) return;
+                rush = null;
+            }
+            if (shaft.phase == Lifts.Phase.IDLE && shaft.below() && here != null) {
+                if (left % 2 == 0 && (rush = Rush.begin(here, below, ran, left)) != null) {
+                    shaft.boarding.forEach(Boarding::stop);
+                    shaft.boarding.clear();
+                    return;
+                }
+                List<ServerPlayer> aboard = Lifts.players(here);
+                if (left < total - 40 && !aboard.isEmpty() && here.door() != null && here.door().opening() && !here.door().moving() && below.stream().allMatch(p -> aboard.contains(p) && in(here, p))) { // nobody is left to wait for
+                    shaft.want = Lifts.NONE;
+                    lifts.send(server, shaft, Lifts.TOP);
+                }
+            }
             int core = Underground.FLOORS - 1; // the car comes down for whoever set it off, if nobody is using it
             if (left % 40 == 0 && shaft.phase == Lifts.Phase.IDLE && shaft.at != core && shaft.end(server, shaft.at) != null && Lifts.players(shaft.end(server, shaft.at)).isEmpty()
                     && below.stream().anyMatch(p -> Lift.index(p.level()) == core)) lifts.send(server, shaft, core);
@@ -187,7 +209,7 @@ public final class Meltdown {
     void out(MinecraftServer server, List<ServerPlayer> players) {
         if (!running() || players.isEmpty()) return;
         someoneOut = true;
-        for (ServerPlayer player : players) Escape.remember(player, shaft.id);
+        for (ServerPlayer player : players) if (player.isAlive()) Escape.remember(player, shaft.id);
         Escape.morning(server);
     }
 

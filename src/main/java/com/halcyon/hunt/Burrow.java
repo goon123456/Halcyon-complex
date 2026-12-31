@@ -114,6 +114,7 @@ public final class Burrow {
             rat.moveTo(level.noCollision(rat, rat.getDimensions(rat.getPose()).makeBoundingBox(to)) ? to.x : player.getX(), player.getY() + (player.getBbHeight() > 1 ? 0.9 : 0.1), level.noCollision(rat, rat.getDimensions(rat.getPose()).makeBoundingBox(to)) ? to.z : player.getZ(), player.getYRot(), 0);
             level.addFreshEntity(rat);
             rat.thrown(ahead);
+            rat.leash.born(30);
             if (dug) rat.hurt(level.damageSources().playerAttack(player), 3);
         }
         if (!dug) Infection.add(player, 0.08f); // with the rest of it, enough to take hold. Dug out in time it is not

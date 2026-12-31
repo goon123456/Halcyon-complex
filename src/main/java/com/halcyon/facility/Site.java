@@ -10,18 +10,17 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
 
-/** A facility above ground, by the number of its lift: the yard, the building, and what goes about in them. */
+/** A facility above ground, by the number of its lift: the yard, the building, and what goes about in there. */
 record Site(ServerLevel level, int id, BlockPos corner) implements Annex.Zone {
     /** A height no site is asked about: a place there counts by where it is on the map alone. */
     static final int ANY = Integer.MIN_VALUE;
 
-    /** Which way they are likely to come from, and what kind of place it is. */
+    /** Where they come from, and what kind of place it is. All of it is in the building: none of them is ever out of it. */
     private static final Object[][] FROM = {
-            {"yard", 20, 0, 40}, {"yard", 104, 0, 40}, {"yard", 30, 0, 20}, {"yard", 90, 0, 14}, {"yard", 112, 0, 82}, {"yard", 40, 0, 101}, {"yard", 80, 0, 101}, {"yard", 24, 0, 74}, {"yard", 60, 0, 100},
             {"rooms", 37, 0, 52}, {"rooms", 82, 0, 53}, {"rooms", 32, 0, 64}, {"rooms", 88, 0, 64}, {"rooms", 46, 0, 89}, {"rooms", 90, 0, 74}, {"rooms", 38, 7, 64}, {"rooms", 86, 7, 64}, {"rooms", 38, 7, 86}, {"rooms", 78, 7, 56}, {"rooms", 47, 7, 72},
             {"deep", 52, 0, 64}, {"deep", 68, 0, 64}, {"deep", 58, 0, 70}, {"deep", 60, 7, 70}, {"deep", 60, 7, 78}, {"deep", 80, 0, 73}};
-    private static final List<Supplier<? extends EntityType<? extends Mob>>> DAY = List.of(ModEntities.INKHOUND, ModEntities.GUISE), NIGHT = List.of(ModEntities.ECHO, ModEntities.ECHO, ModEntities.INKHOUND, ModEntities.NOCTURNAL),
-            ROOMS = List.of(ModEntities.ROSEMAW, ModEntities.VIPER, ModEntities.GUISE, ModEntities.MOTH), DEEP = List.of(ModEntities.NOCTURNAL, ModEntities.INKHOUND, ModEntities.MOTH, ModEntities.REEF);
+    private static final List<Supplier<? extends EntityType<? extends Mob>>> ROOMS = List.of(ModEntities.ROSEMAW, ModEntities.VIPER, ModEntities.GUISE, ModEntities.MOTH, ModEntities.INKHOUND),
+            DEEP = List.of(ModEntities.NOCTURNAL, ModEntities.INKHOUND, ModEntities.MOTH, ModEntities.REEF, ModEntities.ECHO);
 
     Surface.Plan plan() { return Surface.plan(level.getSeed(), corner); }
 
@@ -53,7 +52,7 @@ record Site(ServerLevel level, int id, BlockPos corner) implements Annex.Zone {
     @Override public boolean safe(BlockPos at) { return false; }
 
     @Override public EntityType<? extends Mob> kind(Residents.Spot spot) {
-        List<Supplier<? extends EntityType<? extends Mob>>> all = switch (spot.room()) { case "rooms" -> ROOMS; case "deep" -> DEEP; default -> level.isDay() ? DAY : NIGHT; };
+        List<Supplier<? extends EntityType<? extends Mob>>> all = spot.room().equals("deep") ? DEEP : ROOMS;
         return all.get(level.random.nextInt(all.size())).get();
     }
 }

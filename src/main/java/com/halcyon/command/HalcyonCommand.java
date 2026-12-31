@@ -65,10 +65,10 @@ public final class HalcyonCommand {
         return graft;
     }
 
-    /** /halcyon airdrop [wet]: a plane, now, and the crate where it might come down by itself. /halcyon airdrop here [wet]: some way ahead. /halcyon airdrop loot N: what that many of them hold. */
+    /** /halcyon airdrop: a plane, now, and the crate where it might come down by itself. /halcyon airdrop here: some way ahead. /halcyon airdrop loot N: what that many of them hold. */
     private static LiteralArgumentBuilder<CommandSourceStack> airdrop() {
-        return Commands.literal("airdrop").executes(c -> airdrop(c.getSource(), false, false)).then(Commands.literal("wet").executes(c -> airdrop(c.getSource(), false, true)))
-                .then(Commands.literal("here").executes(c -> airdrop(c.getSource(), true, false)).then(Commands.literal("wet").executes(c -> airdrop(c.getSource(), true, true))))
+        return Commands.literal("airdrop").executes(c -> airdrop(c.getSource(), false))
+                .then(Commands.literal("here").executes(c -> airdrop(c.getSource(), true)))
                 .then(Commands.literal("loot").then(Commands.argument("many", IntegerArgumentType.integer(1, 10000)).executes(c -> {
                     int many = IntegerArgumentType.getInteger(c, "many");
                     java.util.Map<String, Integer> all = new java.util.TreeMap<>();
@@ -84,7 +84,7 @@ public final class HalcyonCommand {
                 })));
     }
 
-    private static int airdrop(CommandSourceStack source, boolean here, boolean wet) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int airdrop(CommandSourceStack source, boolean here) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer p = source.getPlayerOrException();
         net.minecraft.world.phys.Vec3 ahead = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(14));
         BlockPos at = here ? p.serverLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(ahead)) : com.halcyon.facility.Airdrops.spot(p.serverLevel(), p.blockPosition(), 44, 92, false);
@@ -92,7 +92,7 @@ public final class HalcyonCommand {
             source.sendFailure(Component.translatable("commands.halcyon.airdrop.nowhere"));
             return 0;
         }
-        com.halcyon.facility.Airdrops.send(p.serverLevel(), at, wet);
+        com.halcyon.facility.Airdrops.send(p.serverLevel(), at);
         source.sendSuccess(() -> Component.translatable("commands.halcyon.airdrop.sent", at.toShortString()), false);
         return 1;
     }
@@ -131,7 +131,8 @@ public final class HalcyonCommand {
     }
 
     private static int last(CommandSourceStack source, boolean infected) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        com.halcyon.lift.Escape.begin(source.getPlayerOrException(), infected);
+        if (infected) com.halcyon.lift.Turning.begin(source.getPlayerOrException());
+        else com.halcyon.lift.Escape.begin(source.getPlayerOrException().serverLevel().getPlayers(p -> p.isAlive() && !p.isSpectator()));
         return 1;
     }
 

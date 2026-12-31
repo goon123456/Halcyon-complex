@@ -1,0 +1,111 @@
+# The last metres before the reactor goes: two of them get to the room of the lift, are seen from outside as they run in with the hallway coming down behind them, the lift leaves by itself
+# (log: RUSH, PARTING CLAW), somebody too many stands there on the way up, the friend turns and dies (TURNING), what comes out has to be dealt with, and the first player has their sunrise and coughs (ESCAPED).
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+weather clear
+time set 13000
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+where below
+kill @e[type=!player]
+give @s halcyon:flashlight
+item replace entity @s armor.chest with minecraft:diamond_chestplate
+item replace entity @s armor.legs with minecraft:iron_leggings
+effect give @s minecraft:resistance 1000 4 true
+tp @s 8.5 100 -9.5 0 0
+wait 20
+friend 0.6 2
+wait 5
+friend mortal
+friend wear
+effect give @a minecraft:resistance 1000 4 true
+gamemode survival @s
+execute as @a[limit=1,sort=furthest] run halcyon infection 40
+halcyon ending overload 60
+wait 120
+shot run_00_dark
+tick rate 5
+tp @s 8.5 100 -1.0 0 0
+rush 1
+shot run_01
+rush 8
+shot run_08
+rush 16
+shot run_16
+rush 24
+shot run_24
+rush 32
+shot run_32
+rush 40
+shot run_40
+rush 47
+shot run_47
+rush 55
+shot run_55
+rush 62
+shot run_62
+rush 70
+shot run_70
+tick rate 20
+wait 60
+shot run_doors
+ride 6
+shot run_guest_06
+ride 20
+shot run_guest
+turning 4
+shot turn_004
+turning 26
+shot turn_026
+turning 60
+shot turn_060
+turning 90
+shot turn_090
+turning 125
+shot turn_125
+turning 145
+shot turn_145
+wait 20
+shot birth_020
+wait 80
+shot birth_100
+wait 45
+shot birth_145
+wait 80
+log
+shot birth_225
+wait 60
+shot fight_1
+wait 60
+shot fight_2
+wait 60
+shot fight_3
+kill @e[type=halcyon:outgrowth]
+wait 60
+shot fight_over
+wait 220
+where up
+shot up
+wait 60
+tp @s 0.5 200 0.5 180 10
+wait 60
+shot sun_060
+wait 50
+shot sun_110
+wait 20
+shot sun_130
+wait 20
+shot sun_150
+wait 60
+shot sun_after
+log
+quit
