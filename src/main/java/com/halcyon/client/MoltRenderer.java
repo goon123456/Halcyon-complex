@@ -53,7 +53,7 @@ public class MoltRenderer extends EntityRenderer<Molt> {
     @Override
     public void render(Molt e, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
         State state = e.state();
-        if (state == State.HIDDEN) return;
+        if (state == State.HIDDEN && e.deathTime == 0) return;
         boolean large = e.stage() >= 2, dead = e.deathTime > 0;
         HoundMesh mesh = large ? grown : young;
         Mover m = Mover.of(e.clientAnimation, mesh, e.getId());

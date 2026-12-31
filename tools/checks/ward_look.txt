@@ -23,6 +23,7 @@ fill ~-3 200 ~9 ~3 200 ~9 halcyon:ward_bed[facing=north,cell=1]
 fill ~-2 200 ~8 ~-2 200 ~9 air
 fill ~0 200 ~8 ~0 200 ~9 air
 fill ~2 200 ~8 ~2 200 ~9 air
+summon marker ~ ~ ~4 {Tags:['mid']}
 summon halcyon:ward ~ ~ ~8 {Rotation:[180f,0f]}
 wait 30
 watch 3
@@ -69,7 +70,7 @@ wait 12
 shot wl_sew
 wait 60
 log
-tp @s ~ ~ ~-1
+tp @s @e[tag=mid,limit=1]
 until TITAN_HURL 600
 wait 12
 watch 2

@@ -18,6 +18,7 @@ kill @e[type=!player]
 hud off
 kill @e[type=!player]
 gamemode creative @s
+summon marker ~ ~ ~4 {Tags:['mid']}
 summon halcyon:litter ~ ~ ~9 {Rotation:[180f,0f]}
 wait 40
 execute at @e[type=halcyon:litter,limit=1] run tp @s ^1.5 ^0 ^4.5 facing entity @e[type=halcyon:litter,limit=1] eyes
@@ -67,7 +68,7 @@ wait 16
 shot ll_pull
 wait 60
 log
-tp @s ~ ~ ~-9
+tp @s @e[tag=mid,limit=1]
 until TITAN_LEAP 700
 wait 16
 watch 2
