@@ -124,7 +124,6 @@ public class HalcyonClient {
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) CureRenderer::reload));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Gobbets::reload));
-        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Daylight::reload));
         modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get()));
         modBus.addListener(HalcyonClient::onShaders);
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("prompt"), PromptHud::draw));
@@ -223,6 +222,9 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Sickness::onCamera);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Sickness::onHand);
         NeoForge.EVENT_BUS.addListener(Sickness::onTick);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SCAR.get(), FleshRenderer.Closed::new));
+        NeoForge.EVENT_BUS.addListener(FleshRenderer::onTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, FleshRenderer::onStage); // after Lights has said which there are
         NeoForge.EVENT_BUS.addListener(Gobbets::onTick);
         NeoForge.EVENT_BUS.addListener(Gobbets::onStage);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
@@ -260,6 +262,8 @@ public class HalcyonClient {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("flesh"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> InkhoundRenderer.fleshShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("living"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> FleshRenderer.shader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("gel"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> SeeperRenderer.gelShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("velvet"), DefaultVertexFormat.NEW_ENTITY),

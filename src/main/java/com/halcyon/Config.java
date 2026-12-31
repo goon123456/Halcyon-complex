@@ -5,10 +5,11 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Settings that belong to the world and not to the screen. In multiplayer the server's copy counts. */
 public final class Config {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.DoubleValue REACTION_TIME, LOCKDOWN_MINUTES, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE;
+    public static final ModConfigSpec.DoubleValue REACTION_TIME, FLESH_MOVEMENT, LOCKDOWN_MINUTES, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE;
     public static final ModConfigSpec.BooleanValue LIKENESS_TALKS;
     public static final ModConfigSpec.IntValue FLARE_SECONDS;
-    public static final ModConfigSpec.BooleanValue VENT_RATS, LODGERS, SURGEON;
+    public static final ModConfigSpec.BooleanValue VENT_RATS, LODGERS, SURGEON, LIVING_WALLS;
+    public static final ModConfigSpec.DoubleValue HEAL_MINUTES;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -24,6 +25,9 @@ public final class Config {
         LOCKDOWN_MINUTES = b.comment("About how many minutes pass, on floors of the facility that have power, between one blackout or lockdown and the next. 0 turns them off.").defineInRange("lockdownMinutes", 10.0, 0, 120);
         FLARE_SECONDS = b.comment("How many seconds a flare burns.").defineInRange("flareSeconds", 120, 5, 3600);
         SURGEON = b.comment("Whether the Surgeon lives in its operating theatre. It takes an arm, which has to be found and sewn on again.").define("surgeon", true);
+        LIVING_WALLS = b.comment("Whether the walls of the facility turn to living flesh, more of them the deeper the floor.").define("livingWalls", true);
+        FLESH_MOVEMENT = b.comment("How much the living walls move: 1 is all of it, 0 keeps them still. Only what this game shows, so everybody can set their own.").defineInRange("fleshMovement", 1.0, 0, 1);
+        HEAL_MINUTES = b.comment("About how many minutes pass, on the deeper floors, before a hallway heals shut behind somebody. It always opens again. 0 turns it off.").defineInRange("healMinutes", 3.0, 0, 120);
         SPEC = b.build();
     }
 

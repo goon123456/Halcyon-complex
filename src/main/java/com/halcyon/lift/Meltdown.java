@@ -1,6 +1,7 @@
 package com.halcyon.lift;
 
 import com.halcyon.Halcyon;
+import com.halcyon.facility.Klaxons;
 import com.halcyon.facility.Ruin;
 import com.halcyon.facility.Underground;
 import com.halcyon.network.AnnexEndPayload;
@@ -8,7 +9,6 @@ import com.halcyon.network.AnnexEndPayload.Step;
 import com.halcyon.network.LiftPayload;
 import com.halcyon.registry.ModSounds;
 import java.util.List;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -95,8 +95,7 @@ public final class Meltdown {
     }
 
     private void count(ServerPlayer player) {
-        BlockPos way = Ruin.way(player);
-        PacketDistributor.sendToPlayer(player, new AnnexEndPayload(Step.COUNT, left, way == null ? BlockPos.ZERO : way));
+        PacketDistributor.sendToPlayer(player, new AnnexEndPayload(Step.COUNT, left));
     }
 
     private static void sound(ServerPlayer player, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
@@ -121,6 +120,7 @@ public final class Meltdown {
                     && below.stream().anyMatch(p -> Lift.index(p.level()) == core)) lifts.send(server, shaft, core);
             if (left > SOON && someoneOut && below.isEmpty()) left = SOON;
             if (left % 20 == 0 || left == total) below.forEach(this::count);
+            Klaxons.ring(server, shaft.id, shaft.epoch, 2, left < 600);
             float how = 1 - left / (float) Math.max(1, total);
             if (left % 6 == 0) Ruin.crumble(under, below, how);
             if (--quake <= 0) {

@@ -1,0 +1,70 @@
+# What the living walls cost: frame times with them, without them and with them again, and a picture with their movement on.
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+halcyon annex go halls 24
+wait 120
+halcyon annex power
+halcyon annex power
+wait 80
+flesh off
+wait 25
+fps off
+wait 6
+fps off
+wait 6
+fps off
+wait 6
+fps off
+wait 6
+fps off
+wait 6
+fps off
+wait 6
+flesh on
+wait 25
+fps on
+wait 6
+fps on
+wait 6
+fps on
+wait 6
+fps on
+wait 6
+fps on
+wait 6
+fps on
+wait 6
+flesh off
+wait 25
+fps off
+wait 6
+fps off
+wait 6
+fps off
+wait 6
+fps off
+wait 6
+fps off
+wait 6
+fps off
+wait 6
+flesh on
+wait 25
+fps on
+wait 6
+fps on
+wait 6
+fps on
+wait 6
+fps on
+wait 6
+fps on
+wait 6
+fps on
+wait 6
+shot ac_core
+turn 60 10
+wait 20
+shot ac_side
+quit

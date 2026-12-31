@@ -1509,10 +1509,10 @@
       "halcyon:radio_close"
     ]
   },
-  "annex.alarm": {
-    "subtitle": "subtitles.halcyon.annex.alarm",
+  "annex.klaxon": {
+    "subtitle": "subtitles.halcyon.annex.klaxon",
     "sounds": [
-      "halcyon:annex_alarm"
+      "halcyon:annex_klaxon"
     ]
   },
   "annex.rumble": {
@@ -1544,12 +1544,6 @@
     "subtitle": "subtitles.halcyon.annex.turning",
     "sounds": [
       "halcyon:annex_turning"
-    ]
-  },
-  "annex.burst": {
-    "subtitle": "subtitles.halcyon.annex.burst",
-    "sounds": [
-      "halcyon:annex_burst"
     ]
   },
   "blackout": {
@@ -2461,6 +2455,56 @@
       "halcyon:cud_step2",
       "halcyon:cud_step3",
       "halcyon:cud_step4"
+    ]
+  },
+  "alive.breath": {
+    "subtitle": "subtitles.halcyon.alive.breath",
+    "sounds": [
+      {
+        "name": "halcyon:frost_sleep1",
+        "pitch": 0.55,
+        "volume": 1.0
+      },
+      {
+        "name": "halcyon:frost_sleep2",
+        "pitch": 0.55,
+        "volume": 1.0
+      }
+    ]
+  },
+  "alive.wound": {
+    "subtitle": "subtitles.halcyon.alive.wound",
+    "sounds": [
+      {
+        "name": "halcyon:ending_squelch1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "halcyon:ending_squelch2",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "halcyon:ending_squelch3",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "alive.close": {
+    "subtitle": "subtitles.halcyon.alive.close",
+    "sounds": [
+      {
+        "name": "halcyon:gore_stretch",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "halcyon:ending_slough",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
     ]
   },
   "longman.slide": {

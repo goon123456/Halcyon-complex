@@ -143,6 +143,7 @@ public final class ModBlocks {
     public static final DeferredBlock<VentCover> VENT_COVER = block("vent_cover", p -> new VentCover(p, false), metal().noOcclusion());
     public static final DeferredBlock<Lamp> FLUORESCENT_LIGHT = lamp("fluorescent_light", box(0, 0, .3, 1, .15, .7), Lamp.Kind.STEADY, 15), FLICKERING_LIGHT = lamp("flickering_fluorescent_light", box(0, 0, .3, 1, .15, .7), Lamp.Kind.FLICKERING, 14),
             ALARM_LIGHT = lamp("alarm_light", box(.26, 0, .26, .74, .4, .74), Lamp.Kind.ALARM, 9);
+    public static final DeferredBlock<com.halcyon.deco.Klaxon> KLAXON = block("klaxon", p -> new com.halcyon.deco.Klaxon(p, box(.22, 0, .1, .78, .5, .9)), metal().strength(1).noOcclusion().noCollission().lightLevel(s -> s.getValue(com.halcyon.deco.Klaxon.LIT) ? 11 : 0));
     public static final DeferredBlock<Fixture> BROKEN_LIGHT = block("broken_fluorescent_light", p -> new Fixture(p, box(0, 0, .3, 1, .15, .7), true), metal().noOcclusion().noCollission());
 
     // ---- air ducts, and what is fitted to them

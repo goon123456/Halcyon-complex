@@ -68,7 +68,7 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class Lights {
     private static final int MOST = 16, W = 48, H = 40, HEAD = 64 + 16 + 16 + MOST * 48, SIZE = HEAD + W * H * W / 8;
-    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, FLARE = {1, 0.065f, 0.03f}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, VIOLET = {0.75f, 0.35f, 1}, BILE = {0.55f, 1, 0.12f}, SAC = {1, 0.72f, 0.34f}, GUN = {1, 0.74f, 0.42f}, LAMP = {1, 0.93f, 0.78f};
+    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, FLARE = {1, 0.065f, 0.03f}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, AMBER = {1, 0.40f, 0.05f}, VIOLET = {0.75f, 0.35f, 1}, BILE = {0.55f, 1, 0.12f}, SAC = {1, 0.72f, 0.34f}, GUN = {1, 0.74f, 0.42f}, LAMP = {1, 0.93f, 0.78f};
 
     private record Light(Vec3 at, float reach, float r, float g, float b, float size, Vec3 beam, float width, float score) {}
     /** A light that is over at once. It is always drawn once, however slow the game runs. */
@@ -124,7 +124,7 @@ public final class Lights {
     }
 
     private static boolean glowing(BlockState state) {
-        return state.getBlock() instanceof Terminal || state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get()) || shutter(state) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED);
+        return state.getBlock() instanceof Terminal || state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get()) || shutter(state) || state.is(ModBlocks.KLAXON.get()) && state.getValue(com.halcyon.deco.Klaxon.LIT) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED);
     }
 
     /** The red lamp over one that has come down. */
@@ -363,7 +363,8 @@ public final class Lights {
                 float[] colour = switch (state.getValue(Terminal.SCREEN)) { case IDLE -> TEAL; case LOCKED -> RED; case OPEN -> GREEN; };
                 Direction out = state.getBlock() instanceof Terminal.Keypad ? switch (state.getValue(Lamp.FACE)) { case FLOOR -> Direction.UP; case CEILING -> Direction.DOWN; case WALL -> state.getValue(Lamp.FACING); } : Direction.UP;
                 add(middle.add(Vec3.atLowerCornerOf(out.getNormal()).scale(out == Direction.UP ? 0.6 : 0.1)), 4.5f, 0.75f * near, colour, 0.12f);
-            } else if (state.getBlock() instanceof SpecimenTank) add(middle, 5, 0.5f * near, TEAL, 0.25f);
+            } else if (state.is(ModBlocks.KLAXON.get())) add(middle.add(Vec3.atLowerCornerOf(state.getValue(Lamp.FACING).getNormal()).scale(0.3)).add(0, -0.25, 0), 15, 2.6f * near, AMBER, 0.12f);
+            else if (state.getBlock() instanceof SpecimenTank) add(middle, 5, 0.5f * near, TEAL, 0.25f);
             else if (shutter(state)) add(middle.add(0, -0.1, 0), 8, (0.9f + 0.35f * Mth.sin(now * 0.25f)) * near, RED, 0.3f);
             else add(middle.add(0, 0.1, 0), 3.6f, 0.5f * near, WHITE, 0.15f);
         }

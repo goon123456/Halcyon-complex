@@ -380,13 +380,6 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             if (over != null && much > 0.01f) arm(false, wrist, along, up, FOREARM, 1.45f, -much, over);
         }
 
-        /** Puts the origin where the hand ends, +Y the way it points and -Z out of the side that is seen. */
-        void atHand(Vector3f wrist, Vector3f elbow, Vector3f up) {
-            Vector3f along = new Vector3f(wrist).sub(elbow).normalize(), z = new Vector3f(up).sub(new Vector3f(along).mul(up.dot(along))).normalize().negate();
-            basis(wrist, new Vector3f(along).cross(z), along, z);
-            poses.scale(FOREARM, FOREARM, FOREARM);
-        }
-
         private void basis(Vector3f at, Vector3f x, Vector3f y, Vector3f z) {
             poses.translate(at.x, at.y, at.z);
             poses.mulPose(new Matrix4f(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1).getNormalizedRotation(new Quaternionf()));

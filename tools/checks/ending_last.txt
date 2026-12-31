@@ -1,4 +1,4 @@
-# Only the two last scenes, in the open: they got out, and they got out with it. Also how long the way from the reactor is in 6 layouts (RACE in the log).
+# Only the two last scenes, in the open, without a word: they got out, and they got out with it, until they lie on the ground. They get up again after it.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
@@ -11,61 +11,54 @@ wait 40
 halcyon ending free
 wait 12
 shot free_012
-wait 38
-shot free_050
-wait 50
-shot free_100
 wait 60
-shot free_160
-wait 75
-shot free_235
-wait 30
+shot free_072
+wait 38
+shot free_110
+wait 40
 shot free_after
 halcyon ending infected
-wait 60
-shot carrier_060
-wait 38
-shot carrier_098
+wait 50
+shot carrier_050
+wait 50
+shot carrier_100
+wait 25
+shot carrier_125
+wait 25
+shot carrier_150
+wait 20
+shot carrier_170
+wait 16
+shot carrier_186
 wait 14
-shot carrier_112
-wait 14
-shot carrier_126
-wait 14
-shot carrier_140
-wait 15
-shot carrier_155
-wait 13
-shot carrier_168
-wait 10
-shot carrier_178
-wait 5
-shot carrier_183
-wait 5
-shot carrier_188
-wait 6
-shot carrier_194
-wait 6
 shot carrier_200
-wait 8
-shot carrier_208
-wait 8
-shot carrier_216
-wait 10
-shot carrier_226
-wait 14
-shot carrier_240
 wait 12
+shot carrier_212
+wait 10
+shot carrier_222
+wait 16
+shot carrier_238
+wait 14
 shot carrier_252
 wait 6
 shot carrier_258
-wait 27
-shot carrier_285
-wait 45
+wait 6
+shot carrier_264
+wait 16
+shot carrier_280
+wait 20
+shot carrier_300
+wait 30
 shot carrier_330
-wait 40
-shot carrier_370
+wait 20
+shot carrier_350
+wait 22
+shot carrier_372
+wait 12
+shot carrier_384
 wait 30
 shot carrier_after
+where after
 halcyon annex race 6
 wait 300
 quit
