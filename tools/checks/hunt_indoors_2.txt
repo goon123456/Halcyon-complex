@@ -1,0 +1,102 @@
+# The real hunt indoors: somebody stands in the offices of the building above ground, and one creature after the other is hurt by them two rooms away.
+# Each has to come through the doors and round the desks to them: "dist" goes down to about 2. At the end one is hurt and the three beside it join in.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode spectator @s
+time set 18000
+kill @e[type=!player]
+halcyon surface
+wait 300
+halcyon surface go offices 0
+gamemode survival @s
+effect give @s resistance 1000 4 true
+attribute @s minecraft:generic.max_health base set 500
+tick rate 60
+wait 100
+# nocturnal
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:nocturnal ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:nocturnal,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# reef
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:reef ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:reef,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# outgrowth
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:outgrowth ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:outgrowth,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# anaconda
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:anaconda ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:anaconda,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# gullet
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:gullet ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:gullet,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# glutton
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:glutton ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:glutton,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 240
+track 0
+kill @e[type=!player]
+wait 10
+# the pack
+halcyon surface go offices 0
+summon halcyon:inkhound ~7 ~ ~25
+summon halcyon:nocturnal ~5 ~ ~24
+summon halcyon:outgrowth ~4 ~ ~34
+summon halcyon:reef ~-6 ~ ~28
+wait 20
+damage @e[type=halcyon:inkhound,limit=1] 1 minecraft:player_attack by @s
+wait 160
+log
+wait 160
+log
+wait 10
+quit

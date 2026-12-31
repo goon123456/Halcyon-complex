@@ -856,6 +856,7 @@ public final class Surface {
         com.halcyon.lift.Lifts.get(player.server).sites(player.level(), (id, lift) -> { if (lift.atY(0).closerThan(player.blockPosition().atY(0), 300)) near[0] = new Site(player.serverLevel(), id, lift.subtract(LIFT)); });
         Site site = near[0];
         if (site == null) return 0;
+        if (name.equals("chase")) return Chase.start(player, site);
         Plan plan = site.plan();
         int[] room = PLACES.get(name.replace('_', ' '));
         BlockPos to = room != null ? new BlockPos(room[0], room[1], room[2]) : name.equals("console") ? new BlockPos(17, 0, 51) : name.equals("panel") ? new BlockPos(MID + 3, 1, LIFT.getZ() - 4) : name.equals("find") && which < plan.finds.size() ? plan.finds.get(which).at() : null;
@@ -871,7 +872,7 @@ public final class Surface {
     }
 
     // ---- checks
-    private static final java.util.Map<String, int[]> PLACES = new java.util.LinkedHashMap<>();
+    static final java.util.Map<String, int[]> PLACES = new java.util.LinkedHashMap<>();
     static {
         Object[] all = {"gate", 60, 0, 4, "guard post", 72, 0, 13, "foyer", 53, 0, 50, "gallery", 60, 7, 58, "offices", 40, 0, 52, "ward", 82, 0, 53, "security", 31, 0, 76, "lockers", 47, 0, 77, "records", 30, 0, 86, "loading bay", 90, 0, 75, "lift hall", 60, 0, 70,
                 "lift", 60, 0, 81, "director", 32, 7, 58, "meeting", 41, 7, 55, "canteen", 46, 7, 74, "bunks", 34, 7, 86, "lab", 78, 7, 56, "control room", 60, 7, 70, "bay gallery", 80, 7, 69, "winding house", 60, 7, 80, "tower walk", 52, 28, 84, "roof", 60, 14, 60,

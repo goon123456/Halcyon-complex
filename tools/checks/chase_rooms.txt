@@ -1,0 +1,15 @@
+# Every kind of creature goes from room to room of the building above ground, round its corners, props and doors. None may be stuck for long.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode spectator @s
+time set 6000
+kill @e[type=!player]
+halcyon surface
+wait 300
+tp @s ~ ~25 ~64
+wait 200
+halcyon surface go chase 0
+tick rate 300
+wait 9000
+quit
