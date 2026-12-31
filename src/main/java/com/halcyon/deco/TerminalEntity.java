@@ -87,7 +87,7 @@ public class TerminalEntity extends BlockEntity {
         if (!door.needs().isEmpty() && !free) {
             Component wrong = Annex.locked(player, door);
             if (wrong != null) {
-                player.displayClientMessage(wrong, true);
+
                 beep(false, 1);
                 return;
             }

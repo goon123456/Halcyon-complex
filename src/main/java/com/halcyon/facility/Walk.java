@@ -216,11 +216,17 @@ public final class Walk {
             try {
                 return look(i * 7919L + 13, parts).stream();
             } catch (RuntimeException e) {
-                return java.util.stream.Stream.of(i + ": " + e);
+                return java.util.stream.Stream.of(i + ": " + e + " at " + java.util.Arrays.stream(e.getStackTrace()).limit(4).map(t -> t.getFileName() + ":" + t.getLineNumber()).toList());
             }
         }).toList();
         parts.forEach((name, n) -> Halcyon.LOGGER.info("WALK {}: {}% of the floor, at worst {}%", name, n[0] * 100 / Math.max(1, n[1]), n[2]));
         wrong.stream().limit(60).forEach(w -> Halcyon.LOGGER.info("WALK WRONG {}", w));
+        int ducts = 0, safe = 0, safes = 0;
+        for (int i = 0; i < Math.min(layouts, 20); i++) for (Floor floor : new Underground(i * 7919L + 13).floors) for (Floor.Room room : floor.rooms) {
+            ducts += room.vents.size();
+            if (room.name.equals("safe_room")) { safes++; if (!room.vents.isEmpty()) safe++; }
+        }
+        Halcyon.LOGGER.info("WALK duct mouths in rooms: {} a layout, {} of {} safe rooms have one", ducts / Math.min(layouts, 20), safe, safes);
         Halcyon.LOGGER.info("WALK {} layouts, {} things wrong", layouts, wrong.size());
         return layouts;
     }
@@ -280,11 +286,12 @@ public final class Walk {
         if (name.equals("halls")) at = u.floors.get(which % Underground.HEIGHTS.length).view(which / Underground.HEIGHTS.length);
         else {
             List<int[]> all = new ArrayList<>();
-            for (Floor floor : u.floors) for (Floor.Room room : floor.rooms) if (room.name.equals(name) && room.canvas != null) {
-                Canvas.Way way = room.used.getFirst();
-                int[] p = room.canvas.on(way.side(), way.along(), 0);
+            boolean vent = name.equals("vent"); // inside a room, a little way from the mouth of one of its ducts
+            for (Floor floor : u.floors) for (Floor.Room room : floor.rooms) if ((vent ? !room.vents.isEmpty() : room.name.equals(name)) && room.canvas != null) {
+                Canvas.Way way = vent ? room.vents.getFirst() : room.used.getFirst();
+                int[] p = room.canvas.on(way.side(), way.along(), vent ? 3 : 0);
                 BlockPos pos = new BlockPos(p[0] - room.w / 2, 0, p[1] - room.d / 2).rotate(room.turn);
-                all.add(new int[] {floor.baseX + room.x + pos.getX(), floor.y, floor.baseZ + room.z + pos.getZ(), room.out(way).getOpposite().get2DDataValue()});
+                all.add(new int[] {floor.baseX + room.x + pos.getX(), floor.y, floor.baseZ + room.z + pos.getZ(), (vent ? room.out(way) : room.out(way).getOpposite()).get2DDataValue()});
             }
             if (!all.isEmpty()) at = all.get(which % all.size());
         }

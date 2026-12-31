@@ -93,7 +93,7 @@ public final class Tasks {
     }
 
     private static void say(Player player, String key, Object... with) {
-        player.displayClientMessage(Component.translatable(key, with), true);
+        // nothing on the screen: what a thing wants is for them to find out. The sounds and the lamps say whether it worked
     }
 
     private static void sound(Annex.Place place, BlockPos at, SoundEvent sound, float pitch) {
