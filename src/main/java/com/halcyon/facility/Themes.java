@@ -41,7 +41,7 @@ final class Themes {
             .hide("forklift_battery", 1, "store"),
         // 5
         new Theme("Infirmary", "infirmary", Looks.WARD, 3, "servers", 5, CODE, "dial", 3, null, true, "power+task", "black_keycard", 1, who(Theme.OUTGROWTH, Theme.ROSEMAW, Theme.NOCTURNAL), (p, r) -> p
-            .open(2, "ward", Looks.LAB, Jobs.clue(Depths::ward), r).open(3, "medbay", Looks.LAB, Jobs.clue(Research::medbay), r).open("pharmacy", Looks.LAB, p.task(skin(Quarters::store, Looks.PLANT, Looks.LAB)), r)
+            .open("long_ward", Looks.LAB, Ordeals::longWard, r).open(2, "ward", Looks.LAB, Jobs.clue(Depths::ward), r).open(3, "medbay", Looks.LAB, Jobs.clue(Research::medbay), r).open("pharmacy", Looks.LAB, p.task(skin(Quarters::store, Looks.PLANT, Looks.LAB)), r)
             .open("showers", Looks.WET, Cells::showers, r).open("washroom", Looks.WET, Quarters::washroom, r).open("records", Looks.LIVING, p.task(Research::library), r)
             .open("servers", Looks.COLD, Research::servers, r).open("scrub_room", Looks.WET, p.task(Depths::scrubRoom), r).safe(r).hidden("study", Looks.SAFE, Research::study, r)),
         // 6
@@ -70,7 +70,7 @@ final class Themes {
             .hide("surgical_pass", 1, "scrub_room"),
         // 10
         new Theme("Containment", "containment", Looks.CONTAINMENT, 3, "servers", 5, COUNT, "pressure", 2, null, true, "power+task", "black_keycard", 2, who(Theme.MOTH, Theme.SEEPER, Theme.REEF), (p, r) -> p
-            .open(2, "glass_cells", Looks.CONTAINMENT, p.task(Depths::glassCells), r).open(3, "containment", Looks.PLANT, p.task(Research::containment), r).open(2, "padded", Looks.CELL, Cells::padded, r)
+            .open("molt_hall", Looks.CONTAINMENT, Ordeals::moltHall, r).open(2, "glass_cells", Looks.CONTAINMENT, p.task(Depths::glassCells), r).open(3, "containment", Looks.PLANT, p.task(Research::containment), r).open(2, "padded", Looks.CELL, Cells::padded, r)
             .open("security", Looks.HALL, Research::security, r).open("servers", Looks.COLD, Research::servers, r).open("specimens", Looks.LAB, p.task(Research::specimens), r)
             .hidden("store", Looks.PLANT, Quarters::store, r).safe(r)),
         // 11

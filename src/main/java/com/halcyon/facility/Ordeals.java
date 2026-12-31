@@ -24,10 +24,67 @@ final class Ordeals {
     static void join() {
         Guests.KEEPERS.put("long_man", (level, at, facing, depth) -> com.halcyon.entity.LongMan.keep(level, at));
         Guests.KEEPERS.put("main", (level, at, facing, depth) -> com.halcyon.entity.Passing.keep(level, at));
+        Guests.KEEPERS.put("ward", (level, at, facing, depth) -> com.halcyon.entity.Ward.keep(level, at, facing.toYRot()));
+        Guests.KEEPERS.put("molt", (level, at, facing, depth) -> com.halcyon.entity.Molt.keep(level, at, facing.toYRot()));
         Guests.DRESS.put("Coolant plant", Ordeals::mains);
     }
 
     private static BlockState b(net.minecraft.world.level.block.Block block) { return block.defaultBlockState(); }
+
+    // ------------------------------------------------------------------ the infirmary
+
+    /** Forty beds in two rows, and somebody in every one of them. */
+    static Canvas longWard(RandomSource r) {
+        Canvas c = Quarters.room(Looks.LAB, 45, 9, 19, r, EAST, WEST);
+        for (int x = 3; x <= 41; x += 2) {
+            c.flat(ModBlocks.WARD_BED, x, 0, 1, NORTH);
+            c.flat(ModBlocks.WARD_BED, x, 0, 17, SOUTH);
+            if (x % 8 == 3) for (int z : new int[] {0, 18}) c.on(ModBlocks.FLUORESCENT_LIGHT, x + 1, 3, z, net.minecraft.world.level.block.state.properties.AttachFace.WALL, z == 0 ? SOUTH : NORTH);
+            if (r.nextInt(3) == 0) c.tall(ModBlocks.IV_STAND, x + 1, 0, r.nextBoolean() ? 0 : 18, r.nextBoolean() ? SOUTH : NORTH);
+        }
+        c.prop(ModBlocks.FILING_CABINET, 1, 0, 6, EAST);
+        c.prop(ModBlocks.FILING_CABINET, 43, 0, 12, WEST);
+        c.prop(ModBlocks.SUPPLY_CRATE, 43, 0, 5, WEST);
+        c.prop(ModBlocks.SUPPLY_CRATE, 1, 0, 13, EAST);
+        c.lamps(9, 9, 5, EAST);
+        c.grow(ModBlocks.BLOOD_SPLATTER, 46, 22, 9, 9);
+        c.marks.add(new Canvas.Mark("ward", new BlockPos(22, 0, 9)));
+        return c;
+    }
+
+    // ------------------------------------------------------------------ containment
+
+    /** Glass cells down both sides, two storeys high, and most of them came open from the inside. The middle is for what came out. */
+    static Canvas moltHall(RandomSource r) {
+        Canvas c = Quarters.room(Looks.CONTAINMENT, 33, 9, 21, r, EAST, WEST);
+        BlockState glass = b(Blocks.TINTED_GLASS), wall = ModBlocks.PLATING.get().defaultBlockState();
+        for (int side = 0; side < 2; side++) for (int k = 0; k < 4; k++) {
+            int x0 = 1 + k * 8, front = side == 0 ? 4 : 16;
+            Direction out = side == 0 ? SOUTH : NORTH;
+            boolean burst = (k + side) % 2 == 0 || r.nextInt(4) == 0;
+            for (int x = x0; x < x0 + 7; x++) for (int d = 0; d < 5; d++) {
+                int z = side == 0 ? d : 20 - d;
+                boolean pane = d == 4, post = x == x0 || x == x0 + 6;
+                for (int y = 0; y < 6; y++) {
+                    if (y == 5) c.put(x, y, z, wall);
+                    else if (post) c.put(x, y, z, pane ? wall : glass);
+                    else if (pane && !(burst && y < 4 - Math.abs(x - x0 - 3) / 2 && Math.abs(x - x0 - 3) < 3)) c.put(x, y, z, glass);
+                }
+            }
+            if (burst) {
+                c.grow(ModBlocks.FLESH_GROWTH, 34, x0 + 3, side == 0 ? 5 : 15, 2.2);
+                c.grow(ModBlocks.BLOOD_SPLATTER, 20, x0 + 3, side == 0 ? 3 : 17, 2.5);
+            }
+            c.prop(r.nextBoolean() ? ModBlocks.BONE_PILE : ModBlocks.GUT_PILE, x0 + 1 + r.nextInt(2), 0, side == 0 ? 1 : 19, out);
+            c.prop(ModBlocks.GUT_PILE, x0 + 5, 0, side == 0 ? 2 : 18, out);
+            c.on(ModBlocks.FLUORESCENT_LIGHT, x0 + 3, 4, side == 0 ? 0 : 20, net.minecraft.world.level.block.state.properties.AttachFace.WALL, out);
+        }
+        c.prop(ModBlocks.CONTROL_CONSOLE, 32, 0, 5, WEST);
+        c.prop(ModBlocks.SPECIMEN_CRATE, 0, 0, 15, EAST);
+        c.lamps(8, 10, 6, EAST);
+        c.marks.add(new Canvas.Mark("molt", new BlockPos(16, 0, 10)));
+        return c;
+    }
 
     // ------------------------------------------------------------------ the coolant plant
 

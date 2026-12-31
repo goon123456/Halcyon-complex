@@ -139,6 +139,23 @@ public final class HalcyonCommand {
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.BroodMother.nest(c.getSource().getLevel(), p.blockPosition(), p.getYRot()) == null ? 0 : 1;
                 }))
+                .then(Commands.literal("molt").executes(c -> { // the boss of the containment floor
+                    var p = c.getSource().getPlayerOrException();
+                    return com.halcyon.entity.Molt.keep(c.getSource().getLevel(), net.minecraft.core.BlockPos.containing(p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(6))), p.getYRot() + 180) == null ? 0 : 1;
+                }).then(Commands.literal("split").executes(c -> {
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Molt.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) m.split();
+                    return 1;
+                })).then(Commands.literal("hide").executes(c -> {
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Molt.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.goHide()) return 1;
+                    return 0;
+                })))
+                .then(Commands.literal("ward").executes(c -> { // the boss of the infirmary, a little way off
+                    var p = c.getSource().getPlayerOrException();
+                    return com.halcyon.entity.Ward.keep(c.getSource().getLevel(), net.minecraft.core.BlockPos.containing(p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(7))), p.getYRot() + 180) == null ? 0 : 1;
+                }).then(Commands.literal("tear").executes(c -> {
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Ward.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.tear()) return 1;
+                    return 0;
+                })))
                 .then(Commands.literal("long_man").executes(c -> { // the boss of the coolant plant, in whatever main is nearest
                     var p = c.getSource().getPlayerOrException();
                     var level = c.getSource().getLevel();

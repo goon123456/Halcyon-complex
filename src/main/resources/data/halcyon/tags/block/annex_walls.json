@@ -184,6 +184,7 @@
     "halcyon:main_joint",
     "halcyon:main_sluice",
     "halcyon:coolant_wheel",
-    "halcyon:drain_pipe"
+    "halcyon:drain_pipe",
+    "halcyon:ward_bed"
   ]
 }

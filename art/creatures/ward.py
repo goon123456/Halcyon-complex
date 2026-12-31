@@ -199,15 +199,15 @@ def bed_skin(d):
 def asleep(t): b = S(t); p = Pose(RE); i = RE.ix; p.rot("breast", -2.2*b).rot("knees", .5*b); return p
 def situp(t): k = R_(t); p = Pose(RE); p.rot("breast", -34*k+3*S(6*t)*k).rot("knees", 10*k*S(3*t)); return p
 CE = {"idle": (asleep,4.,1,0), "wake": (situp,1.5,0,0)}
-PARTS = {"body": (RB, CB), "patient": (RP, CP), "bed": (RE, CE)}
+SKIN = {"body": body_skin, "patient": patient_skin, "bed": bed_skin}; PARTS = {"body": (RB, CB), "patient": (RP, CP), "bed": (RE, CE)}
 if __name__ == "__main__":
     what, O, part = sys.argv[1:4]; os.makedirs(O, exist_ok=True); NAME = "ward_"+part; num = [float(a) for a in sys.argv[4:5] if a.replace(".","").isdigit()]; rig, clips = PARTS[part]; paint6 = lambda P, N, w, ao, s: looks(P, w, ao, s)
     if what == "build":
-        if part == "body": hs = None; near = lambda p: np.linalg.norm(p-FACE, axis=1) < .42; build(NAME, O, body(num[0] if num else .0155), 42000, paint6, near, detail, 2048, lambda p: near(p)*1., .003)
-        elif part == "patient": near = lambda p: np.linalg.norm(p-PH, axis=1) < .17; build(NAME, O, patient(num[0] if num else .0062), 9000, paint6, near, detail, 1024, lambda p: near(p)*1., .0016)
-        else: build(NAME, O, bed(num[0] if num else .0095), 4200, bed_paint, None, lambda i, q: detail((4,5,0)[i], q), 1024, None, .002)
+        if part == "body": hs = None; near = lambda p: np.linalg.norm(p-FACE, axis=1) < .42; build(NAME, O, body(num[0] if num else .0155), 34000, paint6, near, detail, 2048, lambda p: near(p)*1., .003)
+        elif part == "patient": near = lambda p: np.linalg.norm(p-PH, axis=1) < .17; build(NAME, O, patient(num[0] if num else .0062), 6000, paint6, near, detail, 1024, lambda p: near(p)*1., .0016)
+        else: build(NAME, O, bed(num[0] if num else .0095), 3000, bed_paint, None, lambda i, q: detail((4,5,0)[i], q), 1024, None, .002)
     elif what == "export":
-        d = dict(np.load(f"{O}/{NAME}.npz")); m = d["maps"].copy(); m[...,8] = 0; d["maps"] = m; export(NAME, O, rig, d, {"body": body_skin, "patient": patient_skin, "bed": bed_skin}[part](d), {"all": np.ones(len(d["t"]), bool)}, clips)
+        d = dict(np.load(f"{O}/{NAME}.npz")); m = d["maps"].copy(); m[...,8] = 0; d["maps"] = m; export(NAME, O, rig, d, SKIN[part](d), {"all": np.ones(len(d["t"]), bool)}, clips)
     else:
         if part == "body": brute.VIEWS.update({"q": ((8.5,-13,4.6),(0,-.1,2.35),24), "f": ((0,-15,3),(0,0,2.35),22), "s": ((15,-.2,3),(0,0,2.3),24), "b": ((-8,13,5),(0,0,2.35),24), "c": ((1.4,-4.4,4.3),(0,-.5,3.4),36), "l": ((2.6,-4.0,1.7),(.9,0,1.2),36), "w": ((9,-14,5),(0,-.6,1.7),28)})
         elif part == "patient": brute.VIEWS.update({"q": ((2.6,-3.6,1.7),(0,-.1,.85),34), "f": ((0,-4.4,1.2),(0,0,.95),30), "b": ((-2,4,1.7),(0,0,.95),30), "c": ((.5,-1.4,1.65),(0,0,1.42),30), "g": ((2.6,-3.4,1.5),(0,-.1,.25),34)})

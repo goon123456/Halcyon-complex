@@ -73,6 +73,7 @@ public class Ward extends Walker {
     private boolean knelt;
     /** Only used on the client: the beds, while there still are any. */
     public List<BlockPos> clientBeds = new ArrayList<>();
+    public final List<net.minecraft.core.Direction> clientFacing = new ArrayList<>();
     public int clientLooked = -1000;
 
     public Ward(EntityType<? extends Ward> type, Level level) {

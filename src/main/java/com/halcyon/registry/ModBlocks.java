@@ -162,6 +162,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Prop> SURGICAL_TRAY = prop("surgical_tray", metal().strength(.6f), box(.08, 0, .2, .92, .07, .8));
     /** The Surgeon's. entity/Surgeon.java knows how high it is. */
     public static final DeferredBlock<Pair> OPERATING_TABLE = flat("operating_table", metal(), box(.1, 0, .06, .9, .88, 1), box(.1, 0, 0, .9, .88, .94));
+    public static final DeferredBlock<Pair> WARD_BED = block("ward_bed", p -> new com.halcyon.deco.WardBed(p, box(.06, 0, .0, .94, .72, 1), box(.06, 0, 0, .94, .66, 1)), Properties.of().strength(-1, 3600000).noLootTable().noOcclusion().sound(ON_METAL));
     public static final DeferredBlock<Pair> GURNEY = flat("gurney", metal(), box(.1, .5, .06, .9, .8, 1), box(.1, .5, 0, .9, .8, .94));
     public static final DeferredBlock<Pair> IV_STAND = tall("iv_stand", metal().noCollission(), box(.25, 0, .25, .75, 1, .75), box(.25, 0, .4, .75, .88, .6));
     public static final DeferredBlock<Prop> WASTE_DRUM = prop("waste_drum", metal(), box(.14, 0, .14, .86, .93, .86));

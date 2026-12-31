@@ -117,6 +117,23 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.LongMan>> LONG_MAN = ENTITIES.register("long_man",
             () -> EntityType.Builder.of(com.halcyon.entity.LongMan::new, MobCategory.MONSTER)
                     .sized(0.9f, 0.9f).eyeHeight(0.55f).fireImmune().clientTrackingRange(8).updateInterval(1).build("long_man"));
+    /** What outgrows its skin, and the skins. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Molt>> MOLT = ENTITIES.register("molt",
+            () -> EntityType.Builder.of(com.halcyon.entity.Molt::new, MobCategory.MONSTER)
+                    .sized(0.72f, 1.8f).fireImmune().clientTrackingRange(8).updateInterval(1).build("molt"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Husk>> HUSK = ENTITIES.register("husk",
+            () -> EntityType.Builder.of(com.halcyon.entity.Husk::new, MobCategory.MISC)
+                    .sized(0.6f, 1.8f).clientTrackingRange(8).updateInterval(3).build("husk"));
+    /** All of the patients of the long ward, in one. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Ward>> WARD = ENTITIES.register("ward",
+            () -> EntityType.Builder.of(com.halcyon.entity.Ward::new, MobCategory.MONSTER)
+                    .sized(2.1f, 4.3f).eyeHeight(3.9f).fireImmune().clientTrackingRange(8).updateInterval(1).build("ward"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Patient>> PATIENT = ENTITIES.register("patient",
+            () -> EntityType.Builder.of(com.halcyon.entity.Patient::new, MobCategory.MONSTER)
+                    .sized(0.9f, 0.55f).eyeHeight(0.4f).clientTrackingRange(8).updateInterval(1).build("patient"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Hurled>> HURLED = ENTITIES.register("hurled",
+            () -> EntityType.Builder.<com.halcyon.entity.Hurled>of(com.halcyon.entity.Hurled::new, MobCategory.MISC)
+                    .sized(1.0f, 0.8f).noSummon().fireImmune().clientTrackingRange(6).updateInterval(2).build("hurled"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Passing>> PASSING = ENTITIES.register("passing",
             () -> EntityType.Builder.of(com.halcyon.entity.Passing::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f).noSummon().fireImmune().clientTrackingRange(4).updateInterval(40).build("passing"));

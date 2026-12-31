@@ -125,9 +125,16 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 return;
             }
         }
-        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, hatching = scene.kind == Kind.HATCH, birth = scene.kind == Kind.BIRTH, bearing = birth || hatching || scene.kind == Kind.BROOD, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
+        if (scene.kind == Kind.SEWN) {
+            WardRenderer.sewing(scene, pose, t, stack, buffers, light);
+            if (t > scene.kind.length) { // it has the rest
+                stack.popPose();
+                return;
+            }
+        }
+        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, hatching = scene.kind == Kind.HATCH, birth = scene.kind == Kind.BIRTH, bearing = birth || hatching || scene.kind == Kind.BROOD, flaying = Ending.flays(scene.kind), faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
         int burst = hatching ? Ending.EGGS_OUT : birth ? Ending.BURST : Ending.HATCHED;
-        if (flaying ? t < scene.kind.length : !melting || scene.eaten(t) < Ending.SKIN + 90) {
+        if (flaying ? t < (scene.kind == Kind.WORN ? Ending.DRESSES + 6 : scene.kind.length) : !melting || scene.eaten(t) < Ending.SKIN + 90) {
             robbed = birth && t >= Ending.TAKE;
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
             hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {

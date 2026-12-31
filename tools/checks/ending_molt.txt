@@ -1,0 +1,65 @@
+# The Molt takes somebody's skin off and puts it on.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~-3 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+play off
+difficulty hard
+damage @s 12
+kill @e[type=!player]
+wait 2
+summon halcyon:molt ~ ~ ~5 {Rotation:[180f,0f],Stage:2,Out:1b}
+until ENDING 1500
+log
+until ENDING8 260
+shot em_008
+until ENDING20 260
+shot em_020
+until ENDING34 260
+shot em_034
+until ENDING50 260
+shot em_050
+until ENDING70 260
+shot em_070
+until ENDING90 260
+shot em_090
+until ENDING100 260
+shot em_100
+until ENDING112 260
+shot em_112
+until ENDING126 260
+shot em_126
+until ENDING142 260
+shot em_142
+until ENDING156 260
+shot em_156
+until ENDING170 260
+shot em_170
+until ENDING190 260
+shot em_190
+until ENDING215 260
+shot em_215
+log
+respawn
+gamemode creative @s
+wait 30
+log
+play off
+tp @s ~ 200 ~-3 0 0
+wait 5
+watch 3
+shot em_worn
+quit

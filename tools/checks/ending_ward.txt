@@ -1,0 +1,71 @@
+# The Ward sews somebody in: their own eyes, then from outside, and afterwards their face is on it.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~-3 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+play off
+difficulty hard
+damage @s 12
+kill @e[type=!player]
+wait 2
+summon halcyon:ward ~ ~ ~5 {Rotation:[180f,0f],Up:1b}
+until ENDING 1500
+log
+until ENDING6 260
+shot ew_006
+until ENDING14 260
+shot ew_014
+until ENDING26 260
+shot ew_026
+until ENDING40 260
+shot ew_040
+until ENDING58 260
+shot ew_058
+until ENDING70 260
+shot ew_070
+until ENDING78 260
+shot ew_078
+until ENDING90 260
+shot ew_090
+until ENDING104 260
+shot ew_104
+until ENDING116 260
+shot ew_116
+until ENDING130 260
+shot ew_130
+until ENDING146 260
+shot ew_146
+until ENDING160 260
+shot ew_160
+until ENDING176 260
+shot ew_176
+until ENDING192 260
+shot ew_192
+until ENDING206 260
+shot ew_206
+until ENDING222 260
+shot ew_222
+log
+respawn
+gamemode creative @s
+wait 30
+log
+play off
+tp @s ~ 200 ~-3 0 0
+wait 5
+watch 3
+shot ew_face
+quit
