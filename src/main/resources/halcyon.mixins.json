@@ -16,6 +16,7 @@
     "EntityRenderDispatcherMixin",
     "HumanoidModelMixin",
     "GunModelMixin",
+    "ItemInHandRendererMixin",
     "LeftHandRenderMixin",
     "MapRadarMixin",
     "MusicManagerMixin",
