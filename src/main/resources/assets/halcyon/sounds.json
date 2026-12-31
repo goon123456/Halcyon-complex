@@ -1801,5 +1801,111 @@
       "halcyon:host_burst1",
       "halcyon:host_burst2"
     ]
+  },
+  "cast.wake": {
+    "subtitle": "subtitles.halcyon.cast.wake",
+    "sounds": [
+      "halcyon:cast_wake"
+    ]
+  },
+  "cast.growl": {
+    "subtitle": "subtitles.halcyon.cast.growl",
+    "sounds": [
+      "halcyon:cast_growl1",
+      "halcyon:cast_growl2",
+      "halcyon:cast_growl3"
+    ]
+  },
+  "cast.sleep": {
+    "subtitle": "subtitles.halcyon.cast.sleep",
+    "sounds": [
+      "halcyon:cast_sleep1",
+      "halcyon:cast_sleep2"
+    ]
+  },
+  "cast.strike": {
+    "subtitle": "subtitles.halcyon.cast.strike",
+    "sounds": [
+      "halcyon:cast_strike1",
+      "halcyon:cast_strike2"
+    ]
+  },
+  "cast.hurt": {
+    "subtitle": "subtitles.halcyon.cast.hurt",
+    "sounds": [
+      "halcyon:cast_hurt1",
+      "halcyon:cast_hurt2"
+    ]
+  },
+  "cast.chip": {
+    "subtitle": "subtitles.halcyon.cast.chip",
+    "sounds": [
+      "halcyon:cast_chip1",
+      "halcyon:cast_chip2",
+      "halcyon:cast_chip3"
+    ]
+  },
+  "cast.break": {
+    "subtitle": "subtitles.halcyon.cast.break",
+    "sounds": [
+      "halcyon:cast_break"
+    ]
+  },
+  "cast.death": {
+    "subtitle": "subtitles.halcyon.cast.death",
+    "sounds": [
+      "halcyon:cast_death"
+    ]
+  },
+  "cast.step": {
+    "subtitle": "subtitles.halcyon.cast.step",
+    "sounds": [
+      "halcyon:cast_step1",
+      "halcyon:cast_step2",
+      "halcyon:cast_step3",
+      "halcyon:cast_step4"
+    ]
+  },
+  "cast.slam": {
+    "subtitle": "subtitles.halcyon.cast.slam",
+    "sounds": [
+      "halcyon:cast_slam"
+    ]
+  },
+  "cast.pour": {
+    "subtitle": "subtitles.halcyon.cast.pour",
+    "sounds": [
+      "halcyon:cast_pour"
+    ]
+  },
+  "cast.charge": {
+    "subtitle": "subtitles.halcyon.cast.charge",
+    "sounds": [
+      "halcyon:cast_charge"
+    ]
+  },
+  "cast.crash": {
+    "subtitle": "subtitles.halcyon.cast.crash",
+    "sounds": [
+      "halcyon:cast_crash"
+    ]
+  },
+  "cast.quench": {
+    "subtitle": "subtitles.halcyon.cast.quench",
+    "sounds": [
+      "halcyon:cast_quench"
+    ]
+  },
+  "cast.fill": {
+    "subtitle": "subtitles.halcyon.cast.fill",
+    "sounds": [
+      "halcyon:cast_fill"
+    ]
+  },
+  "cast.set": {
+    "subtitle": "subtitles.halcyon.cast.set",
+    "sounds": [
+      "halcyon:cast_set"
+    ]
   }
 }

@@ -298,7 +298,12 @@ final class Depths {
         c.put(11, 1, 2, b(Blocks.SHROOMLIGHT));
         for (int x : new int[] {3, 19}) for (int y = 0; y < 3; y++) c.put(x, y, 12, b(y == 2 ? Blocks.CAULDRON : Blocks.ANVIL)); // ladles on their stands
         for (int x = 1; x < 22; x += 4) c.prop(x % 8 == 1 ? ModBlocks.SUPPLY_CRATE : ModBlocks.WASTE_DRUM, x, 0, 16, NORTH);
-        for (int k = 0; k < 5; k++) { int x = 3 + r.nextInt(17), z = 10 + r.nextInt(5); if (c.clear(x, z)) c.put(x, 0, z, b(r.nextBoolean() ? Blocks.RAW_IRON_BLOCK : Blocks.IRON_BLOCK)); } // what was cast, and what was not
+        for (int from : new int[] {5, 14}) for (int x = from - 1; x <= from + 4; x++) for (int z = 10; z <= 13; z++) { // what was hot went in here to harden
+            boolean rim = x == from - 1 || x == from + 4 || z == 13 || z == 10;
+            c.put(x, -2, z, b(Blocks.POLISHED_BLACKSTONE)); c.put(x, -1, z, rim ? b(Blocks.POLISHED_BLACKSTONE) : b(Blocks.WATER));
+        }
+        c.marks.add(new Canvas.Mark("cast", new BlockPos(11, 0, 11))); // where its boss kneels, and it needs the middle to itself
+        for (int k = 0; k < 5; k++) { int x = 3 + r.nextInt(17), z = 13 + r.nextInt(2); if (Math.abs(x - 11) > 2 && c.clear(x, z)) c.put(x, 0, z, b(r.nextBoolean() ? Blocks.RAW_IRON_BLOCK : Blocks.IRON_BLOCK)); } // what was cast, and what was not
         c.pipe(ModBlocks.RUSTED_PIPE, 0, 7, 6, 22, 7, 6);
         c.lamps(7, 7, 6, EAST);
         return c;

@@ -23,5 +23,10 @@ public final class ModParticles {
     /** Somebody's breath, where it is cold enough to see it. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BREATH = PARTICLES.register("breath", () -> new SimpleParticleType(false));
 
+    /** A drop of metal, still hot. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EMBER = PARTICLES.register("ember", () -> new SimpleParticleType(false));
+    /** Water that touched it. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM = PARTICLES.register("steam", () -> new SimpleParticleType(false));
+
     private ModParticles() {}
 }

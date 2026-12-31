@@ -68,6 +68,9 @@ public final class ModBlocks {
     /** What the Frost leaves on a floor. */
     public static final DeferredBlock<Rime> RIME = block("rime", Rime::new, Properties.of().mapColor(MapColor.ICE).strength(.1f).sound(SoundType.GLASS).noCollission().replaceable().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
 
+    /** What the Cast leaves on one. */
+    public static final DeferredBlock<com.halcyon.deco.Slag> SLAG = block("slag", com.halcyon.deco.Slag::new, Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.BASALT).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Slag.HOT) ? 11 : 0).pushReaction(PushReaction.DESTROY));
+
     // ---- terminals that are only there to be looked at
     public static final DeferredBlock<Prop> LAB_MONITOR = prop("lab_monitor", metal().lightLevel(s -> 6), Shapes.or(box(.12, 0, .04, .86, .05, .8), box(.14, .05, .32, .86, .7, .92)));
     /** What the floors of the Annex want worked before the way down opens, and the reactor's own console. */

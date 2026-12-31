@@ -45,7 +45,7 @@ public final class Guests {
     public static final Map<String, List<Supplier<? extends EntityType<? extends Mob>>>> RESIDENTS = new ConcurrentHashMap<>();
     /** Done to every room of a floor once it is painted, by the floor's name: webs, water. The hallways come with the name "halls". */
     public static final Map<String, BiConsumer<String, Canvas>> DRESS = new ConcurrentHashMap<>();
-    /** By the kind of mark: "merchant", "operating_table", "nest". */
+    /** By the kind of mark: "merchant", "operating_table", "nest", "cast". */
     public static final Map<String, Keeper> KEEPERS = new ConcurrentHashMap<>();
     /** When a layout is given up for a new one, for those who remember where they were. */
     public static final List<java.util.function.Consumer<ServerLevel>> FORGET = new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -55,6 +55,10 @@ public final class Guests {
     static List<Supplier<? extends EntityType<? extends Mob>>> residents(int floor) {
         Theme theme = Theme.of(floor);
         return RESIDENTS.getOrDefault(theme.name, theme.residents);
+    }
+
+    static { // the Foundry's. It looks at the way in, and a new layout is far enough from the old one for it to be there again
+        KEEPERS.put("cast", (level, at, facing, depth) -> com.halcyon.entity.Cast.keep(level, at, facing.getOpposite().toYRot()));
     }
 
     static { // what has been joined on from elsewhere says so itself, if it is there

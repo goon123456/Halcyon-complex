@@ -115,6 +115,10 @@ public final class HalcyonCommand {
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.BroodMother.nest(c.getSource().getLevel(), p.blockPosition(), p.getYRot()) == null ? 0 : 1;
                 }))
+                .then(Commands.literal("cast").executes(c -> { // the boss of the Foundry, in front of whoever asks
+                    var p = c.getSource().getPlayerOrException();
+                    return com.halcyon.entity.Cast.keep(c.getSource().getLevel(), p.blockPosition().relative(p.getDirection(), 8), p.getDirection().getOpposite().toYRot()) == null ? 0 : 1;
+                }))
                 .then(fits())
                 .then(Commands.literal("eggs").then(Commands.argument("seconds", IntegerArgumentType.integer(0, 300)).executes(c -> { // lays them, or takes them out again
                     int seconds = IntegerArgumentType.getInteger(c, "seconds");

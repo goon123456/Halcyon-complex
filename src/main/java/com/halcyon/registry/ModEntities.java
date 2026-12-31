@@ -108,6 +108,11 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Frost::new, MobCategory.MONSTER)
                     .sized(0.95f, 2.1f).eyeHeight(1.95f).clientTrackingRange(8).updateInterval(1).build("frost"));
 
+    /** The boss of the Foundry. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Cast>> CAST = ENTITIES.register("cast",
+            () -> EntityType.Builder.of(com.halcyon.entity.Cast::new, MobCategory.MONSTER)
+                    .sized(1.2f, 2.3f).eyeHeight(2.05f).fireImmune().clientTrackingRange(8).updateInterval(1).build("cast"));
+
     /** What she drags behind her is a part of its own. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.BroodMother>> BROOD_MOTHER = ENTITIES.register("brood_mother",
             () -> EntityType.Builder.of(com.halcyon.entity.BroodMother::new, MobCategory.MONSTER)

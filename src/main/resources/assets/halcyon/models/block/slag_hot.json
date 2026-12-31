@@ -1,0 +1,37 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "all": "halcyon:block/slag_hot",
+    "particle": "halcyon:block/slag_hot"
+  },
+  "elements": [
+    {
+      "from": [
+        -4,
+        0.2,
+        -4
+      ],
+      "to": [
+        20,
+        0.2,
+        20
+      ],
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}
