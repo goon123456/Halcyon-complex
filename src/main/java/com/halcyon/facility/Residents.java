@@ -80,6 +80,15 @@ final class Residents {
         else Director.push(zone, players, here);
     }
 
+    /** Somebody bleeds: it draws whoever is about, and if nobody is, somebody comes. */
+    static void smell(Annex.Zone zone, ServerPlayer player) {
+        ServerLevel level = zone.level();
+        if (level.getDifficulty() == Difficulty.PEACEFUL || com.halcyon.infection.Infection.immune(player) || alone(zone)) return;
+        List<Mob> here = here(zone);
+        if (!here.isEmpty()) Director.push(zone, List.of(player), here);
+        else if (level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) send(zone, List.of(player));
+    }
+
     /** Whether one of them is already after somebody there. */
     static boolean hunting(Annex.Zone zone) {
         return here(zone).stream().anyMatch(mob -> mob.getTarget() instanceof ServerPlayer);
@@ -96,7 +105,7 @@ final class Residents {
 
     private static List<Mob> here(Annex.Zone zone) {
         List<Mob> all = new ArrayList<>();
-        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof com.halcyon.entity.Cast) && !(m instanceof com.halcyon.entity.Paunch) && !(m instanceof com.halcyon.entity.Titan) && !(m instanceof com.halcyon.entity.Stray) && !(m instanceof com.halcyon.entity.Husk) && !(m instanceof com.halcyon.entity.Cud) && !(m instanceof com.halcyon.entity.BroodMother) && !(m instanceof com.halcyon.entity.Crawler) && !(m instanceof com.halcyon.entity.Host) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger)
+        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof com.halcyon.entity.Cast) && !(m instanceof com.halcyon.entity.Paunch) && !(m instanceof com.halcyon.entity.Titan) && !(m instanceof com.halcyon.entity.Stray) && !(m instanceof com.halcyon.entity.Husk) && !(m instanceof com.halcyon.entity.Cud) && !(m instanceof com.halcyon.entity.BroodMother) && !(m instanceof com.halcyon.entity.Crawler) && !(m instanceof com.halcyon.entity.Host) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger) && !(m instanceof com.halcyon.entity.Hollow)
                 && EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID))) if (zone.equals(Annex.zone(zone.level(), mob.blockPosition()))) all.add(mob);
         return all;
     }

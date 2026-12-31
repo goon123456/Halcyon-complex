@@ -84,7 +84,9 @@ public class Ending extends Entity {
         /** The Molt: the same as the Guise does, but this one puts it on. */
         WORN(236, 0.80),
         /** The Litter: every head has hold of something else. */
-        QUARTERED(214, 2.35);
+        QUARTERED(214, 2.35),
+        /** The Hollow: it has them on. There is no room in it for two skins, and the other one comes out at the back. */
+        EMPTIED(210, 0);
 
         public final int length;
         private final double far;
@@ -180,6 +182,10 @@ public class Ending extends Entity {
         return d;
     }
 
+    // EMPTIED: every time it draws tight, their skin begins to come out, it is out, and it goes for a walk
+    public static final int[] WRUNG = {18, 34, 58, 74};
+    public static final int SLIPS = 88, SLIPPED = 138, WALKS = 154;
+
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BY = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
@@ -220,7 +226,7 @@ public class Ending extends Entity {
         Vec3 from = who.position().add(0, 0.3, 0);
         HitResult floor = level.clip(new ClipContext(from, from.add(0, -4.3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, by));
         Vec3 at = floor.getType() == HitResult.Type.MISS ? who.position() : floor.getLocation(), to = by.position().subtract(at);
-        float yaw = kind == Kind.BIRTH || kind == Kind.HATCH ? who.getYRot() : to.horizontalDistanceSqr() < 0.01 ? by.getYRot() + 180 : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+        float yaw = kind == Kind.BIRTH || kind == Kind.HATCH ? who.getYRot() : kind == Kind.EMPTIED ? by.getYRot() : to.horizontalDistanceSqr() < 0.01 ? by.getYRot() + 180 : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
         e.moveTo(at.x, at.y, at.z, yaw, 0);
         e.entityData.set(KIND, kind.ordinal());
         e.entityData.set(BY, by.getId());
@@ -317,6 +323,7 @@ public class Ending extends Entity {
             case PIPED -> piped(server);
             case SEWN -> sewn(server);
             case QUARTERED -> quartered(server);
+            case EMPTIED -> emptied(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -352,12 +359,13 @@ public class Ending extends Entity {
             case PIPED -> 0;
             case SEWN -> 0.4;
             case QUARTERED -> 0;
+            case EMPTIED -> -0.95;
         };
     }
 
     /** Holds it where it has to be. */
     private void keep() {
-        if (by instanceof Lodger || by instanceof Crawler || by instanceof Paunch || by instanceof LongMan) return; // it is where its locker is, or already in them
+        if (by instanceof Lodger || by instanceof Crawler || by instanceof Paunch || by instanceof LongMan || by instanceof Hollow) return; // it is where its locker is, or already in them
         if (kind() == Kind.HATCH) { // in there until it is time, and then it stays to eat
             if (age < EGGS_OUT) {
                 Vec3 in = out(0, 0.12, -0.12);
@@ -469,6 +477,35 @@ public class Ending extends Entity {
         }
         if (age > PARTED[3] + 16 && age < GIVES && age % 11 == 0) sound(ModSounds.GORE_CRUNCH.get(), 1.2f, 1.15f); // they are not only holding on
         if (age == GIVES + 10) sound(ModSounds.GORE_DROP.get(), 1.4f, 1.1f);
+    }
+
+    private void emptied(ServerLevel server) {
+        if (age == 1) voice(this, ModSounds.ENDING_DROWN.get(), 2.2f, 1.05f); // through somebody else's mouth
+        for (int i = 0; i < WRUNG.length; i++) {
+            if (age == WRUNG[i] - 6) sound(ModSounds.GORE_STRETCH.get(), 1.7f, 0.95f - 0.05f * i);
+            if (age != WRUNG[i]) continue;
+            sound(ModSounds.ENDING_SNAP.get(), 1.5f + 0.15f * i, 1.1f - 0.07f * i);
+            if (i > 0) sound(ModSounds.GORE_CRUNCH.get(), 1.4f, 0.85f);
+            if (i == 1) voice(this, ModSounds.ENDING_SQUEEZED.get(), 2.3f, 1.05f);
+            if (i == 2) voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1);
+            gore(0.12f + 0.08f * i);
+            for (int s = -1; s <= 1; s++) bleed(server, out(s * 0.08, s == 0 ? 1.50 : 1.66, 0.22), s * 0.15, s == 0 ? 0.05 : 0.12, 0.45, 5 + 4 * i); // out of its eyes, and its mouth
+        }
+        if (age > WRUNG[1] && age < SLIPS && age % 5 == 0) bleed(server, out(0, 1.0 + random.nextFloat() * 0.6, -0.16), random.nextGaussian() * 0.1, 0, -0.2, 4);
+        if (age == SLIPS - 2) {
+            sound(ModSounds.ENDING_UNZIP.get(), 1.7f, 0.8f);
+            sound(ModSounds.GORE_TEAR.get(), 1.5f, 0.9f);
+            bleed(server, out(0, 1.45, -0.2), 0, 0.15, -0.6, 28);
+        }
+        if (age == SLIPS + 4 || age == SLIPS + 26) sound(ModSounds.ENDING_PEEL.get(), 1.8f, age == SLIPS + 4 ? 0.95f : 0.85f);
+        if (age > SLIPS && age < SLIPPED && age % 6 == 0) bleed(server, out(random.nextGaussian() * 0.08, 1.2, -0.22), random.nextGaussian() * 0.1, 0, -0.25, 6);
+        if (age == SLIPPED - 2) {
+            sound(ModSounds.ENDING_SLOUGH.get(), 1.8f, 0.9f);
+            sound(ModSounds.GORE_DROP.get(), 0.8f, 1.3f);
+            bleed(server, out(0, 0.15, -0.9), 0, 0.2, -0.1, 14);
+        }
+        if (age == SLIPPED + 8) sound(ModSounds.GORE_STRETCH.get(), 1.2f, 1.15f);
+        if (age == WALKS - 4) sound(ModSounds.HOLLOW_BREATH.get(), 1.8f, 0.85f);
     }
 
     private void piped(ServerLevel server) {

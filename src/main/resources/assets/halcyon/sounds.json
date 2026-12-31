@@ -1401,6 +1401,49 @@
       "halcyon:arm_sew3"
     ]
   },
+  "hollow.creep": {
+    "subtitle": "subtitles.halcyon.hollow.creep",
+    "sounds": [
+      "halcyon:hollow_creep1",
+      "halcyon:hollow_creep2",
+      "halcyon:hollow_creep3"
+    ]
+  },
+  "hollow.breath": {
+    "subtitle": "subtitles.halcyon.hollow.breath",
+    "sounds": [
+      "halcyon:hollow_breath1",
+      "halcyon:hollow_breath2"
+    ]
+  },
+  "hollow.grab": {
+    "subtitle": "subtitles.halcyon.hollow.grab",
+    "sounds": [
+      "halcyon:hollow_grab1",
+      "halcyon:hollow_grab2"
+    ]
+  },
+  "hollow.cut": {
+    "subtitle": "subtitles.halcyon.hollow.cut",
+    "sounds": [
+      "halcyon:hollow_cut1",
+      "halcyon:hollow_cut2",
+      "halcyon:hollow_cut3"
+    ]
+  },
+  "hollow.hurt": {
+    "subtitle": "subtitles.halcyon.hollow.hurt",
+    "sounds": [
+      "halcyon:hollow_hurt1",
+      "halcyon:hollow_hurt2"
+    ]
+  },
+  "hollow.death": {
+    "subtitle": "subtitles.halcyon.hollow.death",
+    "sounds": [
+      "halcyon:hollow_death1"
+    ]
+  },
   "lodger.breath": {
     "subtitle": "subtitles.halcyon.lodger.breath",
     "sounds": [

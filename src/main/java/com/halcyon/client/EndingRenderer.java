@@ -117,6 +117,11 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             stack.popPose();
             return;
         }
+        if (scene.kind == Kind.EMPTIED) { // in there until it comes out, and then there is nothing in it
+            if (t > Ending.SLIPS) hide(hide, skin, pose, scene.look(t, false), at, buffers, light, false, v -> HollowRenderer.left(ending, t, hide, v));
+            stack.popPose();
+            return;
+        }
         boolean piped = scene.kind == Kind.PIPED;
         if (piped) {
             LongManRenderer.drain(ending, scene, pose, t, partial, stack, buffers, light);

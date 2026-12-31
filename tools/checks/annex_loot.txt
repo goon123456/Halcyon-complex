@@ -1,0 +1,25 @@
+# What the boxes of whole undergrounds hold, floor by floor: LOOT in the log. With -Pfracture for the armour, and any gun pack in run-shots/mods.
+# "names that are not there" must be empty with Fracture Point.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative
+clear @s
+loot give @s loot halcyon:annex/guard
+loot give @s loot halcyon:annex/guard
+loot give @s loot halcyon:annex/guard
+loot give @s loot halcyon:annex/vault_core
+loot give @s loot halcyon:annex/vault_core
+loot give @s loot halcyon:annex/vault_core
+loot give @s loot halcyon:annex/vault_core
+loot give @s loot halcyon:annex/medical
+wait 40
+gamemode survival
+wait 10
+inventory
+wait 30
+shot loot_mixed
+close
+halcyon annex loot 4
+wait 400
+quit

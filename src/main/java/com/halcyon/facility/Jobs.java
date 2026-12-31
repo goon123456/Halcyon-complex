@@ -62,6 +62,15 @@ public final class Jobs {
         };
     }
 
+    /** A room where a card hangs that shows what blood the machines of the floor want. */
+    static Function<RandomSource, Canvas> card(Function<RandomSource, Canvas> painter) {
+        return r -> {
+            Canvas c = painter.apply(r);
+            hang(c, "card", r);
+            return c;
+        };
+    }
+
     private static boolean full(Canvas c, int x, int y, int z) {
         return c.at(x, y, z) instanceof BlockState s && s.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
@@ -111,6 +120,7 @@ public final class Jobs {
         BlockState sign = Blocks.DARK_OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, out);
         switch (kind) {
             case "clue" -> c.put(p[0], 1, p[1], sign);
+            case "card" -> c.put(p[0], 1, p[1], Canvas.facing(ModBlocks.BLOOD_CARD, out));
             case "dial" -> { c.put(p[0], 1, p[1], Canvas.facing(ModBlocks.LEVER_SWITCH, out)); c.put(p[0], 2, p[1], sign); }
             case "battery" -> c.put(p[0], 1, p[1], Canvas.facing(ModBlocks.FUSE_BOX, out));
             case "web" -> { for (int y = 0; y < 3; y++) c.put(p[0], y, p[1], Blocks.COBWEB.defaultBlockState()); }

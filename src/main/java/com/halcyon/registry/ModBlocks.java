@@ -99,6 +99,9 @@ public final class ModBlocks {
     public static final DeferredBlock<Prop> DRAIN_PIPE = prop("drain_pipe", metal().noCollission(), box(.2, 0, .2, .8, .04, .8));
     /** Something to put right, see com.halcyon.repair. */
     public static final DeferredBlock<com.halcyon.repair.RepairPanel> REPAIR_PANEL = block("repair_panel", p -> new com.halcyon.repair.RepairPanel(p, box(0, 0, .86, 1, 1, 1)), metal().noOcclusion().lightLevel(s -> 3));
+    /** One that runs on blood, and the card that says on whose, see com.halcyon.donor. */
+    public static final DeferredBlock<com.halcyon.donor.DonorPanel> DONOR_PANEL = block("donor_panel", p -> new com.halcyon.donor.DonorPanel(p, Shapes.or(box(.05, 0, .90, .95, 1, 1), box(.32, .02, .30, .68, .16, .90))), metal().noOcclusion().lightLevel(s -> 3));
+    public static final DeferredBlock<com.halcyon.donor.BloodCard> BLOOD_CARD = block("blood_card", p -> new com.halcyon.donor.BloodCard(p, box(.26, .16, .96, .74, .84, 1)), card().noOcclusion().noCollission());
     public static final DeferredBlock<Pair> REACTOR_CONSOLE = tall("reactor_console", metal().lightLevel(s -> 9), Shapes.or(box(0, 0, .22, 1, .72, 1), box(0, .64, .04, 1, .72, 1), box(0, .72, .58, 1, 1, 1)), box(0, 0, .58, 1, .98, 1));
     public static final DeferredBlock<Pair> SERVER_RACK = tall("server_rack", metal().lightLevel(s -> 3), box(.04, 0, .02, .96, 1, .98), box(.04, 0, .02, .96, .98, .98));
 
@@ -194,6 +197,7 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftPanelEntity>> LIFT = ENTITIES.register("lift_panel", () -> BlockEntityType.Builder.of(LiftPanelEntity::new, LIFT_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.repair.RepairEntity>> REPAIR = ENTITIES.register("repair_panel", () -> BlockEntityType.Builder.of(com.halcyon.repair.RepairEntity::new, REPAIR_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.deco.BoneDoorEntity>> GROWN = ENTITIES.register("bone_door", () -> BlockEntityType.Builder.of(com.halcyon.deco.BoneDoorEntity::new, BONE_DOOR.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.donor.DonorEntity>> DONOR = ENTITIES.register("donor_panel", () -> BlockEntityType.Builder.of(com.halcyon.donor.DonorEntity::new, DONOR_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.lore.NoteEntity>> NOTES = ENTITIES.register("note", () -> BlockEntityType.Builder.of(com.halcyon.lore.NoteEntity::new, NOTE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FanEntity>> FAN = ENTITIES.register("fan", () -> BlockEntityType.Builder.of(FanEntity::new, VENT_FAN.get()).build(null));
 

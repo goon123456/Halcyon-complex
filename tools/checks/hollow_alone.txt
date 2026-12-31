@@ -1,0 +1,81 @@
+# It comes nearer while nobody looks. Alone, wrong answers: what it looks like from inside, to the end. Then alone and right: out of it, and it is not dead.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -4 199 -2 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+fill -4 200 -2 20 204 -2 polished_andesite
+fill -4 200 -2 -4 204 14 polished_andesite
+fill 20 200 -2 20 204 14 polished_andesite
+fill -4 205 -2 20 205 14 deepslate_tiles
+fill 0 203 0 18 203 12 light[level=13]
+time set 6000
+play off
+gamemode survival
+effect give @s resistance 1000 4 true
+tp @s 8.5 200 12.5 0 5
+summon halcyon:hollow 8.5 200 2.5
+wait 90
+log
+tp @s 8.5 200 12.5 180 12
+wait 20
+log
+wait 30
+shot ha_nearer
+log
+kill @e[type=halcyon:hollow]
+tp @s 2.5 200 8.2 180 50
+summon halcyon:hollow 2.5 200 6.5
+wait 12
+tp @s 2.5 200 7.0 180 50
+until HOLLOW_GRAB 60
+look 180 66
+wait 4
+shot ha_grab
+play right
+until HOLLOW_SHED 500
+log
+play off
+wait 4
+shot ha_shed
+wait 60
+log
+shot ha_flee
+wait 60
+until HOLLOW_LIE 300
+wait 20
+execute at @e[type=halcyon:hollow,limit=1,sort=nearest] run tp @s ~ ~ ~ ~ 50
+until HOLLOW_ON_0.7 300
+look 0 62
+wait 2
+shot ha_legs
+until HOLLOW_ON_1.6 300
+look 0 25
+wait 2
+shot ha_arms
+until HOLLOW_ON_2.35 300
+look 0 5
+wait 2
+shot ha_hood
+until HOLLOW_FULL 300
+wait 24
+shot ha_in
+wait 45
+shot ha_wring
+wait 34
+shot ha_out
+wait 35
+shot ha_empty
+wait 24
+shot ha_goes
+wait 40
+log
+quit

@@ -150,6 +150,7 @@ public final class Walk {
             boolean ready = got == jobs.size() && (!theme.wired || have.contains("power" + floor));
             if (theme.wants != null) ready &= have.stream().filter(h -> h.startsWith(theme.wants + "#")).count() >= theme.many; // all of what they want put in has been found
             if (theme.mode == Theme.Mode.CODE) ready &= things.clues.stream().filter(t -> t.floor() == floor && touched(t.at())).count() == theme.many; // what the dials have to show can be read
+            if (theme.kind.equals(Tasks.VEIN)) ready &= things.clues.stream().filter(t -> t.floor() == floor && touched(t.at())).count() == Furnishing.CARDS && things.finds.stream().filter(f -> f.floor() == floor && f.item().equals("blood_bag") && touched(f.at())).count() == theme.many + 2;
             int expected = switch (theme.mode) { case NONE -> 0; case SAMPLE -> 2; case KEYS -> 1; default -> theme.many; };
             if (theme.mode != Theme.Mode.NONE && (theme.mode == Theme.Mode.SAMPLE ? jobs.size() >= expected : jobs.size() == expected) && ready) more |= have.add("task" + floor);
         }
@@ -218,6 +219,46 @@ public final class Walk {
         }
         if (!have.contains("task" + Ruin.CORE)) wrong.add(seed + ": the reactor cannot be set off, has " + have);
         return wrong;
+    }
+
+    /** For a check: opens every box of so many layouts and writes down what a floor has in it. The rounds are worth the damage they do from the weakest gun that takes them. */
+    public static int loot(net.minecraft.server.level.ServerPlayer player, int layouts) {
+        var server = player.server;
+        java.util.Map<String, Float> damage = new java.util.HashMap<>(); // the weakest gun of each calibre
+        com.tacz.guns.api.TimelessAPI.getAllCommonGunIndex().forEach(e -> damage.merge("" + e.getValue().getGunData().getAmmoId(), e.getValue().getBulletData().getDamageAmount(), Math::min));
+        java.util.Set<String> seen = new java.util.TreeSet<>();
+        double[][] n = new double[Underground.FLOORS][9];
+        for (int i = 0; i < layouts; i++) for (var e : new Underground(i * 7919L + 13).things.data.long2ObjectEntrySet()) {
+            BlockPos at = BlockPos.of(e.getLongKey());
+            String table = e.getValue().getString("LootTable");
+            if (!e.getValue().getString("id").equals("halcyon:storage")) continue;
+            int floor = Math.clamp(Math.round((Underground.HEIGHTS[0] - at.getY()) / 40f), 0, Underground.FLOORS - 1);
+            n[floor][0]++;
+            if (table.isEmpty()) continue;
+            net.minecraft.server.level.ServerLevel level = server.getLevel(com.halcyon.lift.Lift.floor(floor));
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, new Annex.Place(level, 0, 0, floor).real(at).getCenter())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.ResourceLocation.parse(table));
+            var rolled = server.reloadableRegistries().getLootTable(key).getRandomItems(params, e.getValue().getLong("LootTableSeed"));
+            if (rolled.isEmpty()) n[floor][8]++;
+            for (net.minecraft.world.item.ItemStack s : rolled) {
+                String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+                if (com.tacz.guns.api.item.IGun.getIGunOrNull(s) instanceof com.tacz.guns.api.item.IGun gun) { n[floor][1]++; seen.add("gun " + gun.getGunId(s)); }
+                else if (com.tacz.guns.api.item.IAmmo.getIAmmoOrNull(s) instanceof com.tacz.guns.api.item.IAmmo ammo) { n[floor][2] += s.getCount(); n[floor][3] += s.getCount() * damage.getOrDefault("" + ammo.getAmmoId(s), 0f); seen.add("ammo " + ammo.getAmmoId(s)); }
+                else if (id.startsWith("tacz:")) n[floor][4]++;
+                else if (id.contains("fracturepoint") || s.getItem() instanceof net.minecraft.world.item.ArmorItem) { n[floor][5]++; seen.add(id); }
+                else if (s.has(net.minecraft.core.component.DataComponents.FOOD)) n[floor][6] += s.getCount();
+                else if (s.is(com.halcyon.registry.ModItems.SOLVENT) || s.is(com.halcyon.registry.ModItems.CURE) || s.is(com.halcyon.registry.ModItems.TRAUMA_KIT)) n[floor][7]++;
+                else seen.add(id);
+            }
+        }
+        for (int f = 0; f < n.length; f++) {
+            for (int k = 0; k < 9; k++) n[f][k] /= layouts;
+            Halcyon.LOGGER.info("LOOT {} {}", String.format("%2d %-14s", f + 1, Theme.of(f).name), String.format("boxes %.0f guns %.1f rounds %.0f worth %.0f parts %.1f gear %.1f food %.0f medicine %.1f empty %.0f", n[f][0], n[f][1], n[f][2], n[f][3], n[f][4], n[f][5], n[f][6], n[f][7], n[f][8]));
+        }
+        Halcyon.LOGGER.info("LOOT kinds {}: {}", seen.size(), seen);
+        Halcyon.LOGGER.info("LOOT names that are not there: {}", com.halcyon.trade.Gear.missing());
+        return 1;
     }
 
     public static int test(int layouts) {
@@ -317,10 +358,12 @@ public final class Walk {
             player.teleportTo(level, Underground.middleX(id) + feet.x, Underground.LEVEL, Underground.middleZ(epoch) + feet.z, (float) Math.toDegrees(Math.atan2(-look.x, look.z)), (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
             return 1;
         }
-        if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump") || name.equals("note")) {
+        if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump") || name.equals("note") || name.equals("card") || name.equals("vein")) {
             List<BlockPos> all = new ArrayList<>();
             if (name.equals("find")) for (Furnishing.Find f : u.things.finds) { all.add(f.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK find {} is {} on floor {}", which, f.item(), f.floor()); }
             else if (name.equals("note")) all.addAll(u.things.notes);
+            else if (name.equals("vein")) u.things.jobs.stream().filter(t -> t.kind().equals(Tasks.VEIN)).forEach(t -> all.add(t.at()));
+            else if (name.equals("card")) u.things.clues.stream().filter(t -> t.kind().equals("card")).forEach(t -> all.add(t.at()));
             else if (name.equals("breaker")) all.addAll(java.util.Arrays.asList(u.things.breakers));
             else if (name.equals("reactor")) all.add(u.things.reactor);
             else if (name.equals("pump")) for (int bit : u.things.order) u.things.jobs.stream().filter(t -> t.kind().equals("pump") && t.bit() == bit).forEach(t -> all.add(t.at())); // in the order they want

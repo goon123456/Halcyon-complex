@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,type=0": {
+      "model": "halcyon:block/blood_card_0"
+    },
+    "facing=east,type=0": {
+      "model": "halcyon:block/blood_card_0",
+      "y": 90
+    },
+    "facing=south,type=0": {
+      "model": "halcyon:block/blood_card_0",
+      "y": 180
+    },
+    "facing=west,type=0": {
+      "model": "halcyon:block/blood_card_0",
+      "y": 270
+    },
+    "facing=north,type=1": {
+      "model": "halcyon:block/blood_card_1"
+    },
+    "facing=east,type=1": {
+      "model": "halcyon:block/blood_card_1",
+      "y": 90
+    },
+    "facing=south,type=1": {
+      "model": "halcyon:block/blood_card_1",
+      "y": 180
+    },
+    "facing=west,type=1": {
+      "model": "halcyon:block/blood_card_1",
+      "y": 270
+    },
+    "facing=north,type=2": {
+      "model": "halcyon:block/blood_card_2"
+    },
+    "facing=east,type=2": {
+      "model": "halcyon:block/blood_card_2",
+      "y": 90
+    },
+    "facing=south,type=2": {
+      "model": "halcyon:block/blood_card_2",
+      "y": 180
+    },
+    "facing=west,type=2": {
+      "model": "halcyon:block/blood_card_2",
+      "y": 270
+    },
+    "facing=north,type=3": {
+      "model": "halcyon:block/blood_card_3"
+    },
+    "facing=east,type=3": {
+      "model": "halcyon:block/blood_card_3",
+      "y": 90
+    },
+    "facing=south,type=3": {
+      "model": "halcyon:block/blood_card_3",
+      "y": 180
+    },
+    "facing=west,type=3": {
+      "model": "halcyon:block/blood_card_3",
+      "y": 270
+    },
+    "facing=north,type=4": {
+      "model": "halcyon:block/blood_card_4"
+    },
+    "facing=east,type=4": {
+      "model": "halcyon:block/blood_card_4",
+      "y": 90
+    },
+    "facing=south,type=4": {
+      "model": "halcyon:block/blood_card_4",
+      "y": 180
+    },
+    "facing=west,type=4": {
+      "model": "halcyon:block/blood_card_4",
+      "y": 270
+    },
+    "facing=north,type=5": {
+      "model": "halcyon:block/blood_card_5"
+    },
+    "facing=east,type=5": {
+      "model": "halcyon:block/blood_card_5",
+      "y": 90
+    },
+    "facing=south,type=5": {
+      "model": "halcyon:block/blood_card_5",
+      "y": 180
+    },
+    "facing=west,type=5": {
+      "model": "halcyon:block/blood_card_5",
+      "y": 270
+    },
+    "facing=north,type=6": {
+      "model": "halcyon:block/blood_card_6"
+    },
+    "facing=east,type=6": {
+      "model": "halcyon:block/blood_card_6",
+      "y": 90
+    },
+    "facing=south,type=6": {
+      "model": "halcyon:block/blood_card_6",
+      "y": 180
+    },
+    "facing=west,type=6": {
+      "model": "halcyon:block/blood_card_6",
+      "y": 270
+    },
+    "facing=north,type=7": {
+      "model": "halcyon:block/blood_card_7"
+    },
+    "facing=east,type=7": {
+      "model": "halcyon:block/blood_card_7",
+      "y": 90
+    },
+    "facing=south,type=7": {
+      "model": "halcyon:block/blood_card_7",
+      "y": 180
+    },
+    "facing=west,type=7": {
+      "model": "halcyon:block/blood_card_7",
+      "y": 270
+    }
+  }
+}

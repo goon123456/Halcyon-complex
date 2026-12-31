@@ -94,6 +94,31 @@ public final class Tasks {
         });
     }
 
+    /** The kind of task that is done with blood. */
+    static final String VEIN = "vein";
+
+    /** The same for a machine that runs on blood. */
+    @javax.annotation.Nullable
+    public static com.halcyon.donor.Donations.Owner vein(ServerLevel level, BlockPos at) {
+        Annex.Place here = Annex.place(level, at);
+        Furnishing.Task task = here == null ? null : here.plan().things.tasks.get(here.plan(at).asLong());
+        if (task == null || !task.kind().equals(VEIN)) return null;
+        Annex.Place place = new Annex.Place(level, here.id(), here.epoch(), task.floor());
+        Theme theme = Theme.of(task.floor());
+        return new com.halcyon.donor.Donations.Owner() {
+            @Override public boolean live() { return !theme.wired || place.powered(); }
+            @Override public boolean finished() { return place.finished() || (place.done() >> task.bit() & 1) != 0; }
+            @Override public int wanted() { return here.plan().things.bloods[task.floor()]; }
+            @Override public int need() { return theme.many == 1 ? 48 : 32; }
+            @Override public void done(ServerPlayer player) {
+                com.halcyon.Halcyon.LOGGER.info("CHECK task {} {} on floor {} done", task.kind(), task.bit(), task.floor());
+                place.mark(place.done() | 1 << task.bit());
+                if (place.finished()) finish(place, at);
+            }
+            @Override public void smell(ServerPlayer player) { Residents.smell(place, player); }
+        };
+    }
+
     /** A room that offers a place for one. */
     static Function<RandomSource, Canvas> with(String kind, Function<RandomSource, Canvas> painter) {
         return r -> {
@@ -130,7 +155,8 @@ public final class Tasks {
             }
             if (all.isEmpty()) continue;
             int[] p = all.get(r.nextInt(all.size()));
-            c.put(p[0], 1, p[1], Canvas.facing(ModBlocks.REPAIR_PANEL, Direction.from2DDataValue(p[2])).setValue(RepairPanel.GAME, game(kind)));
+            Direction out = Direction.from2DDataValue(p[2]);
+            c.put(p[0], 1, p[1], kind.equals(VEIN) ? Canvas.facing(ModBlocks.DONOR_PANEL, out) : Canvas.facing(ModBlocks.REPAIR_PANEL, out).setValue(RepairPanel.GAME, game(kind)));
             c.marks.add(new Canvas.Mark(kind, new BlockPos(p[0], 1, p[1])));
             return;
         }
@@ -161,7 +187,7 @@ public final class Tasks {
         if (place == null) return;
         Underground plan = place.plan();
         Furnishing.Task task = plan.things.tasks.get(place.plan(event.getPos()).asLong());
-        if (task == null || game(task.kind()) != null) return; // machines are worked by their parts, see machine()
+        if (task == null || game(task.kind()) != null || task.kind().equals(VEIN)) return; // machines are worked by their parts, see machine()
         place = new Annex.Place(level, place.id(), place.epoch(), task.floor());
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);

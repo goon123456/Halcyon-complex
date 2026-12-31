@@ -51,7 +51,7 @@ public final class Grown {
                     room.canvas.put(here.getX(), here.getY(), here.getZ(), BoneDoor.part(way.side(), across, up));
                 }
                 for (Furnishing.Box box : u.things.kept.get(i)) if (box.piece().equals(p) && u.things.data.get(box.at().asLong()) instanceof CompoundTag tag && tag.contains("LootTable"))
-                    tag.putString("LootTable", tag.getString("LootTable").replace("annex/vault_", "annex/").replace("annex/", "annex/vault_"));
+                    tag.putString("LootTable", "halcyon:annex/vault_" + theme.table);
                 for (Canvas.Way way : room.used) u.things.grown.add(p.at(at(room.canvas, way, 1)));
             }
         }
