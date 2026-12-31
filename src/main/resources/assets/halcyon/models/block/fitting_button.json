@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/fitting_button.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/fitting_button",
+    "particle": "halcyon:block/fitting_button"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -102,6 +102,17 @@ public final class ModBlocks {
     /** One that runs on blood, and the card that says on whose, see com.halcyon.donor. */
     public static final DeferredBlock<com.halcyon.donor.DonorPanel> DONOR_PANEL = block("donor_panel", p -> new com.halcyon.donor.DonorPanel(p, Shapes.or(box(.05, 0, .90, .95, 1, 1), box(.32, .02, .30, .68, .16, .90))), metal().noOcclusion().lightLevel(s -> 3));
     public static final DeferredBlock<com.halcyon.donor.BloodCard> BLOOD_CARD = block("blood_card", p -> new com.halcyon.donor.BloodCard(p, box(.26, .16, .96, .74, .84, 1)), card().noOcclusion().noCollission());
+    /** The puzzles as big as a room, see com.halcyon.puzzle: a live cable and its posts, a line that bodies are put together on, and a choir. */
+    public static final DeferredBlock<com.halcyon.puzzle.PuzzlePart> CABLE_REEL = block("cable_reel", p -> new com.halcyon.puzzle.PuzzleHeart(p, box(.06, 0, .1, .94, 1, 1), com.halcyon.puzzle.PuzzlePart.Role.REEL, () -> ModBlocks.CABLE.get()), metal().noOcclusion().lightLevel(s -> 4)),
+            CABLE_POST = block("cable_post", p -> new com.halcyon.puzzle.PuzzlePart(p, Shapes.or(box(.28, 0, .28, .72, .08, .72), box(.40, 0, .40, .60, 1, .60)), com.halcyon.puzzle.PuzzlePart.Role.POST), metal().noOcclusion().lightLevel(s -> 3)),
+            BURNT_POST = block("burnt_cable_post", p -> new com.halcyon.puzzle.PuzzlePart(p, Shapes.or(box(.28, 0, .28, .72, .08, .72), box(.40, 0, .40, .60, 1, .60)), com.halcyon.puzzle.PuzzlePart.Role.BAD_POST), metal().noOcclusion()),
+            CABLE_SOCKET = block("cable_socket", p -> new com.halcyon.puzzle.PuzzlePart(p, box(.1, .05, .62, .9, .95, 1), com.halcyon.puzzle.PuzzlePart.Role.SOCKET), metal().noOcclusion().lightLevel(s -> 4));
+    public static final DeferredBlock<com.halcyon.puzzle.PuzzlePart> FITTING_CONSOLE = block("fitting_console", p -> new com.halcyon.puzzle.PuzzleHeart(p, box(.12, 0, .2, .88, 1, .88), com.halcyon.puzzle.PuzzlePart.Role.CONSOLE, () -> ModBlocks.FITTING.get()), metal().noOcclusion().lightLevel(s -> 3)),
+            FITTING_CRANK = block("fitting_crank", p -> new com.halcyon.puzzle.PuzzlePart(p, box(.2, 0, .25, .8, .98, .85), com.halcyon.puzzle.PuzzlePart.Role.CRANK), metal().noOcclusion()),
+            FITTING_BUTTON = block("fitting_button", p -> new com.halcyon.puzzle.PuzzlePart(p, box(.2, 0, .25, .8, .94, .85), com.halcyon.puzzle.PuzzlePart.Role.BUTTON), metal().noOcclusion()),
+            FITTING_BELT = block("fitting_belt", p -> new com.halcyon.puzzle.PuzzlePart(p, box(0, 0, .02, 1, .62, .98), com.halcyon.puzzle.PuzzlePart.Role.BELT), metal().noOcclusion());
+    public static final DeferredBlock<com.halcyon.puzzle.PuzzlePart> CHOIR_ORGAN = block("choir_organ", p -> new com.halcyon.puzzle.PuzzleHeart(p, box(.08, 0, .15, .92, 1, .9), com.halcyon.puzzle.PuzzlePart.Role.STAND, () -> ModBlocks.CHOIR.get()), metal().noOcclusion().lightLevel(s -> 3)),
+            CHOIR_HEAD = block("choir_head", p -> new com.halcyon.puzzle.PuzzlePart(p, box(.14, .06, .3, .86, .98, 1), com.halcyon.puzzle.PuzzlePart.Role.HEAD), metal().noOcclusion().lightLevel(s -> 5));
     public static final DeferredBlock<Pair> REACTOR_CONSOLE = tall("reactor_console", metal().lightLevel(s -> 9), Shapes.or(box(0, 0, .22, 1, .72, 1), box(0, .64, .04, 1, .72, 1), box(0, .72, .58, 1, 1, 1)), box(0, 0, .58, 1, .98, 1));
     public static final DeferredBlock<Pair> SERVER_RACK = tall("server_rack", metal().lightLevel(s -> 3), box(.04, 0, .02, .96, 1, .98), box(.04, 0, .02, .96, .98, .98));
 
@@ -130,7 +141,8 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> TILES = cube("annex_tiles", stone()), GRIMY_TILES = cube("grimy_annex_tiles", stone()), BROKEN_TILES = cube("broken_annex_tiles", stone()), BLOODY_TILES = cube("bloody_annex_tiles", stone()),
             FLOOR = cube("annex_floor", stone()), BLOODY_FLOOR = cube("bloody_annex_floor", stone()), DRAIN = cube("floor_drain", stone()), BLOODY_DRAIN = cube("bloody_floor_drain", stone()),
             CONCRETE = cube("annex_concrete", stone()), STAINED_CONCRETE = cube("stained_annex_concrete", stone()), HAZARD_CONCRETE = cube("hazard_concrete", stone()),
-            PLATING = cube("annex_plating", metal()), RUSTED_PLATING = cube("rusted_annex_plating", metal()), DENTED_PLATING = cube("dented_annex_plating", metal()), CEILING = cube("annex_ceiling", stone().strength(1));
+            PLATING = cube("annex_plating", metal()), RUSTED_PLATING = cube("rusted_annex_plating", metal()), DENTED_PLATING = cube("dented_annex_plating", metal()), CEILING = cube("annex_ceiling", stone().strength(1)),
+            ABYSS_ROCK = cube("abyss_rock", stone().mapColor(MapColor.COLOR_BLACK)); // drawn pure black, so no lamp shows where the hole ends
     public static final DeferredBlock<Shaped> GRATE = block("annex_grate", p -> new Shaped(p, box(0, .875, 0, 1, 1, 1)), metal().sound(walk(SoundType.METAL, ModSounds.STEP_GRATE)).noOcclusion());
 
     static {
@@ -198,6 +210,9 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.repair.RepairEntity>> REPAIR = ENTITIES.register("repair_panel", () -> BlockEntityType.Builder.of(com.halcyon.repair.RepairEntity::new, REPAIR_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.deco.BoneDoorEntity>> GROWN = ENTITIES.register("bone_door", () -> BlockEntityType.Builder.of(com.halcyon.deco.BoneDoorEntity::new, BONE_DOOR.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.donor.DonorEntity>> DONOR = ENTITIES.register("donor_panel", () -> BlockEntityType.Builder.of(com.halcyon.donor.DonorEntity::new, DONOR_PANEL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.puzzle.CableEntity>> CABLE = ENTITIES.register("cable_reel", () -> BlockEntityType.Builder.of(com.halcyon.puzzle.CableEntity::new, CABLE_REEL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.puzzle.FittingEntity>> FITTING = ENTITIES.register("fitting_console", () -> BlockEntityType.Builder.of(com.halcyon.puzzle.FittingEntity::new, FITTING_CONSOLE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.puzzle.ChoirEntity>> CHOIR = ENTITIES.register("choir_organ", () -> BlockEntityType.Builder.of(com.halcyon.puzzle.ChoirEntity::new, CHOIR_ORGAN.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.lore.NoteEntity>> NOTES = ENTITIES.register("note", () -> BlockEntityType.Builder.of(com.halcyon.lore.NoteEntity::new, NOTE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FanEntity>> FAN = ENTITIES.register("fan", () -> BlockEntityType.Builder.of(FanEntity::new, VENT_FAN.get()).build(null));
 

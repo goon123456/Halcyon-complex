@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
  * it every time. It draws them in under its skin whenever it is not bringing anything up, and for a good while after each piece that is shot out
  * of one: they can only be got at while it is at its worst.
  */
-public class Paunch extends Monster {
+public class Paunch extends Monster implements Showing.Staged {
     public enum State {
         SLEEP, WAKE,
         /** Turning after somebody, and making up its mind. */
@@ -266,7 +266,7 @@ public class Paunch extends Monster {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        for (int i = 0; i < left.length; i++) tag.putFloat("Sac" + i, left[i]);
+        tag.putBoolean("Shown", shown);        for (int i = 0; i < left.length; i++) tag.putFloat("Sac" + i, left[i]);
         tag.putInt("Newest", newest);
         tag.putInt("Crowd", crowd);
         tag.putFloat("NextFit", nextFit);
@@ -276,6 +276,7 @@ public class Paunch extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        shown = tag.getBoolean("Shown");
         for (int i = 0; i < left.length; i++) if (tag.contains("Sac" + i)) left[i] = tag.getFloat("Sac" + i);
         tell();
         newest = tag.getInt("Newest");
@@ -302,7 +303,7 @@ public class Paunch extends Monster {
         return position().add(p.yRot(-yBodyRot * Mth.DEG_TO_RAD));
     }
 
-    private Vec3 toLocal(Vec3 world) {
+    public Vec3 toLocal(Vec3 world) {
         return world.subtract(position()).yRot(yBodyRot * Mth.DEG_TO_RAD);
     }
 
@@ -434,8 +435,62 @@ public class Paunch extends Monster {
         if (state() == State.SLEEP && isAlive() && !isNoAi() && stateTicks > 20 && prey(source) && position().distanceTo(pos) < Math.min(20, radius * 1.4) && sees((LivingEntity) source)) wake((LivingEntity) source);
     }
 
+    /** Those who came first have seen it wake. */
+    private boolean shown;
+    /** Ticks for which it was dead already and somebody was still at it. */
+    private int late;
+
     private void wake(LivingEntity by) {
+        if (Showing.busy(this)) return;
         setTarget(by);
+        if (!shown && Showing.intro(Showing.Kind.PAUNCH_WAKES, this, position(), yBodyRot)) {
+            shown = true;
+            return;
+        }
+        shown = true;
+        rouse();
+    }
+
+    @Override
+    public void staged(Showing.Kind kind, int t, @Nullable ServerPlayer lead) {
+        ServerLevel level = (ServerLevel) level();
+        if (kind == Showing.Kind.PAUNCH_WAKES) {
+            if (t == 8) playSound(ModSounds.PAUNCH_BREATHE.get(), 2.4f, 0.9f);
+            if (t == Showing.OPENS) playSound(ModSounds.ENDING_SQUELCH.get(), 3, 0.6f);
+            if (t == Showing.FINDS) playSound(ModSounds.PAUNCH_GROWL.get(), 2.6f, 0.8f);
+            if (t >= Showing.HEAVES_UP && state() == State.SLEEP) rouse();
+            return;
+        }
+        if (t < kind.falls) late = deathTime;
+        Vec3 belly = toWorld(new Vec3(0, 1.45, 2.65)), out = Vec3.directionFromRotation(0, yBodyRot);
+        if (t == 3) playSound(ModSounds.PAUNCH_GROWL.get(), 3, 0.7f);
+        if (t == Showing.DIGS) heard(belly, ModSounds.GORE_GRAB.get(), 2, 0.7f);
+        for (int i = 0; i < 3; i++) if (t == Showing.RIPS[i] - 2) {
+            heard(belly, ModSounds.GORE_TEAR.get(), 2.4f, 0.9f - 0.12f * i);
+            heard(belly, ModSounds.GORE_STRETCH.get(), 2.2f, 0.75f);
+            Blood.burst(level, belly, out.scale(0.3 + 0.1 * i), 20 + 14 * i, Blood.Kind.RED);
+            if (lead != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(lead, new com.halcyon.network.GorePayload(0.12f + 0.10f * i));
+        }
+        if (t == Showing.RIPS[2]) {
+            playSound(ModSounds.PAUNCH_BURST.get(), 4, 0.8f);
+            if (lead != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(lead, new com.halcyon.network.GorePayload(1));
+        }
+        if (t == kind.falls) playSound(getDeathSound(), 4, 1);
+        if (t >= Showing.RIPS[2] && t < Showing.RIPS[2] + 34 && t % 2 == 0) {
+            float k = 1 - (t - Showing.RIPS[2]) / 40f;
+            Blood.burst(level, belly.add(0, random.nextDouble() * 0.7 - 0.3, 0), out.scale(0.75 * k).add(random.nextGaussian() * 0.06, 0.10, random.nextGaussian() * 0.06), (int) (26 * k) + 6, Blood.Kind.RED);
+            if (t % 6 == 0) heard(belly, ModSounds.ENDING_SLOUGH.get(), 2.4f, 0.7f + random.nextFloat() * 0.2f);
+        }
+    }
+
+    private void heard(Vec3 at, SoundEvent sound, float volume, float pitch) {
+        level().playSound(null, at.x, at.y, at.z, sound, getSoundSource(), volume, pitch);
+    }
+
+    /** When it began to fall. */
+    private int since() { return deathTime - late; }
+
+    private void rouse() {
         enter(State.WAKE);
         playSound(ModSounds.PAUNCH_WAKE.get(), 4f, 1);
         alone = 0;
@@ -520,7 +575,7 @@ public class Paunch extends Monster {
         }
         if (stateTicks % 96 == 10) playSound(ModSounds.PAUNCH_BREATHE.get(), 2.2f, 0.94f + random.nextFloat() * 0.1f);
         if (stateTicks < 40 || stateTicks % 5 != 0) return;
-        for (ServerPlayer p : about(9.4, true)) {
+        for (ServerPlayer p : about(shown ? 9.4 : 14, true)) {
             wake(p);
             return;
         }
@@ -993,7 +1048,9 @@ public class Paunch extends Monster {
             if (place != null) Casts.paunches(server).set(place, false);
             for (Cud c : server.getEntitiesOfClass(Cud.class, getBoundingBox().inflate(40))) c.orphan();
         }
+        boolean first = !dead;
         super.die(source);
+        if (first && level() instanceof ServerLevel) Showing.finish(Showing.Kind.PAUNCH_ENDS, this, source, getDeathSound());
     }
 
     /** Peaceful difficulty takes it away, and does not kill it. */
@@ -1009,13 +1066,14 @@ public class Paunch extends Monster {
     protected void tickDeath() {
         deathTime++;
         if (level() instanceof ServerLevel server) {
-            if (deathTime < 100 && deathTime % 7 == 3) {
+            int deathTime = since();
+            if (deathTime > 0 && deathTime < 100 && deathTime % 7 == 3) {
                 Vec3 at = toWorld(new Vec3(random.nextGaussian() * 1.4, 1.5 + random.nextDouble() * 3.5, random.nextGaussian() * 1.4));
                 Blood.burst(server, at, at.subtract(position().add(0, 2, 0)).normalize().add(0, 0.4, 0), 30, Blood.Kind.RED);
                 playSound(ModSounds.SPIT_LAND.get(), 2.5f, 0.6f + random.nextFloat() * 0.3f);
             }
             if (deathTime == 70 || deathTime == 104) playSound(ModSounds.PAUNCH_BURST.get(), 3.5f, deathTime == 70 ? 0.8f : 0.65f);
-            if (deathTime > 20 * 60 * 15 && !isRemoved()) remove(RemovalReason.KILLED);
+            if (this.deathTime > 20 * 60 * 15 && !isRemoved()) remove(RemovalReason.KILLED);
         }
     }
 

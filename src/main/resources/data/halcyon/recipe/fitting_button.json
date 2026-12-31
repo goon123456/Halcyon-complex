@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B",
+    "R",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "halcyon:annex_plating"
+    },
+    "B": {
+      "item": "minecraft:stone_button"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "halcyon:fitting_button",
+    "count": 1
+  }
+}

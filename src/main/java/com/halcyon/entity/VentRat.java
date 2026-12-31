@@ -191,11 +191,16 @@ public class VentRat extends Monster {
         return BlockPos.containing(getX(), getY() + 0.12, getZ());
     }
 
+    /** Under water, where it would only drown. */
+    private static boolean flooded(LevelReader level, BlockPos at) {
+        return !level.getFluidState(at).isEmpty();
+    }
+
     private static boolean leads(LevelReader level, BlockPos from, Direction side) {
         return Duct.open(level.getBlockState(from), side) && Duct.open(level.getBlockState(from.relative(side)), side.getOpposite());
     }
 
-    /** Every duct that can be reached from this one, nearest first, and the one before it on the way there. */
+    /** Every dry duct that can be reached from this one, nearest first, and the one before it on the way there. */
     private static Map<BlockPos, BlockPos> network(LevelReader level, BlockPos from, int most) {
         Map<BlockPos, BlockPos> before = new LinkedHashMap<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>();
@@ -205,7 +210,7 @@ public class VentRat extends Monster {
             BlockPos at = next.poll();
             for (Direction d : Direction.values()) {
                 BlockPos to = at.relative(d);
-                if (before.containsKey(to) || !leads(level, at, d)) continue;
+                if (before.containsKey(to) || !leads(level, at, d) || flooded(level, to)) continue;
                 before.put(to, at);
                 next.add(to);
             }
@@ -226,7 +231,7 @@ public class VentRat extends Monster {
         BlockState state = level().getBlockState(cell);
         List<Mouth> all = new ArrayList<>();
         for (Direction d : Direction.values())
-            if ((Duct.open(state, d) || d == Direction.DOWN && Duct.hole(state)) && !Crawl.duct(level(), cell.relative(d)) && fits(floorOf(cell.relative(d)))) all.add(new Mouth(cell, d));
+            if ((Duct.open(state, d) || d == Direction.DOWN && Duct.hole(state)) && !Crawl.duct(level(), cell.relative(d)) && !flooded(level(), cell.relative(d)) && fits(floorOf(cell.relative(d)))) all.add(new Mouth(cell, d));
         return all;
     }
 
@@ -639,9 +644,18 @@ public class VentRat extends Monster {
 
     // ------------------------------------------------------------------ the rest
 
+    /** Keeps it in the building above ground, if it is in there. */
+    public final com.halcyon.facility.Indoors.Leash leash = new com.halcyon.facility.Indoors.Leash(this);
+
+    @Override
+    public void move(net.minecraft.world.entity.MoverType type, Vec3 by) {
+        super.move(type, level().isClientSide ? by : leash.step(by));
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!level().isClientSide && isAlive()) leash.tick();
         if (level().isClientSide) {
             clientFlinchAge++;
             clientStateAge++;
@@ -711,11 +725,12 @@ public class VentRat extends Monster {
     }
 
     private static boolean spawn(ServerLevel level, ServerPlayer player, BlockPos found, RandomSource random) {
+        if (flooded(level, found)) return false;
         List<BlockPos> all = new ArrayList<>(network(level, found, 200).keySet());
         if (all.size() < 8) return false; // too short to live in
         all.removeIf(c -> {
             double d = c.getCenter().distanceTo(player.position());
-            return d < 9 || d > 40 || Duct.hole(level.getBlockState(c));
+            return d < 9 || d > 40 || Duct.hole(level.getBlockState(c)) || com.halcyon.facility.Indoors.outside(level, c.getCenter()); // none above ground but in the building
         });
         VentRat rat = all.isEmpty() ? null : ModEntities.VENT_RAT.get().create(level);
         if (rat == null) return false;

@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_crank.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_crank",
+    "particle": "halcyon:block/machine_crank"
+  },
+  "render_type": "minecraft:cutout"
+}

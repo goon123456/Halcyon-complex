@@ -252,6 +252,7 @@ public class Fallen extends Bound {
         }
         if (!Down.hope(on, 400)) rate = 3; // there is nobody left who could come
         if (givesUp(on)) rate = 15; // they let go
+        if (Showing.has(on)) rate = 0; // nobody can come just now
         left -= rate;
         if (tickCount % 10 == 0) store(on);
         on.setHealth(Math.min(on.getHealth(), 1));

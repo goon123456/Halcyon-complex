@@ -1,10 +1,11 @@
-# Only the two last scenes, in the open, without a word: they got out, and they got out with it, until they lie on the ground. They get up again after it.
+# The two last scenes by themselves, without a word. First the sunrise: quiet, then the one player there is coughs, and it goes black. Then somebody turns where they stand: they look at their arm,
+# and are really dead after it (log: TURNING ... is dead: true), with something standing over them.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
 gamerule doDaylightCycle false
 weather clear
-time set 500
+time set 23400
 gamemode survival @s
 look 30 40
 wait 40
@@ -15,50 +16,39 @@ wait 60
 shot free_072
 wait 38
 shot free_110
+wait 16
+shot free_126
+wait 14
+shot free_140
+wait 20
+shot free_160
 wait 40
 shot free_after
 halcyon ending infected
-wait 50
+wait 12
+shot carrier_012
+wait 18
+shot carrier_030
+wait 20
 shot carrier_050
-wait 50
-shot carrier_100
-wait 25
-shot carrier_125
-wait 25
-shot carrier_150
+wait 30
+shot carrier_080
+wait 30
+shot carrier_110
 wait 20
+shot carrier_130
+wait 16
+shot carrier_146
+wait 24
 shot carrier_170
-wait 16
-shot carrier_186
-wait 14
-shot carrier_200
-wait 12
-shot carrier_212
-wait 10
-shot carrier_222
-wait 16
-shot carrier_238
-wait 14
-shot carrier_252
-wait 6
-shot carrier_258
-wait 6
-shot carrier_264
-wait 16
-shot carrier_280
-wait 20
+wait 80
+shot carrier_250
+wait 50
 shot carrier_300
-wait 30
-shot carrier_330
-wait 20
-shot carrier_350
-wait 22
-shot carrier_372
-wait 12
-shot carrier_384
-wait 30
-shot carrier_after
-where after
-halcyon annex race 6
-wait 300
+wait 120
+shot carrier_420
+log
+respawn
+wait 60
+where awake
 quit

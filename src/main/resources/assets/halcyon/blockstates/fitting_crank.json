@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/fitting_crank"
+    },
+    "facing=east": {
+      "model": "halcyon:block/fitting_crank",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/fitting_crank",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/fitting_crank",
+      "y": 270
+    }
+  }
+}

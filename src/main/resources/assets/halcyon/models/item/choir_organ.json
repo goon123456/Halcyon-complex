@@ -1,0 +1,105 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "halcyon:block/choir_organ"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/choir_organ.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/choir_organ",
+        "particle": "halcyon:block/choir_organ"
+      },
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "translation": [
+          0.0,
+          -0.15,
+          0.0
+        ]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.523,
+        0.523,
+        0.523
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.231,
+        0.231,
+        0.231
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.462,
+        0.462,
+        0.462
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.323,
+        0.323,
+        0.323
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.346,
+        0.346,
+        0.346
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        225,
+        0
+      ],
+      "scale": [
+        0.346,
+        0.346,
+        0.346
+      ]
+    }
+  }
+}

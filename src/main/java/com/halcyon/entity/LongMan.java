@@ -49,7 +49,7 @@ import org.joml.Vector3f;
  * the coolant in: shut in on both sides and flooded, that much of him freezes, and what is frozen breaks. When there is hardly any of him left he
  * comes out.
  */
-public class LongMan extends Titan {
+public class LongMan extends Titan implements Showing.Staged {
     public enum State {
         /** Going round, and nobody has his attention. */
         LURK,
@@ -357,7 +357,7 @@ public class LongMan extends Titan {
         ServerLevel level = (ServerLevel) level();
         if (loose()) hunt(level);
         else if (run != null) {
-            round(level);
+            if (spot == null) round(level);
             sit();
         }
         entityData.set(HEAD, s);
@@ -384,7 +384,7 @@ public class LongMan extends Titan {
         if (state == State.LURK) {
             inside = all.isEmpty() ? 0 : inside + 1;
             if (stateTicks % 20 == 0 && getHealth() < roof()) heal(getMaxHealth() * 0.01f);
-            if (inside > 110) wake(all.get(0));
+            if (inside > (shown ? 110 : 14)) wake(all.get(0));
         } else if (all.isEmpty()) {
             if (++alone > 500) enter(State.LURK);
         } else alone = 0;
@@ -407,8 +407,10 @@ public class LongMan extends Titan {
     }
 
     private void wake(LivingEntity by) {
-        if (state() != State.LURK) return;
+        if (state() != State.LURK || Showing.busy(this)) return;
         setTarget(by);
+        if (!shown && by instanceof ServerPlayer p && (spot != null || comes(p))) return;
+        shown = true;
         enter(State.PROWL);
         alone = 0;
         reachIn = 70;
@@ -1014,11 +1016,108 @@ public class LongMan extends Titan {
         if (state() == State.LURK) wake(by);
     }
 
+    /** Which length of the main he looks out of, while he does. */
+    @Nullable private Integer spot;
+
+    /** He goes past where they can see him, for the first time. */
+    private boolean comes(ServerPlayer p) {
+        ServerLevel level = (ServerLevel) level();
+        Vec3 eye = p.getEyePosition();
+        double least = 1e9;
+        int cell = -1;
+        Direction out = Direction.NORTH;
+        for (int i = 0; i < run.length(); i++) {
+            BlockPos c = run.cells.get(i);
+            BlockState b = level.getBlockState(c);
+            if (!(b.getBlock() instanceof Mains.Length) || b.getValue(Mains.Length.GLASS) == Mains.Glass.BROKEN || b.getValue(Mains.Length.AXIS).isVertical() || c.getY() + 0.5 < eye.y - 1.6 || c.getY() + 0.5 > eye.y + 3) continue;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                if (d.getAxis() == b.getValue(Mains.Length.AXIS)) continue;
+                Vec3 mid = Vec3.atCenterOf(c), before = mid.add(Vec3.atLowerCornerOf(d.getNormal()).scale(3.2));
+                double far = before.distanceTo(eye) + 2 * Math.abs(mid.y - eye.y);
+                if (far < least && clear(mid.add(Vec3.atLowerCornerOf(d.getNormal()).scale(0.6)), before) && clear(before, eye)) {
+                    least = far;
+                    cell = i;
+                    out = d;
+                }
+            }
+        }
+        if (cell < 0 || !Showing.intro(Showing.Kind.LONGMAN_WAKES, this, Vec3.atCenterOf(run.cells.get(cell)).subtract(0, 1.6, 0), out.toYRot())) return false;
+        spot = cell;
+        shown = true;
+        return true;
+    }
+
+    @Override
+    public void put(Vec3 base, float yaw) {
+        if (trail == null) return;
+        Trail old = trail, now = new Trail();
+        double[] p = new double[9];
+        Vec3 way = Vec3.directionFromRotation(0, yaw), end = base.add(0, 0.36, 0);
+        for (double x = Math.min(24, old.head); x > 1.6; x -= 0.3) {
+            old.at(old.head - x, p);
+            now.add(new Vec3(p[0], p[1], p[2]));
+        }
+        Vec3 from = now.at.isEmpty() ? end.subtract(way.scale(1.6)) : now.at.get(now.at.size() - 1), one = from.add(new Vec3(p[3], 0, p[5]).scale(0.5)), two = end.subtract(way.scale(1.1));
+        for (int i = 1; i <= 10; i++) {
+            double u = i / 10.0, q = 1 - u;
+            now.add(from.scale(q * q * q).add(one.scale(3 * q * q * u)).add(two.scale(3 * q * u * u)).add(end.scale(u * u * u)));
+        }
+        trail = now;
+    }
+
+    @Override
+    public void staged(Showing.Kind kind, int t, @Nullable ServerPlayer lead) {
+        ServerLevel level = (ServerLevel) level();
+        if (kind == Showing.Kind.LONGMAN_WAKES) {
+            if (spot == null || run == null) return;
+            float u = Mth.clamp((t - 6) / (Showing.THERE - 6f), 0, 1);
+            s = (float) wrap(spot + 0.6 - 6.5 * (1 - u) * (1 - u));
+            if (t < 6 || t >= kind.length) s = (float) wrap(spot + 0.6 - (t < 6 ? 6.5 : 0));
+            Vec3 at = Vec3.atCenterOf(run.cells.get(spot));
+            if (t == 7) sound(at, ModSounds.LONGMAN_SLIDE.get(), 2.4f, 0.9f);
+            if (t == Showing.THERE) sound(at, ModSounds.LONGMAN_BREATHE.get(), 2, 0.9f);
+            if (t == Showing.SLAPS) {
+                sound(at, ModSounds.LONGMAN_KNOCK.get(), 4, 0.8f);
+                sound(at, ModSounds.LONGMAN_CRACK.get(), 1.6f, 1.2f);
+            }
+            if (t == Showing.SLAPS + 6 || t == kind.length && state() == State.LURK) {
+                enter(State.PROWL);
+                alone = 0;
+                reachIn = 70;
+                sound(at, ModSounds.LONGMAN_WAKE.get(), 4, 1);
+            }
+            if (t == kind.length) spot = null;
+            return;
+        }
+        Vec3 ahead = Vec3.directionFromRotation(0, getYRot()), neck = position().add(ahead.scale(0.35)).add(0, 0.5, 0), up = new Vec3(0, 0.2, 0), floor = position().add(ahead.scale(1.1)).add(0, 0.2, 0);
+        if (t == 4) sound(neck, ModSounds.LONGMAN_HURT.get(), 2.4f, 0.85f);
+        if (t == Showing.HEAD) sound(neck, ModSounds.GORE_GRAB.get(), 1.8f, 0.9f);
+        for (int i = 0; i < 3; i++) if (t == Showing.TUGS[i] - 3) {
+            sound(neck, ModSounds.GORE_STRETCH.get(), 2.2f, 1 - 0.14f * i);
+            sound(neck, i == 2 ? ModSounds.GORE_TEAR.get() : ModSounds.LONGMAN_HURT.get(), 2, 1.1f);
+            if (i > 0) Blood.burst(level, neck.add(0, 0.2, 0.0), up, 10 * i, Blood.Kind.RED);
+        }
+        if (t == Showing.OFF) {
+            sound(neck, ModSounds.ENDING_SNAP.get(), 2.8f, 0.7f);
+            sound(neck, ModSounds.GORE_TEAR.get(), 2.6f, 0.8f);
+            Blood.burst(level, neck, up.add(ahead.scale(0.35)), 60, Blood.Kind.RED);
+            splash(lead, 0.35f);
+        }
+        if (t > Showing.OFF && t < Showing.OFF + 34 && t % 4 == 0) Blood.burst(level, position().add(0, 0.4, 0), ahead.scale(0.3).add(0, 0.12, 0), 10, Blood.Kind.RED); // his heart does not know yet
+        if (t == kind.falls) sound(position(), ModSounds.LONGMAN_DEATH.get(), 4, getVoicePitch());
+        if (t == Showing.DROPS + 7) {
+            sound(floor, ModSounds.ENDING_THUD.get(), 1.8f, 1);
+            sound(floor, ModSounds.ENDING_SQUELCH.get(), 1.4f, 1);
+        }
+    }
+
     @Override
     public void die(DamageSource source) {
+        boolean first = !dead;
         for (Arm a : arms) a.kind = 0;
         if (!level().isClientSide) for (int i = 0; i < ARMS; i++) entityData.set(ARM.get(i), 0);
         super.die(source);
+        if (first && loose() && state() != State.EMERGE) Showing.finish(Showing.Kind.LONGMAN_ENDS, this, source, getDeathSound());
     }
 
     @Override public boolean onClimbable() { return false; }

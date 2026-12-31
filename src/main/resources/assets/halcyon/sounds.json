@@ -3128,14 +3128,6 @@
       "halcyon:airdrop_lid"
     ]
   },
-  "airdrop.knock": {
-    "subtitle": "subtitles.halcyon.airdrop.knock",
-    "sounds": [
-      "halcyon:airdrop_knock1",
-      "halcyon:airdrop_knock2",
-      "halcyon:airdrop_knock3"
-    ]
-  },
   "airdrop.take": {
     "subtitle": "subtitles.halcyon.airdrop.take",
     "sounds": [
@@ -3252,6 +3244,104 @@
     "subtitle": "subtitles.halcyon.trial.spike",
     "sounds": [
       { "name": "halcyon:trial_spike", "attenuation_distance": 16 }
+    ]
+  },
+  "puzzle.spark": {
+    "subtitle": "subtitles.halcyon.puzzle.spark",
+    "sounds": [
+      "halcyon:puzzle_spark1",
+      "halcyon:puzzle_spark2",
+      "halcyon:puzzle_spark3"
+    ]
+  },
+  "puzzle.reel": {
+    "subtitle": "subtitles.halcyon.puzzle.reel",
+    "sounds": [
+      "halcyon:puzzle_reel"
+    ]
+  },
+  "puzzle.plug": {
+    "subtitle": "subtitles.halcyon.puzzle.plug",
+    "sounds": [
+      "halcyon:puzzle_plug"
+    ]
+  },
+  "puzzle.power": {
+    "subtitle": "subtitles.halcyon.puzzle.power",
+    "sounds": [
+      "halcyon:puzzle_power"
+    ]
+  },
+  "puzzle.short": {
+    "subtitle": "subtitles.halcyon.puzzle.short",
+    "sounds": [
+      "halcyon:puzzle_short"
+    ]
+  },
+  "puzzle.belt": {
+    "subtitle": "subtitles.halcyon.puzzle.belt",
+    "sounds": [
+      "halcyon:puzzle_belt"
+    ]
+  },
+  "puzzle.crank": {
+    "subtitle": "subtitles.halcyon.puzzle.crank",
+    "sounds": [
+      "halcyon:puzzle_crank"
+    ]
+  },
+  "puzzle.press": {
+    "subtitle": "subtitles.halcyon.puzzle.press",
+    "sounds": [
+      "halcyon:puzzle_press"
+    ]
+  },
+  "puzzle.fit": {
+    "subtitle": "subtitles.halcyon.puzzle.fit",
+    "sounds": [
+      "halcyon:puzzle_fit"
+    ]
+  },
+  "puzzle.scan": {
+    "subtitle": "subtitles.halcyon.puzzle.scan",
+    "sounds": [
+      "halcyon:puzzle_scan"
+    ]
+  },
+  "puzzle.grind": {
+    "subtitle": "subtitles.halcyon.puzzle.grind",
+    "sounds": [
+      "halcyon:puzzle_grind"
+    ]
+  },
+  "puzzle.wake": {
+    "subtitle": "subtitles.halcyon.puzzle.wake",
+    "sounds": [
+      "halcyon:puzzle_wake"
+    ]
+  },
+  "puzzle.voice": {
+    "subtitle": "subtitles.halcyon.puzzle.voice",
+    "sounds": [
+      "halcyon:puzzle_voice"
+    ]
+  },
+  "puzzle.moan": {
+    "subtitle": "subtitles.halcyon.puzzle.moan",
+    "sounds": [
+      "halcyon:puzzle_moan"
+    ]
+  },
+  "puzzle.scream": {
+    "subtitle": "subtitles.halcyon.puzzle.scream",
+    "sounds": [
+      "halcyon:puzzle_scream"
+    ]
+  },
+  "puzzle.amen": {
+    "subtitle": "subtitles.halcyon.puzzle.amen",
+    "sounds": [
+      "halcyon:puzzle_amen"
     ]
   }
 }

@@ -22,7 +22,7 @@ final class Chase {
     private static final String[][] LEGS = {
             {"foyer", "offices"}, {"offices", "lockers"}, {"lift hall", "ward"}, {"ward", "records"}, {"security", "loading bay"}, {"records", "foyer"}, {"loading bay", "lift hall"},
             {"foyer", "canteen"}, {"canteen", "lab"}, {"bunks", "director"}, {"director", "bay gallery"}, {"control room", "meeting"}, {"gate", "security"}, {"truck yard", "offices"}};
-    private static final List<Supplier<? extends EntityType<? extends Mob>>> KINDS = List.of(ModEntities.INKHOUND, ModEntities.SEEPER, ModEntities.MOTH, ModEntities.ECHO, ModEntities.VIPER, ModEntities.ROSEMAW, ModEntities.NOCTURNAL,
+    static final List<Supplier<? extends EntityType<? extends Mob>>> KINDS = List.of(ModEntities.INKHOUND, ModEntities.SEEPER, ModEntities.MOTH, ModEntities.ECHO, ModEntities.VIPER, ModEntities.ROSEMAW, ModEntities.NOCTURNAL,
             ModEntities.REEF, ModEntities.GUISE, ModEntities.ANACONDA, ModEntities.GULLET, ModEntities.GLUTTON, ModEntities.OUTGROWTH, ModEntities.LIKENESS, ModEntities.FROST, ModEntities.WEAVER, ModEntities.WEAVERLING, ModEntities.BROOD_MOTHER, ModEntities.CAST, ModEntities.CALLUS, ModEntities.CUD, ModEntities.CRAWLER, ModEntities.SURGEON);
     private static final int LIMIT = 700;
 

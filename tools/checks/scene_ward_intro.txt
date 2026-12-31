@@ -1,0 +1,89 @@
+# Every bed sits up, the first time somebody comes in.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~5 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+kill @e[type=!player]
+tp @s ~ ~ ~-8 0 0
+gamemode survival @s
+fill ~-5 200 ~6 ~-5 200 ~6 halcyon:ward_bed[facing=north,cell=0]
+fill ~-5 200 ~7 ~-5 200 ~7 halcyon:ward_bed[facing=north,cell=1]
+fill ~-5 200 ~10 ~-5 200 ~10 halcyon:ward_bed[facing=north,cell=0]
+fill ~-5 200 ~11 ~-5 200 ~11 halcyon:ward_bed[facing=north,cell=1]
+fill ~-5 200 ~14 ~-5 200 ~14 halcyon:ward_bed[facing=north,cell=0]
+fill ~-5 200 ~15 ~-5 200 ~15 halcyon:ward_bed[facing=north,cell=1]
+fill ~-5 200 ~18 ~-5 200 ~18 halcyon:ward_bed[facing=north,cell=0]
+fill ~-5 200 ~19 ~-5 200 ~19 halcyon:ward_bed[facing=north,cell=1]
+fill ~-3 200 ~6 ~-3 200 ~6 halcyon:ward_bed[facing=north,cell=0]
+fill ~-3 200 ~7 ~-3 200 ~7 halcyon:ward_bed[facing=north,cell=1]
+fill ~-3 200 ~10 ~-3 200 ~10 halcyon:ward_bed[facing=north,cell=0]
+fill ~-3 200 ~11 ~-3 200 ~11 halcyon:ward_bed[facing=north,cell=1]
+fill ~-3 200 ~14 ~-3 200 ~14 halcyon:ward_bed[facing=north,cell=0]
+fill ~-3 200 ~15 ~-3 200 ~15 halcyon:ward_bed[facing=north,cell=1]
+fill ~-3 200 ~18 ~-3 200 ~18 halcyon:ward_bed[facing=north,cell=0]
+fill ~-3 200 ~19 ~-3 200 ~19 halcyon:ward_bed[facing=north,cell=1]
+fill ~3 200 ~6 ~3 200 ~6 halcyon:ward_bed[facing=north,cell=0]
+fill ~3 200 ~7 ~3 200 ~7 halcyon:ward_bed[facing=north,cell=1]
+fill ~3 200 ~10 ~3 200 ~10 halcyon:ward_bed[facing=north,cell=0]
+fill ~3 200 ~11 ~3 200 ~11 halcyon:ward_bed[facing=north,cell=1]
+fill ~3 200 ~14 ~3 200 ~14 halcyon:ward_bed[facing=north,cell=0]
+fill ~3 200 ~15 ~3 200 ~15 halcyon:ward_bed[facing=north,cell=1]
+fill ~3 200 ~18 ~3 200 ~18 halcyon:ward_bed[facing=north,cell=0]
+fill ~3 200 ~19 ~3 200 ~19 halcyon:ward_bed[facing=north,cell=1]
+fill ~5 200 ~6 ~5 200 ~6 halcyon:ward_bed[facing=north,cell=0]
+fill ~5 200 ~7 ~5 200 ~7 halcyon:ward_bed[facing=north,cell=1]
+fill ~5 200 ~10 ~5 200 ~10 halcyon:ward_bed[facing=north,cell=0]
+fill ~5 200 ~11 ~5 200 ~11 halcyon:ward_bed[facing=north,cell=1]
+fill ~5 200 ~14 ~5 200 ~14 halcyon:ward_bed[facing=north,cell=0]
+fill ~5 200 ~15 ~5 200 ~15 halcyon:ward_bed[facing=north,cell=1]
+fill ~5 200 ~18 ~5 200 ~18 halcyon:ward_bed[facing=north,cell=0]
+fill ~5 200 ~19 ~5 200 ~19 halcyon:ward_bed[facing=north,cell=1]
+summon halcyon:ward ~ ~ ~16 {Rotation:[180f,0f]}
+wait 60
+shot swi_beds
+tp @s ~ ~ ~3.5
+scene 14
+shot swi_014
+scene 22
+shot swi_022
+scene 26
+shot swi_026
+scene 30
+shot swi_030
+scene 40
+shot swi_040
+scene 46
+shot swi_046
+scene 56
+shot swi_056
+scene 66
+shot swi_066
+scene 78
+shot swi_078
+scene 90
+shot swi_090
+scene 104
+shot swi_104
+scene 116
+shot swi_116
+scene 126
+shot swi_126
+wait 30
+shot swi_after
+gamemode creative @s
+log
+wait 5
+quit

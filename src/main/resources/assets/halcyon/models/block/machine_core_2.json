@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_core_2.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_core_2",
+    "particle": "halcyon:block/machine_core_2"
+  },
+  "render_type": "minecraft:cutout"
+}

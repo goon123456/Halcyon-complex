@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_head_shut.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_head_shut",
+    "particle": "halcyon:block/machine_head_shut"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -107,7 +107,7 @@ public final class Director {
             Habits.get(level.getServer()).fresh(zone); // somebody is here for the first time since it started: what belongs to an older layout goes
         }
         List<ServerPlayer> open = new ArrayList<>();
-        for (ServerPlayer p : players) if (!Infection.immune(p) && (!p.isPassenger() || com.halcyon.entity.Hideout.hides(p)) && !zone.safe(p.blockPosition())) open.add(p);
+        for (ServerPlayer p : players) if (!Infection.immune(p) && !Indoors.out(p) && (!p.isPassenger() || com.halcyon.entity.Hideout.hides(p)) && !zone.safe(p.blockPosition())) open.add(p);
         Habits habits = Habits.get(level.getServer());
         for (ServerPlayer p : open) habits.tread(zone, key, p);
         double pressure = Config.HUNT_PRESSURE.get();
@@ -127,7 +127,7 @@ public final class Director {
 
     /** The lights went out, or the like: an area is passed on at once, whatever else is going on. */
     static void push(Annex.Zone zone, List<ServerPlayer> players, List<Mob> here) {
-        List<ServerPlayer> open = players.stream().filter(p -> (!Infection.spared(p) || com.halcyon.entity.Hideout.hides(p)) && !zone.safe(p.blockPosition())).toList();
+        List<ServerPlayer> open = players.stream().filter(p -> (!Infection.spared(p) || com.halcyon.entity.Hideout.hides(p)) && !Indoors.out(p) && !zone.safe(p.blockPosition())).toList();
         if (!open.isEmpty()) hint(zone, zone.key() + "/" + zone.slot(), pick(open, zone.level().random), here, 1, false);
     }
 
@@ -217,6 +217,7 @@ public final class Director {
             if (!level.isLoaded(at) || !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) continue;
             Vec3 feet = Vec3.atBottomCenterOf(at);
             if (!level.noCollision(new AABB(feet.x - 0.3, feet.y + 0.05, feet.z - 0.3, feet.x + 0.3, feet.y + 1.8, feet.z + 0.3))) continue;
+            if (zone instanceof Site && Indoors.walls(level, feet) == null) continue;
             if (zone != null && (zone.safe(at) || !zone.equals(Annex.zone(level, at)))) continue;
             return feet;
         }

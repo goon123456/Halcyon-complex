@@ -1,0 +1,61 @@
+# In a real building above ground: an infected player comes up alone and has turned, and what comes up with the lift stays alive in the building and never gets out of it.
+# Wanted: TURNING, "PASS it came up", "PASS it is still alive", and no FAIL. The building's corner is at -60 200 6, its lift at 0 200 93.
+wait 60
+difficulty normal
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 5 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon surface
+wait 200
+halcyon surface go lift 0
+wait 60
+where hall
+halcyon annex go reactor 0
+wait 160
+halcyon ending overload 16
+gamemode survival @s
+halcyon infection 20
+tp @s 8.5 100 8.5 -140 2
+wait 60
+where car
+turning 130
+shot building_130
+wait 460
+where dead
+execute in minecraft:overworld if entity @e[type=halcyon:outgrowth,x=-60,y=190,z=0,dx=121,dy=60,dz=120] run say PASS it came up
+respawn
+wait 20
+halcyon infection 0
+effect give @s resistance 1000 4 true
+execute in minecraft:overworld run tp @s 0.5 200 74.5 0 5
+wait 60
+where top
+shot building_top
+execute as @e[type=halcyon:outgrowth] at @s run say here first
+fill -1 200 45 1 202 45 air
+shot building_top2
+damage @e[type=halcyon:outgrowth,limit=1] 1 minecraft:player_attack by @s
+wait 100
+tp @s 0.5 200 70.5 0 5
+wait 100
+tp @s 0.5 200 52.5 0 5
+wait 100
+where front
+shot building_front
+execute as @e[type=halcyon:outgrowth] at @s run say here in the front
+tp @s 0.5 200 34.5 0 5
+wait 40
+damage @e[type=halcyon:outgrowth,limit=1] 1 minecraft:player_attack by @s
+wait 260
+where yard
+shot building_yard
+execute as @e[type=halcyon:outgrowth,x=-33,y=199,z=52,dx=66,dy=13,dz=46] run say PASS it is in the building
+execute if entity @e[type=halcyon:outgrowth,nbt={DeathTime:0s}] run say PASS it is still alive
+execute if entity @e[type=halcyon:outgrowth,x=-60,y=190,z=0,dx=121,dy=60,dz=45] run say FAIL it is out of the building
+quit

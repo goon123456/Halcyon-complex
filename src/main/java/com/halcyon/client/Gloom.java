@@ -70,6 +70,12 @@ public final class Gloom {
     }
 
     static void onFogColor(ViewportEvent.ComputeFogColor event) {
+        if (event.getCamera().getFluidInCamera() == FogType.WATER) { // down here water is not blue: past the lamp it is black
+            LocalPlayer p = Minecraft.getInstance().player;
+            float deep = p != null && p.hasEffect(MobEffects.NIGHT_VISION) ? 0 : Mth.clamp(dread, 0, 1);
+            event.setRed(Mth.lerp(deep, event.getRed(), 0)); event.setGreen(Mth.lerp(deep, event.getGreen(), 0)); event.setBlue(Mth.lerp(deep, event.getBlue(), 0));
+            return;
+        }
         if (event.getCamera().getFluidInCamera() != FogType.NONE) return;
         float k = dread * ClientConfig.FOG.get().floatValue();
         event.setRed(Mth.lerp(k, event.getRed(), 0.013f));

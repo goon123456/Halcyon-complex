@@ -42,10 +42,13 @@ import org.joml.Vector3f;
  * the open sky. They begin the same, and not a word is said in either. lift/Meltdown.java and lift/Escape.java decide what is shown and when.
  */
 public final class Daylight {
-    // ticks into the scene of someone who has carried it out
-    private static final int DOUBT = 62, RAISE = 72, CREEP = 92, FULL = 188, FAIL = 204, KNEES = 220, TIP = 246, GROUND = 262, BLACK = 336, WAKE = 366;
-    private static final int FRAMES = 12;
-    private static final ResourceLocation[] SKIN = new ResourceLocation[FRAMES];
+    // ticks into the scene of someone who does not get out, which begins at Turning.FROM: they look at their arm, and then they are dead. client/TurningView.java has the same
+    static final int DOUBT = 62, RAISE = 72, CREEP = 92, FULL = 182, FAIL = 200;
+    private static final int DIES = com.halcyon.lift.Turning.FROM + com.halcyon.lift.Turning.LASTS;
+    /** The other scene: when it has got quiet, and everything goes black, and is back. */
+    private static final int QUIET = 84, CUT = Escape.COUGH + 33, BACK = CUT + 26;
+    static final int FRAMES = 12;
+    static final ResourceLocation[] SKIN = new ResourceLocation[FRAMES];
     static {
         Arrays.setAll(SKIN, i -> Halcyon.id("textures/entity/turning_" + i + ".png"));
     }
@@ -62,6 +65,8 @@ public final class Daylight {
     @Nullable private static Step scene;
     private static int age;
     private static float yaw, pitch, open;
+    /** Whoever coughs. */
+    private static int ill = -1;
     @Nullable private static Loop rumble, outside;
 
     private Daylight() {}
@@ -87,17 +92,19 @@ public final class Daylight {
                 reaches = p.value();
                 shock = 1.2f;
             }
+            case TURNS -> TurningView.on(p.value());
             case OVER -> {
                 left = -1;
                 Pressed.end();
             }
             case FREE, CARRIER -> {
                 scene = p.step();
-                age = 0;
+                age = p.step() == Step.CARRIER ? com.halcyon.lift.Turning.FROM : 0;
                 left = blast = -1;
+                ill = p.step() == Step.FREE ? p.value() : -1;
                 yaw = player.getYRot();
                 pitch = player.getXRot();
-                open = view(player);
+                open = p.step() == Step.CARRIER ? p.value() : view(player);
                 if (mc.screen instanceof AbstractContainerScreen<?>) player.closeContainer();
             }
         }
@@ -111,7 +118,7 @@ public final class Daylight {
             float turn = i * 22.5f;
             Vec3 ahead = Vec3.directionFromRotation(-3, player.getYRot() + turn);
             float far = (float) player.level().clip(new ClipContext(eye, eye.add(ahead.scale(72)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getLocation().distanceTo(eye);
-            float score = far + 12 * (float) ahead.x - Math.abs(turn) * 0.09f;
+            float score = far + 40 * (float) ahead.x - Math.abs(turn) * 0.09f;
             if (score > most) {
                 most = score;
                 best = turn;
@@ -125,7 +132,7 @@ public final class Daylight {
     }
 
     private static int length() {
-        return scene == Step.CARRIER ? Escape.CARRIER : Escape.FREE;
+        return scene == Step.CARRIER ? DIES + 30 : Escape.FREE; // the server ends that one
     }
 
     private static float ramp(float t, float a, float b) {
@@ -161,28 +168,53 @@ public final class Daylight {
         }
         if (scene == null) return;
         if (++age >= length() || !mc.player.isAlive()) {
-            mc.player.setYRot(openYaw(age));
-            mc.player.setXRot(0);
+            if (mc.player.isAlive() && !coughing()) {
+                mc.player.setYRot(yaw(age));
+                mc.player.setXRot(0);
+            }
             scene = null;
             return;
         }
-        outside = keep(outside, ModSounds.ANNEX_OUTSIDE.get(), () -> scene == null ? 0 : scene == Step.FREE ? 0.8f * (1 - ramp(age, Escape.FREE - 30, Escape.FREE)) : 0.8f * (1 - 0.7f * ramp(age, DOUBT, CREEP)) * (1 - ramp(age, FAIL, BLACK)));
-        if (scene != Step.CARRIER) return;
-        for (int at : BEATS) if (age == at) play(ModSounds.HEARTBEAT.get(), at < FAIL ? 0.5f + 0.5f * ramp(age, DOUBT, FULL) : 1 - 0.7f * ramp(age, GROUND, BLACK), at < GROUND ? 1 : 0.9f);
-        if (age == CREEP - 4 || age == CREEP + 58) play(ModSounds.ANNEX_TURNING.get(), age < FULL - 60 ? 0.8f : 1, age < FULL - 60 ? 1 : 0.86f);
-        if (age == FAIL - 4) play(ModSounds.ENDING_GASP.get(), 0.7f, 1);
-        if (age == KNEES || age == GROUND) {
-            play(ModSounds.ENDING_THUD.get(), age == KNEES ? 0.6f : 1, age == KNEES ? 1.1f : 0.9f);
-            shock = age == KNEES ? 0.35f : 0.7f;
+        if (scene == Step.FREE) {
+            outside = keep(outside, ModSounds.ANNEX_OUTSIDE.get(), () -> scene == null ? 0 : 0.8f * (1 - ramp(age, QUIET - 34, QUIET)));
+            if (age == Escape.COUGH && coughing()) { // from here on it is their own body again, and it does what it wants
+                mc.player.setYRot(yaw(age));
+                mc.player.setXRot(pitch(age));
+            }
+            return;
         }
-        if (age == GROUND + 16) play(ModSounds.ENDING_BREATH.get(), 0.7f, 0.9f);
+        for (int at : BEATS) if (age == at) play(ModSounds.HEARTBEAT.get(), 0.5f + 0.5f * ramp(age, DOUBT, FULL), 1);
     }
 
-    /** The heart: faster and faster, and once they lie there slower, until the last of it. */
-    private static final int[] BEATS = {DOUBT, 80, 97, 113, 128, 142, 155, 167, 178, 188, 197, 206, 215, 224, 233, 242, 252, 264, 279, 297, 320};
+    /** The heart: faster and faster. */
+    private static final int[] BEATS = {DOUBT, 80, 97, 113, 128, 142, 155, 167, 178, 187, 195, 202};
 
-    private static float openYaw(float t) {
-        return Mth.rotLerp(ramp(t, 4, 78), yaw, open);
+    private static boolean coughing() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return scene == Step.FREE && player != null && player.getId() == ill && age >= Escape.COUGH;
+    }
+
+    /** From themselves to whoever that was, if they are near enough to be seen. */
+    @Nullable
+    private static Vec3 ill() {
+        Minecraft mc = Minecraft.getInstance();
+        Entity who = mc.level == null || ill < 0 ? null : mc.level.getEntity(ill);
+        return who == null || who == mc.player || who.distanceTo(mc.player) > 40 ? null : who.getEyePosition().add(0, -0.15, 0).subtract(mc.player.getEyePosition());
+    }
+
+    private static float turned(float t) { return scene == Step.FREE ? ramp(t, Escape.COUGH + 8, Escape.COUGH + 19) : 0; }
+
+    private static float yaw(float t) {
+        float to = scene == Step.CARRIER ? Mth.rotLerp(ramp(t, com.halcyon.lift.Turning.FROM, DOUBT + 8), yaw, open) : Mth.rotLerp(ramp(t, 4, 78), yaw, open);
+        Vec3 way = turned(t) > 0 ? ill() : null;
+        return way == null ? to : Mth.rotLerp(turned(t), to, (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90);
+    }
+
+    private static float pitch(float t) {
+        if (scene == Step.CARRIER) return Mth.lerp(ramp(t, com.halcyon.lift.Turning.FROM, RAISE + 10), pitch, 5) + 14 * ramp(t, FAIL, DIES);
+        float to = Mth.lerp(ramp(t, 4, 60), pitch, 16) - 22 * ramp(t, 48, 96); // the ground first, and then the sky
+        Vec3 way = turned(t) > 0 ? ill() : null;
+        return way == null ? to : Mth.lerp(turned(t), to, (float) -(Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG));
     }
 
     private static Loop keep(@Nullable Loop now, SoundEvent sound, java.util.function.Supplier<Float> volume) {
@@ -237,32 +269,14 @@ public final class Daylight {
     // ------------------------------------------------------------------ the view
 
     public static void camera(Entity entity, float partial, Camera now, Torn.Turn turn) {
-        if (!playing() || entity != Minecraft.getInstance().player) return;
-        float t = age + partial, breath = Mth.sin(t * 0.09f);
-        float up = Mth.lerp(ramp(t, 4, 60), pitch, 16) - 22 * ramp(t, 48, 96); // the ground first, and then the sky
+        if (!playing() || coughing() || entity != Minecraft.getInstance().player) return;
+        float t = age + partial, breath = Mth.sin(t * 0.09f), low = 0;
         if (scene == Step.CARRIER) {
-            up += 11 * ramp(t, DOUBT, RAISE + 14);
             float fear = ramp(t, CREEP, FULL);
-            breath = breath * (1 + fear) + fear * 0.5f * Mth.sin(t * 0.55f);
+            breath = breath * (1 + fear) + fear * 0.6f * Mth.sin(t * 0.55f);
+            low = 0.12f * ramp(t, FAIL, DIES);
         }
-        float roll = 0, low = 0;
-        if (scene == Step.CARRIER) { // the legs go, they stay up on their knees for a moment, and then they go over to the side
-            float fall = ramp(t, FAIL, KNEES), tip = ramp(t, TIP, GROUND), up2 = ramp(t, WAKE - 6, WAKE - 5);
-            fall *= fall;
-            tip *= tip;
-            float eye = entity.getEyeHeight();
-            low = (Mth.lerp(tip, 0.78f * fall, eye - 0.24f) + 0.05f * fall * (1 - tip) * Mth.sin((t - KNEES) * 0.2f)) * (1 - up2);
-            up = Mth.lerp(up2, Mth.lerp(tip, up + 22 * fall, -4), 14 * (1 - ramp(t, WAKE, Escape.CARRIER)));
-            roll = (5 * fall * Mth.sin((t - FAIL) * 0.11f) * (1 - tip) + 76 * tip) * (1 - up2);
-            if (leftHanded()) roll = -roll;
-            breath *= 1 - ramp(t, GROUND + 40, BLACK);
-        }
-        turn.to(now.getPosition().add(0, 0.012 * breath - low, 0), openYaw(t), up + 0.5f * breath, roll);
-    }
-
-    private static boolean leftHanded() {
-        LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && player.getMainArm() != HumanoidArm.RIGHT;
+        turn.to(now.getPosition().add(0, 0.012 * breath - low, 0), yaw(t), pitch(t) + 0.5f * breath, 0);
     }
 
     static void onCamera(ViewportEvent.ComputeCameraAngles event) {
@@ -283,35 +297,35 @@ public final class Daylight {
     }
 
     private static Vector3f wrist(float t) {
-        if (t >= TIP) return v(0.27, -0.03, -0.62).add(0, -0.8f * (1 - ramp(t, TIP + 4, GROUND)) + 0.006f * (float) Math.exp(-(t - GROUND) * 0.03f) * Mth.sin(t * 1.9f), 0); // it lies there in front of them
-        float in = ramp(t, RAISE, RAISE + 22) * (1 - ramp(t, FAIL - 2, FAIL + 12)), fear = ramp(t, CREEP + 10, FULL);
+        float in = ramp(t, RAISE, RAISE + 22) * (1 - 0.35f * ramp(t, FAIL - 2, FAIL + 6)), fear = ramp(t, CREEP + 10, FULL);
         return v(-0.01, -0.055, -0.66).add(v(-0.28, -0.85, 0.16).mul(1 - in)).add(0.005f * fear * Mth.sin(t * 2.7f), 0.005f * fear * Mth.sin(t * 3.3f + 1) + 0.006f * Mth.sin(t * 0.13f), 0);
     }
 
     private static Vector3f elbow(float t) {
-        if (t >= TIP) return v(0.38, -0.85 - 0.8f * (1 - ramp(t, TIP + 4, GROUND)), -0.42);
-        return v(-0.28, -0.84, -0.38).add(v(-0.20, -0.55, 0.10).mul(1 - ramp(t, RAISE, RAISE + 22) * (1 - ramp(t, FAIL - 2, FAIL + 12))));
+        return v(-0.28, -0.84, -0.38).add(v(-0.20, -0.55, 0.10).mul(1 - ramp(t, RAISE, RAISE + 22) * (1 - 0.35f * ramp(t, FAIL - 2, FAIL + 6))));
     }
 
     /** It is turned to see both sides of it: first the palm, then the back. */
     private static Vector3f side(float t) {
-        if (t >= TIP) return v(-0.55, 0.1, 1);
         return v(-0.35, 0.30, 1).lerp(v(0.42, 0.26, 1), ramp(t, CREEP + 20, FULL - 24));
     }
 
+    /** How far up it has come, in pictures. */
+    static float grown(float t) { return 1.5f + ramp(t, CREEP, FULL) * (FRAMES - 2.5f); }
+
     static void onHand(RenderHandEvent event) {
-        if (!playing()) return;
+        if (!playing() || coughing()) return;
         event.setCanceled(true);
         LocalPlayer player = Minecraft.getInstance().player;
         float t = age + event.getPartialTick();
-        if (scene != Step.CARRIER || t < RAISE || t > BLACK + 2 || t > FAIL + 14 && t < TIP || event.getHand() != InteractionHand.MAIN_HAND || player == null) return;
+        if (scene != Step.CARRIER || t < RAISE || event.getHand() != InteractionHand.MAIN_HAND || player == null) return;
         boolean right = player.getMainArm() == HumanoidArm.RIGHT;
         PoseStack poses = event.getPoseStack();
         poses.pushPose();
         if (!right) poses.scale(-1, 1, 1);
         CureRenderer.Hands hands = new CureRenderer.Hands(player, poses, event.getMultiBufferSource(), event.getPackedLight(), right);
         Vector3f wrist = wrist(t), elbow = elbow(t), side = side(t);
-        float grown = 1.5f + ramp(t, CREEP, FULL) * (FRAMES - 2.5f);
+        float grown = grown(t);
         int frame = Mth.clamp(Mth.floor(grown), -1, FRAMES - 1);
         hands.turning(wrist, elbow, side, frame < 0 ? null : SKIN[frame], frame + 1 < FRAMES && grown > -1 ? SKIN[frame + 1] : null, grown - frame);
         poses.popPose();
@@ -349,13 +363,12 @@ public final class Daylight {
         event.setCanceled(true);
         GuiGraphics g = event.getGuiGraphics();
         float t = age + partial(event.getPartialTick()), end = length();
-        int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * 0.095f * ramp(t, 0, 14) * (1 - ramp(t, end - 16, end)));
-        float glare = ramp(t, 0, 9) * (1 - ramp(t, 12, 74)); // after all that dark
+        boolean free = scene == Step.FREE;
+        int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * 0.095f * (free ? ramp(t, 0, 14) * (1 - ramp(t, end - 10, end)) : ramp(t, com.halcyon.lift.Turning.FROM, DOUBT + 6)));
+        float glare = free ? ramp(t, 0, 9) * (1 - ramp(t, 12, 74)) : 0; // after all that dark
         if (glare > 0.01f) g.fill(0, 0, w, h, see(0xFFF8E8, glare * 0.96f));
-        if (scene == Step.CARRIER) { // it closes in, the eyes fall shut and open again, and then they do not
-            float dark = t < GROUND ? 0.30f * ramp(t, FULL, KNEES) + 0.6f * ramp(t, GROUND - 5, GROUND) : t < BLACK ? 0.30f + 0.6f * (1 - ramp(t, GROUND, GROUND + 14)) + 0.55f * ramp(t, 290, 298) * (1 - ramp(t, 298, 310)) + 0.7f * ramp(t, 314, BLACK) : 1 - ramp(t, WAKE, end);
-            g.fill(0, 0, w, h, see(0x000000, dark));
-        }
+        if (free && t >= CUT) g.fill(0, 0, w, h, see(0x000000, 1 - ramp(t, BACK, end)));
+        if (!free) g.fill(0, 0, w, h, see(0x000000, 0.30f * ramp(t, FULL, DIES)));
         g.fill(0, 0, w, bar, 0xFF000000);
         g.fill(0, h - bar, w, h, 0xFF000000);
         g.flush();
