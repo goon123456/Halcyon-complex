@@ -46,7 +46,7 @@ wait 180
 track 40
 wait 160
 track 0
-halcyon annex go lock 5
+halcyon annex go lock 1
 wait 100
 click
 wait 10

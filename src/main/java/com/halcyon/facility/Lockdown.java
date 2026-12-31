@@ -196,8 +196,9 @@ public final class Lockdown {
     @Nullable
     private static Floor.Section section(Annex.Place place, BlockPos at) {
         Floor floor = place.plan().floors.get(place.floor());
-        if (Math.abs(at.getY() - floor.y - 2) > 6) return null;
-        Floor.Section section = floor.section(at.offset(-Underground.middleX(place.id()), 0, -Underground.middleZ(place.epoch())), REACH);
+        BlockPos local = place.plan(at);
+        if (Math.abs(local.getY() - floor.y - 2) > 6) return null;
+        Floor.Section section = floor.section(local, REACH);
         return section == null || section.gates().isEmpty() ? null : section;
     }
 
@@ -267,9 +268,10 @@ public final class Lockdown {
 
     /** What a card opened shuts again. On the inside of each is a terminal that works without power, so nobody is locked in. */
     private void shutDoors() {
+        int height = place.plan().floors.get(place.floor()).y;
         place.plan().things.data.long2ObjectEntrySet().forEach(e -> {
-            BlockPos at = place.real(BlockPos.of(e.getLongKey()));
-            if (e.getValue().contains("Needs") && place.equals(Annex.place(place.level(), at)) && place.level().isLoaded(at) && place.level().getBlockEntity(at) instanceof SlidingDoorEntity door) door.set(false);
+            BlockPos local = BlockPos.of(e.getLongKey()), at = place.real(local);
+            if (e.getValue().contains("Needs") && Math.abs(local.getY() - height) < 4 && place.level().isLoaded(at) && place.level().getBlockEntity(at) instanceof SlidingDoorEntity door) door.set(false);
         });
     }
 
@@ -357,7 +359,8 @@ public final class Lockdown {
     /** Puts back what was there before a shutter. */
     public static void clear(ServerLevel level, BlockPos pos) {
         Annex.Place place = Annex.place(level, pos);
-        BlockState before = place == null ? null : place.plan().at(pos.getX() - Underground.middleX(place.id()), pos.getY(), pos.getZ() - Underground.middleZ(place.epoch()));
+        BlockPos local = place == null ? null : place.plan(pos);
+        BlockState before = local == null ? null : place.plan().at(local.getX(), local.getY(), local.getZ());
         level.setBlock(pos, before != null && fills(before) ? Block.updateFromNeighbourShapes(before, level, pos) : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 

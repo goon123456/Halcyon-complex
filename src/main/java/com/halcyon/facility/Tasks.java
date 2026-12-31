@@ -84,7 +84,7 @@ public final class Tasks {
         Annex.Place place = Annex.place(level, event.getPos());
         if (place == null) return;
         Underground plan = place.plan();
-        Furnishing.Task task = plan.things.tasks.get(event.getPos().offset(-Underground.middleX(place.id()), 0, -Underground.middleZ(place.epoch())).asLong());
+        Furnishing.Task task = plan.things.tasks.get(place.plan(event.getPos()).asLong());
         if (task == null) return;
         place = new Annex.Place(level, place.id(), place.epoch(), task.floor());
         event.setCanceled(true);

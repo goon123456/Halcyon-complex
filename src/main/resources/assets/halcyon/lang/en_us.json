@@ -512,5 +512,9 @@
   "subtitles.halcyon.lockdown.horn": "Lockdown horn",
   "subtitles.halcyon.shutter.move": "A shutter rattles",
   "subtitles.halcyon.shutter.slam": "A shutter slams down",
-  "subtitles.halcyon.shutter.crank": "A shutter is forced"
+  "subtitles.halcyon.shutter.crank": "A shutter is forced",
+  "halcyon.lift.surface": "the surface",
+  "halcyon.lift.floor": "floor %s, %s",
+  "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
+  "block.halcyon.lift_seat": "Fold-Down Seat"
 }

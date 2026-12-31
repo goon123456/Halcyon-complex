@@ -28,6 +28,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Halcyon.MODID);
 
+    /** Where someone sits: in the lift, and wherever a scene wants them sat. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.lift.Seat>> SEAT = ENTITIES.register("seat",
+            () -> EntityType.Builder.<com.halcyon.lift.Seat>of(com.halcyon.lift.Seat::new, MobCategory.MISC)
+                    .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(20).noSummon().build("seat"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Inkhound>> INKHOUND = ENTITIES.register("inkhound",
             () -> EntityType.Builder.of(Inkhound::new, MobCategory.MONSTER)
                     .sized(0.95f, 1.45f).eyeHeight(1.3f).clientTrackingRange(8).updateInterval(1).build("inkhound"));
