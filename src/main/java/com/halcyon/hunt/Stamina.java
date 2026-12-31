@@ -20,10 +20,14 @@ public final class Stamina {
     /** Ticks to get all of it back, keeping still and walking. */
     private static final float STILL = 120, WALKING = 200;
 
+    /** Someone gasping for breath can be heard this far off, once for each gasp. The gasps the player hears are as far apart. */
+    private static final double GASP = 10;
+    public static final int GASP_EVERY = 38;
+
     private static final class Lungs {
         float left = 1;
         boolean winded;
-        int pause;
+        int pause, gasp;
         float sent = -1;
         boolean sentWinded;
     }
@@ -70,6 +74,11 @@ public final class Stamina {
         else {
             l.left = Math.min(1, l.left + 1 / (Pulse.moving(player) ? WALKING : STILL));
             if (l.left >= RECOVERED) l.winded = false;
+        }
+        if (!l.winded) l.gasp = 0;
+        else if (--l.gasp <= 0) {
+            l.gasp = GASP_EVERY;
+            if (!player.isUnderWater()) Noise.emit(player.serverLevel(), player.position(), GASP, player);
         }
         if (l.winded && player.isSprinting()) player.setSprinting(false); // whatever their own game thinks
         boolean end = l.left != l.sent && (l.left == 0 || l.left == 1);
