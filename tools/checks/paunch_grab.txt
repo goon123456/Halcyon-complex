@@ -22,20 +22,49 @@ effect give @s instant_health 1 12
 effect give @s resistance 1000 3 true
 kill @e[type=!player]
 wait 2
-summon halcyon:paunch ~ ~ ~14 {Rotation:[180f,0f],Pose:"WATCH"}
-wait 40
 play off
-execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-6 0 2
-until PAUNCH_GRAB 900
-wait 7
-shot pr_reach
-wait 10
-shot pr_held
-look 0 45
-wait 10
-shot pr_round
-log
+summon halcyon:paunch ~ ~ ~14 {NoAI:1b,Rotation:[180f,0f],Pose:"WATCH"}
 wait 60
+wait 10
+execute as @e[type=halcyon:paunch] run data merge entity @s {NoAI:0b}
+wait 60
+# it may be busy with something else first, which throws whoever stands there back
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~ ~ ~-6 0 2
+until PAUNCH_GRAB 20
+wait 5
+shot pr_reach
+wait 8
+look 0 35
+wait 4
+shot pr_held
+log
+wait 70
 log
 effect give @s instant_health 1 12
 play right
