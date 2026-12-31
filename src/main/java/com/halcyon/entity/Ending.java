@@ -74,7 +74,9 @@ public class Ending extends Entity {
         /** The Brood Mother, or one of hers: laid down with care, filled, and opened again from the inside. */
         BROOD(224, HELD),
         /** The Cast: their head tipped back, and metal poured in until it runs over. They are left standing. */
-        POUR(210, UNDER_IT);
+        POUR(210, UNDER_IT),
+        /** The Paunch, or somebody it has filled: on their knees, under all of it, until it has eaten its way through. */
+        DROWNED(216, 1.30);
 
         public final int length;
         private final double far;
@@ -138,6 +140,9 @@ public class Ending extends Entity {
     // POUR: how far they stand from it; their face is up, it opens, it pours, it stops, and it lets go of them. art/creatures/cast.py has the same
     public static final double UNDER_IT = 1.02;
     public static final int FACE_UP = 22, POURS = 44, STOPS = 104, LETS_GO = 128;
+
+    // DROWNED: it reaches them, and it stops; and by how much later than in the gel everything goes
+    public static final int DRENCH = 20, DRENCHED = 88, LATER = 28;
 
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
@@ -272,6 +277,7 @@ public class Ending extends Entity {
             case HATCH -> hatch(server);
             case BROOD -> brood(server);
             case POUR -> pour(server);
+            case DROWNED -> drowned(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -284,7 +290,7 @@ public class Ending extends Entity {
 
     /** Whether they lie still, and nothing is busy with them any more. */
     boolean done() {
-        return age > kind().length + 20 && kind() != Kind.MELT && kind() != Kind.SHATTER && kind() != Kind.DIGEST && kind() != Kind.POUR; // there has to be something left
+        return age > kind().length + 20 && kind() != Kind.MELT && kind() != Kind.SHATTER && kind() != Kind.DIGEST && kind() != Kind.POUR && kind() != Kind.DROWNED; // there has to be something left
     }
 
     /** How far from where they stood the middle of what is left of them lies. */
@@ -303,12 +309,13 @@ public class Ending extends Entity {
             case HATCH -> 0;
             case BROOD -> -0.25;
             case POUR -> 0;
+            case DROWNED -> 0.27;
         };
     }
 
     /** Holds it where it has to be. */
     private void keep() {
-        if (by instanceof Lodger || by instanceof Crawler) return; // it is where its locker is, or already in them
+        if (by instanceof Lodger || by instanceof Crawler || by instanceof Paunch) return; // it is where its locker is, or already in them
         if (kind() == Kind.HATCH) { // in there until it is time, and then it stays to eat
             if (age < EGGS_OUT) {
                 Vec3 in = out(0, 0.12, -0.12);
@@ -354,6 +361,23 @@ public class Ending extends Entity {
         if (age == 26 || age == 58 || age == 90 || age == 126) sound(ModSounds.ENDING_SQUELCH.get(), 1.3f, 0.85f);
         if (age == 40 || age == 78 || age == 112) sound(ModSounds.ENDING_SLOUGH.get(), 1.4f, age == 112 ? 0.8f : 1);
         if (age == LOOSE + 26) sound(ModSounds.ENDING_BONES.get(), 1.3f, 1);
+    }
+
+    private void drowned(ServerLevel server) {
+        if (age == 2) voice(this, ModSounds.ENDING_SCREAM.get(), 2.3f, 1);
+        if (age == 1) sound(by instanceof Paunch ? ModSounds.PAUNCH_HEAVE.get() : ModSounds.CUD_SPIT.get(), 3f, 1);
+        if (age == 9) sound(ModSounds.GORE_DROP.get(), 0.9f, 1.3f);
+        if (age == DRENCH - 3) sound(ModSounds.PAUNCH_SPEW.get(), by instanceof Paunch ? 3.5f : 1.6f, by instanceof Paunch ? 1 : 1.35f);
+        if (age == DRENCH + 6) voice(this, ModSounds.ENDING_DROWN.get(), 2.4f, 1);
+        if (age == DRENCH || age == DRENCH + 22 || age == DRENCH + 46) gore(0.25f);
+        if (age > DRENCH && age < DRENCHED && age % 13 == 0) sound(ModSounds.SPIT_LAND.get(), 1.4f, 0.8f);
+        if (age == DRENCH + 26 || age == DRENCHED - 8) sound(ModSounds.SPIT_HISS.get(), 1.6f, 0.9f);
+        int in = age - LATER;
+        if (in == 40 || in == 78 || in == 112) sound(ModSounds.ENDING_SLOUGH.get(), 1.4f, in == 112 ? 0.8f : 1);
+        if (in == 58 || in == 90 || in == 126) sound(ModSounds.ENDING_SQUELCH.get(), 1.3f, 0.85f);
+        if (in == 88) voice(this, ModSounds.ENDING_BREATH.get(), 1.7f, 0.85f);
+        if (in > 30 && in < LOOSE && in % 9 == 0) bleed(server, out(random.nextGaussian() * 0.15, 0.9, random.nextGaussian() * 0.15), random.nextGaussian() * 0.2, 0, random.nextGaussian() * 0.2, 4);
+        if (in == LOOSE + 26) sound(ModSounds.ENDING_BONES.get(), 1.5f, 1);
     }
 
     private void digest(ServerLevel server) {

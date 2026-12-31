@@ -273,6 +273,27 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STRIKE = register("outgrowth.strike");
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STEP = register("outgrowth.step");
 
+    // ---- the Paunch and what it brings up, by tools/gen_paunch_sounds.py
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_WAKE = register("paunch.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_BREATHE = register("paunch.breathe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_GROWL = register("paunch.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_HEAVE = register("paunch.heave");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_SPEW = register("paunch.spew");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_LOB = register("paunch.lob");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_BURST = register("paunch.burst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_HURT = register("paunch.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_DEATH = register("paunch.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_GRAB = register("paunch.grab");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPIT_LAND = register("spit.land");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPIT_HISS = register("spit.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUD_HATCH = register("cud.hatch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUD_CALL = register("cud.call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUD_SPIT = register("cud.spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUD_BITE = register("cud.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUD_HURT = register("cud.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUD_DEATH = register("cud.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CUD_STEP = register("cud.step");
+
     // ---- the Cast, by tools/gen_cast_sounds.py
     public static final DeferredHolder<SoundEvent, SoundEvent> CAST_WAKE = register("cast.wake");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAST_GROWL = register("cast.growl");

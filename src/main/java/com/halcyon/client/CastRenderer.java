@@ -124,7 +124,7 @@ public class CastRenderer extends ButcherRenderer<Cast> {
         v.addVertex(at, p.x, p.y, p.z).setColor(1, Mth.clamp(warm * warm * 0.92f, 0, 1), Mth.clamp((float) Math.pow(warm, 5) * 0.55f, 0, 1), 1).setUv(0.5f, 0.5f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(at, 0, 1, 0);
     }
 
-    private static final class Types extends RenderStateShard {
+    static final class Types extends RenderStateShard {
         private Types() {
             super("halcyon_cast", () -> {}, () -> {});
         }

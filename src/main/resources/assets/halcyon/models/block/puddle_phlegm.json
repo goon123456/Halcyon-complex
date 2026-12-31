@@ -1,0 +1,33 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "all": "halcyon:block/puddle_phlegm",
+    "particle": "halcyon:block/puddle_phlegm"
+  },
+  "elements": [
+    {
+      "from": [
+        -4,
+        0.25,
+        -4
+      ],
+      "to": [
+        20,
+        0.25,
+        20
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}
