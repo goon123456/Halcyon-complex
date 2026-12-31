@@ -86,9 +86,11 @@ public class BoundRenderer extends EntityRenderer<Bound> {
         float t = b.tickCount + partial, grown = Clutch.grown(p, partial), k = Clutch.has(p) && !(b instanceof Surgery) ? 0.30f + 0.25f * grown : 0; // flat on a table, so that there is only them to cut into
         Surgery s = b instanceof Surgery x ? x : null;
         float hurt = s == null ? 0.25f : s.cutOpen() ? 1 : 0.35f, still = s == null ? 1 : s.cutOpen() ? 0.35f + 0.65f * s.vitals() : 0.6f;
+        boolean dragged = fallen != null && fallen.dragged();
         if (slung) slung(t, holder.walkAnimation.position(partial), holder.walkAnimation.speed(partial));
         else pose(t, hurt * still, s != null && s.kind() != Surgery.Kind.FLOOR, holder != null);
         Operating hand = SurgeryView.at(s);
+        if (dragged && holder == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) Holding.arms((net.minecraft.client.player.LocalPlayer) holder, b, body, partial, stack, buffers, light);
         float open = s == null ? 0 : s.open(partial);
         boolean behind = s != null && s.behind();
         stack.pushPose();
@@ -133,11 +135,19 @@ public class BoundRenderer extends EntityRenderer<Bound> {
             body.turn("arm" + l, table ? 5 * twist : 0, 0, (table ? 9 : -2) * s);
             body.turn("fore" + l, table ? -14 * pain : 0, 0, 0);
         }
-        if (dragged) for (int s = 1; s >= -1; s -= 2) { // by the wrists
-            String l = s > 0 ? "_l" : "_r";
-            body.turn("arm" + l, -172, 0, -7 * s);
-            body.turn("fore" + l, -6, 0, 0);
-            body.turn("leg" + l, 0, 6 * s, (5 + 2 * Mth.sin(t * 0.3f)) * s);
+        if (dragged) { // the back of them against whoever pulls, and only their heels on the floor
+            float jolt = Mth.sin(t * 0.55f), loll = Mth.sin(t * 0.19f);
+            body.root.set(0, 0.35f + 0.012f * jolt, 0);
+            body.turn("hips", 42 + 1.5f * jolt, 0, 2.5f * loll);
+            body.turn("chest", 5, 0, 0);
+            body.turn("head", 20 + 5 * jolt, 9 * loll, 11 * loll);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                body.turn("leg" + l, -35 - 2 * jolt, 0, (5 + 2 * jolt) * s);
+                body.turn("shin" + l, 3, 0, 0);
+                body.turn("arm" + l, 24 + 5 * jolt * s, 0, 24 * s);
+                body.turn("fore" + l, -14, 0, 0);
+            }
         }
         body.solve();
     }

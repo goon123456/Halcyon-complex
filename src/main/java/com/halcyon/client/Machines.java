@@ -61,7 +61,7 @@ import org.joml.Vector3f;
 final class Machines implements BlockEntityRenderer<RepairEntity> {
     private static final int WATER = 0x45D9B8, BONE = 0xD8D2B8, RED = 0xFF3A22, AMBER = 0xFFB030, GREEN = 0x58FF9A;
     private static final String[] PIECES = {"pipes", "pressure", "breakers", "signal", "pipe_i", "pipe_i_w", "pipe_l", "pipe_l_w", "pipe_t", "pipe_t_w", "pipe_x", "pipe_x_w",
-            "pipe_i_rust", "pipe_i_rust_w", "pipe_l_rust", "pipe_l_rust_w", "pipe_t_rust", "pipe_t_rust_w", "pipe_x_rust", "pipe_x_rust_w", "wheel", "needle", "breaker", "breaker_t", "main", "main_t", "knob", "plate", "lamp", "lamp_g"};
+            "pipe_i_rust", "pipe_i_rust_w", "pipe_l_rust", "pipe_l_rust_w", "pipe_t_rust", "pipe_t_rust_w", "pipe_x_rust", "pipe_x_rust_w", "wheel", "needle", "breaker", "breaker_t", "main", "main_t", "knob", "plate", "lamp", "lamp_g", "donor", "heart", "spike", "jar"}; // the last four are for Donors
     private static final RenderType LIGHT = RenderType.entityTranslucentEmissive(ResourceLocation.withDefaultNamespace("textures/misc/white.png")), HALO = RenderType.entityTranslucentEmissive(Halcyon.id("textures/entity/machine_glow.png"));
     private static final float WHEEL_U = .36f, WHEEL_V = -.05f, GAUGE_U = -.42f, GAUGE_V = -.05f, SHADE = .85f;
 
@@ -483,7 +483,7 @@ final class Machines implements BlockEntityRenderer<RepairEntity> {
     private static int brighter(int light) { return LightTexture.pack(Math.min(15, LightTexture.block(light) + 3), LightTexture.sky(light)); }
 
     /** Draws in the space of the pieces, which face north with the wall behind them at z 1. z says how far from the front of the block something is. */
-    private record Pen(PoseStack pose, MultiBufferSource buffers, int light, List<Corner> beams, List<Corner> halos) {
+    record Pen(PoseStack pose, MultiBufferSource buffers, int light, List<Corner> beams, List<Corner> halos) {
         private record Corner(Vector3f at, float u, float v, int color) {}
         private static final RandomSource RANDOM = RandomSource.create();
 
@@ -509,8 +509,13 @@ final class Machines implements BlockEntityRenderer<RepairEntity> {
             pose.popPose();
         }
 
-        private void quads(String name, float r, float g, float b, int light) {
-            VertexConsumer to = buffers.getBuffer(Sheets.cutoutBlockSheet());
+        private void quads(String name, float r, float g, float b, int light) { quads(Sheets.cutoutBlockSheet(), name, r, g, b, light); }
+
+        /** One of glass. */
+        void see(String name, int light) { quads(Sheets.translucentCullBlockSheet(), name, 1, 1, 1, light); }
+
+        private void quads(RenderType sheet, String name, float r, float g, float b, int light) {
+            VertexConsumer to = buffers.getBuffer(sheet);
             var model = Minecraft.getInstance().getModelManager().getModel(model(name));
             for (Direction side : new Direction[] {null, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.UP, Direction.DOWN}) {
                 List<BakedQuad> all = model.getQuads(null, side, RANDOM, ModelData.EMPTY, null);

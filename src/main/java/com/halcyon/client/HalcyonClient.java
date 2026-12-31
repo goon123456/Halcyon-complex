@@ -127,13 +127,21 @@ public class HalcyonClient {
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) CureRenderer::reload));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Gobbets::reload));
-        modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get()));
+        modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get(), ModItems.ADRENALINE.get()));
         modBus.addListener(HalcyonClient::onShaders);
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("prompt"), PromptHud::draw));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("annex_end"), Daylight::race));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(Halcyon.id("annex_pressed"), Pressed::layer));
         NeoForge.EVENT_BUS.addListener(DivingGear::onBefore);
         NeoForge.EVENT_BUS.addListener(DivingGear::onAfter);
+        Donors.register(modBus);
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.BLOOD_BAG.get(), Halcyon.id("blood"), (stack, level, by, seed) -> com.halcyon.donor.BloodBag.type(stack) / 8f)));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Donors::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Donors::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Donors::onHand);
+        NeoForge.EVENT_BUS.addListener(Donors::onHighlight);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Donors::onPlayer); // last, so that nobody can call the drawing off between the two
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Donors::afterPlayer);
         Machines.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onUse);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Machines::onTick);
@@ -174,6 +182,8 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Torn::onScreen);
         NeoForge.EVENT_BUS.addListener(Torn::onPlayer);
         NeoForge.EVENT_BUS.addListener(LastMoments::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Jammed::onName);
+        NeoForge.EVENT_BUS.addListener(Jammed::onScreen);
         NeoForge.EVENT_BUS.addListener(LastMoments::onGui);
         NeoForge.EVENT_BUS.addListener(LastMoments::onHand);
         NeoForge.EVENT_BUS.addListener(LastMoments::onScreen);
@@ -210,6 +220,9 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(SurgeryView::onHand);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, SurgeryView::onMouse);
         NeoForge.EVENT_BUS.addListener(SurgeryView::onInput);
+        NeoForge.EVENT_BUS.addListener(Holding::onInput);
+        NeoForge.EVENT_BUS.addListener(Holding::onFrame);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, Holding::onHand);
         NeoForge.EVENT_BUS.addListener(SurgeryView::onFov);
         NeoForge.EVENT_BUS.addListener(SurgeryView::onLayer);
         NeoForge.EVENT_BUS.addListener(SurgeryView::onPlayer);

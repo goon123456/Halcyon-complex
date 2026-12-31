@@ -1,5 +1,5 @@
-"""python3 tools/gen_annex_data.py : what the boxes in the Annex hold, which blocks nobody can dig out down there, and the fuse and keycard items (needs pillow)."""
-import json, os
+"""python3 tools/gen_annex_data.py [loot] : what the boxes in the Annex hold, which blocks nobody can dig out down there, and the fuse and keycard items (needs pillow)."""
+import json, os, sys
 from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../src/main/resources")
 def put(name, o):
@@ -10,37 +10,35 @@ def item(name, weight, lo=1, hi=1):
     e = {"type": "minecraft:item", "name": name if ":" in name else "halcyon:"+name, "weight": weight}
     if hi > 1: e["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": lo, "max": hi}}]
     return e
-def tacz(name, tag, weight, lo=1, hi=1):
-    e = item("tacz:"+name, weight, lo, hi); e.setdefault("functions", []).append({"function": "minecraft:set_custom_data", "tag": tag}); return e
-def ammo(kind, weight, lo, hi): return tacz("ammo", '{AmmoId:"tacz:%s"}' % kind, weight, lo, hi)
-def part(kind, weight): return tacz("attachment", '{AttachmentId:"tacz:%s"}' % kind, weight)
-def gun(kind, weight, mode="SEMI", left=5): return tacz("modern_kinetic_gun", '{GunId:"tacz:%s",GunFireMode:"%s",GunCurrentAmmoCount:%d}' % (kind, mode, left), weight)
 def pool(chance, entries, rolls=1): return {"rolls": rolls, "conditions": [{"condition": "minecraft:random_chance", "chance": chance}], "entries": entries}
-JUNK = [item("minecraft:"+n, w, 1, m) for n, w, m in (("paper", 5, 4), ("glass_bottle", 4, 2), ("string", 3, 3), ("iron_nugget", 4, 6), ("leather", 2, 2), ("bone", 3, 2), ("rotten_flesh", 3, 2), ("bucket", 1, 1), ("torch", 2, 3))]
-FOOD = [item("minecraft:"+n, w, 1, m) for n, w, m in (("bread", 5, 2), ("dried_kelp", 4, 4), ("cookie", 3, 4), ("baked_potato", 3, 2), ("apple", 3, 2), ("honey_bottle", 1, 1))]
-PARTS = [part(n, w) for n, w in (("sight_552", 2), ("sight_t1", 2), ("sight_exp3", 2), ("grip_magpul_afg", 2), ("grip_cobra", 2), ("laser_compact", 2), ("light_extended_mag_1", 2), ("extended_mag_1", 2), ("muzzle_silencer_knight_qd", 1), ("scope_acog_ta31", 1), ("muzzle_brake_cyclone_d2", 1), ("stock_moe", 1))]
+# guns, rounds, attachments and armour are not in here: trade/Gear.java adds them to every table whose name begins with "annex/", and trade/Scrap.java the scrap
+JUNK = [item("minecraft:"+n, w, 1, m) for n, w, m in (("paper", 5, 4), ("glass_bottle", 4, 2), ("string", 3, 3), ("iron_nugget", 4, 6), ("leather", 2, 2), ("bone", 3, 2), ("rotten_flesh", 3, 2), ("bucket", 1, 1), ("torch", 4, 5), ("iron_ingot", 1, 3), ("redstone", 1, 4), ("coal", 1, 3), ("lead", 1, 1), ("name_tag", 1, 1))]
+FOOD = [item("minecraft:"+n, w, 1, m) for n, w, m in (("bread", 5, 2), ("dried_kelp", 4, 4), ("cookie", 3, 4), ("baked_potato", 3, 2), ("apple", 3, 2), ("honey_bottle", 1, 1), ("cooked_beef", 2, 2), ("cooked_chicken", 2, 2), ("mushroom_stew", 1, 1), ("pumpkin_pie", 1, 2), ("golden_carrot", 1, 2), ("milk_bucket", 1, 1))]
+MEDICINE = [item("solvent", 5), item("trauma_kit", 3), item("cure", 1), item("adrenaline", 1), item("minecraft:milk_bucket", 1), item("minecraft:golden_apple", 1)]
+# for whoever has no gun yet, or no rounds
+BLUNT = [item("pipe_wrench", 3), item("dive_knife", 2), item("minecraft:iron_axe", 3), item("minecraft:crossbow", 1), item("minecraft:iron_sword", 1), item("pole_spear", 1)]
+LIGHT = [item("flare", 6, 1, 3), item("flashlight", 2), item("radio", 1, 2, 2), item("minecraft:lantern", 1)] # one radio alone is no use
+def table(junk, food, meds, blunt, light, fuse=.015, *more): return [pool(junk, JUNK), pool(food, FOOD), pool(meds, MEDICINE), pool(blunt, BLUNT), pool(light, LIGHT), pool(fuse, [item("fuse", 1)])]+list(more)
 T = {
-    "quarters": [pool(.06, [item("flare", 1, 1, 2)]), pool(.5, JUNK), pool(.3, FOOD), pool(.09, [ammo("9mm", 4, 6, 14), ammo("45acp", 2, 5, 10)]), pool(.02, [item("flashlight", 1)]), pool(.02, [item("radio", 1)]), pool(.02, PARTS), pool(.012, [gun("glock_17", 3, left=6), gun("m1911", 2, left=4), gun("taurus943", 2, left=5)]), pool(.012, [item("fuse", 1)]), pool(.02, [item("solvent", 1), item("trauma_kit", 1)])],
-    "research": [pool(.05, [item("flare", 1, 1, 2)]), pool(.45, JUNK), pool(.12, FOOD), pool(.1, [item("solvent", 6), item("trauma_kit", 3), item("cure", 1), item("lacquer_sample", 3)]), pool(.12, [ammo("9mm", 4, 6, 16), ammo("45acp", 2, 6, 12), ammo("12g", 2, 2, 5)]), pool(.04, PARTS), pool(.015, [gun("hk_mp5a5", 2, "AUTO", 12), gun("ump45", 2, "AUTO", 10), gun("m870", 2, left=2)]), pool(.012, [item("fuse", 1)])],
-    "works": [pool(.07, [item("flare", 1, 1, 3)]), pool(.4, JUNK), pool(.12, FOOD), pool(.12, [ammo("556x45", 4, 6, 18), ammo("762x39", 4, 6, 18), ammo("12g", 3, 3, 7), ammo("9mm", 2, 8, 20)]), pool(.09, PARTS), pool(.05, [item("solvent", 4), item("trauma_kit", 2), item("cure", 1)]), pool(.02, [gun("ak47", 2, "AUTO", 9), gun("m16a1", 2, "AUTO", 8), gun("m1014", 1, left=3)]), pool(.015, [item("fuse", 1)]), pool(.015, [item("radio", 1)])],
-    "core": [pool(.07, [item("flare", 1, 1, 3)]), pool(.3, JUNK), pool(.12, FOOD), pool(.2, [ammo("556x45", 4, 10, 24), ammo("762x39", 4, 10, 24), ammo("308", 2, 5, 12), ammo("12g", 2, 4, 8)]), pool(.12, PARTS), pool(.08, [item("solvent", 3), item("trauma_kit", 1), item("cure", 1)]), pool(.02, [item("fuse", 1)])],
-    "vault_works": [pool(.35, [ammo("556x45", 3, 10, 30), ammo("762x39", 3, 10, 30), ammo("12g", 2, 4, 10)]), pool(.3, PARTS), pool(.14, [item("cure", 1), item("solvent", 2), item("trauma_kit", 1)]), pool(.12, [gun("hk416d", 2, "AUTO", 15), gun("aug", 2, "AUTO", 15), gun("spas_12", 1, left=4)])],
-    "vault_core": [pool(.45, [ammo("556x45", 3, 20, 45), ammo("762x39", 3, 20, 45), ammo("308", 3, 10, 24), ammo("338", 1, 4, 8), ammo("50ae", 1, 6, 14)]), pool(.35, PARTS), pool(.25, [item("cure", 2), item("solvent", 2), item("trauma_kit", 1)]), pool(.22, [gun("scar_h", 2, "AUTO", 20), gun("m249", 1, "AUTO", 60), gun("mk14", 2, left=20), gun("ai_awp", 1, left=5), gun("deagle_golden", 1, left=7), gun("aa12", 1, "AUTO", 8)])],
+    "surface": table(.55, .3, .05, .05, .12, .02), "quarters": table(.5, .32, .04, .05, .11), "gardens": table(.5, .4, .06, .04, .09), "research": table(.45, .14, .12, .03, .08, .012, pool(.03, [item("lacquer_sample", 1)])),
+    "cells": table(.5, .17, .08, .06, .09, .012, pool(.02, [item("lacquer_sample", 1)])), "works": table(.4, .16, .08, .07, .1), "core": table(.3, .18, .13, .03, .11, .02),
+    # rooms that have the same in them on every floor, see Furnishing.ROOMS
+    "guard": table(.35, .15, .06, .1, .2, .02), "medical": table(.35, .05, .3, .01, .06, .01), "food": table(.35, .65, .03, .05, .05, .01),
+    # behind blast doors and at the end of ducts. The best there is: Gear puts it in
+    "vault_works": table(.1, .15, .3, .05, .2, .02), "vault_core": table(.05, .15, .42, .03, .2, .03),
 }
-T["gardens"] = [pool(.06, [item("flare", 1, 1, 2)]), pool(.5, JUNK), pool(.4, FOOD), pool(.12, [ammo("9mm", 4, 6, 16), ammo("45acp", 2, 6, 12), ammo("12g", 1, 2, 5)]), pool(.05, [item("solvent", 4), item("trauma_kit", 2), item("cure", 1)]), pool(.03, PARTS), pool(.015, [gun("glock_17", 2, left=8), gun("ump45", 1, "AUTO", 8), gun("m870", 2, left=2)]), pool(.012, [item("fuse", 1)])]
-T["cells"] = [pool(.06, [item("flare", 1, 1, 2)]), pool(.5, JUNK), pool(.15, FOOD), pool(.13, [ammo("9mm", 3, 8, 18), ammo("12g", 3, 2, 6), ammo("556x45", 2, 6, 14), ammo("762x39", 2, 6, 14)]), pool(.06, PARTS), pool(.06, [item("solvent", 5), item("trauma_kit", 2), item("cure", 1), item("lacquer_sample", 2)]), pool(.018, [gun("hk_mp5a5", 2, "AUTO", 12), gun("m870", 2, left=3), gun("m16a1", 1, "AUTO", 6)]), pool(.012, [item("fuse", 1)])]
-T["surface"] = [pool(.07, [item("flare", 1, 1, 3)]), pool(.55, JUNK), pool(.3, FOOD), pool(.12, [ammo("9mm", 4, 6, 14), ammo("45acp", 2, 5, 10), ammo("12g", 1, 2, 4)]), pool(.03, PARTS), pool(.02, [gun("glock_17", 3, left=6), gun("m1911", 2, left=4), gun("m870", 1, left=2)]), pool(.02, [item("fuse", 1)]), pool(.03, [item("solvent", 1), item("trauma_kit", 1)]), pool(.02, [item("flashlight", 1)]), pool(.05, [item("radio", 1, 2, 2)])] # one radio alone is no use
-# the floors that came later: what the floor was for shows in what is left there, and the deeper, the better the guns
+# the floors that came later: what the floor was for shows in what is left there
 def tier(k):
     lo, hi = [("quarters", "gardens"), ("gardens", "research"), ("research", "cells"), ("cells", "works"), ("works", "core")][min(4, k // 5)]
     return T[lo] if k % 5 < 3 else T[hi]
-MEDS = pool(.12, [item("solvent", 5), item("trauma_kit", 2), item("cure", 1)]); EATS = pool(.35, FOOD); TOOLS = pool(.1, PARTS); ROUNDS = pool(.1, [ammo("9mm", 3, 8, 18), ammo("12g", 2, 3, 7), ammo("556x45", 2, 6, 16)])
-for k, (name, more) in enumerate([("quarters", None), ("mess", EATS), ("gardens", None), ("stores", TOOLS), ("infirmary", MEDS), ("research", None), ("specimens", MEDS), ("archive", None), ("surgery", MEDS), ("containment", ROUNDS),
-        ("intake", ROUNDS), ("cells", None), ("solitary", None), ("morgue", MEDS), ("kennels", EATS), ("works", None), ("waterworks", None), ("turbines", TOOLS), ("foundry", TOOLS), ("coolant", None),
-        ("excavation", TOOLS), ("webs", MEDS), ("nursery", MEDS), ("cavern", ROUNDS), ("core", None)]):
+MEDS = pool(.14, MEDICINE); EATS = pool(.35, FOOD); TOOLS = pool(.06, BLUNT+LIGHT)
+for k, (name, more) in enumerate([("quarters", None), ("mess", EATS), ("gardens", None), ("stores", TOOLS), ("infirmary", MEDS), ("research", None), ("specimens", MEDS), ("archive", None), ("surgery", MEDS), ("containment", None),
+        ("intake", None), ("cells", None), ("solitary", None), ("morgue", MEDS), ("kennels", EATS), ("works", None), ("waterworks", None), ("turbines", TOOLS), ("foundry", TOOLS), ("coolant", None),
+        ("excavation", TOOLS), ("webs", MEDS), ("nursery", MEDS), ("cavern", None), ("core", None)]):
     if name not in T: T[name] = tier(k) + ([more] if more else [])
-    if "vault_"+name not in T: T["vault_"+name] = T["vault_works"] if k < 20 else T["vault_core"] # behind blast doors and at the end of ducts
+    if "vault_"+name not in T: T["vault_"+name] = T["vault_works"] if k < 20 else T["vault_core"]
 for n, pools in T.items(): put("data/halcyon/loot_table/annex/"+n, {"type": "minecraft:chest", "pools": pools})
+if "loot" in sys.argv: sys.exit() # only the tables: the rest below would undo what was since changed by hand, like the tag annex_walls
 
 # ---- the facility above ground, in the world
 put("data/halcyon/worldgen/structure/annex", {"type": "halcyon:annex", "biomes": "#halcyon:has_annex", "step": "surface_structures", "terrain_adaptation": "beard_thin",
