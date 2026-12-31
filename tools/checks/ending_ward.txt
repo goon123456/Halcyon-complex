@@ -64,7 +64,7 @@ gamemode creative @s
 wait 30
 log
 play off
-execute at @e[type=halcyon:ward,limit=1] run tp @s ^ ^1.4 ^4.6 facing entity @e[type=halcyon:ward,limit=1] eyes
+execute at @e[type=halcyon:ward,limit=1] run tp @s ^1.0 ^1.0 ^2.7 facing entity @e[type=halcyon:ward,limit=1] eyes
 wait 5
 shot ew_face
 quit

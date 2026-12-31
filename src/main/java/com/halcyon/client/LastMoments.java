@@ -341,7 +341,7 @@ public final class LastMoments {
             for (int s : Ending.STITCHES) jerk = Math.max(jerk, ramp(t, s - 1, s + 1) * (1 - ramp(t, s + 1, s + 10)));
             boolean out = t >= cut();
             float in = ramp(t, Ending.GOES_IN, Ending.ONLY_FACE), limp = ramp(t, 150, 196), alive = 1 - limp, shake = alive * Mth.sin(t * 2.2f) * (0.3f + jerk), up = ramp(t, 0, 16);
-            pose.root.set(0.015f * shake, WAIST + 1.62f + 0.34f * up + 0.14f * in, out ? 0.30f + 0.62f * in : 0.02f + 0.10f * up);
+            pose.root.set(0.015f * shake, WAIST + 1.62f + 0.34f * up + 0.14f * in, out ? 0.30f + 0.62f * in : -0.36f + 0.12f * up);
             turn("hips", out ? -8 * in : 8 * jerk, out ? 180 : 0, 4 * shake);
             turn("chest", out ? -10 * jerk * alive - 6 : -12 * jerk, 5 * shake, 4 * shake);
             turn("head", out ? -16 * jerk * alive + 12 * limp * (1 - ramp(t, Ending.ONLY_FACE, Ending.ONLY_FACE + 8)) + 5 * in : -14 + 10 * Mth.sin(t * 0.21f), 16 * alive * Mth.sin(t * 0.27f), 8 * shake + 10 * limp);

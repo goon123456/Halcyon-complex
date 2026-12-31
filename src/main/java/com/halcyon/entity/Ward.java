@@ -267,7 +267,7 @@ public class Ward extends Walker {
                 halt();
                 ServerPlayer p = held;
                 if (p != null) {
-                    carry(local(0, 1.75, 1.15));
+                    carry(local(0, 1.75, 1.75));
                     if (t % 15 == 8) {
                         sound(p.getEyePosition(), ModSounds.WARD_STITCH.get(), 1.5f, 1);
                         p.invulnerableTime = 0;
