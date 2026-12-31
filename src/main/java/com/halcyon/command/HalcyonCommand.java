@@ -55,6 +55,16 @@ public final class HalcyonCommand {
         return n;
     }
 
+    /** /halcyon graft KIND: puts it in without a table, "none" takes it out. "use" does what its key does. */
+    private static LiteralArgumentBuilder<CommandSourceStack> graft() {
+        LiteralArgumentBuilder<CommandSourceStack> graft = Commands.literal("graft").then(Commands.literal("use").executes(c -> com.halcyon.graft.Grafts.act(c.getSource().getPlayerOrException()) ? 1 : 0));
+        for (com.halcyon.graft.Graft kind : com.halcyon.graft.Graft.values()) graft.then(Commands.literal(kind.id()).executes(c -> {
+            com.halcyon.graft.Grafts.set(c.getSource().getPlayerOrException(), kind);
+            return 1;
+        }));
+        return graft;
+    }
+
     /** /halcyon piece NAME [open] [SEED]: a room or hallway of the facility, its north west corner a little ahead. Open ones have no ceiling. */
     private static LiteralArgumentBuilder<CommandSourceStack> pieces() {
         LiteralArgumentBuilder<CommandSourceStack> piece = Commands.literal("piece");
@@ -158,6 +168,7 @@ public final class HalcyonCommand {
                     else com.halcyon.hunt.Clutch.set(c.getSource().getPlayerOrException(), seconds * 20L);
                     return 1;
                 })))
+                .then(graft())
                 .then(Commands.literal("webs").then(Commands.argument("room", com.mojang.brigadier.arguments.StringArgumentType.word()).then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(c -> { // a room as the Weavers have it
                     CommandSourceStack source = c.getSource();
                     Pieces.webbed(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), source.getLevel().random.nextLong(), IntegerArgumentType.getInteger(c, "percent") / 100f)

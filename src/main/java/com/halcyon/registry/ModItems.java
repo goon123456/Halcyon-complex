@@ -134,6 +134,13 @@ public final class ModItems {
         for (Scrap s : Scrap.values()) SCRAP.put(s, ITEMS.register(s.id(), () -> new Scrap.Thing(s)));
     }
 
+    /** What the bosses leave, see graft/Graft.java. */
+    public static final java.util.Map<com.halcyon.graft.Graft, DeferredItem<com.halcyon.graft.GraftItem>> GRAFTS = new java.util.EnumMap<>(com.halcyon.graft.Graft.class);
+    static {
+        for (com.halcyon.graft.Graft g : com.halcyon.graft.Graft.values()) if (g != com.halcyon.graft.Graft.NONE)
+            GRAFTS.put(g, ITEMS.register(g.id(), () -> new com.halcyon.graft.GraftItem(g, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC))));
+    }
+
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(INKHOUND_EGG);
@@ -179,6 +186,7 @@ public final class ModItems {
             event.accept(BANG_STICK);
             event.accept(POWERHEAD_ROUND);
             event.accept(CURE);
+            GRAFTS.values().forEach(event::accept);
             event.accept(FUSE);
             event.accept(RED_KEYCARD);
             event.accept(BLUE_KEYCARD);
