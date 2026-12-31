@@ -23,7 +23,7 @@ wait 5
 friend mortal
 gamemode survival @s
 wait 10
-halcyon ending overload 3
+halcyon ending overload 2
 part 40
 wait 1
 shot part_reactor_1
