@@ -167,6 +167,20 @@ public final class HdTexture extends AbstractTexture {
         });
     }
 
+    /** For blocks, which nobody announces: whether its colour, relief and shine are there. If not they are fetched, and it is drawn a moment later. */
+    static boolean ready(ResourceLocation file) {
+        HdTexture color = ALL.get(file);
+        if (color == null || ShaderPacks.active()) return true;
+        String path = file.getPath().replaceAll("\\.png$", "");
+        boolean all = true;
+        for (String map : new String[] {"", "_n", "_s"}) {
+            HdTexture t = ALL.get(file.withPath(path + map + ".png"));
+            if (t != null && !t.there) all = false;
+        }
+        if (!all) color.siblings();
+        return all;
+    }
+
     public static void onTick(ClientTickEvent.Post event) {
         long now = Util.getMillis();
         boolean look = Minecraft.getInstance().player != null && Minecraft.getInstance().player.tickCount % LOOK == 0;
