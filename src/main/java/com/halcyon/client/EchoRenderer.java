@@ -51,6 +51,7 @@ public class EchoRenderer extends EntityRenderer<Echo> {
         int light = LastMoments.light(echo, dim);
         EchoAnimator animator = EchoAnimator.of(echo, mesh);
         animator.update(echo, partial);
+        mesh.detail(stack.last().pose());
         mesh.skin(animator.pose, HERE, UPRIGHT);
         float[] v = mesh.skinned();
         animator.stretch(v, widths);

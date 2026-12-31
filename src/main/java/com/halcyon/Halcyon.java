@@ -76,6 +76,8 @@ import org.slf4j.Logger;
 public class Halcyon {
     public static final String MODID = "halcyon";
     public static final Logger LOGGER = LogUtils.getLogger();
+    /** Whether a check is being run: only then does everything that happens go into the log. */
+    public static final boolean CHECKING = System.getProperty("halcyon.shots") != null;
 
     public Halcyon(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
@@ -158,6 +160,11 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onTick);
         NeoForge.EVENT_BUS.addListener(Swallower::onMount);
         NeoForge.EVENT_BUS.addListener(Swallower::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onMount);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Skins::onTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Skins::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onMount);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onHurt);
@@ -241,6 +248,7 @@ public class Halcyon {
         event.put(ModEntities.WEAVER.get(), com.halcyon.entity.Weaver.createAttributes().build());
         event.put(ModEntities.WEAVERLING.get(), com.halcyon.entity.Weaverling.createAttributes().build());
         event.put(ModEntities.SURGEON.get(), com.halcyon.entity.Surgeon.createAttributes().build());
+        event.put(ModEntities.HOLLOW.get(), com.halcyon.entity.Hollow.createAttributes().build());
         event.put(ModEntities.LODGER.get(), com.halcyon.entity.Lodger.createAttributes().build());
         event.put(ModEntities.QUARTERMASTER.get(), com.halcyon.entity.Quartermaster.createAttributes().build());
     }

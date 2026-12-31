@@ -1,6 +1,6 @@
 # Where the everyday sounds come from
 
-`gen_everyday_sounds.py` cuts the klaxon, footsteps, doors, lockers, crates, drawers, valves, switches, vents, the lift and the wiping off of slime from recordings on OpenGameArt and BigSoundBank. Every page below gives its files as CC0 (public domain), checked on 2026-12-30, so the finished sounds can be kept in this repository. The recordings of creatures come from elsewhere and are not kept here.
+`gen_everyday_sounds.py` cuts the klaxon, footsteps, doors, lockers, crates, drawers, valves, switches, vents, the lift, the wiping off of slime and the Hollow from recordings on OpenGameArt and BigSoundBank. Every page below gives its files as CC0 (public domain), checked on 2026-12-30, so the finished sounds can be kept in this repository. The recordings of creatures come from elsewhere and are not kept here.
 
 To make the sounds again, unpack the files of each page into one folder per page and run `python tools/gen_everyday_sounds.py FOLDER src/main/resources/assets/halcyon/sounds`. Three sounds keep part of the older made-up one: put `deco_terminal_yes`, `deco_terminal_no` and `lift_start` from commit 786a960 in that folder too, with `old_` in front of the name. The `flare_`, `lodger_creak`, `lodger_answer`, `locker_hollow` and `locker_full` files belong to pull requests 36 and 34.
 

@@ -105,7 +105,7 @@ final class Residents {
 
     private static List<Mob> here(Annex.Zone zone) {
         List<Mob> all = new ArrayList<>();
-        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof com.halcyon.entity.Cast) && !(m instanceof com.halcyon.entity.Paunch) && !(m instanceof com.halcyon.entity.Titan) && !(m instanceof com.halcyon.entity.Stray) && !(m instanceof com.halcyon.entity.Husk) && !(m instanceof com.halcyon.entity.Cud) && !(m instanceof com.halcyon.entity.BroodMother) && !(m instanceof com.halcyon.entity.Crawler) && !(m instanceof com.halcyon.entity.Host) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger)
+        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof com.halcyon.entity.Cast) && !(m instanceof com.halcyon.entity.Paunch) && !(m instanceof com.halcyon.entity.Titan) && !(m instanceof com.halcyon.entity.Stray) && !(m instanceof com.halcyon.entity.Husk) && !(m instanceof com.halcyon.entity.Cud) && !(m instanceof com.halcyon.entity.BroodMother) && !(m instanceof com.halcyon.entity.Crawler) && !(m instanceof com.halcyon.entity.Host) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger) && !(m instanceof com.halcyon.entity.Hollow)
                 && EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID))) if (zone.equals(Annex.zone(zone.level(), mob.blockPosition()))) all.add(mob);
         return all;
     }
@@ -163,7 +163,7 @@ final class Residents {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot.at), MobSpawnType.SPAWNER, null);
             if (zone instanceof Site) Ruin.toughen(zone, mob); // for those below see Meltdown.onJoin
             level.addFreshEntityWithPassengers(mob);
-            Halcyon.LOGGER.info("{} comes to {} at {}, {} blocks away", EntityType.getKey(type), zone.key(), spot.at, Math.round(near));
+            if (Halcyon.CHECKING) Halcyon.LOGGER.info("{} comes to {} at {}, {} blocks away", EntityType.getKey(type), zone.key(), spot.at, Math.round(near));
             return mob;
         }
         return null;

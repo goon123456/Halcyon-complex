@@ -1,54 +1,282 @@
 package com.halcyon.client;
 
+import com.halcyon.Halcyon;
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.stb.STBImage;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 
-/** A large texture with smooth filtering and mipmaps, which the game does not give entity textures. */
+/**
+ * A large texture with smooth filtering and mipmaps, which the game does not give entity textures.
+ *
+ * <p>Registering one costs nothing. It is read off the render thread as soon as something that wears it comes near
+ * ({@link #expect}), or at the latest when it is drawn, and it leaves the graphics card again when nothing has drawn it for a
+ * while: all of them at once would take some gigabytes there.
+ */
 public final class HdTexture extends AbstractTexture {
+    /** How long one stays after it was last drawn, and how often to look. */
+    private static final long KEEP = 120_000;
+    private static final int LOOK = 100;
+
+    private static final Map<ResourceLocation, HdTexture> ALL = new HashMap<>();
+
     private final ResourceLocation file;
+    @Nullable private ResourceManager resources;
+    @Nullable private CompletableFuture<Picture> reading;
+    private boolean there, busy;
+    private long used;
 
     private HdTexture(ResourceLocation file) {
         this.file = file;
     }
 
     public static void register(ResourceLocation name, ResourceLocation file) {
-        Minecraft.getInstance().getTextureManager().register(name, new HdTexture(file));
+        HdTexture texture = new HdTexture(file);
+        ALL.put(file, texture);
+        Minecraft.getInstance().getTextureManager().register(name, texture);
+    }
+
+    // ------------------------------------------------------------------ when it is there
+
+    /** Called when it is registered and when the resources change: whatever was there is no longer right. */
+    @Override
+    public void load(ResourceManager resources) {
+        this.resources = resources;
+        forget();
+        super.releaseId();
+    }
+
+    private void forget() {
+        there = false;
+        if (reading != null) reading.thenAccept(Picture::free);
+        reading = null;
     }
 
     @Override
-    public void load(ResourceManager resources) throws IOException {
-        NativeImage image;
-        try (InputStream in = resources.open(file)) {
-            image = NativeImage.read(in);
-        }
-        if (RenderSystem.isOnRenderThreadOrInit()) upload(image);
-        else RenderSystem.recordRenderCall(() -> upload(image));
+    public void releaseId() {
+        forget();
+        super.releaseId();
     }
 
-    private void upload(NativeImage image) {
-        int levels = Mth.log2(image.getWidth()) - 3;
-        TextureUtil.prepareImage(getId(), levels, image.getWidth(), image.getHeight());
-        image.upload(0, 0, 0, 0, 0, image.getWidth(), image.getHeight(), false, false, true, true);
-        bind();
-        GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
-        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_LINEAR);
-        GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
+    /** Whoever draws with it asks for this first. */
+    @Override
+    public int getId() {
+        if (!busy) {
+            used = Util.getMillis();
+            if (!there) {
+                siblings();
+                upload();
+            }
+        }
+        return super.getId();
+    }
+
+    private void read() {
+        if (there || reading != null || resources == null) return;
+        ResourceManager from = resources;
+        used = Util.getMillis();
+        reading = CompletableFuture.supplyAsync(() -> Picture.read(from, file), Util.backgroundExecutor());
+    }
+
+    /** The colour, the relief and the shine are always wanted together, so they are read at the same time. */
+    private void siblings() {
+        String path = file.getPath().replaceAll("(_[nse])?\\.png$", "");
+        for (String map : new String[] {"", "_n", "_s"}) {
+            HdTexture other = ALL.get(file.withPath(path + map + ".png"));
+            if (other != null) other.read();
+        }
+        read();
+    }
+
+    private void upload() {
+        there = true; // also if it goes wrong: once is enough
+        if (reading == null) return;
+        Picture p;
+        try {
+            p = reading.join();
+        } catch (CompletionException e) {
+            Halcyon.LOGGER.error("Could not read {}", file, e.getCause());
+            p = Picture.blank();
+        }
+        reading = null;
+        busy = true;
+        try {
+            TextureUtil.prepareImage(getId(), Math.max(0, Mth.log2(p.width) - 3), p.width, p.height);
+            GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);
+            GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, 0);
+            GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_ROWS, 0);
+            GlStateManager._pixelStore(GL11.GL_UNPACK_ALIGNMENT, 4);
+            GlStateManager._texSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, p.width, p.height, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, MemoryUtil.memAddress(p.pixels));
+            GL30.glGenerateMipmap(GL11.GL_TEXTURE_2D);
+            setFilter(true, true);
+        } finally {
+            busy = false;
+            p.free();
+        }
     }
 
     /** The game resets filtering to blocky before each draw; keep it smooth. */
     @Override
     public void setFilter(boolean blur, boolean mipmap) {
         super.setFilter(true, true);
+    }
+
+    // ------------------------------------------------------------------ before it is needed, and after
+
+    /** Something came near: what it wears is read while it is still too far off to be seen. */
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() || !event.getEntity().getType().builtInRegistryHolder().key().location().getNamespace().equals(Halcyon.MODID)) return;
+        Minecraft mc = Minecraft.getInstance();
+        Entity entity = event.getEntity();
+        mc.execute(() -> {
+            if (!entity.isRemoved() && !ShaderPacks.active()) expect(mc.getEntityRenderDispatcher().getRenderer(entity).getTextureLocation(entity));
+        });
+    }
+
+    /** Reads what belongs to that texture, if it is one of these: also the wings, the belly and so on, which begin with the same name. */
+    private static void expect(@Nullable ResourceLocation texture) {
+        if (texture == null || !ALL.containsKey(texture)) return;
+        String name = texture.getPath().replaceAll("(_body|_young)?\\.png$", "");
+        ALL.forEach((file, t) -> {
+            if (file.getNamespace().equals(texture.getNamespace()) && (file.getPath().equals(name + ".png") || file.getPath().startsWith(name + "_") || file.getPath().endsWith("/blood.png"))) t.read();
+        });
+    }
+
+    public static void onTick(ClientTickEvent.Post event) {
+        long now = Util.getMillis();
+        boolean look = Minecraft.getInstance().player != null && Minecraft.getInstance().player.tickCount % LOOK == 0;
+        boolean one = false;
+        for (HdTexture t : ALL.values()) {
+            if (!t.there && !one && t.reading != null && t.reading.isDone()) { // one a tick, so that none of them is felt
+                t.upload();
+                one = true;
+            }
+            if (look && t.there && now - t.used > KEEP) t.releaseId();
+        }
+    }
+
+    /** For checks: where the untouched ones are, to look at them beside those of the build. */
+    @Nullable private static java.nio.file.Path originals;
+
+    static void originals(@Nullable String folder) {
+        originals = folder == null ? null : java.nio.file.Path.of(folder);
+        ALL.values().forEach(HdTexture::releaseId);
+    }
+
+    /** For checks: how many are on the graphics card, and how many megabytes that is. */
+    static String report() {
+        List<String> on = new ArrayList<>();
+        ALL.values().forEach(t -> { if (t.there) on.add(t.file.getPath().replaceAll(".*/|\\.png", "")); });
+        return on.size() + " of " + ALL.size() + " " + on;
+    }
+
+    // ------------------------------------------------------------------ the files
+
+    /** Its pixels, outside of Java's memory. */
+    private static final class Picture {
+        final int width, height;
+        final ByteBuffer pixels;
+        private final boolean stb;
+
+        private Picture(int width, int height, ByteBuffer pixels, boolean stb) {
+            this.width = width;
+            this.height = height;
+            this.pixels = pixels;
+            this.stb = stb;
+        }
+
+        static Picture blank() {
+            return new Picture(1, 1, MemoryUtil.memAlloc(4).putInt(0, 0xFF808080), false);
+        }
+
+        /** The build puts most of them into the jar as a .jpg, with a .alpha.png beside it if they are not solid (buildSrc/ShrinkTextures). */
+        static Picture read(ResourceManager resources, ResourceLocation file) {
+            try {
+                if (originals != null) return decode(java.nio.file.Files.readAllBytes(originals.resolve(file.getPath())), 4);
+                Optional<Resource> small = resources.getResource(file.withPath(p -> p.replaceAll("\\.png$", ".jpg")));
+                if (small.isEmpty()) return decode(resources.getResourceOrThrow(file), 4);
+                Picture p = decode(small.get(), 4);
+                Optional<Resource> alpha = resources.getResource(file.withPath(n -> n.replaceAll("\\.png$", ".alpha.png")));
+                if (alpha.isPresent()) {
+                    Picture a = null;
+                    try {
+                        a = decode(alpha.get(), 1);
+                        if (a.width != p.width || a.height != p.height) throw new IOException("sizes differ");
+                        long to = MemoryUtil.memAddress(p.pixels) + 3, from = MemoryUtil.memAddress(a.pixels);
+                        for (int i = 0, n = p.width * p.height; i < n; i++) MemoryUtil.memPutByte(to + 4L * i, MemoryUtil.memGetByte(from + i));
+                    } catch (IOException e) {
+                        p.free();
+                        throw e;
+                    } finally {
+                        if (a != null) a.free();
+                    }
+                }
+                return p;
+            } catch (IOException e) {
+                throw new CompletionException(e);
+            }
+        }
+
+        private static Picture decode(Resource resource, int channels) throws IOException {
+            try (InputStream in = resource.open()) {
+                return decode(in.readAllBytes(), channels);
+            }
+        }
+
+        private static Picture decode(byte[] bytes, int channels) throws IOException {
+            ByteBuffer raw = MemoryUtil.memAlloc(bytes.length);
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                raw.put(bytes).flip();
+                var w = stack.mallocInt(1);
+                var h = stack.mallocInt(1);
+                ByteBuffer pixels = STBImage.stbi_load_from_memory(raw, w, h, stack.mallocInt(1), channels);
+                if (pixels == null) throw new IOException(STBImage.stbi_failure_reason());
+                return new Picture(w.get(0), h.get(0), pixels, true);
+            } finally {
+                MemoryUtil.memFree(raw);
+            }
+        }
+
+        void free() {
+            if (stb) STBImage.stbi_image_free(pixels);
+            else MemoryUtil.memFree(pixels);
+        }
+    }
+
+    /** One of them as the .png it was made from, for those who ask for it by that name: the game's own drawing, and shader packs. */
+    static byte[] png(ResourceManager resources, ResourceLocation file) {
+        Picture p = Picture.read(resources, file);
+        try {
+            byte[] rows = new byte[p.height * (p.width * 4 + 1)];
+            for (int y = 0; y < p.height; y++) p.pixels.get(y * p.width * 4, rows, y * (p.width * 4 + 1) + 1, p.width * 4);
+            return ShrunkTextures.png(p.width, p.height, rows);
+        } finally {
+            p.free();
+        }
     }
 }

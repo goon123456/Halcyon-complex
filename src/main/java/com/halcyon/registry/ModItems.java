@@ -122,6 +122,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.WEAVERLING, 0xC4A06A, 0x3A1512, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> LODGER_EGG = ITEMS.register("lodger_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.LODGER, 0xB59F90, 0x6B1513, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HOLLOW_EGG = ITEMS.register("hollow_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.HOLLOW, 0xC7A98C, 0x2A0B0A, new Item.Properties()));
 
     public static final DeferredItem<DeferredSpawnEggItem> FATHOM_EGG = ITEMS.register("fathom_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.FATHOM, 0x8E8F86, 0xE9D27A, new Item.Properties()));
@@ -174,6 +176,7 @@ public final class ModItems {
             event.accept(CRAWLER_EGG);
             event.accept(BROOD_HOST_EGG);
             event.accept(LODGER_EGG);
+            event.accept(HOLLOW_EGG);
             event.accept(FATHOM_EGG);
             event.accept(CLINGER_EGG);
             event.accept(WEAVER_EGG);

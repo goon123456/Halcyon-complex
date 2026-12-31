@@ -1,0 +1,27 @@
+# A Hollow comes to lie on a floor by itself, out of sight, and not on the first two floors. Then the player goes and looks.
+wait 60
+gamerule sendCommandFeedback false
+gamerule fallDamage false
+gamemode creative
+difficulty normal
+halcyon annex go kitchen 0
+wait 80
+effect give @s resistance 1000 4 true
+effect give @s night_vision 1000 0 true
+gamemode survival
+tick sprint 2300
+wait 10
+log
+halcyon annex go long_ward 0
+wait 60
+tick sprint 2300
+wait 10
+log
+gamemode creative
+stalk 1.6 0.9
+until HOLLOW_LIE 30
+wait 3
+until HOLLOW_NONE 12
+shot hz_floor
+log
+quit

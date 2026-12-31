@@ -243,6 +243,7 @@ public final class Lifts extends SavedData {
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         FOUND.clear();
+        Underground.forget();
     }
 
     /** Whether the lift would run, if only what is left of the Annex had come to rest. */
@@ -389,6 +390,8 @@ public final class Lifts extends SavedData {
      */
     public static void onStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
         clean(event.getServer());
+        long seed = event.getServer().getWorldData().worldGenOptions().seed();
+        get(event.getServer()).shafts.stream().filter(s -> s.built).limit(3).forEach(s -> Underground.ready(seed, s.id, s.epoch));
     }
 
     /** @return how many files went */
@@ -448,8 +451,19 @@ public final class Lifts extends SavedData {
         }
     }
 
+    /** Whoever comes near a lift may go down with it: what is below is drawn before they do, beside the game. */
+    private static void plan(MinecraftServer server, Shaft shaft) {
+        Vec3 top = Vec3.atCenterOf(shaft.top);
+        boolean near = false;
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) near |= player.level().dimension() == shaft.world && player.position().distanceToSqr(top) < 64 * 64;
+        if (!near) return;
+        long seed = server.getWorldData().worldGenOptions().seed();
+        Underground.ready(seed, shaft.id, shaft.epoch + (shaft.built && !shaft.melt.running() && week(now()) != week(shaft.born) ? 1 : 0));
+    }
+
     private void tick(MinecraftServer server, Shaft shaft) {
         if ((server.getTickCount() + shaft.id) % 100 == 0) fetch(server, shaft);
+        if ((server.getTickCount() + shaft.id) % 20 == 0) plan(server, shaft);
         Lift from = shaft.end(server, shaft.at);
         if (from == null) return;
         if (shaft.phase == Phase.IDLE && Stray.is(shaft.at)) {

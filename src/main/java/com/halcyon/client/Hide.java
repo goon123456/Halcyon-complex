@@ -26,6 +26,8 @@ final class Hide {
     final float[] skinned;
     private final int[] boneA, boneB;
     private final float[] towardsB;
+    /** 1 for a vertex of an arm. */
+    final float[] arms;
     /** First vertex and one past the last, for the skin itself and for what is worn over it. */
     final Map<String, int[]> under = new HashMap<>(), over = new HashMap<>();
 
@@ -54,6 +56,7 @@ final class Hide {
         boneA = new int[n];
         boneB = new int[n];
         towardsB = new float[n];
+        arms = new float[n];
         for (int i = 0; i < n; i++) System.arraycopy(build.get(i), 0, rest, i * 8, 8);
         build.clear();
         for (Map<String, int[]> where : List.of(under, over)) where.forEach((part, span) -> {
@@ -61,6 +64,7 @@ final class Hide {
             for (int i = span[0]; i < span[1]; i++) {
                 float y = rest[i * 8 + 1];
                 boolean arm = part.startsWith("arm"), leg = part.startsWith("leg");
+                arms[i] = arm ? 1 : 0;
                 boneA[i] = skeleton.bone.get(part.equals("torso") ? "hips" : part);
                 boneB[i] = arm ? skeleton.bone.get("fore" + side) : leg ? skeleton.bone.get("shin" + side) : part.equals("torso") ? skeleton.bone.get("chest") : boneA[i];
                 towardsB[i] = SeeperAnimator.smooth(arm ? (ELBOW + 0.05f - y) / 0.10f : leg ? (KNEE + 0.05f - y) / 0.10f : (y + 0.02f) / 0.14f);

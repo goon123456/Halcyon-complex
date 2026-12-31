@@ -125,6 +125,9 @@ public final class Flesh {
         return own > 0 ? 1 : cover(x, y, z, out);
     }
 
+    /** Whether it lies on blocks of that kind at all. */
+    public static boolean holds(BlockState state) { return state.is(PART); }
+
     /** Whether it can lie on this side of a block. */
     public static boolean carries(BlockGetter level, BlockPos pos, BlockState state, Direction out) {
         if (state.isAir() || !state.is(PART) || !state.isSolidRender(level, pos)) return false;
