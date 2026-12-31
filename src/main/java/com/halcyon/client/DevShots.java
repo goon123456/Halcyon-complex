@@ -603,7 +603,11 @@ final class DevShots {
                 }
                 case "radio" -> HalcyonClient.RADIO.setDown(w[1].equals("down")); // radio down|up: the key to talk on it
                 case "flashlight" -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.halcyon.network.FlashlightPayload());
-                case "click" -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false)); // what is looked at
+                case "click" -> { // what is looked at
+                    var hit = (net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false);
+                    Halcyon.LOGGER.info("CHECK click {} at {} from {}", mc.level.getBlockState(hit.getBlockPos()).getBlock(), hit.getBlockPos().toShortString(), mc.player.position());
+                    mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                }
                 case "hit" -> { // strikes what is looked at with what is in the hand
                     if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) mc.gameMode.attack(mc.player, hit.getEntity());
                     else Halcyon.LOGGER.info("CHECK hit nothing: {}", mc.hitResult == null ? null : mc.hitResult.getType());

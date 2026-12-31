@@ -1,6 +1,6 @@
 # Where the everyday sounds come from
 
-`gen_everyday_sounds.py` cuts footsteps, doors, lockers, crates, drawers, valves, switches, vents, the lift and the wiping off of slime from recordings on OpenGameArt. Every page below gives its files as CC0 (public domain), checked on 2026-12-30, so the finished sounds can be kept in this repository. The recordings of creatures come from elsewhere and are not kept here.
+`gen_everyday_sounds.py` cuts the klaxon, footsteps, doors, lockers, crates, drawers, valves, switches, vents, the lift and the wiping off of slime from recordings on OpenGameArt and BigSoundBank. Every page below gives its files as CC0 (public domain), checked on 2026-12-30, so the finished sounds can be kept in this repository. The recordings of creatures come from elsewhere and are not kept here.
 
 To make the sounds again, unpack the files of each page into one folder per page and run `python tools/gen_everyday_sounds.py FOLDER src/main/resources/assets/halcyon/sounds`. Three sounds keep part of the older made-up one: put `deco_terminal_yes`, `deco_terminal_no` and `lift_start` from commit 786a960 in that folder too, with `old_` in front of the name. The `flare_`, `lodger_creak`, `lodger_answer`, `locker_hollow` and `locker_full` files belong to pull requests 36 and 34.
 
@@ -21,4 +21,4 @@ To make the sounds again, unpack the files of each page into one folder per page
 | https://opengameart.org/content/rpg-sound-pack | artisticdude | armor-light, cloth, cloth-heavy, slime1, slime10, slime2, slime4, slime7, swing |
 | https://opengameart.org/content/rumble-fx | cinameng | rumble |
 | https://opengameart.org/content/simple-fuse-sound | themightyglider | fuse_0 |
-| https://opengameart.org/content/sirens-and-alarm-noise | aquinn | siren_0 |
+| https://bigsoundbank.com/oogah-horn-3-s2542.html | Joseph SARDIN (BigSoundBank, CC0, checked on 2026-12-31) | oogah_2542 |

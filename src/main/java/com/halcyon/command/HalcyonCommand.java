@@ -213,6 +213,12 @@ public final class HalcyonCommand {
                             for (int id = 0; Lifts.get(c.getSource().getServer()).purge(id) != null; id++) Lifts.get(c.getSource().getServer()).purge(id).hurry(IntegerArgumentType.getInteger(c, "seconds"));
                             return 1;
                         })))
+                        .then(Commands.literal("clean").executes(c -> { // what the server does as it starts: old layouts off the disk
+                            c.getSource().getServer().saveEverything(true, true, false);
+                            int files = Lifts.clean(c.getSource().getServer());
+                            com.halcyon.Halcyon.LOGGER.info("CHECK cleaned {} files", files);
+                            return files;
+                        }))
                         .then(Commands.literal("map").executes(c -> com.halcyon.facility.Walk.map(c.getSource()))))
                 .then(Commands.literal("points").then(Commands.argument("points", IntegerArgumentType.integer(0)).executes(c -> { // for the Quartermaster
                     int points = IntegerArgumentType.getInteger(c, "points");
