@@ -25,6 +25,9 @@ public final class DivingSuitLook implements IClientItemExtensions {
 
     @Override
     public Model getGenericArmorModel(LivingEntity wearer, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
+        // only the layer on a whole body gets the whole suit. Anything else asking is after one piece of it, such as the sleeve that
+        // PackEngine puts on your own arm in first person: given the whole suit, trunk and legs were drawn there too, across the view
+        if (original.getClass() != net.minecraft.client.model.HumanoidArmorModel.class) return original;
         if (model == null) model = new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(LAYER));
         copy(original, model);
         model.setAllVisible(true);

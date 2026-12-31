@@ -93,7 +93,7 @@ public final class Deep {
                     else if (s.hasProperty(Wet.IN)) c.put(q[0], y, q[1], s.setValue(Wet.IN, true));
                 }
                 int[] p = c.on(way.side(), way.along() + i, 0);
-                if (c.free(p[0], y, p[1])) c.put(p[0], y, p[1], ModBlocks.CAUL.get().defaultBlockState().setValue(com.halcyon.deco.Caul.AXIS, way.side().getClockWise().getAxis()));
+                if (c.free(p[0], y, p[1])) c.put(p[0], y, p[1], ModBlocks.CAUL.get().defaultBlockState().setValue(com.halcyon.deco.Caul.FACING, way.side()));
             }
         }
         if (!name.equals("arrival")) return;

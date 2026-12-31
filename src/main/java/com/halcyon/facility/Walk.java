@@ -359,9 +359,13 @@ public final class Walk {
             player.teleportTo(level, Underground.middleX(id) + feet.x, Underground.LEVEL, Underground.middleZ(epoch) + feet.z, (float) Math.toDegrees(Math.atan2(-look.x, look.z)), (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
             return 1;
         }
-        if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump") || name.equals("note") || name.equals("card") || name.equals("vein")) {
+        if (name.equals("find") || name.equals("breaker") || name.equals("lock") || name.equals("task") || name.equals("reactor") || name.equals("pump") || name.equals("note") || name.equals("card") || name.equals("vein") || name.equals("fuse") || name.equals("job")) {
             List<BlockPos> all = new ArrayList<>();
+            int here = Math.max(0, com.halcyon.lift.Lift.index(player.level())); // "fuse" and "job" count on the floor they stand on
+            if (name.equals("fuse")) for (Furnishing.Find f : u.things.finds) { if (f.floor() == here && f.item().contains("fuse")) { all.add(f.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK fuse {} on floor {} is in the {}", which, here, f.room()); } }
+            if (name.equals("job")) for (Furnishing.Task t : u.things.jobs) { if (t.floor() == here) { all.add(t.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK job {} on floor {} is {} {}", which, here, t.kind(), t.bit()); } }
             if (name.equals("find")) for (Furnishing.Find f : u.things.finds) { all.add(f.at()); if (all.size() - 1 == which) Halcyon.LOGGER.info("CHECK find {} is {} on floor {}", which, f.item(), f.floor()); }
+            else if (name.equals("fuse") || name.equals("job")) { }
             else if (name.equals("note")) all.addAll(u.things.notes);
             else if (name.equals("vein")) u.things.jobs.stream().filter(t -> t.kind().equals(Tasks.VEIN)).forEach(t -> all.add(t.at()));
             else if (name.equals("card")) u.things.clues.stream().filter(t -> t.kind().equals("card")).forEach(t -> all.add(t.at()));
