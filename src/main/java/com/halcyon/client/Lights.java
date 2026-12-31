@@ -11,8 +11,6 @@ import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModBlocks;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.tacz.guns.api.event.common.GunFireEvent;
-import com.tacz.guns.api.item.IGun;
-import com.tacz.guns.api.item.attachment.AttachmentType;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
@@ -189,8 +187,7 @@ public final class Lights {
         if (event.getLogicalSide() != LogicalSide.CLIENT) return;
         LivingEntity by = event.getShooter();
         ItemStack stack = event.getGunItemStack();
-        IGun gun = IGun.getIGunOrNull(stack);
-        boolean quiet = gun != null && (gun.getAttachmentId(stack, AttachmentType.MUZZLE).getPath().contains("silencer") || gun.getBuiltInAttachmentId(stack, AttachmentType.MUZZLE).getPath().contains("silencer"));
+        boolean quiet = com.halcyon.hunt.GunHits.silenced(by, stack);
         Vec3 look = by.getViewVector(1), side = look.cross(new Vec3(0, 1, 0)).normalize();
         Vec3 eye = by.getEyePosition(), at = eye.add(look.scale(1.1)).add(side.scale(0.18)).add(0, -0.14, 0);
         FLASHES.add(new Flash(wall(at) ? eye.add(look.scale(0.2)) : at, quiet ? 5 : 19, quiet ? 0.35f : 2.6f, GUN, quiet ? 40 : 75));

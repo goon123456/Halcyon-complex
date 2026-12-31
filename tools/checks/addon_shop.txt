@@ -1,0 +1,59 @@
+# The Quartermaster with guns from any pack: at the top, in the middle and at the bottom. "shop" lists what it sells. Then slime on a gun from a pack, and what an airdrop and the wrong stop hold.
+wait 20
+gamemode creative
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 6000
+tp @s 8.5 201 9.5
+wait 60
+fill 2 199 2 15 199 14 halcyon:annex_floor
+fill 2 200 14 15 203 14 halcyon:annex_tiles
+fill 2 200 2 2 203 14 halcyon:annex_tiles
+fill 15 200 2 15 203 14 halcyon:annex_tiles
+fill 2 204 2 15 204 14 halcyon:annex_ceiling
+setblock 8 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 12 203 10 halcyon:fluorescent_light[face=ceiling]
+kill @e[type=!player]
+gamemode survival
+clear @s
+gun elitex:ray_gun_mk2
+gamemode survival
+tp @s 8.5 200 10.5 0 5
+halcyon merchant 0
+wait 60
+shop
+shot sh_0
+tp @e[type=!player] ~ -90 ~
+wait 30
+halcyon merchant 50
+wait 60
+shop
+shot sh_50
+tp @e[type=!player] ~ -90 ~
+wait 30
+halcyon merchant 100
+wait 60
+shop
+shot sh_100
+slime
+wait 30
+shot sh_slime
+kill @e[type=!player]
+wait 30
+clear @s
+wait 5
+loot give @s loot halcyon:annex/airdrop
+loot give @s loot halcyon:annex/airdrop
+loot give @s loot halcyon:annex/vault_wrong_stop
+loot give @s loot halcyon:annex/vault_wrong_stop
+wait 20
+inventory
+wait 30
+shot sh_drop
+bag
+close
+quit

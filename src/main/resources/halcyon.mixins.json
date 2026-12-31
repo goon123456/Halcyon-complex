@@ -6,7 +6,8 @@
     "PlayerMixin",
     "LivingEntityMixin",
     "LevelMixin",
-    "RangedAttributeMixin"
+    "RangedAttributeMixin",
+    "ShotMixin"
   ],
   "client": [
     "LightTextureMixin",
@@ -14,10 +15,16 @@
     "CameraMixin",
     "ClientChunkCacheMixin",
     "ClientLevelMixin",
+    "ClientBlocksMixin",
+    "HiddenWaterMixin",
+    "HiddenWaterCameraMixin",
+    "HiddenWaterParticlesMixin",
+    "HiddenWaterSodiumMixin",
     "LocalPlayerMixin",
     "EntityRenderDispatcherMixin",
     "HumanoidModelMixin",
     "GunModelMixin",
+    "GunRendererMixin",
     "ItemInHandRendererMixin",
     "LeftHandRenderMixin",
     "FtbMapMixin",

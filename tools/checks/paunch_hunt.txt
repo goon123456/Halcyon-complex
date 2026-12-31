@@ -120,7 +120,7 @@ wait 60
 log
 execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-12 0 -6
 play off
-damage @e[type=halcyon:paunch,limit=1] 5000 player_attack by @s
+kill @e[type=halcyon:paunch]
 wait 40
 shot ph_dying
 wait 50

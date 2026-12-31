@@ -109,6 +109,12 @@ public final class Prompts {
         return who instanceof ServerPlayer player && FROZEN.get(player) instanceof Frozen f && player.tickCount >= f.from && player.tickCount < f.until;
     }
 
+    /** Whom somebody is being kept still for. */
+    @Nullable
+    public static Entity keeper(ServerPlayer player) {
+        return FROZEN.get(player) instanceof Frozen f ? player.level().getEntity(f.owner) : null;
+    }
+
     private static void freeze(ServerPlayer player, Open o) {
         Frozen last = FROZEN.get(player);
         o.freeze = last == null || last.owner == o.owner.getId() || player.tickCount < last.from || player.tickCount >= last.until + RESPITE;

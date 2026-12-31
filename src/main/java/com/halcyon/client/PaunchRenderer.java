@@ -71,6 +71,10 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
         HdTexture.register(Halcyon.id("hd/paunch_sacs_e"), Halcyon.id("textures/entity/paunch_sacs_e.png"));
     }
 
+    static RenderType strand() {
+        return plain() ? STRAND_PACK : STRAND;
+    }
+
     private static float ramp(float t, float a, float b) {
         return Spatter.ramp(t, a, b);
     }
@@ -121,6 +125,14 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
                 heave = t / 12;
                 if (t > 11) jaw += 12 + 8 * Mth.sin(t * Mth.HALF_PI);
                 if (t > 11) top += 5 * Mth.sin(t * Mth.HALF_PI);
+            }
+            case RAIN -> {
+                heave = t / Paunch.HEAVE;
+                float up = ramp(t, Paunch.HEAVE - 3, Paunch.HEAVE + 2) * (1 - ramp(t, Paunch.HEAVE + 26, Paunch.HEAVE + 38));
+                top -= 24 * up;
+                mid -= 5 * up;
+                jaw += 26 * up + 5 * up * Mth.sin(time * 2.3f);
+                for (int i = 0; i < LUMPS; i++) lump[i] += up * (0.04f + 0.12f * Mth.sin(time * 0.95f - RISES[i] * 6));
             }
             case GRAB -> {
                 top = 7;
@@ -199,7 +211,7 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
                 int n = name.charAt(1) - '0';
                 Vector3f push = new Vector3f(rest.x, n == 7 ? 1.2f : 0.1f, rest.z).normalize(m.lump[n]).rotate(q.globalRotation[mesh.bone.get("mid")]);
                 at.add(push);
-            } else if (name.startsWith("sac")) at.add(new Vector3f(rest.x, 0, rest.z).normalize(0.05f + 0.04f * Mth.sin(time * 0.2f + i)));
+            } else if (name.startsWith("sac")) at.add(new Vector3f(rest.x, 0, rest.z).normalize(0.05f + 0.04f * Mth.sin(time * 0.2f + i) - 1.3f * (1 - Spatter.ease(p.out(partial))))); // or under the skin
             at.y -= rest.y * 0.40f * m.drop;
         }
         return m;
@@ -221,7 +233,7 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
         for (int i = 0; i < Paunch.SACS.length; i++) parts.draw((p.open(i) || p.deathTime > 70 + i * 11 ? "rag" : "in") + i, inside, light);
         sacs.skin(m.pose, at);
         for (int i = 0; i < Paunch.SACS.length; i++) if (!p.open(i) && p.deathTime <= 70 + i * 11) {
-            float beat = 0.5f + 0.5f * Mth.sin(time * (0.16f + 0.10f * (1 - p.left(i))) + i * 1.4f), lit = (p.state() == State.SLEEP ? 0.16f : 0.34f) + 0.26f * beat;
+            float beat = 0.5f + 0.5f * Mth.sin(time * (0.16f + 0.10f * (1 - p.left(i))) + i * 1.4f), lit = ((p.state() == State.SLEEP ? 0.16f : 0.34f) + 0.26f * beat) * (0.12f + 0.88f * p.out(partial));
             int g = (int) (255 * Mth.clamp(lit, 0, 1));
             sacs.draw("sac" + i, buffers, light);
             sacs.draw("sac" + i, GLOW, buffers, LightTexture.FULL_BRIGHT, 0xFF000000 | g << 16 | g << 8 | g);
@@ -350,7 +362,7 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
             tube.draw(ALONG, 0.8f, n * 0.3f, -1, at, out);
         }
         if (held == null) return;
-        float t = Math.max(0, p.clientStateAge - 1 + partial), reach = ramp(t, 1, Paunch.REACHES), round = ramp(t, Paunch.REACHES - 3, Paunch.REACHES + 6);
+        float t = Math.max(0, p.clientStateAge - 1 + partial), reach = ramp(t, 1, p.reachTicks()), round = ramp(t, p.reachTicks() - 3, p.reachTicks() + 6);
         Vector3f to = held.getPosition(partial).subtract(here).toVector3f(), way = new Vector3f(to.x, 0, to.z).normalize();
         float their = (float) Mth.atan2(-way.x, -way.z);
         for (int one = 0; one < 2; one++) {
