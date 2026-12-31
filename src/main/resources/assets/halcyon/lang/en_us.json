@@ -535,5 +535,10 @@
   "subtitles.halcyon.surgery.staple": "A stapler clicks",
   "subtitles.halcyon.surgery.beep": "A heart monitor beeps",
   "subtitles.halcyon.surgery.flat": "A heart monitor goes flat",
-  "subtitles.halcyon.silk.tear": "Silk tears"
+  "subtitles.halcyon.silk.tear": "Silk tears",
+
+  "halcyon.lift.surface": "the surface",
+  "halcyon.lift.floor": "floor %s, %s",
+  "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
+  "block.halcyon.lift_seat": "Fold-Down Seat"
 }
