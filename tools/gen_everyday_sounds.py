@@ -159,6 +159,34 @@ for i in range(2):
     make(f"locker_hollow{i + 1}", -13)(lambda i=i, q=q: room(knocks(mix(die(src("metal_sheet_06", .55 * q, fade=.4), .28) * .7, src("metal_hit_03", .8 * q) * .5, lp(src("clank1", .5 * q), 2500) * .1)), .4, 1.1, 4000))
     make(f"locker_full{i + 1}", -14)(lambda i=i, q=q: knocks(ease(lp(mix(src("metal_slam_01", 1.1 * q, b=.12, fade=.1), src("metal_sheet_05", .6 * q, b=.07, fade=.06) * .3), 480), 0, .03)))
 
+# ---- the Vent Rat, and what lives in the ducts. A real rat gnawing, and a real mouse played slower, so that it is a bigger animal
+def cut(name, a, b, p=1.0, g=1.0, fade=.03):
+    """src, but by the clock of the recording itself, and without the hiss under it."""
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a), "-t", str(b - a), "-i", FILES[name], "-f", "f32le", "-ac", "1", "-ar", str(R), "-"], capture_output=True, check=True).stdout, "f4").astype(float)
+    x = hp(np.interp(np.arange(0, len(x) - 1, p), np.arange(len(x)), x), 180)
+    return ease(x / abs(x).max(), .002, min(fade, len(x) / R / 2)) * g
+
+
+LOWER = .7 # a mouse this small is shrill, and that gets on people's nerves
+SQUEAK = [(2.11, 2.30), (4.80, 5.00), (10.43, 10.60), (10.83, 10.95), (5.93, 6.05), (11.98, 12.10)]
+def squeak(i, p, g=1.0, f=3800): return lp(cut("big_0459", *SQUEAK[i], p * LOWER, g), f, 3)
+def shriek(a, b, p, g=1.0, f=3800): return lp(cut("big_0459", a, b, p * LOWER, g, .06), f, 3)
+def gnaw(a, s, p=.8, g=1.0, f=4200): return lp(cut("big_0185", a, a + s * p, p, g, .06), f)
+for i, notes in enumerate((((0, .56),), ((1, .60), (3, .62, .17, .6)), ((2, .52),), ((4, .60), (5, .58, .19, .7)))):
+    make(f"rat_squeak{i + 1}", -13)(lambda notes=notes: room(mix(*(at(n[2] if len(n) > 2 else 0, squeak(n[0], n[1], n[3] if len(n) > 3 else 1)) for n in notes)), .22, .8, 2600))
+for i in range(3): # nails, and the sheet under them
+    make(f"rat_patter{i + 1}", -17)(lambda i=i: room(mix(*(at(t, mix(lp(die(src(SHEET[(i + k) % 6], 1.25 + .12 * ((k * 5 + i) % 4)), .05), 1700) * (.35 + .08 * (k % 3)), gnaw(13.0 + .31 * k + i, .04, .9, .30, 3800))) for k, t in enumerate((0, .055, .115, .16, .225)[:5 - i % 2]))), .22, .7, 1800))
+for i, a in enumerate((1.74, 7.42)):
+    make(f"rat_bite{i + 1}", -14)(lambda i=i, a=a: room(mix(gnaw(a, .20, .72, .9), at(.02, lp(src(("slime1", "slime4")[i], 1.1), 3800) * .7), squeak(3 + i, .55, .28)), .10, .4))
+for i, a in enumerate((2.6, 13.6, 30.2)):
+    make(f"rat_gnaw{i + 1}", -17)(lambda i=i, a=a: mix(gnaw(a, .72, .78), at(.12, lp(src(SLIME[i], 1.15), 2600) * .16)))
+make("rat_hurt1", -12)(lambda: room(shriek(8.68, 8.86, .60), .16, .6, 2800))
+make("rat_hurt2", -12)(lambda: room(shriek(9.87, 10.02, .55), .16, .6, 2800))
+make("rat_death", -12)(lambda: room(mix(shriek(3.54, 3.80, .50), at(.55, squeak(2, .42, .45, 3200)), at(.62, lp(src("slime4", .7), 2200) * .4), at(.85, lp(src("03-footstep", .9), 500) * .5)), .2, .9, 2400))
+make("rat_enter", -11)(lambda: room(mix(lp(src("slime7", .55), 3200), at(.25, lp(src("cloth-heavy", .55), 1800) * .5), at(.35, lp(src("slime10", .6), 3400) * .9), at(.2, gnaw(21.3, .5, .6, .45, 3000)), at(.8, lp(src("slime2", .5), 2200) * .8), at(.1, squeak(0, .5, .22, 2200))), .12, .5, 2200))
+make("rat_burst", -8)(lambda: room(mix(lp(src("slime4", .6), 4500), lp(src("03-footstep", .6), 400) * .9, at(.02, src("big_1299", .6, .55, b=.7)), at(.12, lp(src("slime10", .55), 4000) * .8), at(.45, shriek(6.32, 6.56, .55, .6)), at(.6, lp(src("slime1", .6), 3000) * .5)), .2, .9))
+make("deco_vent_scuttle", -14)(lambda: room(lp(mix(*(at(t, mix(lp(die(src(SHEET[k % 6], 1.0 + .1 * (k * 3 % 5)), .07), 1300) * (.7 - .05 * k), gnaw(13.0 + .27 * k, .05, .8, .22, 2600))) for k, t in enumerate((0, .07, .13, .21, .27, .36, .95, 1.02, 1.10, 1.17)))), 1800), .5, 1.6, 1500))
+
 # ---- wiping slime off a thing (0.75 s, the hand is quickest in the middle), and three shakes 0.35 s apart
 WIPES = [("slime10", "slime7", "slime4"), ("slime7", "slime10", "slime2")]
 for i in range(2):
