@@ -70,8 +70,6 @@ public class RadioItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add((on(stack) ? Component.translatable("item.halcyon.radio.channel", channel(stack)) : Component.translatable("item.halcyon.radio.off")).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("item.halcyon.radio.about", Component.keybind("key.halcyon.radio")).withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("item.halcyon.radio.use").withStyle(ChatFormatting.GRAY));
         if (!ModList.get().isLoaded("voicechat")) lines.add(Component.translatable("item.halcyon.radio.needs").withStyle(ChatFormatting.RED));
     }
 }

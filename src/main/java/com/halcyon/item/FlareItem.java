@@ -7,9 +7,6 @@ import com.halcyon.registry.ModComponents;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModItems;
 import com.halcyon.registry.ModSounds;
-import java.util.List;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -20,7 +17,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -136,14 +132,5 @@ public class FlareItem extends Item {
     @Override
     public Entity createEntity(Level level, Entity item, ItemStack stack) {
         return fallen(level, item.position(), item.getDeltaMovement(), stack);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-        if (lit(stack)) lines.add(Component.translatable("item.halcyon.flare.lit").withStyle(ChatFormatting.GRAY));
-        else {
-            lines.add(Component.translatable("item.halcyon.flare.about", Config.FLARE_SECONDS.get()).withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable("item.halcyon.flare.about2").withStyle(ChatFormatting.GRAY));
-        }
     }
 }
