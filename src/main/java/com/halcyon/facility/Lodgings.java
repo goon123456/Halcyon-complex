@@ -209,7 +209,7 @@ public final class Lodgings {
         }
         StorageEntity to = free.get(level.random.nextInt(free.size()));
         to.lodge(true);
-        Halcyon.LOGGER.info("A Lodger moves into the locker at {}, one of {}", to.getBlockPos(), all.size());
+        if (Halcyon.CHECKING) Halcyon.LOGGER.info("A Lodger moves into the locker at {}, one of {}", to.getBlockPos(), all.size());
     }
 
     /** Nobody is near it or can see it, and there is room in front of it for what it does. */

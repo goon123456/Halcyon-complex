@@ -198,6 +198,11 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.halcyon.entity.Lodger::new, MobCategory.MONSTER)
                     .sized(0.8f, 1.85f).eyeHeight(1.6f).noSave().clientTrackingRange(8).updateInterval(1).build("lodger"));
 
+    /** An empty skin on the floor. The keeper of the floors puts them there again, so none is saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Hollow>> HOLLOW = ENTITIES.register("hollow",
+            () -> EntityType.Builder.of(com.halcyon.entity.Hollow::new, MobCategory.MONSTER)
+                    .sized(1.1f, 0.2f).eyeHeight(0.15f).noSave().clientTrackingRange(8).updateInterval(1).build("hollow"));
+
     /** A burning flare that was thrown or let go. */
     public static final DeferredHolder<EntityType<?>, EntityType<Flare>> FLARE = ENTITIES.register("flare",
             () -> EntityType.Builder.<Flare>of(Flare::new, MobCategory.MISC)

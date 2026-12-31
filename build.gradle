@@ -109,6 +109,9 @@ neoForge {
 
         // applies to all the run configs above
         configureEach {
+            // -Pjfr=/tmp/x.jfr records where the time goes, to look at with "jfr view hot-methods /tmp/x.jfr".
+            if (project.hasProperty('jfr')) jvmArgument "-XX:StartFlightRecording=filename=${project.property('jfr')},settings=profile"
+
             // Recommended logging data for a userdev environment
             // The markers can be added/remove as needed separated by commas.
             // "SCAN": For mods scan.
@@ -156,6 +159,10 @@ dependencies {
     // Curios, optional: the slots Fracture Point's masks and backpacks are worn in.
     compileOnly "maven.modrinth:curios:${curios_version}"
 
+    // Jade, optional: it shows no health in the Annex. Add -Pjade to a run to have it in the game.
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    if (project.hasProperty('jade')) localRuntime "maven.modrinth:jade:${jade_version}"
+
     // Fracture Point (armour, plates, goggles), only to test with. Add -Pfracture to a run to have it in the game.
     if (project.hasProperty('fracture')) {
         localRuntime "curse.maven:fracture-point-1207137:${fracture_file}"
@@ -184,6 +191,27 @@ dependencies {
             throw new GradleException('No such map')
     }
 }
+
+// Creature textures go into the jar a third of their size, see buildSrc/src/main/java/ShrinkTextures.java. The .png files stay in the repository.
+def shrinkTextures = tasks.register('shrinkTextures', ShrinkTextures) {
+    textures = file('src/main/resources/assets/halcyon/textures/entity')
+    meshes = file('src/main/resources/assets/halcyon/creature')
+    into = layout.buildDirectory.dir('shrunk')
+}
+def bigTextures = file('src/main/resources/assets/halcyon/textures/entity').absolutePath + File.separator
+tasks.named('processResources', ProcessResources) {
+    exclude { it.file.absolutePath.startsWith(bigTextures) }
+}
+sourceSets.main.resources.srcDir shrinkTextures
+
+// For servers: everything but the pictures, models and sounds, which only players need. It goes with the ordinary jar of the same build.
+def serverJar = tasks.register('serverJar', Jar) {
+    archiveClassifier = 'server'
+    from sourceSets.main.output
+    exclude { it.path.startsWith('assets/') && !it.directory && !it.path.contains('/lang/') }
+    includeEmptyDirs = false
+}
+tasks.named('assemble') { dependsOn serverJar }
 
 tasks.register('showTacz') {
     def files = configurations.compileClasspath

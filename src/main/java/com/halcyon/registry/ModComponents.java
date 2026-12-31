@@ -14,6 +14,10 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> SPENT = COMPONENTS.registerComponentType("spent",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** What kind of blood is in a bag, see com.halcyon.donor.BloodType. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> BLOOD = COMPONENTS.registerComponentType("blood",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     /** On a flashlight or a radio that is switched on. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> LIT = COMPONENTS.registerComponentType("lit",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));

@@ -26,6 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * Every place is counted from the middle of the lift's floor.
  */
 final class Furnishing {
+    /** How many cards say what blood is wanted. */
+    static final int CARDS = 2;
     /** How many fuses a floor needs, the room its power comes from, and how many things it wants done besides: all from its Theme. */
     static final int[] FUSES = new int[Underground.FLOORS], TASKS = new int[Underground.FLOORS];
     static final String[] SOURCES = new String[Underground.FLOORS];
@@ -40,6 +42,8 @@ final class Furnishing {
     final int[][] orders = new int[Underground.FLOORS][];
     /** For the floors with dials: what they have to show, four bits each. */
     final int[] codes = new int[Underground.FLOORS];
+    /** For the floors whose machines run on blood: which kind, see com.halcyon.donor.BloodType. */
+    final int[] bloods = new int[Underground.FLOORS];
     /** The order the pumps want, for Tasks. */
     int[] order = {0, 1, 2};
     /** What all of a floor's task done looks like in its number. */
@@ -47,6 +51,9 @@ final class Furnishing {
     BlockPos reactor;
     /** Lit whatever happens: they have a battery. */
     private static final Set<String> OWN_POWER = Set.of("safe_room", "shelter");
+
+    /** Rooms whose boxes hold what such a room would, on whatever floor: guns, medicine, food. */
+    private static final Map<String, String> ROOMS = Map.of("guardroom", "guard", "security", "guard", "medbay", "medical", "ward", "medical", "pharmacy", "medical", "kitchen", "food", "pantry", "food", "cafeteria", "food", "coldstore", "food");
 
     record Box(BlockPos at, BlockPos local, Floor.Piece piece) {}
     record Find(String item, BlockPos at, int floor, String room) {}
@@ -98,7 +105,7 @@ final class Furnishing {
                 case KEYS -> new String[][] {{"reactor", "1"}};
                 case CODE -> new String[][] {{theme.kind, "" + theme.many}, {"clue", "" + theme.many}};
                 case POWER -> java.util.Arrays.stream(theme.kinds()).map(k -> new String[] {k, "1"}).toArray(String[][]::new);
-                default -> new String[][] {{theme.kind, "" + theme.many}};
+                default -> theme.kind.equals(Tasks.VEIN) ? new String[][] {{theme.kind, "" + theme.many}, {"card", "" + CARDS}} : new String[][] {{theme.kind, "" + theme.many}};
             };
             if (theme.mode == Theme.Mode.ORDER) {
                 int[] order = new int[theme.many];
@@ -108,6 +115,7 @@ final class Furnishing {
                 if (theme.kind.equals("pump")) this.order = order;
             }
             if (theme.mode == Theme.Mode.CODE) for (int i = 0; i < theme.many; i++) codes[f] |= 1 + random.nextInt(9) << 4 * i;
+            if (theme.kind.equals(Tasks.VEIN)) bloods[f] = com.halcyon.donor.BloodType.ASKED[random.nextInt(com.halcyon.donor.BloodType.ASKED.length)];
             for (int kind = 0; kind < wanted.length; kind++) {
                 String[] want = wanted[kind];
                 int first = theme.mode == Theme.Mode.POWER ? kind : 0, many = Integer.parseInt(want[1]) + first, got = first; // there each kind has a bit of its own
@@ -119,6 +127,11 @@ final class Furnishing {
                     if (got < many && (p.room() == null || p.room().kind == Floor.Kind.OPEN)) {
                         int bit = want[0].equals("tank") ? -1 : got++;
                         if (clue) { clues.add(new Task("clue", at, floor, bit)); data.put(at.asLong(), Jobs.sign(Jobs.letter(bit), Jobs.written(codes[floor] >> 4 * bit & 15, theme.name.equals("Solitary")))); continue; }
+                        if (want[0].equals("card")) {
+                            clues.add(new Task("card", at, floor, bit));
+                            p.canvas().put(local.getX(), local.getY(), local.getZ(), p.canvas().at(local.getX(), local.getY(), local.getZ()).setValue(com.halcyon.donor.BloodCard.TYPE, bloods[floor]));
+                            continue;
+                        }
                         Task task = new Task(want[0], at, floor, bit);
                         jobs.add(task);
                         tasks.put(at.asLong(), task);
@@ -147,7 +160,7 @@ final class Furnishing {
             for (Box box : here) {
                 CompoundTag t = new CompoundTag();
                 t.putString("id", "halcyon:storage");
-                t.putString("LootTable", "halcyon:annex/" + (box.piece().room() != null && (box.piece().room().kind == Floor.Kind.SHUT || box.piece().room().kind == Floor.Kind.HIDDEN) ? "vault_" : "") + Theme.of(i).table);
+                t.putString("LootTable", "halcyon:annex/" + (box.piece().room() != null && (box.piece().room().kind == Floor.Kind.SHUT || box.piece().room().kind == Floor.Kind.HIDDEN) ? "vault_" + Theme.of(i).table : ROOMS.getOrDefault(box.piece().name(), Theme.of(i).table)));
                 t.putLong("LootTableSeed", random.nextLong() | 1);
                 data.put(box.at().asLong(), t);
             }
@@ -158,6 +171,10 @@ final class Furnishing {
             for (Theme.Hide hide : Theme.of(i).hides) hide(hide.item(), hide.count(), i, hide.room() == null ? near : hide.room().equals("shut") ? only(shut, null) : only(here, hide.room()), random);
             near.keySet().removeIf(p -> p.name().equals(SOURCES[p.floor()]));
             hide("fuse", FUSES[i], i, near, random);
+            if (Theme.of(i).kind.equals(Tasks.VEIN)) { // for those who have other blood, or none to spare. Not every bag is the right one
+                hide("blood_bag", Theme.of(i).many, i, near, random, bloods[i]);
+                for (int k = 1; k <= 2; k++) hide("blood_bag", 1, i, near, random, bloods[i] ^ (random.nextBoolean() ? 7 : 4 | k));
+            }
         }
     }
 
@@ -173,7 +190,9 @@ final class Furnishing {
     }
 
     /** Puts something into as many boxes, each in another room for as long as there are any left. */
-    private void hide(String item, int count, int floor, Map<Floor.Piece, List<Box>> where, RandomSource random) {
+    private void hide(String item, int count, int floor, Map<Floor.Piece, List<Box>> where, RandomSource random) { hide(item, count, floor, where, random, -1); }
+
+    private void hide(String item, int count, int floor, Map<Floor.Piece, List<Box>> where, RandomSource random, int blood) {
         List<List<Box>> rooms = new ArrayList<>(where.values());
         Collections.shuffle(rooms, new java.util.Random(random.nextLong()));
         for (int i = 0, tries = 0; i < count && !rooms.isEmpty() && tries < 600; tries++) {
@@ -185,6 +204,11 @@ final class Furnishing {
             thing.putByte("Slot", (byte) (9 + random.nextInt(9)));
             thing.putString("id", "halcyon:" + item);
             thing.putInt("count", 1);
+            if (blood >= 0) {
+                CompoundTag parts = new CompoundTag();
+                parts.putInt("halcyon:blood", blood);
+                thing.put("components", parts);
+            }
             ListTag items = new ListTag();
             items.add(thing);
             t.remove("LootTable");

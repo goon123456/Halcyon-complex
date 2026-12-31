@@ -210,6 +210,11 @@ final class DevShots {
             friendPulls = Integer.parseInt(what.substring(5));
             return;
         }
+        if (what.startsWith("donor ")) { // friend donor in|out: an arm into the nearest machine that wants blood
+            for (var at : net.minecraft.core.BlockPos.betweenClosed(friend.blockPosition().offset(-3, -1, -3), friend.blockPosition().offset(3, 3, 3)))
+                if (friend.level().getBlockEntity(at) instanceof com.halcyon.donor.DonorEntity m) { friend.setYRot(m.facing().getOpposite().toYRot()); friend.setYHeadRot(friend.getYRot()); friend.setYBodyRot(friend.getYRot()); com.halcyon.donor.Donations.hold(friend, at.immutable(), what.endsWith("in")); return; }
+            return;
+        }
         if (what.startsWith("help ")) { // friend help N: works the nearest machine, every N ticks
             helping = Integer.parseInt(what.substring(5));
             return;
@@ -305,7 +310,18 @@ final class DevShots {
         if (friend == null || friendPulls <= 0 || --friendPulls % 3 != 0) return;
         friend.level().getEntitiesOfClass(com.halcyon.entity.Lodger.class, friend.getBoundingBox().inflate(6)).forEach(l -> friend.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, l.bodyAt().add(0, 0.3, 0)));
         friend.level().getEntitiesOfClass(com.halcyon.entity.Cocoon.class, friend.getBoundingBox().inflate(6)).forEach(c -> friend.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, c.belly()));
+        friend.level().getEntitiesOfClass(com.halcyon.entity.Hollow.class, friend.getBoundingBox().inflate(6)).forEach(h -> friend.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h.position().add(0, 1.2, 0)));
         com.halcyon.hunt.Prompts.push(friend);
+    }
+
+    private static double[] stalk;
+
+    private static void stalks(Minecraft mc) {
+        if (stalk != null) mc.level.getEntitiesOfClass(com.halcyon.entity.Hollow.class, mc.player.getBoundingBox().inflate(60), h -> h.deathTime == 0).stream().min(java.util.Comparator.comparingDouble(h -> h.distanceTo(mc.player))).ifPresent(h -> {
+            net.minecraft.world.phys.Vec3 at = h.position().add(new net.minecraft.world.phys.Vec3(stalk[0], 0, stalk[1]).yRot(-h.getYRot() * net.minecraft.util.Mth.DEG_TO_RAD));
+            mc.player.setPos(at.x, mc.player.getY(), at.z);
+            mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h.position().add(0, h.upright() ? 1.05 : 0.1, 0));
+        });
     }
 
     /** The only kind of creature to aim at, or null for any. */
@@ -322,7 +338,7 @@ final class DevShots {
     private static void track(Minecraft mc) {
         mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(100), m -> net.minecraft.world.entity.EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID)).stream()
                 .min(java.util.Comparator.comparingDouble(m -> m.distanceTo(mc.player))).ifPresent(m -> {
-                    Object state = m instanceof Inkhound h ? h.state() : m instanceof Seeper s ? s.state() : m instanceof Moth t ? t.state() : m instanceof Echo e ? e.state() : m instanceof Viper v ? v.state() : m instanceof Rosemaw r ? r.state() : m instanceof Butcher b ? b.state() : m instanceof com.halcyon.entity.Lodger l2 ? l2.state() + String.format(" deep %.2f", l2.deep(1)) : m instanceof VentRat r2 ? r2.state() : m instanceof com.halcyon.entity.Crawler c2 ? c2.state() : m instanceof com.halcyon.entity.Host h2 ? h2.stage() : m instanceof com.halcyon.entity.Titan p3 ? p3.state() : m instanceof com.halcyon.entity.Paunch p2 ? p2.state() : m instanceof com.halcyon.entity.Cud d2 ? d2.state() : "";
+                    Object state = m instanceof Inkhound h ? h.state() : m instanceof Seeper s ? s.state() : m instanceof Moth t ? t.state() : m instanceof Echo e ? e.state() : m instanceof Viper v ? v.state() : m instanceof Rosemaw r ? r.state() : m instanceof Butcher b ? b.state() : m instanceof com.halcyon.entity.Hollow o2 ? o2.state() + String.format(" on %.2f cut %.2f", o2.on(1), o2.cut(1)) : m instanceof com.halcyon.entity.Lodger l2 ? l2.state() + String.format(" deep %.2f", l2.deep(1)) : m instanceof VentRat r2 ? r2.state() : m instanceof com.halcyon.entity.Crawler c2 ? c2.state() : m instanceof com.halcyon.entity.Host h2 ? h2.stage() : m instanceof com.halcyon.entity.Titan p3 ? p3.state() : m instanceof com.halcyon.entity.Paunch p2 ? p2.state() : m instanceof com.halcyon.entity.Cud d2 ? d2.state() : "";
                     Halcyon.LOGGER.info("CHECK track {} {} {} dist {} hp {} infection {} z {} sprinting {}", tracked, m.getType().toShortString(), state, String.format("%.1f", m.distanceTo(mc.player)),
                             String.format("%.1f", mc.player.getHealth()), String.format("%.3f", Senses.infectionShown(1)), String.format("%.1f", mc.player.getZ()), mc.player.isSprinting());
                 });
@@ -380,15 +396,16 @@ final class DevShots {
         if (aimTicks > 0) {
             aimTicks--;
             mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(60)).stream()
-                    .filter(h -> h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth || h instanceof Echo || h instanceof Viper || h instanceof Rosemaw || h instanceof Butcher || h instanceof Swallower || h instanceof VentRat || h instanceof com.halcyon.entity.Crawler || h instanceof com.halcyon.entity.Host s2 && s2.stage() != com.halcyon.entity.Host.Stage.OPEN || h instanceof com.halcyon.entity.Lodger || h instanceof com.halcyon.entity.Paunch || h instanceof com.halcyon.entity.Titan || h instanceof com.halcyon.entity.Cud) && (hunted == null || net.minecraft.world.entity.EntityType.getKey(h.getType()).getPath().equals(hunted)))
+                    .filter(h -> h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth || h instanceof Echo || h instanceof Viper || h instanceof Rosemaw || h instanceof Butcher || h instanceof Swallower || h instanceof VentRat || h instanceof com.halcyon.entity.Crawler || h instanceof com.halcyon.entity.Host s2 && s2.stage() != com.halcyon.entity.Host.Stage.OPEN || h instanceof com.halcyon.entity.Hollow || h instanceof com.halcyon.entity.Lodger || h instanceof com.halcyon.entity.Paunch || h instanceof com.halcyon.entity.Titan || h instanceof com.halcyon.entity.Cud) && (hunted == null || net.minecraft.world.entity.EntityType.getKey(h.getType()).getPath().equals(hunted)))
                     .min(java.util.Comparator.comparingDouble(h -> h.distanceTo(mc.player))).ifPresentOrElse(h -> {
-                        mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h instanceof com.halcyon.entity.Titan t3 ? t3.aimed(mc.player.getEyePosition()) : h instanceof com.halcyon.entity.Paunch p3 ? aimAt(p3, mc.player.getEyePosition()) : h instanceof com.halcyon.entity.Cud ? h.position().add(0, 0.9, 0) : h instanceof com.halcyon.entity.Lodger l ? aim == com.halcyon.hunt.BodyZone.HEAD ? l.headAt() : l.bodyAt() : h instanceof VentRat || h instanceof com.halcyon.entity.Crawler || h instanceof com.halcyon.entity.Host ? h.getBoundingBox().getCenter() : h instanceof com.halcyon.entity.BroodMother m2 && aim == com.halcyon.hunt.BodyZone.BELLY ? m2.bellyAt() : h instanceof Swallower w ? aim == com.halcyon.hunt.BodyZone.HEAD ? w.headAt() : w.bodyAt() : h instanceof Butcher b ? aim == com.halcyon.hunt.BodyZone.HEAD ? b.headAt() : b.chestAt() : h instanceof Rosemaw r ? r.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Rosemaw.Zone.HEAD : Rosemaw.Zone.BODY) : h instanceof Viper v ? v.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Viper.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.BELLY ? Viper.Zone.HOOD : Viper.Zone.BODY) : h instanceof Echo e ? e.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Echo.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.NECK ? Echo.Zone.EAR : aim == com.halcyon.hunt.BodyZone.BELLY ? Echo.Zone.WING : Echo.Zone.BODY) : h instanceof Moth m ? m.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Moth.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.BELLY ? Moth.Zone.WING : Moth.Zone.BODY) : h instanceof Seeper s ? s.heart().add(aim == com.halcyon.hunt.BodyZone.BELLY ? 0.5 : 0, aim == com.halcyon.hunt.BodyZone.BELLY ? -0.75 : 0, 0) : aim.center((Inkhound) h));
+                        mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, h instanceof com.halcyon.entity.Titan t3 ? t3.aimed(mc.player.getEyePosition()) : h instanceof com.halcyon.entity.Paunch p3 ? aimAt(p3, mc.player.getEyePosition()) : h instanceof com.halcyon.entity.Cud ? h.position().add(0, 0.9, 0) : h instanceof com.halcyon.entity.Hollow ? h.getBoundingBox().getCenter() : h instanceof com.halcyon.entity.Lodger l ? aim == com.halcyon.hunt.BodyZone.HEAD ? l.headAt() : l.bodyAt() : h instanceof VentRat || h instanceof com.halcyon.entity.Crawler || h instanceof com.halcyon.entity.Host ? h.getBoundingBox().getCenter() : h instanceof com.halcyon.entity.BroodMother m2 && aim == com.halcyon.hunt.BodyZone.BELLY ? m2.bellyAt() : h instanceof Swallower w ? aim == com.halcyon.hunt.BodyZone.HEAD ? w.headAt() : w.bodyAt() : h instanceof Butcher b ? aim == com.halcyon.hunt.BodyZone.HEAD ? b.headAt() : b.chestAt() : h instanceof Rosemaw r ? r.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Rosemaw.Zone.HEAD : Rosemaw.Zone.BODY) : h instanceof Viper v ? v.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Viper.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.BELLY ? Viper.Zone.HOOD : Viper.Zone.BODY) : h instanceof Echo e ? e.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Echo.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.NECK ? Echo.Zone.EAR : aim == com.halcyon.hunt.BodyZone.BELLY ? Echo.Zone.WING : Echo.Zone.BODY) : h instanceof Moth m ? m.center(aim == com.halcyon.hunt.BodyZone.HEAD ? Moth.Zone.HEAD : aim == com.halcyon.hunt.BodyZone.BELLY ? Moth.Zone.WING : Moth.Zone.BODY) : h instanceof Seeper s ? s.heart().add(aim == com.halcyon.hunt.BodyZone.BELLY ? 0.5 : 0, aim == com.halcyon.hunt.BodyZone.BELLY ? -0.75 : 0, 0) : aim.center((Inkhound) h));
                         if (shooting) com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot();
                     }, () -> { // or straight ahead
                         if (shooting) com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot();
                     });
             return;
         }
+        stalks(mc);
         if (untilTicks > 0) {
             untilTicks--;
             if (com.halcyon.entity.Hideout.of(mc.player) != null && com.halcyon.entity.Hideout.of(mc.player).state().name().equals(until)
@@ -412,6 +429,7 @@ final class DevShots {
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Titan.class, mc.player.getBoundingBox().inflate(90)).stream().anyMatch(m -> until.equals("TITAN_" + m.state().name()) || until.equals("TITAN_DEAD") && m.isDeadOrDying())
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Paunch.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> until.equals("PAUNCH_" + m.state().name()) || until.equals("SACS_" + m.broken()) || until.equals("PAUNCH_DEAD") && m.isDeadOrDying())
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> until.equals("CUD_" + m.state().name()) || until.equals("CUD_DEAD") && m.isDeadOrDying())
+                    || mc.level.getEntitiesOfClass(com.halcyon.entity.Hollow.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(h -> until.equals("HOLLOW_" + h.state().name()) || until.startsWith("HOLLOW_ON_") && h.on(1) >= Float.parseFloat(until.substring(10)) || until.startsWith("HOLLOW_CUT_") && h.cut(1) >= Float.parseFloat(until.substring(11)) || until.equals("HOLLOW_DEAD") && h.isDeadOrDying())
                     || until.equals("NO_LODGER") && mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).isEmpty()
                     || until.equals("EGGS") && com.halcyon.hunt.Clutch.has(mc.player)
                     || until.equals("NO_EGGS") && !com.halcyon.hunt.Clutch.has(mc.player)
@@ -465,6 +483,7 @@ final class DevShots {
                 }
                 case "hunt" -> hunted = w[1].equals("any") ? null : w[1]; // hunt crawler: aim only at those
                 case "play" -> play = w[1];
+                case "stalk" -> stalk = w[1].equals("off") ? null : java.util.Arrays.stream(w[1].split(" ")).mapToDouble(Double::parseDouble).toArray(); // stalk LEFT AHEAD: stays there beside the nearest Hollow and looks at it
                 case "flee" -> { // flee on: runs to the elevator down of the maze and sits down in it
                     fleeing = w[1].equals("on");
                     flight = java.util.List.of();
@@ -512,6 +531,15 @@ final class DevShots {
                 case "film" -> film(mc, w[1]);
                 case "vision" -> Goggles.hold(w[1]); // vision nvg|thermal|digital|...|off: look through goggles from Fracture Point
                 case "fps" -> Halcyon.LOGGER.info("CHECK fps {} {} ms {}", mc.getFps(), mc.getFrameTimeNs() / 1000000, w.length > 1 ? w[1] : "");
+                case "textures" -> { // textures: which of the big ones are on the graphics card
+                    Halcyon.LOGGER.info("CHECK textures {}", HdTexture.report());
+                }
+                case "originals" -> HdTexture.originals(w[1].equals("off") ? null : w[1]); // originals FOLDER|off: the textures as they were before the build shrank them
+                case "detail" -> { // detail N|auto: creatures with their triangles halved N times, or as many as the distance wants
+                    HoundMesh.forced = w[1].equals("auto") ? -1 : Integer.parseInt(w[1]);
+                    HoundMesh.fullTriangles = HoundMesh.drawnTriangles = 0;
+                }
+                case "triangles" -> Halcyon.LOGGER.info("CHECK triangles {} drawn of {}", HoundMesh.drawnTriangles, HoundMesh.fullTriangles);
                 case "hud" -> mc.options.hideGui = w[1].equals("off");
                 case "look" -> { // look YAW PITCH
                     mc.player.setYRot(Float.parseFloat(w[1].split(" ")[0]));
@@ -587,6 +615,8 @@ final class DevShots {
                         Halcyon.LOGGER.info("CHECK lockers {} lodged{}", n, in);
                         if (friend != null) Halcyon.LOGGER.info("CHECK friend hp {} at {} held {}", friend.getHealth(), friend.position(), friend.getVehicle());
                     });
+                    for (com.halcyon.entity.Hollow h : mc.level.getEntitiesOfClass(com.halcyon.entity.Hollow.class, mc.player.getBoundingBox().inflate(90)))
+                        Halcyon.LOGGER.info("CHECK hollow {} on {} cut {} hp {} at {} dist {} room {}", h.isDeadOrDying() ? "DEAD" : h.state(), String.format("%.2f", h.on(1)), String.format("%.2f", h.cut(1)), h.getHealth(), h.position(), String.format("%.1f", h.distanceTo(mc.player)), h.clientRoom);
                     for (com.halcyon.entity.Lodger l : mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(64)))
                         Halcyon.LOGGER.info("CHECK lodger {} deep {} hp {} dist {}", l.state(), String.format("%.2f", l.deep(1)), l.getHealth(), String.format("%.1f", l.distanceTo(mc.player)));
                     for (com.halcyon.entity.BroodMother m : mc.level.getEntitiesOfClass(com.halcyon.entity.BroodMother.class, mc.player.getBoundingBox().inflate(128)))

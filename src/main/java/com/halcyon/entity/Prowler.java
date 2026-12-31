@@ -159,7 +159,7 @@ public abstract class Prowler extends Monster {
         // as often as not it looks behind the right door, if that is not far from there
         if (looked > 1 && Hideout.hides(quarry) && quarry.position().distanceToSqr(seen) < 16 * 16 && random.nextInt(5) < 2) to = Hideout.of(quarry).front();
         looks = tickCount + LOOK;
-        com.halcyon.Halcyon.LOGGER.info("SEARCH {} look {} at {} hide {}", getType().toShortString(), looked, to == null ? "-" : net.minecraft.core.BlockPos.containing(to).toShortString(), to != null && level() instanceof net.minecraft.server.level.ServerLevel sl && com.halcyon.facility.Director.byHide(sl, to));
+        if (com.halcyon.Halcyon.CHECKING) com.halcyon.Halcyon.LOGGER.info("SEARCH {} look {} at {} hide {}", getType().toShortString(), looked, to == null ? "-" : net.minecraft.core.BlockPos.containing(to).toShortString(), to != null && level() instanceof net.minecraft.server.level.ServerLevel sl && com.halcyon.facility.Director.byHide(sl, to));
         if (to == null) return;
         listens = level() instanceof net.minecraft.server.level.ServerLevel server && com.halcyon.facility.Director.byHide(server, to) ? to : null;
         com.halcyon.facility.Director.tell(this, to);
