@@ -12,15 +12,15 @@ wait 260
 effect give @s minecraft:night_vision 900 0 true
 tp @s ~ ~ ~ 180 4
 wait 5
-friend 0 2
+friend 1 0
 friend mortal
 wait 10
-summon halcyon:callus ~ ~ ~-9
-summon halcyon:callus ~ ~ ~-12
+summon halcyon:callus ~ ~ ~-4.5
+summon halcyon:callus ~ ~ ~-7
 wait 30
 halcyon maze
 shot p_two
-gamemode survival
+gamemode survival @a
 effect give @a instant_damage 1 1
 until HOLD 300
 wait 8

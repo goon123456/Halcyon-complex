@@ -137,10 +137,12 @@ public class Callus extends Butcher {
     /** Out of each other when they do meet. */
     private void apart() {
         Callus o = other();
-        if (o == null || !second() || holding(state()) || pounding > 0) return;
+        if (o == null || holding(state()) || pounding > 0) return;
+        boolean busy = holding(o.state()); // whoever has its hands full stays where it is
+        if (!busy && !second()) return;
         Vec3 off = position().subtract(o.position()).multiply(1, 0, 1);
         double d = off.length();
-        if (d > 1.7) return;
+        if (d > (busy ? 2.8 : 1.7)) return;
         Vec3 way = d < 0.05 ? Vec3.directionFromRotation(0, o.getYRot() + 90) : off.scale(1 / d);
         setDeltaMovement(getDeltaMovement().add(way.scale(0.05)));
     }
@@ -271,6 +273,8 @@ public class Callus extends Butcher {
                 }
             } else idea = null;
         }
+        Callus o = other();
+        if (o != null && holding(o.state()) && idea != null && o.position().distanceToSqr(idea) < 9) idea = null; // that one is taken
         if (idea == null) wander(Pursuit.pace(this, PROWLS));
         else if (position().subtract(idea).horizontalDistanceSqr() > 6) {
             double far = position().distanceTo(idea);
