@@ -116,6 +116,19 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Clinger>> CLINGER = ENTITIES.register("clinger",
             () -> EntityType.Builder.of(com.halcyon.entity.Clinger::new, MobCategory.MONSTER)
                     .sized(0.5f, 0.4f).eyeHeight(0.2f).clientTrackingRange(6).updateInterval(1).build("clinger"));
+    /** What she drags behind her is a part of its own. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.BroodMother>> BROOD_MOTHER = ENTITIES.register("brood_mother",
+            () -> EntityType.Builder.of(com.halcyon.entity.BroodMother::new, MobCategory.MONSTER)
+                    .sized(1.35f, 2.3f).eyeHeight(2.15f).clientTrackingRange(8).updateInterval(1).build("brood_mother"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Crawler>> CRAWLER = ENTITIES.register("crawler",
+            () -> EntityType.Builder.of(com.halcyon.entity.Crawler::new, MobCategory.MONSTER)
+                    .sized(0.5f, 0.35f).eyeHeight(0.2f).clientTrackingRange(6).updateInterval(1).build("crawler"));
+
+    /** Whoever they come out of. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Host>> BROOD_HOST = ENTITIES.register("brood_host",
+            () -> EntityType.Builder.of(com.halcyon.entity.Host::new, MobCategory.MISC)
+                    .sized(1.0f, 1.5f).eyeHeight(1.3f).clientTrackingRange(6).updateInterval(3).build("brood_host"));
 
     /** Small enough for a duct, with room to pass whoever is lying in it. */
     public static final DeferredHolder<EntityType<?>, EntityType<VentRat>> VENT_RAT = ENTITIES.register("vent_rat",

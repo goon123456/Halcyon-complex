@@ -9,7 +9,7 @@ import com.halcyon.entity.Outgrowth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
-/** Picks and blends the clips for the Nocturnal, the Reef, the Guise, the Likeness and the Frost, which have the same names. */
+/** Picks and blends the clips for the Nocturnal, the Reef, the Guise, the Likeness, the Frost and the Brood Mother, which have the same names. */
 public final class ButcherAnimator {
     private final HoundMesh mesh;
     public final HoundPose pose;

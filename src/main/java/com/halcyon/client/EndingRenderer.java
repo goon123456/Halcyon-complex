@@ -107,9 +107,10 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             stack.popPose();
             return;
         }
-        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, bearing = scene.kind == Kind.BIRTH, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
+        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, birth = scene.kind == Kind.BIRTH, bearing = birth || scene.kind == Kind.BROOD, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
+        float opens = birth ? Ending.BURST : Ending.HATCHED;
         if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
-            robbed = bearing && t >= Ending.TAKE;
+            robbed = birth && t >= Ending.TAKE;
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
             hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
                 if (melting) scene.run(hide.rest, v, t, false);
@@ -118,7 +119,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (smashed) scene.smash(hide.rest, v, t, true, partial);
             });
         }
-        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > Ending.BURST - 4)
+        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > opens - 4)
             flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> {
                 if (melting) scene.run(flayed.made(), v, t, true);
                 if (bearing) scene.swell(flayed.made(), v, t);
@@ -135,7 +136,8 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 }
             }
         }
-        if (bearing && t > Ending.BURST) {
+        if (scene.kind == Kind.BROOD) scene.climbers(pose, t, stack, buffers, light);
+        if (bearing && t > opens) {
             bones.skin(pose, view, normal);
             bones.draw("torso", buffers.getBuffer(pack ? BONES_PACK : BONES), light);
         }

@@ -252,6 +252,31 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STRIKE = register("outgrowth.strike");
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STEP = register("outgrowth.step");
 
+    // ---- the Brood Mother and hers, by tools/gen_brood_sounds.py
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WAKE = register("brood.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_GROWL = register("brood.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_SLEEP = register("brood.sleep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_STRIKE = register("brood.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_HURT = register("brood.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_CALL = register("brood.call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_LAY = register("brood.lay");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_BURST = register("brood.burst");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_DEATH = register("brood.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_STEP = register("brood.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRAWLER_CHITTER = register("crawler.chitter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRAWLER_STEP = register("crawler.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRAWLER_LEAP = register("crawler.leap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRAWLER_BITE = register("crawler.bite");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRAWLER_HURT = register("crawler.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRAWLER_DEATH = register("crawler.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRAWLER_HATCH = register("crawler.hatch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRAWLER_BURROW = register("crawler.burrow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOST_MOAN = register("host.moan");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOST_SCREAM = register("host.scream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOST_HURT = register("host.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOST_SWELL = register("host.swell");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HOST_BURST = register("host.burst");
+
     // ---- the Frost, by tools/gen_frost_sounds.py
     public static final DeferredHolder<SoundEvent, SoundEvent> FROST_WAKE = register("frost.wake");
     public static final DeferredHolder<SoundEvent, SoundEvent> FROST_GROWL = register("frost.growl");

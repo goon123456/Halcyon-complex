@@ -79,6 +79,9 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.CLINGER.get(), ClingerRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> e.registerLayerDefinition(DivingSuitLook.LAYER, DivingSuitLook::layer));
         modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> e.registerItem(new DivingSuitLook(), com.halcyon.registry.ModItems.DIVING_SUIT.get()));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.BROOD_MOTHER.get(), BroodMotherRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.CRAWLER.get(), CrawlerRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.BROOD_HOST.get(), HostRenderer::new));
         modBus.addListener(Lump::onLayers);
         modBus.addListener(DivingGear::onLayers);
         modBus.addListener(DivingGear::onModels);
@@ -213,6 +216,8 @@ public class HalcyonClient {
                     shader -> EndingRenderer.meltShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("ice"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> FrostRenderer.iceShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("membrane"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> Membrane.shader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("acid"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> Gut.acidShader = shader);
         } catch (IOException e) {
