@@ -25,6 +25,7 @@ final class Joined {
         Guests.DRESS.put("The webs", (name, c) -> { // silk over everything but where people mend themselves and rest
             if (name.equals("medbay") || name.equals("safe_room") || name.equals("arrival") || name.equals("elevator")) return;
             Webs.dress(c, net.minecraft.util.RandomSource.create(name.hashCode() * 31L + c.marks.size()), name.equals("halls") ? 0.35f : 0.6f);
+            if (name.equals("spinning_room")) { int n = 0; for (int y = 0; y < c.h; y++) for (int z = 0; z < c.d; z++) for (int x = 0; x < c.w; x++) if (c.at(x, y, z) != null && c.at(x, y, z).is(ModBlocks.SPIDER_SILK.get())) n++; com.halcyon.Halcyon.LOGGER.info("WEBS {} silk in {}x{}x{}", n, c.w, c.h, c.d); }
         });
     }
 }
