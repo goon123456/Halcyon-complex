@@ -100,7 +100,7 @@ final class Furnishing {
             for (Box box : here) {
                 CompoundTag t = new CompoundTag();
                 t.putString("id", "halcyon:storage");
-                t.putString("LootTable", "halcyon:annex/" + (box.piece().room() != null && box.piece().room().kind == Floor.Kind.SHUT ? "vault_" : "") + TABLES[i]);
+                t.putString("LootTable", "halcyon:annex/" + (box.piece().room() != null && (box.piece().room().kind == Floor.Kind.SHUT || box.piece().room().kind == Floor.Kind.HIDDEN) ? "vault_" : "") + TABLES[i]);
                 t.putLong("LootTableSeed", random.nextLong() | 1);
                 data.put(box.at().asLong(), t);
             }

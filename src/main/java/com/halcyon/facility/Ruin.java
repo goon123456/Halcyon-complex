@@ -49,11 +49,9 @@ public final class Ruin {
     static boolean overload(Player player, Annex.Place place) {
         Meltdown melt = Lifts.get(place.level().getServer()).melt(place.id());
         if (melt == null || melt.running() || place.epoch() != melt.epoch()) {
-            player.displayClientMessage(Component.translatable("halcyon.power.running"), true);
             return false;
         }
         if (melt.arm(place.level().getGameTime())) {
-            player.displayClientMessage(Component.translatable("halcyon.end.sure"), true);
             return true;
         }
         begin(place);
