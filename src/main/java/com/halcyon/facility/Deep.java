@@ -87,6 +87,11 @@ public final class Deep {
             int[] out = c.on(way.side(), way.along(), -1);
             if (c.at(out[0], 1, out[1]) instanceof BlockState s && s.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) continue; // walled up
             for (int i = -1; i <= 1; i++) for (int y = 0; y < 3; y++) {
+                int[] q = c.on(way.side(), way.along() + i, -1); // the doorway itself is on the water's side
+                if (c.at(q[0], y, q[1]) instanceof BlockState s) {
+                    if (s.isAir()) c.put(q[0], y, q[1], WATER);
+                    else if (s.hasProperty(Wet.IN)) c.put(q[0], y, q[1], s.setValue(Wet.IN, true));
+                }
                 int[] p = c.on(way.side(), way.along() + i, 0);
                 if (c.free(p[0], y, p[1])) c.put(p[0], y, p[1], ModBlocks.CAUL.get().defaultBlockState().setValue(com.halcyon.deco.Caul.AXIS, way.side().getClockWise().getAxis()));
             }

@@ -232,6 +232,9 @@ public final class Walk {
     }
 
     /** Puts someone just inside a room, or into a hallway, looking down it. Which one, if there are several. */
+    /** Somewhere to stand or to float: on the flooded floor it is water. */
+    private static boolean room(BlockState state) { return state.isAir() || state.is(net.minecraft.world.level.block.Blocks.WATER); }
+
     public static int visit(net.minecraft.server.level.ServerPlayer player, String name, int which) {
         boolean there = com.halcyon.lift.Lift.below(player.level());
         int id = there ? Underground.id(player.getX()) : 0, epoch = there ? Underground.epoch(player.getZ()) : 0;
@@ -273,7 +276,7 @@ public final class Walk {
             }
             for (Direction side : sides) for (int r = 1; r < 4; r++) for (int y = -1; y <= 0; y++) {
                 BlockPos stand = to.relative(side, r).above(y);
-                if (u.at(stand.getX(), stand.getY() - 1, stand.getZ()) instanceof BlockState floor && floor.isAir() || !(u.at(stand.getX(), stand.getY(), stand.getZ()) instanceof BlockState a && a.isAir() && u.at(stand.getX(), stand.getY() + 1, stand.getZ()) instanceof BlockState b && b.isAir())) continue;
+                if (u.at(stand.getX(), stand.getY() - 1, stand.getZ()) instanceof BlockState floor && floor.isAir() || !(u.at(stand.getX(), stand.getY(), stand.getZ()) instanceof BlockState a && room(a) && u.at(stand.getX(), stand.getY() + 1, stand.getZ()) instanceof BlockState b && room(b))) continue;
                 net.minecraft.world.phys.Vec3 feet = net.minecraft.world.phys.Vec3.atBottomCenterOf(stand), look = net.minecraft.world.phys.Vec3.atCenterOf(to).subtract(feet.add(0, 1.62, 0));
                 int floor = floor(stand.getY());
                 net.minecraft.server.level.ServerLevel level = player.server.getLevel(com.halcyon.lift.Lift.floor(floor));
