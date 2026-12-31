@@ -206,6 +206,8 @@ public class CableEntity extends PuzzleEntity {
             if (who == player) { letGo(level); return; }
             if (who != null || !look(level)) return;
             who = player;
+            walks = null;
+            Halcyon.LOGGER.info("CHECK cable taken by {}", player.getScoreboardName());
             holder = player.getId();
             bends.clear();
             Vec3 out = outlet();
@@ -246,7 +248,7 @@ public class CableEntity extends PuzzleEntity {
     protected void tick(ServerLevel level) {
         if (socket == null && level.getGameTime() % 40 == 7) look(level);
         if (who == null || finished) return;
-        if (!(who instanceof ServerPlayer player) || !player.isAlive() || player.isRemoved() || player.isSpectator() || player.level() != level || player.hurtTime > 0 && player.hurtTime == player.hurtDuration || Math.abs(player.getY() - worldPosition.getY()) > 3) {
+        if (!(who instanceof ServerPlayer player) || !com.halcyon.hunt.Down.up(player) || Math.hypot(player.getX() - hx, player.getZ() - hz) > 6 || player.isRemoved() || player.isSpectator() || player.level() != level || player.hurtTime > 0 && player.hurtTime == player.hurtDuration || Math.abs(player.getY() - worldPosition.getY()) > 3) {
             letGo(level);
             return;
         }
@@ -283,6 +285,7 @@ public class CableEntity extends PuzzleEntity {
     }
 
     private void letGo(ServerLevel level) {
+        if (who != null) Halcyon.LOGGER.info("CHECK cable let go by {}", who.getScoreboardName());
         if (who != null) sound(who.position().add(0, .8, 0), ModSounds.PUZZLE_REEL.get(), 1, 1.35f);
         who = null;
         holder = -1;
@@ -410,7 +413,8 @@ public class CableEntity extends PuzzleEntity {
             Halcyon.LOGGER.info("CHECK cable way {} {}", walks.size(), report());
             return;
         }
-        if (walks == null) return;
+        if (who instanceof ServerPlayer holds) player = holds; // whoever is nearer
+        if (walks == null) walks = new ArrayList<>(way());
         if (walks.isEmpty()) {
             if (right) use(level, player, BlockPos.containing(socket.x, socket.y - .4, socket.z), PuzzlePart.Role.SOCKET);
             return;

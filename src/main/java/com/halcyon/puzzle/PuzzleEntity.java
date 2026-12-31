@@ -11,6 +11,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -90,12 +91,12 @@ public abstract class PuzzleEntity extends BlockEntity {
                 changed();
             }
         }
-        if (!auto.isEmpty() && live && !finished && level.getNearestPlayer(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 28, false) instanceof ServerPlayer player) work(level, player, auto.equals("right"));
+        if (!auto.isEmpty() && live && !finished && level.getNearestPlayer(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 28, p -> p instanceof Player q && com.halcyon.hunt.Down.up(q)) instanceof ServerPlayer player) work(level, player, auto.equals("right"));
         tick(level);
     }
 
     void used(ServerPlayer player, BlockPos part, PuzzlePart.Role role) {
-        if (player.isSpectator() || finished) return;
+        if (!com.halcyon.hunt.Down.up(player) || finished) return;
         if (!live) {
             sound(Vec3.atCenterOf(part), ModSounds.LAMP_TICK.get(), 1, .5f);
             return;
@@ -130,10 +131,10 @@ public abstract class PuzzleEntity extends BlockEntity {
     protected abstract void write(CompoundTag tag, boolean sent);
     protected abstract void read(CompoundTag tag, boolean sent);
 
-    protected void solved(ServerLevel level, ServerPlayer player) {
+    protected void solved(ServerLevel level, @Nullable ServerPlayer player) {
         finished = true;
         finishedAt = level.getGameTime();
-        Halcyon.LOGGER.info("CHECK puzzle {} at {} solved by {}", getClass().getSimpleName(), worldPosition, player.getScoreboardName());
+        Halcyon.LOGGER.info("CHECK puzzle {} at {} solved by {}", getClass().getSimpleName(), worldPosition, player == null ? "nobody" : player.getScoreboardName());
         owner(level).done(player);
         changed();
     }
