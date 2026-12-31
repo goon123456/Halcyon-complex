@@ -1,0 +1,81 @@
+# The stop that is on no panel. First ride: out, up the hallway, through the door, the case, and back in time: the lift goes on to the first floor.
+# Second ride, up from there: they stay behind. The lamps go out, the lift leaves, another one comes, and it brings them to the first one.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+halcyon lift stray
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 330
+shot t_00_doors_opening
+wait 170
+where stray
+shot t_01_open
+tp @s 1224.5 100 1.5 180 0
+wait 20
+shot t_02_hallway
+tp @s 1224.5 100 1.5 0 0
+wait 10
+shot t_03_back_at_lift
+tp @s 1224.5 100 -48.5 180 5
+wait 40
+shot t_04_the_door
+click
+wait 30
+shot t_05_open_door
+tp @s 1224.5 100 -53.5 180 10
+wait 40
+shot t_06_room
+tp @s 1224.5 100 -55.2 180 15
+wait 10
+click
+wait 25
+shot t_07_case
+close
+tp @s 1224.5 100 -50.5 0 0
+wait 400
+shot t_08_dying
+tp @s 1224.5 100 8.5 180 2
+wait 200
+shot t_09_last
+wait 700
+where floor1
+shot t_10_floor1
+halcyon lift stray
+gamemode survival @s
+effect give @s resistance 200 4 true
+tp @s 8.5 100 8.5 -140 2
+wait 10
+click
+wait 540
+where stray_again
+tp @s 1224.5 100 -6.5 0 0
+wait 1290
+shot t_11_gone
+wait 200
+shot t_12_dark
+wait 260
+where left
+shot t_13_other
+tp @s 1224.5 100 3.5 0 0
+wait 20
+shot t_14_other_near
+view front
+tp @s 1224.5 100 8.5 0 0
+view first
+wait 20
+shot t_15_inside
+wait 420
+where brought
+log
+shot t_16_back
+quit
