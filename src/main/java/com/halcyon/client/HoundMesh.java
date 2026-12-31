@@ -285,7 +285,7 @@ public final class HoundMesh {
         return Arrays.copyOf(kept, n);
     }
 
-    /** Some of its triangles, where the last skin() put them. */
+    /** Some of its triangles, where the last skin() put them. Call detail() before that skin(), or from far off some of them have not been put anywhere. */
     void draw(int[] triangles, VertexConsumer out, int light) {
         for (int i : triangles) {
             int s = i * 6, v = i * 8;

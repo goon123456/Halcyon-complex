@@ -75,7 +75,7 @@ public final class Infection {
 
     /** Whom nothing hunts: those, whoever is down already, whoever is behind the door of a locker, and whoever is out of the building above ground. */
     public static boolean spared(Player player) {
-        return immune(player) || com.halcyon.facility.Indoors.out(player) || com.halcyon.hunt.Down.is(player) || com.halcyon.entity.Hideout.hides(player);
+        return immune(player) || com.halcyon.facility.Indoors.out(player) || com.halcyon.hunt.Down.is(player) || com.halcyon.entity.Hideout.hides(player) || com.halcyon.entity.Showing.has(player);
     }
 
     private static void sync(ServerPlayer player) {

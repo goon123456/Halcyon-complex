@@ -1,0 +1,43 @@
+# The Paunch on the reactor of a real floor: its eye when somebody comes in, and then its belly. The log must have both scenes.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule naturalRegeneration false
+gamemode creative @s
+halcyon annex go reactor 0
+wait 260
+halcyon annex power
+wait 100
+halcyon annex go reactor 0
+wait 40
+hud off
+kill @e[type=!player,type=!halcyon:paunch]
+item replace entity @s armor.chest with iron_chestplate
+log
+execute as @e[type=halcyon:paunch,limit=1] at @s run tp Dev ^ ^ ^9 facing entity @s
+wait 10
+shot spa_before
+gamemode survival @s
+scene 36
+shot spa_eye
+scene 84
+shot spa_wide
+wait 70
+shot spa_between
+gamemode creative @s
+damage @e[type=halcyon:paunch,limit=1] 1 minecraft:player_attack by @s
+kill @e[type=halcyon:paunch,limit=1]
+wait 12
+scene 33
+shot spa_dig
+scene 56
+shot spa_out
+scene 84
+shot spa_fall
+scene 130
+shot spa_end
+wait 60
+shot spa_after
+log
+wait 5
+quit

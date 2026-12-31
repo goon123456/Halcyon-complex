@@ -595,7 +595,7 @@ public final class PartingView {
         stack.popPose();
     }
 
-    private static void scrap(Vector3f at, Vector3f along, float size, PoseStack stack, MultiBufferSource buffers, int light) {
+    static void scrap(Vector3f at, Vector3f along, float size, PoseStack stack, MultiBufferSource buffers, int light) {
         if (EndingRenderer.bones != null) EndingRenderer.scrap(at, new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f(along).normalize()), size, stack.last(), buffers, light);
     }
 

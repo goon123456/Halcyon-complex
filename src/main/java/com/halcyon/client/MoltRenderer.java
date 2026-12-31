@@ -41,6 +41,10 @@ public class MoltRenderer extends EntityRenderer<Molt> {
     /** What somebody's skin looks like on it. It does not fit. */
     private final java.util.Map<HoundMesh, Draped> draped = new java.util.IdentityHashMap<>();
 
+    /** The first of them, for when it is pulled out again. */
+    static HoundMesh young() { return young; }
+    static net.minecraft.client.renderer.RenderType youngLook() { return small.type(); }
+
     private static float ramp(float t, float a, float b) {
         return Spatter.ramp(t, a, b);
     }
@@ -54,6 +58,7 @@ public class MoltRenderer extends EntityRenderer<Molt> {
     public void render(Molt e, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
         State state = e.state();
         if (state == State.HIDDEN && e.deathTime == 0) return;
+        float falls = ShowingView.falls(e, partial);
         boolean large = e.stage() >= 2, dead = e.deathTime > 0;
         HoundMesh mesh = large ? grown : young;
         Mover m = Mover.of(e.clientAnimation, mesh, e.getId());
@@ -62,8 +67,9 @@ public class MoltRenderer extends EntityRenderer<Molt> {
         LastMoments.Scene scene = LastMoments.with(e);
         float last = scene == null ? -1 : scene.time(partial);
         Vec3 here = e.getPosition(partial);
-        m.move(time, new Vec3(here.x / k, 0, here.z / k), dead ? 100 : scene != null ? last < Ending.DRESSES ? 101 : 102 : state.ordinal(), 4, x -> {
-            if (dead) x.play("death", e.deathTime - 1 + partial);
+        m.move(time, new Vec3(here.x / k, 0, here.z / k), dead ? falls < 0 ? 103 : 100 : scene != null ? last < Ending.DRESSES ? 101 : 102 : state.ordinal(), 4, x -> {
+            if (dead && falls < 0) x.play("stun", time);
+            else if (dead) x.play("death", ShowingView.held(e) ? 23 + falls : falls); // it is on its knees already
             else if (scene != null) x.play(last < Ending.DRESSES ? "hold" : last > Ending.DRESSES && last < Ending.DRESSES + 40 ? "split" : "idle", last < Ending.DRESSES ? time : last > Ending.DRESSES && last < Ending.DRESSES + 40 ? 9 + 6 * Mth.sin(last * 0.4f) : time);
             else switch (state) {
                 case BURST -> x.play("claw", Math.min(22, t * 1.35f));
@@ -122,6 +128,7 @@ public class MoltRenderer extends EntityRenderer<Molt> {
                     pose.turn("grip_l", 9 * Math.max(0, Mth.sin(time * 0.17f)), 0, 0);
                 }
             }
+            MoltScene.skin(h, pose, partial);
             pose.solve();
             stack.pushPose();
             stack.mulPose(Axis.YP.rotationDegrees(-h.getYRot()));

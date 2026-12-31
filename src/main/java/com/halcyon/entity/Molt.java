@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  * The Molt. It begins as big as whoever comes for it, and every time it is all but dead it splits open and something bigger climbs out. What it
  * leaves stays standing, and it goes back into one of them when it has had enough: they all look the same, but only one of them breathes.
  */
-public class Molt extends Walker {
+public class Molt extends Walker implements Showing.Staged {
     public enum State { HIDDEN, BURST, HUNT, CLAW, SLAM, SNATCH, PEEL, SPLIT, CLIMB, FLEE, STUN }
 
     /** How big it is, how much it can still take when it splits, how fast it goes and how hard it hits, for each of the four. */
@@ -237,7 +237,7 @@ public class Molt extends Walker {
         float k = size();
         State state = state();
         if (state == State.HIDDEN) {
-            hidden(level, t);
+            if (!Showing.busy(this)) hidden(level, t);
             return;
         }
         ServerPlayer target = quarry(44);
@@ -377,6 +377,7 @@ public class Molt extends Walker {
         ServerPlayer near = null;
         for (ServerPlayer p : about(30, false)) if (near == null || p.distanceToSqr(this) < near.distanceToSqr(this)) near = p;
         if (near == null) return;
+        if (!shown && t > 20 && (near.distanceTo(this) < 14 && sees(near) || place != null && near.position().distanceTo(Vec3.atBottomCenterOf(place)) < 14 && clear(Vec3.atCenterOf(place.above()), near.getEyePosition())) && show()) return;
         if (t % 80 == 60) sound(position().add(0, 1.4, 0), ModSounds.MOLT_BREATHE.get(), 0.55f, 1.3f); // that is how to find it
         boolean seen = false;
         for (ServerPlayer p : about(30, false)) seen |= looks(p, h);
@@ -400,6 +401,76 @@ public class Molt extends Walker {
                 stateTicks = t + 1;
                 return;
             }
+        }
+    }
+
+    /** Everybody who is there gets to see how many of them there are. */
+    public boolean show() {
+        if (state() != State.HIDDEN || husks().size() < 2) return false;
+        Vec3 home = place == null ? position() : Vec3.atBottomCenterOf(place);
+        ServerPlayer near = null;
+        for (ServerPlayer p : about(40, false)) if (near == null || p.distanceToSqr(home) < near.distanceToSqr(home)) near = p;
+        return near != null && Showing.intro(Showing.Kind.MOLT_WAKES, this, home, yaw(near.position().subtract(home))) && (shown = true);
+    }
+
+    @Override
+    public void staged(Showing.Kind kind, int t, @Nullable ServerPlayer lead) {
+        ServerLevel level = (ServerLevel) level();
+        float k = size();
+        if (kind == Showing.Kind.MOLT_WAKES) {
+            Husk h = mine();
+            if (t == 12 && h != null) sound(h.position().add(0, 1.4, 0), ModSounds.MOLT_BREATHE.get(), 1.6f, 1.2f);
+            if (t >= Showing.TURNS - 2 && t < Showing.TURNS + 22 && (t - Showing.TURNS) % 4 == 0) { // dry skin, one after the other
+                List<Husk> all = husks();
+                if (!all.isEmpty()) sound(all.get(t / 4 % all.size()).position().add(0, 1.5, 0), ModSounds.MOLT_HUSK.get(), 1.1f, 1.25f);
+            }
+            if (t == Showing.TURNS + 6 && h != null) sound(h.position().add(0, 1.4, 0), ModSounds.MOLT_BREATHE.get(), 2.2f, 0.8f);
+            if (t == Showing.GONE - 4 && h != null) sound(h.position().add(0, 1.4, 0), ModSounds.MOLT_ROAR.get(), 4, 1.25f);
+            if (t == Showing.GONE + 2 || t == kind.length && stateTicks > Showing.GONE) { // which one it was is no help to anybody
+                List<Husk> others = husks();
+                others.remove(h);
+                if (state() == State.HIDDEN && !others.isEmpty()) into(others.get(random.nextInt(others.size())));
+            }
+            return;
+        }
+        Vec3 belly = local(0, 0.62 * k, 0.30 * k), out = Vec3.directionFromRotation(0, yBodyRot), low = local(0, 0.25, 2.45);
+        if (t == 2) sound(getEyePosition(), ModSounds.MOLT_HURT.get(), 3, 0.75f);
+        if (t == Showing.IN) {
+            sound(belly, ModSounds.GORE_GRAB.get(), 2, 0.75f);
+            sound(belly, ModSounds.GORE_CRUNCH.get(), 1.4f, 0.9f);
+            Blood.burst(level, belly, out.scale(0.35), 26, Blood.Kind.RED);
+        }
+        if (t == Showing.IN + 4) sound(getEyePosition(), ModSounds.MOLT_ROAR.get(), 4, 0.8f);
+        if (t > Showing.IN + 2 && t < Showing.OPEN && t % 7 == 0) {
+            sound(belly, ModSounds.GORE_STRETCH.get(), 1.6f, 0.8f);
+            Blood.burst(level, belly, out.scale(0.25).add(0, -0.05, 0), 14, Blood.Kind.RED);
+        }
+        if (t == Showing.OPEN) {
+            sound(belly, ModSounds.GORE_TEAR.get(), 2.4f, 0.75f);
+            sound(belly, ModSounds.MOLT_SPLIT.get(), 3, 0.9f);
+            Blood.burst(level, belly, out.scale(0.55), 50, Blood.Kind.RED);
+            if (lead != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(lead, new com.halcyon.network.GorePayload(0.35f));
+        }
+        if (t == Showing.GRIP) sound(belly, ModSounds.GORE_GRAB.get(), 1.8f, 1.1f);
+        if (t == Showing.GRIP + 4) sound(belly, ModSounds.MOLT_ROAR.get(), 2.6f, 1.7f); // that one is small
+        if (t > Showing.GRIP && t < Showing.OUT && t % 5 == 0) Blood.burst(level, belly, out.scale(0.3), 16, Blood.Kind.RED);
+        if (t == Showing.GRIP + 9) sound(belly, ModSounds.MOLT_CLIMB.get(), 2, 1.2f);
+        if (t == Showing.OUT) {
+            sound(low, ModSounds.ENDING_SQUELCH.get(), 1.8f, 0.9f);
+            sound(low, ModSounds.ENDING_THUD.get(), 1.4f, 1.1f);
+        }
+        for (int i = 0; i < Showing.HITS.length; i++) if (t == Showing.HITS[i]) {
+            sound(low, ModSounds.ENDING_THUD.get(), 2, 1 - 0.12f * i);
+            sound(low, i < 2 ? ModSounds.ENDING_BONES.get() : ModSounds.GORE_CRUNCH.get(), 1.8f, 1 - 0.1f * i);
+            Blood.burst(level, low, new Vec3(0, 0.22 + 0.08 * i, 0), 14 + 14 * i, Blood.Kind.RED);
+            if (lead != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(lead, new com.halcyon.network.GorePayload(0.12f + 0.1f * i));
+        }
+        if (t == Showing.HITS[2] || lead == null && t == kind.falls) sound(getEyePosition(), ModSounds.MOLT_DEATH.get(), 5, getVoicePitch());
+        if (t == kind.falls + 34) {
+            Vec3 at = local(0, 0.2, 0.9 * k);
+            sound(at, ModSounds.MOLT_SLAM.get(), 4, 0.8f);
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(at).below())), at.x, at.y, at.z, 80, 0.5 * k, 0.1, 0.5 * k, 0.15);
+            Blood.burst(level, at, new Vec3(0, 0.2, 0), 40, Blood.Kind.RED);
         }
     }
 
@@ -496,6 +567,7 @@ public class Molt extends Walker {
     public void die(DamageSource source) {
         super.die(source);
         if (level() instanceof ServerLevel) for (Husk h : husks()) if (h.isAlive()) h.kill();
+        if (stage() == 3) Showing.finish(Showing.Kind.MOLT_ENDS, this, source, getDeathSound());
         Halcyon.LOGGER.info("CHECK molt dead at stage {}", stage());
     }
 
