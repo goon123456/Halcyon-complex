@@ -213,7 +213,6 @@ make("airdrop_land", -6)(lambda: mix(lp(src("wood_hit_04", .42), 1200), at(.004,
 for i, (n, t) in enumerate((("wood_squeak_01", "big_1299"), ("wood_squeak_02", "big_1299"), ("wood_squeak_01", "big_1301"))):
     make(f"airdrop_pry{i + 1}", -14)(lambda i=i, n=n, t=t: mix(src(n, .62 + .12 * i) * .9, at(.05, src("metal_interaction2", .6 + .06 * i) * .35), at(.22, src(t, .55 + .1 * i, a=.05 + .5 * i, b=.7 + .5 * i) * .4)))
 make("airdrop_lid", -8)(lambda: mix(src("big_1299", .5, b=.8), src("wood_hit_06", .55) * .8, at(.05, src("wood_squeak_02", .8) * .5), at(.55, mix(lp(src("wood_hit_08", .5), 1800), die(src("metal_slam_01", .7), .25) * .3)), at(.78, src("wood_hit_03", .7) * .4)))
-for i in range(3): make(f"airdrop_knock{i + 1}", -13)(lambda i=i: mix(lp(src(WOOD[i], .5 + .05 * i), 850), at(.02, lp(src(SLIME[i], .6), 1500) * .4), *([at(.24, lp(src(WOOD[i + 1], .52), 700) * .7)] if i else [])))
 for i in range(2): make(f"airdrop_take{i + 1}", -18)(lambda i=i: mix(src(("cloth", "armor-light")[i], .95), at(.05, src("wood_hit_03", .9) * .2)))
 
 

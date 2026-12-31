@@ -3128,14 +3128,6 @@
       "halcyon:airdrop_lid"
     ]
   },
-  "airdrop.knock": {
-    "subtitle": "subtitles.halcyon.airdrop.knock",
-    "sounds": [
-      "halcyon:airdrop_knock1",
-      "halcyon:airdrop_knock2",
-      "halcyon:airdrop_knock3"
-    ]
-  },
   "airdrop.take": {
     "subtitle": "subtitles.halcyon.airdrop.take",
     "sounds": [

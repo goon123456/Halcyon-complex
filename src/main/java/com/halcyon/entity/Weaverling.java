@@ -138,6 +138,7 @@ public class Weaverling extends Prowler {
         w.setYBodyRot(w.getYRot());
         w.setYHeadRot(w.getYRot());
         w.setDeltaMovement(going);
+        w.leash.born(50 + level.random.nextInt(40));
         level.addFreshEntity(w);
         return w;
     }
@@ -186,6 +187,7 @@ public class Weaverling extends Prowler {
         setInvisible(false);
         setInvulnerable(false);
         setSilent(false);
+        leash.born(60);
     }
 
     static void burst(ServerLevel level, Vec3 at, float yaw, int count) {

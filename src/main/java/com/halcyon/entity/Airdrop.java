@@ -1,7 +1,6 @@
 package com.halcyon.entity;
 
 import com.halcyon.Halcyon;
-import com.halcyon.blood.Blood;
 import com.halcyon.facility.Airdrops;
 import com.halcyon.hunt.Noise;
 import com.halcyon.registry.ModSounds;
@@ -30,13 +29,11 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A crate that somebody still sends. It comes down under a parachute, smokes so that it can be found, and has to be pried open, which takes
- * a while and can be heard. What is in it lies in it, and is taken out one thing at a time. Now and then something got into it first: those
- * bleed at the lid and knock. facility/Airdrops says when and where, client/AirdropRenderer draws it.
+ * a while and can be heard. What is in it lies in it, and is taken out one thing at a time. facility/Airdrops says when and where, client/AirdropRenderer draws it.
  */
 public class Airdrop extends Entity {
     public enum State { FALL, DOWN, OPEN }
 
-    public static final byte EVENT_KNOCK = 70;
     /** Ticks until the parachute is out, how fast it sinks under it, and how much of the lid one pull is. */
     public static final int CHUTE = 24;
     private static final double SINK = 0.17, PULL = 1 / 17.0;
@@ -45,7 +42,6 @@ public class Airdrop extends Entity {
     public static final int ACROSS = 5, ROOM = 15;
 
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Airdrop.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> WET = SynchedEntityData.defineId(Airdrop.class, EntityDataSerializers.BOOLEAN);
     /** Whether the lid came off to the front, away from whoever stood behind it. */
     private static final EntityDataAccessor<Boolean> FRONT = SynchedEntityData.defineId(Airdrop.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> PRIED = SynchedEntityData.defineId(Airdrop.class, EntityDataSerializers.FLOAT);
@@ -53,12 +49,12 @@ public class Airdrop extends Entity {
     private static final EntityDataAccessor<Long> BORN = SynchedEntityData.defineId(Airdrop.class, EntityDataSerializers.LONG), SMOKE = SynchedEntityData.defineId(Airdrop.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<CompoundTag> HELD = SynchedEntityData.defineId(Airdrop.class, EntityDataSerializers.COMPOUND_TAG);
 
-    private int pulled = -100, creaked = -100, nextKnock = 40;
+    private int pulled = -100, creaked = -100;
     private long emptied;
     private List<ItemStack> held;
 
-    /** Only used on the client: ticks since it came down, since the lid came off and since it last knocked, and which way the parachute fell. */
-    public int downAge = 1000, openAge = 1000, knockAge = 1000;
+    /** Only used on the client: ticks since it came down and since the lid came off, and which way the parachute fell. */
+    public int downAge = 1000, openAge = 1000;
     public float chuteWay = Float.NaN;
 
     public Airdrop(EntityType<? extends Airdrop> type, Level level) {
@@ -67,12 +63,10 @@ public class Airdrop extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(STATE, 0).define(WET, false).define(FRONT, false).define(PRIED, 0f).define(BORN, 0L).define(SMOKE, 0L).define(HELD, new CompoundTag());
+        builder.define(STATE, 0).define(FRONT, false).define(PRIED, 0f).define(BORN, 0L).define(SMOKE, 0L).define(HELD, new CompoundTag());
     }
 
     public State state() { return State.values()[entityData.get(STATE)]; }
-    public boolean wet() { return entityData.get(WET); }
-    public void wet(boolean wet) { entityData.set(WET, wet); }
     public boolean front() { return entityData.get(FRONT); }
     public float pried() { return entityData.get(PRIED); }
     public void born(long time) { entityData.set(BORN, time); }
@@ -137,7 +131,6 @@ public class Airdrop extends Entity {
         if (level().isClientSide) {
             downAge++;
             openAge++;
-            knockAge++;
         }
         Vec3 v = getDeltaMovement();
         double y;
@@ -160,11 +153,6 @@ public class Airdrop extends Entity {
             }
             case DOWN -> {
                 if (pried() > 0 && tickCount - pulled > 12) entityData.set(PRIED, Math.max(0, pried() - 0.02f)); // it springs back
-                if (wet() && --nextKnock <= 0) {
-                    nextKnock = 50 + random.nextInt(130);
-                    playSound(ModSounds.AIRDROP_KNOCK.get(), 1.1f, 0.85f + random.nextFloat() * 0.25f);
-                    level.broadcastEntityEvent(this, EVENT_KNOCK);
-                }
                 if (age() > STAYS && level.getNearestPlayer(this, 64) == null) discard();
             }
             case OPEN -> {
@@ -180,8 +168,7 @@ public class Airdrop extends Entity {
         else playSound(ModSounds.AIRDROP_LAND.get(), 5, 0.95f + random.nextFloat() * 0.1f);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(-0.1, 0.2, -0.1))) e.hurt(damageSources().fallingBlock(this), 14);
         Noise.emit(level, position(), 64, null);
-        Airdrops.landed(level, this);
-        if (Halcyon.CHECKING) Halcyon.LOGGER.info("AIRDROP down at {} after {} ticks, wet {}", blockPosition().toShortString(), age(), wet());
+        if (Halcyon.CHECKING) Halcyon.LOGGER.info("AIRDROP down at {} after {} ticks", blockPosition().toShortString(), age());
     }
 
     // ------------------------------------------------------------------ hands
@@ -220,15 +207,6 @@ public class Airdrop extends Entity {
         playSound(ModSounds.AIRDROP_LID.get(), 1.4f, 1);
         Noise.emit(level, position(), 28, player);
         if (Halcyon.CHECKING) Halcyon.LOGGER.info("AIRDROP open, {} things: {}", all.size(), all.stream().map(s -> s.getCount() + " " + s.getHoverName().getString()).toList());
-        if (!wet()) return;
-        Vec3 in = position().add(0, 0.8, 0);
-        Blood.burst(level, in, new Vec3(0, 1, 0), 16, Blood.Kind.RED);
-        playSound(ModSounds.HOST_BURST.get(), 1.4f, 0.95f);
-        Vec3 to = player.position().subtract(position()).multiply(1, 0, 1).normalize();
-        for (int n = 2 + random.nextInt(2), i = 0; i < n && Crawler.room(level, in); i++) { // over the side that nobody stands at, and round it
-            Vec3 way = to.yRot((float) ((i + 1.0) / (n + 1) * Math.PI * 1.4 + Math.PI * 0.3));
-            Crawler.hatch(level, position().add(way.x * 0.9, 1.05, way.z * 0.9), Walker.yaw(way), way.scale(0.22).add(0, 0.25, 0));
-        }
     }
 
     private void take(Player player) {
@@ -241,12 +219,6 @@ public class Airdrop extends Entity {
         if (Halcyon.CHECKING) Halcyon.LOGGER.info("AIRDROP took {} {}", stack.getCount(), stack.getHoverName().getString());
         if (!player.getInventory().add(stack) || !stack.isEmpty()) player.drop(stack, false);
         if (all.stream().allMatch(ItemStack::isEmpty)) emptied = level().getGameTime();
-    }
-
-    @Override
-    public void handleEntityEvent(byte id) {
-        if (id == EVENT_KNOCK) knockAge = 0;
-        else super.handleEntityEvent(id);
     }
 
     // ------------------------------------------------------------------ what it is to everything else
@@ -268,7 +240,6 @@ public class Airdrop extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("State", state().ordinal());
-        tag.putBoolean("Wet", wet());
         tag.putBoolean("Front", front());
         tag.putLong("Born", entityData.get(BORN));
         tag.putLong("Smoke", entityData.get(SMOKE));
@@ -279,7 +250,6 @@ public class Airdrop extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         entityData.set(STATE, Mth.clamp(tag.getInt("State"), 0, 2));
-        wet(tag.getBoolean("Wet"));
         entityData.set(FRONT, tag.getBoolean("Front"));
         born(tag.contains("Born") ? tag.getLong("Born") : level().getGameTime());
         entityData.set(SMOKE, tag.getLong("Smoke"));

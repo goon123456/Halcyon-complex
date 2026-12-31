@@ -1,0 +1,31 @@
+# Above ground: what somebody carries out in their body dies there, and nothing of ours turns up at night by itself.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamemode survival @s
+time set 18000
+kill @e[type=!player]
+wait 40
+summon halcyon:weaverling ~ ~ ~8
+wait 10
+execute if entity @e[type=halcyon:weaverling] run say PASS one that somebody puts outside stays
+kill @e[type=!player]
+effect clear @s
+halcyon turn
+wait 15
+execute if entity @e[type=halcyon:outgrowth] run say PASS it comes out of them
+wait 420
+execute unless entity @e[type=halcyon:outgrowth,nbt={DeathTime:0s}] run say PASS and does not live long out there
+gamemode survival @s
+effect give @s resistance 1000 4 true
+execute in minecraft:overworld run spreadplayers ~900 ~900 0 5 false @s
+wait 60
+gamerule doMobSpawning true
+tick sprint 6000
+wait 40
+execute if entity @e[type=zombie] run say PASS ordinary monsters still come
+execute unless entity @e[type=halcyon:inkhound] unless entity @e[type=halcyon:guise] unless entity @e[type=halcyon:echo] unless entity @e[type=halcyon:seeper] unless entity @e[type=halcyon:viper] unless entity @e[type=halcyon:rosemaw] unless entity @e[type=halcyon:nocturnal] unless entity @e[type=halcyon:likeness] unless entity @e[type=halcyon:anaconda] unless entity @e[type=halcyon:glutton] unless entity @e[type=halcyon:weaverling] unless entity @e[type=halcyon:outgrowth] unless entity @e[type=halcyon:crawler] run say PASS none of ours does
+quit

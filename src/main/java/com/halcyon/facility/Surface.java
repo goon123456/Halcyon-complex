@@ -857,6 +857,7 @@ public final class Surface {
         Site site = near[0];
         if (site == null) return 0;
         if (name.equals("chase")) return Chase.start(player, site);
+        if (name.equals("hold")) return Hold.start(player, site);
         Plan plan = site.plan();
         int[] room = PLACES.get(name.replace('_', ' '));
         BlockPos to = room != null ? new BlockPos(room[0], room[1], room[2]) : name.equals("console") ? new BlockPos(17, 0, 51) : name.equals("panel") ? new BlockPos(MID + 3, 1, LIFT.getZ() - 4) : name.equals("find") && which < plan.finds.size() ? plan.finds.get(which).at() : null;

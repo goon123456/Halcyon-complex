@@ -1,0 +1,18 @@
+# Nothing comes out of the building above ground, though its doors are gone: "HOLD part N: out for 0 ticks, after them for 0, held for 0", with everybody after them in part 0.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamemode survival @s
+time set 18000
+kill @e[type=!player]
+halcyon surface
+wait 300
+halcyon surface go foyer 0
+effect give @s resistance 1000 4 true
+wait 100
+halcyon surface go hold 0
+wait 1230
+quit

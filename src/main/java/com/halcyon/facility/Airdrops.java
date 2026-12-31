@@ -3,7 +3,6 @@ package com.halcyon.facility;
 import com.halcyon.Config;
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Airdrop;
-import com.halcyon.hunt.Noise;
 import com.halcyon.network.FlightPayload;
 import com.halcyon.registry.ModEntities;
 import java.util.ArrayList;
@@ -22,13 +21,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -42,16 +37,14 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Every couple of days a plane goes over somebody who is out in the ordinary world and lets go of a crate, near enough to see where it comes down. */
+/** Every couple of days a plane goes over somebody who is out in the ordinary world and lets go of a crate, near enough to see where it comes down. Nothing comes with it and nothing comes for it. */
 public final class Airdrops {
     /** How far off it comes down, how high the plane is above that, how fast it goes and from how far away it comes. */
     private static final int NEAR = 44, FAR = 92, HIGH = 72;
     public static final float SPEED = 2.4f, COMES = 340;
-    /** How often something got into the crate first, and how often at night something else is on its way to one. */
-    private static final float WET = 0.2f, COMPANY = 0.5f;
     private static final TicketType<ChunkPos> FALLS = TicketType.create("halcyon_airdrop", Comparator.comparingLong(ChunkPos::toLong), 100);
 
-    private record Due(ServerLevel level, long time, Vec3 from, boolean wet) {}
+    private record Due(ServerLevel level, long time, Vec3 from) {}
     private static final List<Due> DUE = new ArrayList<>();
 
     private Airdrops() {}
@@ -63,7 +56,7 @@ public final class Airdrops {
     public static void onTick(ServerTickEvent.Post event) {
         for (Due due : List.copyOf(DUE)) if (due.level.getGameTime() >= due.time) {
             DUE.remove(due);
-            release(due.level, due.from, due.wet);
+            release(due.level, due.from);
         }
         double days = Config.AIRDROP_DAYS.get();
         ServerLevel level = event.getServer().overworld();
@@ -81,7 +74,7 @@ public final class Airdrops {
             return;
         }
         clock.left = (int) Math.max(60, days * 1200 * Mth.nextDouble(level.random, 0.6, 1.4));
-        send(level, at, level.random.nextFloat() < WET);
+        send(level, at);
     }
 
     /** Open ground that nobody made, or open water where there is none. Null if this time there was nothing. */
@@ -110,20 +103,19 @@ public final class Airdrops {
     }
 
     /** The plane is heard first. It lets go of the crate when it is over the place. */
-    public static void send(ServerLevel level, BlockPos at, boolean wet) {
+    public static void send(ServerLevel level, BlockPos at) {
         Vec3 from = new Vec3(at.getX() + 0.5, Math.min(at.getY() + HIGH, level.getMaxBuildHeight() - 2), at.getZ() + 0.5);
         long now = level.getGameTime();
         PacketDistributor.sendToPlayersInDimension(level, new FlightPayload(from.add(0, 3, 0), level.random.nextFloat() * 360, now));
-        DUE.add(new Due(level, now + (long) (COMES / SPEED), from, wet));
+        DUE.add(new Due(level, now + (long) (COMES / SPEED), from));
         if (Halcyon.CHECKING) Halcyon.LOGGER.info("AIRDROP on its way to {}", at.toShortString());
     }
 
-    public static Airdrop release(ServerLevel level, Vec3 from, boolean wet) {
+    public static Airdrop release(ServerLevel level, Vec3 from) {
         keep(level, new ChunkPos(BlockPos.containing(from)));
         Airdrop drop = new Airdrop(ModEntities.AIRDROP.get(), level);
         drop.moveTo(from.x, from.y, from.z, level.random.nextFloat() * 360, 0);
         drop.born(level.getGameTime());
-        drop.wet(wet);
         level.addFreshEntity(drop);
         return drop;
     }
@@ -131,18 +123,6 @@ public final class Airdrops {
     /** It goes on falling when whoever it was for has walked away. */
     public static void keep(ServerLevel level, ChunkPos chunk) {
         level.getChunkSource().addRegionTicket(FALLS, chunk, 3, chunk);
-    }
-
-    /** Everything heard it. At night there may be something that had nothing else to do. */
-    public static void landed(ServerLevel level, Airdrop drop) {
-        if (!level.isNight() || level.getDifficulty() == Difficulty.PEACEFUL || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || level.random.nextFloat() > COMPANY) return;
-        for (int i = 0; i < 6; i++) {
-            BlockPos at = spot(level, drop.blockPosition(), 26, 40, true);
-            if (at == null || level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), 26, false) != null) continue;
-            Mob mob = ModEntities.INKHOUND.get().spawn(level, at, MobSpawnType.EVENT);
-            if (mob != null) Noise.tell(mob, drop.position(), 1, null);
-            return;
-        }
     }
 
     // ---- what is in it: the table annex/airdrop, and trade/Gear puts the guns and the armour to it
