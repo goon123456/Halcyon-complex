@@ -191,6 +191,20 @@ make("flare_land2", -20)(lambda: room(mix(lp(src("wood_hit_08", 1.25), 5000), sr
 make("flare_out", -15)(lambda: burning(1.3, .5) * np.exp(-3.2 * np.arange(int(1.3 * R)) / R))
 
 
+# ---- the Hollow: cloth, dragged slowly, and wet where it has hold of somebody
+for i, q in enumerate((1, .9, 1.12)):
+    make(f"hollow_creep{i + 1}", -21)(lambda i=i, q=q: room(mix(hp(ease(src("cloth-heavy", .42 * q), .12, .3), 250), at(.18, hp(ease(src("cloth", .5 * q), .08, .2), 400) * .6), at(.3 + .06 * i, lp(src("Fantozzi-StoneL2", .4 * q), 2600) * .16)), .2, .6))
+for i, q in enumerate((.30, .26)):
+    make(f"hollow_breath{i + 1}", -21)(lambda q=q: room(mix(lp(ease(src("cloth", q), .35, .5), 1300), at(.9, lp(ease(src("cloth", q * .85)[::-1].copy(), .4, .5), 900) * .8)), .4, 1.1))
+for i, q in enumerate((1, .88)):
+    make(f"hollow_grab{i + 1}", -11)(lambda i=i, q=q: room(mix(src("cloth-heavy", 1.15 * q), src(("slime4", "slime7")[i], .8 * q) * .7, at(.05, lp(src("wood_hit_04", .7 * q), 900) * .7), at(.12, src("slime1", .65 * q) * .4)), .15, .5))
+for i, n in enumerate(("slime2", "slime10", "slime1")):
+    make(f"hollow_cut{i + 1}", -13)(lambda i=i, n=n: room(mix(hp(src("cloth", 1.5 + .15 * i), 500), hp(src("cloth-heavy", 2 + .2 * i), 700) * .7, at(.04, src(n, 1.1) * .55)), .12, .4))
+for i, q in enumerate((1, 1.15)):
+    make(f"hollow_hurt{i + 1}", -13)(lambda i=i, q=q: room(mix(src("cloth-heavy", 1.35 * q), at(.03, src(("slime7", "slime2")[i], 1.2) * .5)), .15, .5))
+make("hollow_death1", -11)(lambda: room(mix(src("cloth-heavy", .75), at(.1, src("slime10", .55) * .8), at(.4, src("cloth", .5) * .8), at(.55, lp(src("slime4", .5), 1800) * .8), at(1.0, lp(ease(src("cloth", .28), .2, .6), 1200) * .7)), .25, .9))
+
+
 def write(item):
     name, (g, loud) = item
     x = hp(g(), 28)
