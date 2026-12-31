@@ -1,0 +1,77 @@
+# The klaxons that lead back to the lift: hung on every floor, sounding one after the other from the player towards the lift, and only on that way.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+fill -4 200 -2 4 204 -2 halcyon:annex_concrete
+fill -4 204 -1 4 204 1 halcyon:annex_concrete
+setblock -2 202 -1 halcyon:klaxon[face=wall,facing=south,lit=true]
+setblock 0 202 -1 halcyon:klaxon[face=wall,facing=south]
+setblock 2 203 -1 halcyon:klaxon[face=ceiling,facing=south,lit=true]
+time set 6000
+tp @s 0.5 200 3.5 180 -15
+wait 40
+shot klaxon_blocks
+fill -4 200 -2 4 204 1 air
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+halcyon annex power
+wait 20
+tp @s 8.5 100 3.5 0 -10
+wait 20
+halcyon annex klaxons 120
+wait 15
+shot klaxon_lift_1
+wait 10
+shot klaxon_lift_2
+wait 10
+shot klaxon_lift_3
+wait 8
+shot klaxon_lift_4
+wait 8
+shot klaxon_lift_5
+halcyon annex go halls 3
+wait 140
+shot klaxon_hall_1
+wait 7
+shot klaxon_hall_2
+wait 7
+shot klaxon_hall_3
+wait 7
+shot klaxon_hall_4
+wait 7
+shot klaxon_hall_5
+tp @s -21.5 100 8.5 -90 -5
+wait 40
+shot klaxon_way_1
+wait 6
+shot klaxon_way_2
+wait 6
+shot klaxon_way_3
+wait 6
+shot klaxon_way_4
+wait 6
+shot klaxon_way_5
+wait 6
+shot klaxon_way_6
+wait 6
+shot klaxon_way_7
+wait 6
+shot klaxon_way_8
+wait 6
+halcyon annex go reactor 0
+wait 200
+halcyon annex klaxons 60
+wait 30
+log
+shot klaxon_room
+halcyon annex klaxons test 3
+wait 100
+quit

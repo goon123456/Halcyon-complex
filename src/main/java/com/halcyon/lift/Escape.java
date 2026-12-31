@@ -26,7 +26,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class Escape {
     /** The two scenes, in ticks, the same as in client/Daylight.java. */
-    public static final int FREE = 240, CARRIER = 380;
+    public static final int FREE = 130, CARRIER = 390;
     /** Whoever never goes outside sees it all the same. */
     private static final int LONGEST = 20 * 60 * 2;
     private static final String KEY = "halcyon:escaped";
