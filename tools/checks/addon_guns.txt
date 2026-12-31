@@ -1,0 +1,32 @@
+# Guns of other packs, which nothing in the mod names. Put any gun packs in run-shots/tacz (folders or zips). GUN in the log lists every gun, what it counts as, how strong it is,
+# how much of that our creatures feel, its price and its rounds; none may say EMPTY. LOOT is what whole undergrounds hold.
+# The pictures show guns of four packs in the hands of somebody who has just been given them.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+weather clear
+time set 6000
+halcyon guns
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 210 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+effect give @s resistance 1000 4 true
+gamemode survival @s
+wait 40
+gun elitex:ray_gun_mk2
+wait 60
+shot ad_ray
+gun fzbe:kord_unlim
+wait 60
+shot ad_kord
+gun tacz_fallout:laser_rifle
+wait 60
+shot ad_laser
+gun pb2guns:shotgun_c01s
+wait 60
+shot ad_pb2
+halcyon annex loot 2
+wait 300
+quit
