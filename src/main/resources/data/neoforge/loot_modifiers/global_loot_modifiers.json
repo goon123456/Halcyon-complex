@@ -1,6 +1,7 @@
 {
   "replace": false,
   "entries": [
-    "halcyon:scrap"
+    "halcyon:scrap",
+    "halcyon:gear"
   ]
 }

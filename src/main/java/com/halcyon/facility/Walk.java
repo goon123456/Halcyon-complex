@@ -213,6 +213,46 @@ public final class Walk {
         return wrong;
     }
 
+    /** For a check: opens every box of so many layouts and writes down what a floor has in it. The rounds are worth the damage they do from the weakest gun that takes them. */
+    public static int loot(net.minecraft.server.level.ServerPlayer player, int layouts) {
+        var server = player.server;
+        java.util.Map<String, Float> damage = new java.util.HashMap<>(); // the weakest gun of each calibre
+        com.tacz.guns.api.TimelessAPI.getAllCommonGunIndex().forEach(e -> damage.merge("" + e.getValue().getGunData().getAmmoId(), e.getValue().getBulletData().getDamageAmount(), Math::min));
+        java.util.Set<String> seen = new java.util.TreeSet<>();
+        double[][] n = new double[Underground.FLOORS][9];
+        for (int i = 0; i < layouts; i++) for (var e : new Underground(i * 7919L + 13).things.data.long2ObjectEntrySet()) {
+            BlockPos at = BlockPos.of(e.getLongKey());
+            String table = e.getValue().getString("LootTable");
+            if (!e.getValue().getString("id").equals("halcyon:storage")) continue;
+            int floor = Math.clamp(Math.round((Underground.HEIGHTS[0] - at.getY()) / 40f), 0, Underground.FLOORS - 1);
+            n[floor][0]++;
+            if (table.isEmpty()) continue;
+            net.minecraft.server.level.ServerLevel level = server.getLevel(com.halcyon.lift.Lift.floor(floor));
+            var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level).withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, new Annex.Place(level, 0, 0, floor).real(at).getCenter())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, player).create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.ResourceLocation.parse(table));
+            var rolled = server.reloadableRegistries().getLootTable(key).getRandomItems(params, e.getValue().getLong("LootTableSeed"));
+            if (rolled.isEmpty()) n[floor][8]++;
+            for (net.minecraft.world.item.ItemStack s : rolled) {
+                String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
+                if (com.tacz.guns.api.item.IGun.getIGunOrNull(s) instanceof com.tacz.guns.api.item.IGun gun) { n[floor][1]++; seen.add("gun " + gun.getGunId(s)); }
+                else if (com.tacz.guns.api.item.IAmmo.getIAmmoOrNull(s) instanceof com.tacz.guns.api.item.IAmmo ammo) { n[floor][2] += s.getCount(); n[floor][3] += s.getCount() * damage.getOrDefault("" + ammo.getAmmoId(s), 0f); seen.add("ammo " + ammo.getAmmoId(s)); }
+                else if (id.startsWith("tacz:")) n[floor][4]++;
+                else if (id.contains("fracturepoint") || s.getItem() instanceof net.minecraft.world.item.ArmorItem) { n[floor][5]++; seen.add(id); }
+                else if (s.has(net.minecraft.core.component.DataComponents.FOOD)) n[floor][6] += s.getCount();
+                else if (s.is(com.halcyon.registry.ModItems.SOLVENT) || s.is(com.halcyon.registry.ModItems.CURE) || s.is(com.halcyon.registry.ModItems.TRAUMA_KIT)) n[floor][7]++;
+                else seen.add(id);
+            }
+        }
+        for (int f = 0; f < n.length; f++) {
+            for (int k = 0; k < 9; k++) n[f][k] /= layouts;
+            Halcyon.LOGGER.info("LOOT {} {}", String.format("%2d %-14s", f + 1, Theme.of(f).name), String.format("boxes %.0f guns %.1f rounds %.0f worth %.0f parts %.1f gear %.1f food %.0f medicine %.1f empty %.0f", n[f][0], n[f][1], n[f][2], n[f][3], n[f][4], n[f][5], n[f][6], n[f][7], n[f][8]));
+        }
+        Halcyon.LOGGER.info("LOOT kinds {}: {}", seen.size(), seen);
+        Halcyon.LOGGER.info("LOOT names that are not there: {}", com.halcyon.trade.Gear.missing());
+        return 1;
+    }
+
     public static int test(int layouts) {
         TreeMap<String, int[]> parts = new TreeMap<>();
         List<String> wrong = IntStream.range(0, layouts).parallel().boxed().flatMap(i -> {

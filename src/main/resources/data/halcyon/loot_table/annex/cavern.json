@@ -6,32 +6,6 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.07
-        }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "halcyon:flare",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:random_chance",
           "chance": 0.3
         }
       ],
@@ -149,7 +123,22 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:torch",
-          "weight": 2,
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 5
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "weight": 1,
           "functions": [
             {
               "function": "minecraft:set_count",
@@ -160,6 +149,46 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:coal",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lead",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:name_tag",
+          "weight": 1
         }
       ]
     },
@@ -168,7 +197,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.12
+          "chance": 0.18
         }
       ],
       "entries": [
@@ -251,6 +280,76 @@
           "type": "minecraft:item",
           "name": "minecraft:honey_bottle",
           "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cooked_beef",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cooked_chicken",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:mushroom_stew",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:pumpkin_pie",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_carrot",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:milk_bucket",
+          "weight": 1
         }
       ]
     },
@@ -259,253 +358,125 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.2
-        }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "tacz:ammo",
-          "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 10,
-                "max": 24
-              }
-            },
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AmmoId:\"tacz:556x45\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:ammo",
-          "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 10,
-                "max": 24
-              }
-            },
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AmmoId:\"tacz:762x39\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:ammo",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 5,
-                "max": 12
-              }
-            },
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AmmoId:\"tacz:308\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:ammo",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 4,
-                "max": 8
-              }
-            },
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AmmoId:\"tacz:12g\"}"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:random_chance",
-          "chance": 0.12
-        }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:sight_552\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:sight_t1\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:sight_exp3\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:grip_magpul_afg\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:grip_cobra\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:laser_compact\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:light_extended_mag_1\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:extended_mag_1\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:muzzle_silencer_knight_qd\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:scope_acog_ta31\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:muzzle_brake_cyclone_d2\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:attachment",
-          "weight": 1,
-          "functions": [
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AttachmentId:\"tacz:stock_moe\"}"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:random_chance",
-          "chance": 0.08
+          "chance": 0.13
         }
       ],
       "entries": [
         {
           "type": "minecraft:item",
           "name": "halcyon:solvent",
-          "weight": 3
+          "weight": 5
         },
         {
           "type": "minecraft:item",
           "name": "halcyon:trauma_kit",
-          "weight": 1
+          "weight": 3
         },
         {
           "type": "minecraft:item",
           "name": "halcyon:cure",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:milk_bucket",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.03
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:pipe_wrench",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:dive_knife",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_axe",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:crossbow",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_sword",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:pole_spear",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.11
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:flare",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:flashlight",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:radio",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lantern",
           "weight": 1
         }
       ]
@@ -523,74 +494,6 @@
           "type": "minecraft:item",
           "name": "halcyon:fuse",
           "weight": 1
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:random_chance",
-          "chance": 0.1
-        }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "tacz:ammo",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 8,
-                "max": 18
-              }
-            },
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AmmoId:\"tacz:9mm\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:ammo",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 3,
-                "max": 7
-              }
-            },
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AmmoId:\"tacz:12g\"}"
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "tacz:ammo",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 6,
-                "max": 16
-              }
-            },
-            {
-              "function": "minecraft:set_custom_data",
-              "tag": "{AmmoId:\"tacz:556x45\"}"
-            }
-          ]
         }
       ]
     }

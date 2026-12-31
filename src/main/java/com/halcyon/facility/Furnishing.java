@@ -48,6 +48,9 @@ final class Furnishing {
     /** Lit whatever happens: they have a battery. */
     private static final Set<String> OWN_POWER = Set.of("safe_room", "shelter");
 
+    /** Rooms whose boxes hold what such a room would, on whatever floor: guns, medicine, food. */
+    private static final Map<String, String> ROOMS = Map.of("guardroom", "guard", "security", "guard", "medbay", "medical", "ward", "medical", "pharmacy", "medical", "kitchen", "food", "pantry", "food", "cafeteria", "food", "coldstore", "food");
+
     record Box(BlockPos at, BlockPos local, Floor.Piece piece) {}
     record Find(String item, BlockPos at, int floor, String room) {}
 
@@ -147,7 +150,7 @@ final class Furnishing {
             for (Box box : here) {
                 CompoundTag t = new CompoundTag();
                 t.putString("id", "halcyon:storage");
-                t.putString("LootTable", "halcyon:annex/" + (box.piece().room() != null && (box.piece().room().kind == Floor.Kind.SHUT || box.piece().room().kind == Floor.Kind.HIDDEN) ? "vault_" : "") + Theme.of(i).table);
+                t.putString("LootTable", "halcyon:annex/" + (box.piece().room() != null && (box.piece().room().kind == Floor.Kind.SHUT || box.piece().room().kind == Floor.Kind.HIDDEN) ? "vault_" + Theme.of(i).table : ROOMS.getOrDefault(box.piece().name(), Theme.of(i).table)));
                 t.putLong("LootTableSeed", random.nextLong() | 1);
                 data.put(box.at().asLong(), t);
             }
