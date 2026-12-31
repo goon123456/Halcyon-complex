@@ -360,6 +360,57 @@ public final class Lifts extends SavedData {
         }
     }
 
+    /**
+     * Throws away what is left on the disk of layouts that no lift leads to any more, so that a world does not grow by one underground a week.
+     * Only in the dimensions of the floors, only whole region files that lie in an older layout of a lift there is, and only as the server
+     * starts, before any of them is open. Whoever went to sleep in one is still brought up: the place is made again under them for that moment.
+     */
+    public static void onStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+        clean(event.getServer());
+    }
+
+    /** @return how many files went */
+    public static int clean(MinecraftServer server) {
+        Lifts lifts = get(server);
+        java.nio.file.Path root = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT);
+        long freed = 0;
+        int files = 0;
+        for (int floor = 0; floor < 32; floor++) {
+            java.nio.file.Path world = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(Lift.floor(floor), root);
+            for (String kind : new String[] {"region", "entities", "poi"}) {
+                java.nio.file.Path dir = world.resolve(kind);
+                if (!java.nio.file.Files.isDirectory(dir)) continue;
+                try (var all = java.nio.file.Files.newDirectoryStream(dir, "r.*.*.mca")) {
+                    for (java.nio.file.Path file : all) {
+                        String[] parts = file.getFileName().toString().split("\\.");
+                        if (parts.length != 4) continue;
+                        int id, epoch;
+                        try {
+                            id = Underground.id(Integer.parseInt(parts[1]) * 512 + 256); // a region lies in one layout: both are spaced by whole regions
+                            epoch = Underground.epoch(Integer.parseInt(parts[2]) * 512 + 256);
+                        } catch (NumberFormatException e) {
+                            continue;
+                        }
+                        int now = lifts.epoch(id);
+                        if (now < 0 || epoch >= now) continue; // nobody's, or the one that stands
+                        try {
+                            long size = java.nio.file.Files.size(file);
+                            java.nio.file.Files.delete(file);
+                            freed += size;
+                            files++;
+                        } catch (java.io.IOException e) { // in use: the next start takes it
+                        }
+                    }
+                } catch (java.io.IOException e) {
+                    Halcyon.LOGGER.warn("Could not clear old layouts out of {}", dir, e);
+                }
+            }
+        }
+        com.halcyon.facility.Annex.prune(server, lifts::epoch);
+        if (files > 0) Halcyon.LOGGER.info("Cleared {} files of old layouts, {} MB", files, freed / 1_000_000);
+        return files;
+    }
+
     public static void onTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         Lifts lifts = get(server);
