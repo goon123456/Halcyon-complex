@@ -39,7 +39,7 @@ public final class Ruin {
     static final int CORE = Underground.FLOORS - 1;
     /** Blocks a second that people make on the way, counted along the corridors, and what they get on top of it. */
     private static final float PACE = 3.6f;
-    private static final int SPARE = 75;
+    private static final int SPARE = 45;
     /** The real way is longer than the straight lines it is taken for, most of all through the caves of the Core. */
     private static final float WINDING = 1.35f;
 
@@ -232,6 +232,11 @@ public final class Ruin {
         FALLING.add(new Piece(piece, roof));
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, roof), p.getX() + .5, p.getY() - .1, p.getZ() + .5, 24, .5, .1, .5, .05);
         return true;
+    }
+
+    /** A piece of whatever is over this place, for lift/Rush.java. */
+    public static void fall(ServerLevel level, BlockPos under) {
+        drop(level, under, level.random);
     }
 
     /** They end in dust. */

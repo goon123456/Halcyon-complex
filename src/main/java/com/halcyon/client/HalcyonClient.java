@@ -110,6 +110,9 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.QUARTERMASTER.get(), QuartermasterRenderer::new));
         modBus.addListener(Lump::onLayers);
         modBus.addListener(DivingGear::onLayers);
+        modBus.addListener(TurningView::onLayers);
+        NeoForge.EVENT_BUS.addListener(TurningView::onTick);
+        RushView.register();
         modBus.addListener(DivingGear::onModels);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.BANG_STICK.get(), Halcyon.id("loaded"), (stack, level, by, seed) -> com.halcyon.dive.BangStickItem.loaded(stack) ? 1 : 0)));
         ArmRenderer.register(modBus);
@@ -177,6 +180,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Pressed::onCamera);
         NeoForge.EVENT_BUS.addListener(Pressed::onFov);
         NeoForge.EVENT_BUS.addListener(Pressed::onScreen);
+        NeoForge.EVENT_BUS.addListener(LiftRide::onStage);
         NeoForge.EVENT_BUS.addListener(Daylight::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Daylight::onInput);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Daylight::onUse);
