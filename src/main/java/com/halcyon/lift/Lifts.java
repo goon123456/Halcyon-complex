@@ -629,7 +629,10 @@ public final class Lifts extends SavedData {
                 shaft.go(Phase.WAITING);
             }
             case WAITING -> { // from here on "from" is the car they are now in
-                shaft.waiting.removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+                shaft.waiting.removeIf(id -> { // nobody waits in the dark for the dead, or for somebody who is somewhere else by now
+                    ServerPlayer who = server.getPlayerList().getPlayer(id);
+                    return who == null || !who.isAlive() || who.level() != from.level();
+                });
                 if (t < 8 || !shaft.waiting.isEmpty() && t < GIVE_UP) return;
                 tell(players(from), LiftPayload.Step.LIGHT);
                 Turning.hold(from, false);
