@@ -73,7 +73,8 @@ public final class Alive {
             float amount = Flesh.kind(place.floor()).amount();
             if (amount < HEALS) return;
             Meltdown melt = Ruin.melt(place);
-            if (melt != null && melt.running()) { // it has other things to die of, and nobody is to be kept from the lift
+            com.halcyon.lift.Purge purge = com.halcyon.lift.Lifts.get(server).purge(place.id());
+            if (melt != null && melt.running() || purge != null && purge.running()) { // it has other things to die of, and nobody is to be kept from the lift
                 scars(place).forEach(Scar::open);
                 return;
             }
