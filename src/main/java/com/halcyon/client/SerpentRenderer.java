@@ -43,6 +43,7 @@ public class SerpentRenderer<T extends Serpent> extends EntityRenderer<T> {
         int light = LastMoments.light(s, dim);
         SerpentAnimator animator = SerpentAnimator.of(s, mesh);
         animator.update(s, partial);
+        mesh.detail(stack.last().pose());
         mesh.skin(animator.pose, HERE, UPRIGHT); // already turned: the body lies where it lies
         animator.swell(mesh.skinned());
         SeeperRenderer.place(mesh.skinned(), stack.last().pose(), stack.last().normal());

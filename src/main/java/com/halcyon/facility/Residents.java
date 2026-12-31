@@ -163,7 +163,7 @@ final class Residents {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot.at), MobSpawnType.SPAWNER, null);
             if (zone instanceof Site) Ruin.toughen(zone, mob); // for those below see Meltdown.onJoin
             level.addFreshEntityWithPassengers(mob);
-            Halcyon.LOGGER.info("{} comes to {} at {}, {} blocks away", EntityType.getKey(type), zone.key(), spot.at, Math.round(near));
+            if (Halcyon.CHECKING) Halcyon.LOGGER.info("{} comes to {} at {}, {} blocks away", EntityType.getKey(type), zone.key(), spot.at, Math.round(near));
             return mob;
         }
         return null;

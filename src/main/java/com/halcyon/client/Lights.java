@@ -110,8 +110,16 @@ public final class Lights {
             FLASHES.clear();
             return;
         }
-        if (++age % 3 == 0) map(mc.level, mc.gameRenderer.getMainCamera().getPosition());
+        if (++age % 3 != 0) return;
+        Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+        boolean moved = Math.abs(eye.x - gx - W / 2.0) > 3 || Math.abs(eye.y - gy - H / 2.0) > 3 || Math.abs(eye.z - gz - W / 2.0) > 3;
+        if (!mapped || moved || of != mc.level || blocks != Changes.blocks() || racing != Daylight.racing() || age % 120 == 0) map(mc.level, eye);
     }
+
+    /** What it was when the map was made. */
+    private static ClientLevel of;
+    private static int blocks;
+    private static boolean racing;
 
     private static boolean on() {
         return ClientConfig.SPEC.isLoaded() && ClientConfig.LIGHTS.get();
@@ -134,6 +142,9 @@ public final class Lights {
 
     private static void map(ClientLevel level, Vec3 eye) {
         long start = System.nanoTime();
+        of = level;
+        blocks = Changes.blocks();
+        racing = Daylight.racing();
         int x0 = Mth.floor(eye.x) - W / 2, y0 = Mth.floor(eye.y) - H / 2, z0 = Mth.floor(eye.z) - W / 2;
         int[] next = new int[walls.length];
         List<Glow> seen = new ArrayList<>();

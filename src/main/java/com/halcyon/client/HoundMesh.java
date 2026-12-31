@@ -37,6 +37,15 @@ public final class HoundMesh {
     private final float[] weight;
     private final float[] skinned;
     private final Map<String, float[]> middles = new HashMap<>();
+    /** The same with fewer and fewer triangles, made in the background the first time it is far enough off to do with less. */
+    private volatile Coarser.Level[] coarser;
+    private boolean asked, chosen;
+    private Coarser.Level level;
+    /** The middle of it as it was made, how far it reaches from there, and how much skin it has. */
+    private float[] extent;
+    /** For the checks: -1 as it should be, or always this many times halved. */
+    static int forced = -1;
+    static long drawnTriangles, fullTriangles;
 
     private HoundMesh(ByteBuffer in) throws IOException {
         if (in.getInt() != 0x4C444D48) throw new IOException("not a creature file");
@@ -127,8 +136,75 @@ public final class HoundMesh {
         return new String(b, StandardCharsets.UTF_8);
     }
 
+    /**
+     * How many of its triangles are worth drawing where this puts it: as few as leave none of them bigger than a few pixels. Asked by itself in
+     * {@link #skin}, and by those who move the vertices afterwards, who call this before it.
+     */
+    void detail(Matrix4f view) {
+        chosen = true;
+        level = null;
+        Matrix4f lens = com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix();
+        if (lens.m33() != 0 || lens.m23() == 0) return; // on a screen, not in the world
+        if (extent == null) extent = extent();
+        float scale = (float) Math.cbrt(Math.abs(view.determinant3x3()));
+        Vector3f middle = view.transformPosition(new Vector3f(extent[0], extent[1], extent[2]));
+        float near = middle.length() - extent[3] * scale;
+        if (near < 2) return;
+        float pixels = Math.abs(lens.m11()) * net.minecraft.client.Minecraft.getInstance().getMainRenderTarget().height / 2f / near * scale; // to one block of it
+        if (forced < 0 && pixels * side(extent[5] / 2) > SIDE) return;
+        if (!asked) {
+            asked = true;
+            Map<String, int[]> now = new HashMap<>(groups);
+            net.minecraft.Util.backgroundExecutor().execute(() -> {
+                long t = System.nanoTime();
+                try {
+                    coarser = Coarser.levels(vertex, now, 4);
+                } catch (RuntimeException e) {
+                    com.halcyon.Halcyon.LOGGER.error("No coarser mesh", e);
+                    return;
+                }
+                com.halcyon.Halcyon.LOGGER.debug("Coarser meshes of {} triangles: {} in {} ms", now.values().stream().mapToInt(i -> i.length / 3).sum(), Arrays.toString(Arrays.stream(coarser).mapToInt(Coarser.Level::triangles).toArray()), (System.nanoTime() - t) / 1000000);
+            });
+        }
+        Coarser.Level[] all = coarser;
+        if (all == null) return;
+        for (int i = 0; i < all.length; i++) if (forced < 0 ? pixels * side(all[i].triangles()) <= SIDE : i < forced) level = all[i];
+    }
+
+    /** How long a side of a triangle may look before anybody could see that it is one, in pixels. */
+    private static final float SIDE = 4;
+
+    /** How long the sides are, about, with that many triangles over the whole of it. */
+    private float side(float triangles) { return (float) Math.sqrt(2.31f * extent[4] / triangles); }
+
+    private float[] extent() {
+        float[] low = {9e9f, 9e9f, 9e9f}, high = {-9e9f, -9e9f, -9e9f};
+        float area = 0;
+        int count = 0;
+        Vector3f u = new Vector3f(), v = new Vector3f();
+        for (int[] index : groups.values()) for (int i = 0; i < index.length; i += 3, count++) {
+            int a = index[i] * 8, b = index[i + 1] * 8, c = index[i + 2] * 8;
+            for (int k = 0; k < 3; k++) { low[k] = Math.min(low[k], vertex[a + k]); high[k] = Math.max(high[k], vertex[a + k]); }
+            u.set(vertex[b] - vertex[a], vertex[b + 1] - vertex[a + 1], vertex[b + 2] - vertex[a + 2]);
+            v.set(vertex[c] - vertex[a], vertex[c + 1] - vertex[a + 1], vertex[c + 2] - vertex[a + 2]);
+            area += u.cross(v).length() / 2;
+        }
+        return new float[] {(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2, (float) Math.sqrt((high[0] - low[0]) * (high[0] - low[0]) + (high[1] - low[1]) * (high[1] - low[1]) + (high[2] - low[2]) * (high[2] - low[2])) / 2, area, Math.max(1, count)};
+    }
+
+    private int[] index(String group) {
+        int[] all = groups.get(group), now = level == null ? all : level.index().getOrDefault(group, all);
+        fullTriangles += all.length / 3;
+        drawnTriangles += now.length / 3;
+        return now;
+    }
+
     /** Works out where every vertex is for this pose, already in the space the pose stack describes. */
     public void skin(HoundPose pose, Matrix4f view, Matrix3f viewNormal) {
+        boolean whole = chosen; // somebody is going to move them, and may look at any of them
+        if (!chosen) detail(view);
+        chosen = false;
+        int[] used = whole || level == null ? null : level.used();
         float[] m = new float[boneCount * 12];
         float[] n = new float[boneCount * 9];
         Matrix4f bm = new Matrix4f();
@@ -147,8 +223,8 @@ public final class HoundMesh {
             n[o + 3] = nm.m01; n[o + 4] = nm.m11; n[o + 5] = nm.m21;
             n[o + 6] = nm.m02; n[o + 7] = nm.m12; n[o + 8] = nm.m22;
         }
-        for (int i = 0; i < vertexCount; i++) {
-            int v = i * 8;
+        for (int at = 0, all = used == null ? vertexCount : used.length; at < all; at++) {
+            int i = used == null ? at : used[at], v = i * 8;
             float x = vertex[v], y = vertex[v + 1], z = vertex[v + 2], a = vertex[v + 3], b = vertex[v + 4], c = vertex[v + 5];
             float px = 0, py = 0, pz = 0, nx = 0, ny = 0, nz = 0;
             for (int k = i * 4; k < i * 4 + 4; k++) {
@@ -189,7 +265,7 @@ public final class HoundMesh {
 
     /** For the melt shader, which is told where on the body each vertex is and what has happened to it. */
     void draw(String group, VertexConsumer out, int light, Hide.Look look) {
-        for (int i : groups.get(group)) {
+        for (int i : index(group)) {
             int s = i * 6, v = i * 8;
             float x = vertex[v], y = vertex[v + 1], z = vertex[v + 2];
             out.addVertex(skinned[s], skinned[s + 1], skinned[s + 2], look.color(x, y, z), vertex[v + 6], vertex[v + 7], look.mark(x, y, z), light, skinned[s + 3], skinned[s + 4], skinned[s + 5]);
@@ -222,7 +298,7 @@ public final class HoundMesh {
     }
 
     void draw(String group, float[] skinned, VertexConsumer out, int light, int color) {
-        for (int i : groups.get(group)) {
+        for (int i : index(group)) {
             int s = i * 6, v = i * 8;
             out.addVertex(skinned[s], skinned[s + 1], skinned[s + 2], color, vertex[v + 6], vertex[v + 7],
                     OverlayTexture.NO_OVERLAY, light, skinned[s + 3], skinned[s + 4], skinned[s + 5]);

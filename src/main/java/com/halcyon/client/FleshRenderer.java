@@ -72,12 +72,14 @@ public final class FleshRenderer {
 
     private static final class Piece {
         final int x, y, z;
-        long hash;
+        long hash, blocks;
+        /** Where it has any, see {@link #grown}. Null while nobody has looked. */
+        int[] faces;
         VertexBuffer buffer;
         /** For a shader pack, which has to be handed every corner each frame: x, y, z, u, v, normal, how much, light. */
         float[] plain;
         final List<Vec3> spots = new ArrayList<>();
-        boolean made;
+        boolean made, fresh = true;
         int fine;
 
         Piece(SectionPos at) { x = at.minBlockX(); y = at.minBlockY(); z = at.minBlockZ(); }
@@ -111,9 +113,12 @@ public final class FleshRenderer {
         WOUNDS.add(new Wound(payload.at(), payload.size(), mc.level.getGameTime()));
     }
 
+    private static int makes;
+    private static long making;
+
     /** For the log. */
     static String state() {
-        return PIECES.values().stream().filter(p -> p.buffer != null).count() + " sections of flesh, " + PIECES.values().stream().mapToInt(p -> p.spots.size()).sum() + " faces, floor " + flesh.floor + ", " + WOUNDS.size() + " wounds";
+        return makes + " made in " + making / 1000000 + " ms, " + PIECES.values().stream().filter(p -> p.buffer != null).count() + " sections of flesh, " + PIECES.values().stream().mapToInt(p -> p.spots.size()).sum() + " faces, floor " + flesh.floor + ", " + WOUNDS.size() + " wounds";
     }
 
     private static void clear() {
@@ -154,21 +159,35 @@ public final class FleshRenderer {
                 if (p.far(eye) < NEAR) PIECES.put(s, p);
             }
         }
-        List<Map.Entry<SectionPos, Piece>> order = new ArrayList<>(PIECES.entrySet());
+        turn++;
+        List<Map.Entry<SectionPos, Piece>> order = new ArrayList<>();
+        int number = 0;
+        for (Map.Entry<SectionPos, Piece> e : PIECES.entrySet()) { // only where something is different, and each of them now and then, to be sure
+            Piece p = e.getValue();
+            p.fresh |= Changes.take(e.getKey().asLong()) || (turn + number++) % 200 == 0 || !p.made && turn % 4 == 0;
+            if (p.fresh || p.fine != fine(p, eye)) order.add(e);
+        }
         order.sort(Comparator.comparingDouble(e -> e.getValue().far(eye)));
         long start = System.nanoTime();
-        turn++;
-        for (int i = 0; i < order.size() && System.nanoTime() - start < 4_000_000; i++) { // the near ones are looked at more often
+        for (int i = 0; i < order.size() && System.nanoTime() - start < 2_000_000; i++) {
             Piece p = order.get(i).getValue();
-            if (p.made && (turn + i) % (i < 8 ? 4 : 12) != 0) continue;
-            long hash = hash(world, order.get(i).getKey());
+            shapes = p.blocks;
+            long hash = p.fresh ? hash(world, order.get(i).getKey()) : p.hash;
+            p.fresh = false;
             int fine = fine(p, eye);
             if (p.made && hash == p.hash && fine == p.fine) continue;
+            if (p.blocks != shapes) p.faces = null;
+            p.blocks = shapes;
             p.fine = fine;
             p.hash = hash;
             p.made = hash != 0;
             p.close();
-            if (hash != 0) make(world, p);
+            if (hash != 0) {
+                long began = System.nanoTime();
+                make(world, p);
+                makes++;
+                making += System.nanoTime() - began;
+            }
         }
         sounds(mc, eye, time);
     }
@@ -181,20 +200,29 @@ public final class FleshRenderer {
 
     private static FleshPayload known;
 
+    /** What {@link #hash} made of the blocks alone. */
+    private static long shapes;
+
     /** 0 while it is not there, and something else once anything in it is different. */
     private static long hash(ClientLevel level, SectionPos s) {
         LevelChunk chunk = level.getChunkSource().getChunkNow(s.x(), s.z());
         int index = level.getSectionIndexFromSectionY(s.y());
         if (chunk == null || index < 0 || index >= level.getSectionsCount()) return 0;
         LevelChunkSection section = chunk.getSection(index);
+        shapes = 0;
         if (section.hasOnlyAir()) return 1;
         long h = 7;
         for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) h = h * 31 + Block.getId(section.getBlockState(x, y, z));
+        int there = 0;
+        for (int i = 0; i < 6; i++) { // what stands in front of its outermost blocks is in the sections round it, which have to be there too
+            Direction side = Direction.values()[i];
+            there |= side.getAxis() == Direction.Axis.Y || level.getChunkSource().getChunkNow(s.x() + side.getStepX(), s.z() + side.getStepZ()) != null ? 1 << i : 0;
+        }
+        shapes = h = h * 31 + there;
         for (LightLayer layer : LightLayer.values()) for (int i = -1; i <= 1; i++) { // what is just over and under it lights it as well
             DataLayer data = level.getLightEngine().getLayerListener(layer).getDataLayerData(SectionPos.of(s.x(), s.y() + i, s.z()));
             h = h * 31 + (data == null ? 3 : data.isDefinitelyHomogenous() ? 5 + data.get(0, 0, 0) : Arrays.hashCode(data.getData()));
         }
-        for (int i = 0; i < 4; i++) h = h * 31 + (level.getChunkSource().getChunkNow(s.x() + (i & 1) * (i - 2), s.z() + (i + 1 & 1) * (i - 1)) == null ? 0 : 1); // its neighbours have to be there too
         return h == 0 ? 1 : h;
     }
 
@@ -216,23 +244,63 @@ public final class FleshRenderer {
         return t * t * (3 - 2 * t);
     }
 
+    private static final Direction[] SIDES = Direction.values();
+
+    /** Whether there are blocks of flesh in it or right beside it. */
+    private static boolean blocksOfIt(ClientLevel level, Piece p) {
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) {
+            LevelChunk chunk = level.getChunkSource().getChunkNow((p.x >> 4) + i, (p.z >> 4) + k);
+            int index = level.getSectionIndexFromSectionY((p.y >> 4) + j);
+            if (chunk != null && index >= 0 && index < level.getSectionsCount() && chunk.getSection(index).maybeHas(s -> s.is(com.halcyon.registry.ModBlocks.FLESH_BLOCK))) return true;
+        }
+        return false;
+    }
+
+    /** The sides of blocks in it that have some: 3 bits for the side, then 4 each for x, z and y. They stay the same for as long as the blocks do. */
+    private static int[] grown(ClientLevel level, Piece p, Long2FloatOpenHashMap known) {
+        LevelChunkSection section = level.getChunk(p.x >> 4, p.z >> 4).getSection(level.getSectionIndex(p.y));
+        if (section.hasOnlyAir() || !section.maybeHas(Flesh::holds)) return new int[0];
+        if (flesh.kind.amount() <= 0 && !blocksOfIt(level, p)) return new int[0]; // nothing here is alive by itself
+        it.unimi.dsi.fastutil.ints.IntArrayList found = new it.unimi.dsi.fastutil.ints.IntArrayList();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(), next = new BlockPos.MutableBlockPos();
+        for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+            BlockState state = section.getBlockState(x, y, z);
+            if (state.isAir() || !Flesh.holds(state)) continue;
+            pos.set(p.x + x, p.y + y, p.z + z);
+            if (!state.isSolidRender(level, pos)) continue;
+            for (Direction side : SIDES) {
+                int nx = x + side.getStepX(), ny = y + side.getStepY(), nz = z + side.getStepZ();
+                next.setWithOffset(pos, side);
+                BlockState before = (nx | ny | nz) >> 4 == 0 ? section.getBlockState(nx, ny, nz) : level.getBlockState(next);
+                if (before.isSolidRender(level, next)) continue;
+                Direction u = along(side), v = across(side);
+                int off = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0;
+                int ox = pos.getX() + (side.getAxis() == Direction.Axis.X ? off : 0), oy = pos.getY() + (side.getAxis() == Direction.Axis.Y ? off : 0), oz = pos.getZ() + (side.getAxis() == Direction.Axis.Z ? off : 0);
+                float most = 0;
+                for (int c = 0; c < 4 && most < 0.18f; c++) most = Math.max(most, flesh.corner(level, ox + u.getStepX() * (c & 1) + v.getStepX() * (c >> 1), oy + u.getStepY() * (c & 1) + v.getStepY() * (c >> 1), oz + u.getStepZ() * (c & 1) + v.getStepZ() * (c >> 1), side, known));
+                if (most >= 0.18f) found.add(side.ordinal() | x << 3 | z << 7 | y << 11);
+            }
+        }
+        return found.toIntArray();
+    }
+
+    /** The two ways along a side of a block: up and south, or east and south, or east and up. */
+    private static Direction along(Direction side) { return side.getAxis() == Direction.Axis.X ? Direction.UP : Direction.EAST; }
+    private static Direction across(Direction side) { return side.getAxis() == Direction.Axis.Z ? Direction.UP : Direction.SOUTH; }
+
     private static void make(ClientLevel level, Piece p) {
         Long2FloatOpenHashMap known = new Long2FloatOpenHashMap();
         BufferBuilder out = null;
         ByteBufferBuilder bytes = null;
         List<float[]> plain = pack ? new ArrayList<>() : null;
+        if (p.faces == null) p.faces = grown(level, p, known);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        LevelChunk chunk = level.getChunk(p.x >> 4, p.z >> 4);
-        LevelChunkSection section = chunk.getSection(level.getSectionIndex(p.y));
-        if (section.hasOnlyAir()) return;
-        for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
-            BlockState state = section.getBlockState(x, y, z);
-            if (state.isAir()) continue;
-            pos.set(p.x + x, p.y + y, p.z + z);
-            for (Direction side : Direction.values()) {
-                if (!Flesh.carries(level, pos, state, side)) continue;
-                boolean first = side.getAxis() == Direction.Axis.X; // the two ways along it: up and south, or east and south, or east and up
-                Direction u = first ? Direction.UP : Direction.EAST, v = side.getAxis() == Direction.Axis.Z ? Direction.UP : Direction.SOUTH;
+        for (int face : p.faces) {
+            {
+                Direction side = SIDES[face & 7];
+                pos.set(p.x + (face >> 3 & 15), p.y + (face >> 11), p.z + (face >> 7 & 15));
+                boolean first = side.getAxis() == Direction.Axis.X;
+                Direction u = along(side), v = across(side);
                 int off = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0;
                 int ox = pos.getX() + (first ? off : 0), oy = pos.getY() + (side.getAxis() == Direction.Axis.Y ? off : 0), oz = pos.getZ() + (side.getAxis() == Direction.Axis.Z ? off : 0);
                 float[] cover = new float[4];

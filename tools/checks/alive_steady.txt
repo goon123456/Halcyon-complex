@@ -1,0 +1,22 @@
+# How often the living walls are made anew: on floor 5 lamps flicker, on floor 24 nothing changes and the number has to stay the same.
+wait 40
+gamerule sendCommandFeedback false
+gamemode creative @s
+halcyon annex go halls 5
+wait 100
+halcyon annex power
+wait 100
+flesh on
+flesh on
+wait 100
+flesh on
+wait 100
+flesh on
+halcyon annex go halls 24
+wait 160
+flesh on
+wait 100
+flesh on
+wait 100
+flesh on
+quit

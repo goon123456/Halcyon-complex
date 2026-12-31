@@ -137,7 +137,7 @@ public abstract class Prowler extends Monster {
         if (tickCount < looks) return;
         Vec3 to = com.halcyon.facility.Director.search(this, seen, looked++);
         looks = tickCount + LOOK;
-        com.halcyon.Halcyon.LOGGER.info("SEARCH {} look {} at {} hide {}", getType().toShortString(), looked, to == null ? "-" : net.minecraft.core.BlockPos.containing(to).toShortString(), to != null && level() instanceof net.minecraft.server.level.ServerLevel sl && com.halcyon.facility.Director.byHide(sl, to));
+        if (com.halcyon.Halcyon.CHECKING) com.halcyon.Halcyon.LOGGER.info("SEARCH {} look {} at {} hide {}", getType().toShortString(), looked, to == null ? "-" : net.minecraft.core.BlockPos.containing(to).toShortString(), to != null && level() instanceof net.minecraft.server.level.ServerLevel sl && com.halcyon.facility.Director.byHide(sl, to));
         if (to == null) return;
         listens = level() instanceof net.minecraft.server.level.ServerLevel server && com.halcyon.facility.Director.byHide(server, to) ? to : null;
         com.halcyon.facility.Director.tell(this, to);
