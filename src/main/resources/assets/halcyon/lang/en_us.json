@@ -531,5 +531,9 @@
   "subtitles.halcyon.host.scream": "A prisoner screams",
   "subtitles.halcyon.host.hurt": "A prisoner cries out",
   "subtitles.halcyon.host.swell": "Skin stretches",
-  "subtitles.halcyon.host.burst": "A body opens"
+  "subtitles.halcyon.host.burst": "A body opens",
+  "halcyon.lift.surface": "the surface",
+  "halcyon.lift.floor": "floor %s, %s",
+  "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
+  "block.halcyon.lift_seat": "Fold-Down Seat"
 }
