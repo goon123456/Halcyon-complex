@@ -52,15 +52,15 @@ solve 2
 until REPAIRED 400
 solve 0
 wait 40
-halcyon annex go task 4
+halcyon annex go task 11
 wait 160
 halcyon annex power
 wait 60
-halcyon annex go task 3
+halcyon annex go task 9
 wait 100
 click
 wait 14
-halcyon annex go task 4
+halcyon annex go task 11
 wait 100
 solve 2
 until REPAIRED 600
