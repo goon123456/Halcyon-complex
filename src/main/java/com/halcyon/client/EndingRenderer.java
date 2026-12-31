@@ -331,31 +331,25 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         }, at, buffers, light, headless, run);
     }
 
-    /** Whoever is on a table. hole: how much of them is gone at a place, for the skin and for what is under it. cut: there is something to see in there. */
-    static void patient(PlayerSkin skin, HoundPose pose, float wet, Hole hole, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, boolean cut, java.util.function.BiConsumer<float[], float[]> run) {
+    /** Whoever is on a table, in nothing but their own skin. hole: how much of it is gone at a place. Chest draws what is in there. */
+    static void patient(PlayerSkin skin, HoundPose pose, Hole hole, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, java.util.function.BiConsumer<float[], float[]> run) {
         Hide hide = hide(skin);
         hide.pressed = 0;
-        for (int layer = cut ? 0 : 1; layer < 2; layer++) {
-            boolean flesh = layer == 0;
-            Hide.Look look = new Hide.Look() {
-                @Override
-                public int color(float x, float y, float z) {
-                    return (int) (255 * Mth.clamp(hole.gone(x, y, z, flesh), 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
-                }
+        hide(hide, skin, pose, new Hide.Look() {
+            @Override
+            public int color(float x, float y, float z) {
+                return (int) (255 * Mth.clamp(hole.gone(x, y, z), 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+            }
 
-                @Override
-                public int mark(float x, float y, float z) {
-                    float near = z < 0.05f || y > 0.4687f || Math.abs(x) > 0.2355f ? 0 : 1.7f * (float) Math.exp(-Math.sqrt(Mth.square(x * 0.6f) + Mth.square(Math.min(0, y - 0.06f) * 0.55f + Math.max(0, y - 0.06f))) / 0.055f);
-                    return (int) (255 * Mth.clamp(wet * near, 0, 1));
-                }
-            };
-            if (flesh) flesh(pose, look, at, buffers, light, headless, v -> run.accept(flayed.made(), v));
-            else hide(hide, skin, pose, look, at, buffers, light, headless, v -> run.accept(hide.rest, v));
-        }
+            @Override
+            public int mark(float x, float y, float z) {
+                return 0;
+            }
+        }, at, buffers, light, headless, v -> run.accept(hide.rest, v));
     }
 
     interface Hole {
-        float gone(float x, float y, float z, boolean flesh);
+        float gone(float x, float y, float z);
     }
 
     /** A torn-off piece of somebody. */

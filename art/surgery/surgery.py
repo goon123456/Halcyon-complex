@@ -1,4 +1,5 @@
-"""What whoever holds the scalpel sees: pictures for client/SurgeryScreen.java, which has the same places in it (PATH, EGGS, VESSELS, the wound).
+"""What whoever holds the scalpel sees: pictures for client/Belly.java and client/Operating.java, which have the same places in them (PATH, EGGS, VESSELS, the wound).
+The skin round it is the player's own, so the big ones are see-through everywhere but in the line, the cut and the hole.
 Everything soft is a height map with colours, lit and rendered with Cycles. 3.2 by 1.8 units are 1280 by 720 pixels.
 python surgery.py outdir [names]. Needs bpy, numpy, scipy and pillow."""
 import sys, os, math, numpy as np, bpy
@@ -14,37 +15,34 @@ def mix(a, b, k): k = np.asarray(k)[...,None]; return np.asarray(a)*(1-k)+np.asa
 PATH = lambda x: .07*np.sin(2.3*x+.4); A0, A1 = -.86, .86
 EGGS = [(-.66,.00),(-.40,.19),(-.36,-.24),(.10,-.24),(.14,.24)]; EGGR = .115; VESSELS = [(-.13,-.03),(.46,.05)]
 wide = lambda x: .40*np.sqrt(np.clip(1-(x/.95)**2, 0, 1))
-def base(eggs=True, seed=0):
-    """Skin, stretched over what is in there."""
-    h = .34*np.exp(-(X/1.25)**2-(Y/.80)**2); q = np.zeros_like(X)
-    if eggs:
-        r = np.random.default_rng(5)
-        for i, (x, y) in enumerate(EGGS+[(-.12,.05),(.42,-.02),(-.85,.2),(.66,.18),(-.05,-.36)]): x += .035*np.sin(seed*2.1+i*1.7); y += .030*np.cos(seed*1.7+i*2.3); q = np.maximum(q, np.exp(-(((X-x)**2+(Y-y)**2)/.125**2)**1.3)*(.055+.018*np.sin(seed*3+i)))
-    h = h+q; navel = np.hypot(X-.02, (Y-.50)*1.15); h -= .085*np.exp(-(navel/.045)**2)-.02*np.exp(-((navel-.075)/.03)**2)
-    n, m, k = F(.55, 3), F(.12, 7), F(.02, 11); pore = F(.0075, 13, 2); h += .006*m+.0016*k+.0011*pore
-    vein = np.clip(1-np.abs(F(.30, 21))*13, 0, 1)*np.clip(F(.6, 23)*2+.6, 0, 1); h += .006*vein
-    c = mix((.60,.40,.30), (.48,.27,.20), np.clip(.5+n, 0, 1)); c = mix(c, (.42,.115,.095), np.clip(q*13, 0, 1)*.62); c = mix(c, (.72,.55,.38), np.clip(q*20-.75, 0, 1)*.55); c = mix(c, (.20,.10,.21), vein*.60); c = mix(c, (.36,.10,.13), .5*np.clip(F(.33, 31)*2-.35, 0, 1)); c = c*(1+.10*k+.10*pore)[...,None]
-    hole = np.hypot(X+.62, Y-.42); h -= .06*np.exp(-(hole/.030)**2)-.028*np.exp(-((hole-.05)/.026)**2); c = mix(c, (.16,.012,.020), np.exp(-(hole/.045)**4)); c = mix(c, (.27,.05,.12), .75*np.exp(-(hole/.13)**2)); return h, c, .42-.10*n+0*X        # where it went in
-def drape(h, c, r):
-    e = np.sqrt((np.abs(X)/1.42)**2.6+(np.abs(Y)/.83)**2.6)+.02*F(.3, 41); k = st(.985, 1.0, e); fold = .05*np.sin(9*F(.8, 43)+3*X)+.035*np.abs(F(.22, 45)); weave = .0016*np.sin(X*620)*np.sin(Y*620); g = mix((.055,.19,.17), (.035,.13,.12), .5+F(.3, 47)); g = mix(g, (.10,.010,.012), .93*np.clip(F(.42, 49)*3+1.0-(e-1)*7, 0, 1)); return h*(1-k)+k*(.17+fold+weave-.10*np.exp(-((e-1)/.05)**2)*0+.03*np.exp(-((e-1.02)/.02)**2)), mix(c, g, k), r*(1-k)+.85*k
-def tubes(h, c, r, seed, lo, hi):
-    """Loops of gut."""
-    g = np.random.default_rng(seed); z = np.full_like(X, -9.); own = np.zeros_like(X)
-    for j in range(7):
-        y0 = -.50+.165*j; xs = np.linspace(-1.05,1.05,90); ys = y0+.075*np.sin(xs*5.2+j*2.1)+.03*np.sin(xs*11+j); zz = lo+.05*np.sin(xs*4+j*1.7)
-        for a, b, d in zip(xs, ys, zz): q = (X-a)**2+(Y-b)**2; v = d+np.sqrt(np.clip(.112**2-q, 0, None))*(q < .112**2)-9*(q >= .112**2); m = v > z; z[m] = v[m]; own[m] = j+a*3
-    ring = .006*np.sin((X*np.cos(own)+Y*np.sin(own)*.3)*70+3*F(.1, seed)); return z+ring*(z > -5)
-def opened(h, c, r):
-    dy = np.abs(Y-PATH(X)); w = wide(X)+.012*F(.05, 61); d = w-dy; d = np.where(np.abs(X) < .95, d, -np.hypot(np.abs(X)-.95, dy)); lane = np.minimum(.135-np.abs(Y-.04*np.sin(X*3)), X-.60)+.012*F(.06, 63); d = np.maximum(d, np.where(X > .60, lane, -1))      # and the way out, to the right
-    lip = np.exp(-(np.clip(-d, 0, None)/.045)**2)*(d < .02); h = h+.050*lip; bottom = tubes(h, c, r, 5, -.40, 0); film = -.31+.03*F(.2, 65)+.02*F(.05, 67); floor = np.maximum(bottom, film); slope = st(0, .075, d); shallow = st(.80, 1.0, X); floor = floor*(1-shallow)+(.02+.015*F(.08, 69))*shallow
-    z = h*(1-slope)+floor*slope+.012*F(.02, 71)*np.exp(-((d-.035)/.03)**2); n, m = F(.12, 73), F(.03, 75); gut = mix((.56,.22,.17), (.36,.075,.065), np.clip(.45+n, 0, 1)); gut = mix(gut, (.62,.42,.22), np.clip(F(.16, 77)*2.2-.4, 0, 1)*.75); gut = mix(gut, (.22,.020,.035), np.clip(1-np.abs(F(.10, 79))*10, 0, 1)*.65); gut = mix(gut, (.17,.010,.012), st(-.30, -.42, floor)*.9); fat = mix((.80,.55,.20), (.62,.30,.10), .5+m); raw = mix((.42,.040,.032), (.22,.012,.014), .5+m)
-    col = mix(c, (.38,.05,.045), np.clip(np.exp(-(np.clip(-d, 0, None)/.030)**2)+.35*np.clip(F(.2, 81)*2+.2-(-d)*3, 0, 1)*(d < 0), 0, 1)*.9); col = np.where((d > 0)[...,None], raw, col); col = mix(col, fat, np.exp(-((d-.016)/.010)**2)*.85); col = np.where((d > .055)[...,None], mix(raw, gut, st(.055, .10, d)), col); rough = np.where(d > 0, .13, r); rough = rough-.22*np.exp(-(np.clip(-d, 0, None)/.05)**2)*(d <= 0); return z, col, np.clip(rough, .08, 1)
-def sliced(h, c, r, upto=9):
-    d = np.abs(Y-PATH(X)); on = (X > A0) & (X < A1); e = np.where(on, d, np.hypot(d, np.minimum(np.abs(X-A0), np.abs(X-A1)))); w = .0105*(1+.4*F(.05, 91)); h = h-.055*np.exp(-(e/w)**2)+.012*np.exp(-((e-.024)/.012)**2); run = np.clip(1-np.abs(X-PATH(X)*0+.03*F(.08, 95))*0, 0, 1)*st(.0, .4, F((.045,.6,.1), 93)+.25-(PATH(X)-Y)*1.6)*(Y < PATH(X))*on; c = mix(c, (.33,.022,.020), np.clip(np.exp(-(e/.030)**2)*1.2+.9*run, 0, 1)); c = mix(c, (.13,.004,.006), np.exp(-(e/w)**2)); return h, c, np.clip(r-.30*np.clip(np.exp(-(e/.05)**2)+run, 0, 1), .10, 1)
-def marked(c):
-    d = np.abs(Y-PATH(X)); on = (X > A0-.01) & (X < A1+.01); dash = np.sin(X*62) > -.35; c = mix(c, (.10,.05,.24), .80*np.exp(-(d/.0085)**4)*on*dash)
-    for x in (A0, A1): c = mix(c, (.10,.05,.24), .80*np.exp(-((X-x)/.008)**4)*(d < .055))
-    return c
+CLOSE = np.abs(Y-PATH(X))
+def opened():
+    """The hole in the front of their chest: ribs sawn through at both sides, two lungs, and the heart between them. Gives how much of it there is, too."""
+    w = wide(X)+.012*F(.05, 61); d = np.where(np.abs(X) < .95, w-CLOSE, -np.hypot(np.abs(X)-.95, CLOSE)); lane = np.minimum(.135-np.hypot(Y-.04*np.sin(X*3), np.clip(X-.97, 0, None)), X-.60)+.012*F(.06, 63); d = np.maximum(d, np.where(X > .60, lane, -1))      # and the way out, to the feet
+    y = Y-PATH(X); n, m = F(.12, 73), F(.03, 75); side = np.sign(y); breath = 1-((np.abs(y)-.215)/.225)**2-((X+.05)/1.02)**2; lung = -.47+.34*np.sqrt(np.clip(breath, 0, None))+.012*n-.03*np.exp(-((X-.22+.35*np.abs(y))/.018)**2)      # each in two lobes
+    qx, qy = X-.06, y-.02; heart = 1-(qx/.40)**2-(qy/.150)**2; hz = -.43+.27*np.sqrt(np.clip(heart, 0, None))+.010*n; floor = np.maximum(lung, hz); is_heart = st(-.012, .012, hz-lung)*(heart > 0)
+    cells = np.clip(1-np.abs(F(.055, 85))*9, 0, 1); lc = mix((.60,.27,.25), (.40,.15,.17), np.clip(.5+1.6*n, 0, 1)); lc = mix(lc, (.20,.06,.09), cells*.55); lc = mix(lc, (.06,.03,.05), np.clip(F(.03, 87)*3-.55, 0, 1)*.7); hc = mix((.34,.035,.035), (.20,.012,.018), .5+1.5*n); hc = mix(hc, (.74,.50,.20), np.clip(F(.10, 89)*3-.10+.8*st(.12, .34, np.abs(qx)), 0, 1)*.7); floor += .004*cells*(is_heart < .5)
+    gut = mix(lc, hc, is_heart); gut = mix(gut, (.13,.006,.010), st(-.27, -.42, floor)*.92); shallow = st(.80, 1.0, X); floor = floor*(1-shallow)+(-.10+.015*F(.08, 69))*shallow; gut = mix(gut, (.34,.030,.028), shallow)
+    fat = mix((.80,.55,.20), (.62,.30,.10), .5+m); raw = mix((.42,.040,.032), (.22,.012,.014), .5+m+.25*np.sin(X*95+6*m)); slope = st(0, .070, d); z = .030*np.exp(-(np.clip(-d, 0, None)/.03)**2)*(1-slope)+floor*slope+.012*F(.02, 71)*np.exp(-((d-.035)/.03)**2)
+    col = np.where((d > .050)[...,None], mix(raw, gut, st(.050, .095, d)), raw); col = mix(col, fat, np.exp(-((d-.018)/.011)**2)*.85); col = mix(col, (.36,.030,.028), st(.004, -.012, d)); rough = np.where(d > .05, .15, .22)
+    for k in range(7):
+        for sd in (1, -1):
+            xc = -.735+.232*k+.03*(sd > 0)+.13*(np.abs(y)-.3); end = .092+.030*math.sin(k*2.7+sd)+.010*F(.02, 100+k); u = (X-xc)/.050; on = (np.abs(u) < 1) & (side == sd) & (d > .022) & (d < end) & (np.abs(X) < .82); rz = -.085+.055*np.sqrt(np.clip(1-u**2, 0, None))-.25*np.clip(.30-np.abs(y), 0, None)*0; up = on & (rz > z-.02); z = np.where(on, np.maximum(rz, z), z)
+            bone = mix((.78,.66,.46), (.60,.40,.26), np.clip(.4+1.6*m+.8*np.abs(u)**4, 0, 1)); bone = mix(bone, (.40,.03,.03), np.clip(F(.06, 110+k)*3-.1+.5*(d < .036), 0, 1)*.8); bone = mix(bone, (.30,.015,.018), st(end-.022, end-.014, d)*(np.abs(u) < .62)); col = np.where(up[...,None], bone, col); rough = np.where(up, .28, rough)
+    return z, col, rough, np.clip(st(-.046, -.016, d+.022*F(.035, 120)), 0, 1)
+def sliced():
+    """One cut, not pulled apart yet, and what has run out of it."""
+    d = CLOSE; on = (X > A0) & (X < A1); e = np.where(on, d, np.hypot(d, np.minimum(np.abs(X-A0), np.abs(X-A1)))); w = .0115*(1+.4*F(.05, 91)); run = st(.0, .4, F((.045,.6,.1), 93)+.25-(PATH(X)-Y)*1.6)*(Y < PATH(X))*on
+    c = mix((.40,.030,.026), (.13,.004,.006), np.exp(-(e/w)**2)); return .016*np.exp(-((e-.020)/.012)**2)-.05*np.exp(-(e/w)**2)+.008*run, c, .14+0*X, np.clip(1.5*np.exp(-(e/.022)**2)+.9*run, 0, 1)
+def small(a): return np.asarray(Image.fromarray((np.clip(a[::-1], 0, 1)*255).astype(np.uint8)).resize((W, H)).crop((40, 40, 1640, 940)).resize((1280, 720), Image.LANCZOS))
+def cutout(s, name, z, c, r, a):
+    """Only what the last of these says there is."""
+    ground(s, z, c, r); shoot(s, name, 0, 0, 3.2, 1.8, 1280, 720, False); f = f"{DST}/{name}.png"; Image.fromarray(np.dstack([np.asarray(Image.open(f).convert("RGB")), small(a)])).save(f, optimize=True)
+def line():
+    """The pen. It has to be seen on any skin and any shirt, so it is dark with something pale round it."""
+    e = np.hypot(CLOSE, np.clip(np.abs(X)-A1, 0, None)); wob = .003*F(.03, 130); dash = st(-.55, -.25, np.sin(X*62)); ink = np.exp(-((e+wob)/.0095)**4)*dash; pale = np.exp(-((e+wob)/.020)**4)*st(-.80, -.5, np.sin(X*62))
+    for x in (A0, A1): ink = np.maximum(ink, np.exp(-((X-x)/.009)**4)*(CLOSE < .055)); pale = np.maximum(pale, np.exp(-((X-x)/.020)**4)*(CLOSE < .066))
+    c = mix((.86,.84,.90), (.17,.07,.40), ink); Image.fromarray(np.dstack([small(c[...,i]) for i in range(3)]+[small(np.maximum(ink*.95, pale*.62))])).save(f"{DST}/line.png", optimize=True)
 
 # ---------------------------------------------------------------- the studio
 def clear():
@@ -62,14 +60,6 @@ def ground(s, h, c, r):
     u = me.uv_layers.new(name="u"); u.data.foreach_set("uv", (np.stack([X/3.36*(W-1)/W+.5, Y/1.96*(H-1)/H+.5], -1).reshape(-1,2)[f.ravel()]).astype(np.float32).ravel()); m = mat("skin", (1,1,1), sss=.28, coat=.25); N, L = m.node_tree.nodes, m.node_tree.links; b = N["Principled BSDF"]
     for im, to in ((picture("c", np.clip(c, 0, 1)), "Base Color"), (picture("r", np.repeat(np.clip(r, 0, 1)[...,None], 3, 2)), "Roughness")): t = N.new("ShaderNodeTexImage"); t.image = im; L.new(t.outputs[0], b.inputs[to])
     me.materials.append(m); o = bpy.data.objects.new("g", me); s.collection.objects.link(o)
-def dish(s):
-    """A steel kidney dish at the right, for what comes out."""
-    n, m = 60, 7; V, Fc = [], []; prof = [(.0,.16),(.72,.155),(.84,.20),(.94,.30),(1.0,.315),(1.05,.300),(1.02,.16)]
-    for r, z in prof:
-        for a in np.linspace(0, 2*np.pi, n, endpoint=False): x, y = .185*r*np.cos(a), .30*r*np.sin(a); x += -.075*(1-(y/.30)**2)*0+.10*(y/.30)**2; V.append((1.40+x, y, z+.06))
-    for i in range(len(prof)-1):
-        for j in range(n): Fc.append((i*n+j, i*n+(j+1)%n, (i+1)*n+(j+1)%n, (i+1)*n+j))
-    me = bpy.data.meshes.new("d"); me.from_pydata(V, [], Fc); me.shade_smooth(); me.materials.append(mat("steel", (.62,.63,.64), .22, 1)); o = bpy.data.objects.new("d", me); s.collection.objects.link(o); o.modifiers.new("s","SUBSURF").render_levels = 2
 def shoot(s, name, x, y, w, h, px, py, alpha):
     camera(s, x, y, w, h, px, py, alpha); s.render.filepath = f"{O}/{name}.png"; bpy.ops.render.render(write_still=True); im = Image.open(s.render.filepath); im = im if alpha else im.convert("RGB"); im.save(f"{DST}/{name}.png", optimize=True); print(name, im.size, os.path.getsize(f"{DST}/{name}.png")//1024, "KB", flush=True)
 def rod(s, pts, rad, m, flat=1., n=12):
@@ -85,10 +75,9 @@ def egg(name, seed):
     for j in range(9): t = g.uniform(0, 6.28); p = np.array([np.cos(t)*.115, np.sin(t)*.10, .02]); e = p*g.uniform(1.12, 1.42)+[0,0,-.02]; rod(s, [p*.93, (p+e)/2+g.normal(0,.008,3), e], [.007,.0040,.0012], w_)
     shoot(s, name, 0, 0, .36, .36, 216, 216, True)
 def do(name):
-    if name.startswith("shut"): h, c, r = base(True, int(name[-1])); c = marked(c); s = clear(); ground(s, *drape(h, c, r)); dish(s); shoot(s, name, 0, 0, 3.2, 1.8, 1280, 720, False)
-    elif name == "cut": h, c, r = base(True, 0); s = clear(); ground(s, *drape(*sliced(h, c, r))); dish(s); shoot(s, name, 0, 0, 3.2, 1.8, 1280, 720, False)
-    elif name == "sewn": h, c, r = base(False); h2, c, r = sliced(h, c, r); s = clear(); ground(s, *drape(h2, mix(c, (.36,.045,.040), .35*np.clip(F(.3, 97)*2+.3, 0, 1)), r)); dish(s); shoot(s, name, 0, 0, 3.2, 1.8, 1280, 720, False)
-    elif name == "open": h, c, r = base(False); s = clear(); ground(s, *drape(*opened(h, c, r))); dish(s); shoot(s, name, 0, 0, 3.2, 1.8, 1280, 720, False)
+    if name == "line": line()
+    elif name == "cut": cutout(clear(), name, *sliced())
+    elif name == "open": cutout(clear(), name, *opened())
     elif name.startswith("egg"): egg(name, int(name[-1]))
     elif name == "vessel":
         s = clear(); a = np.linspace(-1.5, 1.5, 26); m = mat("v", (.23,.016,.024), .16, sss=.25, coat=.55); rod(s, [(.115*t/1.5, .045*np.sin(t*2.6), .06+.055*np.cos(t)) for t in a], [.038+.007*np.sin(t*7) for t in a], m)
@@ -110,4 +99,4 @@ def do(name):
         for o in hold: o.rotation_euler = (0,0,math.radians(-38))
         shoot(s, name, .5, -.42, 1.10, 1.10, 660, 660, True)
     elif name == "staple": s = clear(); m = mat("st", (.75,.76,.78), .2, 1); rod(s, [(0,.075,-.02),(0,.070,.018),(0,.055,.026),(0,-.055,.026),(0,-.070,.018),(0,-.075,-.02)], .0085, m); shoot(s, name, 0, 0, .2, .2, 120, 120, True)
-for n in want or ["shut0","shut1","cut","open","sewn","egg0","egg1","egg2","egg3","egg4","vessel","scalpel","forceps_open","forceps_shut","stapler","staple"]: do(n)
+for n in want or ["line","cut","open","egg0","egg1","egg2","egg3","egg4","vessel","scalpel","forceps_open","forceps_shut","stapler","staple"]: do(n)

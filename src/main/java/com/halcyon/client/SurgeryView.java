@@ -42,7 +42,7 @@ public final class SurgeryView {
     private static boolean broken, held;
     @Nullable private static Operating hand;
     @Nullable private static Bound on;
-    /** From the camera to the belly, as it was last drawn. */
+    /** From the camera to the chest, as it was last drawn. */
     @Nullable private static Matrix4f body;
     /** 0 to 1: how far they have bent over it. */
     private static float bent, nap = 5, napping;
@@ -70,7 +70,7 @@ public final class SurgeryView {
             body = null;
             fromYaw = mc.player.getYRot();
             fromPitch = mc.player.getXRot();
-            look(mc.player, eye(hand).vectorTo(s.out(hand.y * Operating.SIZE, 0.28, -0.24 - Belly.restY(hand.x))));
+            look(mc.player, eye(hand).vectorTo(s.out(hand.y * Operating.SIZE, 0.28, -0.24 - Chest.restY(hand.x))));
         }
     }
 
@@ -85,7 +85,7 @@ public final class SurgeryView {
 
     /** Where their eyes are, bent over it: from the side, or up on their elbows. */
     private static Vec3 eye(Operating h) {
-        return h.alone ? h.on.out(0, 0.63, -0.62) : h.on.out(0.25 * h.side, 0.72, -0.33);
+        return h.alone ? h.on.out(0, 0.62, -0.74) : h.on.out(0.25 * h.side, 0.72, -0.45);
     }
 
     private static void look(LocalPlayer me, Vec3 way) {
@@ -145,7 +145,7 @@ public final class SurgeryView {
         bent = Math.min(1, bent + dt * 2.2f);
         float k = bent * bent * (3 - 2 * bent), t = hand.clock;
         if (!Operating.auto.equals("off") && body != null) { // for checks: they look where it goes
-            Vector3f to = body.transformPosition(new Vector3f(hand.y * Operating.SIZE, Belly.restY(hand.x), Operating.SKIN));
+            Vector3f to = body.transformPosition(new Vector3f(hand.y * Operating.SIZE, Chest.restY(hand.x), Operating.SKIN));
             look(mc.player, new Vec3(to));
         }
         float yaw = mc.player.getViewYRot(partial), pitch = mc.player.getViewXRot(partial), shake = hand.jolt * hand.jolt;
@@ -157,7 +157,7 @@ public final class SurgeryView {
             Matrix4f in = new Matrix4f(body).invert();
             Vector3f from = in.transformPosition(new Vector3f()), way = in.transformDirection(new Vector3f(camera.getLookVector()));
             float far = way.z > -0.01f ? 3 : (Operating.SKIN - from.z) / way.z;
-            hand.toX = Mth.clamp(Belly.px(from.y + way.y * far), -1.6f, 1.6f);
+            hand.toX = Mth.clamp(Chest.px(from.y + way.y * far), -1.6f, 1.6f);
             hand.toY = Mth.clamp((from.x + way.x * far) / Operating.SIZE, -0.95f, 0.95f);
         }
         if (k > 0.6f) hand.frame(dt);

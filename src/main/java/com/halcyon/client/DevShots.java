@@ -209,6 +209,10 @@ final class DevShots {
             helping = Integer.parseInt(what.substring(5));
             return;
         }
+        if (what.equals("bare")) {
+            friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.item.ItemStack.EMPTY);
+            return;
+        }
         if (what.equals("patient")) { // friend patient: they lie down on the table by them, with eggs in them
             com.halcyon.hunt.Clutch.set(friend, 4000);
             com.halcyon.entity.Surgery.check(friend);

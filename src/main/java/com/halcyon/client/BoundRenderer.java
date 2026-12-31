@@ -72,24 +72,18 @@ public class BoundRenderer extends EntityRenderer<Bound> {
             return;
         }
         stack.mulPose(Axis.YP.rotationDegrees(-b.getYRot()));
-        float t = b.tickCount + partial, grown = Clutch.grown(p, partial), full = Clutch.has(p) || b instanceof Surgery ? 0.30f + 0.25f * grown : 0;
+        float t = b.tickCount + partial, grown = Clutch.grown(p, partial), k = Clutch.has(p) && !(b instanceof Surgery) ? 0.30f + 0.25f * grown : 0; // flat on a table, so that there is only them to cut into
         Surgery s = b instanceof Surgery x ? x : null;
         float hurt = s == null ? 0.25f : s.cutOpen() ? 1 : 0.35f, still = s == null ? 1 : s.cutOpen() ? 0.35f + 0.65f * s.vitals() : 0.6f;
         pose(t, hurt * still, s != null);
         Operating hand = SurgeryView.at(s);
-        float left = 1, open = s == null ? 0 : s.open(partial);
+        float open = s == null ? 0 : s.open(partial);
+        EndingRenderer.patient(p.getSkin(), body, (x, y, z) -> Chest.gone(open, x, y, z), stack.last(), buffers, light, own, (rest, v) -> LastMoments.Scene.bulge(body, rest, v, k, 0, t));
         if (s != null) {
-            int in = 0;
-            for (int i = 0; i < Surgery.EGGS; i++) if (!s.out(i)) in++;
-            left = in / (float) Surgery.EGGS;
-        }
-        float k = full * left * (1 - open) * (s == null ? 1 : 0.6f);
-        EndingRenderer.patient(p.getSkin(), body, s != null && s.cutOpen() ? 0.8f : 0, (x, y, z, flesh) -> Belly.gone(open, x, y, z), stack.last(), buffers, light, own, open > 0, (rest, v) -> LastMoments.Scene.bulge(body, rest, v, k, 0, t));
-        if (s != null) {
-            Belly belly = new Belly(body, stack.last(), buffers, light, t, k);
-            belly.draw(s, hand, partial, clutch, pack() ? WET_PACK : WET);
-            Belly.monitor(s, stack, buffers, light, t, hand == null ? 1 : hand.side, p == Minecraft.getInstance().player);
-            SurgeryView.seen(s, belly.chest());
+            Chest chest = new Chest(body, stack.last(), buffers, light, t);
+            chest.draw(s, hand, partial, clutch, pack() ? WET_PACK : WET);
+            Chest.monitor(s, stack, buffers, light, t, hand == null ? 1 : hand.side, p == Minecraft.getInstance().player);
+            SurgeryView.seen(s, chest.chest());
         }
         if (b instanceof Cocoon c) {
             stack.translate(0, 0.135, 0);

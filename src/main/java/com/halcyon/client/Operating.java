@@ -11,11 +11,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * The hand that cuts the eggs out of somebody: open them along the line, lift all five out to the dish without touching the arteries or the
  * sides, and staple them shut, before there is no blood left. It is all on the body itself: the tool is wherever they look, and nothing says
- * what to do but the line on the skin. On one's own belly the hand shakes and is slow, and nothing is sharp to look at.
+ * what to do but the line on the skin. On one's own chest the hand shakes and is slow, and nothing is sharp to look at.
  * Places are in the units of the pictures from art/surgery/surgery.py: 0, 0 in the middle, +x to the feet, +y to their left, and SIZE blocks each.
  */
 final class Operating {
-    static final float SIZE = 0.25f, MIDDLE = 0.085f, SKIN = 0.146f;
+    static final float SIZE = 0.25f, MIDDLE = 0.21f, SKIN = 0.134f;
     static final float A0 = -0.86f, A1 = 0.86f, EGG = 0.115f, VESSEL = 0.07f, DISH = 1.22f;
     static final float[][] EGGS = {{-0.66f, 0}, {-0.40f, 0.19f}, {-0.36f, -0.24f}, {0.10f, -0.24f}, {0.14f, 0.24f}}, VESSELS = {{-0.13f, -0.03f}, {0.46f, 0.05f}};
     static final float[] MARKS = {-0.68f, -0.34f, 0, 0.34f, 0.68f};

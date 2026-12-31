@@ -27,8 +27,8 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** What there is to see on a table: the bare belly with the line on it, the wound, the eggs in it, the tool, the dish and the monitor. */
-final class Belly {
+/** What there is to see on a table: the line on their own skin, the hole that is cut in it, the eggs in there, the tool, the dish and the monitor. */
+final class Chest {
     private static final int LONG = 44, IN = 10, SIDE = 5, ROWS = IN + 2 * SIDE;
     private static final float DEEP = 0.075f;
     private static final Map<String, RenderType> TYPES = new HashMap<>();
@@ -39,7 +39,7 @@ final class Belly {
     private final MultiBufferSource buffers;
     private final int light;
     private final HoundPose pose;
-    private final float t, k;
+    private final float t;
 
     private static final class Types extends RenderStateShard {
         private Types() {
@@ -47,7 +47,7 @@ final class Belly {
         }
 
         static RenderType of(ResourceLocation texture) {
-            return RenderType.create("halcyon_belly", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1 << 16, true, true,
+            return RenderType.create("halcyon_chest", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 1 << 16, true, true,
                     RenderType.CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER).setTextureState(new TextureStateShard(texture, true, false))
                             .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(NO_CULL).setLightmapState(LIGHTMAP).setOverlayState(OVERLAY).createCompositeState(true));
         }
@@ -57,8 +57,7 @@ final class Belly {
         return TYPES.computeIfAbsent(name, n -> Types.of(n.equals("white") ? WHITE : Halcyon.id("textures/surgery/" + n + ".png")));
     }
 
-    /** k is how far the eggs push out, as BoundRenderer has bent the body itself. */
-    Belly(HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, float t, float k) {
+    Chest(HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, float t) {
         int b = EndingRenderer.bones.bone.get("chest");
         Vector3f rest = EndingRenderer.bones.rest[b];
         chest = new Matrix4f(at.pose()).translate(pose.globalPosition[b]).rotate(pose.globalRotation[b]).translate(-rest.x, -rest.y, -rest.z);
@@ -67,7 +66,6 @@ final class Belly {
         this.buffers = buffers;
         this.light = light;
         this.t = t;
-        this.k = k;
     }
 
     /** Between places in the units of the pictures and the body as it was made. */
@@ -78,18 +76,11 @@ final class Belly {
     static float gone(float open, float x, float y, float z) {
         if (open <= 0.03f || z < 0.04f) return 0;
         float u = px(y), v = x / SIZE, w = Operating.wide(u) * open - 0.02f;
-        return u < -1 || u > 1.3f || w <= 0 ? 0 : Mth.clamp((w - Math.abs(v - Operating.middle(u))) * 30, 0, 1);
-    }
-
-    private float bulge(float x, float y) {
-        if (k <= 0) return 0;
-        float d = (float) Math.exp(-Mth.square(x / 0.16f) - Mth.square((y - 0.11f) / 0.17f)), limbs = Math.max(0, Mth.sin(x * 34 + t * 0.55f) * Mth.sin(y * 29 - t * 0.41f + 1));
-        return k * d * (0.15f + 0.085f * limbs);
+        return u < -1 || u > 1.09f || w <= 0 ? 0 : Mth.clamp((w - Math.abs(v - Operating.middle(u))) * 30, 0, 1);
     }
 
     private Vector3f at(float x, float y, float up) {
-        float rx = y * SIZE, ry = restY(x);
-        return chest.transformPosition(new Vector3f(rx, ry, SKIN + bulge(rx, ry) + up));
+        return chest.transformPosition(new Vector3f(y * SIZE, restY(x), SKIN + up));
     }
 
     private void vertex(VertexConsumer out, Vector3f p, float u, float v, int color, int light, Vector3f n) {
@@ -103,7 +94,7 @@ final class Belly {
     /** For a picture that nothing is pulled apart in. */
     private static final float WHOLE = -1;
 
-    /** One of the big pictures over the belly, as far as the place to, with its wound held apart this far. */
+    /** One of the big pictures over the chest, as far as the place to, with its wound held apart this far. */
     private void sheet(String name, float to, float open, float alpha, float over) {
         VertexConsumer out = buffers.getBuffer(type(name));
         float apart = open < 0 ? 1 : open;
@@ -160,10 +151,9 @@ final class Belly {
         float cut = Math.max(s.cut(), hand == null ? 0 : hand.cut), open = cut < 1 ? 0 : s.open(partial), beat = Mth.sin(t * 0.26f);
         boolean empty = s.empty();
         if (cut < 1) {
-            sheet("shut0", 9, WHOLE, 1, 0);
-            sheet("shut1", 9, WHOLE, 0.5f + 0.5f * Mth.sin(t * 0.115f) * Mth.sin(t * 0.045f), 0.0008f);
-            if (cut > 0) sheet("cut", Mth.lerp(cut, A0, A1), WHOLE, 1, 0.0016f);
-        } else if (empty && open < 0.12f) sheet("sewn", 9, WHOLE, 1, 0);
+            sheet("line", 9, WHOLE, 1, 0);
+            if (cut > 0) sheet("cut", Mth.lerp(cut, A0, A1), WHOLE, 1, 0.0010f);
+        } else if (empty && open < 0.12f) sheet("cut", 9, WHOLE, 1, 0);
         else {
             sheet("open", 9, open, 1, 0);
             for (float[] v : VESSELS) flat("vessel", v[0], Operating.middle(v[0]) + (v[1] - Operating.middle(v[0])) * open, 0.34f * open * (1 + 0.09f * Math.max(0, beat)), -DEEP * open + 0.034f, 0, 1);
@@ -202,11 +192,11 @@ final class Belly {
         Vector3f n = normal(0, 0, 1);
         for (int i = 0; i < 4; i++) {
             float cx = x + (i % 2 * 2 - 1) * 0.03f, cy = y + (i / 2 * 2 - 1) * 0.085f;
-            for (float[] a : new float[][] {{-1, 1}, {-1, -1}, {1, -1}, {1, 1}}) vertex(out, at(cx + a[0] * 0.011f, cy + a[1] * 0.011f, 0.003f), 0, 0, 0xE04A2A78, light, n);
+            for (int j = 0; j < 2; j++) for (float[] a : new float[][] {{-1, 1}, {-1, -1}, {1, -1}, {1, 1}}) vertex(out, at(cx + a[0] * (0.018f - 0.007f * j), cy + a[1] * (0.018f - 0.007f * j), 0.003f + 0.0006f * j), 0, 0, j == 0 ? 0xA0DCD6E6 : 0xF02C1266, light, n);
         }
     }
 
-    /** A steel bowl on their thighs. */
+    /** A steel bowl on their belly. */
     private void dish() {
         VertexConsumer out = buffers.getBuffer(type("white"));
         float[][] rim = {{0, 0.004f}, {0.17f, 0.004f}, {0.255f, 0.034f}, {0.285f, 0.037f}, {0.27f, 0.028f}, {0.18f, -0.004f}};
