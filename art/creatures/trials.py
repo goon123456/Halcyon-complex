@@ -1,4 +1,4 @@
-"""What stands about on the Proctor's floor: "cadaver", a body that was opened to put something in it, the "jawtrap" that goes on a head, the "tithe" box that wants flesh,
+"""What stands about on the Proctor's floor: "cadaver", a body somebody has had an arm in, "cadaver_sewn", the same one before that, the "jawtrap" that goes on a head, the "tithe" box that wants flesh,
 and the "scale" with its three spikes, for a heart, an eye and a hand. The same four small things, and the key of the trap, are drawn as pictures for the items.
 python trials.py build|export|sheet outdir NAME [...]    python trials.py icon outdir NAME"""
 import sys, os, numpy as np
@@ -12,7 +12,7 @@ ONE = Rig([("root",None,(0,0,0))]); HINGE = (0,8*U+.105,-.02)
 TRAP = Rig([("root",None,(0,8*U,0)),("upper","root",HINGE),("lower","root",HINGE)])
 
 # ---------------------------------------------------------------- a body, in the space of body.py: the waist at the origin, facing +Z
-def cadaver(h):
+def cadaver(h, shut=False):
     lo, hi = (-.52,-.96,-.27), (.52,.96,.40); skin, raw, bone, gut, thread = (Field(lo, hi, h) for _ in range(5)); rng = np.random.default_rng(5); e = .006
     rbox(skin, (0,2*U,0), (W-e,6*U-.004,D-e), .01, .045); rbox(skin, (0,12*U,0), (W-e,4*U-e,4*U-e), .02, .080)
     for s in (1,-1):
@@ -23,6 +23,15 @@ def cadaver(h):
         for i in range(5): x = s*(.055+.015*i); thread.chain([(x,.708,.246),(x+.002,.691,.256),(x-.002,.672,.244)], [.0038]*3, .001)
     skin.ell((0,.640,.236), (.030,.045,.030), .03); skin.ell((0,.560,.240), (.075,.022,.016), .02); skin.ell((0,.560,.256), (.072,.006,.018), .006, True)
     for i in range(9): x = -.064+.016*i; thread.chain([(x,.582,.246),(x+rng.uniform(-.004,.004),.560,.258),(x,.538,.244)], [.0040]*3, .001)
+    if shut:                                                             # nobody has been in it yet: swollen, and closed from both shoulders to below the navel with thick thread
+        c0, r0 = A(0,.11,.085), A(.185,.300,.082); z = lambda x, y: max(D-.004, c0[2]+r0[2]*np.sqrt(max(0, 1-((x-c0[0])/r0[0])**2-((y-c0[1])/r0[1])**2)))+.004; skin.ell(c0, r0, .03)
+        for a, b, n in (((0,.250),(0,-.190),13), ((-.185,.430),(-.012,.262),7), ((.185,.430),(.012,.262),7)):
+            a, b = np.array(a), np.array(b); q = [a+(b-a)*t for t in np.linspace(0,1,40)]; along = (b-a)/np.linalg.norm(b-a); o = np.array((-along[1],along[0]))
+            for s in (1,-1): skin.chain([A(*(p+o*s*.017),z(*(p+o*s*.017))-.002) for p in q], [.0125]*40, .010)
+            skin.chain([A(*p,z(*p)+.008) for p in q], [.0075]*40, .004, True); raw.chain([A(*p,z(*p)-.004) for p in q], [.0085]*40, .002)
+            for t in np.linspace(.04,.96,n):
+                p = a+(b-a)*t+rng.uniform(-.004,.004,2); l, r = p+o*.046+along*rng.uniform(-.012,.012), p-o*.046+along*rng.uniform(-.012,.012); thread.chain([A(*l,z(*l)-.006),A(*(l*.75+r*.25),z(*(l*.75+r*.25))+.013),A(*p,z(*p)+.016),A(*(l*.25+r*.75),z(*(l*.25+r*.75))+.013),A(*r,z(*r)-.006)], [.0072]*5, .001)
+        thread.chain([A(0,-.19,z(0,-.19)+.01),A(.012,-.215,z(.012,-.215)+.016),A(.030,-.245,.150),A(.024,-.300,.140)], [.0065,.0065,.0055,.0045], .001); i, p = skin.near(.02); skin.d[i] -= .0040*fbm(p, .055, 61); return [skin, raw, bone, gut, thread]
     # ---- open from the throat down
     hole = [((0,.05,.13), (.150,.170,.150)), ((0,.26,.13), (.165,.170,.150)), ((0,.40,.13), (.050,.075,.060))]
     raw.ell((0,.16,.02), (.205,.310,.095), .02)
@@ -116,9 +125,9 @@ def metal(P, seed=91, dark=1.): n2, n3 = fbm(P, .014, 14), fbm(P, .045, 19); rus
 def runs(P, sc=(.03,.16,.03), k=.0): return np.clip(fbm(P, sc, 95)*2.6+k, 0, 1)
 def flesh_(P): return mix((.34,.030,.030), (.11,.008,.011), .45+1.1*fbm(P,.014,14)+.6*fbm(P,.045,19))
 dark = lambda c, ao: mix(c, c*.36, np.clip(1.12-ao*1.30, 0, 1))
-def p_cadaver(P, N, w, ao, s):
+def p_cadaver(P, N, w, ao, s, shut=False):
     x, y, z = P.T; n1, n2, n3 = fbm(P,.13,10), fbm(P,.014,14), fbm(P,.045,19); sk = A(.40,.375,.330)*(1+.18*n1+.10*n2)[:,None]; sk = mix(sk, (.215,.150,.200), .75*np.clip(fbm(P,.16,77)*2+.55*R_((-.02-z)/.1)+.25, 0, 1)); sk = mix(sk, (.17,.20,.15), .5*np.clip(fbm(P,.12,78)*2.2-.2, 0, 1)); vein = np.clip(1-np.abs(fbm(P,.085,33))*13, 0, 1)*np.clip(fbm(P,.22,36)*2+.4, 0, 1); sk = mix(sk, (.115,.090,.155), .5*vein)
-    sk = mix(sk, (.24,.030,.028), .92*np.exp(-np.maximum(np.minimum(s[:,1],s[:,3]), 0)/.018)); sk = mix(sk, (.16,.035,.035), .7*np.exp(-np.maximum(s[:,4], 0)/.008)); red = runs(P, (.05,.05,.12), -.25+.7*np.exp(-(np.hypot(x,(y-.15)*.6)/.24)**2)); sk = dark(mix(sk, (.115,.008,.009), .88*red), ao)
+    sk = mix(sk, (.24,.030,.028), .92*np.exp(-np.maximum(np.minimum(s[:,1],s[:,3]), 0)/.018)); sk = mix(sk, (.16,.035,.035), .7*np.exp(-np.maximum(s[:,4], 0)/.008)); red = runs(P, (.05,.05,.12), -.25+(-.35 if shut else .7)*np.exp(-(np.hypot(x,(y-.15)*.6)/.24)**2)); sk = dark(mix(sk, (.115,.008,.009), .88*red), ao)
     ra = dark(flesh_(P), ao); bo = mix((.56,.49,.37), (.24,.060,.040), np.clip(.35+.9*n3+.4*n2, 0, 1)); gu = dark(mix((.42,.180,.150), (.24,.055,.055), .5+1.1*n1+.5*n2), ao); gu = mix(gu, (.36,.27,.12), .45*np.clip(fbm(P,.06,81)*2-.2, 0, 1)); th = np.zeros_like(P)+.016
     L = [sk, ra, bo, gu, th]; return sum(w[:,i:i+1]*c for i, c in enumerate(L)), np.clip(w@A(.52,.13,.34,.10,.5)-.35*red*w[:,0]+.08*n2, .05, 1), np.clip(w@A(.38,.9,.2,.8,0), 0, 1), 0*x
 def p_trap(P, N, w, ao, s):
@@ -130,7 +139,7 @@ def p_scale(P, N, w, ao, s):
     x, y, z = P.T; n1, n2, n3 = fbm(P,.13,10), fbm(P,.014,14), fbm(P,.045,19); ir, rust = metal(P, 97, 1.); red = np.clip(runs(P, (.05,.12,.05), -.35)+.7*np.exp(-np.maximum(s[:,2],0)/.02), 0, 1); ir = mix(ir, (.105,.007,.008), .85*red); wh = mix((.76,.70,.60), (.52,.09,.07), np.clip(fbm(P,.010,63)*2.6+.05, 0, 1)); q = P[:,:2]-np.where((np.abs(x) < .2)[:,None], P[:,:2]*0, 0); it = np.zeros_like(P)
     eye_y = 1.165 if y.max() > 1 else .03; r = np.hypot(x, y-eye_y)/(1.05 if y.max() > 1 else 1.25); it = mix((.25,.36,.30), (.10,.15,.12), r/.030); it = mix(it, (.004,.004,.004), R_((.0145-r)/.002)); wh = mix(wh, it, R_((.031-r)/.003)*(z > (.27 if y.max() > 1 else .06))); sk = A(.42,.360,.300)*(1+.2*n1)[:,None]; sk = mix(sk, (.20,.12,.17), .6*np.clip(fbm(P,.05,77)*2+.2, 0, 1)); sk = mix(sk, (.16,.012,.013), .9*np.exp(-np.maximum(s[:,2],0)/.02)); L = [ir, A(.45,.27,.13)*(1+.2*n1)[:,None], mix(flesh_(P)*1.15, (.33,.21,.10), .35*np.clip(fbm(P,.03,83)*2,0,1)), wh, it, sk, mix((.58,.50,.38),(.26,.07,.05),.4+n3)]
     return dark(sum(w[:,i:i+1]*v for i, v in enumerate(L)), ao), np.clip(w@A(.44,.3,.12,.08,.04,.5,.35)+.2*rust*w[:,0]-.25*red*w[:,0], .04, 1), np.clip(w@A(0,.6,.9,.5,0,.4,.2), 0, 1), 0*x
-KINDS = {"cadaver": (cadaver, p_cadaver, ONE, .0042, 16000, 2048), "jawtrap": (jawtrap, p_trap, TRAP, .0034, 15000, 1024), "tithe": (tithe, p_tithe, ONE, .0048, 15000, 1024), "scale": (scale, p_scale, ONE, .0055, 20000, 1024)}
+KINDS = {"cadaver": (cadaver, p_cadaver, ONE, .0042, 16000, 2048), "cadaver_sewn": (lambda h: cadaver(h, True), lambda *q: p_cadaver(*q, True), ONE, .0042, 16000, 2048), "jawtrap": (jawtrap, p_trap, TRAP, .0034, 15000, 1024), "tithe": (tithe, p_tithe, ONE, .0048, 15000, 1024), "scale": (scale, p_scale, ONE, .0055, 20000, 1024)}
 for n_ in ("heart","eye","hand","key"): KINDS[n_] = (small(n_), p_scale, ONE, .0022, 9000, 512)
 
 if __name__ == "__main__":
@@ -148,7 +157,7 @@ if __name__ == "__main__":
             g["body"] = ~(g["o0"]|g["o1"]|g["o2"])
         export(NAME, O, RIG, d, w, g, {}); 
     if what == "sheet":
-        clips = {"rest": (lambda t: Pose(RIG),1,1,0), "snap": (lambda t: Pose(RIG).rot("upper",-58*t).rot("lower",52*t),1,1,0)}; far = {"cadaver": 3.6, "jawtrap": 1.7, "tithe": 2.9, "scale": 3.6}[NAME]; mid = {"cadaver": 0, "jawtrap": 12*U, "tithe": 1.15, "scale": 1.1}[NAME]; brute.VIEWS = {"q": ((far*.55,-far*.8,mid+far*.3),(0,-.1,mid),30), "f": ((0,-far,mid+.1),(0,-.1,mid),30), "b": ((-far*.5,far*.8,mid+far*.2),(0,0,mid),30)}; os.environ["FLOOR"] = "-2"; sheet(NAME, O, RIG, clips, sys.argv[4], sys.argv[5], 480)
+        clips = {"rest": (lambda t: Pose(RIG),1,1,0), "snap": (lambda t: Pose(RIG).rot("upper",-58*t).rot("lower",52*t),1,1,0)}; far = {"cadaver": 3.6, "cadaver_sewn": 3.6, "jawtrap": 1.7, "tithe": 2.9, "scale": 3.6}[NAME]; mid = {"cadaver": 0, "cadaver_sewn": 0, "jawtrap": 12*U, "tithe": 1.15, "scale": 1.1}[NAME]; brute.VIEWS = {"q": ((far*.55,-far*.8,mid+far*.3),(0,-.1,mid),30), "f": ((0,-far,mid+.1),(0,-.1,mid),30), "b": ((-far*.5,far*.8,mid+far*.2),(0,0,mid),30)}; os.environ["FLOOR"] = "-2"; sheet(NAME, O, RIG, clips, sys.argv[4], sys.argv[5], 480)
     if what == "icon":
         import bpy, math; from PIL import Image; from mathutils import Vector
         RT = brute.RES; brute.RES = O; os.makedirs(f"{O}/textures/entity", exist_ok=True); os.makedirs(f"{O}/creature", exist_ok=True); d = dict(np.load(f"{O}/{NAME}.npz")); w = np.ones((len(d["p"]),1)); sys.argv.append("--maps"); export(NAME, O, RIG, d, w, {"body": np.ones(len(d["t"]), bool)}, {}); real = bpy.ops.render.render

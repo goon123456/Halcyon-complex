@@ -1,7 +1,7 @@
 #!/bin/sh
 # Two people on a real server, on the floor of the trials: Ben sees Ada go under with her armour on, she leaves the game with the thing on her head and
 # comes back, he leaves in the middle of the gas and comes back, he frees her with a key, the server starts again, and a week goes by. What was taken off
-# them has to be there at the end. Linux only, about five minutes, 12 GB. Needs Xvfb, xdotool and imagemagick.
+# them has to be there at the end. Linux only, about seven minutes, 12 GB. Needs Xvfb, xdotool and imagemagick.
 # Usage: sh tools/checks/trials.sh. Pictures go to run-trials/out.
 cd "$(dirname "$0")/../.." || exit 1
 root=$PWD
@@ -38,12 +38,16 @@ grep -q 'Done (' "$work/server.log" || { echo 'the server did not start'; tail -
 enter Ada; ada=$last; enter Ben; ben=$last
 as() { w=$1; shift; tell "execute as $w at $w run $*"; }
 key() { DISPLAY=$(disp $1) xdotool key$2 $3; }
+click() { DISPLAY=$(disp $1) xdotool mousedown $2; sleep 0.15; DISPLAY=$(disp $1) xdotool mouseup $2; }
 focus() { DISPLAY=$(disp $1) xdotool search --onlyvisible --name Minecraft windowfocus; }
 shot() { import -display $(disp $1) -window root "$work/out/$2.png"; }
 state() { tell "say $1"; as Ada halcyon trial; as Ben halcyon trial; tell "data get entity Ada Inventory"; tell "data get entity Ben Inventory"; sleep 1; }
 await() { for i in $(seq ${3:-60}); do [ $(grep -c "$1" "$work/server.log") -ge $2 ] && return; sleep 0.5; done; echo "never: $1"; }
 for c in "gamerule doMobSpawning false" "gamerule doDaylightCycle false" "gamerule keepInventory false" "difficulty peaceful" "gamemode creative Ada" "gamemode creative Ben"; do tell "$c"; done
-as Ada halcyon lift; sleep 2
+ride() { focus Ada; click Ada 3; sleep 28; tell "say ride $1"; tell "data get entity Ada Pos"; tell "data get entity Ada Dimension"; } # Ada, by the panel of the car she stands in
+# one ride first, or the lift knows of no week yet
+for c in "fill -8 199 -6 8 199 24 halcyon:annex_concrete" "tp Ada 0.5 200 0.5 0 0"; do tell "$c"; done; sleep 2
+as Ada halcyon lift; sleep 3; tell "tp Ada 0.5 200 17.5 -140 2"; sleep 3; ride down
 as Ada halcyon annex go arrival 12; as Ben halcyon annex go arrival 12
 sleep 14
 for w in Ada Ben; do
@@ -69,10 +73,11 @@ n=$(grep -c 'Done (' "$work/server.log"); serve; exec 3> "$work/console"
 for i in $(seq 90); do [ $(grep -c 'Done (' "$work/server.log") -gt $n ] && break; sleep 1; done
 enter Ada; ada=$last; enter Ben; ben=$last; sleep 8
 state after_restart
-as Ada halcyon annex days 8; tell "execute in overworld run tp Ada 0 -60 0"; tell "execute in overworld run tp Ben 0 -60 0"; sleep 2
-state week_over
-as Ada halcyon annex go arrival 12; sleep 12
+tell "gamemode creative Ada"; tell "gamemode creative Ben"; tell "execute in overworld run tp Ben 6.5 200 0.5"
+tell "execute in halcyon:annex_0 run tp Ada 8.5 100 8.5 -140 2"; sleep 5; ride up
+as Ada halcyon annex days 8; sleep 3; state week_over
+tell "tp Ada 0.5 200 17.5 -140 2"; sleep 2; ride down_again
 state new_layout
 tell stop; sleep 4
-sed -n '/\] before$/,$p' "$work/server.log" | grep -E '\[Server\]|entity data|CHECK tri|ERROR|Exception|No entity|left the game|joined the|stacks' | sed 's/.*INFO\] *//; s/minecraft://g' | cut -c1-420
+sed -n '/\] before$/,$p' "$work/server.log" | grep -E '\[Server\]|entity data|CHECK tri|new layout|ERROR|Exception|No entity|left the game|joined the|stacks' | sed 's/.*INFO\] *//; s/minecraft://g' | cut -c1-420
 grep -hE '(WARN|ERROR)\].*halcyon|Exception' "$work"/*/game.log "$work/server.log" | grep -v "Error loading class\|ShaderInstance" | sort | uniq -c | head
