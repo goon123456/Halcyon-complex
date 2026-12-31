@@ -43,6 +43,8 @@ final class DevShots {
     private static String screen = "none";
     private static int tracking, tracked;
     private static String play = "off";
+    private static int still;
+    private static Vec3 froze = Vec3.ZERO;
     private static int answered = -1, pressing = -1, lastPrompt = -1;
 
     private DevShots() {}
@@ -148,6 +150,12 @@ final class DevShots {
         mc.options.keyAttack.setDown(false);
         mc.options.keyUse.setDown(false);
         var p = PromptHud.current();
+        if (PromptHud.frozen() ? ++still == 1 : still > 0) {
+            if (still == 1) froze = mc.player.position();
+            Halcyon.LOGGER.info(still == 1 ? "CHECK froze at {} hp {} ammo {}" : "CHECK thawed after " + still + " ticks, moved {} hp {} ammo {}", still == 1 ? froze : String.format("%.2f", froze.subtract(mc.player.position()).horizontalDistance()), mc.player.getHealth(),
+                    mc.player.getMainHandItem().getItem() instanceof com.tacz.guns.api.item.IGun g ? g.getCurrentAmmoCount(mc.player.getMainHandItem()) : -1);
+            if (!PromptHud.frozen()) still = 0;
+        }
         if (lastPrompt >= 0 && (p == null || p.id() != lastPrompt)) {
             Halcyon.LOGGER.info("CHECK prompt ended {}", PromptHud.outcome());
             lastPrompt = -1;

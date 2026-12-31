@@ -412,14 +412,12 @@ public class Seeper extends Monster {
 
         private void slam(LivingEntity target) {
             getNavigation().stop();
-            if (stateTicks == 1) {
-                clear.clear();
-                for (Player p : level().players())
-                    if (prey(p) && gap(p) < 5.5 && hasLineOfSight(p) && Prompts.free(p))
-                        Prompts.timing(p, Seeper.this, Prompts.Action.JUMP, SLAM_LANDS - 1, 0.44f, 0.86f, "wave", ok -> {
-                            if (ok) clear.add(p);
-                        });
-            }
+            if (stateTicks == 1) clear.clear();
+            for (Player p : level().players()) // as late as they can still answer
+                if (stateTicks == Math.max(1, SLAM_LANDS - 1 - Prompts.window(p, 18)) && prey(p) && gap(p) < 5.5 && hasLineOfSight(p) && Prompts.free(p))
+                    Prompts.timing(p, Seeper.this, Prompts.Action.JUMP, SLAM_LANDS - stateTicks, 0.42f, 0.86f, "wave", ok -> {
+                        if (ok) clear.add(p);
+                    });
             if (stateTicks == 2) playSound(ModSounds.SEEPER_RISE.get(), 1.4f, 1.15f);
             if (stateTicks < SLAM_LANDS - 1) Pursuit.press(Seeper.this, target, 1.2);
             if (stateTicks < SLAM_LANDS - 5) faceTarget(target, 10);
@@ -504,7 +502,7 @@ public class Seeper extends Monster {
     /** Half way out there is one chance to reach the air, with time enough to stop pressing the other key. Missing it costs breath, and it closes again. */
     private void reach(LivingEntity target) {
         reached = reaching = true;
-        Prompts.press(target, this, Prompts.Action.FORWARD, Prompts.window(target, 30), false, "air", ok -> {
+        Prompts.press(target, this, Prompts.Action.FORWARD, Prompts.unhurried(target, 30), false, "air", ok -> {
             reaching = false;
             if (state() != State.HOLD || getTarget() != target) return;
             if (ok) {

@@ -391,8 +391,9 @@ public class Likeness extends Butcher implements Maps.Disguised {
         }
         if (t == 6 && p != null && distanceTo(p) < 5) {
             gore(p, 0.12f);
-            if (Prompts.free(p)) Prompts.press(p, this, Prompts.Action.BACK, Prompts.window(p, 18), false, "away", ok -> away = ok);
         }
+        if (p != null && t == Math.max(7, REVEAL_TICKS - 1 - Prompts.window(p, 18)) && Prompts.free(p) && distanceTo(p) < 5)
+            Prompts.press(p, this, Prompts.Action.BACK, REVEAL_TICKS - 1 - t, false, "away", ok -> away = ok);
         if (t < REVEAL_TICKS) return;
         if (p != null && !away && prey(p) && gap(p) < 2.6 && hasLineOfSight(p)) {
             wound(p);

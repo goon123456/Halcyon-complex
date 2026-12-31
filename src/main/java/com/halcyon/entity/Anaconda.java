@@ -142,7 +142,7 @@ public class Anaconda extends Serpent {
         double speed = d > 9 ? 7.4 : Pursuit.HEAVY;
         go(Pursuit.cutOff(this, target, speed), Pursuit.pace(this, target, speed));
         if (stateTicks % 30 == 5) playSound(ModSounds.ANACONDA_SLIDE.get(), 1.1f, pitch());
-        if (seen && cooldown == 0 && d < 5.4 && Math.abs(target.getY() - getY()) < 2.2 && !target.isPassenger()) {
+        if (seen && cooldown == 0 && d < 5.4 && Math.abs(target.getY() - getY()) < 2.2 && !target.isPassenger() && !Prompts.frozen(target)) {
             enter(State.WIND);
             dodged = false;
             side = random.nextBoolean() ? 1 : -1;

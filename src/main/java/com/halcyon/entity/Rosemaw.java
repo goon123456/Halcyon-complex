@@ -67,7 +67,7 @@ public class Rosemaw extends Monster {
 
     private int stateTicks, lostSight, stared, hidden, colourHold;
     private int bloomCooldown, reachCooldown, breatheCooldown, flinchCooldown, voice = 60, petal = 20;
-    private int due;
+    private int due, window;
     private boolean heldBreath, shoved;
     private float grip;
     @Nullable private Vec3 heard, away;
@@ -368,8 +368,10 @@ public class Rosemaw extends Monster {
                 due = Integer.MAX_VALUE;
             }
             if (stateTicks == 6) {
-                int window = Prompts.window(target, 24);
+                window = Prompts.window(target, 24);
                 due = stateTicks + Math.max(24, window) + 1;
+            }
+            if (stateTicks == due - window - 1) {
                 Prompts.press(target, Rosemaw.this, Prompts.Action.SNEAK, window, false, "scent", ok -> heldBreath = ok);
             }
             if (stateTicks < due) return;
@@ -412,8 +414,10 @@ public class Rosemaw extends Monster {
             if (stateTicks == 1) {
                 shoved = false;
                 playSound(ModSounds.ROSEMAW_REACH.get(), 1f, 0.95f + random.nextFloat() * 0.1f);
+            }
+            if (stateTicks == Math.max(1, GRAB - 1 - Prompts.window(target, 19))) {
                 // the hand comes round just before its arms close
-                Prompts.timing(target, Rosemaw.this, Prompts.Action.ATTACK, GRAB - 1, 0.45f, 0.86f, "shove", ok -> {
+                Prompts.timing(target, Rosemaw.this, Prompts.Action.ATTACK, GRAB - stateTicks, 0.45f, 0.86f, "shove", ok -> {
                     if (ok && state() == State.REACH) shoved = true;
                 });
             }

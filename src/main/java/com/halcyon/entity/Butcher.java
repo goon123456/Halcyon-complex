@@ -378,7 +378,7 @@ public abstract class Butcher extends Monster {
 
     private void take(Player p) {
         grip = GRIP;
-        holdFor = Prompts.window(p, 62);
+        holdFor = Prompts.unhurried(p, 62);
         entityData.set(VICTIM, Optional.of(p.getUUID()));
         enter(State.HOLD);
         p.stopSleeping();

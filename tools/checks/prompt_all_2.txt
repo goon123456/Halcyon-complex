@@ -1,0 +1,106 @@
+# One prompt of each of these, answered and then not: the Gullet and the Viper.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-26 197 ~-26 ~26 199 ~26 deepslate_tiles
+tp @s ~ 200 ~ 0 5
+summon marker ~ ~ ~
+wait 40
+hud off
+time set 18000
+# gullet
+tp @s @e[type=marker,limit=1]
+wait 3
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+play off
+summon halcyon:gullet ~ ~ ~7 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+kill @e[type=halcyon:gullet]
+wait 25
+play right
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:gullet ~ ~ ~6 {Rotation:[180f,0f]}
+key forward on
+until leap 200
+key forward off
+wait 32
+log
+kill @e[type=halcyon:gullet]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+play off
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:gullet ~ ~ ~6 {Rotation:[180f,0f]}
+key forward on
+until leap 200
+key forward off
+wait 32
+log
+kill @e[type=halcyon:gullet]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+# viper
+tp @s @e[type=marker,limit=1]
+wait 3
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+play off
+summon halcyon:viper ~ ~ ~7 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+kill @e[type=halcyon:viper]
+wait 25
+play right
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:viper ~ ~ ~6 {Rotation:[180f,0f]}
+look 180 0
+until DRAW 200
+look 0 0
+until knock 500
+wait 32
+log
+kill @e[type=halcyon:viper]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+play off
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:viper ~ ~ ~6 {Rotation:[180f,0f]}
+look 180 0
+until DRAW 200
+look 0 0
+until knock 500
+wait 32
+log
+kill @e[type=halcyon:viper]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+quit
