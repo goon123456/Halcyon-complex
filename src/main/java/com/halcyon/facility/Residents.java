@@ -68,7 +68,7 @@ final class Residents {
             if (empty(zone)) return;
             if (zone instanceof Annex.Place place && Lockdown.dark(place)) return; // that brings its own
             Long next = NEXT.putIfAbsent(key, now + 500 + level.random.nextInt(500)); // a while to look round first
-            if (next == null || now < next || here.size() >= (alone(zone) ? 1 : zone.atOnce() + players.size() / 3 + Ruin.more(times))) return;
+            if (next == null || now < next || here.size() >= (alone(zone) ? Maze.PAIR : zone.atOnce() + players.size() / 3 + Ruin.more(times))) return;
             Mob mob = send(zone, players);
             if (mob != null) NEXT.put(key, now + (long) ((500 + level.random.nextInt(700)) * Ruin.sooner(times)));
         });
@@ -111,7 +111,7 @@ final class Residents {
         return all;
     }
 
-    /** Where only one of them ever is. */
+    /** Where nobody lives but the two of the maze. */
     static boolean alone(Annex.Zone zone) {
         return zone instanceof Annex.Place place && Theme.of(place.floor()).maze();
     }

@@ -25,6 +25,11 @@ wait 60
 halcyon maze
 wait 60
 shot r_running
+halcyon maze
+wait 40
+halcyon maze
+wait 40
+halcyon maze
 until SLAM 900
 track 0
 shot r_slam1
@@ -36,7 +41,9 @@ view front
 wait 6
 shot r_cower
 view first
-wait 60
+wait 20
+halcyon maze
+wait 40
 shot r_down
 where riding
 wait 300
