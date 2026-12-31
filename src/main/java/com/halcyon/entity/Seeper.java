@@ -41,8 +41,6 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -51,10 +49,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.PathfindingContext;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -66,7 +61,7 @@ import org.joml.Vector3f;
  * someone comes near, runs under closed doors, and closes over whoever it reaches. Bullets sink into
  * the clear part; only the remains inside can really be hurt.
  */
-public class Seeper extends Monster {
+public class Seeper extends Prowler {
     public enum State { POOL, RISE, ROAM, SEARCH, PURSUE, ENGULF, HOLD, SLAM, SEEP }
 
     public static final ResourceKey<DamageType> DISSOLVED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("dissolved"));
@@ -122,7 +117,7 @@ public class Seeper extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 265).add(Attributes.MOVEMENT_SPEED, 0.17).add(Attributes.ATTACK_DAMAGE, 7)
+                .add(Attributes.MAX_HEALTH, 345).add(Attributes.MOVEMENT_SPEED, 0.17).add(Attributes.ATTACK_DAMAGE, 7)
                 .add(Attributes.FOLLOW_RANGE, 40).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.SAFE_FALL_DISTANCE, 64);
     }
@@ -153,21 +148,8 @@ public class Seeper extends Monster {
 
     /** Closed doors do not count. */
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new GroundPathNavigation(this, level) {
-            @Override
-            protected PathFinder createPathFinder(int maxVisitedNodes) {
-                nodeEvaluator = new WalkNodeEvaluator() {
-                    @Override
-                    public PathType getPathType(PathfindingContext context, int x, int y, int z) {
-                        PathType type = super.getPathType(context, x, y, z);
-                        return type == PathType.DOOR_WOOD_CLOSED || type == PathType.DOOR_IRON_CLOSED ? PathType.DOOR_OPEN : type;
-                    }
-                };
-                nodeEvaluator.setCanPassDoors(true);
-                return new PathFinder(nodeEvaluator, maxVisitedNodes);
-            }
-        };
+    public boolean ignoresDoors() {
+        return true;
     }
 
     public State state() {

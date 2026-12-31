@@ -52,7 +52,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * whoever it reaches. It does no harm at all: it only leaves its dust in them, and that is enough.
  * When it is hurt it shakes itself and is gone, unless its wings are too torn to do it.
  */
-public class Moth extends Monster {
+public class Moth extends Prowler {
     public enum State { ROOST, DROP, ROAM, SEARCH, GONE, STALK, STILL, VEIL, HUG, HOLD }
 
     /** Where a bullet lands. */
@@ -103,7 +103,7 @@ public class Moth extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 190).add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.FOLLOW_RANGE, 40)
+                .add(Attributes.MAX_HEALTH, 245).add(Attributes.MOVEMENT_SPEED, 0.25).add(Attributes.FOLLOW_RANGE, 40)
                 .add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 0.4).add(Attributes.SAFE_FALL_DISTANCE, 512);
     }
 

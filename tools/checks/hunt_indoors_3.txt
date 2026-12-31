@@ -1,0 +1,66 @@
+# The real hunt indoors: somebody stands in the offices of the building above ground, and one creature after the other is hurt by them two rooms away.
+# Each has to come through the doors and round the desks to them: "dist" goes down to about 2.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode spectator @s
+time set 18000
+kill @e[type=!player]
+halcyon surface
+wait 300
+halcyon surface go offices 0
+gamemode survival @s
+effect give @s resistance 1000 4 true
+attribute @s minecraft:generic.max_health base set 500
+tick rate 60
+wait 100
+# The three that swallow people, who may not live through it, so they get up again in between.
+# anaconda
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:anaconda ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:anaconda,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 160
+track 0
+kill @e[type=!player]
+respawn
+wait 30
+gamemode survival @s
+effect give @s resistance 1000 4 true
+attribute @s minecraft:generic.max_health base set 500
+# gullet
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:gullet ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:gullet,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 160
+track 0
+kill @e[type=!player]
+respawn
+wait 30
+gamemode survival @s
+effect give @s resistance 1000 4 true
+attribute @s minecraft:generic.max_health base set 500
+# glutton
+halcyon surface go offices 0
+effect give @s instant_health 1 10
+halcyon infection 0
+summon halcyon:glutton ~7 ~ ~25
+wait 20
+damage @e[type=halcyon:glutton,limit=1] 1 minecraft:player_attack by @s
+track 40
+wait 160
+track 0
+kill @e[type=!player]
+respawn
+wait 30
+gamemode survival @s
+effect give @s resistance 1000 4 true
+attribute @s minecraft:generic.max_health base set 500
+quit

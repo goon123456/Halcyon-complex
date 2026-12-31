@@ -54,7 +54,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * What the Nocturnal and the Reef share: they wear someone down, take hold of them, and take them apart.
  * Nobody is grabbed out of nowhere, and whoever is held has a few seconds to fight loose. After that nothing helps.
  */
-public abstract class Butcher extends Monster {
+public abstract class Butcher extends Prowler {
     /** From STALK on it is after someone. */
     public enum State { ROAM, REST, SEARCH, DAZED, DRESS, WATCH, STALK, SLIP, CHASE, CHARGE, STRIKE, SNATCH, HOLD, KILL, SLAM, REVEAL, SWEEP, INHALE }
 
