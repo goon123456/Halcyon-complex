@@ -126,8 +126,7 @@ public class FittingEntity extends PuzzleEntity {
                 sound(at(GATE, 1.4, LINE), ModSounds.TERMINAL_YES.get(), 1.4f, .7f);
                 sound(at(GATE, 1.6, LINE), ModSounds.PUZZLE_WAKE.get(), 1.4f, 1);
                 started = -1;
-                if (last != null) solved(level, last);
-                else finished = true;
+                solved(level, last);
                 changed();
                 return;
             }

@@ -76,6 +76,7 @@ public class ChoirEntity extends PuzzleEntity {
             open(head, now, ModSounds.PUZZLE_MOAN.get(), .7f);
             return;
         }
+        Halcyon.LOGGER.info("CHECK choir head {} touched by {}", head, player.getScoreboardName());
         if (song[next] == head) {
             open(head, now, ModSounds.PUZZLE_VOICE.get(), 1);
             Noise.emit(level, Vec3.atCenterOf(part), 10, player);
