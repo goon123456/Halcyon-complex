@@ -2,7 +2,7 @@
   "values": [
     "halcyon:turned",
     "halcyon:torn",
-    "halcyon:bled_out",
+    "halcyon:bled_dry",
     "halcyon:dissected",
     "halcyon:flayed",
     "halcyon:defaced",
@@ -11,7 +11,9 @@
     "halcyon:bitten",
     "halcyon:digested",
     "halcyon:annex_lost",
+    "halcyon:annex_crushed",
     "halcyon:folded",
-    "halcyon:hatched"
+    "halcyon:hatched",
+    "halcyon:bled_out"
   ]
 }

@@ -349,6 +349,38 @@
       "halcyon:viper_death"
     ]
   },
+  "run.light": {
+    "subtitle": "subtitles.halcyon.run.light",
+    "sounds": [
+      "halcyon:run_light1",
+      "halcyon:run_light2",
+      "halcyon:run_light3"
+    ]
+  },
+  "run.hard": {
+    "subtitle": "subtitles.halcyon.run.hard",
+    "sounds": [
+      "halcyon:run_hard1",
+      "halcyon:run_hard2",
+      "halcyon:run_hard3"
+    ]
+  },
+  "run.heavy": {
+    "subtitle": "subtitles.halcyon.run.heavy",
+    "sounds": [
+      "halcyon:run_heavy1",
+      "halcyon:run_heavy2",
+      "halcyon:run_heavy3"
+    ]
+  },
+  "run.spent": {
+    "subtitle": "subtitles.halcyon.run.spent",
+    "sounds": [
+      "halcyon:run_spent1",
+      "halcyon:run_spent2",
+      "halcyon:run_spent3"
+    ]
+  },
   "prompt.ask": {
     "subtitle": "subtitles.halcyon.prompt.ask",
     "sounds": [
@@ -1477,10 +1509,10 @@
       "halcyon:radio_close"
     ]
   },
-  "annex.alarm": {
-    "subtitle": "subtitles.halcyon.annex.alarm",
+  "annex.klaxon": {
+    "subtitle": "subtitles.halcyon.annex.klaxon",
     "sounds": [
-      "halcyon:annex_alarm"
+      "halcyon:annex_klaxon"
     ]
   },
   "annex.rumble": {
@@ -1512,12 +1544,6 @@
     "subtitle": "subtitles.halcyon.annex.turning",
     "sounds": [
       "halcyon:annex_turning"
-    ]
-  },
-  "annex.burst": {
-    "subtitle": "subtitles.halcyon.annex.burst",
-    "sounds": [
-      "halcyon:annex_burst"
     ]
   },
   "blackout": {
@@ -2429,6 +2455,56 @@
       "halcyon:cud_step2",
       "halcyon:cud_step3",
       "halcyon:cud_step4"
+    ]
+  },
+  "alive.breath": {
+    "subtitle": "subtitles.halcyon.alive.breath",
+    "sounds": [
+      {
+        "name": "halcyon:frost_sleep1",
+        "pitch": 0.55,
+        "volume": 1.0
+      },
+      {
+        "name": "halcyon:frost_sleep2",
+        "pitch": 0.55,
+        "volume": 1.0
+      }
+    ]
+  },
+  "alive.wound": {
+    "subtitle": "subtitles.halcyon.alive.wound",
+    "sounds": [
+      {
+        "name": "halcyon:ending_squelch1",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "halcyon:ending_squelch2",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "halcyon:ending_squelch3",
+        "pitch": 0.8,
+        "volume": 1.0
+      }
+    ]
+  },
+  "alive.close": {
+    "subtitle": "subtitles.halcyon.alive.close",
+    "sounds": [
+      {
+        "name": "halcyon:gore_stretch",
+        "pitch": 0.6,
+        "volume": 1.0
+      },
+      {
+        "name": "halcyon:ending_slough",
+        "pitch": 0.7,
+        "volume": 1.0
+      }
     ]
   }
 }

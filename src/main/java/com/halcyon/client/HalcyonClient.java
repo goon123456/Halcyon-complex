@@ -100,6 +100,7 @@ public class HalcyonClient {
         modBus.addListener(DivingGear::onModels);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.BANG_STICK.get(), Halcyon.id("loaded"), (stack, level, by, seed) -> com.halcyon.dive.BangStickItem.loaded(stack) ? 1 : 0)));
         ArmRenderer.register(modBus);
+        GraftRenderer.register(modBus);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
@@ -115,12 +116,11 @@ public class HalcyonClient {
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) CureRenderer::reload));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Gobbets::reload));
-        modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Daylight::reload));
         modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get()));
         modBus.addListener(HalcyonClient::onShaders);
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("prompt"), PromptHud::draw));
-        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.AIR_LEVEL, Halcyon.id("sprint"), SprintBar::draw));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("annex_end"), Daylight::race));
+        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(Halcyon.id("annex_pressed"), Pressed::layer));
         NeoForge.EVENT_BUS.addListener(DivingGear::onBefore);
         NeoForge.EVENT_BUS.addListener(DivingGear::onAfter);
         Machines.register(modBus);
@@ -129,6 +129,12 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onFrame);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onScroll);
         NeoForge.EVENT_BUS.addListener(Machines::onHighlight);
+        NeoForge.EVENT_BUS.addListener(Pressed::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Pressed::onInput);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Pressed::onUse);
+        NeoForge.EVENT_BUS.addListener(Pressed::onCamera);
+        NeoForge.EVENT_BUS.addListener(Pressed::onFov);
+        NeoForge.EVENT_BUS.addListener(Pressed::onScreen);
         NeoForge.EVENT_BUS.addListener(Daylight::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Daylight::onInput);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Daylight::onUse);
@@ -143,7 +149,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(PromptHud::onMelee);
         NeoForge.EVENT_BUS.addListener(PromptHud::onScreen);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, PromptHud::onCamera);
-        NeoForge.EVENT_BUS.addListener(SprintBar::onTick);
+        NeoForge.EVENT_BUS.addListener(Panting::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, PromptHud::onKey);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, PromptHud::onMouse);
         NeoForge.EVENT_BUS.addListener(Senses::onTick);
@@ -208,6 +214,9 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Sickness::onCamera);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Sickness::onHand);
         NeoForge.EVENT_BUS.addListener(Sickness::onTick);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SCAR.get(), FleshRenderer.Closed::new));
+        NeoForge.EVENT_BUS.addListener(FleshRenderer::onTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, FleshRenderer::onStage); // after Lights has said which there are
         NeoForge.EVENT_BUS.addListener(Gobbets::onTick);
         NeoForge.EVENT_BUS.addListener(Gobbets::onStage);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
@@ -245,6 +254,8 @@ public class HalcyonClient {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("flesh"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> InkhoundRenderer.fleshShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("living"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> FleshRenderer.shader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("gel"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> SeeperRenderer.gelShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("velvet"), DefaultVertexFormat.NEW_ENTITY),

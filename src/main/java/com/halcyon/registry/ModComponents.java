@@ -36,5 +36,9 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> RIGHT = COMPONENTS.registerComponentType("right",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
+    /** Which of the notes in com.halcyon.lore.Notes a piece of paper is. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> NOTE = COMPONENTS.registerComponentType("note",
+            b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     private ModComponents() {}
 }

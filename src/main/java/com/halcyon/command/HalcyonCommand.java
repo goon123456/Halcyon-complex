@@ -55,6 +55,16 @@ public final class HalcyonCommand {
         return n;
     }
 
+    /** /halcyon graft KIND: puts it in without a table, "none" takes it out. "use" does what its key does. */
+    private static LiteralArgumentBuilder<CommandSourceStack> graft() {
+        LiteralArgumentBuilder<CommandSourceStack> graft = Commands.literal("graft").then(Commands.literal("use").executes(c -> com.halcyon.graft.Grafts.act(c.getSource().getPlayerOrException()) ? 1 : 0));
+        for (com.halcyon.graft.Graft kind : com.halcyon.graft.Graft.values()) graft.then(Commands.literal(kind.id()).executes(c -> {
+            com.halcyon.graft.Grafts.set(c.getSource().getPlayerOrException(), kind);
+            return 1;
+        }));
+        return graft;
+    }
+
     /** /halcyon piece NAME [open] [SEED]: a room or hallway of the facility, its north west corner a little ahead. Open ones have no ceiling. */
     private static LiteralArgumentBuilder<CommandSourceStack> pieces() {
         LiteralArgumentBuilder<CommandSourceStack> piece = Commands.literal("piece");
@@ -162,6 +172,7 @@ public final class HalcyonCommand {
                     else com.halcyon.hunt.Clutch.set(c.getSource().getPlayerOrException(), seconds * 20L);
                     return 1;
                 })))
+                .then(graft())
                 .then(Commands.literal("webs").then(Commands.argument("room", com.mojang.brigadier.arguments.StringArgumentType.word()).then(Commands.argument("percent", IntegerArgumentType.integer(0, 100)).executes(c -> { // a room as the Weavers have it
                     CommandSourceStack source = c.getSource();
                     Pieces.webbed(com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), source.getLevel().random.nextLong(), IntegerArgumentType.getInteger(c, "percent") / 100f)
@@ -176,6 +187,10 @@ public final class HalcyonCommand {
                         .then(Commands.literal("race").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.race(IntegerArgumentType.getInteger(c, "layouts")))))
                         .then(Commands.literal("go").then(Commands.argument("room", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), 0))
                                 .then(Commands.argument("which", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), IntegerArgumentType.getInteger(c, "which"))))))
+                        .then(Commands.literal("heal").executes(c -> com.halcyon.facility.Alive.force(c.getSource().getPlayerOrException(), 60)) // the hallway ahead closes
+                                .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 600)).executes(c -> com.halcyon.facility.Alive.force(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "seconds")))))
+                        .then(Commands.literal("klaxons").then(Commands.argument("seconds", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Klaxons.ring(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "seconds"))))
+                                .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Klaxons.test(IntegerArgumentType.getInteger(c, "layouts"))))))
                         .then(Commands.literal("send").executes(c -> com.halcyon.facility.Annex.send(c.getSource().getPlayerOrException())))
                         .then(Commands.literal("power").executes(c -> com.halcyon.facility.Annex.restore(c.getSource().getPlayerOrException()) ? 1 : 0))
                         .then(Commands.literal("lamps").executes(c -> com.halcyon.facility.Lockdown.lamps(c.getSource().getPlayerOrException())))
@@ -189,6 +204,15 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.annex.new"), false);
                             return 1;
                         }))
+                        .then(Commands.literal("days").then(Commands.argument("days", IntegerArgumentType.integer(1, 400)).executes(c -> { // puts the layouts' clock forward
+                            Lifts.ahead(IntegerArgumentType.getInteger(c, "days"));
+                            com.halcyon.Halcyon.LOGGER.info("CHECK week {}", Lifts.week(Lifts.now()));
+                            return 1;
+                        })))
+                        .then(Commands.literal("crush").then(Commands.argument("seconds", IntegerArgumentType.integer(0, 1800)).executes(c -> { // the walls come this soon
+                            for (int id = 0; Lifts.get(c.getSource().getServer()).purge(id) != null; id++) Lifts.get(c.getSource().getServer()).purge(id).hurry(IntegerArgumentType.getInteger(c, "seconds"));
+                            return 1;
+                        })))
                         .then(Commands.literal("map").executes(c -> com.halcyon.facility.Walk.map(c.getSource()))))
                 .then(Commands.literal("points").then(Commands.argument("points", IntegerArgumentType.integer(0)).executes(c -> { // for the Quartermaster
                     int points = IntegerArgumentType.getInteger(c, "points");
@@ -249,6 +273,7 @@ public final class HalcyonCommand {
     /** /halcyon merchant [DEPTH]: three blocks ahead, looking back at whoever asks. The depth is in percent, 0 for the top floor. */
     private static int merchant(CommandSourceStack source, int depth) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
+        for (var dead : player.serverLevel().getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, player.getBoundingBox().inflate(8), q -> !q.isAlive())) dead.discard(); // no other command reaches what is left of one
         com.halcyon.entity.Quartermaster.keep(player.serverLevel(), player.blockPosition().relative(player.getDirection(), 3), player.getDirection().getOpposite(), depth / 100f);
         return 1;
     }

@@ -20,6 +20,13 @@ final class Operating {
     static final float[][] EGGS = {{-0.66f, 0}, {-0.40f, 0.19f}, {-0.36f, -0.24f}, {0.10f, -0.24f}, {0.14f, 0.24f}}, VESSELS = {{-0.13f, -0.03f}, {0.46f, 0.05f}};
     static final float[] MARKS = {-0.68f, -0.34f, 0, 0.34f, 0.68f};
 
+    /** Where a piece of a boss is to go, and how near to it is near enough. */
+    static final float PLACE = -0.42f, NEAR = 0.13f;
+
+    /** The arm's own cords as they hang out of it, and what there is in the spine to tie them to. */
+    static final float[][] LOOSE = {{-0.20f, 0.25f}, {-0.13f, 0.10f}, {-0.13f, -0.09f}, {-0.20f, -0.23f}}, NERVES = {{0.12f, 0.21f}, {0.19f, -0.19f}, {0.42f, 0.17f}, {0.49f, -0.15f}};
+    static final float TIED = 0.095f;
+
     /** For checks: "right" plays it well, "wrong" does not, and "off" leaves it to whoever plays. */
     static String auto = "off";
 
@@ -42,6 +49,7 @@ final class Operating {
     int pinching = -1;
     float pinched;
     static final float PINCH = 0.7f;
+    private float told = -9;
 
     Operating(Surgery on, boolean alone, int side) {
         this.on = on;
@@ -83,29 +91,84 @@ final class Operating {
         if (on.wound()) for (int i = 0; i < VESSELS.length; i++) if (!on.clamped(i) && Mth.square(x - VESSELS[i][0]) + Mth.square(y - VESSELS[i][1]) < Mth.square(VESSEL * 1.25f)) return i;
         return -1;
     }
+    /** Not eggs: one thing, that comes out of the dish and goes in, or the other way. */
+    boolean one() { return on.part() != com.halcyon.graft.Graft.NONE; }
+
+    /** It is about the cords now. */
+    boolean tying() { return on.behind() && !stapling() && (on.putsIn() ? on.out(0) : !(on.out(1) && on.out(2) && on.out(3) && on.out(4))); }
+
+    /** Which nerve each of the cords belongs to. Not the same two times, and the same for whoever looks on. */
+    static int[] match(Surgery s) {
+        int[] to = {0, 1, 2, 3};
+        java.util.Random r = new java.util.Random(s.getId() * 7919L + 13);
+        for (int i = 3; i > 0; i--) {
+            int j = r.nextInt(i + 1), k = to[i];
+            to[i] = to[j];
+            to[j] = k;
+        }
+        return to;
+    }
+
+    /** They all have their own beat: as many as this, and then a rest. What belongs together beats together. */
+    static float beat(int cord, float t) {
+        float u = t % 52;
+        for (int i = 0; i <= cord; i++) if (u > i * 8 && u < i * 8 + 7) return Mth.sin((u - i * 8) / 7 * Mth.PI);
+        return 0;
+    }
+
+    /** A place in there, for as far as it is held apart. */
+    static boolean near(float x, float y, float[] at, float by) {
+        return Mth.square(x - at[0]) + Mth.square(y - at[1]) < by * by;
+    }
+
+    /** Where the only thing there is lies. */
+    float[] lies(int i) { return !one() ? EGGS[i] : on.putsIn() ? new float[] {1.44f, 0} : new float[] {PLACE, middle(PLACE)}; }
+    int many() { return one() ? 1 : EGGS.length; }
 
     void press(boolean now) {
         if (now == down) return;
         down = now;
         if (!now) {
             must = false;
+            if (holding > 0 && on.behind()) for (int i = 0; i < NERVES.length; i++) if (near(x, y, NERVES[i], TIED)) {
+                if (i == match(on)[holding - 1]) {
+                    tell(Act.EGG, gone = holding);
+                    told = clock;
+                    jolt = 0.3f;
+                } else slip();
+                break;
+            }
             holding = -1; // back in
             pinching = -1;
             return;
         }
         if (cutting() || on.clientOpen < 0.9f && !stapling()) return;
+        if (tying()) {
+            if (clock - told < 0.5f) return;
+            for (int i = 0; i < NERVES.length; i++) if (!on.out(i + 1) && i + 1 != gone && near(x, y, on.putsIn() ? LOOSE[i] : NERVES[match(on)[i]], alone ? 0.09f : 0.11f)) {
+                if (on.putsIn()) holding = i + 1;
+                else if (beat(i, on.tickCount) > 0.2f) slip(); // there was something in it
+                else {
+                    tell(Act.EGG, i + 1);
+                    told = clock;
+                    jolt = 0.3f;
+                }
+                return;
+            }
+            return;
+        }
         if (!stapling()) {
             pinching = running();
             pinched = 0;
             if (pinching >= 0) return;
-            float best = alone ? 0.115f : 0.14f;
-            for (int i = 0; i < EGGS.length; i++) {
-                float d = Mth.sqrt(Mth.square(x - EGGS[i][0]) + Mth.square(y - EGGS[i][1]));
+            float best = (alone ? 0.115f : 0.14f) + (one() ? 0.06f : 0);
+            for (int i = 0; i < many(); i++) {
+                float d = Mth.sqrt(Mth.square(x - lies(i)[0]) + Mth.square(y - lies(i)[1]));
                 if (on.out(i) || i == gone || d > best) continue;
                 best = d;
                 holding = i;
             }
-            if (holding < 0) for (float[] v : VESSELS) if (Mth.square(x - v[0]) + Mth.square(y - v[1]) < VESSEL * VESSEL) slip();
+            if (holding < 0 && !on.behind()) for (float[] v : VESSELS) if (Mth.square(x - v[0]) + Mth.square(y - v[1]) < VESSEL * VESSEL) slip();
             return;
         }
         if (on.clientOpen > 0.4f) return;
@@ -184,8 +247,10 @@ final class Operating {
                 must = true;
                 jolt = 0.3f;
             }
+        } else if (holding > 0 && on.behind()) {
+            if (wide(x) - Math.abs(y - middle(x)) < 0.02f) slip();
         } else if (holding >= 0) {
-            if (x > DISH) {
+            if (one() && on.putsIn() ? Mth.square(x - PLACE) + Mth.square(y - middle(PLACE)) < NEAR * NEAR : x > DISH) {
                 tell(Act.EGG, holding);
                 gone = holding;
                 holding = -1;
@@ -193,7 +258,7 @@ final class Operating {
                 return;
             }
             boolean hit = x < DISH - 0.1f && wide(x) - Math.abs(y - middle(x)) < (alone ? 0.075f : 0.06f);
-            for (float[] v : VESSELS) hit |= Mth.square(x - v[0]) + Mth.square(y - v[1]) < Mth.square(VESSEL + EGG * 0.56f);
+            if (!on.behind()) for (float[] v : VESSELS) hit |= Mth.square(x - v[0]) + Mth.square(y - v[1]) < Mth.square(VESSEL + EGG * 0.56f);
             if (hit) slip();
         }
     }
@@ -221,6 +286,23 @@ final class Operating {
             }
             return;
         }
+        if (tying()) {
+            if (on.clientOpen < 0.95f) return;
+            int[] to = match(on);
+            for (int i = 0; i < 4; i++) if (!on.out(i + 1) && i + 1 != gone) {
+                float[] at = NERVES[to[wrong ? (i + 1) % 4 : i]];
+                if (holding < 0 && on.putsIn()) at = LOOSE[i];
+                float dx = at[0] - x, dy = at[1] - y, l = Mth.sqrt(dx * dx + dy * dy), step = Math.min(l, alone ? 0.09f : 0.05f);
+                toX = x + dx / Math.max(l, 0.001f) * step;
+                toY = y + dy / Math.max(l, 0.001f) * step;
+                if (l > 0.035f || slipped < 0.8f || clock - told < 0.6f) return;
+                if (on.putsIn()) press(holding < 0);
+                else if (down) press(false);
+                else if (wrong ? beat(i, on.tickCount) > 0.5f : on.tickCount % 52 > 38) press(true);
+                return;
+            }
+            return;
+        }
         if (!stapling()) {
             if (on.clientOpen < 0.95f) return;
             for (int i = 0; on.wound() && holding < 0 && i < VESSELS.length; i++) if (!on.clamped(i)) {
@@ -232,18 +314,19 @@ final class Operating {
             if (holding < 0) {
                 if (down) press(false);
                 leg = 0;
-                for (int i = 0; i < EGGS.length; i++) if (!on.out(i) && i != gone) {
-                    toX = EGGS[i][0];
-                    toY = EGGS[i][1];
+                for (int i = 0; i < many(); i++) if (!on.out(i) && i != gone) {
+                    toX = lies(i)[0];
+                    toY = lies(i)[1];
                     if (Mth.square(x - toX) + Mth.square(y - toY) < 0.004f && slipped > 0.8f) press(true);
                     return;
                 }
                 return;
             }
-            boolean low = EGGS[holding][1] < -0.1f; // above the first artery or below it, and below the second
+            boolean low = !one() && EGGS[holding][1] < -0.1f; // above the first artery or below it, and below the second
             float[][] way = {{low ? -0.10f : -0.13f, low ? -0.23f : 0.245f}, {0.20f, low ? -0.16f : 0.02f}, {0.44f, -0.155f}, {0.60f, -0.06f}, {0.70f, 0.035f}, {0.95f, 0.012f}, {1.35f, -0.03f}};
+            if (one() && on.putsIn()) way = new float[][] {{1.15f, 0}, {0.95f, 0.012f}, {0.70f, 0.035f}, {0.60f, -0.06f}, {0.44f, -0.155f}, {0.20f, 0.02f}, {0, 0.20f}, {-0.13f, 0.245f}, {-0.30f, 0.12f}, {PLACE, middle(PLACE)}};
             if (wrong) way = new float[][] {{0.46f, 0.05f}};
-            while (leg < way.length - 1 && (way[leg][0] < x - 0.02f || Mth.square(x - way[leg][0]) + Mth.square(y - way[leg][1]) < 0.0012f)) leg++;
+            while (leg < way.length - 1 && ((one() && on.putsIn() ? way[leg][0] > x + 0.02f : way[leg][0] < x - 0.02f) || Mth.square(x - way[leg][0]) + Mth.square(y - way[leg][1]) < 0.0012f)) leg++;
             float dx = way[leg][0] - x, dy = way[leg][1] - y, l = Mth.sqrt(dx * dx + dy * dy), step = Math.min(l, alone ? 0.10f : 0.07f);
             toX = x + dx / Math.max(l, 0.001f) * step;
             toY = y + dy / Math.max(l, 0.001f) * step;

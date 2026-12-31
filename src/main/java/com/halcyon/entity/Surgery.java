@@ -2,6 +2,8 @@ package com.halcyon.entity;
 
 import com.halcyon.blood.Blood;
 import com.halcyon.deco.Big;
+import com.halcyon.graft.Graft;
+import com.halcyon.graft.Grafts;
 import com.halcyon.hunt.Clutch;
 import com.halcyon.hunt.Down;
 import com.halcyon.hunt.Prompts;
@@ -14,15 +16,18 @@ import com.halcyon.registry.ModSounds;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -40,6 +45,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * Somebody with eggs in them, on a table. A friend can cut them out, or they can do it themselves, which is a great deal worse. The game of it
  * is played in client/Operating.java; here is how much blood there is left, and what is done and what is not. Once it has begun there is no
  * getting up: either everything is out and it is closed again, or they bleed until nothing holds the eggs back.
+ * The same table puts a piece of a boss into somebody who lies down with it in their hand, and takes one out of somebody whose hand is empty.
  */
 public class Surgery extends Bound {
     /**
@@ -64,7 +70,8 @@ public class Surgery extends Bound {
     private static final double REACH = 4.5;
     private static final EntityDataAccessor<Float> CUT = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT), VITALS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> OUT = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), CLOSED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT),
-            HANDS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), KIND = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), CLAMPED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT);
+            HANDS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), KIND = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), PART = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), CLAMPED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT);
+    public static final ResourceKey<DamageType> BLED = ResourceKey.create(Registries.DAMAGE_TYPE, com.halcyon.Halcyon.id("bled_out"));
 
     private int handled, begun, slipped;
     /** Only where it is drawn: how far it is held apart. */
@@ -84,6 +91,7 @@ public class Surgery extends Bound {
         builder.define(HANDS, 0);
         builder.define(KIND, 0);
         builder.define(CLAMPED, 0);
+        builder.define(PART, 0);
     }
 
     /** 0 to 1: how far along the line they are open. */
@@ -92,7 +100,6 @@ public class Surgery extends Bound {
     public boolean out(int egg) { return (entityData.get(OUT) & 1 << egg) != 0; }
     public boolean closed(int staple) { return (entityData.get(CLOSED) & 1 << staple) != 0; }
     public boolean cutOpen() { return cut() > 0; }
-    public boolean empty() { return entityData.get(OUT) == (1 << EGGS) - 1; }
     public Kind kind() { return Kind.values()[entityData.get(KIND)]; }
     /** Somebody who is down, and not somebody with eggs. */
     public boolean wound() { return kind() != Kind.EGGS; }
@@ -101,6 +108,20 @@ public class Surgery extends Bound {
     public boolean clamped(int artery) { return (entityData.get(CLAMPED) & 1 << artery) != 0; }
     /** Nothing left to do in there but to close it. */
     public boolean ready() { return empty() && (!wound() || entityData.get(CLAMPED) == ARTERIES); }
+    /** Nothing is left to do in there. With a part, the first of the eggs stands for it, and the others for the cords of one that goes in behind. */
+    public boolean empty() { return entityData.get(OUT) == (1 << steps()) - 1; }
+    private int steps() { return part() == Graft.NONE || behind() ? EGGS : 1; }
+    /** An arm does not come out of a belly. They lie on their face, and it is hung on the spine, and every cord of it on the right one of theirs. */
+    public boolean behind() { return part() == Graft.LONG_ARM; }
+    /** The arm goes in before its cords, and comes out after them. */
+    private boolean early(int i) {
+        if (!behind()) return false;
+        return putsIn() ? i > 0 && !out(0) : i == 0 && entityData.get(OUT) != (1 << EGGS) - 2;
+    }
+    /** The piece of a boss that this is about, or NONE when it is about eggs. */
+    public Graft part() { return Graft.values()[Math.abs(entityData.get(PART))]; }
+    /** It goes in, and does not come out. */
+    public boolean putsIn() { return entityData.get(PART) > 0; }
     /** The id of whoever has the scalpel. */
     public int hands() { return entityData.get(HANDS); }
 
@@ -134,7 +155,10 @@ public class Surgery extends Bound {
         Surgery there = level.getEntitiesOfClass(Surgery.class, new net.minecraft.world.phys.AABB(middle, middle).inflate(0.8), s -> s.occupant() != null).stream().findFirst().orElse(null);
         if (player.isShiftKeyDown() && (there == null || !there.wound())) return;
         Fallen held = Down.held(player);
-        if (there == null && !Clutch.has(player) && held == null) return;
+        Graft part = there != null || held != null || Clutch.has(player) ? Graft.NONE : Graft.of(player.getMainHandItem());
+        boolean in = part != Graft.NONE;
+        if (there == null && !in && held == null && !Clutch.has(player) && player.getMainHandItem().isEmpty()) part = Grafts.of(player);
+        if (there == null && part == Graft.NONE && held == null && !Clutch.has(player)) return;
         if (there == null && !level.getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(middle, middle).inflate(0.6), Player::isPassenger).isEmpty()) return; // the Surgeon has somebody on it
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
@@ -147,7 +171,12 @@ public class Surgery extends Bound {
         }
         else if (covered(who)) level.playSound(null, at, SoundEvents.ARMOR_EQUIP_IRON.value(), net.minecraft.sounds.SoundSource.PLAYERS, 1, 0.8f); // nobody can cut through that
         else if (!tray(level, at)) level.playSound(null, at, ModSounds.EGGS_SQUIRM.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1); // nothing here to cut with
-        else lieDown(who, middle, head.getOpposite().toYRot());
+        else {
+            Surgery s = lieDown(who, middle, head.getOpposite().toYRot());
+            if (s == null || part == Graft.NONE) return;
+            s.entityData.set(PART, in ? part.ordinal() : -part.ordinal());
+            if (in) who.getMainHandItem().shrink(1); // it lies in the dish
+        }
     }
 
     /** A chestplate, or anything else worn there. */
@@ -156,13 +185,15 @@ public class Surgery extends Bound {
     }
 
     /** For checks too. */
-    public static void lieDown(ServerPlayer who, Vec3 middle, float yaw) {
+    @Nullable
+    public static Surgery lieDown(ServerPlayer who, Vec3 middle, float yaw) {
         Surgery s = ModEntities.SURGERY.get().create(who.serverLevel());
-        if (s == null) return;
+        if (s == null) return null;
         s.moveTo(middle.x, middle.y, middle.z, yaw, 0);
         who.serverLevel().addFreshEntity(s);
         who.stopUsingItem();
         who.startRiding(s, true);
+        return s;
     }
 
     /** Somebody who is down, on a table or where they are. hands: who begins at once, or null. */
@@ -256,7 +287,7 @@ public class Surgery extends Bound {
                 if (s.wound() && !s.clamped(0)) s.act(friend, SurgeryPayload.Act.CLAMP, 0);
                 else if (s.wound() && !s.clamped(1)) s.act(friend, SurgeryPayload.Act.CLAMP, 1);
                 else
-                if (!s.empty()) for (int i = 0; i < EGGS; i++) { if (!s.out(i)) { s.act(friend, SurgeryPayload.Act.EGG, i); break; } }
+                if (!s.empty()) for (int i = 0; i < EGGS; i++) { if (!s.out(i) && !s.early(i)) { s.act(friend, SurgeryPayload.Act.EGG, i); break; } }
                 else for (int i = 0; i < STAPLES; i++) if (!s.closed(i)) { s.act(friend, SurgeryPayload.Act.STAPLE, i); break; }
             }
         }
@@ -294,7 +325,7 @@ public class Surgery extends Bound {
                 }
             }
             case EGG -> {
-                if (cut() < 1 || i < 0 || i >= EGGS || out(i) || since < EGG_TICKS) return;
+                if (cut() < 1 || i < 0 || i >= steps() || out(i) || early(i) || since < EGG_TICKS) return;
                 handled = tickCount;
                 entityData.set(OUT, entityData.get(OUT) | 1 << i);
                 playSound(ModSounds.SURGERY_PULL.get(), 1.3f, 0.95f + random.nextFloat() * 0.1f);
@@ -346,8 +377,10 @@ public class Surgery extends Bound {
             Down.die(on);
             return;
         }
-        Clutch.end(on);
-        Weaverling.hatch(on);
+        if (part() == Graft.NONE || Clutch.has(on)) {
+            Clutch.end(on);
+            Weaverling.hatch(on);
+        } else on.hurt(InnerHarm.of(BLED, on), Float.MAX_VALUE);
     }
 
     /** Nobody goes on cutting while something is at them. */
@@ -370,7 +403,13 @@ public class Surgery extends Bound {
             discard();
             return;
         }
-        Clutch.end(on);
+        Graft part = part(), had = Grafts.of(on);
+        if (part == Graft.NONE) Clutch.end(on);
+        else {
+            Grafts.set(on, putsIn() ? part : Graft.NONE);
+            entityData.set(PART, 0);
+            if (had != Graft.NONE) give(on, had);
+        }
         putDown();
         on.setHealth(Math.max(on.getHealth(), Math.min(on.getMaxHealth(), 6)));
         on.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 20, 0, false, false));
@@ -389,8 +428,9 @@ public class Surgery extends Bound {
             clientOpen = net.minecraft.util.Mth.clamp(clientOpen + (cut() < 1 || ready() ? -0.08f : 0.07f), 0, 1);
             return;
         }
-        if (!(occupant() instanceof ServerPlayer on) || !on.isAlive() || (wound() ? !Down.is(on) : !Clutch.has(on) && !cutOpen())) {
+        if (!(occupant() instanceof ServerPlayer on) || !on.isAlive() || (wound() ? !Down.is(on) : part() == Graft.NONE && !Clutch.has(on) && !cutOpen())) {
             putDown();
+            back(occupant());
             letGo();
             discard();
             return;
@@ -410,7 +450,28 @@ public class Surgery extends Bound {
         int beat = 10 + (int) (18 * vitals());
         if (tickCount % beat == 0) playSound(ModSounds.SURGERY_BEEP.get(), 0.7f, vitals() < 0.35f ? 1.15f : 1);
         if (tickCount % 30 == 0) bleed(on, 2);
-        lose(on, 1f / (alone ? LASTS_ALONE : LASTS));
+        lose(on, (behind() ? 0.62f : 1) / (alone ? LASTS_ALONE : LASTS)); // there is more to do on a back
+    }
+
+    private static void give(ServerPlayer to, Graft part) {
+        ItemStack stack = part.item();
+        if (!to.getInventory().add(stack)) to.drop(stack, false);
+    }
+
+    /** What did not get in is theirs again, or lies there. */
+    private void back(@Nullable Player to) {
+        if (!putsIn()) return;
+        Graft part = part();
+        entityData.set(PART, 0);
+        if (to instanceof ServerPlayer p && p.isAlive()) give(p, part);
+        else spawnAtLocation(part.item());
+    }
+
+    /** They have got up again, or thought better of it. */
+    @Override
+    protected void removePassenger(net.minecraft.world.entity.Entity passenger) {
+        super.removePassenger(passenger);
+        if (!level().isClientSide && passenger instanceof Player p) back(p);
     }
 
     /** Somebody who is down: slow while nobody does anything, and faster while an artery runs. */

@@ -90,10 +90,19 @@ public class BoundRenderer extends EntityRenderer<Bound> {
         else pose(t, hurt * still, s != null && s.kind() != Surgery.Kind.FLOOR, holder != null);
         Operating hand = SurgeryView.at(s);
         float open = s == null ? 0 : s.open(partial);
-        EndingRenderer.patient(p.getSkin(), body, (x, y, z) -> Chest.gone(open, x, y, z), stack.last(), buffers, light, own, (rest, v) -> LastMoments.Scene.bulge(body, rest, v, k, 0, t));
-        if (fallen != null) new Chest(body, stack.last(), buffers, light, t).gashes(0);
+        boolean behind = s != null && s.behind();
+        stack.pushPose();
+        if (behind) { // on their face
+            stack.translate(0, 0.135f, 0);
+            stack.mulPose(Axis.ZP.rotationDegrees(180));
+            stack.translate(0, -0.135f, 0);
+            if (hand != null && hand.alone) own = false; // it is a mirror that they look into
+        }
+        EndingRenderer.patient(p.getSkin(), body, (x, y, z) -> behind ? Chest.gone(open, -x, y, -z) : Chest.gone(open, x, y, z), stack.last(), buffers, light, own, (rest, v) -> LastMoments.Scene.bulge(body, rest, v, k, 0, t));
+        Chest chest = s == null ? null : new Chest(body, stack.last(), buffers, light, t, behind);
+        if (fallen != null) new Chest(body, stack.last(), buffers, light, t, false).gashes(0);
+        stack.popPose();
         if (s != null) {
-            Chest chest = new Chest(body, stack.last(), buffers, light, t);
             chest.draw(s, hand, partial, clutch, pack() ? WET_PACK : WET);
             if (s.kind() != Surgery.Kind.FLOOR) Chest.monitor(s, stack, buffers, light, t, hand == null ? 1 : hand.side, p == Minecraft.getInstance().player);
             SurgeryView.seen(s, chest.chest());

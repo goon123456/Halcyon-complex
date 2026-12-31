@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "NRN",
+    " L "
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "minecraft:note_block"
+    },
+    "L": {
+      "item": "halcyon:alarm_light"
+    }
+  },
+  "result": {
+    "id": "halcyon:klaxon",
+    "count": 1
+  }
+}

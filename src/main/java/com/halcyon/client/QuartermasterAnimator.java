@@ -53,14 +53,15 @@ final class QuartermasterAnimator {
         float time = q.tickCount + partial, dt = lastTime < 0 ? 0 : Mth.clamp(time - lastTime, 0, 5);
         lastTime = time;
         float eat = acting(q, Quartermaster.EVENT_EAT, Quartermaster.EAT, partial), no = acting(q, Quartermaster.EVENT_NO, Quartermaster.NO, partial);
-        String clip = q.cowers() ? "cower" : eat >= 0 ? "eat" : no >= 0 ? "no" : q.opened() ? "show" : "shut";
+        boolean dead = q.isDeadOrDying();
+        String clip = q.cowers() || dead ? "cower" : eat >= 0 ? "eat" : no >= 0 ? "no" : q.opened() ? "show" : "shut";
         if (!clip.equals(playing)) {
             from.set(pose);
             fade = playing == null ? 1 : 0;
             playing = clip;
         }
         float seconds = mesh.clips.get(clip).seconds();
-        pose.clip(clip, clip.equals("eat") ? eat : clip.equals("no") ? no : time / 20f / seconds, 1);
+        pose.clip(clip, clip.equals("eat") ? eat : clip.equals("no") ? no : dead ? 0.5f : time / 20f / seconds, 1);
         if (fade < 1) {
             fade = Math.min(1, fade + dt / (clip.equals("cower") ? 4 : clip.equals("show") || clip.equals("shut") ? 16 : 6));
             target.set(pose);
@@ -74,12 +75,13 @@ final class QuartermasterAnimator {
             toYaw = Mth.clamp(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - q.yBodyRot), -55, 55);
             toPitch = Mth.clamp((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance())), -25, 30);
         }
+        if (dead) toPitch = 40; // its head hangs
         float ease = 1 - (float) Math.exp(-dt * 0.14f), how = clip.equals("eat") ? 0.3f : 1;
         yaw += (toYaw - yaw) * ease;
         pitch += (toPitch - pitch) * ease;
         pose.turn("neck", pitch * 0.3f * how, -yaw * 0.35f * how, 0);
         pose.turn("head", pitch * 0.6f * how, -yaw * 0.6f * how, 0);
-        gape += ((Stall.feeds(q) && !clip.equals("eat") ? 1 : 0) - gape) * ease * 1.6f;
+        gape += ((dead ? 0.6f : Stall.feeds(q) && !clip.equals("eat") ? 1 : 0) - gape) * ease * 1.6f;
         pose.turn("jaw", 44 * gape, 0, 0);
         pose.solve();
     }

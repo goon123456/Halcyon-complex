@@ -277,6 +277,7 @@ public final class Annex extends SavedData {
             return wave.next[0] >= wave.lamps.size();
         });
         Lockdown.tick(event.getServer());
+        Alive.tick(event.getServer());
         if (event.getServer().getTickCount() % 5 == 0) AWAY.removeIf(away -> away.level.hasChunk(away.chunk.x, away.chunk.z) && LOADED.add(away));
         for (int i = LOADED.size(); i > 0; i--) { // those that were not there when the power came back
             Fresh fresh = LOADED.poll();
@@ -294,6 +295,7 @@ public final class Annex extends SavedData {
         Residents.tick(event.getServer());
         Guests.tick(event.getServer());
         Ruin.tick();
+        Klaxons.tick(event.getServer());
     }
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
@@ -302,7 +304,9 @@ public final class Annex extends SavedData {
         AWAY.clear();
         Residents.forget();
         Lockdown.forget();
+        Alive.forget();
         Ruin.forget();
+        Klaxons.forget();
     }
 
     // ---- nobody digs their way round a lock

@@ -50,7 +50,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  */
 @EventBusSubscriber(modid = Halcyon.MODID)
 public final class Down {
-    public static final ResourceKey<DamageType> BLED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("bled_out"));
+    public static final ResourceKey<DamageType> BLED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("bled_dry"));
     private static final ResourceLocation SLOWED = Halcyon.id("holding_somebody");
     /** How far away the one who is still up can be. */
     private static final double NEAR = 160;

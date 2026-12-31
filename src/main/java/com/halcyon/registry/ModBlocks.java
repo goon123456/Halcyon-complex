@@ -81,6 +81,9 @@ public final class ModBlocks {
     /** What the Cast leaves on one. */
     public static final DeferredBlock<com.halcyon.deco.Slag> SLAG = block("slag", com.halcyon.deco.Slag::new, Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.BASALT).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Slag.HOT) ? 11 : 0).pushReaction(PushReaction.DESTROY));
 
+    /** Something somebody wrote, see com.halcyon.lore. Its item is ModItems.NOTE. */
+    public static final DeferredBlock<com.halcyon.lore.NoteBlock> NOTE = BLOCKS.registerBlock("note", com.halcyon.lore.NoteBlock::new, Properties.of().mapColor(MapColor.WOOL).strength(0, 1200).sound(SoundType.WOOL).noCollission().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
+
     // ---- terminals that are only there to be looked at
     public static final DeferredBlock<Prop> LAB_MONITOR = prop("lab_monitor", metal().lightLevel(s -> 6), Shapes.or(box(.12, 0, .04, .86, .05, .8), box(.14, .05, .32, .86, .7, .92)));
     /** What the floors of the Annex want worked before the way down opens, and the reactor's own console. */
@@ -134,6 +137,7 @@ public final class ModBlocks {
     public static final DeferredBlock<VentCover> VENT_COVER = block("vent_cover", p -> new VentCover(p, false), metal().noOcclusion());
     public static final DeferredBlock<Lamp> FLUORESCENT_LIGHT = lamp("fluorescent_light", box(0, 0, .3, 1, .15, .7), Lamp.Kind.STEADY, 15), FLICKERING_LIGHT = lamp("flickering_fluorescent_light", box(0, 0, .3, 1, .15, .7), Lamp.Kind.FLICKERING, 14),
             ALARM_LIGHT = lamp("alarm_light", box(.26, 0, .26, .74, .4, .74), Lamp.Kind.ALARM, 9);
+    public static final DeferredBlock<com.halcyon.deco.Klaxon> KLAXON = block("klaxon", p -> new com.halcyon.deco.Klaxon(p, box(.22, 0, .1, .78, .5, .9)), metal().strength(1).noOcclusion().noCollission().lightLevel(s -> s.getValue(com.halcyon.deco.Klaxon.LIT) ? 11 : 0));
     public static final DeferredBlock<Fixture> BROKEN_LIGHT = block("broken_fluorescent_light", p -> new Fixture(p, box(0, 0, .3, 1, .15, .7), true), metal().noOcclusion().noCollission());
 
     // ---- air ducts, and what is fitted to them
@@ -180,6 +184,7 @@ public final class ModBlocks {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftPanelEntity>> LIFT = ENTITIES.register("lift_panel", () -> BlockEntityType.Builder.of(LiftPanelEntity::new, LIFT_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.repair.RepairEntity>> REPAIR = ENTITIES.register("repair_panel", () -> BlockEntityType.Builder.of(com.halcyon.repair.RepairEntity::new, REPAIR_PANEL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.lore.NoteEntity>> NOTES = ENTITIES.register("note", () -> BlockEntityType.Builder.of(com.halcyon.lore.NoteEntity::new, NOTE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FanEntity>> FAN = ENTITIES.register("fan", () -> BlockEntityType.Builder.of(FanEntity::new, VENT_FAN.get()).build(null));
 
     /** Every block has an item, and they all stand in one tab in the order above. */

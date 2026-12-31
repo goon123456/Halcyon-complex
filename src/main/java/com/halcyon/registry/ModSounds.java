@@ -162,10 +162,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_BAD = register("prompt.bad");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_KICK = register("prompt.kick");
 
+    /** One breath each, of someone running, from hardly any effort to none left. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RUN_LIGHT = register("run.light"), RUN_HARD = register("run.hard"), RUN_HEAVY = register("run.heavy"), RUN_SPENT = register("run.spent");
+
     // everyday sounds, cut from public domain recordings: tools/everyday_sounds.md
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_HARD = register("step.hard");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_METAL = register("step.metal");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_GRATE = register("step.grate");
+    /** The building itself. They are other creatures' recordings, played low. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALIVE_BREATH = register("alive.breath"), ALIVE_WOUND = register("alive.wound"), ALIVE_CLOSE = register("alive.close");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_FLESH = register("step.flesh");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_WOOD = register("step.wood");
     public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_OPEN = register("locker.open");
@@ -184,7 +189,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LAB_DOOR = register("door.lab");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR = register("door.blast");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR_STOP = register("door.blast_stop");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_ALARM = register("annex.alarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> KLAXON = register("annex.klaxon");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_RUMBLE = register("annex.rumble");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_QUAKE = register("annex.quake");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLACKOUT = register("blackout"), LOCKDOWN_HORN = register("lockdown.horn"),
@@ -192,7 +197,6 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_BLAST = register("annex.blast");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_OUTSIDE = register("annex.outside");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_TURNING = register("annex.turning");
-    public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_BURST = register("annex.burst");
     public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_HUM = register("lift.hum");
     public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_START = register("lift.start");
     public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_STOP = register("lift.stop");

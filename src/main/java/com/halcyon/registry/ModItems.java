@@ -127,10 +127,20 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> QUARTERMASTER_EGG = ITEMS.register("quartermaster_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.QUARTERMASTER, 0xC9A27C, 0x4A5648, new Item.Properties()));
 
+    /** A piece of paper to take off a wall, read and pin up again. */
+    public static final DeferredItem<com.halcyon.lore.NoteItem> NOTE = ITEMS.registerItem("note", com.halcyon.lore.NoteItem::new, new Item.Properties().stacksTo(1));
+
     /** Good for points, see trade/Scrap.java. */
     public static final java.util.Map<Scrap, DeferredItem<Scrap.Thing>> SCRAP = new java.util.EnumMap<>(Scrap.class);
     static {
         for (Scrap s : Scrap.values()) SCRAP.put(s, ITEMS.register(s.id(), () -> new Scrap.Thing(s)));
+    }
+
+    /** What the bosses leave, see graft/Graft.java. */
+    public static final java.util.Map<com.halcyon.graft.Graft, DeferredItem<com.halcyon.graft.GraftItem>> GRAFTS = new java.util.EnumMap<>(com.halcyon.graft.Graft.class);
+    static {
+        for (com.halcyon.graft.Graft g : com.halcyon.graft.Graft.values()) if (g != com.halcyon.graft.Graft.NONE)
+            GRAFTS.put(g, ITEMS.register(g.id(), () -> new com.halcyon.graft.GraftItem(g, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC))));
     }
 
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
@@ -179,6 +189,7 @@ public final class ModItems {
             event.accept(POWERHEAD_ROUND);
             event.accept(CURE);
             event.accept(TRAUMA_KIT);
+            GRAFTS.values().forEach(event::accept);
             event.accept(FUSE);
             event.accept(RED_KEYCARD);
             event.accept(BLUE_KEYCARD);
@@ -191,6 +202,7 @@ public final class ModItems {
             event.accept(WARDEN_KEYS);
             event.accept(FUEL_CAN);
             event.accept(BLAST_CHARGE);
+            for (com.halcyon.lore.Notes note : com.halcyon.lore.Notes.values()) if (note.written() && !note.scratched()) event.accept(com.halcyon.lore.NoteItem.of(note.id()));
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             event.accept(LACQUER_SAMPLE);
