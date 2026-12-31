@@ -72,6 +72,10 @@
     {
       "id": "halcyon:annex_sign",
       "required": false
-    }
+    },
+    "halcyon:lift_seat",
+    "halcyon:lift_panel",
+    "halcyon:prison_bunk",
+    "halcyon:vent_cover"
   ]
 }
