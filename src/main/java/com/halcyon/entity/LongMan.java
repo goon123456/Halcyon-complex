@@ -142,6 +142,7 @@ public class LongMan extends Titan {
     private float s, sOld, length = WHOLE, lengthOld = WHOLE;
     private int breaks, flooding = -1, floodAge, frozen = -1, frozenAge, alone, inside, reachIn = 60, punchIn = 300, lungeIn = 40;
     private int[] shutFor = {};
+    @Nullable private BlockPos[] wheels;
     private Vec3 from = Vec3.ZERO, to = Vec3.ZERO;
     private int hitCell = -1;
     private boolean known;
@@ -391,6 +392,7 @@ public class LongMan extends Titan {
         slide(level, state);
         gates(level, state);
         flood(level);
+        if (!all.isEmpty()) ready(level);
         for (Arm a : arms) if (a.kind != 0) reach(level, a);
         if (reachIn > 0) reachIn--;
         if (punchIn > 0) punchIn--;
@@ -493,6 +495,7 @@ public class LongMan extends Titan {
             if (!in(c)) continue;
             BlockState state = level.getBlockState(run.cells.get(c));
             boolean gate = state.getBlock() instanceof Mains.Sluice, whole = state.getBlock() instanceof Mains.Length && state.getValue(Mains.Length.GLASS) == Mains.Glass.WHOLE;
+            if (gate && state.getValue(Mains.Sluice.SHUT)) continue;
             if (!gate && !(state.getBlock() instanceof Mains.Length) || state.getBlock() instanceof Mains.Length && state.getValue(Mains.Length.GLASS) == Mains.Glass.COLD) continue;
             if (whole && punchIn > 0) continue;
             Vec3 at = Vec3.atCenterOf(run.cells.get(c));
@@ -519,7 +522,10 @@ public class LongMan extends Titan {
     private void reach(ServerLevel level, Arm a) {
         a.age++;
         a.was = a.tip;
-        if (a.kind == 2) {
+        if (a.phase == BACK) { // whatever it was after
+            a.tip = a.tip.lerp(a.from, 0.17);
+            if (a.age > 22) a.kind = 0;
+        } else if (a.kind == 2) {
             BlockPos at = run.cells.get(a.cell);
             Vec3 wheel = Vec3.atCenterOf(at).add(a.out.scale(0.78)).add(0, 0.16, 0);
             if (a.phase == OUT) {
@@ -562,9 +568,6 @@ public class LongMan extends Titan {
                 return;
             }
             maul(p, in.scale(0.7).add(0, 0.35, 0));
-        } else {
-            a.tip = a.tip.lerp(a.from, 0.17);
-            if (a.age > 22) a.kind = 0;
         }
     }
 
@@ -600,9 +603,22 @@ public class LongMan extends Titan {
     /** Somebody has put their hands to a gate. */
     public static void turn(ServerLevel level, BlockPos pos, Player player) {
         BlockState state = level.getBlockState(pos);
-        Mains.Sluice.set(level, pos, !state.getValue(Mains.Sluice.SHUT));
         LongMan m = by(level, pos);
+        if (m != null && m.wrench(pos)) return;
+        Mains.Sluice.set(level, pos, !state.getValue(Mains.Sluice.SHUT));
         if (m != null && m.prey(player)) m.wake(player);
+    }
+
+    /** His hand is on it to open it: they are the stronger, and it stays shut a while longer. */
+    private boolean wrench(BlockPos pos) {
+        for (Arm a : arms) if (a.kind == 2 && a.phase == OUT && run.cells.get(a.cell).equals(pos)) {
+            for (int i = 0; i < run.gates.length; i++) if (run.gates[i] == a.cell) shutFor[i] = 0;
+            back(a);
+            sound(a.tip, ModSounds.LONGMAN_HURT.get(), 1.2f, 1.3f);
+            level().playSound(null, pos, ModSounds.LONGMAN_VALVE.get(), SoundSource.BLOCKS, 1.6f, 0.9f);
+            return true;
+        }
+        return false;
     }
 
     /** Somebody has let the coolant in. */
@@ -611,9 +627,7 @@ public class LongMan extends Titan {
         level.playSound(null, wheel, ModSounds.LONGMAN_FLOOD.get(), SoundSource.BLOCKS, 2, 1);
         if (m == null) return;
         if (m.prey(player)) m.wake(player);
-        int near = 0;
-        for (int c = 0; c < m.run.length(); c++) if (m.run.cells.get(c).distSqr(wheel) < m.run.cells.get(near).distSqr(wheel)) near = c;
-        int stretch = m.run.stretch(near);
+        int stretch = m.fed(wheel);
         if (m.flooding >= 0 || m.frozen >= 0) return;
         m.flooding = stretch;
         m.floodAge = 0;
@@ -631,6 +645,7 @@ public class LongMan extends Titan {
                 BlockPos c = cells.get(random.nextInt(cells.size()));
                 level.sendParticles(ModParticles.STEAM.get(), c.getX() + .5, c.getY() + .5, c.getZ() + .5, 2, .4, .4, .4, .02);
             }
+            leak(level, flooding);
             if (++floodAge < FLOOD) return;
             // with a gate open it only runs off
             boolean held = closed(flooding) && cells.stream().anyMatch(c -> level.getBlockState(c).getBlock() instanceof Mains.Length && level.getBlockState(c).getValue(Mains.Length.GLASS) == Mains.Glass.WHOLE);
@@ -653,6 +668,49 @@ public class LongMan extends Titan {
             level.sendParticles(ParticleTypes.SNOWFLAKE, c.getX() + .5, c.getY() + .5, c.getZ() + .5, 2, .5, .5, .5, .01);
             if (++frozenAge > FROZEN || !closed(frozen)) thaw(level);
         }
+    }
+
+    /** With a gate open the coolant runs out there, and anybody can see where. */
+    private void leak(ServerLevel level, int stretch) {
+        for (int g : new int[] {run.gates[stretch], run.gateAfter(stretch)}) {
+            BlockPos at = run.cells.get(g);
+            BlockState state = level.getBlockState(at);
+            if (!(state.getBlock() instanceof Mains.Sluice) || state.getValue(Mains.Sluice.SHUT)) continue;
+            Vec3 out = Vec3.atLowerCornerOf(state.getValue(Mains.Sluice.FACING).getNormal()), from = Vec3.atCenterOf(at).add(out.scale(0.62));
+            for (int i = 0; i < 24; i++) level.sendParticles(ModParticles.STEAM.get(), from.x, from.y - 0.3, from.z, 0, out.x + random.nextGaussian() * 0.25, -0.25 + random.nextGaussian() * 0.2, out.z + random.nextGaussian() * 0.25, 0.22);
+            if (floodAge % 8 == 1) level.playSound(null, at, ModSounds.LONGMAN_FLOOD.get(), SoundSource.BLOCKS, 1.4f, 1.5f);
+        }
+    }
+
+    /** A stretch that is shut on both sides with enough of him in it: the feed over it frosts up and drips, all the way to its wheel. */
+    private void ready(ServerLevel level) {
+        if (tickCount % 6 != 0 || flooding >= 0 || frozen >= 0) return;
+        for (int i = 0; i < run.gates.length; i++) {
+            if (overlap(i) < 5 || !closed(i)) continue;
+            BlockPos wheel = wheel(level, i);
+            if (wheel == null) continue;
+            level.sendParticles(ModParticles.STEAM.get(), wheel.getX() + .5, wheel.getY() + .5, wheel.getZ() + .5, 14, .35, .3, .35, .02);
+            if (tickCount % 48 == 0) level.playSound(null, wheel, ModSounds.LONGMAN_FLOOD.get(), SoundSource.BLOCKS, 0.7f, 1.7f);
+        }
+    }
+
+    /** Where the coolant for a stretch is let in. */
+    @Nullable
+    public BlockPos wheel(ServerLevel level, int stretch) {
+        if (wheels == null) {
+            wheels = new BlockPos[run.gates.length];
+            AABB hall = new AABB(run.cells.get(0));
+            for (BlockPos c : run.cells) hall = hall.minmax(new AABB(c));
+            for (BlockPos at : BlockPos.betweenClosed(BlockPos.containing(hall.minX, hall.minY, hall.minZ), BlockPos.containing(hall.maxX, hall.maxY, hall.maxZ))) if (level.getBlockState(at).getBlock() instanceof Mains.Wheel) wheels[fed(at)] = at.immutable();
+        }
+        return wheels[stretch];
+    }
+
+    /** Which stretch a wheel is for. */
+    private int fed(BlockPos wheel) {
+        int near = 0;
+        for (int c = 0; c < run.length(); c++) if (run.cells.get(c).distSqr(wheel) < run.cells.get(near).distSqr(wheel)) near = c;
+        return run.stretch(near);
     }
 
     private void thaw(ServerLevel level) {
@@ -771,7 +829,9 @@ public class LongMan extends Titan {
 
     @Override
     public String about() {
-        return String.format("head %.1f long %.1f run %d trail %b arms %d%d%d", s, length, run == null ? -1 : run.length(), trail != null, arms[0].kind, arms[1].kind, arms[2].kind);
+        StringBuilder all = new StringBuilder(String.format("head %.1f long %.1f run %d trail %b breaks %d arms", s, length, run == null ? -1 : run.length(), trail != null, breaks));
+        for (Arm a : arms) all.append(String.format(" [%d phase %d cell %d age %d]", a.kind, a.phase, a.cell, a.age));
+        return all.toString();
     }
 
     // ---- when there is hardly any of him left

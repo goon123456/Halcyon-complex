@@ -308,6 +308,9 @@ public final class HalcyonCommand {
                     c.getSource().sendSuccess(() -> Component.translatable("commands.halcyon.points", points), false);
                     return points;
                 })))
+                .then(Commands.literal("guns").executes(c -> com.halcyon.trade.Gear.list(c.getSource().registryAccess()))
+                        .then(Commands.literal("burst").then(Commands.argument("hits", IntegerArgumentType.integer(1, 100000)).then(Commands.argument("damage", IntegerArgumentType.integer(1)).executes(c ->
+                                com.halcyon.hunt.Firepower.burst(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "hits"), IntegerArgumentType.getInteger(c, "damage")))))))
                 .then(Commands.literal("merchant").executes(c -> merchant(c.getSource(), 50)).then(Commands.argument("depth", IntegerArgumentType.integer(0, 100)).executes(c -> merchant(c.getSource(), IntegerArgumentType.getInteger(c, "depth")))))
                 .then(ending())
                 .then(Commands.literal("brain").executes(c -> com.halcyon.facility.Director.report(c.getSource().getPlayerOrException(), "")) // what the director makes of you, in the log

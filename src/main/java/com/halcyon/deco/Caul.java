@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -23,33 +22,43 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * floor dry. To the water it is solid; to anything that walks or swims it is not there, only thick.
  */
 public class Caul extends Block {
-    public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    private static final VoxelShape X = box(0, 0, 7, 16, 16, 9), Z = box(7, 0, 0, 9, 16, 16);
+    /** The wall it lies against: it is stretched over the opening on the room's side, so it meets the frame all the way round. */
+    public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private static final VoxelShape NORTH = box(0, 0, 0, 16, 16, 2), SOUTH = box(0, 0, 14, 16, 16, 16), WEST = box(0, 0, 0, 2, 16, 16), EAST = box(14, 0, 0, 16, 16, 16);
 
     public Caul(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.X));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AXIS);
+        builder.add(FACING);
     }
 
-    /** The axis is the one the skin runs along. */
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getClockWise().getAxis());
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
     }
 
     @Override
     protected BlockState rotate(BlockState state, Rotation turn) {
-        return turn == Rotation.CLOCKWISE_90 || turn == Rotation.COUNTERCLOCKWISE_90 ? state.cycle(AXIS) : state;
+        return state.setValue(FACING, turn.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(AXIS) == Direction.Axis.X ? X : Z;
+        return switch (state.getValue(FACING)) {
+            case SOUTH -> SOUTH;
+            case WEST -> WEST;
+            case EAST -> EAST;
+            default -> NORTH;
+        };
     }
 
     @Override

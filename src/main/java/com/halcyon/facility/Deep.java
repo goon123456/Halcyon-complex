@@ -64,6 +64,7 @@ public final class Deep {
         Guests.ROOMS.put("air_bell", Deep::airBell);
         Guests.ROOMS.put("cistern", Deep::cistern);
         Guests.ROOMS.put("sump", Deep::sump);
+        Guests.ROOMS.put("elevator@" + FLOOR, Deep::abyss);
         Guests.DRESS.put(FLOOR, Deep::dress);
         Guests.RESIDENTS.put(FLOOR, java.util.List.<java.util.function.Supplier<? extends net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>>>of(
                 com.halcyon.registry.ModEntities.CLINGER, com.halcyon.registry.ModEntities.CLINGER, com.halcyon.registry.ModEntities.CLINGER, com.halcyon.registry.ModEntities.FATHOM));
@@ -77,6 +78,15 @@ public final class Deep {
      * skin over each of their doorways, and the one people arrive in has the lockers; everything else fills with water, to its own line.
      */
     public static void dress(String name, Canvas c) {
+        for (Canvas.Mark mark : c.marks) if (mark.kind().equals("abyss")) { // the long hallway to the elevator: water up to the skin before the car
+            for (int y = -c.deep; y < c.h; y++) for (int z = mark.at().getZ(); z <= c.d; z++) for (int x = -1; x <= c.w; x++) {
+                BlockState state = c.at(x, y, z);
+                if (state == null) continue;
+                if (state.isAir()) c.put(x, y, z, WATER);
+                else if (state.hasProperty(Wet.IN)) c.put(x, y, z, state.setValue(Wet.IN, true));
+            }
+            return;
+        }
         if (!DRY.contains(name)) {
             int top = c.h;
             for (Canvas.Mark mark : c.marks) if (mark.kind().equals("waterline")) top = mark.at().getY();
@@ -93,7 +103,7 @@ public final class Deep {
                     else if (s.hasProperty(Wet.IN)) c.put(q[0], y, q[1], s.setValue(Wet.IN, true));
                 }
                 int[] p = c.on(way.side(), way.along() + i, 0);
-                if (c.free(p[0], y, p[1])) c.put(p[0], y, p[1], ModBlocks.CAUL.get().defaultBlockState().setValue(com.halcyon.deco.Caul.AXIS, way.side().getClockWise().getAxis()));
+                if (c.free(p[0], y, p[1])) c.put(p[0], y, p[1], ModBlocks.CAUL.get().defaultBlockState().setValue(com.halcyon.deco.Caul.FACING, way.side()));
             }
         }
         if (!name.equals("arrival")) return;
@@ -103,6 +113,72 @@ public final class Deep {
             if (c.free(x, 0, c.d - 6) && c.free(x, 1, c.d - 6)) c.tall(ModBlocks.DIVE_RACK, x, 0, c.d - 6, in);
             if (c.free(x, 1, c.d - 5)) c.prop(ModBlocks.AIR_STATION, x, 1, c.d - 5, in);
         }
+    }
+
+    private static final int LONG = 65, WIDE = 31, MID = WIDE / 2, GAP_FROM = 27, GAP_TO = 51;
+
+    /**
+     * The way down. The elevator stands at the far end of one long hallway, and the middle of that hallway is gone: floor, walls and ceiling
+     * are broken away over a hole far wider and deeper than a lamp reaches, so for some twenty blocks there is nothing but black water on
+     * every side. The car and the few steps before it are dry, behind a skin.
+     */
+    static Canvas abyss(RandomSource r) {
+        Canvas c = new Canvas(WIDE, 13, LONG, 14, r);
+        c.ways.add(new Canvas.Way(SOUTH, MID));
+        c.shell(HALL);
+        BlockState rock = Blocks.BLACK_CONCRETE.defaultBlockState(), rough = Blocks.BLACKSTONE.defaultBlockState();
+        // all of it solid, and black round the hole
+        for (int z = 0; z < LONG; z++) for (int x = -1; x <= WIDE; x++) for (int y = -14; y <= 13; y++) {
+            boolean black = z >= GAP_FROM - 4 && z <= GAP_TO + 4;
+            if (x < 0 || x >= WIDE || y < 0 || y >= 13 || black) c.put(x, y, z, black ? r.nextInt(7) == 0 ? rough : rock : ModBlocks.STAINED_CONCRETE.get().defaultBlockState());
+            else c.put(x, y, z, ModBlocks.STAINED_CONCRETE);
+        }
+        // the hallway: seven wide, five high
+        for (int z = 9; z < LONG; z++) for (int x = MID - 4; x <= MID + 4; x++) for (int y = -1; y <= 5; y++) {
+            boolean side = Math.abs(x - MID) == 4;
+            if (side) c.wall(HALL, x, y, z);
+            else if (y == -1) c.floor(HALL, x, z);
+            else if (y == 5) c.put(x, y, z, ModBlocks.STAINED_CONCRETE);
+            else c.put(x, y, z, Canvas.AIR);
+        }
+        // the hole, with what is left of the hallway sticking into it at both ends
+        for (int z = GAP_FROM; z <= GAP_TO; z++) for (int x = 0; x < WIDE; x++) for (int y = -13; y < 13; y++) {
+            int in = Math.min(z - GAP_FROM, GAP_TO - z); // how far from the nearer end
+            boolean tube = Math.abs(x - MID) <= 4 && y >= -1 && y <= 5 && (Math.abs(x - MID) == 4 || y == -1 || y == 5);
+            int stub = tube ? (int) (Math.abs(Math.sin(x * 1.7 + y * 2.3 + (z < 39 ? 0 : 5))) * 4.5) + (y == -1 ? 1 : 0) : 0; // each row of tiles breaks off somewhere else
+            if (tube && in < stub) continue;
+            double edge = Math.min(Math.min(x, WIDE - 1 - x), Math.min(y + 13, 12 - y)) + Math.min(in, 3); // the hole's own walls are not flat either
+            c.put(x, y, z, edge < 1 + r.nextInt(2) && !(Math.abs(x - MID) < 4 && y >= 0 && y < 5) ? r.nextInt(4) == 0 ? rough : rock : Canvas.AIR);
+        }
+        for (int i = 0; i < 26; i++) { // bars and pipe ends where it broke
+            boolean near = r.nextBoolean();
+            int x = MID - 4 + r.nextInt(9), y = r.nextBoolean() ? -1 : 5, z = near ? GAP_FROM + r.nextInt(4) : GAP_TO - r.nextInt(4);
+            if (c.at(x, y, z) != null && c.at(x, y, z).isAir() && c.at(x, y, z + (near ? -1 : 1)) != null && !c.at(x, y, z + (near ? -1 : 1)).isAir()) c.put(x, y, z, Blocks.IRON_BARS.defaultBlockState());
+        }
+        c.pipe(ModBlocks.RUSTED_PIPE, MID - 3, 4, GAP_TO + 1, MID - 3, 4, LONG - 1);
+        c.pipe(ModBlocks.BURST_PIPE, MID + 3, 4, 16, MID + 3, 4, GAP_FROM - 1);
+        for (int z = GAP_TO + 8; z < LONG - 2; z += 7) c.lamp(MID, 4, z, EAST);
+        c.grow(ModBlocks.BLOOD_SPLATTER, 14, MID, LONG - 8, 2.5);
+        c.grow(ModBlocks.FLESH_GROWTH, 10, MID, GAP_FROM - 5, 2.5);
+        // the shaft, as the floors build theirs but with its doors to the south, and a dry lobby before it behind a wall with a skin in its doorway
+        int cz = 5;
+        for (int x = MID - 3; x <= MID + 3; x++) for (int z = cz - 3; z <= cz + 3; z++) for (int y = -2; y < 7; y++) {
+            boolean shell = Math.abs(x - MID) == 3 || Math.abs(z - cz) == 3 || y >= 4;
+            c.put(x, y, z, shell ? y == 1 ? ModBlocks.HAZARD_CONCRETE.get().defaultBlockState() : ModBlocks.PLATING.get().defaultBlockState() : y == -2 ? ModBlocks.RUSTED_PLATING.get().defaultBlockState() : y == -1 ? ModBlocks.GRATE.get().defaultBlockState() : Canvas.AIR);
+        }
+        c.fill(MID - 1, 0, cz + 3, MID + 1, 2, cz + 3, Canvas.AIR);
+        c.door(ModBlocks.BLAST_DOOR, MID, 0, cz + 3, SOUTH);
+        c.on(ModBlocks.LIFT_PANEL, MID - 3, 1, cz + 4, net.minecraft.world.level.block.state.properties.AttachFace.WALL, SOUTH);
+        c.on(ModBlocks.ALARM_LIGHT, MID, 4, cz + 4, net.minecraft.world.level.block.state.properties.AttachFace.WALL, SOUTH);
+        c.lamp(MID, 4, 11, EAST);
+        for (int x = MID - 3; x <= MID + 3; x++) for (int y = 0; y <= 4; y++) { // the wall that keeps the lobby dry
+            boolean way = Math.abs(x - MID) <= 1 && y < 3;
+            c.put(x, y, 14, way ? Canvas.AIR : y == 1 ? ModBlocks.HAZARD_CONCRETE.get().defaultBlockState() : ModBlocks.PLATING.get().defaultBlockState());
+            if (way) c.put(x, y, 13, ModBlocks.CAUL.get().defaultBlockState().setValue(com.halcyon.deco.Caul.FACING, SOUTH));
+        }
+        c.marks.add(new Canvas.Mark("elevator", new BlockPos(MID, 0, cz + 4)));
+        c.marks.add(new Canvas.Mark("abyss", new BlockPos(0, 0, 14)));
+        return c;
     }
 
     /** What grows down here, and gives a little light. */
