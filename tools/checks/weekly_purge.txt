@@ -1,5 +1,5 @@
 # The week ends while someone is below. The log must say "minutes to get out", the clock shows (shot purge_0_warning), the walls come
-# (purge_1_walls), "where crushed" has hp 0.0, the log says "the week is over", and the next ride leads to a new layout: "where new" at z 2056.5.
+# (purge_1_walls), press on them (purge_2 to purge_6: concrete from both sides and above, red between), "where crushed" has hp 0.0, the log says "the week is over", and the next ride leads to a new layout: "where new" at z 2056.5.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
@@ -27,6 +27,16 @@ halcyon annex crush 3
 wait 150
 shot purge_1_walls
 wait 80
+shot purge_2_touch
+wait 22
+shot purge_3_push
+wait 22
+shot purge_4_push
+wait 18
+shot purge_5_red
+wait 16
+shot purge_6_last
+wait 40
 where crushed
 respawn
 wait 120

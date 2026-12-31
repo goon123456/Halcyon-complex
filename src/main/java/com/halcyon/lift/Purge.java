@@ -33,6 +33,9 @@ public final class Purge {
     public static final long WARNING = 30 * 60_000L;
     /** The walls take this many ticks to meet, from this far away. */
     private static final int CLOSING = 160, FAR = 5;
+    /** Once they have reached someone: how long it takes, and when they push. The last push is the end of it. */
+    public static final int PRESS = 104;
+    public static final int[] PUSHES = {22, 42, 60, 84};
 
     private final Lifts.Shaft shaft;
     /** When the walls come, by {@link Lifts#now()}. 0 when it is not going on. */
@@ -106,13 +109,35 @@ public final class Purge {
             }
             int far = FAR - closing * FAR / CLOSING;
             if (closing % (CLOSING / FAR) == 0 && far >= 1) ring((ServerLevel) player.level(), player.blockPosition(), far, wall);
-            if (closing >= CLOSING) {
-                ring((ServerLevel) player.level(), player.blockPosition(), 0, wall);
-                player.stopRiding();
-                player.hurt(new DamageSource(player.level().registryAccess().holderOrThrow(CRUSHED)), Float.MAX_VALUE);
-            }
+            if (closing >= CLOSING) press(player, closing - CLOSING, wall);
         }
-        if (++closing > CLOSING + 20 && shaft.phase == Lifts.Phase.IDLE) over(server, lifts);
+        if (++closing > CLOSING + PRESS + 20 && shaft.phase == Lifts.Phase.IDLE) over(server, lifts);
+    }
+
+    /** They are held where they stand, and with each push there is less of them. Everyone near hears it. */
+    private static void press(ServerPlayer player, int t, BlockState wall) {
+        ServerLevel level = (ServerLevel) player.level();
+        if (t == 0) {
+            player.stopRiding();
+            PacketDistributor.sendToPlayer(player, new AnnexEndPayload(Step.PRESS, PRESS));
+            level.playSound(null, player.blockPosition(), ModSounds.ANNEX_RUMBLE.get(), SoundSource.BLOCKS, 1.4f, 0.6f);
+        }
+        player.setDeltaMovement(0, Math.min(0, player.getDeltaMovement().y), 0);
+        player.hurtMarked = true;
+        for (int i = 0; i < PUSHES.length; i++) if (t == PUSHES[i]) {
+            boolean last = i == PUSHES.length - 1;
+            level.playSound(null, player.blockPosition(), last ? ModSounds.GORE_CRUNCH.get() : ModSounds.ENDING_BONES.get(), SoundSource.PLAYERS, 1.5f, 1 - 0.07f * i);
+            level.playSound(null, player.blockPosition(), ModSounds.ANNEX_QUAKE.get(), SoundSource.BLOCKS, 0.9f, 0.5f + 0.05f * i);
+            if (!last) level.playSound(null, player.blockPosition(), ModSounds.ENDING_SCREAM.get(), SoundSource.PLAYERS, 1.3f - 0.25f * i, 1 - 0.1f * i);
+            else level.playSound(null, player.blockPosition(), ModSounds.ENDING_SQUELCH.get(), SoundSource.PLAYERS, 1.5f, 0.8f);
+            level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK.defaultBlockState()),
+                    player.getX(), player.getY() + 0.9, player.getZ(), last ? 90 : 24, 0.25, 0.5, 0.25, 0.1);
+            if (!last && player.getHealth() > 2) player.setHealth(Math.max(1, player.getHealth() - player.getMaxHealth() * 0.3f));
+        }
+        if (t == PUSHES[PUSHES.length - 1] + 6) {
+            ring(level, player.blockPosition(), 0, wall);
+            player.hurt(new DamageSource(level.registryAccess().holderOrThrow(CRUSHED)), Float.MAX_VALUE);
+        }
     }
 
     /** A square of wall round a place, three high, wherever there is room for it. */
