@@ -21,27 +21,20 @@ final class Fitted {
 
     private Fitted() {}
 
-    /** With its face towards +Z. It stands on the origin, or has its middle there. Returns how large it came out: across, up, deep. */
-    static Vector3f draw(ItemStack item, Vector3f room, boolean stands, PoseStack stack, MultiBufferSource buffers, int light) {
-        return draw(item, room, stands, false, stack, buffers, light);
-    }
-
-    /** @param every whether every vertex has to go through the buffers */
-    static Vector3f draw(ItemStack item, Vector3f room, boolean stands, boolean every, PoseStack stack, MultiBufferSource buffers, int light) {
+    /** With its face towards +Z. It stands on the origin, or has its middle there. */
+    static void draw(ItemStack item, Vector3f room, boolean stands, PoseStack stack, MultiBufferSource buffers, int light) {
         Bounds is = MEASURED.computeIfAbsent(ItemStack.hashItemAndComponents(item), k -> measure(item));
         float size = Math.min(room.x / is.across(0), Math.min(room.y / is.across(1), room.z / is.across(2)));
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(180));
         stack.scale(size, size, size);
         stack.translate(-is.middle(0), stands ? -is.low[1] : -is.middle(1), -is.middle(2));
-        if (every) loose(() -> put(item, stack, buffers, light));
-        else put(item, stack, buffers, light);
+        put(item, stack, buffers, light);
         stack.popPose();
-        return new Vector3f(is.across(0), is.across(1), is.across(2)).mul(size);
     }
 
     /** TaCZ draws guns it has drawn before straight from the graphics card, unless they are in a display. */
-    private static void loose(Runnable drawing) {
+    static void loose(Runnable drawing) {
         com.tacz.guns.client.renderer.item.DisplayItemRenderContext.render(drawing);
     }
 

@@ -5,16 +5,16 @@ gamerule doMobSpawning false
 gamerule sendCommandFeedback false
 gamemode survival @s
 effect give @s minecraft:night_vision 900 0 true
-halcyon annex go task 1
+halcyon annex go task 3
 wait 200
 solve 6
 wait 20
 solve 0
 wait 15
 shot f_before
-halcyon annex go task 0
+halcyon annex go task 2
 wait 60
-halcyon annex go task 1
+halcyon annex go task 3
 wait 60
 shot f_after
 friend 1 1
@@ -24,7 +24,7 @@ friend help 0
 wait 40
 shot f_friend
 friend off
-halcyon annex go task 2
+halcyon annex go task 4
 wait 60
 shot f_two_lamps
 halcyon annex power

@@ -592,6 +592,7 @@ final class DevShots {
                         Halcyon.LOGGER.info("CHECK shop open {} cowers {} at {} yaw {} points {} {}", q.opened(), q.cowers(), q.position(), q.getYRot(), me.getData(com.halcyon.registry.ModAttachments.POINTS), q.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getList("Offers", 10));
                 });
                 case "goopy" -> com.halcyon.entity.Quartermaster.goopy = Float.parseFloat(w[1]); // goopy 0..1: how often what the Quartermaster sells is covered in slime
+                case "slime" -> Goop.on(new com.halcyon.network.GoopPayload(mc.player.getMainHandItem().copyWithCount(1))); // slime: on whatever is held
                 case "mouse" -> { // mouse on|off: the right button itself, as mods get to see it. Says whether one of them took it
                     boolean took = net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(1, w[1].equals("on") ? 1 : 0, 0);
                     Halcyon.LOGGER.info("CHECK mouse {} taken {}", w[1], took);
