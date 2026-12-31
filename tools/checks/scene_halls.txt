@@ -1,0 +1,49 @@
+# The scenes of the Ward and the Litter in their own halls. The log must have two of each.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule naturalRegeneration false
+hud off
+gamemode creative @s
+halcyon annex go long_ward 0
+wait 160
+halcyon annex power
+wait 60
+halcyon annex go long_ward 0
+wait 30
+execute at @e[type=halcyon:ward,limit=1,sort=nearest] run tp @s ^ ^ ^9 facing entity @e[type=halcyon:ward,limit=1,sort=nearest] feet
+gamemode survival @s
+wait 30
+scene 100
+shot sha_ward_wake
+wait 110
+gamemode creative @s
+damage @e[type=halcyon:ward,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+kill @e[type=halcyon:ward,limit=1,sort=nearest]
+wait 30
+scene 50
+shot sha_ward_end
+wait 110
+gamemode creative @s
+halcyon annex go dog_run 0
+wait 160
+halcyon annex power
+wait 60
+halcyon annex go dog_run 0
+wait 30
+execute at @e[type=halcyon:litter,limit=1,sort=nearest] run tp @s ^ ^ ^9 facing entity @e[type=halcyon:litter,limit=1,sort=nearest] feet
+gamemode survival @s
+wait 30
+scene 60
+shot sha_litter_wake
+wait 110
+gamemode creative @s
+damage @e[type=halcyon:litter,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+kill @e[type=halcyon:litter,limit=1,sort=nearest]
+wait 30
+scene 50
+shot sha_litter_end
+wait 110
+log
+wait 5
+quit

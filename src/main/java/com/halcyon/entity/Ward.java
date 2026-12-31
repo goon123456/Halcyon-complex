@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
  * The Ward: forty beds with somebody in every one of them, until there is a noise. Then it is one, and it stands up. Shooting it takes patients
  * off it, and they crawl back and are sewn on again unless somebody finishes them. Without them there is not much to it.
  */
-public class Ward extends Walker {
+public class Ward extends Walker implements Showing.Staged {
     public enum State { BEDS, RISE, HUNT, SWEEP, SLAM, SNATCH, SEW, HURL, GATHER, KNEEL, CHARGE, ROUSE }
 
     /** Where one of them goes: the bone, the place, which way their head points and which way they look. By art/creatures/slots.py. */
@@ -192,8 +192,13 @@ public class Ward extends Walker {
     }
 
     private void wake(LivingEntity by) {
-        if (state() != State.BEDS) return;
+        if (state() != State.BEDS || Showing.busy(this)) return;
         setTarget(by);
+        if (!shown && Showing.intro(Showing.Kind.WARD_WAKES, this, position(), yBodyRot)) {
+            shown = true;
+            return;
+        }
+        shown = true;
         enter(State.RISE);
         sound(position().add(0, 1, 0), ModSounds.WARD_WAKE.get(), 4, 1);
         Halcyon.LOGGER.info("CHECK ward wakes for {}", by.getName().getString());
@@ -217,9 +222,13 @@ public class Ward extends Walker {
         if (snatchIn > 0) snatchIn--;
         if (chargeIn > 0) chargeIn--;
         State state = state();
+        if (Showing.busy(this) && state != State.RISE) { // whoever is here cannot do anything either
+            halt();
+            return;
+        }
         if (state == State.BEDS) {
             halt();
-            if (tickCount % 10 == 0) for (ServerPlayer p : about(8, true)) if (!p.isCrouching() || p.distanceTo(this) < 4) {
+            if (tickCount % 10 == 0) for (ServerPlayer p : about(shown ? 8 : 14, true)) if (!p.isCrouching() || p.distanceTo(this) < 4) {
                 wake(p);
                 break;
             }
@@ -631,10 +640,47 @@ public class Ward extends Walker {
 
     /** It comes apart, and whoever is left on it lets go. */
     @Override
+    public void staged(Showing.Kind kind, int t, @Nullable ServerPlayer lead) {
+        ServerLevel level = (ServerLevel) level();
+        if (kind == Showing.Kind.WARD_WAKES) {
+            if (t == 8) sound(position().add(0, 1, 0), ModSounds.WARD_BREATHE.get(), 2, 1);
+            if (t == Showing.SIT) sound(position().add(0, 1, 0), ModSounds.WARD_WAKE.get(), 4, 1);
+            if (t >= Showing.RISES && state() == State.BEDS) enter(State.RISE);
+            return;
+        }
+        for (Patient p : level.getEntitiesOfClass(Patient.class, getBoundingBox().inflate(40))) if (p.isAlive() && (p.tickCount > 14 || lead == null) && getUUID().equals(p.owner)) p.kill(); // nothing is left that wants anything
+        Vec3 front = local(0, 1.8, 0.8), out = Vec3.directionFromRotation(0, yBodyRot);
+        if (t == 2) sound(getEyePosition(), ModSounds.WARD_HURT.get(), 3, 0.7f);
+        if (t == Showing.DARK) for (int i = 0; i < 3; i++) entityData.set(ON, entityData.get(ON) & ~(1 << i)); // these would be in the way
+        if (t == Showing.THREAD) sound(front, ModSounds.GORE_GRAB.get(), 1.8f, 1);
+        for (int i = 0; i < 3; i++) if (t == Showing.HEAVES[i] - 3) {
+            sound(front, ModSounds.WARD_STITCH.get(), 2.6f, 1 - 0.12f * i);
+            sound(front, i == 2 ? ModSounds.GORE_TEAR.get() : ModSounds.WARD_RIP.get(), 2.6f, 0.95f - 0.1f * i);
+            sound(getEyePosition(), ModSounds.WARD_HURT.get(), 3, 0.9f + 0.1f * i);
+            Blood.burst(level, front, out.scale(0.35 + 0.1 * i), 20 + 14 * i, Blood.Kind.RED);
+            splash(lead, 0.10f + 0.08f * i);
+            for (int n = 0, k = 3; k < SLOTS.length; k++) if (on(k) && (i == 2 || n < 3)) {
+                n++;
+                entityData.set(ON, entityData.get(ON) & ~(1 << k));
+                Vec3 at = slotAt(k), away = at.subtract(position()).multiply(1, 0, 1).normalize();
+                Patient.off(level, this, at.add(away.scale(0.5)), away);
+                Blood.burst(level, at, away.scale(0.5).add(0, 0.2, 0), 14, Blood.Kind.RED);
+            }
+        }
+        if (t == kind.falls) sound(getEyePosition(), ModSounds.WARD_DEATH.get(), 5, getVoicePitch());
+        if (t == kind.falls + 46) {
+            sound(local(0, 0.3, 1), ModSounds.WARD_CRASH.get(), 3.4f, 0.7f);
+            Blood.burst(level, local(0, 0.3, 1), new Vec3(0, 0.2, 0), 40, Blood.Kind.RED);
+        }
+    }
+
+    @Override
     public void die(DamageSource source) {
+        boolean first = !dead;
         if (level() instanceof ServerLevel level && !isRemoved() && state() != State.BEDS)
             for (Patient p : level.getEntitiesOfClass(Patient.class, getBoundingBox().inflate(40))) if (getUUID().equals(p.owner)) p.kill();
         super.die(source);
+        if (first && state() != State.BEDS && state() != State.RISE) Showing.finish(Showing.Kind.WARD_ENDS, this, source, getDeathSound());
         Halcyon.LOGGER.info("CHECK ward dead");
     }
 

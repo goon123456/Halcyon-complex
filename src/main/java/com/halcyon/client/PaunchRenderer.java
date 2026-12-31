@@ -27,6 +27,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Vector3f;
 
 /**
@@ -51,7 +52,7 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
     private record Cord(Vector3f from, Vector3f to, Vector3f out, float thick, float seed, float snaps, int[] light, Vector3f[] roots) {}
 
     private static final class Motion {
-        float last = -1, top, lean, mid, roll, jaw, drop;
+        float last = -1, eyeYaw, eyePitch, top, lean, mid, roll, jaw, drop;
         final float[] lump = new float[LUMPS], sway = new float[Paunch.SACS.length];
         List<Cord> cords = List.of();
         int looked = -10000;
@@ -66,8 +67,9 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        body = mesh;
         sacs = new Membrane(context, "paunch_sacs");
-        for (String name : new String[] {"paunch", "paunch_parts", "paunch_strand"}) for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/" + name + map), Halcyon.id("textures/entity/" + name + map + ".png"));
+        for (String name : new String[] {"paunch", "paunch_parts", "paunch_strand", "paunch_eye"}) for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/" + name + map), Halcyon.id("textures/entity/" + name + map + ".png"));
         HdTexture.register(Halcyon.id("hd/paunch_sacs_e"), Halcyon.id("textures/entity/paunch_sacs_e.png"));
     }
 
@@ -172,9 +174,16 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
             roll += 2.5f * k * ((p.tickCount & 8) == 0 ? 1 : -1);
             for (int i = 0; i < LUMPS; i++) lump[i] += 0.05f * k;
         }
-        float down = 0;
-        if (p.deathTime > 0) { // it comes to rest a good deal lower
-            float d = p.deathTime - 1 + partial, fit = 1 - ramp(d, 60, 110);
+        float down = 0, falls = ShowingView.falls(p, partial) * (ShowingView.held(p) ? 1.35f : 1);
+        if (p.deathTime > 0 && falls < 0) { // somebody has their arms in it
+            float rip = PaunchScene.rip(partial);
+            top = -4 - 10 * rip + 3 * rip * Mth.sin(time * 1.1f);
+            roll = (2 + 5 * rip) * Mth.sin(time * 0.6f);
+            jaw = 6 + 20 * rip;
+            for (int i = 0; i < LUMPS; i++) lump[i] = i == 0 ? 0.05f : 0.08f + 0.16f * rip * Mth.sin(time * 0.8f + i * 1.7f);
+            quick = 0.6f;
+        } else if (p.deathTime > 0) { // it comes to rest a good deal lower
+            float d = falls, fit = 1 - ramp(d, 60, 110);
             down = ramp(d, 50, 128);
             top = 15 * down - 12 * fit + 5 * fit * Mth.sin(time * 0.8f);
             roll = 9 * down + 6 * fit * Mth.sin(time * 0.67f);
@@ -228,11 +237,13 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
         PoseStack.Pose at = stack.last();
         mesh.skin(m.pose, at.pose(), at.normal());
         mesh.draw("body", buffers.getBuffer(plain() ? PACK : FLESH), light);
+        eye(p, m, time, partial, stack, buffers, light);
+        float dead = p.deathTime > 0 ? ShowingView.falls(p, partial) : 0;
         parts.skin(m.pose, at.pose(), at.normal());
         VertexConsumer inside = buffers.getBuffer(plain() ? PARTS_PACK : PARTS);
-        for (int i = 0; i < Paunch.SACS.length; i++) parts.draw((p.open(i) || p.deathTime > 70 + i * 11 ? "rag" : "in") + i, inside, light);
+        for (int i = 0; i < Paunch.SACS.length; i++) parts.draw((p.open(i) || dead > 70 + i * 11 ? "rag" : "in") + i, inside, light);
         sacs.skin(m.pose, at);
-        for (int i = 0; i < Paunch.SACS.length; i++) if (!p.open(i) && p.deathTime <= 70 + i * 11) {
+        for (int i = 0; i < Paunch.SACS.length; i++) if (!p.open(i) && dead <= 70 + i * 11) {
             float beat = 0.5f + 0.5f * Mth.sin(time * (0.16f + 0.10f * (1 - p.left(i))) + i * 1.4f), lit = ((p.state() == State.SLEEP ? 0.16f : 0.34f) + 0.26f * beat) * (0.12f + 0.88f * p.out(partial));
             int g = (int) (255 * Mth.clamp(lit, 0, 1));
             sacs.draw("sac" + i, buffers, light);
@@ -244,6 +255,76 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
         LastMoments.Scene scene = LastMoments.with(p);
         if (scene != null) gush(scene, p.mouthAt().subtract(p.position()).toVector3f(), here, 1, partial, stack, buffers, light);
         super.render(p, yaw, partial, stack, buffers, light);
+    }
+
+    // ------------------------------------------------------------------ what it sees with
+
+    private static final RenderType EYE = InkhoundRenderer.Types.flesh("paunch_eye"), EYE_PACK = InkhoundRenderer.Types.pack("paunch_eye", Halcyon.id("textures/entity/paunch_eye.png"));
+    static final float HIGH = 4.52f, ROUND = 0.46f;
+    private static HoundMesh body;
+    private static float deep = -1, skinU, skinV;
+
+    /** A place on it, given as it was made, wherever that is now. */
+    static Vector3f place(Paunch p, String bone, float x, float y, float z) {
+        if (!(p.clientAnimation instanceof Motion m) || m.pose == null) return new Vector3f(x, y, z);
+        int b = body.bone.get(bone);
+        return new Vector3f(x, y, z).sub(body.rest[b]).rotate(m.pose.globalRotation[b]).add(m.pose.globalPosition[b]);
+    }
+
+    /** Asleep it is only one more swelling. Awake it looks at whoever is nearest. */
+    private void eye(Paunch p, Motion m, float time, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+        if (deep < 0) {
+            float[] v = mesh.made();
+            for (int i = 0; i < v.length; i += 8) if (Math.abs(v[i]) < 0.12f && Math.abs(v[i + 1] - HIGH) < 0.12f && v[i + 2] > deep) {
+                deep = v[i + 2];
+                skinU = v[i + 6];
+                skinV = v[i + 7];
+            }
+        }
+        float falls = p.deathTime > 0 ? ShowingView.falls(p, partial) : 0, open = PaunchScene.lids(p, partial), blink = p.deathTime > 0 ? 1 : 1 - Math.max(0, 1 - Math.abs(Mth.positiveModulo(time, 97) - 5) / 3);
+        if (open < 0) open = p.state() == State.SLEEP ? 0 : p.state() == State.WAKE ? ramp(p.clientStateAge + partial, 2, 12) : 1;
+        open *= blink * (1 - 0.45f * ramp(falls, 60, 110));
+        Vector3f at = place(p, "crown", 0, HIGH, deep - ROUND * 0.72f - 1.2f * ramp(falls * (ShowingView.held(p) ? 1.35f : 1), 50, 95)); // it goes in as the rest goes down
+        Entity near = p.level().getNearestPlayer(p.getX(), p.getY(), p.getZ(), 30, e -> !e.isSpectator());
+        Vector3f to = new Vector3f(0, 0, 1);
+        Vec3 seen = PaunchScene.seen(p, partial);
+        if (seen == null && near != null) seen = near.getEyePosition(partial);
+        if (seen != null) to = p.toLocal(seen).toVector3f().sub(at).normalize();
+        float yaw = Mth.clamp((float) Mth.atan2(to.x, to.z), -0.75f, 0.75f), pitch = Mth.clamp((float) -Math.asin(to.y), -0.45f, 0.60f);
+        if (falls > 0) { // and then at nothing
+            yaw *= 1 - ramp(falls, 4, 20);
+            pitch = Mth.lerp(ramp(falls, 4, 24), pitch, -0.55f);
+        }
+        float dt = 0.25f;
+        m.eyeYaw += (yaw - m.eyeYaw) * dt;
+        m.eyePitch += (pitch - m.eyePitch) * dt;
+        stack.pushPose();
+        stack.translate(at.x, at.y, at.z);
+        stack.mulPose(m.pose.globalRotation[mesh.bone.get("crown")]);
+        light = Math.max(light & 0xFFFF, 0x50) | light & 0xFFFF0000;
+        VertexConsumer flesh = buffers.getBuffer(plain() ? PACK : FLESH);
+        for (int lid = 0; lid < 2; lid++) {
+            stack.pushPose();
+            stack.mulPose(Axis.XP.rotationDegrees(lid == 0 ? -58 * open : 34 * open));
+            ball(stack.last(), flesh, light, ROUND * 1.09f, lid == 0 ? 0 : Mth.PI, 7, (dx, dy, dz) -> skinU + dx * 0.035f, (dx, dy, dz) -> skinV + dy * 0.035f);
+            stack.popPose();
+        }
+        stack.mulPose(new org.joml.Quaternionf().rotationYXZ(m.eyeYaw, m.eyePitch, 0));
+        if (open > 0.02f) ball(stack.last(), buffers.getBuffer(plain() ? EYE_PACK : EYE), light, ROUND, -1, 14, (dx, dy, dz) -> 0.5f + 0.5f * dx * (dz < 0 ? 2 - (float) Math.sqrt(dx * dx + dy * dy) : 1) * 0.98f, (dx, dy, dz) -> 0.5f - 0.5f * dy * 0.98f);
+        stack.popPose();
+    }
+
+    private interface Map { float at(float x, float y, float z); }
+
+    /** Half a ball that looks along z, or a lid of it: the half of that half above (0) or below (pi) the middle, thicker at its rim. */
+    private static void ball(PoseStack.Pose at, VertexConsumer out, int light, float size, float half, int rings, Map u, Map v) {
+        int round = half < 0 ? 28 : 16;
+        float all = half < 0 ? Mth.TWO_PI : Mth.PI, from = Math.max(0, half);
+        for (int i = 0; i < rings; i++) for (int k = 0; k < round; k++) for (int c : new int[] {0, 1, 2, 0, 2, 3}) {
+            float r = (i + (c == 1 || c == 2 ? 1 : 0)) / (float) rings * 1.75f, a = from + (k + (c >= 2 ? 1 : 0)) * all / round, x = Mth.sin(r) * Mth.cos(a), y = Mth.sin(r) * Mth.sin(a), z = Mth.cos(r);
+            float thick = half < 0 ? 1 : 1 + 0.10f * (float) Math.exp(-Mth.square(y / 0.16f)); // the rim of it
+            out.addVertex(at, x * size * thick, y * size * thick, z * size * thick).setColor(half < 0 ? -1 : 0xFFE8D4CC).setUv(u.at(x, y, z), v.at(x, y, z)).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(at, x, y, z);
+        }
     }
 
     // ------------------------------------------------------------------ what holds it
@@ -309,6 +390,7 @@ public class PaunchRenderer extends EntityRenderer<Paunch> {
         float stir = p.deathTime > 0 ? 1 : state == State.SLEEP ? 0.5f : state == State.BURST ? 3 : state == State.SPEW ? 1.8f : 1, pace = state == State.SLEEP ? 0.006f : state == State.SPEW || state == State.BURST ? 0.028f : 0.013f;
         Vector3f hang = new Vector3f();
         for (Cord c : m.cords) {
+            if (PaunchScene.hides(p, c.to)) continue;
             float gone = dead - c.snaps, len = c.from.distance(c.to);
             for (int half = 0; half < (gone > 0 ? 2 : 1); half++) {
                 float fall = gone > 0 ? ramp(gone, 0, 15) : 0;

@@ -389,6 +389,14 @@ public final class Lifts extends SavedData {
         shaft.boarding.add(Boarding.begin(player, here, opens, push, shaft.boarding));
     }
 
+    /** Whether there is something to run from at that place, so that nobody should be made to stand and look at anything. */
+    public static boolean hurried(ServerLevel level, BlockPos at) {
+        if (!Lift.below(level)) return false;
+        Lifts all = get(level.getServer());
+        int id = Underground.id(at.getX());
+        return id >= 0 && id < all.shafts.size() && (all.shafts.get(id).melt.running() || all.shafts.get(id).purge.running());
+    }
+
     /** When there is something to run from, the doors stand open and nobody is walked anywhere. */
     private static boolean hurried(Shaft shaft, Lift here) {
         return shaft.melt.running() || shaft.purge.running() || shaft.at >= DOWN && Maze.raging(here.level(), here.middle());

@@ -645,6 +645,13 @@ final class DevShots {
                         return;
                     }
                 }
+                case "scene" -> { // scene N: until the scene of a boss is N ticks old, or for 30 seconds if there is none
+                    if (ShowingView.age() < Integer.parseInt(w[1]) && ++parted < 600) {
+                        line--;
+                        return;
+                    }
+                    parted = 0;
+                }
                 case "mash" -> {
                     mashTicks = Integer.parseInt(w[1]);
                     return;

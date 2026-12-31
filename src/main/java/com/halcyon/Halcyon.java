@@ -321,6 +321,8 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.RushView.on(p)));
         registrar.playToClient(com.halcyon.network.PartingPayload.TYPE, com.halcyon.network.PartingPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PartingView.on(p)));
+        registrar.playToClient(com.halcyon.network.ShowingPayload.TYPE, com.halcyon.network.ShowingPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.ShowingView.on(p)));
         registrar.playToClient(com.halcyon.network.AnnexEndPayload.TYPE, com.halcyon.network.AnnexEndPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Daylight.on(p)));
         registrar.playToServer(com.halcyon.network.RepairTouchPayload.TYPE, com.halcyon.network.RepairTouchPayload.CODEC, com.halcyon.repair.Repairs::onTouch);
