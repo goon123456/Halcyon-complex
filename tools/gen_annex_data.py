@@ -39,6 +39,12 @@ for k, (name, more) in enumerate([("quarters", None), ("mess", EATS), ("gardens"
     if "vault_"+name not in T: T["vault_"+name] = T["vault_works"] if k < 20 else T["vault_core"]
 # the case on the floor that is on no panel (lift/Stray). Its prize comes from trade/Gear
 T["vault_wrong_stop"] = [pool(1, [item("cure", 1)]), pool(1, [item("adrenaline", 1), item("trauma_kit", 1)])]
+# a crate out of the sky (facility/Airdrops). Gear adds a gun with rounds for it, armour and the rest. Never keys, cards or fuses
+T["airdrop"] = [pool(1, MEDICINE, 2), pool(1, FOOD, 2), pool(1, [item("flare", 1, 2, 4)]), pool(.4, LIGHT), pool(.25, BLUNT), pool(.12, [item("cure", 1)])]
+# the small ruins above ground (facility/Ruins): few boxes, so that none of them is for nothing
+T["ruin_truck"] = [pool(.85, JUNK, 2), pool(.75, FOOD, 2), pool(.12, MEDICINE), pool(.15, BLUNT), pool(.4, LIGHT)]
+T["ruin_medical"] = [pool(.7, JUNK), pool(.15, FOOD), pool(.7, MEDICINE), pool(.15, LIGHT)]
+T["ruin_shaft"] = [pool(.6, JUNK), pool(.35, FOOD), pool(.45, MEDICINE), pool(.35, BLUNT), pool(.5, LIGHT), pool(.1, [item("fuse", 1)]), pool(.15, [item("lacquer_sample", 1)])]
 for n, pools in T.items(): put("data/halcyon/loot_table/annex/"+n, {"type": "minecraft:chest", "pools": pools})
 if "loot" in sys.argv: sys.exit() # only the tables: the rest below would undo what was since changed by hand, like the tag annex_walls
 
@@ -47,6 +53,10 @@ put("data/halcyon/worldgen/structure/annex", {"type": "halcyon:annex", "biomes":
     "spawn_overrides": {"monster": {"bounding_box": "full", "spawns": []}}}) # those who live there see to that themselves
 put("data/halcyon/worldgen/structure_set/annex", {"structures": [{"structure": "halcyon:annex", "weight": 1}], "placement": {"type": "minecraft:random_spread", "spacing": 30, "separation": 14, "salt": 482091735}})
 put("data/halcyon/tags/worldgen/biome/has_annex", {"values": ["#minecraft:is_overworld"]})
+
+put("data/halcyon/worldgen/structure/ruin", {"type": "halcyon:ruin", "biomes": "#halcyon:has_ruin", "step": "surface_structures", "terrain_adaptation": "none", "spawn_overrides": {}})
+put("data/halcyon/worldgen/structure_set/ruin", {"structures": [{"structure": "halcyon:ruin", "weight": 1}], "placement": {"type": "minecraft:random_spread", "spacing": 16, "separation": 7, "salt": 917340266}})
+put("data/halcyon/tags/worldgen/biome/has_ruin", {"values": ["#minecraft:is_overworld"]})
 
 # ---- every floor of the undergrounds is a dimension of its own. More than are used, so that floors can be added without a new world
 for i in range(32): put("data/halcyon/dimension/annex_%d" % i, {"type": "halcyon:annex", "generator": {"type": "halcyon:annex", "floor": i, "settings": {'biome': 'halcyon:annex', 'features': False, 'lakes': False, 'layers': [{'block': 'minecraft:bedrock', 'height': 1}, {'block': 'minecraft:deepslate', 'height': 254}, {'block': 'minecraft:bedrock', 'height': 1}], 'structure_overrides': []}}})

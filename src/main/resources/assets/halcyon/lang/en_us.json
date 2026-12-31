@@ -888,5 +888,16 @@
   "block.halcyon.donor_panel": "Donor Station",
   "block.halcyon.blood_card": "Blood Card",
   "item.halcyon.blood_bag": "Blood Bag",
-  "item.halcyon.blood_bag.of": "Blood Bag (%s)"
+  "item.halcyon.blood_bag.of": "Blood Bag (%s)",
+  "entity.halcyon.airdrop": "Supply Crate",
+  "commands.halcyon.airdrop.sent": "A plane is on its way. The crate comes down at %s",
+  "commands.halcyon.airdrop.nowhere": "No open ground near enough",
+  "subtitles.halcyon.airdrop.plane": "A plane passes over",
+  "subtitles.halcyon.airdrop.chute": "A parachute opens",
+  "subtitles.halcyon.airdrop.flutter": "A parachute flutters",
+  "subtitles.halcyon.airdrop.land": "Something heavy lands",
+  "subtitles.halcyon.airdrop.pry": "Wood creaks",
+  "subtitles.halcyon.airdrop.lid": "A lid comes off",
+  "subtitles.halcyon.airdrop.knock": "Something knocks from inside",
+  "subtitles.halcyon.airdrop.take": "Something is taken out"
 }

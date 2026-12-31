@@ -251,6 +251,27 @@ public final class Gear {
         for (int i = 0; i < 4; i++) loot.add(ammo(gun.index.getGunData().getAmmoId(), gun.index.getGunData().getAmmoAmount()));
     }
 
+    /** What somebody still sends: always a gun with two magazines, rounds for what whoever opens it has already, and something to wear. Better than the top floor has, not as good as the bottom. */
+    static void airdrop(List<ItemStack> loot, RandomSource random, @Nullable Player player, HolderLookup.Provider registries) {
+        float depth = .45f;
+        if (gun(random, depth) instanceof Gun gun) {
+            ItemStack stack = gun(gun.id, 1, registries);
+            dress(stack, 1 + random.nextInt(2), random, registries);
+            loot.add(stack);
+            for (int i = 0; i < 2; i++) loot.add(ammo(gun.index.getGunData().getAmmoId(), Mth.clamp(gun.index.getGunData().getAmmoAmount(), 2, 40)));
+        }
+        List<ItemStack> theirs = theirs(player);
+        if (!theirs.isEmpty()) {
+            ItemStack one = theirs.get(random.nextInt(theirs.size()));
+            TimelessAPI.getCommonGunIndex(IGun.getIGunOrNull(one).getGunId(one)).ifPresent(index -> { for (int i = 0; i < 2; i++) loot.add(rounds(index, random, 1.6f)); });
+        }
+        List<ItemStack> parts = parts(theirs.isEmpty() ? null : theirs.get(random.nextInt(theirs.size())));
+        if (!parts.isEmpty() && random.nextFloat() < .6f) loot.add(parts.get(random.nextInt(parts.size())));
+        boolean fracture = ModList.get().isLoaded("fracturepoint") && ModList.get().isLoaded("packengine");
+        loot.add(thing(fracture ? WORN : PLAIN, random, depth, .25f));
+        if (fracture) for (int n = 1 + random.nextInt(2); n > 0; n--) loot.add(thing(CARRIED, random, depth, .25f));
+    }
+
     /** Fills every loot table of ours whose name begins with "annex/", as Scrap does. */
     public static final class InBoxes extends LootModifier {
         public static final MapCodec<InBoxes> CODEC = RecordCodecBuilder.mapCodec(i -> codecStart(i).apply(i, InBoxes::new));
@@ -266,6 +287,8 @@ public final class Gear {
             HolderLookup.Provider registries = context.getLevel().registryAccess();
             if (table.getPath().equals("annex/vault_wrong_stop")) {
                 prize(loot, context.getRandom(), registries);
+            } else if (table.getPath().equals("annex/airdrop")) {
+                airdrop(loot, context.getRandom(), context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player p ? p : null, registries);
             } else {
                 float depth = context.getParamOrNull(LootContextParams.ORIGIN) instanceof Vec3 at ? Annex.depth(context.getLevel(), BlockPos.containing(at)) : 0;
                 float more = table.getPath().equals("annex/guard") ? ARMED : 1;

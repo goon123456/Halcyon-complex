@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/airdrop_crate_wet_strap.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/airdrop_crate_wet",
+    "particle": "halcyon:block/airdrop_crate_wet"
+  },
+  "render_type": "minecraft:cutout"
+}

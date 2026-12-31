@@ -3089,5 +3089,58 @@
       "halcyon:bone_door_moan1",
       "halcyon:bone_door_moan2"
     ]
+  },
+  "airdrop.plane": {
+    "subtitle": "subtitles.halcyon.airdrop.plane",
+    "sounds": [
+      "halcyon:airdrop_plane"
+    ]
+  },
+  "airdrop.chute": {
+    "subtitle": "subtitles.halcyon.airdrop.chute",
+    "sounds": [
+      "halcyon:airdrop_chute"
+    ]
+  },
+  "airdrop.flutter": {
+    "subtitle": "subtitles.halcyon.airdrop.flutter",
+    "sounds": [
+      "halcyon:airdrop_flutter"
+    ]
+  },
+  "airdrop.land": {
+    "subtitle": "subtitles.halcyon.airdrop.land",
+    "sounds": [
+      "halcyon:airdrop_land"
+    ]
+  },
+  "airdrop.pry": {
+    "subtitle": "subtitles.halcyon.airdrop.pry",
+    "sounds": [
+      "halcyon:airdrop_pry1",
+      "halcyon:airdrop_pry2",
+      "halcyon:airdrop_pry3"
+    ]
+  },
+  "airdrop.lid": {
+    "subtitle": "subtitles.halcyon.airdrop.lid",
+    "sounds": [
+      "halcyon:airdrop_lid"
+    ]
+  },
+  "airdrop.knock": {
+    "subtitle": "subtitles.halcyon.airdrop.knock",
+    "sounds": [
+      "halcyon:airdrop_knock1",
+      "halcyon:airdrop_knock2",
+      "halcyon:airdrop_knock3"
+    ]
+  },
+  "airdrop.take": {
+    "subtitle": "subtitles.halcyon.airdrop.take",
+    "sounds": [
+      "halcyon:airdrop_take1",
+      "halcyon:airdrop_take2"
+    ]
   }
 }

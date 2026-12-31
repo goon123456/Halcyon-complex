@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/cargo_plane_prop.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/cargo_plane_prop",
+    "particle": "halcyon:block/cargo_plane_prop"
+  },
+  "render_type": "minecraft:cutout"
+}

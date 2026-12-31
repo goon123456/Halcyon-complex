@@ -89,6 +89,7 @@ public class Halcyon {
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.minecraft.core.registries.Registries.CHUNK_GENERATOR, id("annex"), () -> com.halcyon.facility.AnnexGenerator.CODEC));
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, id("scrap"), () -> com.halcyon.trade.Scrap.InBoxes.CODEC));
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, id("gear"), () -> com.halcyon.trade.Gear.InBoxes.CODEC));
+        com.halcyon.facility.RuinStructure.init(); // before the next two, which it adds to
         com.halcyon.facility.SurfaceStructure.TYPES.register(modBus);
         com.halcyon.facility.SurfaceStructure.PIECES.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
@@ -163,6 +164,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onMount);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Airdrops::onTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Airdrops::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Skins::onTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Skins::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onMount);
@@ -284,6 +287,8 @@ public class Halcyon {
 
     private static void onPayloads(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
+        registrar.playToClient(com.halcyon.network.FlightPayload.TYPE, com.halcyon.network.FlightPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.AirdropRenderer.flight(p)));
         registrar.playToClient(InfectionPayload.TYPE, InfectionPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Senses.infection(p.level())));
         registrar.playToClient(PinPayload.TYPE, PinPayload.CODEC,
