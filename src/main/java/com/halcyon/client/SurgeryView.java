@@ -139,7 +139,7 @@ public final class SurgeryView {
     public static void camera(float partial, Camera camera, Torn.Turn view) {
         Minecraft mc = Minecraft.getInstance();
         long now = Util.getMillis();
-        float dt = Math.min(0.1f, (now - last) / 1000f);
+        float dt = Math.min(0.4f, (now - last) / 1000f);
         last = now;
         if (hand == null || mc.player == null) return;
         bent = Math.min(1, bent + dt * 2.2f);

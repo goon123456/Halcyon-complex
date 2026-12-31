@@ -50,7 +50,7 @@ public class Weaver extends Butcher {
     public static final float HEIGHT = 1.5f;
     private static final EntityDataAccessor<Integer> STRAND = SynchedEntityData.defineId(Weaver.class, EntityDataSerializers.INT);
 
-    private int spitCooldown = 60, climbCooldown = 200;
+    private int spitCooldown, climbCooldown = 200;
     private double ceiling;
     private boolean asked, dodged, landed;
     /** Whoever has hurt it while they had its eggs, and until when it minds. */
@@ -129,6 +129,15 @@ public class Weaver extends Butcher {
         return LAID;
     }
 
+    /** It does not go on hanging there. */
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level().isClientSide) return;
+        setNoGravity(false);
+        if (state() == State.REST || state() == State.SLIP) enter(State.ROAM);
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (!level().isClientSide && source.getEntity() instanceof Player by) {
@@ -201,7 +210,7 @@ public class Weaver extends Butcher {
         }
         for (Player p : level().players()) {
             Vec3 to = p.position().subtract(position());
-            if (!prey(p) || to.y > 0 || to.y < -9 || to.horizontalDistance() > 2.4 + 6 * p.getDeltaMovement().horizontalDistance() || !hasLineOfSight(p)) continue;
+            if (!prey(p) || Prompts.frozen(p) || to.y > 0 || to.y < -9 || to.horizontalDistance() > 2.4 + 6 * p.getDeltaMovement().horizontalDistance() || !hasLineOfSight(p)) continue;
             setTarget(p);
             climbCooldown = 500;
             enter(State.SLIP);
@@ -213,11 +222,8 @@ public class Weaver extends Butcher {
     private void drop(Player p) {
         if (stateTicks == 1) {
             playSound(ModSounds.WEAVER_DROP.get(), 2f, 1);
-            Prompts.press(p, this, random.nextBoolean() ? Prompts.Action.LEFT : Prompts.Action.RIGHT, Prompts.window(p, WARNED + 6), true, "drop", ok -> {
-                asked = true;
-                dodged = ok;
-            });
         }
+        ask(p, WARNED + 6, "drop");
         if (stateTicks < WARNED) {
             setDeltaMovement(Vec3.ZERO);
             face(p.position(), 30);
@@ -238,7 +244,7 @@ public class Weaver extends Butcher {
         setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
         if (!landed && (asked || stateTicks > 8)) {
             landed = true;
-            Prompts.cancel(this);
+            if (!asked) Prompts.miss(this);
             if (dodged) aside(p);
             else if (gap(p) < 1.6) {
                 wound(p);
@@ -246,6 +252,15 @@ public class Weaver extends Butcher {
             }
         }
         if (stateTicks >= 14) enter(State.CHASE);
+    }
+
+    /** To the left or to the right, as late as that can be answered before the blow comes, which is this many ticks into what it does. */
+    private void ask(Player p, int blow, String caption) {
+        int time = Prompts.window(p, blow);
+        if (stateTicks == Math.max(1, blow - time)) Prompts.press(p, this, random.nextBoolean() ? Prompts.Action.LEFT : Prompts.Action.RIGHT, time, true, caption, ok -> {
+            asked = true;
+            dodged = ok;
+        });
     }
 
     /** Out of its way, by as much as somebody can jump. */
@@ -259,7 +274,7 @@ public class Weaver extends Butcher {
     @Override
     protected void hunt(Player target, double gap, boolean seen) {
         if (spitCooldown > 0) spitCooldown--;
-        else if (seen && gap > 3.5 && gap < 13 && !target.isPassenger() && onGround()) {
+        else if (seen && !Prompts.frozen(target) && gap > 3.5 && gap < 13 && !target.isPassenger() && onGround()) {
             enter(State.INHALE);
             return;
         }
@@ -271,11 +286,8 @@ public class Weaver extends Butcher {
         face(p.position(), 25);
         if (stateTicks == 1) {
             playSound(growl(), 1.5f, 1.35f);
-            Prompts.press(p, this, random.nextBoolean() ? Prompts.Action.LEFT : Prompts.Action.RIGHT, Prompts.window(p, SPIT), true, "spit", ok -> {
-                asked = true;
-                dodged = ok;
-            });
         }
+        ask(p, SPIT + 4, "spit");
         if (stateTicks == SPIT) {
             playSound(ModSounds.WEAVER_SPIT.get(), 1.7f, 1);
             if (!hasLineOfSight(p)) dodged = asked = true;
@@ -283,7 +295,7 @@ public class Weaver extends Butcher {
         }
         if (stateTicks >= SPIT && !landed && (asked || stateTicks > SPIT + 7)) {
             landed = true;
-            Prompts.cancel(this);
+            if (!asked) Prompts.miss(this);
             if (dodged) aside(p);
             else {
                 Cocoon.web(p);

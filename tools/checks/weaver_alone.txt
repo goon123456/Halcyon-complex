@@ -43,6 +43,8 @@ wait 20
 shot wa_open
 until EGG_OUT 900
 shot wa_eggs
+wait 12
+shot wa_eggs2
 log
 until EMPTY 1500
 wait 16
@@ -51,34 +53,4 @@ shot wa_staple
 until NO_EGGS 900
 wait 10
 log
-setblock 10 201 8 air
-halcyon eggs 200
-tp @s 9.6 200 8.9 90 40
-wait 40
-click
-wait 10
-log
-shot wa_no_tray
-setblock 10 201 8 halcyon:surgical_tray
-wait 30
-click
-until HELD 40
-wait 20
-key sneak on
-wait 5
-key sneak off
-until FREE 40
-log
-wait 10
-tp @s 9.6 200 8.9 90 40
-wait 30
-click
-until HELD 40
-wait 20
-operate wrong
-use 3
-until ENDING100 1800
-log
-shot wa_dies
-wait 100
 quit

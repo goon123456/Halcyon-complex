@@ -1,0 +1,43 @@
+# Five minutes are over: how the eggs hatch, from inside and then from beside them.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+summon halcyon:weaver 8.5 200 9.5 {NoAI:1b}
+summon halcyon:weaverling 6.5 200 9.5 {NoAI:1b}
+wait 40
+kill @e[type=halcyon:weaver]
+kill @e[type=halcyon:weaverling]
+wait 60
+gamemode survival
+play off
+tp @s 8.5 200 3 0 5
+halcyon eggs 3
+until ENDING30 300
+shot wh_1
+until ENDING92 200
+shot wh_2
+until ENDING99 200
+shot wh_3
+until ENDING104 200
+shot wh_4
+until ENDING112 200
+shot wh_5
+until ENDING150 200
+shot wh_6
+quit

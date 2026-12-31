@@ -743,7 +743,7 @@ public final class LastMoments {
 
         private void hatched(float t) {
             float down = Math.min(1, (float) Math.pow(ramp(t, 0, Ending.LAIN), 1.5)), knees = Mth.sin(down * Mth.PI), wild = ramp(t, Ending.WRITHE - 4, Ending.WRITHE + 6) * (1 - ramp(t, Ending.HATCHED + 2, Ending.STILL)), alive = 1 - ramp(t, Ending.HATCHED + 8, Ending.STILL), over = Math.signum(angle);
-            float arch = wild * (0.55f + 0.45f * Mth.sin(t * 0.52f)) + 1.2f * ramp(t, Ending.HATCHED - 5, Ending.HATCHED) * (1 - ramp(t, Ending.HATCHED + 2, Ending.HATCHED + 14)), shiver = down * alive * Mth.sin(t * 2.6f), eaten = ramp(t, Ending.STILL, Ending.STILL + 10) * Math.max(0, Mth.sin(t * 0.7f)) * Math.max(0, Mth.sin(t * 0.23f)); // what is left moves when they pull at it
+            float arch = wild * (0.55f + 0.45f * Mth.sin(t * 0.52f)) * (1 - 0.8f * ramp(t, Ending.HATCHED - 14, Ending.HATCHED - 4)) + 0.25f * ramp(t, Ending.HATCHED - 5, Ending.HATCHED) * (1 - ramp(t, Ending.HATCHED + 2, Ending.HATCHED + 14)), shiver = down * alive * Mth.sin(t * 2.6f), eaten = ramp(t, Ending.STILL, Ending.STILL + 10) * Math.max(0, Mth.sin(t * 0.7f)) * Math.max(0, Mth.sin(t * 0.23f)); // what is left moves when they pull at it
             pose.root.set(0.012f * wild * Mth.sin(t * 1.3f), Mth.lerp(down, WAIST, 0.135f) + 0.10f * arch + 0.01f * eaten, 0);
             turn("hips", -88 * down + 12 * arch, 4 * wild * Mth.sin(t * 0.8f), 3 * eaten);
             turn("chest", 10 * (1 - down) - 22 * arch + 1.4f * shiver, 0, 5 * wild * Mth.sin(t * 0.67f) + 2 * eaten);
