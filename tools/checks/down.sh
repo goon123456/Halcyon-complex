@@ -61,7 +61,7 @@ shot Ben table_ben
 use Ada; sleep 3; shot Ada table_ada; shot Ben table_ben2
 state worked_on
 key Ada down shift; sleep 0.5; key Ada up shift; sleep 1
-key Ada down shift; sleep 0.5; tell "execute as Ada at @s run tp @s ~ ~ ~ -90 30"; sleep 0.5; use Ada; sleep 0.6; key Ada up shift; sleep 1
+key Ada down shift; sleep 0.5; tell "execute as Ada at @s run tp @s ~ ~ ~ -90 18"; sleep 0.5; use Ada; sleep 0.6; key Ada up shift; sleep 1
 state lifted_again
 kill $ben 2>/dev/null; sleep 4
 tell "say gone"; tell "data get entity Ada Pos"; tell "data get entity Ada neoforge:attachments"
