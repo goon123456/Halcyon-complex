@@ -318,6 +318,7 @@ public class Halcyon {
         registrar.playToClient(com.halcyon.network.FleshPayload.TYPE, com.halcyon.network.FleshPayload.CODEC, (p, c) -> c.enqueueWork(() -> com.halcyon.client.FleshRenderer.on(p)));
         registrar.playToClient(com.halcyon.network.WoundPayload.TYPE, com.halcyon.network.WoundPayload.CODEC, (p, c) -> c.enqueueWork(() -> com.halcyon.client.FleshRenderer.on(p)));
         registrar.playToServer(com.halcyon.network.GraftPayload.TYPE, com.halcyon.network.GraftPayload.CODEC, com.halcyon.graft.Grafts::onKey);
+        registrar.playToServer(com.halcyon.network.HidePayload.TYPE, com.halcyon.network.HidePayload.CODEC, com.halcyon.entity.Hideout::on);
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);
         registrar.playToServer(FlashlightPayload.TYPE, FlashlightPayload.CODEC, FlashlightItem::onKey);

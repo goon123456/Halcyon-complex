@@ -61,9 +61,9 @@ public final class Infection {
         return player.isCreative() || player.isSpectator();
     }
 
-    /** Whom nothing hunts: those, and whoever is down already. */
+    /** Whom nothing hunts: those, whoever is down already, and whoever is behind the door of a locker. */
     public static boolean spared(Player player) {
-        return immune(player) || com.halcyon.hunt.Down.is(player);
+        return immune(player) || com.halcyon.hunt.Down.is(player) || com.halcyon.entity.Hideout.hides(player);
     }
 
     private static void sync(ServerPlayer player) {
@@ -91,6 +91,7 @@ public final class Infection {
     public static void turn(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Fits.stop(player);
+        com.halcyon.entity.Hideout.leave(player);
         Outgrowth out = ModEntities.OUTGROWTH.get().create(level);
         if (out != null) { // it is there first, so that their game knows what to wait for
             out.inside(player);

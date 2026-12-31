@@ -78,7 +78,7 @@ public final class Stamina {
         if (!l.winded) l.gasp = 0;
         else if (--l.gasp <= 0) {
             l.gasp = GASP_EVERY;
-            if (!player.isUnderWater()) Noise.emit(player.serverLevel(), player.position(), GASP, player);
+            if (!player.isUnderWater() && !com.halcyon.entity.Hideout.holds(player)) Noise.emit(player.serverLevel(), player.position(), GASP, player);
         }
         if (l.winded && player.isSprinting()) player.setSprinting(false); // whatever their own game thinks
         boolean end = l.left != l.sent && (l.left == 0 || l.left == 1);

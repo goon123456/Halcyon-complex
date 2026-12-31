@@ -30,7 +30,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "film name|off", "log", "lights", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
- * "mash TICKS" (keep pressing jump), "solve N" (work the nearest machine, a touch every N ticks), "poke N" (use one part of it), "type KEY", "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "solve N" (work the nearest machine, a touch every N ticks), "poke N" (use one part of it), "type KEY", "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "left on|off" (the left button), "hidden" (who is in a locker), "friend hide X Y Z", "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
@@ -199,6 +199,11 @@ final class DevShots {
             String[] at = what.split(" ");
             var pos = new net.minecraft.core.BlockPos(Integer.parseInt(at[1]), Integer.parseInt(at[2]), Integer.parseInt(at[3]));
             me.serverLevel().getBlockState(pos).useWithoutItem(me.serverLevel(), friend, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), net.minecraft.core.Direction.SOUTH, pos, false));
+            return;
+        }
+        if (what.startsWith("hide ")) { // friend hide X Y Z: in the locker there
+            String[] at = what.split(" ");
+            com.halcyon.entity.Hideout.climb(friend, new net.minecraft.core.BlockPos(Integer.parseInt(at[1]), Integer.parseInt(at[2]), Integer.parseInt(at[3])));
             return;
         }
         if (what.startsWith("pull ")) { // friend pull N: turned to the nearest Lodger, for N ticks
@@ -403,7 +408,8 @@ final class DevShots {
         stalks(mc);
         if (untilTicks > 0) {
             untilTicks--;
-            if (mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state().name().equals(until))
+            if (com.halcyon.entity.Hideout.of(mc.player) != null && com.halcyon.entity.Hideout.of(mc.player).state().name().equals(until)
+                    || mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state().name().equals(until))
                     || Machines.nearest() instanceof com.halcyon.repair.RepairEntity r3 && (until.equals("REPAIRED") && r3.finished() || until.equals("BLOWN") && Machines.wrong(r3))
                     || until.startsWith("ENDING") && LastMoments.clock() >= Integer.parseInt("0" + until.substring(6))
                     || PromptHud.current() != null && PromptHud.current().look().caption().equals(until)
@@ -736,6 +742,20 @@ final class DevShots {
                     boolean took = net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(1, w[1].equals("on") ? 1 : 0, 0);
                     Halcyon.LOGGER.info("CHECK mouse {} taken {}", w[1], took);
                 }
+                case "left" -> { // left on|off: the left button, the same way
+                    boolean took = net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(0, w[1].equals("on") ? 1 : 0, 0);
+                    Halcyon.LOGGER.info("CHECK left {} taken {} at {} from {}", w[1], took, mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? e.getEntity().getType().toShortString() : mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? mc.level.getBlockState(b.getBlockPos()).getBlock() : null, mc.player.position());
+                }
+                case "hidden" -> server.execute(() -> { // hidden: whoever is in a locker, and what everything near does about it
+                    for (var p : server.getPlayerList().getPlayers()) {
+                        var h = com.halcyon.entity.Hideout.of(p);
+                        Halcyon.LOGGER.info("CHECK hidden {} {} state {} hides {} holds {} lungs {} visited {} at {} hp {} ammo {}", w.length > 1 ? w[1] : "", p.getScoreboardName(), h == null ? "-" : h.state(), com.halcyon.entity.Hideout.hides(p), com.halcyon.entity.Hideout.holds(p),
+                                h == null ? "-" : String.format("%.2f", h.lungs()), h != null && h.visited(), String.format("%.2f %.2f %.2f", p.getX(), p.getY(), p.getZ()), p.getHealth(), p.getMainHandItem().getItem() instanceof com.tacz.guns.api.item.IGun g ? g.getCurrentAmmoCount(p.getMainHandItem()) : -1);
+                    }
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    for (var m : me.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, me.getBoundingBox().inflate(40)))
+                        Halcyon.LOGGER.info("CHECK hidden by {} {} away target {}", m.getType().toShortString(), String.format("%.1f", m.distanceTo(me)), m.getTarget());
+                });
                 case "aim" -> Stall.aim(w[1]); // aim N|mouth|off: keeps looking at the Quartermaster's Nth thing. "mouse on" then takes it
                 case "closescreen" -> { if (mc.screen != null) mc.screen.onClose(); }
                 case "redraw" -> mc.levelRenderer.allChanged();

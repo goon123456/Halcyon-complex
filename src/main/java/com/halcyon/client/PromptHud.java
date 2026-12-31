@@ -248,7 +248,9 @@ public final class PromptHud {
             float x = 18 + 30 * Math.max(0, now.from() - gone) / Math.max(0.1f, now.from());
             for (int s = -1; s <= 1; s += 2) line(to, m, s * x, -6, s * x, 6, inside ? 2.6f : 1.5f, rgb, in * (inside ? 1 : 0.75f));
         }
-        cap(g, now.look().action(), rgb, lit, kind == Kind.MASH ? 0.5f + 0.5f * Mth.sin(t * 1.9f) : 0);
+        boolean held = kind == Kind.HOLD && key(now.look().action()).isDown();
+        if (kind == Kind.HOLD) lit = in * (held ? 0.75f : 1);
+        cap(g, now.look().action(), rgb, lit, held ? 1 : kind == Kind.MASH ? 0.5f + 0.5f * Mth.sin(t * 1.9f) : 0);
         pose.popPose();
     }
 

@@ -320,7 +320,7 @@ public final class Lights {
                 boolean last = air < 30 * 20, blink = last && (int) now / 5 % 2 == 0;
                 add((own ? camera : diver.getEyePosition(partial)).add(0, 0.22, 0).add(way.scale(own ? 0.1 : 0.3)), 22, air == 0 ? 0.7f : blink ? 0.9f : 2.6f, last ? RED : air <= com.halcyon.dive.AirTankItem.LOW ? FIRE : WHITE, 0.03f, way, 0.86f);
             }
-            if (e instanceof Player p && p.getData(ModAttachments.SHINING)) flashlight(p, e == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson(), camera, partial);
+            if (e instanceof Player p && p.getData(ModAttachments.SHINING) && (e == mc.getCameraEntity() || !com.halcyon.entity.Hideout.hides(e))) flashlight(p, e == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson(), camera, partial);
             if (e.isOnFire() && !e.isInvisible() && e.getType() != EntityType.BLAZE && !(e instanceof AbstractHurtingProjectile)) {
                 float t = now + e.getId() * 3.1f;
                 add(middle.add(0.05 * Mth.sin(t * 0.9f), 0.1 + 0.05 * Mth.sin(t * 1.6f), 0.05 * Mth.cos(t * 1.1f)), 8 + e.getBbWidth() * 2, 1.1f + 0.14f * Mth.sin(t * 1.3f) + 0.08f * Mth.sin(t * 2.7f), FIRE, 0.2f);

@@ -57,7 +57,7 @@ public final class Panting {
         float effort = 1 - left;
         if (effort < QUIET && !winded || !player.isAlive() || player.isSpectator() || LastMoments.dying() || Torn.dying()) return;
         float t = Mth.clamp((effort - QUIET) / (1 - QUIET), 0, 1);
-        if (Diving.under(player) && !Diving.breathing(player)) { // holding it, there is only the heart
+        if (Diving.under(player) && !Diving.breathing(player) || com.halcyon.entity.Hideout.holds(player)) { // holding it, there is only the heart
             play(mc, ModSounds.HEARTBEAT.get(), 0.95f + 0.2f * t, 0.3f + 0.6f * t);
             next = (int) Mth.lerp(t, 26, 9);
             return;

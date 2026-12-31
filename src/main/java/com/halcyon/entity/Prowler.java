@@ -26,7 +26,7 @@ public abstract class Prowler extends Monster {
     private static final int CALL_AGAIN = 300;
 
     private boolean squeezed;
-    private int call;
+    private int call, still;
     /** Whom it was after, where it last saw them, how often it has looked since, and when it looks next. */
     @Nullable private Player quarry;
     @Nullable private Vec3 seen, listens;
@@ -87,10 +87,30 @@ public abstract class Prowler extends Monster {
 
     // ------------------------------------------------------------------ together
 
+    /** For so many ticks it does nothing by itself, because it listens at a door: see {@link Hideout}. */
+    public void hush(int ticks) {
+        still = ticks;
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return still > 0 || super.isImmobile();
+    }
+
+    /** It does not look for whoever it lost any more. */
+    public void forget() {
+        quarry = null;
+        listens = null;
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide || !isAlive() || isNoAi()) return;
+        if (still > 0) {
+            still--;
+            return;
+        }
         search();
         if (call > 0) call--;
         else if ((tickCount + getId()) % 10 == 0 && getTarget() instanceof Player p && p.isAlive() && distanceToSqr(p) < Mth.square(24) && hasLineOfSight(p)) {
@@ -122,7 +142,7 @@ public abstract class Prowler extends Monster {
             return;
         }
         if (quarry == null) return;
-        if (getTarget() != null || seen == null || looked >= LOOKS || !quarry.isAlive() || quarry.isRemoved() || quarry.level() != level() || com.halcyon.infection.Infection.spared(quarry)) {
+        if (getTarget() != null || seen == null || looked >= LOOKS || !quarry.isAlive() || quarry.isRemoved() || quarry.level() != level() || com.halcyon.infection.Infection.spared(quarry) && !Hideout.hides(quarry)) {
             quarry = null; // it got them, they are gone, or it has looked long enough
             listens = null;
             return;
@@ -136,6 +156,8 @@ public abstract class Prowler extends Monster {
         }
         if (tickCount < looks) return;
         Vec3 to = com.halcyon.facility.Director.search(this, seen, looked++);
+        // as often as not it looks behind the right door, if that is not far from there
+        if (looked > 1 && Hideout.hides(quarry) && quarry.position().distanceToSqr(seen) < 16 * 16 && random.nextInt(5) < 2) to = Hideout.of(quarry).front();
         looks = tickCount + LOOK;
         if (com.halcyon.Halcyon.CHECKING) com.halcyon.Halcyon.LOGGER.info("SEARCH {} look {} at {} hide {}", getType().toShortString(), looked, to == null ? "-" : net.minecraft.core.BlockPos.containing(to).toShortString(), to != null && level() instanceof net.minecraft.server.level.ServerLevel sl && com.halcyon.facility.Director.byHide(sl, to));
         if (to == null) return;

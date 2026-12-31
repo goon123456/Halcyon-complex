@@ -152,8 +152,10 @@ final class DecoRenderers {
             }
             String name = block.kind().name().toLowerCase(java.util.Locale.ROOT) + "_" + block.kind().part;
             int light = brightest(storage, at, at.above(), at.relative(facing));
-            draw(name, state, pose, buffers, Sheets.cutoutBlockSheet(), light);
-            float seen = block.kind() == Storage.Kind.LOCKER ? storage.seen(partial) : 0;
+            boolean within = HideView.within(storage);
+            if (within) HideView.door(pose, buffers, light);
+            else draw(name, state, pose, buffers, Sheets.cutoutBlockSheet(), light);
+            float seen = block.kind() == Storage.Kind.LOCKER && !within ? storage.seen(partial) : 0;
             if (seen > 0) LodgerPeek.door(storage, seen, partial, pose, buffers, light);
             pose.popPose();
             if (seen > 0) LodgerPeek.rest(storage, seen, partial, pose, buffers, light);
