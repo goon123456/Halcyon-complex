@@ -32,6 +32,6 @@ shot bd_annex_freed
 halcyon annex go bone 20
 wait 200
 shot bd_annex_freed_too
-halcyon annex test 6
+halcyon annex test 12
 wait 20
 quit

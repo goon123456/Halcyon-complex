@@ -4,6 +4,7 @@ wait 40
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
 gamerule doDaylightCycle false
+difficulty peaceful
 gamemode survival @s
 effect give @s minecraft:resistance infinite 4 true
 fill ~-3 ~-1 ~-4 ~3 ~4 ~7 halcyon:annex_tiles hollow
