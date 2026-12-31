@@ -4,6 +4,7 @@
     "halcyon:arm_jar",
     "halcyon:surgery",
     "halcyon:fallen",
+    "halcyon:airdrop",
     "minecraft:player"
   ]
 }

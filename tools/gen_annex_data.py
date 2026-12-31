@@ -39,6 +39,8 @@ for k, (name, more) in enumerate([("quarters", None), ("mess", EATS), ("gardens"
     if "vault_"+name not in T: T["vault_"+name] = T["vault_works"] if k < 20 else T["vault_core"]
 # the case on the floor that is on no panel (lift/Stray). Its prize comes from trade/Gear
 T["vault_wrong_stop"] = [pool(1, [item("cure", 1)]), pool(1, [item("adrenaline", 1), item("trauma_kit", 1)])]
+# a crate out of the sky (facility/Airdrops). Gear adds a gun with rounds for it, armour and the rest. Never keys, cards or fuses
+T["airdrop"] = [pool(1, MEDICINE, 2), pool(1, FOOD, 2), pool(1, [item("flare", 1, 2, 4)]), pool(.4, LIGHT), pool(.25, BLUNT), pool(.12, [item("cure", 1)])]
 # the small ruins above ground (facility/Ruins): few boxes, so that none of them is for nothing
 T["ruin_truck"] = [pool(.85, JUNK, 2), pool(.75, FOOD, 2), pool(.12, MEDICINE), pool(.15, BLUNT), pool(.4, LIGHT)]
 T["ruin_medical"] = [pool(.7, JUNK), pool(.15, FOOD), pool(.7, MEDICINE), pool(.15, LIGHT)]

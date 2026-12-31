@@ -81,6 +81,14 @@ public final class Flares {
         stack.popPose();
     }
 
+    /** The same without a stick: where the stack is. */
+    static void glow(PoseStack stack, MultiBufferSource buffers, Quaternionf facing, float size, float strength, int seed) {
+        stack.pushPose();
+        stack.translate(0, -TIP, 0);
+        glare(stack, buffers, facing, size, strength, seed);
+        stack.popPose();
+    }
+
     /** Turned to whoever looks, from wherever the stick has been turned to. */
     private static void glare(PoseStack stack, MultiBufferSource buffers, Quaternionf facing, float size, float strength, int seed) {
         Matrix4f at = new Matrix4f(stack.last().pose());

@@ -1,0 +1,31 @@
+# One in the world as it is: whether a place is found for it, and whether it gets there.
+wait 25
+gamemode creative @s
+gamerule doMobSpawning false
+kill @e[type=!minecraft:player]
+gamerule doDaylightCycle false
+weather clear
+time set 1000
+gamemode survival @s
+effect give @s resistance 1000 4 true
+hud off
+wait 100
+halcyon airdrop
+wait 150
+execute at @e[type=halcyon:airdrop,limit=1] run tp @s ~18 ~-46 ~
+wait 20
+execute as @s at @s facing entity @e[type=halcyon:airdrop,limit=1] feet run tp @s ~ ~ ~ ~ ~
+shot airdrop_world_1
+wait 300
+execute at @e[type=halcyon:airdrop,limit=1] run spreadplayers ~12 ~ 0 3 false @s
+wait 20
+execute as @s at @s facing entity @e[type=halcyon:airdrop,limit=1] feet run tp @s ~ ~ ~ ~ ~
+wait 100
+shot airdrop_world_2
+wait 100
+execute at @e[type=halcyon:airdrop,limit=1] run tp @s ~-4 ~0.4 ~ -90 14
+wait 30
+shot airdrop_world_3
+data get entity @e[type=halcyon:airdrop,limit=1] Pos
+wait 5
+quit

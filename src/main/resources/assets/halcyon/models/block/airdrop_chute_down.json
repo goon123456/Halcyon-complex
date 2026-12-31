@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/airdrop_chute_down.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/airdrop_chute_down",
+    "particle": "halcyon:block/airdrop_chute_down"
+  },
+  "render_type": "minecraft:cutout"
+}

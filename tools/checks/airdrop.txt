@@ -1,0 +1,65 @@
+# An airdrop on open ground by day: the plane, the fall, the crate, prying it open, taking things out. Then one that something got into.
+wait 25
+gamemode creative @s
+gamerule doMobSpawning false
+kill @e[type=!minecraft:player]
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+gamerule fallDamage false
+weather clear
+time set 3000
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+fill -20 199 -12 20 199 36 minecraft:grass_block
+gamemode survival @s
+clear @s
+tp @s 0.5 200 0.5 0 -20
+gun tacz:ak47
+wait 20
+halcyon airdrop loot 300
+halcyon airdrop here
+look 0 -55
+wait 128
+shot airdrop_1_plane
+wait 40
+look 0 -76
+wait 12
+shot airdrop_2_out
+wait 70
+look 0 -70
+wait 5
+shot airdrop_3_falling
+wait 170
+look 0 -40
+wait 5
+shot airdrop_4_lower
+wait 112
+look 0 -8
+wait 22
+shot airdrop_5_down
+wait 60
+shot airdrop_6_smoke
+wait 40
+tp @s 0.5 200 11.6 0 30
+item replace entity @s weapon.mainhand with minecraft:air
+wait 10
+shot airdrop_7_close
+use 40
+shot airdrop_8_prying
+use 60
+wait 5
+tp @s 0.5 200 12.9 0 52
+wait 20
+shot airdrop_9_open
+use 3
+wait 12
+use 3
+wait 12
+shot airdrop_10_taken
+use 90
+wait 5
+bag
+shot airdrop_11_empty
+quit

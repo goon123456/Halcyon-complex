@@ -1,0 +1,28 @@
+# The timer by itself (set airdropDays to 0.02 in run-shots/config/halcyon-common.toml first: a drop is then due within half a minute), and one that comes down in deep water.
+wait 25
+gamemode creative @s
+gamerule doMobSpawning false
+kill @e[type=!minecraft:player]
+gamerule doDaylightCycle false
+weather clear
+time set 1000
+gamemode survival @s
+effect give @s resistance 1000 4 true
+hud off
+wait 800
+execute as @e[type=halcyon:airdrop] run data get entity @s Pos
+kill @e[type=halcyon:airdrop]
+fill -12 180 -4 12 180 28 minecraft:stone
+fill -12 181 -4 12 186 28 minecraft:water
+fill -12 181 -4 12 186 28 minecraft:stone outline
+fill -11 186 -3 11 186 27 minecraft:water
+tp @s 0.5 187.5 -3.5 0 20
+wait 10
+fill -2 186 -4 2 186 -3 minecraft:stone
+halcyon airdrop here
+wait 720
+data get entity @e[type=halcyon:airdrop,limit=1] Pos
+shot airdrop_water_1
+wait 60
+shot airdrop_water_2
+quit

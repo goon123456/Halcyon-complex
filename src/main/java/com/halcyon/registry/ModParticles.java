@@ -31,5 +31,8 @@ public final class ModParticles {
     /** Water that touched it. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM = PARTICLES.register("steam", () -> new SimpleParticleType(false));
 
+    /** What an airdrop is found by. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SIGNAL = PARTICLES.register("signal", () -> new SimpleParticleType(true));
+
     private ModParticles() {}
 }

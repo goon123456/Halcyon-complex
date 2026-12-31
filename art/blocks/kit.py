@@ -191,7 +191,7 @@ def bake(name, prop, size=256, light=(.35, .8, .5), pad=2, ao=48, ao_len=.35, ce
     print(f"{name}: {int(lo)} texels a block, faces {count}", flush=True); return count
 MATS_ALPHA = {}
 
-def preview(name, parts=("main",), shift=None, yaw=35, pitch=20, W=420, center=(.5, .5, .5), span=1.5, bg=(.16, .17, .19)):
+def preview(name, parts=("main",), shift=None, yaw=35, pitch=20, W=420, center=(.5, .5, .5), span=1.5, bg=(.16, .17, .19), away=4):
     """A quick picture of a finished prop, to look at while working."""
     import trimesh; from trimesh.ray.ray_pyembree import RayMeshIntersector
     T, UV = [], []
@@ -204,7 +204,7 @@ def preview(name, parts=("main",), shift=None, yaw=35, pitch=20, W=420, center=(
             elif s[0] == "f": i = [int(a.split("/")[0])-1 for a in s[1:]]; T += [[vs[i[0]], vs[i[1]], vs[i[2]]], [vs[i[0]], vs[i[2]], vs[i[3]]]]; UV += [[vt[i[0]], vt[i[1]], vt[i[2]]], [vt[i[0]], vt[i[2]], vt[i[3]]]]
     T, UV = np.array(T), np.array(UV); tex = np.asarray(Image.open(path(f"textures/block/{name}.png")).convert("RGBA"))/255.; r = RayMeshIntersector(trimesh.Trimesh(T.reshape(-1, 3), np.arange(len(T)*3).reshape(-1, 3), process=False))
     y, p = np.radians(yaw), np.radians(pitch); fwd = np.array([np.sin(y)*np.cos(p), -np.sin(p), np.cos(y)*np.cos(p)]); right = np.cross(fwd, (0, 1, 0)); right /= np.linalg.norm(right); up = np.cross(right, fwd)
-    g = (np.arange(W)+.5)/W-.5; X, Y = np.meshgrid(g*span, -g*span); eye = np.array(center)-fwd*4; D = X[..., None]*right+Y[..., None]*up+fwd*4; D = D.reshape(-1, 3); D /= np.linalg.norm(D, axis=1)[:, None]; O = np.repeat(eye[None], len(D), 0)
+    g = (np.arange(W)+.5)/W-.5; X, Y = np.meshgrid(g*span, -g*span); eye = np.array(center)-fwd*away; D = X[..., None]*right+Y[..., None]*up+fwd*away; D = D.reshape(-1, 3); D /= np.linalg.norm(D, axis=1)[:, None]; O = np.repeat(eye[None], len(D), 0)
     img = np.tile(np.array(bg, float), (len(D), 1)); k = np.ones(len(D)); live = np.arange(len(D))
     for _ in range(8):
         loc, ri, ti = r.intersects_location(O[live], D[live], multiple_hits=False)
