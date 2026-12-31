@@ -1,0 +1,63 @@
+# What changes on the screen on the way down and back up. Run it with -Pjade and -Pmap=xaero, journeymap, voxelmap or ftb.
+# Above, by day and by night: the normal game, with the map, names over heads, and the health in Jade's box. In the Annex: the film look,
+# dark and fog, static where the map was and on the big map (M, or J for JourneyMap), no names and no health. Above again: normal.
+wait 60
+gamemode creative @s
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+time set 6000
+gamerule doDaylightCycle false
+weather clear
+execute positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 8
+wait 60
+execute at @s run summon minecraft:cow ~ ~ ~4 {NoAI:1b,CustomName:'"Bessie"',CustomNameVisible:1b}
+friend 3 7
+wait 60
+shot jam_1_day
+time set 18000
+wait 60
+shot jam_2_night
+friend off
+time set 6000
+execute in halcyon:annex_0 run forceload add 0 0
+wait 40
+execute in halcyon:annex_0 run tp @s 0.5 250 0.5 0 8
+wait 60
+execute in halcyon:annex_0 run fill -9 249 -9 9 255 14 halcyon:annex_concrete
+execute in halcyon:annex_0 run fill -8 250 -8 8 254 13 air
+execute in halcyon:annex_0 run setblock 3 254 4 glowstone
+execute in halcyon:annex_0 run setblock -3 254 1 glowstone
+execute in halcyon:annex_0 run tp @s 0.5 250 0.5 0 8
+wait 40
+execute at @s run summon minecraft:cow ~ ~ ~4 {NoAI:1b,CustomName:'"Bessie"',CustomNameVisible:1b}
+friend 3 7
+wait 60
+shot jam_3_below
+effect give @s minecraft:night_vision 1000 0 true
+wait 20
+shot jam_4_below_lit
+effect clear @s
+type 77
+wait 20
+shot jam_5_big_map
+closescreen
+type 74
+wait 20
+closescreen
+wait 5
+closescreen
+wait 5
+type 74
+wait 20
+shot jam_6_big_map_j
+closescreen
+friend off
+kill @e[type=minecraft:cow]
+wait 5
+execute at @s run summon halcyon:inkhound ~ ~ ~5 {NoAI:1b}
+wait 40
+shot jam_7_ours
+execute in minecraft:overworld positioned 0 100 0 positioned over motion_blocking_no_leaves run tp @s ~ ~ ~ 0 8
+wait 100
+shot jam_8_above_again
+quit
