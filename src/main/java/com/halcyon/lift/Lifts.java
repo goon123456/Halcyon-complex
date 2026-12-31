@@ -259,7 +259,7 @@ public final class Lifts extends SavedData {
     }
 
     private static net.minecraft.network.chat.Component name(int stop) {
-        return stop == TOP ? net.minecraft.network.chat.Component.translatable("halcyon.lift.surface") : net.minecraft.network.chat.Component.translatable("halcyon.lift.floor", stop + 1, Underground.NAMES[stop]);
+        return stop == TOP ? net.minecraft.network.chat.Component.translatable("halcyon.lift.surface") : net.minecraft.network.chat.Component.translatable("halcyon.lift.floor", stop + 1, Underground.name(stop));
     }
 
     /** Someone pushed a button. Inside it sends the lift off, outside it calls it. Pushed while sneaking, the one inside chooses where to. */

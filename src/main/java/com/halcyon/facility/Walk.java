@@ -29,10 +29,14 @@ public final class Walk {
 
     private final Underground plan;
 
-    private Walk(Underground u) {
+    private final int floor;
+
+    /** One floor at a time: all twenty-five at once would not fit in memory. */
+    private Walk(Underground u, int floor) {
         plan = u;
+        this.floor = floor;
         int r = 720;
-        for (int x = -r; x <= r; x += 16) for (int z = -r; z <= r; z += 16) u.paint(x, z, (pos, state) -> blocks.put(pos.asLong(), state));
+        for (int x = -r; x <= r; x += 16) for (int z = -r; z <= r; z += 16) u.paint(floor, x, z, (pos, state) -> blocks.put(pos.asLong(), state));
     }
 
     private static VoxelShape shape(BlockState s) { return s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO); }
@@ -70,8 +74,6 @@ public final class Walk {
         reached.add(from.asLong());
         while (!queue.isEmpty()) {
             long at = last = queue.dequeueLong();
-            for (int floor = 0; floor < Underground.FLOORS - 1; floor++) if (plan.cars[floor] != null && plan.cars[floor].asLong() == at) // the car takes them down
-                for (Direction side : Direction.Plane.HORIZONTAL) step(queue, new BlockPos(side.getStepX() * 4, Underground.HEIGHTS[floor + 1], side.getStepZ() * 4).asLong());
             if (floats(at) || floats(BlockPos.offset(at, 0, -1, 0))) for (int dy : new int[] {-1, 1}) step(queue, BlockPos.offset(at, 0, dy, 0));
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 long to = BlockPos.offset(at, d);
@@ -90,7 +92,7 @@ public final class Walk {
     public static int race(int layouts) {
         for (int i = 0; i < layouts; i++) {
             Underground u = new Underground(i * 7919L + 13);
-            Walk walk = new Walk(u);
+            Walk walk = new Walk(u, Ruin.CORE);
             walk.far = new it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap();
             BlockPos box = u.things.reactor, from = null;
             for (BlockPos p : BlockPos.betweenClosed(box.offset(-2, 0, -2), box.offset(2, 0, 2))) if (walk.fits(p.asLong()) && walk.stands(p.asLong())) from = p.immutable();
@@ -112,19 +114,20 @@ public final class Walk {
         }
     }
 
-    /** Starts with nothing, and only goes on through doors that what has been found by then would open. */
-    private List<String> solve(Underground u, BlockPos start) {
+    /** Goes on with what was found on the floors above, and only through doors that what has been found by then would open. Says what is wrong, and leaves in have what there is to take along. */
+    private List<String> solve(java.util.Set<String> have) {
         List<String> wrong = new ArrayList<>();
+        Underground u = plan;
         Furnishing things = u.things;
+        Theme theme = Theme.of(floor);
+        BlockPos start = new BlockPos(0, Underground.HEIGHTS[floor], 4);
         java.util.Map<Long, String> doors = new java.util.HashMap<>();
-        things.data.long2ObjectEntrySet().forEach(e -> { if (e.getValue().contains("Needs")) doors.put(e.getLongKey(), e.getValue().getString("Needs")); });
-        if (doors.size() != 9) wrong.add(doors.size() + " locked doors and not 9");
-        java.util.Set<String> have = new java.util.HashSet<>();
+        things.data.long2ObjectEntrySet().forEach(e -> { if (e.getValue().contains("Needs") && Math.abs(BlockPos.getY(e.getLongKey()) - Underground.HEIGHTS[floor]) < 20) doors.put(e.getLongKey(), e.getValue().getString("Needs")); });
+        List<Furnishing.Task> jobs = things.jobs.stream().filter(t -> t.floor() == floor).toList();
+        java.util.Set<BlockPos> taken = new java.util.HashSet<>();
         for (boolean more = true; more; ) {
             shut.clear();
             doors.forEach((at, needs) -> {
-                int y = BlockPos.getY(at), floor = 0;
-                while (floor < Underground.HEIGHTS.length - 1 && y < Underground.HEIGHTS[floor]) floor++;
                 boolean opens = have.contains("power" + floor);
                 for (String part : needs.split("\\+")) opens &= part.equals("power") || have.contains(part.equals("task") ? "task" + floor : part);
                 if (opens) return;
@@ -133,34 +136,25 @@ public final class Walk {
             reached.clear();
             go(start);
             more = false;
-            int[] fuses = new int[Underground.HEIGHTS.length];
-            int keys = 0;
-            for (Furnishing.Find find : things.finds) if (find.item().equals("reactor_key") && touched(find.at())) keys++;
-            for (int i = 1; i < Underground.HEIGHTS.length; i++) {
-                int floor = i;
-                long got = things.jobs.stream().filter(t -> t.floor() == floor && touched(t.at())).count(), all = things.jobs.stream().filter(t -> t.floor() == floor).count();
-                boolean wired = i == 2 || i == 4 || i == 5;
-                if (all == (i == 2 ? 2 : i == 5 ? 1 : Furnishing.TASKS[i]) && got == all && (!wired || have.contains("power" + i)) && (i != 5 || keys == 2)) more |= have.add("task" + i);
+            int fuses = 0;
+            for (Furnishing.Find find : things.finds) if (find.floor() == floor && touched(find.at())) {
+                if (find.item().equals("fuse")) fuses++;
+                else if (taken.add(find.at())) { have.add(find.item()); have.add(find.item() + "#" + have.stream().filter(h -> h.startsWith(find.item() + "#")).count()); more = true; }
             }
-            for (Furnishing.Find find : things.finds) if (find.item().equals("flashlight")) {
-                if (!touched(find.at())) wrong.add("no flashlight");
-            } else if (touched(find.at())) {
-                if (find.item().equals("fuse")) fuses[find.floor()]++;
-                else if (find.item().equals("reactor_key")) continue;
-                else more |= have.add(find.item());
-            }
-            for (int i = 0; i < Underground.HEIGHTS.length; i++) if (fuses[i] >= Furnishing.FUSES[i] && things.breakers[i] != null && touched(things.breakers[i])) more |= have.add("power" + i);
+            if (fuses >= theme.fuses && things.breakers[floor] != null && touched(things.breakers[floor])) more |= have.add("power" + floor);
+            long got = jobs.stream().filter(t -> touched(t.at())).count();
+            boolean ready = got == jobs.size() && (!theme.wired || have.contains("power" + floor));
+            if (theme.wants != null) ready &= have.stream().filter(h -> h.startsWith(theme.wants + "#")).count() >= theme.many; // all of what they want put in has been found
+            if (theme.mode == Theme.Mode.CODE) ready &= things.clues.stream().filter(t -> t.floor() == floor && touched(t.at())).count() == theme.many; // what the dials have to show can be read
+            int expected = switch (theme.mode) { case NONE -> 0; case SAMPLE -> 2; case KEYS -> 1; default -> theme.many; };
+            if (theme.mode != Theme.Mode.NONE && (theme.mode == Theme.Mode.SAMPLE ? jobs.size() >= expected : jobs.size() == expected) && ready) more |= have.add("task" + floor);
         }
-        for (String all : new String[] {"power0", "power1", "power2", "power3", "power4", "power5", "red_keycard", "blue_keycard", "black_keycard", "id_tag", "task1", "task2", "task3", "task4", "task5"}) if (!have.contains(all)) wrong.add("no way to get " + all + (all.startsWith("power") ? ", fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == all.charAt(5) - 48).map(f -> f.at() + " " + f.room() + " " + touched(f.at())).toList() + " breaker " + things.breakers[all.charAt(5) - 48] : all.startsWith("task") ? ", " + things.jobs.stream().filter(t -> t.floor() == all.charAt(4) - 48).map(t -> t.kind() + " " + t.at().toShortString() + " " + touched(t.at()) + " " + u.pieces.stream().filter(p -> p.floor() == t.floor() && p.canvas().marks.stream().anyMatch(m -> p.at(m.at()).equals(t.at()))).map(p -> p.name()).toList()).toList() : ""));
-        if (!shut.isEmpty()) {
-            StringBuilder why = new StringBuilder("doors stay shut:");
-            doors.forEach((at, needs) -> { if (shut.contains(at) || true) why.append(' ').append(BlockPos.of(at).toShortString()).append('=').append(needs); });
-            why.append(" shut");
-            shut.forEach(at -> why.append(' ').append(BlockPos.of(at).toShortString()));
-            why.append(" pieces");
-            for (Floor.Piece p : u.pieces) if (p.y() == Underground.HEIGHTS[Underground.FLOORS - 1]) why.append(' ').append(p.name()).append('@').append(p.x()).append(',').append(p.z()).append(' ').append(p.canvas().w).append('x').append(p.canvas().d).append(p.turn());
-            wrong.add(why.toString());
-        }
+        if (floor == 0 && things.finds.stream().noneMatch(f -> f.item().equals("flashlight") && touched(f.at()))) wrong.add("no flashlight");
+        if (!have.contains("power" + floor)) wrong.add("no way to get the power of floor " + floor + " (" + theme.name + "), fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == floor).map(f -> f.room() + (touched(f.at()) ? "" : " NOT REACHED")).toList() + ", breaker " + (things.breakers[floor] == null ? "none" : touched(things.breakers[floor]) ? "reached" : "not reached"));
+        if (theme.mode != Theme.Mode.NONE && !have.contains("task" + floor)) wrong.add("no way to do the task of floor " + floor + " (" + theme.name + "): " + jobs.size() + " places, " + jobs.stream().filter(t -> touched(t.at())).count() + " reached, clues " + things.clues.stream().filter(t -> t.floor() == floor).map(t -> touched(t.at()) ? "y" : "n").toList() + ", has " + have.stream().filter(h -> !h.contains("#") && !h.startsWith("power") && !h.startsWith("task")).toList());
+        for (Theme.Hide hide : theme.hides) if (!have.contains(hide.item())) wrong.add("no way to get " + hide.item() + " on floor " + floor + " (" + theme.name + ")");
+        if (floor < Underground.FLOORS - 1 && (plan.cars[floor] == null || !reached.contains(plan.cars[floor].asLong()))) wrong.add("no way into the elevator of floor " + floor + " (" + theme.name + "), doors " + doors.values());
+        if (!shut.isEmpty()) wrong.add("doors stay shut on floor " + floor + " (" + theme.name + "): " + doors.values());
         shut.clear();
         return wrong;
     }
@@ -174,39 +168,45 @@ public final class Walk {
     private static List<String> look(long seed, TreeMap<String, int[]> parts) {
         List<String> wrong = new ArrayList<>();
         Underground u = new Underground(seed);
-        Walk walk = new Walk(u);
-        for (Direction side : Direction.Plane.HORIZONTAL) { // the lift may face any way
-            BlockPos start = new BlockPos(side.getStepX() * 4, Underground.HEIGHTS[0], side.getStepZ() * 4);
-            if (!walk.fits(start.asLong())) wrong.add(seed + ": the lift is shut in to the " + side);
-        }
-        BlockPos start = new BlockPos(0, Underground.HEIGHTS[0], 4);
-        walk.go(start);
-        for (Floor.Piece p : u.pieces) {
-            Canvas c = p.canvas();
-            int all = 0, got = 0;
-            for (int x = 0; x < c.w; x++) for (int z = 0; z < c.d; z++) {
-                long at = new BlockPos(x, 0, z).rotate(p.turn()).offset(p.x(), p.y(), p.z()).asLong();
-                if (c.at(x, 0, z) == null || !walk.fits(at) || !walk.stands(at)) continue;
-                all++;
-                if (walk.reached.contains(at)) got++;
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (int floor = 0; floor < Underground.FLOORS; floor++) {
+            Walk walk = new Walk(u, floor);
+            int height = Underground.HEIGHTS[floor];
+            for (Direction side : Direction.Plane.HORIZONTAL) { // the lift may face any way
+                BlockPos start = new BlockPos(side.getStepX() * 4, height, side.getStepZ() * 4);
+                if (!walk.fits(start.asLong())) wrong.add(seed + ": the lift is shut in to the " + side + " on floor " + floor);
             }
+            BlockPos start = new BlockPos(0, height, 4);
+            walk.go(start);
+            for (Floor.Piece p : u.floors.get(floor).pieces()) {
+                Canvas c = p.canvas();
+                int all = 0, got = 0;
+                for (int x = 0; x < c.w; x++) for (int z = 0; z < c.d; z++) {
+                    long at = new BlockPos(x, 0, z).rotate(p.turn()).offset(p.x(), p.y(), p.z()).asLong();
+                    if (c.at(x, 0, z) == null || !walk.fits(at) || !walk.stands(at)) continue;
+                    all++;
+                    if (walk.reached.contains(at)) got++;
+                }
+                synchronized (parts) {
+                    int[] sum = parts.computeIfAbsent(p.name(), n -> new int[] {0, 0, 101});
+                    sum[0] += got; sum[1] += all; sum[2] = Math.min(sum[2], got * 100 / Math.max(1, all));
+                }
+                if (got * 2 < all || all == 0) wrong.add(seed + ": " + p.name() + " on floor " + floor + " at " + p.x() + " " + p.z() + " turned " + p.turn() + ", " + got + " of " + all);
+            }
+            walk.reached.clear();
+            for (String w : walk.solve(have)) wrong.add(seed + ": " + w);
             synchronized (parts) {
-                int[] sum = parts.computeIfAbsent(p.name(), n -> new int[] {0, 0, 101});
-                sum[0] += got; sum[1] += all; sum[2] = Math.min(sum[2], got * 100 / Math.max(1, all));
+                int[] n = parts.computeIfAbsent(String.format("boxes on floor %02d", floor), k -> new int[] {0, 0, 9999}); n[0] += u.things.boxes[floor]; n[1] += 100; n[2] = Math.min(n[2], u.things.boxes[floor]);
             }
-            if (got * 2 < all || all == 0) wrong.add(seed + ": " + p.name() + " at " + p.x() + " " + p.y() + " " + p.z() + " turned " + p.turn() + ", " + got + " of " + all);
+            if (floor > 0) continue;
+            // and with the way through decontamination blocked, nobody gets to the elevator
+            for (Floor.Piece p : u.floors.get(0).pieces()) if (p.name().equals("decontamination")) for (int x = 0; x < p.canvas().w; x++) for (int z = 0; z < p.canvas().d; z++) for (int y = 0; y < 3; y++)
+                walk.blocks.remove(new BlockPos(x, y, z).rotate(p.turn()).offset(p.x(), p.y(), p.z()).asLong());
+            walk.reached.clear();
+            walk.go(start);
+            if (u.cars[0] != null && walk.reached.contains(u.cars[0].asLong())) wrong.add(seed + ": there is a way round decontamination");
         }
-        walk.reached.clear();
-        for (String w : walk.solve(u, start)) wrong.add(seed + ": " + w);
-        synchronized (parts) {
-            for (int i = 0; i < Underground.HEIGHTS.length; i++) { int[] n = parts.computeIfAbsent("boxes on floor " + i, k -> new int[] {0, 0, 9999}); n[0] += u.things.boxes[i]; n[1] += 100; n[2] = Math.min(n[2], u.things.boxes[i]); }
-        }
-        // and with the way through decontamination blocked, nobody gets further down
-        for (Floor.Piece p : u.pieces) if (p.name().equals("decontamination")) for (int x = 0; x < p.canvas().w; x++) for (int z = 0; z < p.canvas().d; z++) for (int y = 0; y < 3; y++)
-            walk.blocks.remove(new BlockPos(x, y, z).rotate(p.turn()).offset(p.x(), p.y(), p.z()).asLong());
-        walk.reached.clear();
-        walk.go(start);
-        if (walk.reached.longStream().anyMatch(at -> BlockPos.getY(at) < Underground.HEIGHTS[1] + 5)) wrong.add(seed + ": there is a way round decontamination");
+        if (!have.contains("task" + Ruin.CORE)) wrong.add(seed + ": the reactor cannot be set off, has " + have);
         return wrong;
     }
 
@@ -249,9 +249,9 @@ public final class Walk {
         int most = 0;
         for (int i = 0; i < layouts; i++) {
             Underground u = new Underground(i * 7919L + 13);
-            Walk walk = new Walk(u);
-            walk.blocks.long2ObjectEntrySet().fastForEach(e -> { if (e.getValue().is(ModBlocks.VENT_DUCT.get()) || e.getValue().is(ModBlocks.VENT_COVER.get())) walk.ducts.add(e.getLongKey()); });
             for (Floor floor : u.floors) {
+                Walk walk = new Walk(u, floor.depth);
+                walk.blocks.long2ObjectEntrySet().fastForEach(e -> { if (e.getValue().is(ModBlocks.VENT_DUCT.get()) || e.getValue().is(ModBlocks.VENT_COVER.get())) walk.ducts.add(e.getLongKey()); });
                 List<BlockPos> all = floor.crossings();
                 for (int k = 0; k < 4; k++) {
                     BlockPos from = all.get((k * 37 + i) % all.size());
@@ -357,7 +357,7 @@ public final class Walk {
     public static int map(net.minecraft.commands.CommandSourceStack source) {
         boolean there = com.halcyon.lift.Lift.below(source.getLevel()); // the one they stand in, or else the first there was
         Underground u = Underground.of(source.getLevel().getSeed(), there ? Underground.id(source.getPosition().x) : 0, there ? Underground.epoch(source.getPosition().z) : 0);
-        Walk walk = new Walk(u);
+        Walk walk = new Walk(u, Math.max(0, com.halcyon.lift.Lift.index(source.getLevel())));
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < u.pieces.size(); i++) {
             Floor.Piece p = u.pieces.get(i);

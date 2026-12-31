@@ -669,5 +669,11 @@
   "halcyon.scrap.worth_all": "Worth %s points each to the Quartermaster, %s together",
   "subtitles.halcyon.goop.wipe": "Slime is wiped off",
   "subtitles.halcyon.goop.flick": "Slime spatters",
-  "commands.halcyon.points": "You have %s points with the Quartermaster"
+  "commands.halcyon.points": "You have %s points with the Quartermaster",
+  "item.halcyon.forklift_battery": "Forklift Battery",
+  "item.halcyon.surgical_pass": "Surgical Pass",
+  "item.halcyon.warden_keys": "Warden's Keys",
+  "item.halcyon.fuel_can": "Fuel Can",
+  "item.halcyon.blast_charge": "Blasting Charge",
+  "halcyon.task.locked": "It stays shut"
 }
