@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_plug.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_plug",
+    "particle": "halcyon:block/machine_plug"
+  },
+  "render_type": "minecraft:cutout"
+}

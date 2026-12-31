@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "WNW",
+    "WWW"
+  ],
+  "key": {
+    "S": {
+      "item": "halcyon:steel_pipe"
+    },
+    "W": {
+      "item": "minecraft:dark_oak_planks"
+    },
+    "N": {
+      "item": "minecraft:note_block"
+    }
+  },
+  "result": {
+    "id": "halcyon:choir_organ",
+    "count": 1
+  }
+}

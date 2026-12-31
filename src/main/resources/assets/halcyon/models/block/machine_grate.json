@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_grate.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_grate",
+    "particle": "halcyon:block/machine_grate"
+  },
+  "render_type": "minecraft:cutout"
+}

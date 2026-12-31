@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "Q",
+    "P",
+    "P"
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz_block"
+    },
+    "P": {
+      "item": "halcyon:steel_pipe"
+    }
+  },
+  "result": {
+    "id": "halcyon:cable_post",
+    "count": 2
+  }
+}

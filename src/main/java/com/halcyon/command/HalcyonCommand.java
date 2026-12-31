@@ -258,6 +258,10 @@ public final class HalcyonCommand {
                 .then(pieces())
                 .then(repairs())
                 .then(Commands.literal("blood_type").then(Commands.argument("kind", IntegerArgumentType.integer(0, 7)).executes(c -> { com.halcyon.donor.BloodType.set(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "kind")); return 1; }))) // see donor/BloodType.java
+                .then(Commands.literal("puzzle") // the puzzles as big as a room, see puzzle/PuzzleEntity.java
+                        .then(Commands.literal("auto").then(Commands.argument("how", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> { String how = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "how"); com.halcyon.puzzle.PuzzleEntity.auto = how.equals("off") ? "" : how; return 1; })))
+                        .then(Commands.literal("at").then(Commands.argument("where", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> com.halcyon.puzzle.PuzzleEntity.go(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "where")))))
+                        .then(Commands.literal("rooms").then(Commands.argument("many", IntegerArgumentType.integer(1)).executes(c -> { com.halcyon.Halcyon.LOGGER.info("CHECK {}", com.halcyon.facility.PuzzleRooms.tryOut(IntegerArgumentType.getInteger(c, "many"))); return 1; }))))
                 .then(Commands.literal("annex") // checks for the layouts: walks through many of them, or writes one down to draw a map of
                         .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.test(IntegerArgumentType.getInteger(c, "layouts")))))
                         .then(Commands.literal("loot").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.loot(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "layouts")))))
