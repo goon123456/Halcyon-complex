@@ -1,0 +1,62 @@
+# The straps: three right answers, and they are loose.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative
+tp @s 8.5 202 9.5
+wait 60
+fill -12 199 -4 40 206 24 halcyon:annex_concrete hollow
+fill -12 199 -4 40 199 24 halcyon:annex_floor
+fill -11 200 -3 39 205 23 air
+fill 0 200 -3 0 205 23 halcyon:grimy_annex_tiles
+fill 0 200 7 0 202 9 air
+fill 17 200 -3 17 205 23 halcyon:grimy_annex_tiles
+fill 17 200 12 17 202 14 air
+fill 1 204 -3 16 204 23 halcyon:annex_ceiling
+setblock 8 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 13 203 3 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 25 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 32 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 200 8 halcyon:operating_table[facing=north,cell=0]
+setblock 8 200 9 halcyon:operating_table[facing=north,cell=1]
+setblock 6 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 10 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 5 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 11 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 12 203 12 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 5 203 17 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 6 200 5 halcyon:iv_stand[facing=north,cell=0]
+setblock 6 201 5 halcyon:iv_stand[facing=north,cell=1]
+setblock 11 200 6 halcyon:steel_table[facing=west]
+setblock 11 201 6 halcyon:surgical_tray[facing=west]
+setblock 11 200 7 halcyon:steel_table[facing=west]
+setblock 11 201 7 halcyon:lab_glassware[facing=west]
+play off
+gamemode survival
+tp @s 8.5 200 13.5 180 5
+keep 8 200 8
+effect give @s instant_damage 1 0
+track 40
+until OPERATE 900
+play right
+until strap 100
+shot sp_first
+until OPERATE95 200
+shot sp_one
+look 150 -10
+wait 6
+shot sp_look
+until DAZED 300
+log
+wait 5
+shot sp_loose
+quit

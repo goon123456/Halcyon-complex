@@ -132,6 +132,8 @@ public final class ModBlocks {
     public static final DeferredBlock<Prop> STEEL_TABLE = prop("steel_table", metal(), Shapes.or(box(0, .88, 0, 1, .94, 1), box(.05, .26, .05, .95, .29, .95), box(.04, 0, .04, .1, .88, .1), box(.9, 0, .04, .96, .88, .1), box(.04, 0, .9, .1, .88, .96), box(.9, 0, .9, .96, .88, .96)));
     public static final DeferredBlock<Prop> LAB_GLASSWARE = prop("lab_glassware", Properties.of().strength(.3f).sound(SoundType.GLASS).pushReaction(PushReaction.DESTROY), box(.1, 0, .18, .97, .42, .86));
     public static final DeferredBlock<Prop> SURGICAL_TRAY = prop("surgical_tray", metal().strength(.6f), box(.08, 0, .2, .92, .07, .8));
+    /** The Surgeon's. entity/Surgeon.java knows how high it is. */
+    public static final DeferredBlock<Pair> OPERATING_TABLE = flat("operating_table", metal(), box(.1, 0, .06, .9, .88, 1), box(.1, 0, 0, .9, .88, .94));
     public static final DeferredBlock<Pair> GURNEY = flat("gurney", metal(), box(.1, .5, .06, .9, .8, 1), box(.1, .5, 0, .9, .8, .94));
     public static final DeferredBlock<Pair> IV_STAND = tall("iv_stand", metal().noCollission(), box(.25, 0, .25, .75, 1, .75), box(.25, 0, .4, .75, .88, .6));
     public static final DeferredBlock<Prop> WASTE_DRUM = prop("waste_drum", metal(), box(.14, 0, .14, .86, .93, .86));
@@ -144,6 +146,10 @@ public final class ModBlocks {
     public static final DeferredBlock<Prop> GUT_PILE = prop("gut_pile", soft().noCollission(), box(.12, 0, .12, .88, .28, .88)), BONE_PILE = prop("bone_pile", Properties.of().mapColor(MapColor.SAND).strength(.8f).sound(SoundType.BONE_BLOCK), box(.15, 0, .15, .85, .3, .85));
     public static final DeferredBlock<Pair> BODY_BAG = flat("body_bag", soft(), box(.18, 0, .08, .82, .28, 1), box(.2, 0, 0, .8, .26, .92));
     public static final DeferredBlock<Pair> HANGING_BODY_BAG = tall("hanging_body_bag", soft(), box(.22, .1, .27, .78, 1, .73), box(.28, 0, .3, .72, .55, .7));
+    /** The Weavers' floor. The sac gives way when somebody walks past it, or breaks it. */
+    public static final DeferredBlock<Growth> SPIDER_SILK = growth("spider_silk", SoundType.WOOL, MapColor.SNOW);
+    public static final DeferredBlock<com.halcyon.deco.EggSac> EGG_SAC = block("egg_sac", p -> new com.halcyon.deco.EggSac(p, box(.2, 0, .2, .8, .62, .8)), soft().noOcclusion().noCollission());
+    public static final DeferredBlock<Pair> COCOON = tall("cocoon", cloth().noCollission(), box(.26, .1, .28, .74, 1, .72), box(.32, 0, .32, .68, 1, .68));
     public static final DeferredBlock<Prop> MEAT_HOOK = prop("meat_hook", metal().noCollission(), box(.3, .15, .42, .55, 1, .58));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SlidingDoorEntity>> SLIDING_DOOR = ENTITIES.register("sliding_door", () -> BlockEntityType.Builder.of(SlidingDoorEntity::new, LAB_DOOR.get(), BLAST_DOOR.get(), CELL_DOOR.get()).build(null));

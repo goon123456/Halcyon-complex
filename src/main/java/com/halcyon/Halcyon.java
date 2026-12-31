@@ -129,6 +129,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onPiston);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onBreak);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onExplosion);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.halcyon.entity.Host::onDeath);
         NeoForge.EVENT_BUS.addListener(VentRat::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Burrow::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Stamina::onPlayerTick);
@@ -138,14 +139,29 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Voices::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onLogout);
+        NeoForge.EVENT_BUS.addListener(Prompts::onHurt);
         NeoForge.EVENT_BUS.addListener(Echo::onMount);
         NeoForge.EVENT_BUS.addListener(Butcher::onMount);
         NeoForge.EVENT_BUS.addListener(Butcher::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Surgeon::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onShoot);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onReload);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onUse);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onSwap);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onDig);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onTick);
         NeoForge.EVENT_BUS.addListener(Swallower::onMount);
         NeoForge.EVENT_BUS.addListener(Swallower::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onMount);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Bound::onMount);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Bound::onHurt);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, com.halcyon.entity.Bound::onLogout); // before how long the eggs have left is written down
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Surgery::onUse);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogin);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogout);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onUse);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Tasks::onUse);
@@ -178,7 +194,13 @@ public class Halcyon {
         event.put(ModEntities.FROST.get(), Frost.createAttributes().build());
         event.put(ModEntities.LIKENESS.get(), Likeness.createAttributes().build());
         event.put(ModEntities.OUTGROWTH.get(), Outgrowth.createAttributes().build());
+        event.put(ModEntities.BROOD_MOTHER.get(), com.halcyon.entity.BroodMother.createAttributes().build());
+        event.put(ModEntities.CRAWLER.get(), com.halcyon.entity.Crawler.createAttributes().build());
+        event.put(ModEntities.BROOD_HOST.get(), com.halcyon.entity.Host.createAttributes().build());
         event.put(ModEntities.VENT_RAT.get(), VentRat.createAttributes().build());
+        event.put(ModEntities.WEAVER.get(), com.halcyon.entity.Weaver.createAttributes().build());
+        event.put(ModEntities.WEAVERLING.get(), com.halcyon.entity.Weaverling.createAttributes().build());
+        event.put(ModEntities.SURGEON.get(), com.halcyon.entity.Surgeon.createAttributes().build());
         event.put(ModEntities.LODGER.get(), com.halcyon.entity.Lodger.createAttributes().build());
     }
 
@@ -224,7 +246,7 @@ public class Halcyon {
         registrar.playToClient(PromptPayload.TYPE, PromptPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.show(p)));
         registrar.playToClient(PromptEndPayload.TYPE, PromptEndPayload.CODEC,
-                (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.end(p.id(), p.outcome())));
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.end(p.id(), p.outcome(), p.stuck())));
         registrar.playToClient(GripPayload.TYPE, GripPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.loose(p.loose())));
         registrar.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC,
@@ -236,6 +258,8 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Daylight.on(p)));
         registrar.playToServer(LiftArrivedPayload.TYPE, LiftArrivedPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> Lifts.arrived((net.minecraft.server.level.ServerPlayer) c.player())));
+        registrar.playBidirectional(com.halcyon.network.SurgeryPayload.TYPE, com.halcyon.network.SurgeryPayload.CODEC, new net.neoforged.neoforge.network.handling.DirectionalPayloadHandler<>(
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.SurgeryView.on(p)), com.halcyon.entity.Surgery::onAct));
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);
         registrar.playToServer(FlashlightPayload.TYPE, FlashlightPayload.CODEC, FlashlightItem::onKey);

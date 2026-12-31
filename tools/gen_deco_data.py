@@ -36,8 +36,8 @@ model("annex_grate", {"parent": "minecraft:block/block", "render_type": "minecra
 state("annex_grate", {"variants": {"": rot(H("annex_grate"))}}); item("annex_grate", {"parent": H("annex_grate")}); NAMES["annex_grate"] = "Annex Grate"
 
 # ---- things that lie on faces
-for n, name in (("blood_splatter", "Blood Splatter"), ("bloody_handprints", "Bloody Handprints"), ("flesh_growth", "Flesh Growth"), ("lacquer_growth", "Lacquer Growth"), ("scratched_tallies", "Scratched Tallies")):
-    soft = "translucent" if n.startswith("blood") or n.startswith("scr") else "cutout"
+for n, name in (("blood_splatter", "Blood Splatter"), ("bloody_handprints", "Bloody Handprints"), ("flesh_growth", "Flesh Growth"), ("lacquer_growth", "Lacquer Growth"), ("scratched_tallies", "Scratched Tallies"), ("spider_silk", "Spider Silk")):
+    soft = "translucent" if n.startswith("blood") or n.startswith("scr") or n == "spider_silk" else "cutout"
     for v in versions(n): z = .12; model(v, {"ambientocclusion": False, "render_type": "minecraft:"+soft, "textures": {"skin": H(v), "particle": H(v)}, "elements": [{"from": [0, 0, z], "to": [16, 16, z], "shade": True, "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#skin"}, "north": {"uv": [16, 0, 0, 16], "texture": "#skin"}}}]})
     parts = []
     for d, (x, y) in dict(north=(0, 0), east=(0, 90), south=(0, 180), west=(0, 270), up=(270, 0), down=(90, 0)).items(): parts.append({"when": {d: "true"}, "apply": [rot(H(v), x, y) for v in versions(n)]})
@@ -85,7 +85,7 @@ def big(n, name, size, middle, cells, move=(), content=None):
     state(n, {"variants": {k: v for c, p in enumerate(cells) for k, v in facing(n, f"{n}_{p}", f",cell={c}").items()}}); shown(n, [p for p in cells if have(f"models/block/{n}_{p}.obj")]+list(move), size, middle); NAMES[n] = name
 grid = lambda w, h: [f"{i % w}_{i//w}_0" for i in range(w*h)]; TALL, LONG = ["0_0_0", "0_1_0"], ["0_0_0", "0_0_1"]
 big("lab_door", "Lab Door", 2, (1, 1, .5), grid(2, 2), ("l", "r", "l_glass", "r_glass")); big("blast_door", "Blast Door", 3, (1.5, 1.5, .5), grid(3, 3), ("l", "r", "lamp")); big("cell_door", "Cell Door", 1.6, (.5, 1, .5), grid(1, 2), ("l",))
-big("locker", "Locker", 1.7, (.5, 1, .5), TALL, ("door",)); big("server_rack", "Server Rack", 1.7, (.5, 1, .5), TALL); big("iv_stand", "IV Stand", 1.6, (.5, 1, .5), TALL); big("hanging_body_bag", "Hanging Body Bag", 1.6, (.5, 1, .5), TALL); big("gurney", "Gurney", 1.6, (.5, .4, 1), LONG); big("body_bag", "Body Bag", 1.6, (.5, .15, 1), LONG); big("prison_bunk", "Prison Bunk", 1.6, (.5, .35, 1), LONG)
+big("locker", "Locker", 1.7, (.5, 1, .5), TALL, ("door",)); big("server_rack", "Server Rack", 1.7, (.5, 1, .5), TALL); big("iv_stand", "IV Stand", 1.6, (.5, 1, .5), TALL); big("hanging_body_bag", "Hanging Body Bag", 1.6, (.5, 1, .5), TALL); big("gurney", "Gurney", 1.6, (.5, .4, 1), LONG); big("operating_table", "Operating Table", 1.6, (.5, .4, 1), LONG); big("body_bag", "Body Bag", 1.6, (.5, .15, 1), LONG); big("prison_bunk", "Prison Bunk", 1.6, (.5, .35, 1), LONG)
 inside = [["lacquer"], ["nerves"], []]; v = {}
 for k, more in enumerate(inside):
     gather(f"specimen_tank_{k}", {"main": raw("specimen_tank", "0_0_0", kind="cutout"), **{p: raw("specimen_tank", p, kind=KIND.get(p, "cutout")) for p in more+["fluid", "glass"]}}); v.update(facing("", f"specimen_tank_{k}", f",cell=0,content={k}")); v.update(facing("", "specimen_tank_top", f",cell=1,content={k}"))
@@ -96,6 +96,8 @@ for n, name in (("valve_wheel", "Drain Valve"), ("lever_switch", "Lever Switch")
     for s, b in (("off", "false"), ("on", "true")): gather(f"{n}_{s}", {"main": raw(n, "", kind="cutout"), "handle": raw(n, s, kind="cutout")}); v.update(facing(n, f"{n}_{s}", f",on={b}"))
     state(n, {"variants": v}); shown(n, ["", "off"], 1, (.5, .5, .75)); NAMES[n] = name
 big("reactor_console", "Reactor Console", 1.7, (.5, 1, .5), TALL)
+# the spiders' floor
+single("egg_sac", "Egg Sac", 1., (.5, .3, .5)); big("cocoon", "Cocooned Body", 1.7, (.5, 1, .5), TALL)
 # terminals
 for n, name, on_face in (("door_terminal", "Door Terminal", True), ("control_console", "Control Console", False)):
     v = {}
@@ -142,6 +144,9 @@ for n, name in (("vent_duct", "Vent Duct"), ("rusted_vent_duct", "Rusted Vent Du
 for p in ("post", *"nswe"): model(f"cell_bars_{p}", raw("cell_bars", p, kind="cutout"))
 state("cell_bars", {"multipart": [{"apply": rot(H("cell_bars_post"))}]+[{"when": {d: "true"}, "apply": rot(H(f"cell_bars_{d[0]}"))} for d in ("north", "south", "west", "east")]}); shown("cell_bars", ["post", "w", "e"], 1, (.5, .5, .5)); NAMES["cell_bars"] = "Cell Bars"
 
+# ---- the jar the Surgeon keeps an arm in. It is an entity, drawn by client/JarRenderer
+for p in ("", "glass", "fluid"): model("arm_jar"+(p and "_"+p), raw("arm_jar", p, kind=KIND.get(p, "cutout")))
+
 # ---- the flashlight, which is carried and not built. Its lens looks north
 hold = {"gui": {"rotation": [25, 125, 0], "scale": [1.05]*3}, "ground": {"translation": [0, 2, 0], "scale": [.6]*3}, "fixed": {"rotation": [0, 90, 0], "scale": [1]*3}, "firstperson_righthand": {"rotation": [4, 4, 0], "translation": [-1.5, 4.5, 1.5], "scale": [.85]*3}, "firstperson_lefthand": {"rotation": [4, 4, 0], "translation": [-1.5, 4.5, 1.5], "scale": [.85]*3}, "thirdperson_righthand": {"rotation": [90, 0, 0], "translation": [0, 2.5, .5], "scale": [.75]*3}}
 for m, lens in (("flashlight", "off"), ("flashlight_on", "on")): item(m, {"parent": "minecraft:block/block", "loader": "neoforge:composite", "gui_light": "front", "textures": {"particle": H("flashlight")}, "children": {"main": raw("flashlight", "", kind="cutout"), "lens": raw("flashlight", lens, kind="cutout")}, "display": hold, **({"overrides": [{"predicate": {"halcyon:lit": 1}, "model": "halcyon:item/flashlight_on"}]} if lens == "off" else {})})
@@ -159,7 +164,7 @@ for n in NAMES:
     if n.endswith("_slab"): drop(n, count={"function": "minecraft:set_count", "count": 2, "conditions": [{"condition": "minecraft:block_state_property", "block": "halcyon:"+n, "properties": {"type": "double"}}]})
     elif n == "annex_door": drop(n, {"condition": "minecraft:block_state_property", "block": "halcyon:"+n, "properties": {"half": "lower"}})
     else: drop(n)
-SOFT = {"padded_wall", "clawed_padded_wall", "flesh_block", "gut_pile", "body_bag", "hanging_body_bag", "blood_splatter", "bloody_handprints", "flesh_growth", "lacquer_growth", "scratched_tallies", "lab_glassware", "trash_bags", "warning_cone"}; WOOD = {"wooden_pallet", "pallet_stack", "leaning_pallet", "loaded_pallet", "cardboard_boxes", "cable_spool"}
+SOFT = {"spider_silk", "egg_sac", "cocoon", "padded_wall", "clawed_padded_wall", "flesh_block", "gut_pile", "body_bag", "hanging_body_bag", "blood_splatter", "bloody_handprints", "flesh_growth", "lacquer_growth", "scratched_tallies", "lab_glassware", "trash_bags", "warning_cone"}; WOOD = {"wooden_pallet", "pallet_stack", "leaning_pallet", "loaded_pallet", "cardboard_boxes", "cable_spool"}
 def tag(base, kind, n, vals): put(base, f"tags/{kind}/{n}", {"values": ["halcyon:"+v for v in vals]})
 tag(MC, "block", "mineable/pickaxe", [n for n in NAMES if n not in SOFT | WOOD]); tag(MC, "block", "mineable/axe", sorted(WOOD)); tag(MC, "block", "needs_iron_tool", ["blast_door"]); tag(MC, "block", "mineable/hoe", ["flesh_block", "gut_pile"])
 for k, s in (("stairs", "_stairs"), ("slabs", "_slab")): tag(MC, "block", k, [n+s for n in CUT]); tag(MC, "item", k, [n+s for n in CUT])
@@ -176,7 +181,7 @@ for a, bs in dict(annex_tiles=("grimy_annex_tiles", "broken_annex_tiles", "annex
     for b in bs: cut(a, b)
 for n in CUT: cut(n, n+"_slab", 2); cut(n, n+"_stairs"); shaped(n+"_slab", 6, ["XXX"], X=h(n)); shaped(n+"_stairs", 4, ["X  ", "XX ", "XXX"], X=h(n))
 for a, b in (("grimy_annex_tiles", "bloody_annex_tiles"), ("annex_floor", "bloody_annex_floor"), ("floor_drain", "bloody_floor_drain")): loose(b, 1, h(a), "red_dye")
-loose("blood_splatter", 4, "red_dye", "rotten_flesh"); loose("bloody_handprints", 4, "red_dye", "rotten_flesh", "paper"); loose("flesh_growth", 4, h("flesh_block")); loose("lacquer_growth", 4, h("lacquer_sample")); loose("scratched_tallies", 4, "flint", "paper"); loose("gut_pile", 1, "rotten_flesh", "rotten_flesh", "red_dye"); loose("bone_pile", 1, "bone", "bone", "bone")
+loose("spider_silk", 4, "string", "string"); loose("cocoon", 1, h("hanging_body_bag"), h("spider_silk")); loose("egg_sac", 1, h("spider_silk"), h("flesh_block"), "slime_ball"); loose("blood_splatter", 4, "red_dye", "rotten_flesh"); loose("bloody_handprints", 4, "red_dye", "rotten_flesh", "paper"); loose("flesh_growth", 4, h("flesh_block")); loose("lacquer_growth", 4, h("lacquer_sample")); loose("scratched_tallies", 4, "flint", "paper"); loose("gut_pile", 1, "rotten_flesh", "rotten_flesh", "red_dye"); loose("bone_pile", 1, "bone", "bone", "bone")
 shaped("annex_door", 1, ["PP", "PG", "PP"], P=PLATE, G="glass_pane"); shaped("lab_door", 1, ["PGP", "PRP", "PGP"], P=PLATE, G="glass_pane", R="piston"); shaped("blast_door", 1, ["PIP", "RIR", "PIP"], P=PLATE, I="iron_block", R="piston"); shaped("cell_bars", 8, ["BBB", "BBB"], B="iron_bars"); shaped("cell_door", 1, ["BB", "BR", "BB"], B=h("cell_bars"), R="redstone")
 shaped("door_terminal", 1, ["PGP", "PRP", "PBP"], P=PLATE, G="glass_pane", R="redstone", B="stone_button"); shaped("control_console", 1, ["GGG", "PTP", "PPP"], P=PLATE, G="glass_pane", T=h("door_terminal")); shaped("lift_seat", 2, ["P  ", "PWW", "N N"], P=PLATE, W="white_wool", N=NUG); loose("lift_panel", 1, h("door_terminal"), "stone_button", "stone_button"); shaped("lab_monitor", 1, ["TTT", "TGT", "TRT"], T="white_terracotta", G="glass_pane", R="redstone"); shaped("server_rack", 1, ["PRP", "PCP", "PRP"], P=PLATE, R="redstone", C="comparator")
 shaped("locker", 1, ["PPP", "PCP", "PPP"], P=PLATE, C="chest"); shaped("supply_crate", 1, ["PDP", "PCP", " P "], P=PLATE, D="green_dye", C="chest"); shaped("specimen_crate", 1, ["PYP", "PCP", "PPP"], P=PLATE, Y="yellow_dye", C="chest"); shaped("filing_cabinet", 1, ["PB", "PB", "PB"], P=PLATE, B="barrel")
@@ -184,7 +189,7 @@ shaped("prison_bunk", 1, ["WWW", "PPP", "N N"], W="#minecraft:wool", P=PLATE, N=
 shaped("steel_pipe", 8, ["III", "   ", "III"], I=IRON); loose("rusted_pipe", 1, h("steel_pipe"), "water_bucket"); cut("steel_pipe", "rusted_pipe"); cut("steel_pipe", "burst_pipe"); shaped("vent_cover", 2, ["NNN", "PPP", "NNN"], N=NUG, P=PLATE)
 os.remove(os.path.join(D, "recipe/rusted_pipe.json"))
 shaped("fluorescent_light", 4, ["PPP", "GDG"], P=PLATE, G="glass_pane", D="glowstone_dust"); loose("flickering_fluorescent_light", 1, h("fluorescent_light"), "redstone"); cut("fluorescent_light", "broken_fluorescent_light"); shaped("alarm_light", 1, [" G ", "GDG", "PRP"], G="red_stained_glass_pane", D="glowstone_dust", P=PLATE, R="redstone")
-shaped("specimen_tank", 1, ["PPP", "GWG", "PLP"], P=PLATE, G="glass", W="water_bucket", L="glowstone_dust"); shaped("steel_table", 1, ["PPP", "N N", "PPP"], P=PLATE, N=NUG); shaped("lab_glassware", 1, ["BBB", " P "], B="glass_bottle", P=h("steel_pipe")); shaped("surgical_tray", 1, ["SNN", "PPP"], S="shears", N=NUG, P=PLATE); shaped("gurney", 1, ["WWW", "PPP", "K K"], W="white_wool", P=h("steel_pipe"), K="black_dye"); shaped("iv_stand", 1, ["B B", " P ", "NPN"], B="glass_bottle", P=h("steel_pipe"), N=NUG)
+shaped("specimen_tank", 1, ["PPP", "GWG", "PLP"], P=PLATE, G="glass", W="water_bucket", L="glowstone_dust"); shaped("operating_table", 1, ["LKL", "PPP", " P "], L="leather", K="black_wool", P=PLATE); shaped("steel_table", 1, ["PPP", "N N", "PPP"], P=PLATE, N=NUG); shaped("lab_glassware", 1, ["BBB", " P "], B="glass_bottle", P=h("steel_pipe")); shaped("surgical_tray", 1, ["SNN", "PPP"], S="shears", N=NUG, P=PLATE); shaped("gurney", 1, ["WWW", "PPP", "K K"], W="white_wool", P=h("steel_pipe"), K="black_dye"); shaped("iv_stand", 1, ["B B", " P ", "NPN"], B="glass_bottle", P=h("steel_pipe"), N=NUG)
 shaped("waste_drum", 1, ["PYP", "PBP", "PLP"], P=PLATE, Y="yellow_dye", B="barrel", L="black_dye"); shaped("annex_sign", 4, ["PPP", "PDP", " N "], P=PLATE, D="yellow_dye", N=NUG); shaped("body_bag", 1, ["KKK", "RBR", "KKK"], K="black_wool", R="rotten_flesh", B="bone"); shaped("hanging_body_bag", 1, ["C", "B"], C="chain", B=h("body_bag"))
 shaped("vent_duct", 4, ["PPP", "   ", "PPP"], P=PLATE); cut("vent_duct", "rusted_vent_duct"); cut("vent_duct", "torn_vent_duct"); shaped("vent_fan", 1, ["PNP", "NRN", "PNP"], P=PLATE, N=IRON, R="redstone"); cut("vent_cover", "broken_vent_cover")
 shaped("wooden_pallet", 2, ["SSS", "P P", "SSS"], S="#minecraft:wooden_slabs", P="#minecraft:planks"); shaped("pallet_stack", 1, ["PP", "PP", "PP"], P=h("wooden_pallet")); loose("leaning_pallet", 1, h("wooden_pallet"), "stick"); shaped("cardboard_boxes", 2, ["PPP", "PSP", "PPP"], P="paper", S="string"); shaped("loaded_pallet", 1, ["B", "B", "P"], B=h("cardboard_boxes"), P=h("wooden_pallet"))

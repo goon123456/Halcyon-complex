@@ -38,7 +38,7 @@ public class Gullet extends Serpent {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 265).add(Attributes.MOVEMENT_SPEED, 0.34).add(Attributes.ATTACK_DAMAGE, 6)
+                .add(Attributes.MAX_HEALTH, 345).add(Attributes.MOVEMENT_SPEED, 0.34).add(Attributes.ATTACK_DAMAGE, 6)
                 .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 2.1).add(Attributes.KNOCKBACK_RESISTANCE, 1)
                 .add(Attributes.SAFE_FALL_DISTANCE, 64);
     }
@@ -127,7 +127,7 @@ public class Gullet extends Serpent {
         double speed = d > 7 ? 7.4 : Pursuit.HEAVY;
         if (d > 0.8) go(lost < 3 ? Pursuit.cutOff(this, target, speed) : trail, Pursuit.pace(this, target, speed));
         if (stateTicks % 34 == 6) playSound(ModSounds.GULLET_RUMBLE.get(), 1.2f, pitch());
-        if (cooldown > 0 || lost > 14 || flat(target) > 2.2 || Math.abs(target.getY() - getY()) > 2 || target.isPassenger()) return;
+        if (cooldown > 0 || lost > 14 || flat(target) > 2.2 || Math.abs(target.getY() - getY()) > 2 || target.isPassenger() || Prompts.frozen(target)) return;
         enter(State.WIND);
         leapt = false;
         playSound(ModSounds.GULLET_RUMBLE.get(), 2.2f, 1.25f);

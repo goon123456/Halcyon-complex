@@ -148,6 +148,11 @@ public final class Annex extends SavedData {
         return found[0];
     }
 
+    /** Whether creatures break doors open there. They do above ground. Below, a shut door is what makes a room safe. */
+    public static boolean forces(Level level, BlockPos pos) {
+        return zone(level, pos) instanceof Site;
+    }
+
     public static boolean powered(Level level, BlockPos pos) {
         Zone zone = zone(level, pos);
         return zone == null || zone.powered();

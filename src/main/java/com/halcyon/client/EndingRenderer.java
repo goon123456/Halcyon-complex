@@ -86,6 +86,17 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         Hide hide = hide(skin);
         boolean pack = pack(), melting = scene.kind == Kind.MELT, headless = LastMoments.ownEyes(scene, t);
 
+        String without = WITHOUT.computeIfAbsent(ending, e -> ending.level().getPlayerByUUID(ending.owner()) instanceof net.minecraft.world.entity.player.Player p && com.halcyon.limb.Arms.lost(p) ? com.halcyon.limb.Arms.side(p) == net.minecraft.world.entity.HumanoidArm.LEFT ? "arm_l" : "arm_r" : "");
+        missing = without.isEmpty() ? null : without;
+        try {
+            draw(ending, scene, t, pose, skin, hide, pack, melting, headless, partial, stack, buffers, light);
+        } finally {
+            missing = null;
+        }
+        super.render(ending, yaw, partial, stack, buffers, light);
+    }
+
+    private void draw(Ending ending, LastMoments.Scene scene, float t, HoundPose pose, PlayerSkin skin, Hide hide, boolean pack, boolean melting, boolean headless, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(-ending.getYRot()));
         PoseStack.Pose at = stack.last();
@@ -100,16 +111,16 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (scene.how() == Digestion.TEETH) Digestion.leavings(t, scene.lips(partial), at, buffers, light);
             }
             stack.popPose();
-            super.render(ending, yaw, partial, stack, buffers, light);
             return;
         }
         if (scene.kind == Kind.FOLD && t < Ending.DOOR_OPEN - 2) { // there is a door in front of it
             stack.popPose();
             return;
         }
-        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, bearing = scene.kind == Kind.BIRTH, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
+        boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, hatching = scene.kind == Kind.HATCH, birth = scene.kind == Kind.BIRTH, bearing = birth || hatching || scene.kind == Kind.BROOD, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
+        int burst = hatching ? Ending.EGGS_OUT : birth ? Ending.BURST : Ending.HATCHED;
         if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
-            robbed = bearing && t >= Ending.TAKE;
+            robbed = birth && t >= Ending.TAKE;
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
             hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
                 if (melting) scene.run(hide.rest, v, t, false);
@@ -118,7 +129,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 if (smashed) scene.smash(hide.rest, v, t, true, partial);
             });
         }
-        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > Ending.BURST - 4)
+        if (melting && t > Ending.SKIN && t < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > burst - 4)
             flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> {
                 if (melting) scene.run(flayed.made(), v, t, true);
                 if (bearing) scene.swell(flayed.made(), v, t);
@@ -135,7 +146,8 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 }
             }
         }
-        if (bearing && t > Ending.BURST) {
+        if (scene.kind == Kind.BROOD) scene.climbers(pose, t, stack, buffers, light);
+        if (bearing && t > burst) {
             bones.skin(pose, view, normal);
             bones.draw("torso", buffers.getBuffer(pack ? BONES_PACK : BONES), light);
         }
@@ -150,7 +162,6 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             stump.draw("all", buffers.getBuffer(pack ? STUMP_PACK : STUMP), light);
         }
         stack.popPose();
-        super.render(ending, yaw, partial, stack, buffers, light);
     }
 
     static PlayerSkin skin(Ending ending) {
@@ -162,8 +173,13 @@ public class EndingRenderer extends EntityRenderer<Ending> {
     /** Whoever is being drawn has no head and no arms any more. */
     private static boolean robbed;
 
+    /** And this arm is somewhere else. */
+    @javax.annotation.Nullable static String missing;
+    /** Who died without one. By the time they are looked at they may have both again. */
+    private static final Map<Ending, String> WITHOUT = new java.util.WeakHashMap<>();
+
     private static boolean gone(String part, boolean headless) {
-        return part.equals("head") && (headless || robbed) || robbed && part.startsWith("arm");
+        return part.equals(missing) || part.equals("head") && (headless || robbed) || robbed && part.startsWith("arm");
     }
 
     private static boolean pack() {
@@ -313,6 +329,27 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 return Math.abs(x) > 0.2355f && y > -0.24f ? 0 : (int) (255 * Mth.clamp(wet * 1.3f - 0.4f - y * 1.4f + 0.12f * Mth.sin(x * 40 + z * 31), 0, 1));
             }
         }, at, buffers, light, headless, run);
+    }
+
+    /** Whoever is on a table, in nothing but their own skin. hole: how much of it is gone at a place. Chest draws what is in there. */
+    static void patient(PlayerSkin skin, HoundPose pose, Hole hole, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, java.util.function.BiConsumer<float[], float[]> run) {
+        Hide hide = hide(skin);
+        hide.pressed = 0;
+        hide(hide, skin, pose, new Hide.Look() {
+            @Override
+            public int color(float x, float y, float z) {
+                return (int) (255 * Mth.clamp(hole.gone(x, y, z), 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
+            }
+
+            @Override
+            public int mark(float x, float y, float z) {
+                return 0;
+            }
+        }, at, buffers, light, headless, v -> run.accept(hide.rest, v));
+    }
+
+    interface Hole {
+        float gone(float x, float y, float z);
     }
 
     /** A torn-off piece of somebody. */

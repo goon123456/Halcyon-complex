@@ -17,9 +17,9 @@ time set 18000
 setblock ~2 ~ ~1 torch
 setblock ~-2 ~ ~4 torch
 gamerule fallDamage true
-effect give @s resistance 1000 1 true
+effect give @s resistance 1000 3 true
 play right
-summon halcyon:echo ~ ~ ~14 {Rotation:[180f,0f]}
+summon halcyon:echo ~ ~ ~18 {Rotation:[180f,0f]}
 wait 20
 look 180 0
 key sprint on

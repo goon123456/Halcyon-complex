@@ -1,0 +1,71 @@
+# Onto the table with eggs, and a friend cuts them out. Then the same with a friend who cannot. Then without a tray.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+setblock 8 200 8 halcyon:gurney[facing=north,cell=0]
+setblock 8 200 9 halcyon:gurney[facing=north,cell=1]
+setblock 10 200 8 halcyon:steel_table
+setblock 10 201 8 halcyon:surgical_tray
+gamemode survival
+tp @s 9.6 200 8.9 90 40
+halcyon eggs 200
+wait 30
+click
+until HELD 40
+wait 15
+log
+look 0 20
+wait 4
+shot wf_lie
+friend 1.6 0.6
+wait 15
+friend operate right
+until CUT_OPEN 200
+wait 6
+shot wf_open
+view first
+look 0 50
+wait 6
+shot wf_open_own
+until EMPTY 400
+log
+until NO_EGGS 400
+friend operate off
+wait 10
+log
+shot wf_saved
+tp @s 9.6 200 8.9 90 40
+halcyon eggs 200
+wait 60
+click
+until HELD 40
+friend 1.6 0.6
+friend operate wrong
+until CUT_OPEN 200
+log
+until ENDING30 900
+shot wf_dies1
+until ENDING108 200
+shot wf_dies2
+until ENDING130 200
+shot wf_dies3
+friend operate off
+log
+wait 100
+quit

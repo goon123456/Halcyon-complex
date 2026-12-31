@@ -30,6 +30,8 @@ public final class ModItems {
             WARDEN_KEYS = ITEMS.registerSimpleItem("warden_keys", new Item.Properties().stacksTo(1)), FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(4)),
             BLAST_CHARGE = ITEMS.registerSimpleItem("blast_charge", new Item.Properties().stacksTo(4));
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
+    /** What the Surgeon took. Whose it is, is on it. */
+    public static final DeferredItem<com.halcyon.limb.ArmItem> ARM = ITEMS.registerItem("arm", com.halcyon.limb.ArmItem::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE));
     public static final DeferredItem<DeferredSpawnEggItem> INKHOUND_EGG = ITEMS.register("inkhound_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.INKHOUND, 0x0B0B10, 0x7A1714, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SEEPER_EGG = ITEMS.register("seeper_spawn_egg",
@@ -65,11 +67,27 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> FROST_EGG = ITEMS.register("frost_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.FROST, 0xB9CCD8, 0x5E3F52, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> BROOD_MOTHER_EGG = ITEMS.register("brood_mother_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.BROOD_MOTHER, 0xA88A7C, 0xB4501C, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> CRAWLER_EGG = ITEMS.register("crawler_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.CRAWLER, 0xC08A7C, 0x5A1018, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> BROOD_HOST_EGG = ITEMS.register("brood_host_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.BROOD_HOST, 0xB4501C, 0x7A1A20, new Item.Properties()));
+
     public static final DeferredItem<DeferredSpawnEggItem> VENT_RAT_EGG = ITEMS.register("vent_rat_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.VENT_RAT, 0x3A2E26, 0xC98672, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> WEAVER_EGG = ITEMS.register("weaver_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.WEAVER, 0x8F7A6A, 0xD9D2BE, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> WEAVERLING_EGG = ITEMS.register("weaverling_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.WEAVERLING, 0xC4A06A, 0x3A1512, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> LODGER_EGG = ITEMS.register("lodger_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.LODGER, 0xB59F90, 0x6B1513, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> SURGEON_EGG = ITEMS.register("surgeon_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.SURGEON, 0xA88A72, 0x6E8E86, new Item.Properties()));
 
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
@@ -89,7 +107,13 @@ public final class ModItems {
             event.accept(OUTGROWTH_EGG);
             event.accept(VENT_RAT_EGG);
             event.accept(FROST_EGG);
+            event.accept(BROOD_MOTHER_EGG);
+            event.accept(CRAWLER_EGG);
+            event.accept(BROOD_HOST_EGG);
             event.accept(LODGER_EGG);
+            event.accept(WEAVER_EGG);
+            event.accept(WEAVERLING_EGG);
+            event.accept(SURGEON_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {

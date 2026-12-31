@@ -84,7 +84,7 @@ public class Guise extends Butcher implements Maps.Disguised {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 240).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 8)
+                .add(Attributes.MAX_HEALTH, 310).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 8)
                 .add(Attributes.FOLLOW_RANGE, 64).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 0.7)
                 .add(Attributes.SAFE_FALL_DISTANCE, 24);
     }
@@ -323,8 +323,9 @@ public class Guise extends Butcher implements Maps.Disguised {
         }
         if (t == 5 && p != null) {
             gore(p, 0.12f);
-            if (Prompts.free(p) && distanceTo(p) < 5) Prompts.press(p, this, Prompts.Action.BACK, Prompts.window(p, 18), false, "away", ok -> away = ok);
         }
+        if (p != null && t == Math.max(6, REVEAL_TICKS - 1 - Prompts.window(p, 18)) && Prompts.free(p) && distanceTo(p) < 5)
+            Prompts.press(p, this, Prompts.Action.BACK, REVEAL_TICKS - 1 - t, false, "away", ok -> away = ok);
         if (t < REVEAL_TICKS) return;
         if (p != null && !away && prey(p) && gap(p) < 2.6 && hasLineOfSight(p)) { // the first swing comes with it
             wound(p);

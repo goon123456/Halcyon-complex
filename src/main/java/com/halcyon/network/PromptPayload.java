@@ -7,11 +7,11 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-/** Server to client: press this, now. From and to are the part of the time that counts, and only matter for a timed press. */
-public record PromptPayload(int id, Look look, int ticks, float from, float to) implements CustomPacketPayload {
+/** Server to client: press this, now, and stand still for it if freeze says so. From and to are the part of the time that counts, and only matter for a timed press. */
+public record PromptPayload(int id, Look look, int ticks, float from, float to, boolean freeze) implements CustomPacketPayload {
     public static final Type<PromptPayload> TYPE = new Type<>(Halcyon.id("prompt"));
     public static final StreamCodec<ByteBuf, PromptPayload> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, PromptPayload::id, Look.CODEC, PromptPayload::look,
-            ByteBufCodecs.VAR_INT, PromptPayload::ticks, ByteBufCodecs.FLOAT, PromptPayload::from, ByteBufCodecs.FLOAT, PromptPayload::to, PromptPayload::new);
+            ByteBufCodecs.VAR_INT, PromptPayload::ticks, ByteBufCodecs.FLOAT, PromptPayload::from, ByteBufCodecs.FLOAT, PromptPayload::to, ByteBufCodecs.BOOL, PromptPayload::freeze, PromptPayload::new);
 
     /** What is asked for. The caption is the end of a translation key. */
     public record Look(Prompts.Kind kind, Prompts.Action action, String caption) {

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/egg_sac"
+    },
+    "facing=east": {
+      "model": "halcyon:block/egg_sac",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/egg_sac",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/egg_sac",
+      "y": 270
+    }
+  }
+}
