@@ -113,7 +113,7 @@ public final class Lifts extends SavedData {
         int time, hit; // hit: 0 none, 1 before the lamps fail, 2 after
         boolean ready, dark;
         /** Something was right behind them. The doors shut, they breathe out, and then it is at the doors. */
-        boolean chase, fled;
+        boolean chase, fled, both;
         /** How long somebody has been in the car that is to leave by itself. */
         int aboard;
         final Set<UUID> waiting = new HashSet<>();
@@ -378,7 +378,7 @@ public final class Lifts extends SavedData {
         shaft.ready = shaft.dark = false;
         shaft.aboard = 0;
         Lift car = shaft.end(server, shaft.at);
-        shaft.chase = anyone && shaft.at >= DOWN && Maze.raging(car.level(), car.middle()) && Maze.hunter(car.level(), car.middle()) != null;
+        shaft.chase = anyone && shaft.at >= DOWN && Maze.raging(car.level(), car.middle()) && !Maze.hunters(car.level(), car.middle()).isEmpty();
         shaft.fled = shaft.chase;
         boolean lost = shaft.melt.running() && shaft.melt.over(), crushed = shaft.purge.closing();
         if (shaft.parting == null && (anyone || lost || crushed || Stray.is(shaft.at))) shaft.parting = Parting.begin(car, lost ? Meltdown.LOST : crushed ? Purge.CRUSHED : null, lost || crushed || Stray.is(shaft.at), shaft.chase);
@@ -607,6 +607,9 @@ public final class Lifts extends SavedData {
     /** When it reaches the shut doors, how long it beats on them before the car goes, and how near it has to be for the doors to wait for nobody. */
     private static final int SLAMS_AT = 48, SLAMS_FOR = 72;
     private static final double NEAR = 9;
+    /** When the second of them gets to the doors, counted from the first blow, and how far to the side each stands. */
+    private static final int SECOND = 25;
+    private static final double SHOULDER = 0.85;
 
     /** Sends the car that goes down from a floor to that floor, if nobody is in it. It opens there and waits. */
     public void summon(MinecraftServer server, int id, int floor) {
@@ -618,10 +621,10 @@ public final class Lifts extends SavedData {
         send(server, shaft, DOWN + floor);
     }
 
-    /** Whether it is right behind them. */
+    /** Whether one of the two is right behind them. */
     private static boolean near(Lift car) {
-        var it = Maze.hunter(car.level(), car.middle());
-        return it != null && it.distanceToSqr(Vec3.atBottomCenterOf(car.at(0, 0, 4))) < NEAR * NEAR;
+        Vec3 door = Vec3.atBottomCenterOf(car.at(0, 0, 4));
+        return Maze.hunters(car.level(), car.middle()).stream().anyMatch(it -> it.distanceToSqr(door) < NEAR * NEAR);
     }
 
     /** Nobody leaves the others in the maze by pushing a button, as long as there is time to wait for them. */
@@ -674,17 +677,21 @@ public final class Lifts extends SavedData {
         Halcyon.LOGGER.info("MAZE {} follows the elevator to stop {}", player.getScoreboardName(), shaft.at);
     }
 
-    /** It comes round the corner as the doors shut. */
+    /** They come round the corner as the doors shut, one and then the other. */
     private static void rush(Lift car) {
-        var it = Maze.hunter(car.level(), car.middle());
-        if (it == null) return;
         Vec3 door = Vec3.atBottomCenterOf(car.at(0, 0, 5)), out = Maze.outside(car.level(), car.middle());
-        if (out != null && it.distanceToSqr(door) > out.distanceToSqr(door) + 36 && !it.isVehicle()) it.teleportTo(out.x, out.y, out.z);
-        it.rush(door);
+        for (var it : Maze.hunters(car.level(), car.middle())) {
+            if (out != null && it.distanceToSqr(door) > out.distanceToSqr(door) + 36 && !it.isVehicle()) {
+                it.teleportTo(out.x, out.y, out.z);
+                out = null; // only one can turn up there at a time
+            }
+            it.rush(door);
+        }
     }
 
     /** One tick of it at the doors, counted from the first blow. Once the car is on its way every blow is fainter than the last. */
     private static void slam(Shaft shaft, Lift car, int t) {
+        if (shaft.both && t >= SECOND && (t - SECOND) % com.halcyon.entity.Callus.POUNDS == 0) second(car, t);
         if (t < 0 || t % com.halcyon.entity.Callus.POUNDS != 0) {
             if (t > 0 && t < SLAMS_FOR && t % com.halcyon.entity.Callus.POUNDS == 3) car.lamps(true, true);
             return;
@@ -692,11 +699,10 @@ public final class Lifts extends SavedData {
         ServerLevel level = car.level();
         int gone = t - SLAMS_FOR;
         if (t == 0) {
-            var it = Maze.hunter(level, car.middle());
-            if (it == null || it.isVehicle()) { shaft.chase = false; return; } // it has its hands full
-            Vec3 at = Vec3.atBottomCenterOf(car.at(0, 0, 4)).add(Vec3.atLowerCornerOf(car.facing().getNormal()).scale(0.75));
-            it.pound(at, car.facing().getOpposite().toYRot(), SLAMS_FOR + LEG + FADE + 200);
-            Halcyon.LOGGER.info("MAZE it is at the doors, {}", it.state());
+            var free = Maze.hunters(level, car.middle()).stream().filter(it -> !it.isVehicle()).toList();
+            shaft.both = free.size() > 1;
+            if (free.isEmpty()) { shaft.chase = false; return; } // they have their hands full
+            beat(car, free.getFirst(), shaft.both ? -SHOULDER : 0);
         }
         int n = t / com.halcyon.entity.Callus.POUNDS;
         if (gone < 0) {
@@ -715,6 +721,27 @@ public final class Lifts extends SavedData {
         level.playSound(null, car.at(0, 3 + Math.min(4, gone / 30), 3), ModSounds.CALLUS_POUND.get(), SoundSource.HOSTILE, 0.06f + 1.5f * left, 0.78f + 0.2f * left);
         if (gone < 60) tell(players(car), LiftPayload.Step.POUND);
         if (gone == 40) level.playSound(null, car.at(0, 6, 3), ModSounds.CALLUS_ROAR.get(), SoundSource.HOSTILE, 0.4f, 0.62f);
+    }
+
+    private static void beat(Lift car, com.halcyon.entity.Callus it, double side) {
+        Vec3 at = Vec3.atBottomCenterOf(car.at(0, 0, 4)).add(Vec3.atLowerCornerOf(car.facing().getNormal()).scale(0.75)).add(Vec3.atLowerCornerOf(car.facing().getClockWise().getNormal()).scale(side));
+        it.pound(at, car.facing().getOpposite().toYRot(), SLAMS_FOR + LEG + FADE + 200);
+        Halcyon.LOGGER.info("MAZE it is at the doors, {}", it.state());
+    }
+
+    /** The other one, which gets there a moment later and beats between the blows of the first. */
+    private static void second(Lift car, int t) {
+        ServerLevel level = car.level();
+        if (t == SECOND) {
+            var late = Maze.hunters(level, car.middle()).stream().filter(it -> !it.isVehicle() && it.state() != com.halcyon.entity.Butcher.State.SLAM).findFirst();
+            if (late.isEmpty()) return;
+            beat(car, late.get(), SHOULDER);
+        }
+        int gone = Math.max(0, t - SLAMS_FOR), n = (t - SECOND) / com.halcyon.entity.Callus.POUNDS;
+        if (gone > 170 || n % 5 == 4) return;
+        float left = (float) Math.exp(-gone / 75.0);
+        level.playSound(null, car.at(0, 1 + Math.min(6, gone / 30), 3), (gone > 0 ? ModSounds.CALLUS_POUND : ModSounds.CALLUS_SLAM).get(), SoundSource.HOSTILE, t == SECOND ? 2.2f : 0.05f + 1.3f * left, 0.68f + 0.12f * left);
+        if (gone < 60) tell(players(car), t == SECOND ? LiftPayload.Step.SLAM : LiftPayload.Step.POUND);
     }
 
     /** Whoever was away while the layout changed is brought up from the old one. */

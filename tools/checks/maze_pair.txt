@@ -1,0 +1,44 @@
+# Two of them and two people: each hunter takes one, nobody is pulled out of the hands of the other, and whoever is alone with both is held by one while the other keeps off.
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule naturalRegeneration false
+hud off
+halcyon lift
+wait 40
+halcyon annex go halls 3
+wait 260
+effect give @s minecraft:night_vision 900 0 true
+tp @s ~ ~ ~ 180 4
+wait 5
+friend 0 2
+friend mortal
+wait 10
+summon halcyon:callus ~ ~ ~-9
+summon halcyon:callus ~ ~ ~-12
+wait 30
+halcyon maze
+shot p_two
+gamemode survival
+effect give @a instant_damage 1 1
+until HOLD 300
+wait 8
+halcyon maze
+mobs
+view back
+shot p_hold1
+wait 20
+halcyon maze
+shot p_hold2
+wait 25
+halcyon maze
+mobs
+shot p_hold3
+wait 30
+halcyon maze
+shot p_kill1
+wait 40
+halcyon maze
+shot p_kill2
+quit

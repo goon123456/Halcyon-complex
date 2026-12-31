@@ -384,6 +384,13 @@ final class Floor {
 
     /** What finds its way through here by heart: the points between two places of the plan, the nearest first, and the last of them right by the second. Empty if either is nowhere in particular. */
     List<BlockPos> route(BlockPos from, BlockPos to) {
+        return route(from, to, List.of());
+    }
+
+    /** The same, by another way than past those places, if there is one that is not much longer. */
+    List<BlockPos> route(BlockPos from, BlockPos to, List<BlockPos> not) {
+        java.util.Set<Integer> dear = new java.util.HashSet<>();
+        for (BlockPos at : not) dear.add(node(at));
         int a = node(from), b = node(to);
         if (a < 0 || b < 0) return List.of();
         int rock = SIZE * SIZE;
@@ -397,10 +404,12 @@ final class Floor {
             int[] at = queue.poll();
             if (at[0] == a) break;
             if (at[1] > cost[at[0]]) continue;
-            for (int[] next : next(at[0])) if (at[1] + next[1] < cost[next[0]]) {
-                cost[next[0]] = at[1] + next[1];
+            for (int[] next : next(at[0])) {
+                int then = at[1] + next[1] + (dear.contains(next[0]) ? 3 * STEP : 0);
+                if (then >= cost[next[0]]) continue;
+                cost[next[0]] = then;
                 back[next[0]] = at[0];
-                queue.add(new int[] {next[0], cost[next[0]]});
+                queue.add(new int[] {next[0], then});
             }
         }
         if (cost[a] == Integer.MAX_VALUE) return List.of();

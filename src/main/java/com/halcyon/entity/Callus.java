@@ -31,7 +31,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Lives in the maze, alone. Scar has grown over scar until nothing gets through it any more, so nobody ever stops it: it is heard, hidden from,
+ * Lives in the maze, two of them. Scar has grown over scar until nothing gets through it any more, so nobody ever stops it: it is heard, hidden from,
  * and run from. It always has a rough idea of where people are, knows every hallway by heart, and does not fit through the holes in the walls.
  * With each machine that is put right it is quicker and surer, and when the power comes on it comes straight for them. See {@link Maze}.
  */
@@ -51,6 +51,8 @@ public class Callus extends Butcher {
     private boolean raging;
     @Nullable private Vec3 idea;
     private float doorYaw;
+    /** The other one. The second of the two is the one that goes round. */
+    @Nullable private Callus other;
 
     public Callus(EntityType<? extends Callus> type, Level level) {
         super(type, level);
@@ -79,7 +81,7 @@ public class Callus extends Butcher {
     /** Whoever sits in the lift is out of its reach, and it can tell. */
     @Override
     protected boolean prey(@Nullable LivingEntity e) {
-        return super.prey(e) && Seat.of(e) == null;
+        return super.prey(e) && Seat.of(e) == null && !(e.getVehicle() instanceof Butcher held && held != this); // nor does it take anybody out of the hands of the other
     }
 
     /** At a shut door it needs nobody to look at. */
@@ -93,6 +95,64 @@ public class Callus extends Butcher {
         if (state == State.SLAM && state() == State.SLAM) return;
         super.enter(state);
         if (state == State.CHASE) unseen = 0;
+    }
+
+    // ------------------------------------------------------------------ the two of them
+
+    @Nullable
+    private Callus other() {
+        return other != null && other.isAlive() && !other.isRemoved() && other.level() == level() ? other : null;
+    }
+
+    private boolean second() {
+        return other() != null && other().getId() < getId();
+    }
+
+    /** Where it is off to. */
+    @Nullable
+    private Vec3 bound() {
+        return getTarget() != null ? getTarget().position() : idea != null ? idea : trail;
+    }
+
+    /** The nearest that the other one is not after yet, or else simply the nearest. */
+    @Nullable
+    private Player pick(double range, boolean sight) {
+        Callus o = other();
+        if (o != null && o.getTarget() instanceof Player taken) {
+            Player best = null;
+            for (Player p : level().players())
+                if (p != taken && prey(p) && distanceToSqr(p) < range * range && (!sight || hasLineOfSight(p)) && (best == null || distanceToSqr(p) < distanceToSqr(best))) best = p;
+            if (best != null) return best;
+        }
+        return nearest(range, sight);
+    }
+
+    /** Behind the other one in the same hallway it hangs back, so that the two are never one heap. */
+    private double spaced(Vec3 to, double speed) {
+        Callus o = other();
+        if (o == null || distanceToSqr(o) > 5 * 5 || holding(o.state()) || o.position().distanceToSqr(to) >= distanceToSqr(to) || distanceToSqr(to) < 5 * 5) return speed;
+        return speed * 0.6;
+    }
+
+    /** Out of each other when they do meet. */
+    private void apart() {
+        Callus o = other();
+        if (o == null || !second() || holding(state()) || pounding > 0) return;
+        Vec3 off = position().subtract(o.position()).multiply(1, 0, 1);
+        double d = off.length();
+        if (d > 1.7) return;
+        Vec3 way = d < 0.05 ? Vec3.directionFromRotation(0, o.getYRot() + 90) : off.scale(1 / d);
+        setDeltaMovement(getDeltaMovement().add(way.scale(0.05)));
+    }
+
+    /** Whoever fights loose from one is not at once in the hands of the other. */
+    @Override
+    protected void throwOff(Player p) {
+        super.throwOff(p);
+        Callus o = other();
+        if (o == null) return;
+        o.snatchCooldown = Math.max(o.snatchCooldown, 70);
+        o.strikeCooldown = Math.max(o.strikeCooldown, 25);
     }
 
     // ------------------------------------------------------------------ what it is told
@@ -111,7 +171,7 @@ public class Callus extends Butcher {
         sated = 0;
         if (holding(state()) || pounding > 0) return;
         think = 0;
-        setTarget(nearest(400, false));
+        setTarget(pick(400, false));
         enter(State.REVEAL);
         roar(6);
     }
@@ -145,7 +205,7 @@ public class Callus extends Butcher {
     }
 
     private void roar(float volume) {
-        level().playSound(null, getX(), getY() + 2, getZ(), ModSounds.CALLUS_ROAR.get(), SoundSource.HOSTILE, volume, 0.96f + random.nextFloat() * 0.08f);
+        level().playSound(null, getX(), getY() + 2, getZ(), ModSounds.CALLUS_ROAR.get(), SoundSource.HOSTILE, volume, (second() ? 0.84f : 0.96f) + random.nextFloat() * 0.08f);
     }
 
     // ------------------------------------------------------------------ what it does
@@ -158,8 +218,10 @@ public class Callus extends Butcher {
         if (tickCount % 20 == 0) {
             anger = Maze.anger(this);
             raging = Maze.raging(this);
-            Maze.alone(this);
+            other = Maze.other(this);
+            if (raging && second() && state() == State.CHASE && getTarget() == other.getTarget()) setTarget(pick(400, false)); // one for each
         }
+        apart();
     }
 
     @Override
@@ -184,7 +246,7 @@ public class Callus extends Butcher {
             wander(Pursuit.pace(this, PROWLS));
             return;
         }
-        Player seen = stateTicks % 4 == 0 ? nearest(26, true) : null;
+        Player seen = stateTicks % 4 == 0 ? pick(26, true) : null;
         if (seen != null) {
             setTarget(seen);
             enter(State.CHASE);
@@ -192,11 +254,16 @@ public class Callus extends Butcher {
             return;
         }
         if (--think <= 0) {
-            Player near = nearest(400, false);
+            Player near = pick(400, false);
             think = raging ? 10 : 260 - 60 * anger; // it has another idea of where they are, and each time it is only rough
             if (near != null) {
                 double rough = raging ? 0 : 13 - 3 * anger;
                 idea = near.position().add(random.nextGaussian() * rough, 0, random.nextGaussian() * rough);
+                Vec3 theirs = second() ? other().bound() : null;
+                if (!raging && theirs != null && theirs.distanceToSqr(idea) < 14 * 14) { // from the other side
+                    Vec3 off = near.position().subtract(other().position()).multiply(1, 0, 1);
+                    if (off.lengthSqr() > 1) idea = near.position().add(off.normalize().scale(4 + rough));
+                }
                 if (raging && distanceToSqr(near) < 60 * 60) {
                     setTarget(near);
                     enter(State.CHASE);
@@ -220,11 +287,11 @@ public class Callus extends Butcher {
         if (raging) {
             lostSight = 0;
             double speed = gap > 22 ? CATCHES_UP : gap > 9 ? 6.4 : RAGES;
-            if (seen && gap < 12) go(Pursuit.cutOff(this, target, speed), Pursuit.pace(this, target, speed));
+            if (seen && gap < 12) go(Pursuit.cutOff(this, target, speed), Pursuit.pace(this, target, spaced(target.position(), speed)));
             else way(target.position(), speed);
             return;
         }
-        if (seen) go(Pursuit.cutOff(this, target, CHASES + 0.1 * anger), Pursuit.pace(this, target, CHASES + 0.1 * anger));
+        if (seen) go(Pursuit.cutOff(this, target, CHASES + 0.1 * anger), Pursuit.pace(this, target, spaced(target.position(), CHASES + 0.1 * anger)));
         else if (unseen > LOSES || trail == null || position().distanceToSqr(trail) < 3 && unseen > 12) { // round the corner, and nobody there
             setTarget(null);
             idea = trail;
@@ -241,10 +308,11 @@ public class Callus extends Butcher {
     private void way(Vec3 to, double speed) {
         if (--step <= 0 || next == null || position().subtract(next).horizontalDistanceSqr() < 9) {
             step = 14;
-            List<BlockPos> route = Maze.route(this, BlockPos.containing(to));
+            Vec3 theirs = second() ? other().bound() : null;
+            List<BlockPos> route = theirs == null ? Maze.route(this, BlockPos.containing(to)) : Maze.around(this, BlockPos.containing(to), other(), BlockPos.containing(theirs));
             next = route.size() <= 4 ? to : Vec3.atBottomCenterOf(route.get(4));
         }
-        go(next, Pursuit.pace(this, speed));
+        go(next, Pursuit.pace(this, spaced(to, speed)));
     }
 
     // ------------------------------------------------------------------ nothing gets through it
