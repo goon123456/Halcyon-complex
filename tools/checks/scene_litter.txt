@@ -1,0 +1,62 @@
+# Somebody finishes the litter: what they see themselves.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~5 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+kill @e[type=!player]
+item replace entity @s armor.chest with iron_chestplate
+gamemode creative @s
+summon halcyon:litter ~ ~ ~7 {Rotation:[180f,0f],Up:1b}
+wait 40
+log
+damage @e[type=halcyon:litter,limit=1] 100000 minecraft:player_attack by @s
+scene 14
+shot sle_014
+scene 20
+shot sle_020
+scene 28
+shot sle_028
+scene 36
+shot sle_036
+scene 46
+shot sle_046
+scene 52
+shot sle_052
+scene 58
+shot sle_058
+scene 64
+shot sle_064
+scene 70
+shot sle_070
+scene 77
+shot sle_077
+scene 82
+shot sle_082
+scene 88
+shot sle_088
+scene 98
+shot sle_098
+scene 110
+shot sle_110
+scene 125
+shot sle_125
+scene 146
+shot sle_146
+wait 40
+shot sle_after
+log
+wait 5
+quit

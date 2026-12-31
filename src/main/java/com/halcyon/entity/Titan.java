@@ -204,6 +204,11 @@ public abstract class Titan extends Monster {
     /** Somebody has made a noise somewhere. */
     public abstract void hear(Vec3 pos, double radius, @Nullable Entity source);
 
+    /** On whoever has their hands in it. */
+    protected static void splash(@Nullable ServerPlayer p, float much) {
+        if (p != null) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.halcyon.network.GorePayload(much));
+    }
+
     protected void sound(Vec3 at, SoundEvent sound, float volume, float pitch) {
         level().playSound(null, at.x, at.y, at.z, sound, getSoundSource(), volume, pitch * (0.95f + random.nextFloat() * 0.1f));
     }

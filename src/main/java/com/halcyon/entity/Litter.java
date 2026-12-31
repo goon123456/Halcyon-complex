@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
  * The Litter: every dog of the kennels in one, and behind its ribs the man who fed them, who still tells them what to do. They cover him with
  * their bodies. Shoot those off and they hunt as a pack until he whistles; shoot him, and there is nobody left to keep them from each other.
  */
-public class Litter extends Walker {
+public class Litter extends Walker implements Showing.Staged {
     public enum State { ASLEEP, WAKE, HUNT, BITE, LEAP, SHAKE, SNATCH, PULL, CALL, RAGE }
 
     /** As in Ward. The first eight are anywhere, the last four lie over the hole in its side, two on each. */
@@ -172,8 +172,13 @@ public class Litter extends Walker {
     }
 
     private void wake(LivingEntity by) {
-        if (state() != State.ASLEEP) return;
+        if (state() != State.ASLEEP || Showing.busy(this)) return;
         setTarget(by);
+        if (!shown && Showing.intro(Showing.Kind.LITTER_WAKES, this, position(), yBodyRot)) {
+            shown = true;
+            return;
+        }
+        shown = true;
         enter(State.WAKE);
         sound(position().add(0, 1, 0), ModSounds.LITTER_WHISTLE.get(), 4, 1);
         Halcyon.LOGGER.info("CHECK litter wakes for {}", by.getName().getString());
@@ -190,9 +195,13 @@ public class Litter extends Walker {
         if (shakeIn > 0) shakeIn--;
         if (callIn > 0) callIn--;
         State state = state();
+        if (Showing.busy(this) && state != State.WAKE) { // whoever is here cannot do anything either
+            halt();
+            return;
+        }
         if (state == State.ASLEEP) {
             halt();
-            if (tickCount % 10 == 0) for (ServerPlayer p : about(8, true)) if (!p.isCrouching() || p.distanceTo(this) < 3.6) {
+            if (tickCount % 10 == 0) for (ServerPlayer p : about(shown ? 8 : 14, true)) if (!p.isCrouching() || p.distanceTo(this) < 3.6) {
                 wake(p);
                 break;
             }
@@ -494,9 +503,51 @@ public class Litter extends Walker {
     }
 
     @Override
+    public void staged(Showing.Kind kind, int t, @Nullable ServerPlayer lead) {
+        ServerLevel level = (ServerLevel) level();
+        if (kind == Showing.Kind.LITTER_WAKES) {
+            if (t == 8) sound(position().add(0, 0.8, 0), ModSounds.LITTER_BREATHE.get(), 1.6f, 0.9f);
+            if (t == 15) sound(position().add(0, 1, 0), ModSounds.LITTER_WHISTLE.get(), 4, 1);
+            if (t >= Showing.UP && state() == State.ASLEEP) {
+                enter(State.WAKE);
+                sound(position().add(0, 1, 0), ModSounds.LITTER_GROWL.get(), 2.4f, 0.9f);
+            }
+            return;
+        }
+        Vec3 mouth = local(0, 1.45, 2.15), out = Vec3.directionFromRotation(0, yBodyRot);
+        if (t == 2) sound(mouth, ModSounds.LITTER_HURT.get(), 3, 0.8f);
+        if (t == Showing.JAWS) sound(mouth, ModSounds.GORE_GRAB.get(), 1.8f, 0.9f);
+        if (t == Showing.JAWS + 2) sound(mouth, ModSounds.LITTER_GROWL.get(), 3, 1.2f);
+        for (int i = 0; i < 2; i++) if (t == Showing.PRIES[i]) {
+            sound(mouth, ModSounds.GORE_STRETCH.get(), 1.8f, 0.9f - 0.15f * i);
+            sound(mouth, ModSounds.LITTER_HURT.get(), 2.4f, 1.15f);
+            Blood.burst(level, mouth, out.scale(0.25), 10 + 10 * i, Blood.Kind.RED);
+        }
+        if (t == Showing.PRIES[2]) {
+            sound(mouth, ModSounds.ENDING_SNAP.get(), 2.6f, 0.8f);
+            sound(mouth, ModSounds.ENDING_BONES.get(), 2, 0.9f);
+            sound(mouth, ModSounds.GORE_TEAR.get(), 2, 1);
+            Blood.burst(level, mouth, out.scale(0.5), 44, Blood.Kind.RED);
+            splash(lead, 0.28f);
+        }
+        if (t == Showing.THROAT) sound(mouth, ModSounds.ENDING_SQUELCH.get(), 2, 0.8f);
+        for (int i = 0; i < 3; i++) if (t == Showing.ROPE[i]) {
+            sound(mouth, i == 2 ? ModSounds.GORE_TEAR.get() : ModSounds.GORE_STRETCH.get(), 2.2f, 1 - 0.1f * i);
+            sound(mouth, ModSounds.ENDING_SLOUGH.get(), 1.8f, 1.1f - 0.1f * i);
+            Blood.burst(level, mouth, out.scale(0.35 + 0.1 * i), 22 + 12 * i, Blood.Kind.RED);
+            splash(lead, 0.10f + 0.06f * i);
+        }
+        if (t == kind.falls) sound(getEyePosition(), ModSounds.LITTER_DEATH.get(), 5, getVoicePitch());
+        if (t == kind.falls + 26) sound(local(0, 0.3, 0.5), ModSounds.LITTER_LAND.get(), 3.4f, 0.7f);
+    }
+
+    @Override
     public void die(DamageSource source) {
+        if (state() == State.RAGE && !(source.getEntity() instanceof Player) && lastHurtByPlayer != null) source = damageSources().playerAttack(lastHurtByPlayer); // its own have done most of it, but not alone
+        boolean first = !dead;
         if (level() instanceof ServerLevel && !isRemoved()) for (Dog d : pack()) if (random.nextInt(3) != 0) d.kill();
         super.die(source);
+        if (first) Showing.finish(Showing.Kind.LITTER_ENDS, this, source, getDeathSound());
         Halcyon.LOGGER.info("CHECK litter dead");
     }
 

@@ -157,7 +157,7 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
     }
 
     /** The head, bent the way he is, and then the way he looks. Gives back where his shoulders are and how they are turned. */
-    private static Quaternionf head(Level level, Mains.Line line, double s, float jaw, float pitch, float yaw, float roll, int colour, Vec3 here, PoseStack stack, MultiBufferSource buffers, Vector3f where) {
+    private static Quaternionf head(Level level, Mains.Line line, double s, float jaw, float pitch, float yaw, float roll, int colour, boolean cut, Vec3 here, PoseStack stack, MultiBufferSource buffers, Vector3f where) {
         double[] f = new double[9];
         line.at(s - NECK, f);
         where.set((float) (f[0] - here.x), (float) (f[1] - here.y), (float) (f[2] - here.z));
@@ -179,9 +179,47 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
         stack.translate(where.x, where.y, where.z);
         stack.mulPose(root);
         head.skin(skull, stack.last().pose(), stack.last().normal());
-        head.draw("all", buffers.getBuffer(plain() ? HEAD_PACK : HEAD), light, colour);
+        if (cut) head.draw(part(false), buffers.getBuffer(plain() ? HEAD_PACK : HEAD), light);
+        else head.draw("all", buffers.getBuffer(plain() ? HEAD_PACK : HEAD), light, colour);
         stack.popPose();
         return root;
+    }
+
+    private static final int[][] PARTS = new int[2][];
+
+    /** The triangles of his head, or of what it sits on. */
+    private static int[] part(boolean above) {
+        int i = above ? 1 : 0;
+        if (PARTS[i] == null) PARTS[i] = head.of("all", above ? java.util.Set.of(head.bone.get("head"), head.bone.get("jaw")) : java.util.Set.of(head.bone.get("root"), head.bone.get("neck")));
+        return PARTS[i];
+    }
+
+    /** Only the head, with the middle of it here. */
+    static void skull(Vector3f at, Quaternionf turn, float jaw, PoseStack stack, MultiBufferSource buffers, int light) {
+        for (Quaternionf q : skull.rotation) q.identity();
+        skull.turn("jaw", -56 * (1 - jaw), 0, 0);
+        skull.solve();
+        Vector3f mid = skull.globalPosition[head.bone.get("head")];
+        stack.pushPose();
+        stack.translate(at.x, at.y, at.z);
+        stack.mulPose(turn);
+        stack.translate(-mid.x, -mid.y, -mid.z);
+        head.skin(skull, stack.last().pose(), stack.last().normal());
+        head.draw(part(true), buffers.getBuffer(plain() ? HEAD_PACK : HEAD), light);
+        stack.popPose();
+    }
+
+    /** Skin from here to there. waist: how much thinner it is halfway. */
+    static void neck(Vector3f from, Vector3f to, float a, float b, float waist, PoseStack stack, MultiBufferSource buffers, int light) {
+        int n = 24;
+        float sag = 0.10f * from.distance(to);
+        for (int i = 0; i < n; i++) {
+            float u = i / (n - 1f), w = Mth.sin(u * Mth.PI);
+            from.lerp(to, u, TUBE.line[i]).sub(0, sag * w * 0.4f, 0);
+            TUBE.thick[i] = Math.max(0.015f, Mth.lerp(u, a, b) - waist * w + 0.007f * Mth.sin(i * 1.7f));
+            TUBE.light[i] = light;
+        }
+        TUBE.draw(n, 0.6f, 0.3f, -1, stack.last(), buffers.getBuffer(plain() ? ARM_PACK : ARM));
     }
 
     // ------------------------------------------------------------------ his arms
@@ -276,7 +314,7 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
         boolean loose = m.loose();
         Level level = m.level();
         if (loose) s -= 0.35 * (1 - partial) * 0.5;
-        float dead = m.deathTime > 0 ? m.deathTime - 1 + partial : 0, limp = ramp(dead, 6, 46), hit = m.clientFlinchAge + partial < 7 ? Mth.sin(Mth.PI * (m.clientFlinchAge + partial) / 7) : 0;
+        float dead = m.deathTime > 0 ? Math.max(0, ShowingView.falls(m, partial)) : 0, limp = ramp(dead, 6, 46), hit = m.clientFlinchAge + partial < 7 ? Mth.sin(Mth.PI * (m.clientFlinchAge + partial) / 7) : 0;
         boolean pinned = !loose && cold(level, run, s);
         Look look = new Look() {
             @Override
@@ -302,6 +340,13 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
             yawTo = Mth.clamp((float) Mth.atan2(to.x, to.z) * Mth.RAD_TO_DEG, -46, 46);
             pitch = Mth.clamp((float) -Mth.atan2(to.y, new Vector3f(to.x, 0, to.z).length()) * Mth.RAD_TO_DEG, loose ? -38 : -22, 22);
         }
+        boolean stares = LongManScene.stares(m, partial), cut = LongManScene.taken(m, partial);
+        if (stares) { // right at them
+            Vector3f to = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().subtract(f[0], f[1], f[2]).toVector3f().rotate(frame(f).conjugate());
+            yawTo = Mth.clamp((float) Mth.atan2(to.x, to.z) * Mth.RAD_TO_DEG, -88, 88);
+            pitch = Mth.clamp((float) -Mth.atan2(to.y, new Vector3f(to.x, 0, to.z).length()) * Mth.RAD_TO_DEG, -30, 30);
+            jaw = 0.25f + 0.75f * ramp(ShowingView.time(partial), com.halcyon.entity.Showing.SLAPS - 2, com.halcyon.entity.Showing.SLAPS + 6);
+        }
         if (state == State.THRASH) {
             jaw = 1;
             roll = 24 * Mth.sin(time * 0.9f);
@@ -326,7 +371,12 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
         q.rear += (rear - q.rear) * (1 - (float) Math.exp(-dt * 0.5f));
         Vector3f shoulders = new Vector3f();
         Vec3 up = here.add(0, 0.13 * limp - (state == State.MAUL ? -0.35 : 0.42) * q.rear - (loose ? 0.12 * (1 - limp) : 0), 0);
-        Quaternionf root = head(level, line, s, q.jaw, q.up - 34 * q.rear, q.look, roll * (1 - limp) + 30 * limp + 9 * hit, pinned ? 0xFFA9CBE8 : -1, up, stack, buffers, shoulders);
+        Quaternionf root = head(level, line, s, q.jaw, q.up - 34 * q.rear, q.look, roll * (1 - limp) + 30 * limp + 9 * hit, pinned ? 0xFFA9CBE8 : -1, cut, up, stack, buffers, shoulders);
+        if (loose && m.deathTime > 0) {
+            Vector3f at = new Vector3f(skull.globalPosition[head.bone.get("head")]).rotate(root).add(shoulders), end = new Vector3f(0, 0, 0.20f).rotate(skull.globalRotation[head.bone.get("neck")]).add(skull.globalPosition[head.bone.get("neck")]).rotate(root).add(shoulders);
+            LongManScene.at(m, here.add(at.x, at.y, at.z), new Quaternionf(root).mul(skull.globalRotation[head.bone.get("head")]), here.add(end.x, end.y, end.z));
+            if (cut && LongManScene.HEADLESS.contains(m.getId())) PartingView.scrap(end, new Vector3f(0, 0, 1).rotate(root), 0.17f, stack, buffers, light(level, here.x, here.y + 0.4, here.z));
+        }
         if (loose) crawl(m, q, shoulders, root, state, t, dt, limp, here, partial, light, stack, buffers);
         else for (LongMan.Arm a : m.arms()) if (a.kind != 0) {
             Vec3 tip = a.was.lerp(a.tip, partial).subtract(here), from = a.from.subtract(here);
@@ -459,7 +509,7 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
                 boolean near = to.length() < 6;
                 float turn = near ? Mth.clamp((float) Mth.atan2(to.x, to.z) * Mth.RAD_TO_DEG, -50, 50) : 0, nod = near ? Mth.clamp((float) -Mth.atan2(to.y, Mth.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG, -24, 24) : 0;
                 look += (turn - look) * 0.05f;
-                head(p.level(), run, s, 0.45f + 0.1f * Mth.sin(time * 0.09f), nod, look, 8 * Mth.sin(time * 0.04f), -1, here, stack, buffers, new Vector3f());
+                head(p.level(), run, s, 0.45f + 0.1f * Mth.sin(time * 0.09f), nod, look, 8 * Mth.sin(time * 0.04f), -1, false, here, stack, buffers, new Vector3f());
             }
         }
 

@@ -52,7 +52,19 @@ public final class Showing {
         /** All the skins that stand about turn round, one after the other. */
         MOLT_WAKES(96, 0, 0),
         /** Its belly is pulled open, and what it was in the beginning is dragged out of there. */
-        MOLT_ENDS(140, 94, 6.6);
+        MOLT_ENDS(140, 94, 6.6),
+        /** Somebody in there whistles, and they all get up at once. */
+        LITTER_WAKES(96, 0, 0),
+        /** The jaws of the big one are pulled apart, and then what is behind them is pulled out. */
+        LITTER_ENDS(148, 92, 6.2),
+        /** Every bed in the hall sits up. Then they are one. */
+        WARD_WAKES(148, 0, 0),
+        /** The thread that holds it together is pulled out of it. */
+        WARD_ENDS(136, 62, 6.2),
+        /** He stops behind the glass, and looks who that is. */
+        LONGMAN_WAKES(92, 0, 0),
+        /** As long as he is, his neck gets longer still. */
+        LONGMAN_ENDS(126, 58, 3.4);
 
         /** How long, and when the boss itself falls down dead (0 if it does not), and how much room there has to be in front of it. */
         public final int length, falls;
@@ -65,12 +77,18 @@ public final class Showing {
         }
 
         public boolean ends() { return falls > 0; }
+
+        /** When it gets dark again, if nobody finishes anything. */
+        public int gone() { return length - 12; }
     }
 
     /** Something that can be in one. */
     public interface Staged {
         /** Every tick, on the server: what is heard, what bleeds, and what becomes of it. If it is broken off, what was still to happen at the fall happens then. */
         void staged(Kind kind, int t, @Nullable ServerPlayer lead);
+
+        /** Once, on both sides, while it is dark: it lies here now, and that way. */
+        default void put(Vec3 base, float yaw) {}
     }
 
     /** It is dark for them from the first to the second, and then for a moment longer: that is when everybody is put where they belong. */
@@ -80,6 +98,15 @@ public final class Showing {
     public static final int[] HITS = {76, 84, 92};
     /** The Molt again: the first of its skins turns its head, and it is dark. */
     public static final int TURNS = 52, GONE = 84;
+    /** The Litter: they get up. Then the hands are in its mouth, pull three times (the last one breaks it), go down the throat, and pull again. */
+    public static final int UP = 34, JAWS = 20, THROAT = 60;
+    public static final int[] PRIES = {29, 39, 50}, ROPE = {68, 77, 87};
+    /** The Ward: they all sit up, and go. Then somebody has hold of the thread, and pulls. */
+    public static final int SIT = 24, RISES = 48, THREAD = 20;
+    public static final int[] HEAVES = {31, 43, 56};
+    /** The Long Man: he has got there, he looks round, and puts a hand on it. Then he is taken by the head, and it comes off. */
+    public static final int THERE = 40, SLAPS = 62, HEAD = 20, OFF = 56, DROPS = 86;
+    public static final int[] TUGS = {30, 40, 50};
 
     private static final double SEEN = 42;
     /** Ticks for which nothing can hurt them afterwards either. */
@@ -120,8 +147,18 @@ public final class Showing {
     public static Vec3 feet(Kind kind, float t) {
         return switch (kind) {
             case MOLT_ENDS -> new Vec3(0, 0, 1.72 - 0.10 * ramp(t, IN - 6, IN) + 1.30 * ramp(t, GRIP, OUT) + 2.7 * ramp(t, kind.falls + 5, kind.falls + 26));
+            case LITTER_ENDS -> new Vec3(0, 0, 3.02 + 0.22 * steps(ROPE, t) + 1.5 * ramp(t, kind.falls + 5, kind.falls + 22));
+            case WARD_ENDS -> new Vec3(0, 0, 1.62 + 0.42 * steps(HEAVES, t) + 2.4 * ramp(t, kind.falls + 4, kind.falls + 22));
+            case LONGMAN_ENDS -> new Vec3(0, 0, 1.06 + 0.16 * steps(TUGS, t) + 0.35 * ramp(t, OFF - 1, OFF + 5));
             default -> Vec3.ZERO;
         };
+    }
+
+    /** How many of these it has been through, each of them in a few ticks. */
+    public static float steps(int[] at, float t) {
+        float n = 0;
+        for (int a : at) n += ramp(t, a - 4, a);
+        return n;
     }
 
     // ------------------------------------------------------------------ how one begins
@@ -144,7 +181,7 @@ public final class Showing {
         Vec3 floor = floor(level, boss.position());
         if (floor == null) return false;
         Vec3 to = lead.position().subtract(floor);
-        float want = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90, yaw = Float.NaN;
+        float want = kind == Kind.LONGMAN_ENDS ? boss.getYRot() : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90, yaw = Float.NaN; // there is too much of him to turn round
         for (int i = 0; i < 24 && Float.isNaN(yaw); i++) { // towards whoever it is, or as near to that as there is room
             float way = want + (i + 1) / 2 * 15 * (i % 2 == 0 ? 1 : -1);
             if (room(level, floor, way, kind)) yaw = Mth.wrapDegrees(way);
@@ -277,6 +314,7 @@ public final class Showing {
     private void hold() {
         boss.setDeltaMovement(Vec3.ZERO);
         if (time < DARK) return;
+        if (time == DARK) ((Staged) boss).put(base, yaw);
         boss.setPos(base);
         boss.setYRot(yaw);
         boss.setYBodyRot(yaw);

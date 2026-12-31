@@ -128,7 +128,7 @@ public class MoltRenderer extends EntityRenderer<Molt> {
                     pose.turn("grip_l", 9 * Math.max(0, Mth.sin(time * 0.17f)), 0, 0);
                 }
             }
-            ShowingView.skin(h, pose, partial);
+            MoltScene.skin(h, pose, partial);
             pose.solve();
             stack.pushPose();
             stack.mulPose(Axis.YP.rotationDegrees(-h.getYRot()));

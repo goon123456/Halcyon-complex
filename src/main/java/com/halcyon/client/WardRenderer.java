@@ -79,8 +79,10 @@ public class WardRenderer extends EntityRenderer<Ward> {
         Mover m = Mover.of(w.clientAnimation, body, w.getId());
         w.clientAnimation = m;
         boolean dead = w.deathTime > 0;
-        m.move(time, w.getPosition(partial), dead ? 100 : scene != null ? scene.outside(partial) ? 102 : 101 : state.ordinal(), state == State.KNEEL ? 14 : 5, x -> {
-            if (dead) x.play("death", w.deathTime - 1 + partial);
+        float falls = ShowingView.falls(w, partial);
+        m.move(time, w.getPosition(partial), dead ? falls < 0 ? 103 : 100 : scene != null ? scene.outside(partial) ? 102 : 101 : state.ordinal(), state == State.KNEEL ? 14 : 5, x -> {
+            if (dead && falls < 0) x.play("kneel", time);
+            else if (dead) x.play("death", ShowingView.held(w) ? 14 + falls : falls); // it is on its knees already
             else if (scene != null) x.play(scene.outside(partial) ? "idle" : "hold", time);
             else switch (state) {
                 case RISE -> x.play("rise", t);
@@ -98,6 +100,7 @@ public class WardRenderer extends EntityRenderer<Ward> {
             }
         });
         if (!dead) m.flinch(w.clientFlinchAge + partial, state == State.KNEEL ? 0.2f : 0.5f);
+        WardScene.pose(w, m.pose, partial);
         m.pose.solve();
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, w.yBodyRotO, w.yBodyRot)));
@@ -115,7 +118,7 @@ public class WardRenderer extends EntityRenderer<Ward> {
             stack.translate(0, -1.2f, 0.07f);
             String clip = "cling" + i % 3;
             lying.clip(clip, (time / 20 / patient.clips.get(clip).seconds() + i * 0.29f) % 1, 1);
-            if (dead) lying.turn("head", 30 * ramp(w.deathTime, 10, 60), 0, 20);
+            if (dead) lying.turn("head", 30 * ramp(falls, 10, 60), 0, 20);
             lying.solve();
             draw(patient, patientFar, away || Mover.beyond(here, 9), lying, people, stack, buffers, light);
             stack.popPose();
@@ -197,11 +200,39 @@ public class WardRenderer extends EntityRenderer<Ward> {
             stack.mulPose(Axis.ZP.rotationDegrees(70 * in * Mth.sin(seed * 3)));
             stack.scale(1 - 0.45f * in, 1 - 0.45f * in, 1 - 0.45f * in);
             tossed.clip("idle", (time / 80 + seed) % 1, 1);
-            if (t >= 0) tossed.clip("wake", ramp(t, begins * 0.4f, begins * 0.4f + 16), ramp(t, 0, 4));
+            float sits = WardScene.sits(w, partial);
+            if (sits > 0) tossed.turn("breast", 9 * sits, 0, 0);
+            else if (t >= 0) tossed.clip("wake", ramp(t, begins * 0.4f, begins * 0.4f + 16), ramp(t, 0, 4));
             tossed.solve();
             draw(bed, bedFar, away, tossed, beds, stack, buffers, light);
+            if (sits > 0) sitting(sits, seed, time, away, stack, buffers, light);
             stack.popPose();
         }
+    }
+
+    /** One of them, upright out of the sheets. In the space of the bed, which has its pillow at the far end of z. */
+    private static void sitting(float up, float seed, float time, boolean away, PoseStack stack, MultiBufferSource buffers, int light) {
+        for (Quaternionf q : lying.rotation) q.identity();
+        lying.root.set(0, 0, 0);
+        float over = 1.1f * Mth.sin(Math.min(1, up * 1.1f) * Mth.PI) * up, back = -84 * (1 - up) + 9 * over;
+        lying.turn("spine", back * 0.55f, 0, 0);
+        lying.turn("chest", back * 0.45f, 0, 2 * Mth.sin(seed * 5));
+        lying.turn("neck", 14 * (1 - up) - 6 * up, 0, 0);
+        lying.turn("head", 4 * up, 0, (9 * Mth.sin(seed * 3) + 1.5f * Mth.sin(time * 1.7f + seed)) * up);
+        lying.turn("jaw", 16 * up + 6 * Mth.sin(seed * 2) * up, 0, 0);
+        for (int way = -1; way <= 1; way += 2) {
+            String s = way > 0 ? "_l" : "_r";
+            lying.turn("thigh" + s, -90, 0, 0);
+            lying.turn("arm" + s, 6 * Mth.sin(seed + way), 0, -way * 26);
+            lying.turn("fore" + s, -14 * up, 0, -way * 12);
+        }
+        lying.solve();
+        stack.pushPose();
+        stack.translate(0, 0.50f + 0.06f * up, 0.02f);
+        stack.mulPose(Axis.YP.rotationDegrees(180));
+        stack.translate(0, -patient.rest[patient.bone.get("pelvis")].y, 0);
+        draw(patient, patientFar, away, lying, people, stack, buffers, light);
+        stack.popPose();
     }
 
     // ------------------------------------------------------------------ their last moments
