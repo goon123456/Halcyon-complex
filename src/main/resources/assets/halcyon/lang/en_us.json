@@ -520,5 +520,9 @@
   "block.halcyon.valve_wheel": "Drain Valve",
   "block.halcyon.lever_switch": "Lever Switch",
   "block.halcyon.reactor_console": "Reactor Console",
-  "block.halcyon.operating_table": "Operating Table"
+  "block.halcyon.operating_table": "Operating Table",
+  "halcyon.lift.surface": "the surface",
+  "halcyon.lift.floor": "floor %s, %s",
+  "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
+  "block.halcyon.lift_seat": "Fold-Down Seat"
 }

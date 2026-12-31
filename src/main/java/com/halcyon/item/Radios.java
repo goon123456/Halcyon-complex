@@ -74,7 +74,7 @@ public final class Radios {
     }
 
     private static boolean pair(ResourceKey<Level> a, ResourceKey<Level> b) {
-        return a.equals(Lift.ANNEX) && b.equals(Level.OVERWORLD);
+        return a.location().getNamespace().equals("halcyon") && a.location().getPath().startsWith("annex_") && b.equals(Level.OVERWORLD);
     }
 
     /** One frame of a voice came out of this radio. */

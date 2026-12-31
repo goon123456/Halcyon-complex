@@ -130,7 +130,7 @@ public final class HalcyonCommand {
                 .then(ending())
                 .then(Commands.literal("surface").executes(c -> { // the whole site, its gate a little ahead to the south
                     ServerPlayer player = c.getSource().getPlayerOrException();
-                    if (player.serverLevel().dimension() == Lift.ANNEX) return 0;
+                    if (Lift.below(player.serverLevel())) return 0;
                     com.halcyon.facility.Surface.stand(player.serverLevel(), player.blockPosition().offset(-60, 0, 6));
                     return 1;
                 }).then(Commands.literal("test").then(Commands.argument("many", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Surface.test(IntegerArgumentType.getInteger(c, "many")))))
@@ -141,7 +141,7 @@ public final class HalcyonCommand {
                             ServerPlayer player = c.getSource().getPlayerOrException();
                             Direction ahead = player.getDirection();
                             BlockPos middle = player.blockPosition().relative(ahead, 17);
-                            if (player.serverLevel().dimension() == Lift.ANNEX || player.serverLevel().isOutsideBuildHeight(middle.above(6)) || player.serverLevel().isOutsideBuildHeight(middle.below(3))) {
+                            if (Lift.below(player.serverLevel()) || player.serverLevel().isOutsideBuildHeight(middle.above(6)) || player.serverLevel().isOutsideBuildHeight(middle.below(3))) {
                                 c.getSource().sendFailure(Component.translatable("halcyon.lift.room"));
                                 return 0;
                             }

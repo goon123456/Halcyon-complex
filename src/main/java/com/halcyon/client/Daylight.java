@@ -163,7 +163,7 @@ public final class Daylight {
         shockOld = shock;
         shock *= 0.93f;
         begun++;
-        boolean below = mc.level.dimension() == Lift.ANNEX;
+        boolean below = Lift.below(mc.level);
         if (left >= 0) {
             left = Math.max(0, left - 1);
             if (++heard > 60 || !below || !mc.player.isAlive()) left = -1;
@@ -384,7 +384,7 @@ public final class Daylight {
         Vec3 at = mc.player.getPosition(partial);
         double dx = way.getX() + 0.5 - at.x, dz = way.getZ() + 0.5 - at.z;
         int far = (int) Math.sqrt(dx * dx + dz * dz);
-        boolean lift = way.getY() == Underground.HEIGHTS[0], here = lift && far <= 3;
+        boolean lift = true, here = lift && far <= 3;
         PromptHud.write(g, here ? I18n.get("halcyon.end.here") : I18n.get(lift ? "halcyon.end.lift" : "halcyon.end.stairs", far), w / 2f, 38, 0.95f, PromptHud.BONE, in * 0.85f);
         if (here) return;
         float turn = (float) Math.toDegrees(Math.atan2(-dx, dz)) - mc.player.getViewYRot(partial);

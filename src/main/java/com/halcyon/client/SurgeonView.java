@@ -112,7 +112,7 @@ final class SurgeonView {
             float t = s.clientStateAge + partial;
             dark = LastMoments.ramp(t, Surgeon.SHOW + 14, Surgeon.SHOW + 52);
             red = 0.35f * LastMoments.ramp(t, Surgeon.BEGIN, Surgeon.OFF) * (1 - dark) * (0.75f + 0.25f * Mth.sin(t * 0.7f));
-            dark = Math.max(dark, 0.5f * LastMoments.ramp(t, Surgeon.OFF, Surgeon.SHOW + 6));
+            dark = Math.max(dark, 0.25f * LastMoments.ramp(t, Surgeon.OFF, Surgeon.SHOW + 6));
         } else if (since < WAKING) { // twice they nearly do
             float t = since + partial;
             dark = 1 - LastMoments.ramp(t, 16, 34) * 0.6f + 0.5f * LastMoments.ramp(t, 40, 52) - LastMoments.ramp(t, 58, WAKING) * 0.9f;
