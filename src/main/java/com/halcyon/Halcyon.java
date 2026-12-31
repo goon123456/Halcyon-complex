@@ -139,6 +139,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Voices::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onLogout);
+        NeoForge.EVENT_BUS.addListener(Prompts::onHurt);
         NeoForge.EVENT_BUS.addListener(Echo::onMount);
         NeoForge.EVENT_BUS.addListener(Butcher::onMount);
         NeoForge.EVENT_BUS.addListener(Butcher::onHurt);
@@ -229,7 +230,7 @@ public class Halcyon {
         registrar.playToClient(PromptPayload.TYPE, PromptPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.show(p)));
         registrar.playToClient(PromptEndPayload.TYPE, PromptEndPayload.CODEC,
-                (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.end(p.id(), p.outcome())));
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.end(p.id(), p.outcome(), p.stuck())));
         registrar.playToClient(GripPayload.TYPE, GripPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.loose(p.loose())));
         registrar.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC,

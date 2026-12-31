@@ -152,7 +152,7 @@ public class Clinger extends Monster {
                 double d = to.length();
                 Vec3 wriggle = new Vec3(Mth.sin(tickCount * 0.5f + getId()), Mth.cos(tickCount * 0.37f + getId()), Mth.cos(tickCount * 0.43f)).scale(Math.min(0.35, d * 0.08));
                 steer(to.normalize().add(wriggle).normalize(), SWIM);
-                if (d < 1.2 && cooldown == 0) {
+                if (d < 1.2 && cooldown == 0 && !Prompts.frozen(target)) {
                     enter(State.BITE);
                     playSound(ModSounds.CLINGER_BITE.get(), 1f, 0.9f + random.nextFloat() * 0.2f);
                 }
@@ -161,7 +161,7 @@ public class Clinger extends Monster {
                 setDeltaMovement(getDeltaMovement().scale(0.8));
                 if (stateTicks == BITE_LANDS && target != null && distanceTo(target) < 2.2 && target.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) {
                     Blood.hit(target, target.getEyePosition().add(0, -0.4, 0), getDeltaMovement(), 3, Blood.Style.CUT);
-                    if (Prompts.free(target) && !target.isPassenger() && level().getEntitiesOfClass(Clinger.class, target.getBoundingBox().inflate(3), c -> c.host() == target).isEmpty()) {
+                    if (Prompts.free(target) && !Prompts.frozen(target) && !target.isPassenger() && level().getEntitiesOfClass(Clinger.class, target.getBoundingBox().inflate(3), c -> c.host() == target).isEmpty()) {
                         latch(target);
                         return;
                     }

@@ -292,9 +292,9 @@ public class Frost extends Butcher {
         getNavigation().stop();
         int t = stateTicks;
         if (t == 1) playSound(growl(), 1.6f, 1.15f);
-        if (t == 2) for (Player p : level().players())
-            if (prey(p) && gap(p) < SWEEP_REACH + 1 && hasLineOfSight(p) && Prompts.free(p))
-                Prompts.timing(p, this, Prompts.Action.JUMP, SWEEP_HITS - 1, 0.42f, 0.90f, "leap", ok -> {
+        for (Player p : level().players())
+            if (t == Math.max(2, SWEEP_HITS - 1 - Prompts.window(p, 15)) && prey(p) && gap(p) < SWEEP_REACH + 1 && hasLineOfSight(p) && Prompts.free(p))
+                Prompts.timing(p, this, Prompts.Action.JUMP, SWEEP_HITS - t, 0.42f, 0.90f, "leap", ok -> {
                     if (ok) clear.add(p.getUUID());
                 });
         if (t < 8 && target != null) face(target.position(), 12);

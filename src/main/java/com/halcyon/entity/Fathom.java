@@ -212,12 +212,13 @@ public class Fathom extends Swallower {
         double d = distanceTo(target);
         swim(to, d > 9 ? CHASE * 1.15 : CHASE, seen);
         if (!seen || cooldown > 0 || d > 6.2 || !target.isInWater() || target.isPassenger()) return;
+        if (!Prompts.free(target) || Prompts.frozen(target)) return; // something else has them: it circles until they can answer
         enter(State.WIND);
         dodged = false;
         side = random.nextBoolean() ? 1 : -1;
         playSound(ModSounds.FATHOM_CALL.get(), 2.0f, 1.3f);
         calm = Prompts.window(target, 24);
-        if (Prompts.free(target)) Prompts.press(target, this, side > 0 ? Prompts.Action.LEFT : Prompts.Action.RIGHT, calm, true, "kick", ok -> dodged = ok);
+        Prompts.press(target, this, side > 0 ? Prompts.Action.LEFT : Prompts.Action.RIGHT, calm, true, "kick", ok -> dodged = ok);
     }
 
     private void wind(Player target) {
