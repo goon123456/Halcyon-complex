@@ -18,6 +18,11 @@ wait 520
 where down
 halcyon annex go reactor 0
 wait 200
+# nothing on the console answers while that lives
+click
+wait 10
+kill @e[type=halcyon:paunch]
+wait 10
 click
 wait 10
 shot race_00_cold

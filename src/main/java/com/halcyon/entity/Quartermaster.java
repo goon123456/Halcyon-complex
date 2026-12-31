@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -223,7 +225,24 @@ public class Quartermaster extends Mob {
         offers.set(which, offer.less());
         ItemHandlerHelper.giveItemToPlayer(p, offer.item().copy());
         say(ModSounds.QUARTERMASTER_GIVE.get(), 0.9f);
-        if (random.nextFloat() < goopy) PacketDistributor.sendToPlayer(p, new com.halcyon.network.GoopPayload(offer.item().copyWithCount(1)));
+        if (random.nextFloat() < goopy && toHand(p, offer.item())) PacketDistributor.sendToPlayer(p, new com.halcyon.network.GoopPayload(offer.item().copyWithCount(1)));
+    }
+
+    /** What has to be wiped has to be in their hand. False if they do not have it, because it fell to the floor. */
+    private static boolean toHand(ServerPlayer p, ItemStack what) {
+        Inventory all = p.getInventory();
+        for (int i = 0; i < all.items.size(); i++) if (ItemStack.isSameItemSameComponents(all.items.get(i), what)) {
+            if (Inventory.isHotbarSlot(i)) {
+                all.selected = i;
+                p.connection.send(new ClientboundSetCarriedItemPacket(i));
+            } else {
+                ItemStack was = all.getSelected();
+                all.setItem(all.selected, all.items.get(i));
+                all.setItem(i, was);
+            }
+            return true;
+        }
+        return false;
     }
 
     /** Scrap, and nothing else. */

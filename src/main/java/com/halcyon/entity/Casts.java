@@ -14,7 +14,16 @@ final class Casts extends SavedData {
     private final Map<BlockPos, Boolean> all = new HashMap<>();
 
     static Casts get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new Factory<>(Casts::new, Casts::load), "halcyon_casts");
+        return get(level, "halcyon_casts");
+    }
+
+    /** The same for the Paunch, which is not a Cast, but there is one of it too. */
+    static Casts paunches(ServerLevel level) {
+        return get(level, "halcyon_paunches");
+    }
+
+    private static Casts get(ServerLevel level, String name) {
+        return level.getDataStorage().computeIfAbsent(new Factory<>(Casts::new, Casts::load), name);
     }
 
     private static Casts load(CompoundTag tag, HolderLookup.Provider registries) {

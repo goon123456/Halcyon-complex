@@ -80,6 +80,11 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> e.registerLayerDefinition(DivingSuitLook.LAYER, DivingSuitLook::layer));
         modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> e.registerItem(new DivingSuitLook(), com.halcyon.registry.ModItems.DIVING_SUIT.get()));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.CAST.get(), CastRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+            e.registerEntityRenderer(ModEntities.PAUNCH.get(), PaunchRenderer::new);
+            e.registerEntityRenderer(ModEntities.CUD.get(), CudRenderer::new);
+            e.registerEntityRenderer(ModEntities.GOB.get(), GobRenderer::new);
+        });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.WEAVER.get(), WeaverRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.WEAVERLING.get(), WeaverlingRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.COCOON.get(), BoundRenderer::new));
@@ -94,6 +99,7 @@ public class HalcyonClient {
         modBus.addListener(DivingGear::onModels);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.BANG_STICK.get(), Halcyon.id("loaded"), (stack, level, by, seed) -> com.halcyon.dive.BangStickItem.loaded(stack) ? 1 : 0)));
         ArmRenderer.register(modBus);
+        GraftRenderer.register(modBus);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
@@ -113,7 +119,6 @@ public class HalcyonClient {
         modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get()));
         modBus.addListener(HalcyonClient::onShaders);
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("prompt"), PromptHud::draw));
-        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.AIR_LEVEL, Halcyon.id("sprint"), SprintBar::draw));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("annex_end"), Daylight::race));
         NeoForge.EVENT_BUS.addListener(DivingGear::onBefore);
         NeoForge.EVENT_BUS.addListener(DivingGear::onAfter);
@@ -137,7 +142,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(PromptHud::onMelee);
         NeoForge.EVENT_BUS.addListener(PromptHud::onScreen);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, PromptHud::onCamera);
-        NeoForge.EVENT_BUS.addListener(SprintBar::onTick);
+        NeoForge.EVENT_BUS.addListener(Panting::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, PromptHud::onKey);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, PromptHud::onMouse);
         NeoForge.EVENT_BUS.addListener(Senses::onTick);
@@ -213,8 +218,7 @@ public class HalcyonClient {
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(FLASHLIGHT));
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(RADIO));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.RADIO.get(), Halcyon.id("channel"), (stack, level, by, seed) -> RadioItem.on(stack) ? RadioItem.channel(stack) / 10f : 0)));
-        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.HOTBAR, Halcyon.id("radio"), RadioHud::draw));
-        NeoForge.EVENT_BUS.addListener(RadioHud::onTick);
+        NeoForge.EVENT_BUS.addListener(RadioKey::onTick);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.FLASHLIGHT.get(), Halcyon.id("lit"), (stack, level, by, seed) -> FlashlightItem.lit(stack) ? 1 : 0)));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             while (FLASHLIGHT.consumeClick()) PacketDistributor.sendToServer(new FlashlightPayload());

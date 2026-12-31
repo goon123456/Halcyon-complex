@@ -72,11 +72,17 @@ public final class ModBlocks {
     /** What the Frost leaves on a floor. */
     public static final DeferredBlock<Rime> RIME = block("rime", Rime::new, Properties.of().mapColor(MapColor.ICE).strength(.1f).sound(SoundType.GLASS).noCollission().replaceable().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
 
+    /** And what the Paunch does. */
+    public static final DeferredBlock<com.halcyon.deco.Puddle> PUDDLE = block("puddle", com.halcyon.deco.Puddle::new, Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(0.4f).sound(SoundType.SLIME_BLOCK).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Puddle.ACID) ? 5 : 0).pushReaction(PushReaction.DESTROY));
+
     /** What comes down in the hallways in a lockdown. Nobody carries one, so it has no item. */
     public static final DeferredBlock<com.halcyon.deco.Shutter> SHUTTER = BLOCKS.registerBlock("shutter", com.halcyon.deco.Shutter::new, metal().strength(-1, 3600000).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
             .lightLevel(s -> s.getValue(com.halcyon.deco.Shutter.HEAD) == com.halcyon.deco.Shutter.Head.LAMP ? 7 : 0));
     /** What the Cast leaves on one. */
     public static final DeferredBlock<com.halcyon.deco.Slag> SLAG = block("slag", com.halcyon.deco.Slag::new, Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.BASALT).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Slag.HOT) ? 11 : 0).pushReaction(PushReaction.DESTROY));
+
+    /** Something somebody wrote, see com.halcyon.lore. Its item is ModItems.NOTE. */
+    public static final DeferredBlock<com.halcyon.lore.NoteBlock> NOTE = BLOCKS.registerBlock("note", com.halcyon.lore.NoteBlock::new, Properties.of().mapColor(MapColor.WOOL).strength(0, 1200).sound(SoundType.WOOL).noCollission().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
 
     // ---- terminals that are only there to be looked at
     public static final DeferredBlock<Prop> LAB_MONITOR = prop("lab_monitor", metal().lightLevel(s -> 6), Shapes.or(box(.12, 0, .04, .86, .05, .8), box(.14, .05, .32, .86, .7, .92)));
@@ -177,6 +183,7 @@ public final class ModBlocks {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftPanelEntity>> LIFT = ENTITIES.register("lift_panel", () -> BlockEntityType.Builder.of(LiftPanelEntity::new, LIFT_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.repair.RepairEntity>> REPAIR = ENTITIES.register("repair_panel", () -> BlockEntityType.Builder.of(com.halcyon.repair.RepairEntity::new, REPAIR_PANEL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.lore.NoteEntity>> NOTES = ENTITIES.register("note", () -> BlockEntityType.Builder.of(com.halcyon.lore.NoteEntity::new, NOTE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FanEntity>> FAN = ENTITIES.register("fan", () -> BlockEntityType.Builder.of(FanEntity::new, VENT_FAN.get()).build(null));
 
     /** Every block has an item, and they all stand in one tab in the order above. */

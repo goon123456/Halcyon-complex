@@ -201,6 +201,7 @@ public final class Tasks {
                 say(player, "halcyon.task.tank");
             }
             case "reactor" -> {
+                if (com.halcyon.entity.Paunch.on(place.level(), at)) { sound(place, at, ModSounds.LAMP_TICK.get(), .4f); return; } // nothing on it answers with that sitting on it
                 if (place.finished()) { Ruin.overload(player, place); return; }
                 if (!take(player, ModItems.REACTOR_KEY.get())) { say(player, "halcyon.task.keys", count, all); sound(place, at, ModSounds.LAMP_TICK.get(), .5f); return; }
                 place.mark(done | 1 << count);

@@ -1,0 +1,65 @@
+# Every note hangs or lies on its floor and can be read there. One is taken into the hand, read, and pinned up again. 
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+effect give @s night_vision infinite 0 true
+hud off
+halcyon annex go note 0
+wait 300
+shot note_0_wall
+hud on
+click
+wait 30
+bag taken
+shot note_0_hand
+look 0 45
+wait 20
+shot note_0_hand_down
+halcyon annex go note 0
+wait 40
+click
+wait 20
+bag pinned
+shot note_0_again
+item replace entity @s weapon.offhand with halcyon:flashlight
+item replace entity @s weapon.mainhand with halcyon:note[halcyon:note="order"]
+look 0 0
+wait 30
+shot note_one_hand
+item replace entity @s weapon.offhand with air
+look 0 60
+wait 30
+shot note_order_hand
+item replace entity @s weapon.mainhand with halcyon:note[halcyon:note="lab_log"]
+wait 30
+shot note_lab_hand
+item replace entity @s weapon.mainhand with air
+hud off
+halcyon annex go note 1
+wait 170
+shot note_1
+halcyon annex go note 2
+wait 170
+shot note_2
+halcyon annex go note 3
+wait 170
+shot note_3
+halcyon annex go note 4
+wait 170
+shot note_4
+halcyon annex go note 5
+wait 170
+shot note_5
+click
+wait 20
+bag scratched
+halcyon annex go note 6
+wait 170
+shot note_6
+halcyon annex go note 7
+wait 170
+shot note_7
+halcyon annex test 6
+wait 100
+quit

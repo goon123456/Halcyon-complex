@@ -109,6 +109,17 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Frost::new, MobCategory.MONSTER)
                     .sized(0.95f, 2.1f).eyeHeight(1.95f).clientTrackingRange(8).updateInterval(1).build("frost"));
 
+    /** The boss of the Core, those it brings up, and what it brings up. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Paunch>> PAUNCH = ENTITIES.register("paunch",
+            () -> EntityType.Builder.of(com.halcyon.entity.Paunch::new, MobCategory.MONSTER)
+                    .sized(4.4f, 6.2f).eyeHeight(3.8f).fireImmune().clientTrackingRange(8).updateInterval(1).build("paunch"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Cud>> CUD = ENTITIES.register("cud",
+            () -> EntityType.Builder.of(com.halcyon.entity.Cud::new, MobCategory.MONSTER)
+                    .sized(0.95f, 1.15f).eyeHeight(0.62f).clientTrackingRange(8).updateInterval(1).build("cud"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Gob>> GOB = ENTITIES.register("gob",
+            () -> EntityType.Builder.<com.halcyon.entity.Gob>of(com.halcyon.entity.Gob::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).noSummon().fireImmune().clientTrackingRange(6).updateInterval(20).build("gob"));
+
     /** Its arms reach further than this, and fold when it goes through a doorway. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Fathom>> FATHOM = ENTITIES.register("fathom",
             () -> EntityType.Builder.of(com.halcyon.entity.Fathom::new, MobCategory.MONSTER)
@@ -116,6 +127,7 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Clinger>> CLINGER = ENTITIES.register("clinger",
             () -> EntityType.Builder.of(com.halcyon.entity.Clinger::new, MobCategory.MONSTER)
                     .sized(0.5f, 0.4f).eyeHeight(0.2f).clientTrackingRange(6).updateInterval(1).build("clinger"));
+
     /** The boss of the Foundry. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Cast>> CAST = ENTITIES.register("cast",
             () -> EntityType.Builder.of(com.halcyon.entity.Cast::new, MobCategory.MONSTER)
@@ -149,6 +161,10 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<Flare>> FLARE = ENTITIES.register("flare",
             () -> EntityType.Builder.<Flare>of(Flare::new, MobCategory.MISC)
                     .sized(0.2f, 0.14f).fireImmune().clientTrackingRange(6).updateInterval(5).build("flare"));
+    /** What somebody with the Brood Mother's pouch throws. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Foundling>> FOUNDLING = ENTITIES.register("foundling",
+            () -> EntityType.Builder.<com.halcyon.entity.Foundling>of(com.halcyon.entity.Foundling::new, MobCategory.MISC)
+                    .sized(0.4f, 0.3f).noSummon().clientTrackingRange(6).updateInterval(2).build("foundling"));
     /** Low and wide. Its legs reach a good way past this, and through walls. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Weaver>> WEAVER = ENTITIES.register("weaver",
             () -> EntityType.Builder.of(com.halcyon.entity.Weaver::new, MobCategory.MONSTER)

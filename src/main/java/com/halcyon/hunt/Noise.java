@@ -55,6 +55,7 @@ public final class Noise {
             double d = s.position().distanceTo(pos);
             if (d <= radius) s.hear(pos, (float) (1 - d / radius), source);
         }
+        for (com.halcyon.entity.Paunch p : level.getEntitiesOfClass(com.halcyon.entity.Paunch.class, AABB.ofSize(pos, 40, 40, 40))) p.hear(pos, radius, source);
         if (radius >= 64) for (VentRat rat : level.getEntitiesOfClass(VentRat.class, AABB.ofSize(pos, 52, 52, 52))) rat.hear(pos, radius);
         echoes(level, pos, radius, source);
     }
@@ -107,6 +108,7 @@ public final class Noise {
         else if (what.is(GameEvent.BLOCK_DESTROY) || what.is(GameEvent.BLOCK_PLACE)) radius = 16;
         else if (what.is(GameEvent.BLOCK_OPEN) || what.is(GameEvent.CONTAINER_OPEN)) radius = 10;
         else if (what.is(GameEvent.PROJECTILE_SHOOT) || what.is(GameEvent.EAT)) radius = player.isCrouching() && what.is(GameEvent.PROJECTILE_SHOOT) ? 0 : 9;
+        if (what.is(GameEvent.STEP) || what.is(GameEvent.HIT_GROUND)) radius = com.halcyon.graft.Grafts.step(player, radius);
         if (radius > 0) emit(level, event.getEventPosition(), radius, player);
     }
 
