@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_plunger.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_plunger",
+    "particle": "halcyon:block/machine_plunger"
+  },
+  "render_type": "minecraft:cutout"
+}

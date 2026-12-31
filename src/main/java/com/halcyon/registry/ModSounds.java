@@ -489,6 +489,23 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_SEES = register("proctor.sees");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_HURT = register("proctor.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_DEATH = register("proctor.death");
+    // the puzzles as big as a room
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_SPARK = register("puzzle.spark");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_REEL = register("puzzle.reel");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_PLUG = register("puzzle.plug");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_POWER = register("puzzle.power");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_SHORT = register("puzzle.short");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_BELT = register("puzzle.belt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_CRANK = register("puzzle.crank");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_PRESS = register("puzzle.press");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_FIT = register("puzzle.fit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_SCAN = register("puzzle.scan");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_GRIND = register("puzzle.grind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_WAKE = register("puzzle.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_VOICE = register("puzzle.voice");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_MOAN = register("puzzle.moan");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_SCREAM = register("puzzle.scream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PUZZLE_AMEN = register("puzzle.amen");
     public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_GAS = register("trial.gas");
     public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_NEEDLE = register("trial.needle");
     public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_DRAG = register("trial.drag");

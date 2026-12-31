@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/cable_socket"
+    },
+    "facing=east": {
+      "model": "halcyon:block/cable_socket",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/cable_socket",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/cable_socket",
+      "y": 270
+    }
+  }
+}

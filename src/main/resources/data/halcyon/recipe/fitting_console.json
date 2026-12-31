@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RLR",
+    "PTP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "halcyon:annex_plating"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "T": {
+      "item": "halcyon:control_console"
+    }
+  },
+  "result": {
+    "id": "halcyon:fitting_console",
+    "count": 1
+  }
+}

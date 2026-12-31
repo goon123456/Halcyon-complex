@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/choir_head.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/choir_head",
+    "particle": "halcyon:block/choir_head"
+  },
+  "render_type": "minecraft:cutout"
+}

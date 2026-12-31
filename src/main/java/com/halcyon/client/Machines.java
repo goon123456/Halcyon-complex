@@ -61,8 +61,9 @@ import org.joml.Vector3f;
 final class Machines implements BlockEntityRenderer<RepairEntity> {
     private static final int WATER = 0x45D9B8, BONE = 0xD8D2B8, RED = 0xFF3A22, AMBER = 0xFFB030, GREEN = 0x58FF9A;
     private static final String[] PIECES = {"pipes", "pressure", "breakers", "signal", "pipe_i", "pipe_i_w", "pipe_l", "pipe_l_w", "pipe_t", "pipe_t_w", "pipe_x", "pipe_x_w",
-            "pipe_i_rust", "pipe_i_rust_w", "pipe_l_rust", "pipe_l_rust_w", "pipe_t_rust", "pipe_t_rust_w", "pipe_x_rust", "pipe_x_rust_w", "wheel", "needle", "breaker", "breaker_t", "main", "main_t", "knob", "plate", "lamp", "lamp_g", "donor", "heart", "spike", "jar"}; // the last four are for Donors
-    private static final RenderType LIGHT = RenderType.entityTranslucentEmissive(ResourceLocation.withDefaultNamespace("textures/misc/white.png")), HALO = RenderType.entityTranslucentEmissive(Halcyon.id("textures/entity/machine_glow.png"));
+            "pipe_i_rust", "pipe_i_rust_w", "pipe_l_rust", "pipe_l_rust_w", "pipe_t_rust", "pipe_t_rust_w", "pipe_x_rust", "pipe_x_rust_w", "wheel", "needle", "breaker", "breaker_t", "main", "main_t", "knob", "plate", "lamp", "lamp_g", "donor", "heart", "spike", "jar", // these four are for Donors, and the rest for Puzzles
+            "head_0", "head_1", "head_2", "head_open", "head_shut", "trunk", "core_0", "core_1", "core_2", "arms_0", "arms_1", "arms_2", "ram", "slat", "lever", "crank", "plunger", "plug", "grate"};
+    static final RenderType LIGHT = RenderType.entityTranslucentEmissive(ResourceLocation.withDefaultNamespace("textures/misc/white.png")), HALO = RenderType.entityTranslucentEmissive(Halcyon.id("textures/entity/machine_glow.png"));
     private static final float WHEEL_U = .36f, WHEEL_V = -.05f, GAUGE_U = -.42f, GAUGE_V = -.05f, SHADE = .85f;
 
     /** What moves in one of them, only here. */
@@ -509,7 +510,7 @@ final class Machines implements BlockEntityRenderer<RepairEntity> {
             pose.popPose();
         }
 
-        private void quads(String name, float r, float g, float b, int light) { quads(Sheets.cutoutBlockSheet(), name, r, g, b, light); }
+        void quads(String name, float r, float g, float b, int light) { quads(Sheets.cutoutBlockSheet(), name, r, g, b, light); }
 
         /** One of glass. */
         void see(String name, int light) { quads(Sheets.translucentCullBlockSheet(), name, 1, 1, 1, light); }

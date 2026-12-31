@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/fitting_crank.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/fitting_crank",
+    "particle": "halcyon:block/fitting_crank"
+  },
+  "render_type": "minecraft:cutout"
+}

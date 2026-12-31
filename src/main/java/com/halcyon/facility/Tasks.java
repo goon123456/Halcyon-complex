@@ -119,6 +119,27 @@ public final class Tasks {
         };
     }
 
+    /** The kinds that are a whole room, see com.halcyon.puzzle. */
+    static final java.util.Set<String> PUZZLES = java.util.Set.of("cable", "fitting", "choir");
+
+    /** And for one of those. */
+    @javax.annotation.Nullable
+    public static com.halcyon.puzzle.PuzzleEntity.Owner puzzle(ServerLevel level, BlockPos at) {
+        Annex.Place here = Annex.place(level, at);
+        Furnishing.Task task = here == null ? null : here.plan().things.tasks.get(here.plan(at).asLong());
+        if (task == null || !PUZZLES.contains(task.kind())) return null;
+        Annex.Place place = new Annex.Place(level, here.id(), here.epoch(), task.floor());
+        return new com.halcyon.puzzle.PuzzleEntity.Owner() {
+            @Override public boolean live() { return !Theme.of(task.floor()).wired || place.powered(); }
+            @Override public boolean finished() { return place.finished() || (place.done() >> task.bit() & 1) != 0; }
+            @Override public void done(ServerPlayer player) {
+                com.halcyon.Halcyon.LOGGER.info("CHECK task {} {} on floor {} done", task.kind(), task.bit(), task.floor());
+                place.mark(place.done() | 1 << task.bit());
+                if (place.finished()) finish(place, at);
+            }
+        };
+    }
+
     /** A room that offers a place for one. */
     static Function<RandomSource, Canvas> with(String kind, Function<RandomSource, Canvas> painter) {
         return r -> {
@@ -187,7 +208,7 @@ public final class Tasks {
         if (place == null) return;
         Underground plan = place.plan();
         Furnishing.Task task = plan.things.tasks.get(place.plan(event.getPos()).asLong());
-        if (task == null || game(task.kind()) != null || task.kind().equals(VEIN)) return; // machines are worked by their parts, see machine()
+        if (task == null || game(task.kind()) != null || task.kind().equals(VEIN) || PUZZLES.contains(task.kind())) return; // machines are worked by their parts, see machine()
         place = new Annex.Place(level, place.id(), place.epoch(), task.floor());
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);

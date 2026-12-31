@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/fitting_belt.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/fitting_belt",
+    "particle": "halcyon:block/fitting_belt"
+  },
+  "render_type": "minecraft:cutout"
+}

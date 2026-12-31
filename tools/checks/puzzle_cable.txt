@@ -1,0 +1,48 @@
+# The live cable of floor 2: hanging, shorted on a burnt post, taken round all the good ones, and in its socket. Look for "solved by" in the log.
+wait 40
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode survival @s
+effect give @s minecraft:night_vision 900 0 true
+halcyon annex go cable_room 0
+wait 100
+halcyon annex power
+wait 100
+halcyon puzzle at 0 0 17 9 .6 6
+wait 20
+shot pc_idle
+halcyon puzzle at .5 0 2.6 0 .7 0
+wait 20
+shot pc_reel
+halcyon puzzle auto wrong
+until SHORTED 400
+shot pc_short
+halcyon puzzle auto off
+wait 30
+shot pc_after
+effect give @s minecraft:instant_health 1 5 true
+wait 40
+halcyon puzzle auto right
+wait 60
+shot pc_drag1
+wait 60
+shot pc_drag2
+view back
+wait 20
+shot pc_back
+view front
+wait 20
+shot pc_front
+view first
+wait 40
+shot pc_drag3
+wait 200
+halcyon puzzle at 11.6 0 4 14 1.1 -.5
+wait 20
+shot pc_done
+halcyon puzzle at 0 0 17 9 .6 6
+wait 20
+shot pc_all
+halcyon puzzle rooms 40
+wait 40
+quit
