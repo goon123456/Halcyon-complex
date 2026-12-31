@@ -131,7 +131,7 @@ public final class Parting {
         return Vec3.atBottomCenterOf(middle).add(left.scale(at.x)).add(0, at.y, 0).add(ahead.scale(at.z));
     }
 
-    private static Vec3 local(BlockPos middle, Direction facing, Vec3 at) {
+    static Vec3 local(BlockPos middle, Direction facing, Vec3 at) {
         Vec3 d = at.subtract(Vec3.atBottomCenterOf(middle));
         return new Vec3(d.dot(Vec3.atLowerCornerOf(facing.getCounterClockWise().getNormal())), d.y, d.dot(Vec3.atLowerCornerOf(facing.getNormal())));
     }
@@ -223,7 +223,7 @@ public final class Parting {
      */
     @Nullable
     static Parting begin(Lift car, @Nullable ResourceKey<DamageType> kills, boolean timer, boolean chase) {
-        if (!car.loaded() || car.door() == null) return null;
+        if (!car.loaded() || car.door() == null || !timer && (car.door().moving() || !car.door().opening())) return null; // nobody looks at each other through shut doors
         Kind forced = next;
         String forcedLimb = nextLimb;
         next = null;

@@ -47,6 +47,10 @@ public abstract class CameraMixin {
             setRotation(yaw, pitch, roll);
             setPosition(at);
         });
+        if (!detached) com.halcyon.client.BoardingView.camera(entity, partial, (Camera) (Object) this, (at, yaw, pitch, roll) -> {
+            setRotation(yaw, pitch, roll);
+            setPosition(at);
+        });
         if (!detached) com.halcyon.client.PartingView.camera(entity, partial, (Camera) (Object) this, (at, yaw, pitch, roll) -> {
             setRotation(yaw, pitch, roll);
             setPosition(at);

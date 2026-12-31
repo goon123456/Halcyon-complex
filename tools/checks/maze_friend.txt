@@ -1,11 +1,13 @@
 # Two in the maze: the elevator waits for the one who is still out there. Once the hunter is at its doors it shuts them, and whoever is still alive is in it all the same.
+gamemode creative @s
+difficulty peaceful
 wait 60
-gamemode creative
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
 hud off
 halcyon lift
 wait 40
+difficulty normal
 halcyon annex go halls 3
 wait 260
 friend 1 0

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Two people on a real server at the doors of the lift: Ada in the car, Ben outside, and Ada presses the button. The doors take his arm; he leaves the game
+# Two people on a real server at the doors of the lift: both are walked in by its button. Then Ada in the car, Ben outside, and Ada presses the button. The doors take his arm; he leaves the game
 # in the middle of it and has to have it back when he returns. Then the reactor goes with Ada in the car and Ben in the hallway: he dies there, she comes up.
 # Linux only, about four minutes, 12 GB. Needs Xvfb, xdotool and imagemagick. Usage: sh tools/checks/part.sh. Pictures go to run-down/out.
 cd "$(dirname "$0")/../.." || exit 1
@@ -37,13 +37,21 @@ enter Ada; enter Ben; ben=$last
 for c in "gamerule sendCommandFeedback true" "gamerule doMobSpawning false" "gamerule doDaylightCycle false" "gamerule doImmediateRespawn true" "time set 13000" "fill -8 199 -6 8 199 24 halcyon:annex_concrete" "tp Ada 0.5 200 0.5 0 0" "tp Ben 2.5 200 0.5 0 0"; do tell "$c"; done
 sleep 8
 tell "execute as Ada at @s run halcyon lift"; sleep 4
-tell "tp Ada 0.5 200 17.5 -140 2"; tell "tp Ben 0.5 200 8.5 0 2"
+tell "tp Ada 2.9 200 11.3 -14 3"; tell "tp Ben 0.5 200 8.5 0 2"
 focus() { DISPLAY=$(disp $1) xdotool search --onlyvisible --name Minecraft windowfocus; }
 use() { DISPLAY=$(disp $1) xdotool mousedown 3; sleep 0.15; DISPLAY=$(disp $1) xdotool mouseup 3; }
 shot() { import -display $(disp $1) -window root "$work/out/$2.png"; }
 both() { for i in $(seq $2); do shot Ada $1_$(printf %02d $i)_ada; shot Ben $1_$(printf %02d $i)_ben; sleep 0.4; done; }
 state() { tell "say $1"; for w in Ada Ben; do tell "data get entity $w Pos"; tell "data get entity $w Health"; tell "data get entity $w neoforge:attachments"; done; sleep 1; }
 focus Ada; focus Ben; sleep 4
+use Ada # the doors are shut: the button opens them and she steps in, and he after her
+both board 5; sleep 4
+state ada_in
+tell "tp Ben 2.9 200 11.3 -14 3"; sleep 2
+use Ben
+both after 4; sleep 4
+state ben_in
+tell "tp Ada 0.5 200 17.5 -140 2"; tell "tp Ben 0.5 200 8.5 0 2"; sleep 3
 state before
 tell "halcyon lift part arm"; sleep 1
 use Ada
@@ -61,5 +69,5 @@ sleep 14
 state over
 shot Ada over_ada; shot Ben over_ben
 tell stop; sleep 4
-sed -n '/\] before$/,$p' "$work/server.log" | grep -E '\[Server\]|entity data|PARTING|Lift 0|ERROR|Exception|died|left behind|No entity' | sed 's/.*INFO\] *//' | cut -c1-330
+sed -n '/\] before$/,$p' "$work/server.log" | grep -E '\[Server\]|entity data|PARTING|BOARDING|Lift 0|ERROR|Exception|died|left behind|No entity' | sed 's/.*INFO\] *//' | cut -c1-330
 grep -hE '(WARN|ERROR)\].*halcyon|Exception' "$work"/*/game.log "$work/server.log" | grep -v "Error loading class\|ShaderInstance" | sort | uniq -c | head
