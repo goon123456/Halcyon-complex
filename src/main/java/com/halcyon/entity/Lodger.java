@@ -105,7 +105,7 @@ public class Lodger extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 200).add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.KNOCKBACK_RESISTANCE, 1);
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 260).add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.KNOCKBACK_RESISTANCE, 1);
     }
 
     // ------------------------------------------------------------------ out of the locker

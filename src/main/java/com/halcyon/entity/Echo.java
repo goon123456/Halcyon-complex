@@ -56,7 +56,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * It never knows where someone is, only where it last heard them. Where there is room overhead it takes people up
  * and lets go. A shot beside its ears is more than it can bear.
  */
-public class Echo extends Monster {
+public class Echo extends Prowler {
     public enum State { ROOST, DROP, ROAM, LISTEN, SEARCH, DEAF, CHASE, SCREECH, RAKE, SWOOP, CARRY }
 
     /** Where a bullet lands. */
@@ -119,7 +119,7 @@ public class Echo extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 215).add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.ATTACK_DAMAGE, 7)
+                .add(Attributes.MAX_HEALTH, 280).add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.ATTACK_DAMAGE, 7)
                 .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 0.6)
                 .add(Attributes.SAFE_FALL_DISTANCE, 512);
     }
