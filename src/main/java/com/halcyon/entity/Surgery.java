@@ -126,19 +126,21 @@ public class Surgery extends Bound {
         Level level = event.getLevel();
         BlockState state = level.getBlockState(event.getPos());
         Player player = event.getEntity();
-        if (!table(state) || player.isSpectator() || player.isShiftKeyDown() || player.isPassenger()) return;
+        if (!table(state) || player.isSpectator() || player.isPassenger()) return;
         BlockPos at = state.getBlock() instanceof Big big ? big.origin(state, event.getPos()) : event.getPos();
         Direction head = state.hasProperty(Big.FACING) ? state.getValue(Big.FACING) : Direction.NORTH;
         double top = Math.max(0.3, state.getShape(level, event.getPos()).max(Direction.Axis.Y));
         Vec3 middle = Vec3.atBottomCenterOf(at).add(-0.5 * head.getStepX(), top, -0.5 * head.getStepZ());
         Surgery there = level.getEntitiesOfClass(Surgery.class, new net.minecraft.world.phys.AABB(middle, middle).inflate(0.8), s -> s.occupant() != null).stream().findFirst().orElse(null);
+        if (player.isShiftKeyDown() && (there == null || !there.wound())) return;
         Fallen held = Down.held(player);
         if (there == null && !Clutch.has(player) && held == null) return;
         if (there == null && !level.getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(middle, middle).inflate(0.6), Player::isPassenger).isEmpty()) return; // the Surgeon has somebody on it
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
         if (event.getHand() != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer who)) return;
-        if (there != null) there.takeUp(who);
+        if (there != null && who.isShiftKeyDown()) there.lift(who);
+        else if (there != null) there.takeUp(who);
         else if (held != null) {
             if (tray(level, at)) held.operate(middle, head.getOpposite().toYRot(), Kind.TABLE, null);
             else level.playSound(null, at, ModSounds.GORE_DROP.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1); // nothing here to do it with

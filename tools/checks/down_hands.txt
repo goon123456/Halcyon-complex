@@ -58,6 +58,16 @@ click
 wait 15
 log
 shot fd_laid
+key sneak on
+wait 5
+click
+wait 5
+key sneak off
+wait 5
+log
+click
+wait 15
+log
 operate right
 use 4
 until HANDS_OPEN 60
