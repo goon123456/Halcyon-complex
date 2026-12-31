@@ -47,6 +47,9 @@ public class Scar extends Entity {
     private static final EntityDataAccessor<Boolean> ALONG_X = SynchedEntityData.defineId(Scar.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> SHUT = SynchedEntityData.defineId(Scar.class, EntityDataSerializers.FLOAT);
 
+    /** Those that are in the way right now, on the server. */
+    private static final java.util.Set<Scar> CLOSED = new java.util.concurrent.CopyOnWriteArraySet<>();
+
     private float health = HEALTH, pulled;
     private int left = 1200, still;
     private boolean opening, was;
@@ -150,6 +153,7 @@ public class Scar extends Entity {
             return;
         }
         float shut = shut();
+        if (shut >= SOLID) CLOSED.add(this); else CLOSED.remove(this);
         if (--left <= 0) opening = true;
         if (opening) {
             if (!was) sound(ModSounds.ALIVE_CLOSE.get(), 1.2f, 0.9f);
@@ -171,12 +175,12 @@ public class Scar extends Entity {
         if (tickCount % 10 == 0 && next >= SOLID) push(level);
     }
 
-    /** What is after somebody, and comes up against it, tears it open. */
+    /** What is after somebody, or on its way to what it heard, tears it open. */
     private void push(ServerLevel level) {
-        for (Mob mob : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(0.7), m -> m.isAlive() && m.getTarget() != null)) {
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(0.7), m -> m.isAlive() && (m.getTarget() != null || m.getNavigation().isInProgress()))) {
             Vec3 at = new Vec3(alongX() ? getX() : mob.getX(), mob.getY() + mob.getBbHeight() * 0.6, alongX() ? mob.getZ() : getZ());
             bleed(level, at, at.subtract(mob.getEyePosition()).normalize(), 5);
-            lose(level, 4.5f, null);
+            lose(level, 6, null);
         }
     }
 
@@ -235,6 +239,18 @@ public class Scar extends Entity {
 
     private void sound(SoundEvent sound, float volume, float pitch) {
         level().playSound(null, getX(), getY() + 1.6, getZ(), sound, SoundSource.BLOCKS, volume, pitch * (0.94f + random.nextFloat() * 0.12f));
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
+        CLOSED.remove(this);
+    }
+
+    /** Whether one of them hides these two from each other. */
+    public static boolean between(Entity a, Entity b) {
+        for (Scar scar : CLOSED) if (scar.level() == a.level() && scar.getBoundingBox().clip(a.getEyePosition(), b.getEyePosition()).isPresent()) return true;
+        return false;
     }
 
     /** Whether something of it is where the middle of a hallway is. */

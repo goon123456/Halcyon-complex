@@ -1,0 +1,23 @@
+# Something that is after a player tears through a healed hallway. The log must say "hallway torn open".
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+halcyon annex go halls 24
+wait 120
+halcyon annex heal 60
+wait 60
+effect give @s minecraft:resistance 60 4 true
+gamemode survival @s
+execute as @e[type=halcyon:scar,limit=1,sort=nearest] at @s run summon halcyon:inkhound ~-3 ~ ~
+execute as @e[type=halcyon:scar,limit=1,sort=nearest] at @s run tp @p ~4 ~ ~ 90 0
+wait 10
+execute as @p at @s run tp @s ~-2 ~ ~ 90 0
+wait 5
+key use on
+wait 14
+key use off
+track 10
+wait 200
+shot ax_1
+track 0
+quit
