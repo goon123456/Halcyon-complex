@@ -124,7 +124,7 @@ public final class Lights {
     }
 
     private static boolean glowing(BlockState state) {
-        return state.getBlock() instanceof Terminal || state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get()) || shutter(state) || state.is(ModBlocks.KLAXON.get()) && state.getValue(com.halcyon.deco.Klaxon.LIT) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED);
+        return state.getBlock() instanceof Terminal || state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get()) || shutter(state) || state.is(ModBlocks.KLAXON.get()) && state.getValue(com.halcyon.deco.Klaxon.LIT) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED) && !state.getValue(Lamp.DEAD);
     }
 
     /** The red lamp over one that has come down. */

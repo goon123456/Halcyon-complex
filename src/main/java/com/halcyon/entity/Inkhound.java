@@ -181,7 +181,7 @@ public class Inkhound extends Prowler {
     }
 
     private boolean prey(@Nullable LivingEntity e) {
-        return e instanceof Player p && p.isAlive() && !Infection.immune(p) && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
+        return e instanceof Player p && p.isAlive() && !Infection.spared(p) && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Nullable
@@ -457,6 +457,12 @@ public class Inkhound extends Prowler {
                     held = Math.max(0, held - 1);
                     playSound(ModSounds.BITE.get(), 1.6f, 0.8f + random.nextFloat() * 0.2f);
                     wound(target, 3.5f, 0.05f);
+                    if (com.halcyon.hunt.Down.is(target)) { // as good as dead, and there is another one
+                        release();
+                        setTarget(null);
+                        enter(State.ROAM);
+                        return;
+                    }
                     if (!target.isAlive()) {
                         release();
                         if ((ending = Ending.begin(Ending.Kind.MAUL, Inkhound.this, target)) != null) setTarget(null);

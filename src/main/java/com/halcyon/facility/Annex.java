@@ -44,6 +44,19 @@ public final class Annex extends SavedData {
 
     private final Map<String, int[]> fuses = new HashMap<>(); // by lift and layout, how many each floor has
 
+    /** Drops what was kept about layouts that no lift leads to any more. */
+    public static void prune(MinecraftServer server, java.util.function.IntUnaryOperator epochOf) {
+        Annex annex = get(server);
+        if (annex.fuses.keySet().removeIf(key -> {
+            String[] parts = key.split("/");
+            try {
+                return parts.length == 2 && Integer.parseInt(parts[1]) < epochOf.applyAsInt(Integer.parseInt(parts[0]));
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        })) annex.setDirty();
+    }
+
     static Annex get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Annex::new, Annex::load), "halcyon_annex");
     }
@@ -98,7 +111,7 @@ public final class Annex extends SavedData {
             annex.fuses.put("t" + key(), all);
             annex.setDirty();
         }
-        @Override public boolean powered() { return Zone.super.powered() && !Lockdown.dark(this); }
+        @Override public boolean powered() { return Zone.super.powered() && !Lockdown.dark(this) && !Ruin.dark(this); }
         boolean finished() { return Theme.of(floor).mode == Theme.Mode.NONE || done() == plan().things.goal(floor); }
         /** From the plan to the world, and back. A place in the plan may be on any floor, and is then in that floor's dimension. */
         BlockPos real(BlockPos at) { return at.offset(Underground.middleX(id), Underground.LEVEL - Underground.HEIGHTS[floor], Underground.middleZ(epoch)); }
@@ -114,6 +127,15 @@ public final class Annex extends SavedData {
         @Override public List<BlockPos> lamps(ChunkPos chunk) {
             long key = Furnishing.chunk(chunk.getMiddleBlockPosition(0).offset(-Underground.middleX(id), 0, -Underground.middleZ(epoch)));
             return plan().things.lamps.get(floor).getOrDefault(key, List.of()).stream().map(this::real).toList();
+        }
+
+        /** Every lamp there is, or those of one chunk: also the ones that have a battery, and the alarms. */
+        List<BlockPos> everyLamp(@Nullable ChunkPos chunk) {
+            List<BlockPos> all = new ArrayList<>(chunk == null ? lamps() : lamps(chunk));
+            java.util.Map<Long, List<BlockPos>> others = plan().things.others.get(floor);
+            if (chunk == null) others.values().forEach(l -> l.forEach(at -> all.add(real(at))));
+            else others.getOrDefault(Furnishing.chunk(chunk.getMiddleBlockPosition(0).offset(-Underground.middleX(id), 0, -Underground.middleZ(epoch))), List.of()).forEach(at -> all.add(real(at)));
+            return all;
         }
 
         @Override public int atOnce() { return Theme.of(floor).atOnce; }
@@ -169,7 +191,7 @@ public final class Annex extends SavedData {
     /** What is missing to open a door, or null if nothing is. */
     @Nullable
     public static Component locked(Player player, SlidingDoorEntity door) {
-        if (Lockdown.dark(place(door.getLevel(), door.getBlockPos()))) return Component.empty(); // it only beeps
+        if (place(door.getLevel(), door.getBlockPos()) instanceof Place place && (Lockdown.dark(place) || Ruin.dark(place))) return Component.empty(); // it only beeps
         if (!powered(door.getLevel(), door.getBlockPos())) return Component.translatable(Lift.below(door.getLevel()) ? "halcyon.terminal.dead" : "halcyon.terminal.dead_site");
         for (String needs : door.needs().split("\\+")) {
             if (needs.equals("power")) continue;
@@ -190,6 +212,7 @@ public final class Annex extends SavedData {
     public static boolean fuse(Player player, BlockPos pos) {
         Zone zone = zone(player.level(), pos);
         if (zone == null) return false;
+        if (zone instanceof Place place && Ruin.dark(place)) return true; // no fuse helps any more
         if (zone instanceof Place place && Lockdown.reset(place, pos)) return true; // it only tripped
         if (zone instanceof Place place && Theme.of(place.floor).mode == Theme.Mode.ORDER && zone.powered() && !place.finished()) { // it knows what order the pumps want
             return true;
@@ -228,7 +251,7 @@ public final class Annex extends SavedData {
             place.mark(place.plan().things.goal(place.floor));
             return true;
         }
-        if (zone == null || zone.powered()) return false;
+        if (zone == null || zone.powered() || zone instanceof Place dead && Ruin.dark(dead)) return false;
         zone.give(zone.needed());
         start(zone, player.blockPosition());
         return true;
@@ -271,6 +294,7 @@ public final class Annex extends SavedData {
                     away(level, at);
                     continue;
                 }
+                if (wave.zone instanceof Place place && Ruin.dark(place)) return true;
                 Lamp.revive(level, at);
                 if (wave.next[0] % 5 == 0) level.playSound(null, at, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 0.7f, 0.8f + level.random.nextFloat() * 0.3f);
             }
@@ -289,6 +313,7 @@ public final class Annex extends SavedData {
             }
             Zone any = zone(fresh.level, fresh.chunk.getMiddleBlockPosition(Lift.below(fresh.level) ? Underground.LEVEL : Site.ANY));
             if (any instanceof Site && any.powered()) any.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
+            else if (any instanceof Place place && Ruin.dark(place)) place.everyLamp(fresh.chunk).forEach(at -> Lamp.kill(fresh.level, at));
             else if (any instanceof Place place && place.powered()) place.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
             else if (any instanceof Place place && Lockdown.dark(place)) place.lamps(fresh.chunk).forEach(at -> Lamp.kill(fresh.level, at));
         }

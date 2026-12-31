@@ -66,12 +66,17 @@ public abstract class Bound extends Entity {
         if (passenger instanceof Player p) p.setForcedPose(null);
     }
 
-    /** They are free. Somewhere that they can stand. */
-    protected void letGo() {
-        Player p = occupant();
+    /** Out of it, for something else to take them. */
+    protected void letOff() {
         lettingGo = true;
         ejectPassengers();
         lettingGo = false;
+    }
+
+    /** They are free. Somewhere that they can stand. */
+    protected void letGo() {
+        Player p = occupant();
+        letOff();
         if (p == null || level().isClientSide || !p.isAlive()) return;
         for (double[] to : new double[][] {{0, 0, 0}, {0.95, 0, 0}, {-0.95, 0, 0}, {0, 0, 1.5}, {0, 0, -1.5}}) for (double down : new double[] {0, -0.5, -0.9, -1}) {
             if (lying() && !(this instanceof Cocoon) && to[0] == 0 && to[2] == 0) continue;
@@ -100,6 +105,14 @@ public abstract class Bound extends Entity {
         return false;
     }
 
+    private int crouches;
+
+    /** Whether whoever is down has let go. The game forgets that they crouch once a tick, and hears of it again a little later. */
+    protected boolean givesUp(Player p) {
+        if (p.isShiftKeyDown()) crouches = 6;
+        return --crouches > 0 && tickCount > 40;
+    }
+
     /** Called when whoever is in it leaves the game. */
     protected void left(Player p) {
         letGo();
@@ -107,7 +120,7 @@ public abstract class Bound extends Entity {
     }
 
     public static void onMount(EntityMountEvent event) {
-        if (event.isDismounting() && event.getEntityBeingMounted() instanceof Bound b && !b.level().isClientSide && !b.lettingGo && !b.isRemoved() && b.holds()
+        if (event.isDismounting() && event.getEntityBeingMounted() instanceof Bound b && !b.level().isClientSide && !b.lettingGo && !com.halcyon.lift.Seat.moving && !b.isRemoved() && b.holds()
                 && event.getEntityMounting() instanceof LivingEntity e && e.isAlive() && !e.isRemoved()) event.setCanceled(true);
     }
 
@@ -120,7 +133,7 @@ public abstract class Bound extends Entity {
     public static void onHurt(LivingIncomingDamageEvent event) {
         Surgery.knock(event.getEntity());
         Bound b = of(event.getEntity());
-        if (b == null || !b.lying() || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || event.getSource() instanceof InnerHarm) return;
+        if (b == null || !b.lying() || b instanceof Fallen || com.halcyon.hunt.Down.is(event.getEntity()) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || event.getSource() instanceof InnerHarm) return;
         if (event.getSource().is(DamageTypes.IN_WALL) || b.holds()) event.setCanceled(true);
     }
 

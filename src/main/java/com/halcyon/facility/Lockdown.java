@@ -151,7 +151,7 @@ public final class Lockdown {
     public static int lamps(ServerPlayer player) {
         Annex.Place place = Annex.place(player.level(), player.blockPosition());
         if (place == null) return 0;
-        List<BlockPos> near = place.lamps().stream().filter(at -> at.closerThan(player.blockPosition(), 60) && place.level().isLoaded(at)).toList();
+        List<BlockPos> near = (Ruin.dark(place) ? place.everyLamp(null) : place.lamps()).stream().filter(at -> at.closerThan(player.blockPosition(), 60) && place.level().isLoaded(at)).toList();
         Halcyon.LOGGER.info("CHECK lamps near: {} of {} dead, power {}", near.stream().filter(at -> place.level().getBlockState(at).getValue(Lamp.DEAD)).count(), near.size(), place.powered());
         return near.size();
     }

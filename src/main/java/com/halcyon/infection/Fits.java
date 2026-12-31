@@ -134,7 +134,7 @@ public final class Fits {
             return;
         }
         float level = Infection.get(player);
-        if (level <= 0 || Infection.immune(player)) {
+        if (level <= 0 || Infection.spared(player)) {
             COURSES.remove(player);
             return;
         }

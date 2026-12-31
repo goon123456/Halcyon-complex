@@ -189,7 +189,7 @@ public final class Tasks {
         int all = Furnishing.TASKS[task.floor()], done = place.done(), count = Integer.bitCount(done);
         com.halcyon.Halcyon.LOGGER.info("CHECK task {} {} on floor {} used, done before: {}", task.kind(), task.bit(), task.floor(), Integer.toBinaryString(done));
         if (wired(task.kind()) && !place.powered()) {
-            if (!Lockdown.dark(place)) say(player, "halcyon.terminal.dead");
+            if (!Lockdown.dark(place) && !Ruin.dark(place)) say(player, "halcyon.terminal.dead");
             sound(place, at, ModSounds.LAMP_TICK.get(), .5f);
             return;
         }
