@@ -1,8 +1,8 @@
 # A lockdown in a hallway of the Gardens: the lamps go out, the shutters come down, one is forced, something is let in, and the power console ends it.
+gamemode creative @s
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
-gamemode creative @s
 give @s halcyon:flashlight
 halcyon annex go halls 1
 wait 200

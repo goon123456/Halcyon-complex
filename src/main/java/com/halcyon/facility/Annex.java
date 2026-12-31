@@ -234,11 +234,7 @@ public final class Annex extends SavedData {
     private static final List<Wave> WAVES = new ArrayList<>();
     private static final ConcurrentLinkedQueue<Fresh> LOADED = new ConcurrentLinkedQueue<>();
 
-    private static void start(Zone zone, BlockPos from) {
-        start(zone, from, true);
-    }
-
-    static void start(Zone zone, BlockPos from, boolean tell) {
+    static void start(Zone zone, BlockPos from) {
         List<BlockPos> lamps = new ArrayList<>(zone.lamps());
         lamps.sort(Comparator.comparingDouble(at -> at.distSqr(from)));
         WAVES.add(new Wave(zone, lamps, from, new int[1], new int[1]));
@@ -246,6 +242,13 @@ public final class Annex extends SavedData {
     }
 
     private record Fresh(ServerLevel level, ChunkPos chunk) {}
+
+    /** Chunks that were out of reach when their lamps should have changed. They can come back without being loaded anew, and then no event tells. */
+    private static final java.util.Set<Fresh> AWAY = new java.util.HashSet<>();
+
+    static void away(ServerLevel level, BlockPos lamp) {
+        AWAY.add(new Fresh(level, new ChunkPos(lamp)));
+    }
 
     public static void onChunk(ChunkEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) LOADED.add(new Fresh(level, event.getChunk().getPos()));
@@ -258,17 +261,25 @@ public final class Annex extends SavedData {
             double reach = Math.pow(++wave.time[0] * 1.6, 2);
             for (; wave.next[0] < wave.lamps.size() && wave.lamps.get(wave.next[0]).distSqr(wave.from) < reach; wave.next[0]++) {
                 BlockPos at = wave.lamps.get(wave.next[0]);
-                if (!level.isLoaded(at)) continue;
+                if (!level.isLoaded(at)) {
+                    away(level, at);
+                    continue;
+                }
                 Lamp.revive(level, at);
                 if (wave.next[0] % 5 == 0) level.playSound(null, at, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 0.7f, 0.8f + level.random.nextFloat() * 0.3f);
             }
             return wave.next[0] >= wave.lamps.size();
         });
         Lockdown.tick(event.getServer());
+        if (event.getServer().getTickCount() % 5 == 0) AWAY.removeIf(away -> away.level.hasChunk(away.chunk.x, away.chunk.z) && LOADED.add(away));
         for (int i = LOADED.size(); i > 0; i--) { // those that were not there when the power came back
             Fresh fresh = LOADED.poll();
             if (fresh == null) break;
-            if (event.getServer().getLevel(fresh.level.dimension()) != fresh.level || !fresh.level.hasChunk(fresh.chunk.x, fresh.chunk.z)) continue;
+            if (event.getServer().getLevel(fresh.level.dimension()) != fresh.level) continue;
+            if (!fresh.level.hasChunk(fresh.chunk.x, fresh.chunk.z)) {
+                if (Lift.below(fresh.level)) AWAY.add(fresh);
+                continue;
+            }
             Zone any = zone(fresh.level, fresh.chunk.getMiddleBlockPosition(Lift.below(fresh.level) ? Underground.LEVEL : Site.ANY));
             if (any instanceof Site && any.powered()) any.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
             else if (any instanceof Place place && place.powered()) place.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
@@ -281,6 +292,7 @@ public final class Annex extends SavedData {
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         WAVES.clear();
         LOADED.clear();
+        AWAY.clear();
         Residents.forget();
         Lockdown.forget();
         Ruin.forget();
