@@ -2,6 +2,7 @@ package com.halcyon.trade;
 
 import com.halcyon.Halcyon;
 import com.halcyon.facility.Annex;
+import com.halcyon.hunt.Firepower;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.tacz.guns.api.TimelessAPI;
@@ -48,32 +49,74 @@ public final class Gear {
 
     // ---- guns
     /** TaCZ's kinds of guns, and how common each is on the top floor and on the bottom one. */
-    private enum Arms {
+    enum Arms {
         PISTOL(10, 1.5f), SMG(2.5f, 3), SHOTGUN(2, 3), RIFLE(0.5f, 6), DMR(0.2f, 2.5f), SNIPER(0.1f, 1.8f), MG(0, 1.4f), RPG(0, 0.35f);
 
         final float above, below;
         Arms(float above, float below) { this.above = above; this.below = below; }
         String type() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
-    /** Fires water, or nothing that hurts, or has no magazine to find rounds for. */
-    private static final Set<String> NOT_THESE = Set.of("tacz:minigun", "daffas_arsenal:samula3", "daffas_arsenal:southeastmomssecretweapon", "daffas_arsenal:southeastmomssecretweapon2", "daffas_arsenal:southeastmomssecretweapon3");
+    /** They fire water. That is a joke, and not one for down there. */
+    private static final Set<String> TOYS = Set.of("daffas_arsenal:southeastmomssecretweapon", "daffas_arsenal:southeastmomssecretweapon2", "daffas_arsenal:southeastmomssecretweapon3");
 
-    private record Gun(ResourceLocation id, CommonGunIndex index) {
+    record Gun(ResourceLocation id, CommonGunIndex index, Arms kind) {
         /** Roughly how good it is among its kind. */
         double worth() {
             var data = index.getGunData();
-            return data.getBulletData().getDamageAmount() * Math.sqrt(Math.max(30, data.getRoundsPerMinute())) * Math.sqrt(data.getAmmoAmount());
+            var blast = data.getBulletData().getExplosionData();
+            return (data.getBulletData().getDamageAmount() + (blast != null && blast.isExplode() ? blast.getDamage() : 0)) * Math.sqrt(Math.max(30, data.getRoundsPerMinute())) * Math.sqrt(data.getAmmoAmount());
         }
     }
 
-    private static List<Gun> guns(Arms kind) {
-        List<Gun> all = new ArrayList<>();
+    private static List<Gun> all = List.of();
+    private static int counted = Integer.MIN_VALUE;
+    @Nullable
+    private static net.minecraft.server.MinecraftServer of;
+
+    /** Every gun of every pack that is installed, but for those that hurt nobody or that take no rounds that could be found. Looked up again now and then, as packs can be loaded again. */
+    static List<Gun> guns() {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        int now = server == null ? 0 : server.getTickCount();
+        if (server != null && server == of && now - counted >= 0 && now - counted < 200 && !all.isEmpty()) return all;
+        // What a gun turns into once a rail or a grenade launcher is on it is a gun of its own to TaCZ, but no workbench makes it. Packs that have nothing for the workbench mean all of theirs.
+        Set<ResourceLocation> made = new java.util.HashSet<>();
+        if (server != null) for (var recipe : server.getRecipeManager().getAllRecipesFor(com.tacz.guns.init.ModRecipe.GUN_SMITH_TABLE_CRAFTING.get())) {
+            ItemStack out = recipe.value().getOutput();
+            if (out != null && IGun.getIGunOrNull(out) instanceof IGun gun) made.add(gun.getGunId(out));
+        }
+        Set<String> makers = made.stream().map(ResourceLocation::getNamespace).collect(java.util.stream.Collectors.toSet());
+        List<Gun> found = new ArrayList<>();
         TimelessAPI.getAllCommonGunIndex().forEach(e -> {
-            var data = e.getValue().getGunData();
-            if (kind.type().equals(e.getValue().getType()) && !NOT_THESE.contains(e.getKey().toString()) && data.getAmmoAmount() > 0 && TimelessAPI.getCommonAmmoIndex(data.getAmmoId()).isPresent()) all.add(new Gun(e.getKey(), e.getValue()));
+            try {
+                var data = e.getValue().getGunData();
+                if (TOYS.contains(e.getKey().toString()) || makers.contains(e.getKey().getNamespace()) && !made.contains(e.getKey())) return;
+                if (data.getAmmoAmount() <= 0 || data.getAmmoId() == null || TimelessAPI.getCommonAmmoIndex(data.getAmmoId()).isEmpty() || !(Firepower.strength(data) > 0)) return;
+                if (data.getReloadData() != null && data.getReloadData().getType() == com.tacz.guns.resource.pojo.data.gun.FeedType.INVENTORY && Firepower.strength(data) > Firepower.MOST) return; // eats whatever is carried in a second
+                found.add(new Gun(e.getKey(), e.getValue(), kind(e.getValue())));
+            } catch (RuntimeException broken) {
+                Halcyon.LOGGER.warn("A gun pack has something wrong with {}, so it is left out: {}", e.getKey(), broken.toString());
+            }
         });
-        all.sort(java.util.Comparator.comparing(Gun::id)); // the same seed gives the same gun
+        found.sort(java.util.Comparator.comparing(Gun::id)); // the same seed gives the same gun
+        all = List.copyOf(found);
+        counted = now;
+        of = server;
         return all;
+    }
+
+    /** What its pack calls it, unless that is no kind TaCZ has, or it is far too strong to lie about where others of its kind do. */
+    private static Arms kind(CommonGunIndex index) {
+        var data = index.getGunData();
+        var bullet = data.getBulletData();
+        boolean bursts = bullet.getExplosionData() != null && bullet.getExplosionData().isExplode();
+        Arms said = java.util.Arrays.stream(Arms.values()).filter(k -> k.type().equalsIgnoreCase(index.getType())).findFirst().orElse(null);
+        if (said == null) said = bursts ? Arms.RPG : bullet.getBulletAmount() > 1 ? Arms.SHOTGUN : data.getAmmoAmount() >= 60 ? Arms.MG : bullet.getDamageAmount() >= 30 ? Arms.SNIPER : bullet.getDamageAmount() >= 12 ? Arms.DMR : data.getAmmoAmount() <= 18 ? Arms.PISTOL : Arms.RIFLE;
+        if (said == Arms.RPG || said == Arms.MG || said == Arms.SNIPER) return said;
+        return bursts ? Arms.RPG : Firepower.strength(data) > Firepower.MOST ? Arms.MG : said;
+    }
+
+    static List<Gun> guns(Arms kind) {
+        return new ArrayList<>(guns().stream().filter(g -> g.kind == kind).toList());
     }
 
     /** Of two that come up, the deeper it is the more often the better one. */
@@ -100,7 +143,7 @@ public final class Gear {
     }
 
     /** What fits this gun, or anything if there is none. */
-    private static List<ItemStack> parts(@Nullable ItemStack gun) {
+    static List<ItemStack> parts(@Nullable ItemStack gun) {
         List<ItemStack> all = new ArrayList<>();
         TimelessAPI.getAllCommonAttachmentIndex().stream().filter(e -> !e.getValue().getPojo().isHidden() && !e.getKey().getPath().startsWith("oem_")).sorted(java.util.Map.Entry.comparingByKey()).forEach(e -> {
             ItemStack part = AttachmentItemBuilder.create().setId(e.getKey()).setCount(1).build();
@@ -175,6 +218,21 @@ public final class Gear {
         return all;
     }
 
+    /** For the check: every gun there is, what it counts as down there, and whether it can be made and dressed at all. */
+    public static int list(HolderLookup.Provider registries) {
+        for (Gun g : guns()) {
+            var data = g.index.getGunData();
+            ItemStack stack = gun(g.id, 1, registries);
+            int fit = parts(stack).size();
+            dress(stack, 5, RandomSource.create(1), registries);
+            Halcyon.LOGGER.info("GUN {} {} as {} strength {} share {} price {} rounds {} parts {} {}", g.id, g.index.getType(), g.kind, Math.round(Firepower.strength(data)), String.format("%.2f", Firepower.share(g.id)), Goods.price(g), Goods.lot(data.getAmmoId()), fit, stack.isEmpty() ? "EMPTY" : "");
+        }
+        List<ResourceLocation> out = new ArrayList<>(TimelessAPI.getAllCommonGunIndex().stream().map(java.util.Map.Entry::getKey).sorted().toList());
+        guns().forEach(g -> out.remove(g.id));
+        Halcyon.LOGGER.info("GUN {} in all, left out {}", guns().size(), out);
+        return guns().size();
+    }
+
     private static ItemStack item(String id, int count) {
         return BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).map(i -> new ItemStack(i, count)).orElse(ItemStack.EMPTY);
     }
@@ -244,7 +302,7 @@ public final class Gear {
         List<Gun> best = guns(List.of(Arms.RIFLE, Arms.MG, Arms.SNIPER, Arms.DMR).get(random.nextInt(4)));
         best.sort(java.util.Comparator.comparingDouble(Gun::worth).reversed());
         if (best.isEmpty()) return;
-        Gun gun = best.get(random.nextInt(Math.min(3, best.size())));
+        Gun gun = best.get(random.nextInt(Math.clamp(best.size() / 4, 1, 8) + Math.min(2, best.size() - Math.clamp(best.size() / 4, 1, 8))));
         ItemStack stack = gun(gun.id, 1, registries);
         dress(stack, 5, random, registries);
         loot.add(stack);

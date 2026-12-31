@@ -1,0 +1,46 @@
+# silencer.txt with guns of other packs (FreeZBe's Origins, Daffa's Arsenal, Guns and Targets): the PB with its silencer and the Welrod, which is one, leave the hound at about 30 blocks,
+# the Glock 18C brings it. Then under water, where nothing fires: "ammo" stays the same.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 6000
+forceload add ~-20 ~-10 ~20 ~50
+wait 80
+fill ~-20 199 ~-10 ~20 199 ~50 deepslate_tiles
+fill ~-20 200 ~-10 ~20 206 ~50 air
+fill ~-20 200 ~20 ~-3 204 ~20 polished_andesite
+fill ~3 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-2 200 ~14 ~2 204 ~14 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+gamemode survival @s
+summon halcyon:inkhound ~ ~ ~30 {Rotation:[0f,0f]}
+wait 40
+track 20
+gun fzbe:pb
+item modify entity @s weapon.mainhand {"function":"minecraft:set_custom_data","tag":{"AttachmentMUZZLE":{"id":"tacz:attachment","count":1,"components":{"minecraft:custom_data":{"AttachmentId":"fzbe:pb_silencer"}}}}}
+wait 40
+fire HEAD 30
+wait 100
+halcyon brain
+gun daffas_arsenal:welrod
+wait 40
+fire HEAD 20
+wait 60
+halcyon brain
+gun gat:glock_18c
+wait 40
+fire HEAD 30
+wait 40
+halcyon brain
+wait 200
+track 0
+kill @e[type=!player]
+fill ~-3 200 ~-3 ~3 204 ~3 water
+wait 20
+log
+fire HEAD 20
+log
+quit
