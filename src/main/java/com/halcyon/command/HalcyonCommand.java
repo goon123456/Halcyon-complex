@@ -267,6 +267,7 @@ public final class HalcyonCommand {
     /** /halcyon merchant [DEPTH]: three blocks ahead, looking back at whoever asks. The depth is in percent, 0 for the top floor. */
     private static int merchant(CommandSourceStack source, int depth) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
+        for (var dead : player.serverLevel().getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, player.getBoundingBox().inflate(8), q -> !q.isAlive())) dead.discard(); // no other command reaches what is left of one
         com.halcyon.entity.Quartermaster.keep(player.serverLevel(), player.blockPosition().relative(player.getDirection(), 3), player.getDirection().getOpposite(), depth / 100f);
         return 1;
     }

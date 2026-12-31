@@ -32,6 +32,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -51,7 +52,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * Whoever kept the stores of the Annex. It has grown fast to its place in the safe room, and its belly is the shop: it opens the front of itself when
  * somebody comes near. It takes scrap for points, which are each player's own, and lets go of what hangs on its ribs for them. There is no screen: see client/Stall.java.
- * Nothing hurts it. Whoever tries finds the shop shut for a while.
+ * Whoever hurts it finds the shop shut for a while. It takes a great deal, and what is left of it then stays where it grew: there is no shop there any more.
  */
 public class Quartermaster extends Mob {
     /** Ticks. The clips in art/creatures/quartermaster.py have the same times. */
@@ -59,6 +60,8 @@ public class Quartermaster extends Mob {
     public static final byte EVENT_EAT = 79, EVENT_NO = 80;
     /** How often what you take off it is covered in slime. */
     public static float goopy = 0.35f;
+    /** Only players count, and what they throw. */
+    private static final int HEALTH = 20000;
     private static final int SHUT_FOR = 200, RESTOCK = 24000;
     private static final double NEAR = 6, REACH = 5;
 
@@ -87,17 +90,17 @@ public class Quartermaster extends Mob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 400).add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.KNOCKBACK_RESISTANCE, 1);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, HEALTH).add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1);
     }
 
     /**
-     * Sees to it that one sits there. Does nothing if there is one already, or if it cannot be told yet, so this can be called again and again.
+     * Sees to it that one sits there. Does nothing if there is one already, a dead one too, or if it cannot be told yet, so this can be called again and again.
      * @param at the block it sits in, with a wall right behind it
      * @param facing where it looks, away from that wall
      * @param depth 0 on the top floor, 1 on the bottom one: how good its guns are
      */
     public static void keep(ServerLevel level, BlockPos at, Direction facing, float depth) {
-        if (!level.isLoaded(at) || !level.areEntitiesLoaded(ChunkPos.asLong(at)) || !level.getEntitiesOfClass(Quartermaster.class, new AABB(at).inflate(3), Quartermaster::isAlive).isEmpty()) return;
+        if (!level.isLoaded(at) || !level.areEntitiesLoaded(ChunkPos.asLong(at)) || !level.getEntitiesOfClass(Quartermaster.class, new AABB(at).inflate(3)).isEmpty()) return;
         Quartermaster q = ModEntities.QUARTERMASTER.get().create(level);
         if (q == null) return;
         q.depth = Math.clamp(depth, 0, 1);
@@ -152,6 +155,7 @@ public class Quartermaster extends Mob {
             clientActAge++;
             return;
         }
+        if (!isAlive()) return;
         if (busy > 0 && --busy == 0) entityData.set(HELD, ItemStack.EMPTY);
         if (cower > 0 && --cower == 0) entityData.set(COWERS, false);
         if (tickCount % 5 == 0) {
@@ -262,22 +266,45 @@ public class Quartermaster extends Mob {
         act(EVENT_EAT, EAT, best);
     }
 
-    // ------------------------------------------------------------------ nothing moves it
+    // ------------------------------------------------------------------ what is done to it
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
-        if (!level().isClientSide && source.getEntity() instanceof Player && isAlive()) {
-            if (cower == 0) {
-                say(ModSounds.QUARTERMASTER_HURT.get(), 1.2f);
-                entityData.set(COWERS, true);
-                entityData.set(OPEN, false);
-                customers.clear();
-            }
-            cower = SHUT_FOR;
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount); // commands
+        if (level().isClientSide || !isAlive() || !(source.getEntity() instanceof Player)) return false;
+        if (cower == 0) {
+            say(ModSounds.QUARTERMASTER_HURT.get(), 1.2f);
+            shut();
         }
-        return false;
+        cower = SHUT_FOR;
+        return super.hurt(source, amount);
     }
+
+    private void shut() {
+        entityData.set(COWERS, true);
+        entityData.set(OPEN, false);
+        entityData.set(HELD, ItemStack.EMPTY);
+        busy = 0;
+        customers.clear();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level().isClientSide) return;
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) discard();
+        shut();
+    }
+
+    /** It is part of the wall, and stays there. */
+    @Override
+    protected void tickDeath() {
+        if (deathTime < 20) deathTime++;
+    }
+
+    @Nullable @Override protected SoundEvent getHurtSound(DamageSource source) { return null; }
+    @Override protected SoundEvent getDeathSound() { return ModSounds.QUARTERMASTER_HURT.get(); }
+    @Override public float getVoicePitch() { return isDeadOrDying() ? 0.62f : 1; }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -293,6 +320,10 @@ public class Quartermaster extends Mob {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        if (getAttributeBaseValue(Attributes.MAX_HEALTH) != HEALTH) { // from before it could be hurt
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH);
+            setHealth(HEALTH);
+        }
         offers.clear();
         for (Tag t : tag.getList("Offers", Tag.TAG_COMPOUND)) if (Goods.Offer.load(registryAccess(), (CompoundTag) t) instanceof Goods.Offer o) offers.add(o);
         if (tag.contains("Depth")) depth = tag.getFloat("Depth");
@@ -301,17 +332,21 @@ public class Quartermaster extends Mob {
     }
 
     @Override protected void registerGoals() {}
+    // nothing moves it
+    @Override public void move(MoverType how, Vec3 by) {}
+    @Override public void travel(Vec3 by) {}
+    @Override public void knockback(double strength, double x, double z) {}
     @Override public void push(Entity other) {}
     @Override public void push(double x, double y, double z) {}
     @Override public boolean isPushable() { return false; }
-    @Override public boolean canBeCollidedWith() { return isAlive(); }
+    @Override public boolean canBeCollidedWith() { return !isRemoved(); }
     @Override public boolean isPushedByFluid() { return false; }
     @Override public PushReaction getPistonPushReaction() { return PushReaction.IGNORE; }
     @Override public boolean canBeLeashed() { return false; }
     @Override public boolean startRiding(Entity vehicle, boolean force) { return false; }
     @Override public boolean removeWhenFarAway(double distance) { return false; }
     @Override protected boolean shouldDespawnInPeaceful() { return false; }
-    @Override public boolean ignoreExplosion(net.minecraft.world.level.Explosion explosion) { return true; }
+    @Override public boolean ignoreExplosion(net.minecraft.world.level.Explosion explosion) { return !(explosion.getIndirectSourceEntity() instanceof Player); }
     @Override public boolean displayFireAnimation() { return false; }
     @Override protected boolean canRide(Entity vehicle) { return false; }
 }

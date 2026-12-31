@@ -627,7 +627,7 @@ final class DevShots {
                 case "shop" -> server.execute(() -> { // shop: a line about what the nearest one has
                     var me = server.getPlayerList().getPlayers().get(0);
                     for (var q : me.level().getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, me.getBoundingBox().inflate(32)))
-                        Halcyon.LOGGER.info("CHECK shop open {} cowers {} at {} yaw {} points {} {}", q.opened(), q.cowers(), q.position(), q.getYRot(), me.getData(com.halcyon.registry.ModAttachments.POINTS), q.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getList("Offers", 10));
+                        Halcyon.LOGGER.info("CHECK shop health {} open {} cowers {} at {} yaw {} points {} {}", q.getHealth(), q.opened(), q.cowers(), q.position(), q.getYRot(), me.getData(com.halcyon.registry.ModAttachments.POINTS), q.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getList("Offers", 10));
                 });
                 case "goopy" -> com.halcyon.entity.Quartermaster.goopy = Float.parseFloat(w[1]); // goopy 0..1: how often what the Quartermaster sells is covered in slime
                 case "slime" -> Goop.on(new com.halcyon.network.GoopPayload(mc.player.getMainHandItem().copyWithCount(1))); // slime: on whatever is held
