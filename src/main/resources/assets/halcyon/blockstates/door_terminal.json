@@ -158,6 +158,59 @@
       "model": "halcyon:block/door_terminal_open",
       "x": 180,
       "y": 90
+    },
+    "face=floor,facing=north,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark"
+    },
+    "face=wall,facing=north,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "x": 270,
+      "y": 180
+    },
+    "face=ceiling,facing=north,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "x": 180,
+      "y": 180
+    },
+    "face=floor,facing=east,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "y": 90
+    },
+    "face=wall,facing=east,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "x": 270,
+      "y": 270
+    },
+    "face=ceiling,facing=east,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "x": 180,
+      "y": 270
+    },
+    "face=floor,facing=south,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "y": 180
+    },
+    "face=wall,facing=south,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "x": 270
+    },
+    "face=ceiling,facing=south,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "x": 180
+    },
+    "face=floor,facing=west,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "y": 270
+    },
+    "face=wall,facing=west,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "x": 270,
+      "y": 90
+    },
+    "face=ceiling,facing=west,screen=dark": {
+      "model": "halcyon:block/door_terminal_dark",
+      "x": 180,
+      "y": 90
     }
   }
 }

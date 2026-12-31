@@ -118,6 +118,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Radios::onLogout);
         NeoForge.EVENT_BUS.addListener(Radios::onStopped);
         NeoForge.EVENT_BUS.addListener(Lifts::onTick);
+        NeoForge.EVENT_BUS.addListener(Lifts::onStarted);
         NeoForge.EVENT_BUS.addListener(Lifts::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.lift.Meltdown::onJoin);
         NeoForge.EVENT_BUS.addListener(com.halcyon.lift.Escape::onPlayerTick);

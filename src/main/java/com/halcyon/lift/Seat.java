@@ -36,7 +36,7 @@ public class Seat extends Entity {
     /** How far below standing someone sits. */
     private static final double DROP = .3;
     /** While the lift carries them to its other car they are let off for a moment. */
-    static boolean moving;
+    public static boolean moving;
 
     private int time, left, empty;
 

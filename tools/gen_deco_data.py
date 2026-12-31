@@ -109,8 +109,8 @@ single("egg_sac", "Egg Sac", 1., (.5, .3, .5)); big("cocoon", "Cocooned Body", 1
 # terminals
 for n, name, on_face in (("door_terminal", "Door Terminal", True), ("control_console", "Control Console", False)):
     v = {}
-    for s in ("idle", "locked", "open"):
-        gather(f"{n}_{s}", {"main": raw(n, "", kind="cutout"), "screen": raw(n, s, kind="cutout")})
+    for s in ("idle", "locked", "open", "dark"):
+        gather(f"{n}_{s}", {"main": raw(n, "", kind="cutout")} | ({} if s == "dark" else {"screen": raw(n, s, kind="cutout")}))
         for f, a in DIR.items():
             if on_face: v.update({f"face=floor,facing={f},screen={s}": rot(H(f"{n}_{s}"), 0, a), f"face=wall,facing={f},screen={s}": rot(H(f"{n}_{s}"), 270, a+180), f"face=ceiling,facing={f},screen={s}": rot(H(f"{n}_{s}"), 180, a+180)})
             else: v[f"facing={f},screen={s}"] = rot(H(f"{n}_{s}"), 0, a)

@@ -45,6 +45,10 @@ final class Operating {
     int holding = -1, gone = -1;
     private float jerkX, jerkY, jerkFor = 2, waited;
     private int leg;
+    /** Which artery the clamp is on, and for how long it has been held there. */
+    int pinching = -1;
+    float pinched;
+    static final float PINCH = 0.7f;
     private float told = -9;
 
     Operating(Surgery on, boolean alone, int side) {
@@ -80,7 +84,13 @@ final class Operating {
     }
 
     boolean cutting() { return cut < 1; }
-    boolean stapling() { return on.empty(); }
+    boolean stapling() { return on.ready(); }
+
+    /** The artery that is under the tool and still runs, or -1. */
+    private int running() {
+        if (on.wound()) for (int i = 0; i < VESSELS.length; i++) if (!on.clamped(i) && Mth.square(x - VESSELS[i][0]) + Mth.square(y - VESSELS[i][1]) < Mth.square(VESSEL * 1.25f)) return i;
+        return -1;
+    }
     /** Not eggs: one thing, that comes out of the dish and goes in, or the other way. */
     boolean one() { return on.part() != com.halcyon.graft.Graft.NONE; }
 
@@ -129,6 +139,7 @@ final class Operating {
                 break;
             }
             holding = -1; // back in
+            pinching = -1;
             return;
         }
         if (cutting() || on.clientOpen < 0.9f && !stapling()) return;
@@ -147,6 +158,9 @@ final class Operating {
             return;
         }
         if (!stapling()) {
+            pinching = running();
+            pinched = 0;
+            if (pinching >= 0) return;
             float best = (alone ? 0.115f : 0.14f) + (one() ? 0.06f : 0);
             for (int i = 0; i < many(); i++) {
                 float d = Mth.sqrt(Mth.square(x - lies(i)[0]) + Mth.square(y - lies(i)[1]));
@@ -172,6 +186,7 @@ final class Operating {
         jolt = 1;
         must = true;
         holding = -1;
+        pinching = -1;
         if (cut > 0) tell(Act.SLIP, 0);
     }
 
@@ -224,6 +239,14 @@ final class Operating {
             }
             if (x > front) cut = Math.min(1, (Math.min(x, A1) - A0) / (A1 - A0) + 0.002f);
             if (cut > 0.985f) cut = 1;
+        } else if (pinching >= 0) { // it has to be held still
+            if (running() != pinching) slip();
+            else if ((pinched += dt) > PINCH) {
+                tell(Act.CLAMP, pinching);
+                pinching = -1;
+                must = true;
+                jolt = 0.3f;
+            }
         } else if (holding > 0 && on.behind()) {
             if (wide(x) - Math.abs(y - middle(x)) < 0.02f) slip();
         } else if (holding >= 0) {
@@ -282,6 +305,12 @@ final class Operating {
         }
         if (!stapling()) {
             if (on.clientOpen < 0.95f) return;
+            for (int i = 0; on.wound() && holding < 0 && i < VESSELS.length; i++) if (!on.clamped(i)) {
+                toX = VESSELS[i][0] + (wrong && pinched > 0.3f ? 0.3f : 0);
+                toY = VESSELS[i][1];
+                if (!down && Mth.square(x - toX) + Mth.square(y - toY) < 0.002f && slipped > 0.8f) press(true);
+                return;
+            }
             if (holding < 0) {
                 if (down) press(false);
                 leg = 0;

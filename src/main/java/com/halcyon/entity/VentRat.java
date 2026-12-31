@@ -139,7 +139,7 @@ public class VentRat extends Monster {
     }
 
     private boolean prey(@Nullable LivingEntity e) {
-        return e instanceof Player p && p.isAlive() && !Infection.immune(p) && Infection.get(p) < Infection.KIN && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
+        return e instanceof Player p && p.isAlive() && !Infection.spared(p) && Infection.get(p) < Infection.KIN && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Nullable

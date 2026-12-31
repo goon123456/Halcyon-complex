@@ -75,6 +75,11 @@ public final class Ruin {
         return seconds;
     }
 
+    /** Where the way up from a floor starts, in the plan: its lift. */
+    private static BlockPos up(int floor) {
+        return new BlockPos(0, Underground.HEIGHTS[floor], 0);
+    }
+
     /** How far it is from the reactor to the lift of its floor, going round corners. */
     static int way(Underground u) {
         return Math.abs(u.things.reactor.getX()) + Math.abs(u.things.reactor.getZ());
@@ -87,6 +92,58 @@ public final class Ruin {
     /** Whether they are down there, in this lift's underground. */
     public static boolean under(ServerPlayer player, int id, int epoch) {
         return Lift.below(player.level()) && Underground.id(player.getX()) == id && Underground.epoch(player.getZ()) == epoch;
+    }
+
+    // ---- the power
+    /** The reactor was all the power there is: from the moment it is set off no floor has any, whatever fuses it got. */
+    static boolean dark(@Nullable Annex.Place place) {
+        Meltdown melt = place == null ? null : melt(place);
+        return melt != null && melt.running() && melt.epoch() == place.epoch();
+    }
+
+    /** The lamps of a floor that are still to go out, the ones furthest from somebody first. */
+    private record Going(ServerLevel level, List<BlockPos> lamps, BlockPos last, int[] next, int[] time) {}
+    private static final List<Going> GOING = new ArrayList<>();
+    /** How many blocks a tick the dark comes nearer. */
+    private static final double COMES = 2.6;
+    private static final int FROM = 110;
+
+    /** Every light on every floor goes out, down to those with a battery. Only the klaxons still flash, and the car of the lift has its own. */
+    public static void blackout(net.minecraft.server.MinecraftServer server, int id, int epoch) {
+        for (int floor = 0; floor < Underground.FLOORS; floor++) {
+            ServerLevel level = server.getLevel(Lift.floor(floor));
+            if (level == null) continue;
+            Annex.Place place = new Annex.Place(level, id, epoch, floor);
+            BlockPos middle = place.real(up(floor)), from = level.players().stream().filter(p -> under(p, id, epoch)).map(ServerPlayer::blockPosition).findFirst().orElse(middle);
+            if (level.getChunkSource().getLoadedChunksCount() == 0) continue; // the rest go out as they are loaded: Annex.onTick
+            List<BlockPos> lamps = new ArrayList<>(place.everyLamp(null));
+            lamps.sort(java.util.Comparator.comparingDouble(at -> -at.distSqr(from)));
+            for (BlockPos door : place.doors(null)) {
+                if (level.isLoaded(door)) open(level, door);
+                else Annex.away(level, door);
+            }
+            GOING.add(new Going(level, lamps, from, new int[1], new int[1]));
+            for (ServerPlayer player : level.players()) if (under(player, id, epoch)) player.playNotifySound(ModSounds.BLACKOUT.get(), SoundSource.AMBIENT, 1, .85f);
+        }
+    }
+
+    /** Without power nothing holds a door shut. */
+    static void open(ServerLevel level, BlockPos at) {
+        if (level.getBlockEntity(at) instanceof com.halcyon.deco.SlidingDoorEntity door) door.set(true);
+    }
+
+    private static boolean goOut(Going going) {
+        double left = Math.max(0, FROM - ++going.time[0] * COMES);
+        for (; going.next[0] < going.lamps.size() && (left == 0 || going.lamps.get(going.next[0]).distSqr(going.last) >= left * left); going.next[0]++) {
+            BlockPos at = going.lamps.get(going.next[0]);
+            if (!going.level.isLoaded(at)) {
+                Annex.away(going.level, at);
+                continue;
+            }
+            Lamp.kill(going.level, at);
+            if (going.next[0] % 3 == 0 && at.closerThan(going.last, 50)) going.level.playSound(null, at, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 1.2f, .55f + going.level.random.nextFloat() * .2f);
+        }
+        return going.next[0] >= going.lamps.size();
     }
 
     // ---- what comes down
@@ -165,6 +222,7 @@ public final class Ruin {
         while (high < 16 && level.getBlockState(p).isAir()) { p.move(Direction.UP); high++; }
         BlockState roof = level.getBlockState(p);
         if (high < 2 || high == 16 || !roof.is(WALLS) || !roof.isCollisionShapeFullBlock(level, p) || roof.hasBlockEntity()) return false;
+        if (roof.is(ModBlocks.PLATING.get()) || roof.is(ModBlocks.DENTED_PLATING.get())) return false; // the car of a lift: it is the way out, and nobody in it is to be knocked off its panel
         BlockPos above = p.above();
         if (level.getBlockState(above).is(Blocks.DEEPSLATE) && r.nextBoolean()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         FallingBlockEntity piece = FallingBlockEntity.fall(level, p.below(), roof);
@@ -178,6 +236,7 @@ public final class Ruin {
 
     /** They end in dust. */
     public static void tick() {
+        GOING.removeIf(Ruin::goOut);
         for (Iterator<Piece> i = FALLING.iterator(); i.hasNext(); ) {
             Piece piece = i.next();
             if (!piece.what.isRemoved()) continue;
@@ -192,6 +251,7 @@ public final class Ruin {
 
     public static void forget() {
         FALLING.clear();
+        GOING.clear();
     }
 
     /** Whatever lived at the site above goes with it. */

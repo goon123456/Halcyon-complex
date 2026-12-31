@@ -1,5 +1,6 @@
 # A new layout each Sunday of the real world. Down and up, then down again the same day: "where same" must be at z 8.5, the same layout.
 # Then the clock is put seven days forward and the next ride must lead to a new layout: "where new" at z 2056.5, and the log says "a new week".
+# Then the old layout is taken off the disk: the log says "Cleared 8 files of old layouts" or more, and "where still" is where "where new" was.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
@@ -37,4 +38,7 @@ wait 30
 click
 wait 560
 where new
+halcyon annex clean
+wait 40
+where still
 quit

@@ -184,6 +184,11 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.halcyon.entity.Cocoon>of(com.halcyon.entity.Cocoon::new, MobCategory.MISC)
                     .sized(0.7f, 0.4f).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1).build("cocoon"));
 
+    /** Somebody who is down: on the floor, dragged, or over a shoulder. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Fallen>> FALLEN = ENTITIES.register("fallen",
+            () -> EntityType.Builder.<com.halcyon.entity.Fallen>of(com.halcyon.entity.Fallen::new, MobCategory.MISC)
+                    .sized(0.7f, 0.5f).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1).build("fallen"));
+
     /** Somebody on a table who is being cut open. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Surgery>> SURGERY = ENTITIES.register("surgery",
             () -> EntityType.Builder.<com.halcyon.entity.Surgery>of(com.halcyon.entity.Surgery::new, MobCategory.MISC)

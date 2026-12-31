@@ -122,7 +122,7 @@ public abstract class Prowler extends Monster {
             return;
         }
         if (quarry == null) return;
-        if (getTarget() != null || seen == null || looked >= LOOKS || !quarry.isAlive() || quarry.isRemoved() || quarry.level() != level() || com.halcyon.infection.Infection.immune(quarry)) {
+        if (getTarget() != null || seen == null || looked >= LOOKS || !quarry.isAlive() || quarry.isRemoved() || quarry.level() != level() || com.halcyon.infection.Infection.spared(quarry)) {
             quarry = null; // it got them, they are gone, or it has looked long enough
             listens = null;
             return;

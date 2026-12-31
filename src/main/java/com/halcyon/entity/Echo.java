@@ -238,7 +238,7 @@ public class Echo extends Prowler {
     }
 
     private boolean prey(@Nullable LivingEntity e) {
-        return e instanceof Player p && p.isAlive() && !Infection.immune(p) && Infection.get(p) < Infection.KIN
+        return e instanceof Player p && p.isAlive() && !Infection.spared(p) && Infection.get(p) < Infection.KIN
                 && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
@@ -650,7 +650,7 @@ public class Echo extends Prowler {
         Vec3 mouth = position().add(0, 1.4, 0);
         for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SCREECH_REACH))) {
             double d = e.distanceTo(this);
-            if (e == this || d > SCREECH_REACH || e instanceof Player p && (p.isSpectator() || Infection.immune(p)) || !hasLineOfSight(e)) continue;
+            if (e == this || d > SCREECH_REACH || e instanceof Player p && (p.isSpectator() || Infection.spared(p)) || !hasLineOfSight(e)) continue;
             float k = (float) (1 - d / SCREECH_REACH);
             Vec3 away = e.position().add(0, 0.9, 0).subtract(mouth).normalize();
             e.push(away.x * (0.3 + 0.8 * k), 0.14 + 0.22 * k, away.z * (0.3 + 0.8 * k));

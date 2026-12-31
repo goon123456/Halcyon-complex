@@ -89,6 +89,11 @@ public final class Arms {
         if (!p.getInventory().add(held) && !held.isEmpty()) p.drop(held, true);
     }
 
+    /** Without one, or with one of them round a friend. */
+    private static boolean single(LivingEntity who) {
+        return lost(who) || com.halcyon.hunt.Down.held(who) != null;
+    }
+
     // ------------------------------------------------------------------ what cannot be done with one
 
     /** Pistols can be fired with one hand. Nothing else can. */
@@ -109,30 +114,30 @@ public final class Arms {
     }
 
     public static void onShoot(GunShootEvent event) {
-        if (!lost(event.getShooter()) || !needsTwo(event.getGunItemStack())) return;
+        if (!single(event.getShooter()) || !needsTwo(event.getGunItemStack())) return;
         event.setCanceled(true);
         tell(event.getShooter());
     }
 
     public static void onReload(GunReloadEvent event) {
-        if (!lost(event.getEntity()) || !needsTwo(event.getGunItemStack())) return;
+        if (!single(event.getEntity()) || !needsTwo(event.getGunItemStack())) return;
         event.setCanceled(true);
         tell(event.getEntity());
     }
 
     public static void onUse(PlayerInteractEvent.RightClickItem event) {
-        if (!lost(event.getEntity()) || event.getHand() == InteractionHand.MAIN_HAND && !needsTwo(event.getItemStack())) return;
+        if (!single(event.getEntity()) || event.getHand() == InteractionHand.MAIN_HAND && !needsTwo(event.getItemStack())) return;
         if (IGun.getIGunOrNull(event.getItemStack()) != null) return; // that is only aiming
         event.setCanceled(true);
         tell(event.getEntity());
     }
 
     public static void onSwap(LivingSwapItemsEvent.Hands event) {
-        if (lost(event.getEntity())) event.setCanceled(true);
+        if (single(event.getEntity())) event.setCanceled(true);
     }
 
     public static void onDig(PlayerEvent.BreakSpeed event) {
-        if (lost(event.getEntity())) event.setNewSpeed(event.getNewSpeed() * 0.6f);
+        if (single(event.getEntity())) event.setNewSpeed(event.getNewSpeed() * 0.6f);
     }
 
     public static void onTick(PlayerTickEvent.Post event) {
