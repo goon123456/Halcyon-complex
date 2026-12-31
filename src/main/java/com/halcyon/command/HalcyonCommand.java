@@ -196,6 +196,15 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.annex.new"), false);
                             return 1;
                         }))
+                        .then(Commands.literal("days").then(Commands.argument("days", IntegerArgumentType.integer(1, 400)).executes(c -> { // puts the layouts' clock forward
+                            Lifts.ahead(IntegerArgumentType.getInteger(c, "days"));
+                            com.halcyon.Halcyon.LOGGER.info("CHECK week {}", Lifts.week(Lifts.now()));
+                            return 1;
+                        })))
+                        .then(Commands.literal("crush").then(Commands.argument("seconds", IntegerArgumentType.integer(0, 1800)).executes(c -> { // the walls come this soon
+                            for (int id = 0; Lifts.get(c.getSource().getServer()).purge(id) != null; id++) Lifts.get(c.getSource().getServer()).purge(id).hurry(IntegerArgumentType.getInteger(c, "seconds"));
+                            return 1;
+                        })))
                         .then(Commands.literal("map").executes(c -> com.halcyon.facility.Walk.map(c.getSource()))))
                 .then(Commands.literal("points").then(Commands.argument("points", IntegerArgumentType.integer(0)).executes(c -> { // for the Quartermaster
                     int points = IntegerArgumentType.getInteger(c, "points");

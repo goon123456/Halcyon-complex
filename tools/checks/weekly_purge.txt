@@ -1,0 +1,40 @@
+# The week ends while someone is below. The log must say "minutes to get out", the clock shows (shot purge_0_warning), the walls come
+# (purge_1_walls), "where crushed" has hp 0.0, the log says "the week is over", and the next ride leads to a new layout: "where new" at z 2056.5.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+where first
+halcyon annex power
+tp @s 8.5 100 14.5 0 0
+gamemode survival @s
+wait 20
+halcyon annex days 7
+wait 100
+shot purge_0_warning
+halcyon annex crush 3
+wait 150
+shot purge_1_walls
+wait 80
+where crushed
+respawn
+wait 120
+where awake
+gamemode creative @s
+tp @s 0.5 200 17.5 -140 2
+wait 30
+click
+wait 560
+where new
+quit
