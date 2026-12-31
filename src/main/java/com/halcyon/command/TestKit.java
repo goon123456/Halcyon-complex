@@ -69,6 +69,7 @@ final class TestKit {
         put(player, 24, new ItemStack(ModItems.CURE.get()));
         put(player, 22, new ItemStack(ModItems.ADRENALINE.get()));
         put(player, 23, new ItemStack(ModItems.TRAUMA_KIT.get(), 2));
+        put(player, 14, new ItemStack(ModItems.BONE_SAW.get()));
         put(player, 25, new ItemStack(Items.IRON_AXE));
         put(player, 26, item("superbwarfare:drone", 1, missing));
         put(player, 33, new ItemStack(ModItems.FLASHLIGHT.get()));

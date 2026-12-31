@@ -11,6 +11,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> BONE_DOOR_SAW = register("bone_door.saw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BONE_DOOR_SCREAM = register("bone_door.scream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BONE_DOOR_SNAP = register("bone_door.snap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BONE_DOOR_TEAR = register("bone_door.tear");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BONE_DOOR_GROW = register("bone_door.grow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BONE_DOOR_MOAN = register("bone_door.moan");
     public static final DeferredHolder<SoundEvent, SoundEvent> GROWL = register("inkhound.growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEAK = register("inkhound.speak");
     public static final DeferredHolder<SoundEvent, SoundEvent> SCREAM = register("inkhound.scream");

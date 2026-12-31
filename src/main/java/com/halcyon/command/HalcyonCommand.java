@@ -230,6 +230,11 @@ public final class HalcyonCommand {
                         .then(Commands.literal("race").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.race(IntegerArgumentType.getInteger(c, "layouts")))))
                         .then(Commands.literal("go").then(Commands.argument("room", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), 0))
                                 .then(Commands.argument("which", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), IntegerArgumentType.getInteger(c, "which"))))))
+                        .then(Commands.literal("bone").executes(c -> { // a doorway grown shut, two blocks ahead, facing whoever asks
+                            ServerPlayer player = c.getSource().getPlayerOrException();
+                            com.halcyon.deco.BoneDoor.grow(player.level(), player.blockPosition().relative(player.getDirection(), 2), player.getDirection().getOpposite());
+                            return 1;
+                        }))
                         .then(Commands.literal("heal").executes(c -> com.halcyon.facility.Alive.force(c.getSource().getPlayerOrException(), 60)) // the hallway ahead closes
                                 .then(Commands.argument("seconds", IntegerArgumentType.integer(1, 600)).executes(c -> com.halcyon.facility.Alive.force(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "seconds")))))
                         .then(Commands.literal("klaxons").then(Commands.argument("seconds", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Klaxons.ring(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "seconds"))))
