@@ -384,7 +384,6 @@ final class DevShots {
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> until.equals("CUD_" + m.state().name()) || until.equals("CUD_DEAD") && m.isDeadOrDying())
                     || until.equals("NO_LODGER") && mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).isEmpty()
                     || until.equals("EGGS") && com.halcyon.hunt.Clutch.has(mc.player)
-                    || until.equals("UP") && !mc.player.isPassenger()
                     || until.equals("NO_EGGS") && !com.halcyon.hunt.Clutch.has(mc.player)
                     || until.equals("DOWN") && com.halcyon.hunt.Down.is(mc.player)
                     || until.equals("UP") && !com.halcyon.hunt.Down.is(mc.player)

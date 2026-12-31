@@ -1,5 +1,5 @@
 """What is left of the bosses, and what it looks like in somebody else: the hand of the Long Man, the Paunch's bile, the Frost's lungs, the Cast's iron,
-the Brood Mother's pouch and one of the four hands of the Surgeon that sew. All but the hand are in the space of the skeleton in body.py, where the wound is that they come out of. That is a
+the Brood Mother's pouch, one of the four hands of the Surgeon that sew, one of the Ward's patients, a skin of the Molt's and a head of the Litter's. All but the hand are in the space of the skeleton in body.py, where the wound is that they come out of. That is a
 picture, from art/surgery/surgery.py. sleeve: the skin of the long arm, a texture that repeats both ways.
 python trophies.py build|export|sheet|sleeve outdir [name] [--maps]. See brute.py for the shared parts. Drawn by client/GraftRenderer.java."""
 import sys, os, numpy as np
@@ -8,9 +8,12 @@ from brute import *
 import brute
 from frost import facein, armout, frame
 from paunch import veins, glow
+from folk import sew, onto
+from moth_sculpt import rot
+from litter import doghead
 A = lambda *p: np.array(p, float)
 unit = lambda v: np.asarray(v, float)/np.linalg.norm(v)
-ONE = Rig([("root",None,(0,0,0))]); BOX = ((-.33,-.16,.02), (.33,.52,.42)); IDLE = {"idle": (lambda t: Pose(ONE), 1., 1, 0)}
+ONE = Rig([("root",None,(0,0,0))]); BOX = ((-.33,-.16,.02), (.33,.52,.42)); WIDE = ((-.40,-.24,.02), (.40,.52,.50)); IDLE = {"idle": (lambda t: Pose(ONE), 1., 1, 0)}
 rough_ = lambda f, a, s, k: [f.d.__setitem__(i, f.d[i]-a*fbm(p, s, k).astype(np.float32)) for i, p in [f.near(.02)]]
 def dark(col, ao, k=.3): return mix(col, col*k, np.clip(1.1-ao*1.3, 0, 1))
 def raw_(P): n, m = fbm(P,.05,3), fbm(P,.010,6); return mix(mix((.40,.050,.038), (.15,.010,.014), .45+n+.6*m), (.62,.42,.20), np.clip(fbm(P,.03,9)*2.6-.95, 0, .7))
@@ -118,17 +121,65 @@ def sewer_paint(P, N, w, ao, s):
     blood = np.clip(fbm(P,.030,12)*2.6-.15+(P[:,1]-.31)*9, 0, 1); g = mix(mix((.50,.60,.56), (.36,.46,.42), .5+n), (.23,.012,.014), .92*blood); st = mix((.58,.58,.57), (.24,.10,.06), np.clip(.1+fbm(P,.02,8)*1.6, 0, 1)); y = mix((.030,.026,.030), (.17,.012,.014), .5+n)
     return dark(w[:,:1]*c+w[:,1:2]*g+w[:,2:3]*st+w[:,3:]*y, ao), np.clip(w@A(.38,.24,.16,.55)+.1*m, .05, 1), np.clip(w@A(.75,.35,.05,0), 0, 1), 0*n
 
+# ---------------------------------------------------------------- the Ward. Somebody who was sewn on, and is now sewn on here
+def mate(h):
+    f, raw, bone, yarn = (Field(*WIDE, h) for _ in range(4)); rng = np.random.default_rng(5); f.ell((0,.170,.110), (.165,.150,.070), 0); f.chain([(-.120,.115,.140),(.0,.125,.165),(.120,.115,.140)], [.052,.058,.052], .04); f.chain([(0,.12,.150),(0,.185,.185)], [.055,.050], .03)
+    for s in (1,-1): f.chain([(.012*s,.128,.222),(.060*s,.142,.215),(.125*s,.135,.175)], [.011,.010,.010], .012)
+    facein(f, raw, bone, A(.004,.265,.205), unit(A(.10,-.05,1)), A(.10,1,0), rng, 1.02)
+    for p, n, w_, k in (((.130,.125,.150),(.62,-.10,.75),(-.5,.5,.4),.52),((-.130,.115,.150),(-.55,-.35,.75),(.6,.0,.5),.52)): armout(f, bone, A(*p), unit(A(*n)), A(*w_), rng, k)
+    i, p = f.near(.02); f.d[i] -= (.0035*fbm(p,.035,5)).astype(np.float32); B = Field(*WIDE, h); B.d[:] = f.d
+    a = np.linspace(-.2,3.35,12); sew(f, raw, yarn, B, [(np.cos(t)*.150,.165-np.sin(t)*.115,.165) for t in a], rng, .42, .060, .050, .020)
+    sew(f, raw, yarn, B, [(-.07,.33,.27),(-.03,.36,.25),(.03,.365,.24)], rng, .34, .060, .045, .014); return [f, raw, bone, yarn]
+def mate_paint(P, N, w, ao, s):
+    n, m = fbm(P,.08,3), fbm(P,.010,6); v = veins(P,.050,33,8); c = pale(n, m, v)*A(.80,.74,.70); c = mix(c, (.24,.13,.19), .7*np.clip(fbm(P,.10,51)*2.6-.1, 0, 1)); c = mix(c, (.34,.36,.20), .4*np.clip(fbm(P,.08,57)*2.6-.3, 0, 1)); c = mix(c, (.26,.030,.028), .92*np.exp(-np.maximum(s[:,1],0)/.010)); c = mix(c, raw_(P), np.clip((.118-P[:,2])/.02, 0, 1))
+    c = mix(c, (.12,.008,.010), .8*np.clip(fbm(P*[1,.25,1],.07,95)*2.6-.5, 0, 1)); col = w[:,:1]*c+w[:,1:2]*raw_(P)+w[:,2:3]*mix((.55,.45,.28), (.25,.12,.06), .4+n)+w[:,3:]*A(.035,.030,.034); return dark(col, ao, .25), np.clip(w@A(.36,.13,.35,.6)+.12*m, .05, 1), np.clip(w@A(.8,.8,.3,0), 0, 1), 0*n
+
+# ---------------------------------------------------------------- the Molt. Nobody is in it
+def shed(h):
+    f, raw = (Field(*WIDE, h) for _ in range(2)); rng = np.random.default_rng(14); T = lambda y: .012*np.sin(y*23)
+    raw.ell((0,.185,.095), (.120,.140,.040), 0)
+    for i in range(23):                                                  # it hangs in folds from where it is still grown on
+        x = (i-11)*.0145; L = rng.uniform(.20,.40)*(1.1-abs(x)*1.6); z = .150-1.7*x*x; f.chain([(x*.62,.345-.35*abs(x),.105),(x*.92,.285,z+.012*(i%2)),(x*1.05+T(.1+x),.19,z+.020*(i%2)),(x*1.15+T(x*2),.33-L*.8,z+.016*((i+1)%2)),(x*1.2+T(x*3)*1.5,.33-L,z-.006)], [.0135,.0120,.0115,.0095,.0030], .010)
+    FC = A(.012,.205,.172); f.ell(FC, (.084,.118,.028), .022, rot=frame(A(.05,-.15,1))); f.ell(FC+[0,-.090,.012], (.040,.034,.020), .02)
+    f.chain([FC+[-.055,.040,.026],FC+[0,.036,.034],FC+[.055,.040,.022]], [.011,.012,.011], .012); f.chain([FC+[0,.030,.030],FC+[.006,-.004,.046],FC+[.020,-.022,.034]], [.009,.013,.009], .010)                                       # a face, with the nose folded over
+    for x, y, a, b in ((.036,.012,.021,.013),(-.038,.004,.024,.018),(.006,-.066,.027,.046)):
+        q = FC+[x,y,.0]; f.chain([q+[np.cos(t)*a*1.25,np.sin(t)*b*1.25,.026] for t in np.linspace(0,2*np.pi,15)], [.0062]*15, .008); f.ell(q, (a,b,.12), .006, True)
+    for s, y in ((1,.250),(-1,.235)):                                    # what was round its hands
+        S = A(.110*s,y,.140); E = S+A(.070*s,-.085,.045); W = E+A(-.020*s,-.095,.020); f.chain([S,(S+E)/2+[0,0,.012],E,W], [.026,.022,.018,.013], .015); f.chain([S+[.02*s,0,.012],E+[.013*s,0,.012],W+[.010*s,0,0]], [.009,.009,.007], .008)
+        for j, o in enumerate((-.020,-.007,.007,.020)): b = W+[o,-.018,.004*(j%2)]; l = rng.uniform(.06,.095); f.chain([W+[o*.5,0,0],b,b+[o*.5+rng.normal(0,.006),-l*.55,.010],b+[o*.9+rng.normal(0,.010),-l,-.004]], [.0095,.0082,.0066,.0074], .005)
+    rough_(f, .0040, .022, 5); i, p = f.near(.02); f.d[i] += (.0040*np.abs(np.sin((p[:,1]*150+9*fbm(p,.05,8)))).astype(np.float32)*np.clip(fbm(p,.06,12)*3, 0, 1)).astype(np.float32); return [f, raw]
+def shed_paint(P, N, w, ao, s):
+    n, m = fbm(P,.08,3), fbm(P,.010,6); v = veins(P,.040,33,8); c = mix((.64,.50,.36), (.44,.29,.21), .4+1.2*n+.3*m); c = mix(c, (.30,.10,.11), .55*v); c = mix(c, (.74,.66,.52), .5*np.clip(fbm(P*[1,.4,1],.018,14)*2.4-.4, 0, 1)); c = mix(c, (.22,.020,.022), .95*np.clip(.85-ao*1.1+.5*n, 0, 1)); c = mix(c, raw_(P), np.maximum(np.clip((.118-P[:,2])/.02, 0, 1), .85*np.clip(fbm(P,.09,95)*2.6-.55, 0, 1)))
+    return dark(w[:,:1]*c+w[:,1:]*raw_(P)*.55, ao, .3), np.clip(w@A(.30,.10)+.14*m, .05, 1), np.zeros(len(P))+.95, 0*n
+
+# ---------------------------------------------------------------- the Litter. It still bites
+HC, HF, HK, HO = A(0,.215,.175), rot(4,0,0), .98, 26; JAW = HC+HF@A(0,-.030,-.012)*HK; DOG = Rig([("root",None,(0,0,0)),("jaw","root",tuple(JAW))]); jawpt = lambda *q: JAW+HF@(rot(HO,0,0)@A(*q))*HK
+def dog(h):
+    L = [Field((-.17,-.02,-.02), (.17,.40,.42), h) for _ in range(6)]; f, raw, bone, eye, black, steel = L; rng = np.random.default_rng(4); f.chain([(0,.185,.045),(0,.200,.105),HC-[0,.008,.020]], [.074,.066,.058], .03)
+    for i in range(7): t = i*.9; f.chain([(np.cos(t+o)*.066,.196+np.sin(t+o)*.066,.050+.045*abs(o)+.012*i) for o in np.linspace(-.5,.5,6)], [.0075]*6, .010)
+    doghead(L[:5], HC, HF, HK, HO, 1, rng); B = Field((-.17,-.02,-.02), (.17,.40,.42), h); B.d[:] = f.d; ring = [onto(B, A(0,.200,.092)+A(np.cos(t),np.sin(t),0)*.085, .001) for t in np.linspace(0,2*np.pi,25)]; [black.chain([q+[0,0,o] for q in ring], [.0062]*25, .006) for o in (-.009,0,.009)]
+    for c, r in (((-.050,.27,.150),(.040,.030,.045)),((.060,.20,.120),(.030,.045,.040)),((-.020,.250,.235),(.022,.020,.035))):
+        i, p = f.near(.02); k = np.linalg.norm((p-A(*c))/A(*r), axis=1)+.35*fbm(p,.03,int(c[2]*90+50)); q = np.clip((1.05-k)*5, 0, 1); f.d[i] += (.007*q).astype(np.float32); raw.d[i] = np.minimum(raw.d[i], B.d[i]+.0035+(1-np.clip(q*3,0,1))*.05)
+    rough_(f, .0016, .012, 5); return L
+def dog_paint(P, N, w, ao, s):
+    from litter import looks
+    c, r, t, e = looks(P*2.2, N, np.concatenate([w, np.zeros((len(P),7-w.shape[1]))], 1), ao, np.concatenate([s*2.2, np.zeros((len(P),7-s.shape[1]))], 1)); k = np.clip((.105-P[:,2])/.03, 0, 1)*w[:,0]; return mix(c, raw_(P), k), r, t, 0*ao
+def jaw(a): return lambda t: Pose(DOG).rot("jaw", a)
+def pant(t): return Pose(DOG).rot("jaw", -13+4*S(3*t))
+
 fine = lambda a, s: lambda i, q: a*fbm(q, s, 30)+a*.6*np.abs(fbm(q, s*2.4, 34))
-ALL = {"sac": (sac, sac_paint, .0030, 6500, 1024), "lungs": (lungs, lungs_paint, .0026, 9500, 1024), "iron": (iron, iron_paint, .0030, 7500, 1024), "pouch": (pouch, pouch_paint, .0030, 8000, 1024), "hand": (hand, hand_paint, .0020, 6500, 1024), "sewer": (sewer, sewer_paint, .0014, 4800, 1024)}
+ALL = {"sac": (sac, sac_paint, .0030, 6500, 1024), "lungs": (lungs, lungs_paint, .0026, 9500, 1024), "iron": (iron, iron_paint, .0030, 7500, 1024), "pouch": (pouch, pouch_paint, .0030, 8000, 1024), "hand": (hand, hand_paint, .0020, 6500, 1024), "sewer": (sewer, sewer_paint, .0014, 4800, 1024),
+       "mate": (mate, mate_paint, .0026, 8500, 1024), "shed": (shed, shed_paint, .0026, 8500, 1024), "dog": (dog, dog_paint, .0018, 9000, 1024)}
 if __name__ == "__main__":
     what, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True); names = [a for a in sys.argv[3:] if a in ALL] or list(ALL)
     if what == "sleeve": sleeve()
     for n in names:
-        make, paint, h, tris, size = ALL[n]; rig, clips = (HAND, {"rest": (rest, 4., 1, 0), "splay": (splay, 1., 1, 0), "grab": (grab, 1., 0, 0), "rude": (rude, 1., 1, 0)}) if n == "hand" else (ONE, IDLE)
+        make, paint, h, tris, size = ALL[n]; rig, clips = (HAND, {"rest": (rest, 4., 1, 0), "splay": (splay, 1., 1, 0), "grab": (grab, 1., 0, 0), "rude": (rude, 1., 1, 0)}) if n == "hand" else (DOG, {"idle": (pant, 4., 1, 0), "wide": (jaw(16), 1., 1, 0), "shut": (jaw(-24), 1., 1, 0)}) if n == "dog" else (ONE, IDLE)
         if what == "build": build("graft_"+n, O, make(h), tris, paint, None, fine(.0006, .006), size, None, .0014)
         elif what == "export":
             d = dict(np.load(f"{O}/graft_{n}.npz")); w = np.ones((len(d["p"]),1))
             if n == "hand": w = weights(HAND, d["p"], d["t"], [("root",(0,-.05,0),(0,.085,0),.045)]+[(f+c, q[j], q[j+1]+(unit(q[3]-q[2])*.06 if j == 2 else 0), .014) for f, q in F.items() for j, c in enumerate("abc")], None, 2)
+            if n == "dog": w = weights(DOG, d["p"], d["t"], [("root",(0,.19,.05),tuple(HC),.06),("root",tuple(HC+HF@A(0,.025,.0)*HK),tuple(HC+HF@A(0,.010,.18)*HK),.028),("jaw",tuple(jawpt(0,-.010,.02)),tuple(jawpt(0,-.008,.15)),.018)], None, 2)
             export("graft_"+n, O, rig, d, w, {"body": np.ones(len(d["t"]), bool)}, clips)
             if n in ("sac","iron") and "--maps" in sys.argv: glow("graft_"+n, d["maps"])
-        elif what == "sheet": brute.VIEWS = {"q": ((.9,-.9,.5),(0,-.03,.19),22), "f": ((-1.2,-.1,.4),(0,-.03,.19),22)} if n == "sewer" else {"q": ((.75,-1.35,.45),(0,-.13,.17),30), "f": ((0,-1.5,.2),(0,0,.17),30), "h": ((-.5,1.2,.45),(0,0,.17),32), "p": ((.4,-1.2,.3),(0,0,.17),32)}; sheet("graft_"+n, O, rig, clips, "rest:0:h,rest:0:p,splay:0:h,grab:1:p,rude:0:h,rude:0:p" if n == "hand" else "idle:0:q,idle:0:f", f"{O}/graft_{n}.jpg", 420)
+        elif what == "sheet": brute.VIEWS = {"q": ((.9,-.9,.5),(0,-.03,.19),22), "f": ((-1.2,-.1,.4),(0,-.03,.19),22)} if n == "sewer" else {"q": ((.75,-1.35,.45),(0,-.13,.17),30), "f": ((0,-1.5,.2),(0,0,.17),30), "h": ((-.5,1.2,.45),(0,0,.17),32), "p": ((.4,-1.2,.3),(0,0,.17),32)}; sheet("graft_"+n, O, rig, clips, "idle:0:q,idle:0:f,wide:0:q,shut:0:q" if n == "dog" else "rest:0:h,rest:0:p,splay:0:h,grab:1:p,rude:0:h,rude:0:p" if n == "hand" else "idle:0:q,idle:0:f", f"{O}/graft_{n}.jpg", 420)

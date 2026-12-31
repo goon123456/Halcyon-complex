@@ -29,7 +29,13 @@ public enum Graft {
     /** Of the Brood Mother: something small comes out of it that everything goes to look at. It grows out of whoever wears it. */
     BROOD_POUCH(260, ModEntities.BROOD_MOTHER),
     /** Of the Surgeon: four small hands that sew up whoever is in front of them, or the one they grow on. Nothing heals by itself around them. */
-    SEWING_HANDS(900, ModEntities.SURGEON);
+    SEWING_HANDS(900, ModEntities.SURGEON),
+    /** Of the Ward: somebody. They tear loose, crawl to the nearest thing and hold on to its legs. Until then they moan, and another has to grow. */
+    SEWN_PATIENT(700, ModEntities.WARD),
+    /** Of the Molt: step out of it, whatever has hold of it, and it stays standing there for something else to find. What is under it is raw. */
+    SHED_SKIN(1200, ModEntities.MOLT),
+    /** Of the Litter: it bites whatever is in front. It growls at what comes near, whoever is hiding, and somebody has to feed it. */
+    HOUND_HEAD(34, ModEntities.LITTER);
 
     public static final Codec<Graft> CODEC = Codec.STRING.xmap(Graft::of, Graft::id);
     public static final StreamCodec<ByteBuf, Graft> STREAM = ByteBufCodecs.VAR_INT.map(i -> values()[Math.floorMod(i, values().length)], Graft::ordinal);

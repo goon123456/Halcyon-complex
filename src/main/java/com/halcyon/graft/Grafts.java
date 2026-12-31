@@ -7,8 +7,11 @@ import com.halcyon.entity.Bound;
 import com.halcyon.entity.Butcher;
 import com.halcyon.entity.Foundling;
 import com.halcyon.entity.Gob;
+import com.halcyon.entity.Husk;
+import com.halcyon.entity.Patient;
 import com.halcyon.entity.Swallower;
 import com.halcyon.hunt.Chill;
+import com.halcyon.hunt.Down;
 import com.halcyon.hunt.Noise;
 import com.halcyon.hunt.Prompts;
 import com.halcyon.hunt.Pulse;
@@ -75,11 +78,17 @@ public final class Grafts {
     private static final float CLOSED = 2;
     private static final double BESIDE = 3.2;
     private static boolean sewing;
-    private static final double SMELT = 28, COLD = 7.5;
+    private static final double GROWLS = 14, SMELT = 28, COLD = 7.5;
     /** Nothing bigger than this comes along when it is pulled. */
     private static final float HEAVY = 1.05f, STURDY = 150;
     /** What the Brood Mother's takes for each of them. */
     private static final float BIRTH = 4;
+    /** What it costs to have somebody torn out, and how long somebody without a skin is rawer than they stay. */
+    private static final float TORN = 5;
+    private static final int RAW = 400;
+    /** How long the dog is out, when its teeth meet, and how far off. */
+    public static final int SNAP = 13, BITES = 5;
+    private static final double JAWS = 3.1;
 
     private Grafts() {}
 
@@ -161,9 +170,12 @@ public final class Grafts {
     /** @return whether it did anything */
     public static boolean act(ServerPlayer who) {
         Graft kind = of(who);
-        if (kind == Graft.NONE || !who.isAlive() || who.isSpectator() || Prompts.frozen(who) || Bound.of(who) != null || who.getVehicle() instanceof LivingEntity) return false;
+        if (kind == Graft.NONE || !who.isAlive() || who.isSpectator() || Bound.of(who) != null || Down.is(who)) return false;
+        boolean caught = Prompts.frozen(who) || who.getVehicle() instanceof LivingEntity;
+        if (caught && kind != Graft.SHED_SKIN) return false;
         if (since(who) < kind.rest || kind == Graft.LONG_ARM && since(who) < use(who).ticks) return false;
         ServerLevel level = who.serverLevel();
+        if (caught && !Prompts.slip(who)) return false; // before anything is spent on it
         switch (kind) {
             case LONG_ARM -> reach(level, who);
             case BILE_SAC -> {
@@ -200,6 +212,34 @@ public final class Grafts {
                 begin(who, SEWS, body == who ? 0 : body.getId(), body.position());
                 sound(who, ModSounds.SURGEON_STRIKE.get(), 0.5f, 1.6f);
                 Noise.emit(level, who.position(), 8, who);
+            }
+            case SEWN_PATIENT -> {
+                if (who.getHealth() <= TORN + 1 && !who.isCreative()) return false;
+                begin(who, 14, 0, Vec3.ZERO);
+                if (!who.isCreative()) who.setHealth(who.getHealth() - TORN);
+                Vec3 way = Vec3.directionFromRotation(0, who.getYRot());
+                Patient.out(level, who, way);
+                sound(who, ModSounds.WARD_RIP.get(), 1.1f, 1.2f);
+                Blood.burst(level, who.position().add(0, 0.95, 0).add(way.scale(0.4)), way.scale(0.3), 18, Blood.Kind.RED);
+                Noise.emit(level, who.position(), 14, who);
+            }
+            case SHED_SKIN -> {
+                begin(who, 14, 0, Vec3.ZERO);
+                Husk.shed(level, who);
+                for (Mob m : level.getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(26), m -> m.getTarget() == who && m.getMaxHealth() < 500)) m.setTarget(null);
+                Vec3 back = Vec3.directionFromRotation(0, who.getYRot()).scale(-0.55);
+                who.setDeltaMovement(back.x, 0.18, back.z);
+                who.hurtMarked = true;
+                who.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 70, 1, false, false, false));
+                sound(who, ModSounds.MOLT_PEEL.get(), 1.1f, 1.15f);
+                Blood.burst(level, who.position().add(0, 1, 0), new Vec3(0, 0.25, 0), 26, Blood.Kind.RED);
+            }
+            case HOUND_HEAD -> {
+                Mob at = ahead(who);
+                Vec3 to = at == null ? null : at.getBoundingBox().getCenter().subtract(chest(who));
+                begin(who, SNAP, at == null ? 0 : at.getId(), new Vec3(0, 0, to == null ? 1.45 : Mth.clamp(to.length() - at.getBbWidth() * 0.45 - 0.2, 0.25, 2.2))); // no further than its teeth have to go
+                sound(who, ModSounds.DOG_GROWL.get(), 1, 1.25f);
+                Noise.emit(level, who.position(), 10, who);
             }
             default -> {}
         }
@@ -392,6 +432,15 @@ public final class Grafts {
         switch (kind) {
             case LONG_ARM -> arm(level, who);
             case SEWING_HANDS -> sew(level, who);
+            case SEWN_PATIENT -> { // it is not happy there
+                if (who.tickCount % 100 != 0 || since(who) < kind.rest || who.getRandom().nextInt(4) != 0) return;
+                sound(who, ModSounds.PATIENT_CALL.get(), 0.9f, 1.05f);
+                Noise.emit(level, who.position(), 14, who);
+            }
+            case SHED_SKIN -> {
+                if (since(who) < RAW && who.tickCount % 12 == 0) Blood.burst(level, who.position().add(0, 0.7, 0), Vec3.ZERO, 1, Blood.Kind.RED);
+            }
+            case HOUND_HEAD -> hound(level, who);
             case BILE_SAC -> { if (who.tickCount % 40 == 0 && !Infection.immune(who)) smell(level, who); }
             case FROST_LUNGS -> {
                 breathe(level, who);
@@ -414,6 +463,53 @@ public final class Grafts {
             }
             default -> {}
         }
+    }
+
+    // ------------------------------------------------------------------ the dog
+
+    private static void hound(ServerLevel level, ServerPlayer who) {
+        if (since(who) == BITES) bite(level, who);
+        who.causeFoodExhaustion(0.0075f);
+        if (who.getFoodData().getFoodLevel() <= 6 && who.tickCount % 80 == 0 && who.getHealth() > 2 && !who.isCreative()) { // then it takes what there is
+            sound(who, ModSounds.DOG_BITE.get(), 0.7f, 1.2f);
+            who.hurt(who.damageSources().starve(), 1);
+        }
+        if (who.tickCount % 90 != 0 || Infection.immune(who)) return;
+        for (Mob m : level.getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(GROWLS), m -> m.isAlive() && m instanceof net.minecraft.world.entity.monster.Enemy)) if (m.distanceTo(who) < GROWLS) {
+            sound(who, ModSounds.DOG_GROWL.get(), 0.9f, 1);
+            Noise.emit(level, who.position(), 12, who);
+            return;
+        }
+    }
+
+    /** The nearest thing in front of them. It lives on what it gets. */
+    private static void bite(ServerLevel level, ServerPlayer who) {
+        Mob best = ahead(who);
+        sound(who, ModSounds.DOG_BITE.get(), best == null ? 0.7f : 1.3f, best == null ? 1.3f : 1);
+        if (best == null) return;
+        best.hurt(who.damageSources().playerAttack(who), 9);
+        best.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 24, 2, false, false), who);
+        Blood.hit(best, best.getBoundingBox().getCenter(), who.getLookAngle().scale(-0.4), 9, Blood.Style.CUT);
+        who.getFoodData().eat(2, 0.3f);
+    }
+
+    private static Vec3 chest(Player who) {
+        return who.position().add(0, 1.05, 0);
+    }
+
+    @Nullable
+    private static Mob ahead(ServerPlayer who) {
+        Vec3 from = chest(who), look = who.getLookAngle();
+        Mob best = null;
+        double nearest = JAWS;
+        for (Mob m : who.level().getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(JAWS), m -> m.isAlive() && !m.isInvulnerable() && who.hasLineOfSight(m))) {
+            Vec3 to = m.getBoundingBox().getCenter().subtract(from);
+            double d = Math.sqrt(m.getBoundingBox().distanceToSqr(from));
+            if (d >= nearest || d > 0.8 && to.multiply(1, 0.5, 1).normalize().dot(look.multiply(1, 0.5, 1).normalize()) < 0.55) continue;
+            nearest = d;
+            best = m;
+        }
+        return best;
     }
 
     /** However quiet they are. Something that sleeps is only woken by it from close by. */
@@ -453,6 +549,7 @@ public final class Grafts {
         if (!(event.getEntity() instanceof Player who) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         Graft kind = of(who);
         if (kind == Graft.FROST_LUNGS && event.getSource().is(DamageTypeTags.IS_FIRE)) event.setAmount(event.getAmount() * 2);
+        else if (kind == Graft.SHED_SKIN) event.setAmount(event.getAmount() * (since(who) < RAW ? 1.6f : 1.2f));
         else if (kind == Graft.LIVING_IRON && event.getAmount() < 1000 && !event.getSource().is(DamageTypeTags.IS_DROWNING) && !event.getSource().is(DamageTypeTags.IS_FALL)) {
             event.setAmount(event.getAmount() * (braced(who) ? 0.12f : 0.70f));
             if (braced(who) && event.getAmount() > 0.2f) sound(who, ModSounds.CAST_CHIP.get(), 1, 1.2f);

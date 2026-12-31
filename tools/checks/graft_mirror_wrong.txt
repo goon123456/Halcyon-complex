@@ -37,7 +37,7 @@ key use off
 until HANDS_TIE 700
 wait 3
 shot gm_wrong
-until UP 1500
+until FREE 1500
 wait 20
 log
 quit

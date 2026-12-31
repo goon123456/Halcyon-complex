@@ -46,6 +46,15 @@ shot gl_brood_pouch
 halcyon graft sewing_hands
 wait 25
 shot gl_sewing_hands
+halcyon graft sewn_patient
+wait 25
+shot gl_sewn_patient
+halcyon graft shed_skin
+wait 25
+shot gl_shed_skin
+halcyon graft hound_head
+wait 25
+shot gl_hound_head
 halcyon graft none
 view first
 item replace entity @s hotbar.0 with halcyon:long_arm
