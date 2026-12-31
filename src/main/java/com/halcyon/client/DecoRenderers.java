@@ -96,8 +96,13 @@ final class DecoRenderers {
                     float s = Mth.clamp((t - 0.10f) / 0.90f, 0, 1), gone = s * s * (3 - 2 * s) * 1.53f;
                     boolean moving = door.moving();
                     float shake = moving ? Mth.sin((door.getLevel().getGameTime() + partial) * 2.9f) * 0.004f : 0;
+                    float bent = LiftRide.bent(door, partial); // something is beating on it from outside
+                    pose.pushPose();
+                    pose.translate(0, 0, -bent);
                     leaf("blast_door_l", -gone + shake, state, pose, buffers, light, false);
+                    pose.translate(0, 0, bent * 0.35f);
                     leaf("blast_door_r", gone + shake, state, pose, buffers, light, false);
+                    pose.popPose();
                     boolean flash = moving && (door.getLevel().getGameTime() / 5 & 1) == 0;
                     draw("blast_door_lamp", state, pose, buffers, Sheets.cutoutBlockSheet(), flash ? LightTexture.FULL_BRIGHT : dim(light));
                 }

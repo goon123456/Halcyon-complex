@@ -97,6 +97,7 @@ final class Furnishing {
                 case SAMPLE -> new String[][] {{"tank", "1"}, {"analyser", "1"}};
                 case KEYS -> new String[][] {{"reactor", "1"}};
                 case CODE -> new String[][] {{theme.kind, "" + theme.many}, {"clue", "" + theme.many}};
+                case POWER -> java.util.Arrays.stream(theme.kinds()).map(k -> new String[] {k, "1"}).toArray(String[][]::new);
                 default -> new String[][] {{theme.kind, "" + theme.many}};
             };
             if (theme.mode == Theme.Mode.ORDER) {
@@ -107,8 +108,9 @@ final class Furnishing {
                 if (theme.kind.equals("pump")) this.order = order;
             }
             if (theme.mode == Theme.Mode.CODE) for (int i = 0; i < theme.many; i++) codes[f] |= 1 + random.nextInt(9) << 4 * i;
-            for (String[] want : wanted) {
-                int many = Integer.parseInt(want[1]), got = 0;
+            for (int kind = 0; kind < wanted.length; kind++) {
+                String[] want = wanted[kind];
+                int first = theme.mode == Theme.Mode.POWER ? kind : 0, many = Integer.parseInt(want[1]) + first, got = first; // there each kind has a bit of its own
                 List<Floor.Piece> rooms = new ArrayList<>(u.floors.get(f).pieces());
                 Collections.shuffle(rooms, new java.util.Random(random.nextLong()));
                 for (Floor.Piece p : rooms) for (Canvas.Mark mark : p.canvas().marks) if (mark.kind().equals(want[0])) {

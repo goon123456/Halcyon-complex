@@ -323,6 +323,29 @@ final class DevShots {
                 });
     }
 
+    private static boolean fleeing;
+    private static java.util.List<net.minecraft.world.phys.Vec3> flight = java.util.List.of();
+
+    /** Runs for the elevator down of the maze, round every corner, as somebody would who knew the way. */
+    private static void flee(Minecraft mc, MinecraftServer server) {
+        if (!fleeing) return;
+        boolean sat = mc.player.isPassenger();
+        if (flight.isEmpty()) server.execute(() -> {
+            var way = com.halcyon.facility.Maze.wayOut(server.getPlayerList().getPlayers().get(0));
+            mc.execute(() -> flight = new java.util.ArrayList<>(way));
+        });
+        while (flight.size() > 1 && flight.get(0).subtract(mc.player.position()).horizontalDistanceSqr() < 1.4) flight.remove(0);
+        boolean run = !sat && !flight.isEmpty() && flight.get(0).subtract(mc.player.position()).horizontalDistanceSqr() > 0.5;
+        if (run) {
+            var to = flight.get(0).subtract(mc.player.position());
+            mc.player.setYRot((float) (net.minecraft.util.Mth.atan2(to.z, to.x) * net.minecraft.util.Mth.RAD_TO_DEG) - 90);
+            mc.player.setXRot(2);
+        }
+        mc.options.keyUp.setDown(run);
+        mc.options.keySprint.setDown(run);
+        if (sat) fleeing = false;
+    }
+
     private static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         mc.options.pauseOnLostFocus = false;
@@ -343,6 +366,7 @@ final class DevShots {
         if (friendPulls > 0) server.execute(() -> pulls(server));
         if (friend != null && !friendOperates.equals("off")) server.execute(() -> com.halcyon.entity.Surgery.check(friend, friendOperates.equals("right")));
         play(mc);
+        flee(mc, server);
         solve(mc, server);
         String showing = mc.screen == null ? "none" : mc.screen.getClass().getName();
         if (!showing.equals(screen)) Halcyon.LOGGER.info("CHECK screen {} in {} at tick {}", screen = showing, mc.level.dimension().location(), server.getTickCount());
@@ -435,6 +459,10 @@ final class DevShots {
                 }
                 case "hunt" -> hunted = w[1].equals("any") ? null : w[1]; // hunt crawler: aim only at those
                 case "play" -> play = w[1];
+                case "flee" -> { // flee on: runs to the elevator down of the maze and sits down in it
+                    fleeing = w[1].equals("on");
+                    flight = java.util.List.of();
+                }
                 case "solve" -> {
                     solving = Integer.parseInt(w[1]);
                     if (solving == 0) mc.options.keyUse.setDown(Machines.pressed = false);

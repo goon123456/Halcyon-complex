@@ -1,0 +1,35 @@
+# The maze floor: whether every layout of it can be walked, and pictures of its hallways, a dead end and its rooms.
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+hud off
+halcyon annex test 12
+halcyon annex klaxons test 6
+halcyon lift
+wait 40
+halcyon annex go halls 3
+wait 200
+halcyon annex go halls 3
+wait 200
+halcyon maze
+shot m_switchroom
+halcyon annex go halls 3
+wait 160
+halcyon maze
+shot m_hall_dark
+halcyon annex power
+wait 300
+halcyon maze
+shot m_hall
+halcyon annex go halls 3
+wait 40
+shot m_hall2
+halcyon annex go task 3
+wait 160
+shot m_task
+halcyon annex go car 3
+wait 160
+shot m_car
+quit

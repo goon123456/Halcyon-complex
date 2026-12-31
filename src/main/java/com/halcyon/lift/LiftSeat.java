@@ -21,7 +21,7 @@ public class LiftSeat extends Prop {
 
     /** Where someone on this seat sits, and whether it is free. */
     public static Vec3 spot(BlockPos pos, Direction facing) {
-        return Vec3.atBottomCenterOf(pos).add(facing.getStepX() * -.26, 0, facing.getStepZ() * -.26);
+        return Vec3.atBottomCenterOf(pos).add(facing.getStepX() * -.24, 0, facing.getStepZ() * -.24); // any further back, and to the game their eyes are in the wall
     }
 
     public static boolean taken(Level level, BlockPos pos) {

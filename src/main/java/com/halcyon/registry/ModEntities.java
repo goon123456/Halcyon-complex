@@ -164,6 +164,11 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.halcyon.entity.Cast::new, MobCategory.MONSTER)
                     .sized(1.2f, 2.3f).eyeHeight(2.05f).fireImmune().clientTrackingRange(8).updateInterval(1).build("cast"));
 
+    /** The hunter of the maze. Its shoulders are wider than this, and fill a hallway there. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Callus>> CALLUS = ENTITIES.register("callus",
+            () -> EntityType.Builder.of(com.halcyon.entity.Callus::new, MobCategory.MONSTER)
+                    .sized(1.4f, 2.8f).eyeHeight(2.1f).fireImmune().clientTrackingRange(8).updateInterval(1).build("callus"));
+
     /** What she drags behind her is a part of its own. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.BroodMother>> BROOD_MOTHER = ENTITIES.register("brood_mother",
             () -> EntityType.Builder.of(com.halcyon.entity.BroodMother::new, MobCategory.MONSTER)

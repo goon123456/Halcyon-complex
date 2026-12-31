@@ -23,6 +23,19 @@ public final class Sitting {
         model.rightArm.z -= lean * 4; model.leftArm.z -= lean * 4;
         model.rightArm.xRot = Mth.lerp(down, model.rightArm.xRot, -.55f) + lean * 1.6f;
         model.leftArm.xRot = Mth.lerp(down, model.leftArm.xRot, -.55f) + lean * 1.6f;
+        float back = LiftRide.slump(partial), away = LiftRide.cower(partial), breath = Mth.sin((who.tickCount + partial) * .21f);
+        if (back > 0 || away > 0) { // out of the maze: they hang there, and then they are pressed against the wall with their arms up
+            model.head.xRot = Mth.lerp(back, model.head.xRot, -.62f + .05f * breath);
+            model.body.xRot -= back * (.10f + .02f * breath);
+            model.rightArm.xRot = Mth.lerp(back, model.rightArm.xRot, -.12f) - away * 1.15f;
+            model.leftArm.xRot = Mth.lerp(back, model.leftArm.xRot, -.12f) - away * 1.3f;
+            model.rightArm.zRot += back * .22f - away * .12f;
+            model.leftArm.zRot -= back * .22f - away * .12f;
+            model.rightArm.yRot -= away * .45f;
+            model.leftArm.yRot += away * .45f;
+            model.head.zRot += back * .12f;
+            model.hat.copyFrom(model.head);
+        }
         model.rightLeg.z += lean * 3; model.leftLeg.z += lean * 3;
     }
 }

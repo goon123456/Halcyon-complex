@@ -99,6 +99,7 @@ public final class Underground {
             case SAMPLE -> found.containsKey("tank") && found.containsKey("analyser");
             case KEYS -> found.containsKey("reactor");
             case CODE -> found.getOrDefault(theme.kind, 0) >= theme.many && found.getOrDefault("clue", 0) >= theme.many;
+            case POWER -> java.util.Arrays.stream(theme.kinds()).allMatch(found::containsKey);
             default -> found.getOrDefault(theme.kind, 0) >= theme.many;
         };
     }
@@ -113,7 +114,7 @@ public final class Underground {
         plan.theme.rooms.add(plan, r);
         Floor.Room gate = plan.gate;
         List<Floor.Room> others = plan.rooms;
-        return floor.lay(first, gate, last, others);
+        return floor.lay(first, gate, last, others, plan.theme.maze());
     }
 
     /** The name of the room that holds a point of the plan, or null in a hallway and in rock. */

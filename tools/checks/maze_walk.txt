@@ -1,0 +1,5 @@
+# Whole layouts, walked from end to end, the maze among them.
+wait 40
+halcyon annex test 6
+wait 60
+quit
