@@ -1,0 +1,26 @@
+# Some that the world made (seed 4242), as they lie in the land
+wait 60
+gamerule doMobSpawning false
+time set 6000
+weather clear
+gamemode spectator @s
+hud off
+tp @s -354.0 82 -6120.0 90 25
+wait 420
+shot n_hospital
+tp @s -3275.1 78 -6275.0 -60 25
+wait 420
+shot n_shaft
+tp @s 59.1 108 -3245.0 120 25
+wait 420
+shot n_pit
+tp @s 5666.0 83 -6088.0 -90 25
+wait 420
+shot n_truck
+tp @s -389 73 -6107 -135 20
+wait 420
+shot n_hospital_near
+tp @s 5700 74 -6100 45 18
+wait 420
+shot n_truck_near
+quit

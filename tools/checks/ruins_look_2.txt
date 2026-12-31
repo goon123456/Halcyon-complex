@@ -1,0 +1,47 @@
+# The other two that one can look at from outside
+wait 60
+gamerule doMobSpawning false
+time set 6000
+weather clear
+gamemode spectator @s
+effect give @s night_vision 1000 0 true
+hud off
+tp @s 8.5 200.0 -20.5 0 0
+wait 20
+fill -24 200 -30 40 206 40 air
+fill -16 193 -18 30 198 18 dirt
+fill -24 199 -30 40 199 40 stone
+fill -24 199 -30 40 199 40 grass_block
+wait 5
+halcyon ruin hospital
+tp @s 23.5 212.0 14.5 139 30
+wait 70
+shot r_hospital_high
+tp @s 2.5 201.4 1.5 -180 11
+wait 30
+shot r_hospital_a
+tp @s 14.5 201.4 1.5 -180 10
+wait 30
+shot r_hospital_b
+tp @s 14.5 203.0 7.5 119 18
+wait 30
+shot r_hospital_row
+tp @s 8.5 200.0 -20.5 0 0
+wait 20
+fill -24 200 -30 40 206 40 air
+fill -16 193 -18 30 198 18 dirt
+fill -24 199 -30 40 199 40 stone
+fill -24 199 -30 40 199 40 grass_block
+wait 5
+halcyon ruin pit
+tp @s 22.5 212.0 -16.5 45 37
+wait 70
+shot r_pit_high
+tp @s 4.5 200.0 -8.5 -32 24
+wait 30
+shot r_pit_in
+tp @s 8.5 212.0 -3.5 -0 31
+wait 30
+shot r_pit_track
+wait 10
+quit

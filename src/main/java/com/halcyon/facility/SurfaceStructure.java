@@ -36,6 +36,7 @@ public final class SurfaceStructure extends Structure {
     private static final DeferredHolder<StructurePieceType, StructurePieceType> PIECE = PIECES.register("annex", () -> Piece::new);
     /** How much the land may rise and fall under it. */
     private static final int UNEVEN = 14, STEP = 20, ROUND = 20;
+    private static final int[][] NEARBY = {{0, 0}, {-32, 0}, {32, 0}, {0, -32}, {0, 32}};
 
     public SurfaceStructure(StructureSettings settings) {
         super(settings);
@@ -50,7 +51,7 @@ public final class SurfaceStructure extends Structure {
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         BlockPos best = null;
         int least = UNEVEN + 1;
-        for (int[] off : new int[][] {{0, 0}, {-32, 0}, {32, 0}, {0, -32}, {0, 32}}) { // and the evenest of what is near
+        for (int[] off : NEARBY) { // and the evenest of what is near
             int x0 = context.chunkPos().getMiddleBlockX() - Surface.MID + off[0], z0 = context.chunkPos().getMiddleBlockZ() - Surface.D / 2 + off[1];
             int[] flat = look(context, x0, z0, least);
             if (flat == null) continue;
@@ -62,17 +63,56 @@ public final class SurfaceStructure extends Structure {
         return Optional.of(new GenerationStub(corner.offset(Surface.MID, 0, Surface.D / 2), pieces -> pieces.addPiece(new Piece(corner))));
     }
 
+    /** Where the land is looked at: far apart first, as each look takes a while and most places are no good. */
+    private static final int[][] ORDER;
+    static {
+        java.util.List<int[]> all = new java.util.ArrayList<>();
+        for (int x = -ROUND; x < Surface.W + ROUND; x += STEP) for (int z = -ROUND; z < Surface.D + ROUND; z += STEP) all.add(new int[] {x, z});
+        java.util.List<int[]> order = new java.util.ArrayList<>(java.util.List.of(all.remove(all.size() / 2)));
+        while (!all.isEmpty()) { // the one furthest from all before it
+            int[] next = java.util.Collections.max(all, java.util.Comparator.comparingInt(a -> order.stream().mapToInt(b -> (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])).min().getAsInt()));
+            all.remove(next);
+            order.add(next);
+        }
+        ORDER = order.toArray(int[][]::new);
+    }
+
+    /**
+     * Whether it is worth asking for a place there, which takes a hundred times as long as this does. It goes by how high the land is meant to be before
+     * the noise is added, so now and then it says no where one could stand after all.
+     */
+    static boolean promising(GenerationContext context) {
+        var climate = context.randomState().sampler();
+        for (int[] off : NEARBY) {
+            int x0 = context.chunkPos().getMiddleBlockX() - Surface.MID + off[0], z0 = context.chunkPos().getMiddleBlockZ() - Surface.D / 2 + off[1];
+            double low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
+            for (int[] at : ORDER) {
+                double top = 64 + 128 * climate.depth().compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(x0 + at[0], 64, z0 + at[1]));
+                low = Math.min(low, top);
+                high = Math.max(high, top);
+                if (high - low > UNEVEN + 4 || low < context.chunkGenerator().getSeaLevel() - 6) break;
+            }
+            if (high - low <= UNEVEN + 4 && low >= context.chunkGenerator().getSeaLevel() - 6) return true;
+        }
+        return false;
+    }
+
+    private static boolean wet(GenerationContext context, int x, int z, int top) {
+        return top != context.chunkGenerator().getFirstFreeHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+    }
+
     /** The height it would stand at and how uneven it is there, or null if that is no good. */
     private static int[] look(GenerationContext context, int x0, int z0, int limit) {
         int n = 0, low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
-        int[] all = new int[((Surface.W + 2 * ROUND) / STEP + 1) * ((Surface.D + 2 * ROUND) / STEP + 1)];
-        for (int x = -ROUND; x < Surface.W + ROUND; x += STEP) for (int z = -ROUND; z < Surface.D + ROUND; z += STEP) {
-            int top = context.chunkGenerator().getFirstFreeHeight(x0 + x, z0 + z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+        int[] all = new int[ORDER.length];
+        for (int[] at : ORDER) {
+            int top = context.chunkGenerator().getFirstFreeHeight(x0 + at[0], z0 + at[1], Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
             low = Math.min(low, top);
             high = Math.max(high, top);
-            if (high - low >= limit || low < context.chunkGenerator().getSeaLevel() || top != context.chunkGenerator().getFirstFreeHeight(x0 + x, z0 + z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState())) return null;
+            if (high - low >= limit || low < context.chunkGenerator().getSeaLevel() || n == 0 && wet(context, x0 + at[0], z0 + at[1], top)) return null;
             all[n++] = top;
         }
+        for (int i = 1; i < n; i++) if (wet(context, x0 + ORDER[i][0], z0 + ORDER[i][1], all[i])) return null;
         java.util.Arrays.sort(all, 0, n);
         int y = all[n / 2];
         return y + Surface.H + 4 > context.heightAccessor().getMaxBuildHeight() ? null : new int[] {y, high - low};

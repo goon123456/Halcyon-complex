@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "halcyon:ruin",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 7,
+    "salt": 917340266
+  }
+}

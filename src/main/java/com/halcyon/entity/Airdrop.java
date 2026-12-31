@@ -192,7 +192,7 @@ public class Airdrop extends Entity {
         if (state() == State.OPEN && aimed(player) < 0) return InteractionResult.PASS;
         if (level() instanceof ServerLevel level) {
             if (state() == State.DOWN) pry(level, player);
-            else if (tickCount - pulled < 7) pulled = tickCount; // still holding on from when it came open: first they see what there is
+            else if (tickCount - pulled < 14) pulled = tickCount; // still holding on from when it came open: first they see what there is
             else take(player);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
