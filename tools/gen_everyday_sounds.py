@@ -168,6 +168,7 @@ for i in range(2):
 
 # ---- the Annex coming down, and the flares
 make("annex_blast", -5)(lambda: mix(src("Chunky_Explosion", .72), at(.3, src("explosion_somewhere_far", .55) * .7), at(.9, lp(src("bfh1_rock_falling_03", .5), 1800) * .25), at(1.6, lp(src("bfh1_rock_falling_01", .45), 1600) * .2), at(2.6, lp(src("bfh1_rock_falling_09", .5), 1500) * .14), at(.2, ease(lp(src("rumble", .8, a=3, b=11), 500), .5, 7) * .35))[:int(10.2 * R)])
+make("annex_klaxon", -9)(lambda: room(hp(src("oogah_2542", 1, b=.86, fade=.10), 220), .30, 1.0, 3200))
 make("annex_rumble", -9)(lambda: loop(lp(src("rumble", a=2, b=11.2, fade=.01), 900), 8, 1))
 for i in range(2):
     make(f"annex_quake{i + 1}", -5)(lambda i=i: ease(mix(lp(src("rumble", .9 + .15 * i, a=8 + 3 * i, b=12.5 + 3 * i), 700), lp(src("explosion_somewhere_far", .6 + .1 * i), 400) * .8, *[at(.4 + .55 * k + .2 * i, src(f"bfh1_rock_falling_0{(2 * k + i) % 9 + 1}", .75) * .22) for k in range(6)], at(1.1, lp(src("metal_sheet_06", .25), 1200) * .3))[:int(5.2 * R)], .02, 1.4))
