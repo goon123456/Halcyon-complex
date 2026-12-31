@@ -561,6 +561,11 @@ final class DevShots {
                         mc.screen.mouseClicked(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0, 0);
                     } else Halcyon.LOGGER.info("CHECK press found nothing on {}", mc.screen);
                 }
+                case "creative" -> { // creative: builds every creative tab and opens the creative inventory
+                    net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(), true, mc.level.registryAccess());
+                    Halcyon.LOGGER.info("CHECK creative tab holds {} things", com.halcyon.registry.ModBlocks.TAB.get().getDisplayItems().size());
+                    mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
+                }
                 case "inventory" -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
                 case "bag" -> server.execute(() -> { // every slot that holds something
                     net.minecraft.world.entity.player.Inventory all = server.getPlayerList().getPlayers().get(0).getInventory();

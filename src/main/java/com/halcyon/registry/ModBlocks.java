@@ -179,7 +179,7 @@ public final class ModBlocks {
 
     /** Every block has an item, and they all stand in one tab in the order above. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("annex", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.halcyon.annex")).icon(() -> BLAST_DOOR.toStack())
-            .displayItems((parameters, out) -> BLOCKS.getEntries().forEach(b -> out.accept(b.get()))).build());
+            .displayItems((parameters, out) -> BLOCKS.getEntries().forEach(b -> { if (b.get().asItem() != net.minecraft.world.item.Items.AIR) out.accept(b.get()); })).build());
 
     /** Opens by hand like the copper one. The sounds are named here, because blocks can be made before sounds are. */
     private static BlockSetType steelDoor() {
