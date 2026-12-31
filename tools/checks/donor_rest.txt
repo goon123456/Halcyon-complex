@@ -1,0 +1,69 @@
+# The rest of it: with a gun in hand, torn out by a hit and by walking off, too little left to take, one put up by a player, and what comes to the smell.
+wait 40
+gamerule doMobSpawning false
+gamerule naturalRegeneration false
+gamerule sendCommandFeedback false
+gamemode survival @s
+effect give @s minecraft:night_vision 900 0 true
+halcyon blood_type 0
+halcyon annex go vein 2
+wait 100
+key use on
+wait 30
+key use off
+wait 5
+shot r_dead
+halcyon annex power
+wait 60
+gun tacz:ak47
+wait 20
+shot r_gun0
+key use on
+wait 40
+shot r_gun
+damage @s 1 minecraft:mob_attack by @s
+wait 3
+log torn
+shot r_torn
+key use off
+wait 25
+halcyon annex go vein 2
+wait 20
+key use on
+wait 40
+tp @s ~ ~ ~ ~180 0
+key forward on
+wait 25
+key forward off
+log walked
+key use off
+halcyon annex go vein 2
+damage @s 9 minecraft:generic
+wait 20
+key use on
+wait 130
+shot r_faint
+key use off
+wait 20
+key use on
+wait 40
+log refused
+key use off
+effect clear @s
+effect give @s minecraft:instant_health 1 5 true
+effect give @s minecraft:resistance 900 4 true
+gamerule doMobSpawning true
+halcyon annex go vein 1
+halcyon annex power
+wait 100
+mobs
+key use on
+wait 60
+mobs
+key use off
+wait 200
+mobs
+halcyon annex test 10
+creative
+wait 20
+quit

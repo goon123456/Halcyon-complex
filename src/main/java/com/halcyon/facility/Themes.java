@@ -51,9 +51,9 @@ final class Themes {
             .open("washroom", Looks.WET, Quarters::washroom, r).open("store", Looks.PLANT, Quarters::store, r).hidden("store", Looks.PLANT, Quarters::store, r).safe(r)
             .hidden("study", Looks.SAFE, Research::study, r).hidden("listening", Looks.PADDED, Research::listening, r)),
         // 7
-        new Theme("Specimen halls", "specimens", Looks.SPECIMEN_HALL, 3, "guardroom", 5, NONE, "", 0, null, false, "red_keycard", "black_keycard", 1, who(Theme.SEEPER, Theme.MOTH, Theme.GLUTTON), (p, r) -> p
-            .open(2, "tank_hall", Looks.LAB, Depths::tankHall, r).open(3, "specimens", Looks.LAB, Research::specimens, r).open(2, "containment", Looks.PLANT, Research::containment, r)
-            .open("security", Looks.HALL, Research::security, r).open("guardroom", Looks.HALL, Cells::guardroom, r).open("store", Looks.PLANT, Quarters::store, r)
+        new Theme("Specimen halls", "specimens", Looks.SPECIMEN_HALL, 3, "guardroom", 5, COUNT, "vein", 1, null, false, "red_keycard+task", "black_keycard", 1, who(Theme.SEEPER, Theme.MOTH, Theme.GLUTTON), (p, r) -> p
+            .open(2, "tank_hall", Looks.LAB, p.task(Depths::tankHall), r).open(3, "specimens", Looks.LAB, Jobs.card(Research::specimens), r).open(2, "containment", Looks.PLANT, p.task(Research::containment), r)
+            .open("security", Looks.HALL, Jobs.card(Research::security), r).open("guardroom", Looks.HALL, Cells::guardroom, r).open("store", Looks.PLANT, Quarters::store, r)
             .hidden("listening", Looks.PADDED, Research::listening, r))
             .hide("red_keycard", 1, "security"),
         // 8
@@ -73,10 +73,10 @@ final class Themes {
             .open("security", Looks.HALL, Research::security, r).open("servers", Looks.COLD, Research::servers, r).open("specimens", Looks.LAB, p.task(Research::specimens), r)
             .hidden("store", Looks.PLANT, Quarters::store, r).safe(r)),
         // 11
-        new Theme("Intake", "intake", Looks.INTAKE, 3, "guardroom", 5, COUNT, "lever", 2, null, false, "power+task", "black_keycard", 2, who(Theme.INKHOUND, Theme.GUISE, Theme.NOCTURNAL), (p, r) -> p
+        new Theme("Intake", "intake", Looks.INTAKE, 3, "guardroom", 5, COUNT, "vein", 1, null, false, "power+task", "black_keycard", 2, who(Theme.INKHOUND, Theme.GUISE, Theme.NOCTURNAL), (p, r) -> p
             .open(2, "processing", Looks.CELL, p.task(Depths::processing), r).open(2, "showers", Looks.WET, p.task(Cells::showers), r).open(2, "interrogation", Looks.CELL, p.task(Cells::interrogation), r)
-            .open("washroom", Looks.WET, Quarters::washroom, r).open("guardroom", Looks.HALL, Cells::guardroom, r).open("store", Looks.PLANT, Quarters::store, r)
-            .open("dorms", Looks.CELL, skin(Quarters::dorms, Looks.LIVING, Looks.CELL), r).safe(r).hidden("burrow", Looks.CELL, Cells::burrow, r)),
+            .open("washroom", Looks.WET, Jobs.card(Quarters::washroom), r).open("guardroom", Looks.HALL, Jobs.card(Cells::guardroom), r).open("store", Looks.PLANT, Jobs.card(Quarters::store), r)
+            .open("dorms", Looks.CELL, Jobs.card(skin(Quarters::dorms, Looks.LIVING, Looks.CELL)), r).safe(r).hidden("burrow", Looks.CELL, Cells::burrow, r)),
         // 12
         new Theme("Cell block", "cells", Looks.CELL_HALL, 3, "guardroom", 5, NONE, "", 0, null, false, "warden_keys", "black_keycard", 2, who(Theme.NOCTURNAL, Theme.INKHOUND, Theme.REEF), (p, r) -> p
             .open(3, "cellblock", Looks.CELL, Cells::cellblock, r).open("exercise", Looks.CELL, Cells::exercise, r).open("chapel", Looks.CELL, Cells::chapel, r)
@@ -134,9 +134,9 @@ final class Themes {
             .open(2, "store", Looks.PLANT, Quarters::store, r).open("library", Looks.LIVING, p.task(Research::library), r))
             .hide("fuel_can", 3, null),
         // 23
-        new Theme("Nursery", "nursery", Looks.NURSERY, 3, "servers", 5, COUNT, "incubator", 3, null, true, "power+task", "black_keycard", 3, who(Theme.OUTGROWTH, Theme.ROSEMAW, Theme.MOTH), (p, r) -> p
-            .open("brood_ward", Looks.NURSERY, guest("brood_ward", Depths::broodWard), r).open(3, "nursery", Looks.PADDED, p.task(Quarters::nursery), r).open(2, "padded", Looks.CELL, p.task(Cells::padded), r)
-            .open("medbay", Looks.LAB, p.task(Research::medbay), r).open("dorms", Looks.LIVING, p.task(Quarters::dorms), r).open("servers", Looks.COLD, Research::servers, r)
+        new Theme("Nursery", "nursery", Looks.NURSERY, 3, "servers", 5, COUNT, "vein", 2, null, true, "power+task", "black_keycard", 3, who(Theme.OUTGROWTH, Theme.ROSEMAW, Theme.MOTH), (p, r) -> p
+            .open("brood_ward", Looks.NURSERY, guest("brood_ward", Depths::broodWard), r).open(3, "nursery", Looks.PADDED, p.task(Quarters::nursery), r).open(2, "padded", Looks.CELL, Jobs.card(Cells::padded), r)
+            .open("medbay", Looks.LAB, Jobs.card(Research::medbay), r).open("dorms", Looks.LIVING, Jobs.card(Quarters::dorms), r).open("servers", Looks.COLD, Research::servers, r)
             .open("washroom", Looks.WET, Quarters::washroom, r).safe(r)),
         // 24
         new Theme("Deep cavern", "cavern", Looks.DEEP, 3, "shelter", 6, NONE, "", 0, null, false, "power", "black_keycard", 3, who(Theme.GULLET, Theme.ANACONDA, Theme.REEF, Theme.GLUTTON, Theme.ECHO), (p, r) -> p

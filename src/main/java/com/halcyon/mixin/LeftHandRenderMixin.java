@@ -18,6 +18,6 @@ public abstract class LeftHandRenderMixin {
     @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/item/ItemDisplayContext;IILnet/minecraft/client/renderer/MultiBufferSource;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void halcyon$letGo(PoseStack poses, VertexConsumer out, ItemDisplayContext how, int light, int overlay, MultiBufferSource buffers, CallbackInfo info) {
         if (how.firstPerson()) Goop.onLeftHand(poses.last().pose());
-        if (Sickness.letGo() || Goop.letGo() || com.halcyon.limb.Arms.lost(net.minecraft.client.Minecraft.getInstance().player)) info.cancel();
+        if (Sickness.letGo() || Goop.letGo() || com.halcyon.client.Donors.letGo() || com.halcyon.limb.Arms.lost(net.minecraft.client.Minecraft.getInstance().player)) info.cancel();
     }
 }

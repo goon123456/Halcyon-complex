@@ -133,6 +133,14 @@ public class HalcyonClient {
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAboveAll(Halcyon.id("annex_pressed"), Pressed::layer));
         NeoForge.EVENT_BUS.addListener(DivingGear::onBefore);
         NeoForge.EVENT_BUS.addListener(DivingGear::onAfter);
+        Donors.register(modBus);
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.BLOOD_BAG.get(), Halcyon.id("blood"), (stack, level, by, seed) -> com.halcyon.donor.BloodBag.type(stack) / 8f)));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Donors::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Donors::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Donors::onHand);
+        NeoForge.EVENT_BUS.addListener(Donors::onHighlight);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Donors::onPlayer); // last, so that nobody can call the drawing off between the two
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Donors::afterPlayer);
         Machines.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onUse);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Machines::onTick);
@@ -173,6 +181,8 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Torn::onScreen);
         NeoForge.EVENT_BUS.addListener(Torn::onPlayer);
         NeoForge.EVENT_BUS.addListener(LastMoments::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Jammed::onName);
+        NeoForge.EVENT_BUS.addListener(Jammed::onScreen);
         NeoForge.EVENT_BUS.addListener(LastMoments::onGui);
         NeoForge.EVENT_BUS.addListener(LastMoments::onHand);
         NeoForge.EVENT_BUS.addListener(LastMoments::onScreen);

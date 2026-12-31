@@ -76,7 +76,7 @@ public final class Director {
     public static float scent(Player player) {
         float hurt = Mth.clamp((0.6f - player.getHealth() / player.getMaxHealth()) / 0.6f, 0, 1);
         float sick = Mth.clamp((Infection.get(player) - 0.5f) / 0.5f, 0, 1);
-        return Math.min(1, hurt * 0.7f + sick * 0.7f);
+        return Math.min(1, hurt * 0.7f + sick * 0.7f + (com.halcyon.donor.Donations.drips(player) ? 0.4f : 0));
     }
 
     /** Both together: how much of a trail they leave. */
