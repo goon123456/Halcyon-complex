@@ -1,4 +1,4 @@
-# The sprint bar above the air bubbles, in armour, and swimming until out of breath. Then a new life starts rested.
+# Swimming under water without a tank until out of breath: a heart and no breathing. Then a new life starts rested.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
