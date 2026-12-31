@@ -29,7 +29,8 @@
     "MusicManagerMixin",
     "ProgramMixin",
     "PushToTalkMixin",
-    "SodiumShaderMixin"
+    "SodiumShaderMixin",
+    "LayersAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

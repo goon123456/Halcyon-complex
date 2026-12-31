@@ -380,6 +380,7 @@ public class Guise extends Butcher implements Maps.Disguised {
             look.putString("id", "minecraft:player");
             look.putUUID("Owner", p.getUUID());
             look.putString("Name", p.getGameProfile().getName());
+            look.put("Items", Worn.last(p)); // and in what they had on
             wear(look);
             ending = Ending.begin(Ending.Kind.FLAY, this, p);
             setTarget(null);

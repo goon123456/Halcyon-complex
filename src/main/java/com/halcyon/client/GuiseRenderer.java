@@ -2,6 +2,7 @@ package com.halcyon.client;
 
 import com.halcyon.entity.Butcher;
 import com.halcyon.entity.Guise;
+import com.halcyon.entity.Worn;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -88,7 +89,11 @@ public class GuiseRenderer extends ButcherRenderer<Guise> {
     @Nullable
     private static LivingEntity make(ClientLevel level, CompoundTag look) {
         String id = look.getString("id");
-        if (id.equals("minecraft:player") && look.hasUUID("Owner")) return new Borrowed(level, new GameProfile(look.getUUID("Owner"), look.getString("Name")));
+        if (id.equals("minecraft:player") && look.hasUUID("Owner")) {
+            Borrowed who = new Borrowed(level, new GameProfile(look.getUUID("Owner"), look.getString("Name")));
+            Worn.dress(who, look.getCompound("Items"));
+            return who;
+        }
         CompoundTag tag = look.copy();
         Entity e = EntityType.create(tag, level).orElse(null);
         if (!(e instanceof LivingEntity body)) return null;

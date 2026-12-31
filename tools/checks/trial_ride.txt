@@ -1,0 +1,42 @@
+# Down to the floor of the trials in the elevator, and out of it, with something in a Curios slot (needs -Pfracture for that).
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+difficulty peaceful
+gamemode creative @s
+halcyon lift
+wait 40
+halcyon annex go car 11
+wait 200
+halcyon annex power
+wait 5
+halcyon annex power
+wait 60
+click
+wait 600
+halcyon annex go incar 11
+wait 40
+item replace entity @s armor.chest with minecraft:iron_chestplate
+curios replace back 0 @s with minecraft:diamond 1
+wait 5
+bag before
+click
+wait 440
+gamemode survival
+wait 60
+look 0 0
+where arrived
+shot ride_doors
+key forward on
+until TAKEN_GAS_1 200
+key forward off
+where taken
+until TAKEN_GAS_60 200
+shot ride_gas
+until TAKEN_WAKE_10 600
+bag stripped
+halcyon trial
+halcyon trial gear
+wait 10
+bag back
+quit

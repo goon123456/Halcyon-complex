@@ -97,7 +97,7 @@ public class LodgerRenderer extends EntityRenderer<Lodger> {
             LastMoments.hand(body, s > 0, s * (0.33f + 0.06f * beat), shoulder.y - 0.03f + 0.16f * beat, shoulder.z + 0.60f + 0.06f * Mth.cos(t * 0.45f + s), b);
         }
         boolean own = p == mc.player && mc.options.getCameraType().isFirstPerson();
-        EndingRenderer.held(p.getSkin(), body, b * (0.35f + 0.65f * deep), stack.last(), buffers, light, own, v -> squeeze(v, b));
+        EndingRenderer.held(p.getSkin(), Armor.of(p), body, b * (0.35f + 0.65f * deep), stack.last(), buffers, light, own, v -> squeeze(v, b));
     }
 
     /** What is past its ribs is pressed together and goes no further than there is room. */

@@ -427,7 +427,7 @@ public final class TrialView {
             stack.pushPose();
             getParentModel().head.translateAndRotate(stack);
             stack.scale(1 / 0.9375f, -1 / 0.9375f, -1 / 0.9375f);
-            stack.translate(0, -8 * UNIT * 1.5f, 0);
+            stack.translate(0, -9.4f * UNIT, 0);
             trap(left, age, stack.last().pose(), new Matrix3f().set(new Matrix4f(stack.last().pose())).normal(), buffers, light);
             stack.popPose();
         }
