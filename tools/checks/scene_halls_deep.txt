@@ -1,0 +1,59 @@
+# The scenes of the Molt and the Long Man in their own halls. The log must have two of the Molt and the end of the Long Man (scene_longman_intro.txt has his beginning).
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule naturalRegeneration false
+hud off
+gamemode creative @s
+halcyon annex go molt_hall 0
+wait 160
+halcyon annex power
+wait 60
+halcyon annex go molt_hall 0
+wait 30
+execute at @e[type=halcyon:molt,limit=1,sort=nearest] run tp @s ^ ^ ^9 facing entity @e[type=halcyon:molt,limit=1,sort=nearest] feet
+gamemode survival @s
+wait 30
+scene 44
+shot shb_molt_wake
+wait 110
+gamemode creative @s
+execute at @e[type=halcyon:molt,limit=1,sort=nearest] run tp @s ~ ~ ~
+kill @e[type=halcyon:molt]
+wait 5
+execute at @s run summon halcyon:molt ^ ^ ^5 {Stage:3,Hidden:0b,NoAI:1b,Shown:1b}
+wait 20
+damage @e[type=halcyon:molt,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+kill @e[type=halcyon:molt,limit=1,sort=nearest]
+wait 30
+scene 50
+shot shb_molt_end
+wait 110
+gamemode creative @s
+halcyon annex go pipe_hall 0
+wait 160
+halcyon annex power
+wait 60
+halcyon annex go pipe_hall 0
+wait 30
+execute at @e[type=halcyon:long_man,limit=1,sort=nearest] run tp @s ^ ^ ^9 facing entity @e[type=halcyon:long_man,limit=1,sort=nearest] feet
+gamemode survival @s
+wait 30
+scene 60
+shot shb_long_wake
+wait 110
+gamemode creative @s
+execute at @e[type=halcyon:long_man,limit=1,sort=nearest] run tp @s ~ ~ ~
+kill @e[type=halcyon:long_man]
+wait 5
+execute at @s run summon halcyon:long_man ^ ^ ^5 {Loose:1b,Long:8.5f,Breaks:4,NoAI:1b,Shown:1b}
+wait 20
+damage @e[type=halcyon:long_man,limit=1,sort=nearest] 1 minecraft:player_attack by @s
+kill @e[type=halcyon:long_man,limit=1,sort=nearest]
+wait 30
+scene 50
+shot shb_long_end
+wait 110
+log
+wait 5
+quit
