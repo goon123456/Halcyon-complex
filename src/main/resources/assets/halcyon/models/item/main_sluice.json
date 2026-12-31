@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/main_sluice"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/main_sluice.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/main_sluice",
+        "particle": "halcyon:block/main_sluice"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "open": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/main_sluice_open.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/main_sluice",
+        "particle": "halcyon:block/main_sluice"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

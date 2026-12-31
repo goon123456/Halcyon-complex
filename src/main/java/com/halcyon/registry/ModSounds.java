@@ -273,6 +273,22 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STRIKE = register("outgrowth.strike");
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STEP = register("outgrowth.step");
 
+    // ---- the bosses of every fifth floor, by tools/gen_titan_sounds.py
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_SLIDE = register("longman.slide");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_KNOCK = register("longman.knock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_WAKE = register("longman.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_BREATHE = register("longman.breathe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_ARM = register("longman.arm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_VALVE = register("longman.valve");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_FLOOD = register("longman.flood");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_FREEZE = register("longman.freeze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_SHATTER = register("longman.shatter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_HURT = register("longman.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_LUNGE = register("longman.lunge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_DEATH = register("longman.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LONGMAN_CRACK = register("longman.crack");
+    // titans
+
     // ---- the Paunch and what it brings up, by tools/gen_paunch_sounds.py
     public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_WAKE = register("paunch.wake");
     public static final DeferredHolder<SoundEvent, SoundEvent> PAUNCH_BREATHE = register("paunch.breathe");

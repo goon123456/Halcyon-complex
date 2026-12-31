@@ -117,6 +117,14 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             stack.popPose();
             return;
         }
+        boolean piped = scene.kind == Kind.PIPED;
+        if (piped) {
+            LongManRenderer.drain(ending, scene, pose, t, partial, stack, buffers, light);
+            if (t > Ending.GONE) {
+                stack.popPose();
+                return;
+            }
+        }
         boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, hatching = scene.kind == Kind.HATCH, birth = scene.kind == Kind.BIRTH, bearing = birth || hatching || scene.kind == Kind.BROOD, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
         int burst = hatching ? Ending.EGGS_OUT : birth ? Ending.BURST : Ending.HATCHED;
         if (flaying ? t < scene.kind.length : !melting || scene.eaten(t) < Ending.SKIN + 90) {
@@ -125,6 +133,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
                 if (melting) scene.run(hide.rest, v, t, false);
                 if (flaying) scene.peel(hide.rest, v, t);
+                if (piped) scene.narrow(v, t);
                 if (bearing) scene.swell(hide.rest, v, t);
                 if (smashed) scene.smash(hide.rest, v, t, true, partial);
             });

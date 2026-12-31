@@ -1,0 +1,41 @@
+"""python tools/gen_titan_sounds.py [longman ward molt litter] : the bosses of every fifth floor. Needs numpy, scipy and ffmpeg. The tools are those of gen_paunch_sounds.py.
+What each is called, and what is said about it, goes into sounds.json, the language file and ModSounds.java by itself."""
+import os, sys, json, re
+D = os.path.dirname(os.path.abspath(__file__)); exec(open(os.path.join(D, "gen_paunch_sounds.py")).read().split("# it draws a breath through")[0])
+R = os.path.join(D, "../src/main/resources/assets/halcyon"); WHICH = sys.argv[1:] or ["longman", "ward", "molt", "litter"]; MADE = {}
+def out(key, subtitle, *sounds):
+    """sounds: (samples, level[, longest])."""
+    name = key.replace(".", "_"); MADE[key] = (subtitle, [name+(str(i+1) if len(sounds) > 1 else "") for i in range(len(sounds))])
+    for n, s in zip(MADE[key][1], sounds): save(n, *s)
+def pipe(x, f=92, k=.80, more=.5):
+    """Heard down a pipe that is open at one end: it answers in one low note, and a few over it."""
+    n = int(SR/f/2); y = np.concatenate([x, np.zeros(int(SR*more))]).astype(float)
+    for i in range(n, len(y)): y[i] -= k*y[i-n]*.98
+    return lp(y, 3400)*.5+np.concatenate([x, np.zeros(int(SR*more))])*.25
+def knock(f, d=.5): return mix(ring(f,d,9,.5)*.8, thud(f*.5,.25,18)*.9)
+def squeak(s, f=300): t = T(s); p = f*(1+.25*smooth(s,7)); g = np.clip(np.abs(smooth(s,12))*1.8-.7,0,1); return np.sin(2*np.pi*np.cumsum(p)/SR+1.5*np.sin(2*np.pi*np.cumsum(p*.5)/SR))*g
+def ice(s, n=60): return mix(np.zeros(len(T(s))), *(at(bp(noise(.08),1800,12000)*np.exp(-T(.08)*70)*rng.uniform(.2,1)+0*T(.08), (s-.1)*rng.uniform(0,1)**1.6) for _ in range(n)), *(at(ring(rng.uniform(2200,6200),.3,20,.2)*rng.uniform(.1,.4), (s-.35)*rng.uniform(0,1)**1.4) for _ in range(n//2)))
+if "longman" in WHICH:
+    out("longman.slide", "Wet skin drags on glass", *((room(pipe(mix(wet(2.3,150+20*i,20)*env(2.3,.5,.8)*.9, bp(noise(2.3),160,1400)*env(2.3,.6,.8)*(.4+.6*np.abs(smooth(2.3,7)))*.8, squeak(2.3,240+50*i)*.12*env(2.3,.5,.6)),70+7*i), .2, 1.2), .62) for i in range(3)))
+    out("longman.knock", "Something knocks inside the pipes", *((room(pipe(mix(*(at(knock(150+rng.uniform(-14,14)),g) for g in gs)),74), .26, 1.6), .8) for gs in ((0,.34,.62),(0,.18,.9,1.06),(0,.5))))
+    out("longman.wake", "A voice comes down the pipes", (room(pipe(mix(man(3.0,118,[-.5,-.1,.45,.5,.2,-.6],0,1.1)*1.2, at(man(2.6,59,[-.3,.1,.2,-.4],2,1.0)*.9,.2), at(knock(140),.0), at(knock(131),1.9), wet(3.0,170,24)*.4),66,.86,1.2), .34, 2.2, 5200), .98, 4.2))
+    out("longman.breathe", "Somebody breathes in the pipes", *((room(pipe(mix(bp(noise(1.5),260,2200)*env(1.5,.7,.5)*.7, at(bp(noise(1.7),180,1300)*env(1.7,.3,1.1)*.8,1.6), at(lp(man(1.4,82+9*i,[0,-.1,-.4],1,1),900)*.35,1.7)),84), .26, 1.5), .6) for i in range(2)))
+    out("longman.arm", "An arm slides out", *((room(mix(wet(.9,220+30*i,16)*env(.9,.08,.4), bp(noise(.9),300,3000)*env(.9,.05,.6)*.4, at(ring(210+30*i,.4,12)*.3,.02), *(at(thud(rng.uniform(150,240),.09,50)*.8,.15+.13*k) for k in range(4))), .16), .8) for i in range(3)))
+    out("longman.valve", "A heavy wheel turns", *((room(mix(tear(.9,150+20*i,115)*.55*env(.9,.08,.3), ticks(1.1,9)*.5, at(ring(92,1.0,5)*1.0,.86), at(thud(56,.4,10)*1.8,.86), at(hiss(.5,.02,7)*.3,.9)), .24, 1.3), .85) for i in range(2)))
+    out("longman.flood", "Coolant rushes through the main", (room(pipe(mix(hiss(3.0,.15,.5)*.7, flow(3.0,90,2200)*env(3.0,.25,1.1)*1.2, at(ring(75,1.4,3)*.8,.05)),58,.6), .24, 1.4), .9))
+    out("longman.freeze", "Ice closes on something alive", (room(mix(ice(2.6,120)*1.3, at(lp(man(1.7,170,[-.1,.5,.3,-.1,-.2],0,1.2),1500)*env(1.7,.05,1.2)*.9,.05), hiss(2.4,.05,1.2)*.5, tear(1.2,700,260)*.25), .3, 1.8, 9000), .95))
+    out("longman.shatter", "Frozen flesh bursts", (room(mix(thud(44,.8,6)*2.8, ice(2.4,260)*1.7, bp(noise(1.0),300,9000)*np.exp(-T(1.0)*9)*2, *(at(splat(.5,rng.uniform(150,300))*.8,rng.uniform(.05,1.1)) for _ in range(7)), at(ring(130,1.4,4),.01)), .3, 1.7, 9000), .98, 2.8))
+    out("longman.hurt", "Long Man screams", *((room(pipe(mix(man(1.5,f,[-.3,.55,.5,.1,-.8],0,1.3)*1.2, at(knock(150),.03)),88,.7), .28, 1.5, 6500), .94) for f in (165,140,190)))
+    out("longman.lunge", "Something long rears up", (room(mix(bp(noise(.6),200,2500)*np.linspace(0,1,len(T(.6)))**2*.6, at(man(.9,150,[-.4,.4,.7,-.3],1,1.4)*1.3,.45), at(wet(.7,240,14)*.6,.4)), .16), .94))
+    out("longman.death", "What is left of him goes quiet", (room(mix(man(2.8,150,[-.1,.5,.3,.0,-.5,-1.3],0,1.3)*1.3, at(man(2.2,75,[0,-.1,-.4,-1.2],2)*.9,1.4), at(wet(1.6,140,20)*.8,2.4), at(thud(60,.5,9)*1.8,2.9), at(bp(noise(1.4),150,900)*env(1.4,.1,1.2)*.5,3.3)), .32, 2.0), .97, 5))
+    out("longman.crack", "Bones give, one after another", *((room(mix(*(at(mix(ring(rng.uniform(500,900),.07,60,1.4)*1.2, thud(rng.uniform(120,200),.1,40)*1.4), .11*k+rng.uniform(0,.05)) for k in range(5+2*i)), wet(.9,260,12)*.6), .14), .92) for i in range(2)))
+exec(open(os.path.join(D, "gen_titan_sounds_more.py")).read()) if os.path.exists(os.path.join(D, "gen_titan_sounds_more.py")) else None
+f = os.path.join(R, "sounds.json"); j = json.load(open(f)); f2 = os.path.join(R, "lang/en_us.json"); l = json.load(open(f2))
+f3 = os.path.join(D, "../src/main/java/com/halcyon/registry/ModSounds.java"); code = open(f3).read()
+for key, (sub, names) in MADE.items():
+    j[key] = {"subtitle": f"subtitles.halcyon.{key}", "sounds": [f"halcyon:{n}" for n in names]}; l[f"subtitles.halcyon.{key}"] = sub
+    if f'register("{key}")' not in code:
+        if "gen_titan_sounds.py" not in code: code = code.replace("    // ---- the Paunch and what it brings up", "    // ---- the bosses of every fifth floor, by tools/gen_titan_sounds.py\n    // titans\n\n    // ---- the Paunch and what it brings up")
+        code = code.replace("    // titans\n", f'    public static final DeferredHolder<SoundEvent, SoundEvent> {key.upper().replace(".","_")} = register("{key}");\n    // titans\n')
+json.dump(j, open(f, "w"), indent=2, ensure_ascii=False); open(f, "a").write("\n"); json.dump(l, open(f2, "w"), indent=2, ensure_ascii=False); open(f2, "a").write("\n"); open(f3, "w").write(code)
+print(len(MADE), "sounds")

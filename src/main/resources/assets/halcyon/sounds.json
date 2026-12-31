@@ -2430,5 +2430,94 @@
       "halcyon:cud_step3",
       "halcyon:cud_step4"
     ]
+  },
+  "longman.slide": {
+    "subtitle": "subtitles.halcyon.longman.slide",
+    "sounds": [
+      "halcyon:longman_slide1",
+      "halcyon:longman_slide2",
+      "halcyon:longman_slide3"
+    ]
+  },
+  "longman.knock": {
+    "subtitle": "subtitles.halcyon.longman.knock",
+    "sounds": [
+      "halcyon:longman_knock1",
+      "halcyon:longman_knock2",
+      "halcyon:longman_knock3"
+    ]
+  },
+  "longman.wake": {
+    "subtitle": "subtitles.halcyon.longman.wake",
+    "sounds": [
+      "halcyon:longman_wake"
+    ]
+  },
+  "longman.breathe": {
+    "subtitle": "subtitles.halcyon.longman.breathe",
+    "sounds": [
+      "halcyon:longman_breathe1",
+      "halcyon:longman_breathe2"
+    ]
+  },
+  "longman.arm": {
+    "subtitle": "subtitles.halcyon.longman.arm",
+    "sounds": [
+      "halcyon:longman_arm1",
+      "halcyon:longman_arm2",
+      "halcyon:longman_arm3"
+    ]
+  },
+  "longman.valve": {
+    "subtitle": "subtitles.halcyon.longman.valve",
+    "sounds": [
+      "halcyon:longman_valve1",
+      "halcyon:longman_valve2"
+    ]
+  },
+  "longman.flood": {
+    "subtitle": "subtitles.halcyon.longman.flood",
+    "sounds": [
+      "halcyon:longman_flood"
+    ]
+  },
+  "longman.freeze": {
+    "subtitle": "subtitles.halcyon.longman.freeze",
+    "sounds": [
+      "halcyon:longman_freeze"
+    ]
+  },
+  "longman.shatter": {
+    "subtitle": "subtitles.halcyon.longman.shatter",
+    "sounds": [
+      "halcyon:longman_shatter"
+    ]
+  },
+  "longman.hurt": {
+    "subtitle": "subtitles.halcyon.longman.hurt",
+    "sounds": [
+      "halcyon:longman_hurt1",
+      "halcyon:longman_hurt2",
+      "halcyon:longman_hurt3"
+    ]
+  },
+  "longman.lunge": {
+    "subtitle": "subtitles.halcyon.longman.lunge",
+    "sounds": [
+      "halcyon:longman_lunge"
+    ]
+  },
+  "longman.death": {
+    "subtitle": "subtitles.halcyon.longman.death",
+    "sounds": [
+      "halcyon:longman_death"
+    ]
+  },
+  "longman.crack": {
+    "subtitle": "subtitles.halcyon.longman.crack",
+    "sounds": [
+      "halcyon:longman_crack1",
+      "halcyon:longman_crack2"
+    ]
   }
 }

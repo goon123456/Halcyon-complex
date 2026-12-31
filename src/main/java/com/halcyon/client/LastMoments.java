@@ -169,6 +169,7 @@ public final class LastMoments {
                 case BROOD -> ending.heldUp() ? 57 : 38;
                 case POUR -> Ending.POURS + 15;
                 case DROWNED -> 62;
+                case PIPED -> Ending.PULLS[1] + 5;
             };
         }
 
@@ -219,6 +220,7 @@ public final class LastMoments {
                 case BROOD -> filled(t);
                 case POUR -> poured(t);
                 case DROWNED -> drenched(t);
+                case PIPED -> piped(t);
             }
             return pose;
         }
@@ -320,6 +322,49 @@ public final class LastMoments {
                 else hand(s > 0, s * 0.15f + 0.01f * shake, 1.12f, 0.42f, ramp(t, 8, 16) * (1 - ramp(in, 40, 70)));
             }
             apart(in);
+        }
+
+        // ---- the Long Man
+
+        /** Down they go. What they can still move tries everything. */
+        private void piped(float t) {
+            float d = Ending.sunk(t), pull = 0;
+            for (int p : Ending.PULLS) pull = Math.max(pull, ramp(t, p, p + 2) * (1 - ramp(t, p + 3, p + 13)));
+            float limp = ramp(t, Ending.PULLS[4] + 4, Ending.PULLS[5]), alive = 1 - limp, shake = alive * Mth.sin(t * 2.1f) * (0.4f + pull), panic = alive * ramp(t, 3, 12), sway = panic * (1 - ramp(d, 0.7f, 1.1f));
+            pose.root.set(0.015f * shake, WAIST - d, 0.02f * sway * Mth.sin(t * 0.31f));
+            turn("hips", 9 * sway * Mth.sin(t * 0.33f), 10 * d * Mth.sin(d * 4), 8 * sway * Mth.sin(t * 0.27f + 1));
+            turn("chest", 16 * sway + 5 * shake - 12 * pull * alive, 6 * Mth.sin(d * 5) + 5 * shake, 4 * shake);
+            turn("head", 24 * panic * (1 - ramp(d, 0.5f, 0.8f)) - 30 * pull * alive - 26 * limp, 14 * alive * panic * Mth.sin(t * 0.23f), 6 * shake + 16 * limp);
+            turn("jaw", 22 * panic * (0.6f + 0.4f * pull) + 14 * limp, 0, 0);
+            both("leg", 0, 0, -4 * ramp(d, 0, 0.3f));
+            pose.solve();
+            float grab = ramp(t, 8, 18) * (1 - ramp(d, 0.30f, 0.56f)), floor = ramp(d, 0.34f, 0.60f) * (1 - ramp(d, 1.02f, 1.24f)), up = ramp(d, 1.06f, 1.30f), y = pose.root.y;
+            for (int s = 1; s >= -1; s -= 2) {
+                float claw = 0.07f * Mth.sin(t * 0.55f + s) * alive;
+                hand(s > 0, s * 0.17f, 0.52f + 0.05f * shake, 0.22f, grab);
+                hand(s > 0, s * (0.46f + claw), 0.05f + 0.05f * Math.max(0, Mth.sin(t * 0.55f + s)), 0.24f + claw, floor);
+                // drawn up past their ears by what they are being drawn into
+                hand(s > 0, s * (0.16f + 0.05f * Mth.sin(t * 0.11f + s)), y + 0.98f, 0.06f + 0.05f * s, up);
+            }
+        }
+
+        /** Everything has to fit through something as wide as a hand. Moves skinned vertices in this space. */
+        void narrow(float[] v, float t) {
+            float has = ramp(t, Ending.PULLS[0] - 1, Ending.PULLS[0] + 3);
+            for (int s = 0; s < v.length; s += 6) {
+                float x = v[s], y = v[s + 1], z = v[s + 2], r = Mth.sqrt(x * x + z * z);
+                float most = 0.105f + (y < 0 ? 0 : 0.9f * y * y + 0.16f * y), swell = 1 + 0.10f * has * (float) Math.exp(-Mth.square((y - 0.42f) / 0.13f));
+                if (r > most * 0.8f && y < 0.75f) {
+                    float to = most * (0.8f + 0.2f * (1 - (float) Math.exp(-(r / most - 0.8f) / 0.2f)));
+                    float k = Mth.lerp(has, 1, to / r);
+                    // it does not go in smoothly
+                    k *= 1 + 0.10f * has * Mth.sin((float) Mth.atan2(x, z) * 7 + y * 22) * Mth.clamp(y * 8, 0, 1) * Mth.clamp((r - most) * 6, 0, 1);
+                    x *= k;
+                    z *= k;
+                }
+                v[s] = x * swell;
+                v[s + 2] = z * swell;
+            }
         }
 
         /** Where the middle of their face is. */
@@ -1043,6 +1088,7 @@ public final class LastMoments {
                 case HATCH -> 0;
                 case BROOD -> ramp(t, Ending.CLIMBS[0][0], Ending.CLIMBS[2][0] + 20);
                 case POUR, DROWNED -> 0;
+                case PIPED -> ramp(t, Ending.PULLS[0], Ending.PULLS[2]);
             }, open = ramp(t, bursts(), bursts() + 10), took = ramp(t, Ending.TAKE, Ending.TAKE + 8), wet1 = ramp(t, Ending.THROAT, Ending.THROAT + 16), wet2 = ramp(t, Ending.LEG_BITE, Ending.LEG + 14), blue = kind == Kind.CRUSH ? 0.95f * ramp(t, 10, 86) : kind == Kind.SHATTER ? 0.75f * ramp(t, 4, 34) : 0;
             return new Hide.Look() {
                 @Override
@@ -1059,6 +1105,7 @@ public final class LastMoments {
                         case CRUSH -> 1.6f * wet0 * near(x, y, z, 0, 0.54f, 0.235f, 0.085f);
                         case DIGEST -> 0;
                         case MELT, SHATTER, POUR, DROWNED -> 0;
+                        case PIPED -> wet0 * Math.max(1.25f - (y + WAIST - Ending.sunk(t)) * 2.6f + 0.25f * Mth.sin(x * 31 + z * 23), 1.5f * ramp(t, Ending.PULLS[3], Ending.PULLS[4]) * near(x, y, z, 0, 0.54f, 0.235f, 0.085f));
                         case BIRTH -> Math.max(1.6f * wet0 * near(x, y > 0.4687f ? y : y * 0.5f + 0.234f, z, 0, 0.52f, 0.22f, 0.10f), Math.max(1.5f * open * near(x, y, z, 0, 0.06f, 0.12f, 0.19f), 1.4f * took * Math.max(near(x, y, z, 0, 0.4687f, 0, 0.12f), near(Math.abs(x), y, z, 0.2344f, 0.36f, 0, 0.11f))));
                         case HATCH -> 1.6f * open * near(x, y, z, 0, 0.06f, 0.12f, 0.21f);
                         case FACE -> flesh ? 0 : 1.5f * wet0 * near(x * 0.6f, y, z, 0, 0.62f, 0.16f, 0.19f);
@@ -1142,6 +1189,7 @@ public final class LastMoments {
                 case SHATTER -> new Vector3f(0, 1.94f, 0.62f).lerp(new Vector3f(0.14f, 1.45f, 0.52f), ramp(t, 20, 28) * (1 - ramp(t, 38, 46)));
                 case POUR -> new Vector3f(0, 1.95f, 0.85f).lerp(new Vector3f(-0.02f, 1.80f, 0.74f), ramp(t, 8, Ending.POURS));
                 case DROWNED -> killer() instanceof Paunch p ? local(p.mouthAt()) : new Vector3f(0, 0.62f, 0.9f);
+                case PIPED -> new Vector3f(0, 0.05f, 0.34f);
                 case MAUL -> t > Ending.ARM + 2 && t < Ending.ARM + 14 ? new Vector3f(0.55f, 0.30f, -0.05f) : new Vector3f(mouth).add(0, 0.12f, 0);
             };
             return ending.out(to.x, to.y, to.z);
@@ -1299,6 +1347,13 @@ public final class LastMoments {
                         up = 1.55f - 0.15f * down;
                         round = 26 * slow;
                     }
+                    case PIPED -> { // nearer, the less there is of them
+                        float down = ramp(t, Ending.PULLS[2], Ending.GONE);
+                        focus = ending.out(0, 0.72 - 0.5 * down, 0);
+                        away = 2.5f - 0.75f * down;
+                        up = 1.15f - 0.25f * down;
+                        round = 34 * slow;
+                    }
                     case FOLD -> { // the locker, and then what comes out of it
                         float down = ramp(t, Ending.TIPPED, Ending.LANDED + 4);
                         focus = ending.out(0, 1.05 - 0.70 * down, 0.55 - 0.35 * down);
@@ -1344,6 +1399,7 @@ public final class LastMoments {
                 case HATCH -> within(t) ? 0.30f * ramp(t, Ending.WRITHE, Ending.EGGS_OUT) : 0;
                 case BROOD -> within(t) ? 0.35f * ramp(t, 20, 56) : 0;
                 case SHATTER -> within(t) ? 0.75f * ramp(t, 16, Ending.FROZEN) : 0;
+                case PIPED -> within(t) ? 0.25f * ramp(t, 8, 36) : 0;
                 case DROWNED -> within(t) ? 0.5f * ramp(t, Ending.DRENCH + 8, 60) : 0;
                 case POUR -> within(t) ? 0.35f * ramp(t, 10, Ending.POURS) : 0;
                 case MAUL -> within(t) ? 0.25f * ramp(t, 8, Ending.ARM) + 0.35f * ramp(t, Ending.ARM, Ending.THROAT) : 0;

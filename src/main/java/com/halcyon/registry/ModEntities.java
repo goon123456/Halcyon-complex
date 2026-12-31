@@ -113,6 +113,13 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Paunch>> PAUNCH = ENTITIES.register("paunch",
             () -> EntityType.Builder.of(com.halcyon.entity.Paunch::new, MobCategory.MONSTER)
                     .sized(4.4f, 6.2f).eyeHeight(3.8f).fireImmune().clientTrackingRange(8).updateInterval(1).build("paunch"));
+    /** He is as long as a floor is wide, and this is only his head. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.LongMan>> LONG_MAN = ENTITIES.register("long_man",
+            () -> EntityType.Builder.of(com.halcyon.entity.LongMan::new, MobCategory.MONSTER)
+                    .sized(0.9f, 0.9f).eyeHeight(0.55f).fireImmune().clientTrackingRange(8).updateInterval(1).build("long_man"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Passing>> PASSING = ENTITIES.register("passing",
+            () -> EntityType.Builder.of(com.halcyon.entity.Passing::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).noSummon().fireImmune().clientTrackingRange(4).updateInterval(40).build("passing"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Cud>> CUD = ENTITIES.register("cud",
             () -> EntityType.Builder.of(com.halcyon.entity.Cud::new, MobCategory.MONSTER)
                     .sized(0.95f, 1.15f).eyeHeight(0.62f).clientTrackingRange(8).updateInterval(1).build("cud"));

@@ -179,6 +179,11 @@
     "minecraft:chiseled_deepslate",
     "minecraft:cobweb",
     "minecraft:dark_oak_wall_sign",
-    "minecraft:lava"
+    "minecraft:lava",
+    "halcyon:glass_main",
+    "halcyon:main_joint",
+    "halcyon:main_sluice",
+    "halcyon:coolant_wheel",
+    "halcyon:drain_pipe"
   ]
 }
