@@ -1,0 +1,75 @@
+# The doors of the lift with somebody on either side of them: "arm", seen by the one who is in (first). "tick rate 5" so that each picture is of its own moment.
+gamemode creative @s
+difficulty peaceful
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+hud off
+tp @s 0.5 200 17.5 -140 2
+wait 20
+friend 0 -9
+wait 20
+halcyon lift part arm
+view first
+tick rate 5
+wait 5
+click
+wait 3
+part 40
+wait 1
+shot part_arm_in_040
+part 56
+wait 1
+shot part_arm_in_056
+part 70
+wait 1
+shot part_arm_in_070
+part 77
+wait 1
+shot part_arm_in_077
+part 90
+wait 1
+shot part_arm_in_090
+part 104
+wait 1
+shot part_arm_in_104
+part 114
+wait 1
+shot part_arm_in_114
+part 119
+wait 1
+shot part_arm_in_119
+part 123
+wait 1
+shot part_arm_in_123
+part 130
+wait 1
+shot part_arm_in_130
+part 138
+wait 1
+shot part_arm_in_138
+part 150
+wait 1
+shot part_arm_in_150
+part 165
+wait 1
+shot part_arm_in_165
+part 180
+wait 1
+shot part_arm_in_180
+part 192
+wait 1
+shot part_arm_in_192
+where end
+tick rate 20
+wait 60
+log
+quit

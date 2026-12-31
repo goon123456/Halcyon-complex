@@ -111,6 +111,18 @@ public class HalcyonClient {
         modBus.addListener(DivingGear::onModels);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.BANG_STICK.get(), Halcyon.id("loaded"), (stack, level, by, seed) -> com.halcyon.dive.BangStickItem.loaded(stack) ? 1 : 0)));
         ArmRenderer.register(modBus);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SEVERED.get(), PartingView.Off::new));
+        NeoForge.EVENT_BUS.addListener(PartingView::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, PartingView::onInput);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PartingView::onUse);
+        NeoForge.EVENT_BUS.addListener(PartingView::onShoot);
+        NeoForge.EVENT_BUS.addListener(PartingView::onScreen);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PartingView::onHand);
+        NeoForge.EVENT_BUS.addListener(PartingView::onName);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, PartingView::onPlayer);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PartingView::afterPlayer);
+        NeoForge.EVENT_BUS.addListener(PartingView::onStage);
+        NeoForge.EVENT_BUS.addListener(PartingView::onGui);
         GraftRenderer.register(modBus);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {

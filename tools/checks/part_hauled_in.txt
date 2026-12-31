@@ -1,0 +1,54 @@
+# The doors of the lift with somebody on either side of them: "hauled", seen by the one who is in (first). "tick rate 5" so that each picture is of its own moment.
+gamemode creative @s
+difficulty peaceful
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+hud off
+tp @s 0.5 200 17.5 -140 2
+wait 20
+friend 0 -9
+wait 20
+halcyon lift part hauled
+view first
+tick rate 5
+wait 5
+click
+wait 3
+part 15
+wait 1
+shot part_hauled_in_015
+part 30
+wait 1
+shot part_hauled_in_030
+part 36
+wait 1
+shot part_hauled_in_036
+part 42
+wait 1
+shot part_hauled_in_042
+part 48
+wait 1
+shot part_hauled_in_048
+part 55
+wait 1
+shot part_hauled_in_055
+part 62
+wait 1
+shot part_hauled_in_062
+part 68
+wait 1
+shot part_hauled_in_068
+where end
+tick rate 20
+wait 60
+log
+quit

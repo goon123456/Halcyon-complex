@@ -277,6 +277,22 @@ public final class HoundMesh {
         return influence[v * 4];
     }
 
+    /** Only what hangs on some of the bones: every triangle whose three corners do. */
+    int[] of(String group, java.util.Set<Integer> bones) {
+        int[] all = groups.get(group), kept = new int[all.length];
+        int n = 0;
+        for (int i = 0; i < all.length; i += 3) if (bones.contains(holder(all[i])) && bones.contains(holder(all[i + 1])) && bones.contains(holder(all[i + 2]))) for (int k = 0; k < 3; k++) kept[n++] = all[i + k];
+        return Arrays.copyOf(kept, n);
+    }
+
+    /** Some of its triangles, where the last skin() put them. */
+    void draw(int[] triangles, VertexConsumer out, int light) {
+        for (int i : triangles) {
+            int s = i * 6, v = i * 8;
+            out.addVertex(skinned[s], skinned[s + 1], skinned[s + 2], -1, vertex[v + 6], vertex[v + 7], OverlayTexture.NO_OVERLAY, light, skinned[s + 3], skinned[s + 4], skinned[s + 5]);
+        }
+    }
+
     /** One piece by itself, its middle at the origin of a matrix and about size in radius. */
     void drawAt(String group, Matrix4f at, Matrix3f normal, float size, VertexConsumer out, int light) {
         float[] box = middles.computeIfAbsent(group, g -> {

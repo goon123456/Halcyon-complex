@@ -117,6 +117,8 @@ public final class Lifts extends SavedData {
         /** How long somebody has been in the car that is to leave by itself. */
         int aboard;
         final Set<UUID> waiting = new HashSet<>();
+        /** What goes on at its doors as they shut. Null for nothing. */
+        @Nullable Parting parting;
 
         Shaft(int id, ResourceKey<Level> world, BlockPos top, Direction facing) {
             this.id = id; this.world = world; this.top = top; this.facing = facing;
@@ -277,6 +279,12 @@ public final class Lifts extends SavedData {
         hitNext = true;
     }
 
+    /** For commands: what happens at the doors the next time somebody is on either side of them. */
+    public void partNext(Parting.Kind kind, String limb) {
+        Parting.next = kind;
+        Parting.nextLimb = limb;
+    }
+
     /** For commands: the next ride with somebody in it stops where there is no stop. */
     public void strayNext() {
         strayNext = true;
@@ -372,6 +380,9 @@ public final class Lifts extends SavedData {
         Lift car = shaft.end(server, shaft.at);
         shaft.chase = anyone && shaft.at >= DOWN && Maze.raging(car.level(), car.middle()) && Maze.hunter(car.level(), car.middle()) != null;
         shaft.fled = shaft.chase;
+        boolean lost = shaft.melt.running() && shaft.melt.over(), crushed = shaft.purge.closing();
+        if (shaft.parting == null && (anyone || lost || crushed || Stray.is(shaft.at))) shaft.parting = Parting.begin(car, lost ? Meltdown.LOST : crushed ? Purge.CRUSHED : null, lost || crushed || Stray.is(shaft.at), shaft.chase);
+        if (shaft.parting != null) shaft.hit = 0;
         if (shaft.chase) shaft.hit = 0;
         shaft.waiting.clear();
         shaft.go(Phase.CLOSING);
@@ -464,6 +475,11 @@ public final class Lifts extends SavedData {
     private void tick(MinecraftServer server, Shaft shaft) {
         if ((server.getTickCount() + shaft.id) % 100 == 0) fetch(server, shaft);
         if ((server.getTickCount() + shaft.id) % 20 == 0) plan(server, shaft);
+        if (shaft.parting != null && !shaft.parting.tick()) {
+            shaft.parting = null;
+            Lift car = shaft.end(server, shaft.at);
+            if (shaft.phase != Phase.IDLE && shaft.phase != Phase.OPENING && car != null) seat(car);
+        }
         Lift from = shaft.end(server, shaft.at);
         if (from == null) return;
         if (shaft.phase == Phase.IDLE && Stray.is(shaft.at)) {
@@ -499,11 +515,12 @@ public final class Lifts extends SavedData {
                     return;
                 }
                 if (shaft.chase && t == 1) {
-                    rush(from);
+                    if (shaft.parting == null || shaft.parting.doors() == 0) rush(from);
                     tell(players(from), LiftPayload.Step.CLOSE);
                 }
                 if (t % 5 == 0) putOut(from);
-                if (door != null && t % 40 == 1) door.hold(false); // and again, if somebody stood in it
+                if (shaft.parting != null && shaft.parting.time() < shaft.parting.doors()) return; // somebody is waited for
+                if (door != null && (t % 40 == 1 || shaft.parting != null)) door.hold(false); // and again, if somebody stood in it
                 from.lamps(true, true);
                 if (door != null && (door.opening() || door.moving())) {
                     if (t > 900) { // somebody will not get out of the way
@@ -513,6 +530,7 @@ public final class Lifts extends SavedData {
                     return;
                 }
                 putOut(from);
+                if (shaft.parting != null && shaft.parting.time() < shaft.parting.stays()) return;
                 if (shaft.chase) shaft.go(Phase.SHUT);
                 else off(shaft, from);
             }
@@ -543,6 +561,7 @@ public final class Lifts extends SavedData {
                 Halcyon.LOGGER.info("Lift {} goes from stop {} to stop {} with {} aboard", shaft.id, shaft.at, shaft.to, players(from).size());
                 if (shaft.fled) pull(from);
                 move(from, to, shaft);
+                if (shaft.parting != null) shaft.parting.carry(to);
                 if (shaft.fled) Maze.left(from.level(), from.middle());
                 if (shaft.at == TOP) players(to).forEach(Escape::forget); // back down again
                 shaft.at = shaft.to;
@@ -626,7 +645,7 @@ public final class Lifts extends SavedData {
     /** Nobody who is still alive is left behind: whoever did not make it to the doors is in the car all the same, unless it has them in its hands. */
     private static void pull(Lift car) {
         for (ServerPlayer player : Maze.players(car.level(), car.middle())) {
-            if (players(car).contains(player) || player.getVehicle() instanceof com.halcyon.entity.Callus) continue;
+            if (players(car).contains(player) || Parting.has(player) || player.getVehicle() instanceof com.halcyon.entity.Callus) continue;
             Vec3 to = Vec3.atBottomCenterOf(car.at(0, 0, 0));
             bring(player, car.level(), to);
             Halcyon.LOGGER.info("MAZE {} is pulled into the elevator", player.getScoreboardName());
@@ -769,6 +788,7 @@ public final class Lifts extends SavedData {
         List<int[]> free = new ArrayList<>();
         for (int[] s : Lift.SEATS) if (!LiftSeat.taken(car.level(), car.at(s[0], 0, s[1]))) free.add(s);
         for (ServerPlayer player : players(car)) {
+            if (Parting.has(player)) continue;
             Seat sat = Seat.of(player);
             if (sat != null) { sat.lock(true); continue; }
             if (player.isPassenger() || com.halcyon.hunt.Down.held(player) != null || !car.inside().contains(player.position()) || free.isEmpty()) continue;
