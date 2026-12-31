@@ -4,6 +4,8 @@ import com.halcyon.deco.Control;
 import com.halcyon.registry.ModBlocks;
 import com.halcyon.registry.ModItems;
 import com.halcyon.registry.ModSounds;
+import com.halcyon.repair.RepairEntity;
+import com.halcyon.repair.RepairPanel;
 import com.halcyon.repair.Repairs;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,10 +36,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class Tasks {
     private Tasks() {}
 
-    /** Kinds that are nothing but a panel to repair, on a wall like a valve. Any floor can ask for some: Tasks.with in the rooms, and a line in Furnishing. */
-    static final java.util.Set<String> PANELS = java.util.Set.of("pipes", "pressure", "breakers", "signal");
-
-    /** What has to be got right before a task counts as done, or null for those that are done with one use. */
+    /** The machine that a kind of task is worked on, or null for those that are done with one use. Any floor can ask for some: Tasks.with in the rooms, and a line in Furnishing. */
     @javax.annotation.Nullable
     private static Repairs.Game game(String kind) {
         return switch (kind) {
@@ -54,10 +53,44 @@ public final class Tasks {
         return !kind.equals("valve") && !kind.equals("lever") && !kind.equals("tank") && !kind.equals("pipes") && !kind.equals("breakers");
     }
 
-    private static void repair(Player player, Annex.Place place, Furnishing.Task task, BlockPos at, Runnable done) {
-        if (!(player instanceof ServerPlayer who)) return;
-        java.util.function.BooleanSupplier still = () -> !place.finished() && (task.bit() < 0 || (place.done() >> task.bit() & 1) == 0) && (!wired(task.kind()) || place.powered());
-        Repairs.open(who, at, game(task.kind()), Repairs.hard(place.depth(), task.bit()), still, by -> done.run());
+    /** A machine that belongs to a floor's task: how hard it is, and what comes of it. */
+    public record Machine(int hard, Repairs.Owner owner) {}
+
+    /** The one at this place in the world, or null if it is nobody's. */
+    @javax.annotation.Nullable
+    public static Machine machine(ServerLevel level, BlockPos at) {
+        Annex.Place here = Annex.place(level, at);
+        Furnishing.Task task = here == null ? null : here.plan().things.tasks.get(here.plan(at).asLong());
+        if (task == null || game(task.kind()) == null) return null;
+        Annex.Place place = new Annex.Place(level, here.id(), here.epoch(), task.floor());
+        Furnishing things = here.plan().things;
+        int bit = task.kind().equals("analyser") ? 0 : task.bit(), all = Furnishing.TASKS[task.floor()];
+        return new Machine(Repairs.hard(place.depth(), bit), new Repairs.Owner() {
+            @Override public int live() {
+                if (wired(task.kind()) && !place.powered()) return RepairEntity.DEAD;
+                return !task.kind().equals("analyser") || finished() || level.players().stream().anyMatch(p -> p.blockPosition().closerThan(at, 6) && p.getInventory().contains(new ItemStack(ModItems.TISSUE_SAMPLE.get()))) ? RepairEntity.WORKS : RepairEntity.WANTS;
+            }
+            @Override public boolean finished() { return place.finished() || (place.done() >> bit & 1) != 0; }
+            @Override public int number() { return task.kind().equals("pump") ? bit + 1 : 0; }
+            @Override public int lamps() { return all > 1 ? all : 0; }
+            @Override public int lit() { return Integer.bitCount(place.done()); }
+            @Override public boolean touched(ServerPlayer player) {
+                if (!task.kind().equals("pump") || things.order[Integer.bitCount(place.done())] == bit) return true;
+                place.mark(0); // out of turn: they all stop again
+                for (Furnishing.Task other : things.jobs) if (other.kind().equals("pump")) turn(place, other.at(), false);
+                sound(place, at, SoundEvents.IRON_DOOR_CLOSE, .5f);
+                return false;
+            }
+            @Override public void done(ServerPlayer player) {
+                com.halcyon.Halcyon.LOGGER.info("CHECK task {} {} on floor {} done", task.kind(), bit, task.floor());
+                if (task.kind().equals("analyser") && !take(player, ModItems.TISSUE_SAMPLE.get())) // or whoever stands by and has it
+                    for (ServerPlayer other : level.players()) if (other.blockPosition().closerThan(at, 6) && take(other, ModItems.TISSUE_SAMPLE.get())) break;
+                place.mark(place.done() | 1 << bit); // others may have done some meanwhile
+                turn(place, task.at(), true);
+                sound(place, at, task.kind().equals("valve") ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.LEVER_CLICK, .6f);
+                if (place.finished()) finish(place, at);
+            }
+        });
     }
 
     /** A room that offers a place for one. */
@@ -66,8 +99,7 @@ public final class Tasks {
             Canvas c = painter.apply(r);
             switch (kind) {
                 case "tank" -> find(c, ModBlocks.SPECIMEN_TANK, kind);
-                case "analyser" -> find(c, ModBlocks.LAB_MONITOR, kind);
-                default -> hang(c, kind, kind.equals("valve") ? ModBlocks.VALVE_WHEEL : PANELS.contains(kind) ? ModBlocks.REPAIR_PANEL : ModBlocks.LEVER_SWITCH, r);
+                default -> hang(c, kind, r);
             }
             return c;
         };
@@ -77,21 +109,58 @@ public final class Tasks {
         return c.free(x, y, z) && c.free(x, y + 1, z) && c.at(x, y - 1, z) instanceof BlockState floor && floor.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 
-    /** On a wall at chest height, away from the doors, with room to stand in front. */
-    private static void hang(Canvas c, String kind, Supplier<? extends Block> block, RandomSource r) {
-        List<int[]> all = new ArrayList<>();
-        for (Direction side : Direction.Plane.HORIZONTAL) for (int along = 1; along < c.length(side) - 1; along++) {
-            boolean door = false;
-            for (Canvas.Way way : c.ways) door |= way.side() == side && Math.abs(way.along() - along) < 4;
-            int[] p = c.on(side, along, 0), front = c.on(side, along, 1), wall = c.on(side, along, -1);
-            if (door || !c.free(p[0], 1, p[1]) || !c.free(p[0], 0, p[1]) || !c.free(p[0], 2, p[1]) || !stand(c, front[0], 0, front[1])) continue;
-            if (!(c.at(wall[0], 1, wall[1]) instanceof BlockState behind) || !behind.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) continue;
-            all.add(new int[] {p[0], p[1], side.getOpposite().get2DDataValue()});
+    /**
+     * A machine on a wall at chest height, with room to stand in front. The best places are away from the doors with room on both sides, so that it can be
+     * as large as it is. If the room has none, there may be something low under it or a door closer by, and in the end it may be a small one. People have to
+     * be able to walk there from a door, and not only see it through a window; only where all of the floor is on other levels is that not looked at.
+     */
+    private static void hang(Canvas c, String kind, RandomSource r) {
+        java.util.Set<Long> walked = walked(c);
+        for (int pass = 0; pass < 8; pass++) {
+            List<int[]> all = new ArrayList<>();
+            for (Direction side : Direction.Plane.HORIZONTAL) for (int along = 1; along < c.length(side) - 1; along++) {
+                boolean picky = pass % 2 == 0, wide = pass % 4 < 2, door = false;
+                for (Canvas.Way way : c.ways) door |= way.side() == side && Math.abs(way.along() - along) < (picky ? 4 : 3);
+                int[] p = c.on(side, along, 0), front = c.on(side, along, 1), back = c.on(side, along, 2);
+                if (door || !clear(c, side, along) || wide && !(clear(c, side, along - 1) && clear(c, side, along + 1))) continue;
+                if (picky ? !c.free(p[0], 0, p[1]) || !stand(c, front[0], 0, front[1]) : !stand(c, front[0], 0, front[1]) && !(stand(c, back[0], 0, back[1]) && c.free(front[0], 1, front[1]))) continue;
+                if (pass < 4 && !walked.contains(BlockPos.asLong(front[0], 0, front[1])) && !walked.contains(BlockPos.asLong(back[0], 0, back[1]))) continue;
+                all.add(new int[] {p[0], p[1], side.getOpposite().get2DDataValue()});
+            }
+            if (all.isEmpty()) continue;
+            int[] p = all.get(r.nextInt(all.size()));
+            c.put(p[0], 1, p[1], Canvas.facing(ModBlocks.REPAIR_PANEL, Direction.from2DDataValue(p[2])).setValue(RepairPanel.GAME, game(kind)));
+            c.marks.add(new Canvas.Mark(kind, new BlockPos(p[0], 1, p[1])));
+            return;
         }
-        if (all.isEmpty()) return;
-        int[] p = all.get(r.nextInt(all.size()));
-        c.put(p[0], 1, p[1], Canvas.facing(block, Direction.from2DDataValue(p[2])));
-        c.marks.add(new Canvas.Mark(kind, new BlockPos(p[0], 1, p[1])));
+    }
+
+    /** Where someone gets on the level of the doors, whichever of them turns out to be the one that is used. */
+    private static java.util.Set<Long> walked(Canvas c) {
+        java.util.Set<Long> all = null;
+        for (Canvas.Way way : c.ways) {
+            java.util.Set<Long> been = new java.util.HashSet<>();
+            java.util.ArrayDeque<int[]> open = new java.util.ArrayDeque<>(List.of(c.on(way.side(), way.along(), 0)));
+            while (!open.isEmpty()) {
+                int[] at = open.poll();
+                if (!passed(c, at[0], 0, at[1]) || !passed(c, at[0], 1, at[1]) || !been.add(BlockPos.asLong(at[0], 0, at[1]))) continue;
+                for (Direction side : Direction.Plane.HORIZONTAL) open.add(new int[] {at[0] + side.getStepX(), at[1] + side.getStepZ()});
+            }
+            if (all == null) all = been; else all.retainAll(been);
+        }
+        return all == null ? java.util.Set.of() : all;
+    }
+
+    /** Air, a door, or something that only lies there, like blood. */
+    private static boolean passed(Canvas c, int x, int y, int z) {
+        return x >= 0 && x < c.w && z >= 0 && z < c.d && c.at(x, y, z) instanceof BlockState s && (s.getBlock() instanceof com.halcyon.deco.SlidingDoor || s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock
+            || s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty());
+    }
+
+    /** Nothing at chest and head height there, and a wall behind. */
+    private static boolean clear(Canvas c, Direction side, int along) {
+        int[] p = c.on(side, along, 0), wall = c.on(side, along, -1);
+        return c.free(p[0], 1, p[1]) && c.free(p[0], 2, p[1]) && c.at(wall[0], 1, wall[1]) instanceof BlockState behind && behind.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
     }
 
     /** One of those that the room already has, if someone can get to it. */
@@ -113,7 +182,7 @@ public final class Tasks {
         if (place == null) return;
         Underground plan = place.plan();
         Furnishing.Task task = plan.things.tasks.get(place.plan(event.getPos()).asLong());
-        if (task == null) return;
+        if (task == null || game(task.kind()) != null) return; // machines are worked by their parts, see machine()
         place = new Annex.Place(level, place.id(), place.epoch(), task.floor());
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
@@ -151,15 +220,6 @@ public final class Tasks {
                 sound(place, at, SoundEvents.BOTTLE_FILL, .7f);
                 say(player, "halcyon.task.tank");
             }
-            case "analyser" -> {
-                if (place.finished()) { say(player, "halcyon.task.already"); return; }
-                if (!player.getInventory().contains(new ItemStack(ModItems.TISSUE_SAMPLE.get()))) { say(player, "halcyon.task.analyser_need"); sound(place, at, ModSounds.LAMP_TICK.get(), .5f); return; }
-                repair(player, place, task, at, () -> {
-                    take(player, ModItems.TISSUE_SAMPLE.get());
-                    place.mark(1);
-                    finish(place, at);
-                });
-            }
             case "reactor" -> {
                 if (place.finished()) { Ruin.overload(player, place); return; }
                 if (!take(player, ModItems.REACTOR_KEY.get())) { say(player, "halcyon.task.keys", count, all); sound(place, at, ModSounds.LAMP_TICK.get(), .5f); return; }
@@ -167,28 +227,7 @@ public final class Tasks {
                 sound(place, at, SoundEvents.IRON_TRAPDOOR_CLOSE, .6f);
                 say(player, place.finished() ? "halcyon.task.armed" : "halcyon.task.key", count + 1, all);
             }
-            default -> {
-                if ((done >> task.bit() & 1) != 0) { say(player, "halcyon.task.already"); return; }
-                if (task.kind().equals("pump") && things.order[count] != task.bit()) { // out of turn: they all stop again
-                    place.mark(0);
-                    for (Furnishing.Task other : things.jobs) if (other.kind().equals("pump")) {
-                        turn(place, other.at(), false);
-                        Repairs.cancel(place.level(), place.real(other.at()));
-                    }
-                    sound(place, at, SoundEvents.IRON_DOOR_CLOSE, .5f);
-                    say(player, "halcyon.task.pump_wrong", task.bit() + 1);
-                    return;
-                }
-                repair(player, place, task, at, () -> {
-                    place.mark(place.done() | 1 << task.bit()); // others may have done some meanwhile
-                    int now = Integer.bitCount(place.done());
-                    turn(place, task.at(), true);
-                    sound(place, at, task.kind().equals("valve") ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.LEVER_CLICK, .6f);
-                    if (place.finished()) finish(place, at);
-                    else if (task.kind().equals("pump")) say(player, "halcyon.task.pump", task.bit() + 1, now, all);
-                    else say(player, "halcyon.task." + task.kind(), now, all);
-                });
-            }
+            default -> {}
         }
     }
 

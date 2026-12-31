@@ -1,20 +1,19 @@
 package com.halcyon.repair;
 
 import com.halcyon.Halcyon;
+import com.halcyon.deco.Control;
+import com.halcyon.facility.Tasks;
 import com.halcyon.hunt.Noise;
 import com.halcyon.hunt.Prompts;
-import com.halcyon.network.RepairPayload;
 import com.halcyon.network.RepairTouchPayload;
 import com.halcyon.registry.ModSounds;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,57 +24,66 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * The small jobs with their own screen: open() puts one up for a player, and says so when it is done. The world goes on meanwhile. Everybody who uses the
- * same block works on the same one and sees what the others do. Stepping away keeps what has been done; a blow from a creature takes the screen away.
+ * The machines that people put right with their own hands: RepairPanel blocks, worked by aiming at their parts. There is no screen, and nothing says what to do.
+ * Everybody at the same one works on the same one. How far it has come is kept for a while when they walk off.
  */
 public final class Repairs {
-    public enum Game { PIPES, PRESSURE, BREAKERS, SIGNAL }
+    public enum Game implements StringRepresentable {
+        PIPES, PRESSURE, BREAKERS, SIGNAL;
 
-    /** How far someone may be from it, and how long one that nobody looks at is remembered. */
+        @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
+    }
+
+    /** What a machine is for. Tasks has the ones of the Annex. */
+    public interface Owner {
+        /** One of RepairEntity.DEAD, WORKS and WANTS. */
+        default int live() { return RepairEntity.WORKS; }
+        /** Whether it has been put right already. If it stops being so, there is a new puzzle in it. */
+        boolean finished();
+        /** Somebody lays hands on it. False if it will not have that. */
+        default boolean touched(ServerPlayer player) { return true; }
+        /** Somebody just put it right. */
+        void done(ServerPlayer player);
+        /** Painted on it, or 0. */
+        default int number() { return 0; }
+        /** How many lamps it has for the others like it, and how many of them are lit. */
+        default int lamps() { return 0; }
+        default int lit() { return 0; }
+    }
+
+    /** How far someone may be from it, and how long one that nobody is near is remembered. */
     private static final double REACH = 6;
-    private static final int KEPT = 20 * 600;
-    /** Long enough to see that it worked. */
+    private static final int NEAR = 24, KEPT = 20 * 600;
+    /** From when it is right until it counts, long enough to see that it worked. */
     private static final int SHOWN = 26;
 
     private static final class Job {
-        final int id = ++lastId;
         final ServerLevel level;
         final BlockPos at;
         final Game game;
         final int hard;
         final Puzzle puzzle;
-        final Set<ServerPlayer> there = new HashSet<>();
+        final Owner owner;
         final Set<UUID> holding = new HashSet<>();
-        BooleanSupplier still;
-        Consumer<ServerPlayer> done;
         ServerPlayer last;
-        int idle, ending = -1;
-        boolean dirty;
+        int idle, ending = -1, wrongs;
+        boolean solved;
 
-        Job(ServerLevel level, BlockPos at, Game game, int hard) {
+        Job(ServerLevel level, BlockPos at, Game game, int hard, Owner owner) {
             this.level = level;
             this.at = at;
             this.game = game;
-            this.hard = hard;
-            puzzle = Puzzle.make(game, hard, RandomSource.create(level.getSeed() ^ at.asLong() * 0x9E3779B97F4A7C15L ^ level.dimension().location().hashCode() * 31L ^ game.ordinal()));
-        }
-
-        void send(ServerPlayer player, RepairPayload.What what) {
-            PacketDistributor.sendToPlayer(player, new RepairPayload(id, game, hard, what, puzzle.state()));
-        }
-
-        void leave(ServerPlayer player) {
-            there.remove(player);
-            holding.remove(player.getUUID());
+            this.hard = Mth.clamp(hard, 0, 3);
+            this.owner = owner;
+            puzzle = Puzzle.make(game, this.hard, RandomSource.create(level.getSeed() ^ at.asLong() * 0x9E3779B97F4A7C15L ^ level.dimension().location().hashCode() * 31L ^ game.ordinal()));
         }
 
         void sound(SoundEvent sound, float loud, float pitch) {
@@ -84,28 +92,36 @@ public final class Repairs {
     }
 
     private static final Map<GlobalPos, Job> JOBS = new HashMap<>();
-    private static int lastId;
 
     private Repairs() {}
 
+    private static GlobalPos key(ServerLevel level, BlockPos at) { return GlobalPos.of(level.dimension(), at.immutable()); }
+
     /**
-     * Shows a player the one at this block. hard goes from 0 to 3. It goes away when still says false, and done is told once, with whoever finished it.
-     * The same block always asks for the same thing until it has been done, so nobody gets an easier one by walking off.
+     * Makes the machine at this place something to put right, from 0 to 3 in how hard it is. There has to be a RepairPanel. Whoever keeps their own ones has
+     * to do this again after ten minutes without anybody near, or after the world was closed: for something lasting, answer in job() as Tasks does.
      */
-    public static void open(ServerPlayer player, BlockPos at, Game game, int hard, BooleanSupplier still, Consumer<ServerPlayer> done) {
-        GlobalPos key = GlobalPos.of(player.level().dimension(), at.immutable());
-        Job job = JOBS.get(key);
-        if (job == null || job.game != game || job.hard != Mth.clamp(hard, 0, 3) || job.level != player.serverLevel()) {
-            if (job != null) close(job);
-            JOBS.put(key, job = new Job(player.serverLevel(), at.immutable(), game, Mth.clamp(hard, 0, 3)));
-        }
-        if (job.ending >= 0) return;
-        job.still = still;
-        job.done = done;
-        for (Job other : JOBS.values()) if (other != job) other.leave(player);
-        job.there.add(player);
-        job.send(player, RepairPayload.What.OPEN);
-        Halcyon.LOGGER.info("CHECK repair {} {} opened by {}, {} there", game, job.hard, player.getScoreboardName(), job.there.size());
+    public static void start(ServerLevel level, BlockPos at, Game game, int hard, Owner owner) {
+        if (level.getBlockState(at).getBlock() instanceof RepairPanel) level.setBlock(at, level.getBlockState(at).setValue(RepairPanel.GAME, game).setValue(Control.ON, false), 3);
+        JOBS.put(key(level, at), new Job(level, at.immutable(), game, hard, owner));
+    }
+
+    private static Job job(ServerLevel level, BlockPos at, RepairEntity machine) {
+        Job job = JOBS.get(key(level, at));
+        if (job != null && job.level == level && job.game == machine.game()) return job;
+        Tasks.Machine task = Tasks.machine(level, at);
+        BlockPos here = at.immutable();
+        job = task != null ? new Job(level, here, machine.game(), task.hard(), task.owner()) : new Job(level, here, machine.game(), 1, own(level, here));
+        JOBS.put(key(level, at), job);
+        return job;
+    }
+
+    /** One that belongs to nobody, put up by a player: it is for the sake of it. */
+    public static Owner own(ServerLevel level, BlockPos at) {
+        return new Owner() {
+            @Override public boolean finished() { return level.getBlockState(at).getBlock() instanceof RepairPanel && level.getBlockState(at).getValue(Control.ON); }
+            @Override public void done(ServerPlayer player) { if (level.getBlockState(at).getBlock() instanceof RepairPanel) level.setBlock(at, level.getBlockState(at).setValue(Control.ON, true), 3); }
+        };
     }
 
     /** From nothing to the worst: how hard one is this far down (0 to 1), and the third of a floor's is harder than its first. */
@@ -113,42 +129,42 @@ public final class Repairs {
         return Mth.clamp((int) (depth * 3 + Math.max(0, which) * .4f), 0, 3);
     }
 
-    /** Takes it away from everybody and forgets how far they got. */
+    /** Forgets how far they got with it. */
     public static void cancel(ServerLevel level, BlockPos at) {
-        Job job = JOBS.remove(GlobalPos.of(level.dimension(), at.immutable()));
-        if (job != null) close(job);
+        JOBS.remove(key(level, at));
     }
 
-    private static void close(Job job) {
-        for (ServerPlayer player : job.there) job.send(player, RepairPayload.What.CLOSE);
-        job.there.clear();
-        job.holding.clear();
-    }
-
-    /** What a player's screen says they did. */
+    /** What a player's game says they did. */
     public static void onTouch(RepairTouchPayload touch, IPayloadContext context) {
-        context.enqueueWork(() -> { if (context.player() instanceof ServerPlayer player) touch(player, touch.id(), touch.part(), touch.value()); });
+        context.enqueueWork(() -> { if (context.player() instanceof ServerPlayer player) touch(player, touch.at(), touch.part(), touch.value()); });
     }
 
-    static void touch(ServerPlayer player, int id, int part, int value) {
-        Job job = JOBS.values().stream().filter(j -> j.id == id && j.there.contains(player)).findFirst().orElse(null);
-        if (job == null) return;
-        if (part == RepairTouchPayload.LEAVE) {
-            job.leave(player);
+    static void touch(ServerPlayer player, BlockPos at, int part, int value) {
+        Job job = JOBS.get(key(player.serverLevel(), at));
+        if (job == null || job.level != player.serverLevel()) return;
+        if (job.puzzle instanceof Pressure && value == 0) {
+            job.holding.remove(player.getUUID());
             return;
         }
-        if (job.ending >= 0) return;
-        if (job.puzzle instanceof Pressure) {
-            boolean was = !job.holding.isEmpty();
-            if (value == 1) job.holding.add(player.getUUID()); else job.holding.remove(player.getUUID());
+        if (job.ending >= 0 || job.solved || !able(job, player)) return;
+        if (job.owner.live() != RepairEntity.WORKS) {
+            job.sound(ModSounds.LAMP_TICK.get(), 1, .5f);
+            return;
+        }
+        if (!job.owner.touched(player)) {
             job.last = player;
-            if (!was && value == 1) job.sound(SoundEvents.IRON_TRAPDOOR_OPEN, .5f, .7f);
+            wrong(job);
+            return;
+        }
+        if (job.puzzle instanceof Pressure) {
+            if (job.holding.isEmpty()) job.sound(SoundEvents.IRON_TRAPDOOR_OPEN, .5f, .7f);
+            job.holding.add(player.getUUID());
+            job.last = player;
             return;
         }
         Puzzle.Said said = job.puzzle.touch(part, value);
         if (said == Puzzle.Said.NOTHING) return;
         job.last = player;
-        job.dirty = true;
         if (said == Puzzle.Said.WRONG) wrong(job);
         else switch (job.game) {
             case PIPES -> job.sound(SoundEvents.COPPER_GRATE_HIT, .8f, .6f + job.level.random.nextFloat() * .2f);
@@ -157,76 +173,82 @@ public final class Repairs {
         }
     }
 
-    /** It blows off or trips: loud, and it hurts a little. */
+    /** It blows off or trips: loud, and it hurts a little. Steam gets everybody in front of it. */
     private static void wrong(Job job) {
-        Vec3 middle = Vec3.atCenterOf(job.at);
+        Vec3 middle = job.level.getBlockEntity(job.at) instanceof RepairEntity m ? m.middle().add(m.facing().getStepX() * .3, 0, m.facing().getStepZ() * .3) : Vec3.atCenterOf(job.at);
         boolean steam = job.game == Game.PRESSURE;
+        job.wrongs++;
+        job.holding.clear();
         job.sound(steam ? ModSounds.STEAM.get() : SoundEvents.IRON_DOOR_CLOSE, steam ? 1.6f : 1.2f, steam ? .9f : .6f);
         if (!steam) job.sound(ModSounds.LAMP_TICK.get(), 1.4f, .5f);
-        job.level.sendParticles(steam ? ParticleTypes.CLOUD : ParticleTypes.ELECTRIC_SPARK, middle.x, middle.y, middle.z, steam ? 30 : 18, .35, .35, .35, steam ? .08 : .25);
-        for (ServerPlayer player : List.copyOf(job.there)) {
-            job.send(player, RepairPayload.What.WRONG);
+        job.level.sendParticles(steam ? ParticleTypes.CLOUD : ParticleTypes.ELECTRIC_SPARK, middle.x, middle.y, middle.z, steam ? 40 : 26, .45, .35, .45, steam ? .08 : .25);
+        for (ServerPlayer player : List.copyOf(job.level.players())) if (steam ? player.isAlive() && player.getEyePosition().closerThan(middle, 2.2) : player == job.last) {
             if (player.getHealth() > 3) player.hurt(steam ? job.level.damageSources().inFire() : job.level.damageSources().generic(), steam ? 2 : 1); // it never kills
         }
         Noise.emit(job.level, middle, steam ? 32 : 24, job.last);
         Halcyon.LOGGER.info("CHECK repair {} went wrong", job.game);
     }
 
-    public static void onTick(ServerTickEvent.Post event) {
-        if (JOBS.isEmpty()) return;
-        for (GlobalPos key : new ArrayList<>(JOBS.keySet())) {
-            Job job = JOBS.get(key);
-            if (job == null) continue; // one that was done may have called off others
-            if (event.getServer().getLevel(key.dimension()) != job.level || job.ending < 0 && !job.still.getAsBoolean() || job.there.isEmpty() && job.ending < 0 && ++job.idle > KEPT) {
-                JOBS.remove(key);
-                close(job);
-                continue;
+    /** Twenty times a second for every machine that is loaded. */
+    static void tick(ServerLevel level, BlockPos at, RepairEntity machine) {
+        if ((level.getGameTime() + at.hashCode()) % 10 == 0) machine.near = level.hasNearbyAlivePlayer(at.getX() + .5, at.getY() + .5, at.getZ() + .5, NEAR);
+        if (!machine.near) {
+            Job job = JOBS.get(key(level, at));
+            if (job != null && job.ending < 0) {
+                job.holding.clear();
+                if (++job.idle > KEPT) JOBS.remove(key(level, at));
             }
-            for (ServerPlayer player : List.copyOf(job.there)) if (!stays(job, player)) {
-                job.leave(player);
-                if (!player.hasDisconnected()) job.send(player, RepairPayload.What.CLOSE);
-            }
-            if (job.ending >= 0) {
-                if (--job.ending > 0) continue;
-                JOBS.remove(key);
-                close(job);
-                if (job.last != null && job.still.getAsBoolean()) job.done.accept(job.last);
-                continue;
-            }
-            if (job.there.isEmpty()) continue;
-            job.idle = 0;
+            return;
+        }
+        Job job = job(level, at, machine);
+        job.idle = 0;
+        if (job.ending >= 0) {
+            if (--job.ending < 0 && job.last != null && !job.owner.finished()) job.owner.done(job.last);
+            return;
+        }
+        boolean finished = job.owner.finished();
+        if (job.solved && !finished) { // whatever it was for has been undone
+            JOBS.remove(key(level, at));
+            job = job(level, at, machine);
+        }
+        if (finished && !job.solved) {
+            job.puzzle.finish();
+            job.solved = true;
+        }
+        int live = job.owner.live();
+        if (live != RepairEntity.WORKS) job.holding.clear();
+        if (!job.solved && live == RepairEntity.WORKS) {
             if (job.puzzle instanceof Pressure p) {
+                Job here = job;
+                job.holding.removeIf(id -> !(level.getPlayerByUUID(id) instanceof ServerPlayer player) || !able(here, player));
                 p.held = !job.holding.isEmpty();
-                if (p.held && job.level.getGameTime() % 14 == 0) job.sound(ModSounds.STEAM.get(), .22f, 1.5f);
+                if (p.held && level.getGameTime() % 14 == 0) job.sound(ModSounds.STEAM.get(), .22f, 1.5f);
             }
             if (job.puzzle.tick() == Puzzle.Said.WRONG) wrong(job);
-            boolean solved = job.puzzle.solved();
-            if (job.dirty || solved || job.puzzle.lively()) for (ServerPlayer player : job.there) job.send(player, solved ? RepairPayload.What.DONE : RepairPayload.What.STATE);
-            job.dirty = false;
-            if (!solved) continue;
-            job.ending = SHOWN;
-            if (job.last == null) job.last = job.there.iterator().next();
-            job.sound(ModSounds.TERMINAL_YES.get(), 1, .8f);
-            Halcyon.LOGGER.info("CHECK repair {} {} solved by {}", job.game, job.hard, job.last.getScoreboardName());
+            if (job.puzzle.solved() && job.last != null) {
+                job.solved = true;
+                job.ending = SHOWN;
+                job.holding.clear();
+                job.sound(ModSounds.TERMINAL_YES.get(), 1, .8f);
+                Halcyon.LOGGER.info("CHECK repair {} {} solved by {}", job.game, job.hard, job.last.getScoreboardName());
+            }
         }
+        if (job.puzzle instanceof Pressure p) p.held = !job.holding.isEmpty();
+        machine.show(new int[] {job.hard, live, job.solved ? 1 : 0, job.owner.number(), job.owner.lamps(), job.owner.lit(), job.wrongs, job.game.ordinal()}, job.puzzle.state());
     }
 
-    private static boolean stays(Job job, ServerPlayer player) {
+    private static boolean able(Job job, ServerPlayer player) {
         return player.isAlive() && !player.hasDisconnected() && !player.isRemoved() && player.level() == job.level && !player.isPassenger() && !player.isSpectator() && Prompts.calm(player)
                 && player.getEyePosition().closerThan(Vec3.atCenterOf(job.at), REACH);
     }
 
-    /** Whatever hits them, they see it at once. What the panel itself does to them has nobody behind it. */
+    /** A blow makes them let go. What the machine itself does to them has nobody behind it. */
     public static void onHurt(LivingDamageEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getSource().getEntity() == null) return;
-        for (Job job : JOBS.values()) if (job.there.contains(player)) {
-            job.leave(player);
-            job.send(player, RepairPayload.What.CLOSE);
-        }
+        if (event.getEntity() instanceof ServerPlayer player && event.getSource().getEntity() != null) for (Job job : JOBS.values()) job.holding.remove(player.getUUID());
     }
 
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) for (Job job : JOBS.values()) job.leave(player);
+        for (Job job : JOBS.values()) job.holding.remove(event.getEntity().getUUID());
     }
 
     public static void onStop(ServerStoppedEvent event) {
@@ -234,20 +256,17 @@ public final class Repairs {
     }
 
     // ---- for the checks
-    /** What would be right to touch next in the one that this player looks at, {part, value}, or null. */
+    /** What would be right to touch next in this one, {part, value}, or null. */
     @javax.annotation.Nullable
-    public static int[] hint(ServerPlayer player) {
-        for (Job job : JOBS.values()) if (job.there.contains(player) && job.ending < 0) return job.puzzle.hint();
-        return null;
+    public static int[] hint(ServerLevel level, BlockPos at) {
+        Job job = JOBS.get(key(level, at));
+        return job == null || job.ending >= 0 || job.solved ? null : job.puzzle.hint();
     }
 
-    /** A second player who is not really there touches the one that the first has open. */
-    public static void help(ServerPlayer friend, ServerPlayer player) {
-        for (Job job : JOBS.values()) if (job.there.contains(player)) {
-            job.there.add(friend);
-            int[] hint = job.puzzle.hint();
-            if (hint != null) touch(friend, job.id, hint[0], hint[1]);
-        }
+    /** A second player who is not really there touches what is right in this one. */
+    public static void help(ServerPlayer friend, BlockPos at) {
+        int[] hint = hint(friend.serverLevel(), at);
+        if (hint != null) touch(friend, at, hint[0], hint[1]);
     }
 
     /** Makes as many of each kind and level and works them the way a person could. Returns how many could not be done. */

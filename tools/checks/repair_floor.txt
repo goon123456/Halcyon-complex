@@ -1,5 +1,5 @@
-# A repair on a real floor: stepping away and coming back to it as it was, a friend who works the same one, being hit by a creature,
-# the floor being finished by somebody else meanwhile, and walking off.
+# A machine on a real floor: walking off and coming back to it as it was, a friend who works the same one, letting go of the wheel when a creature hits
+# (but not when something else does), and the floor being finished by somebody else meanwhile.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
@@ -7,51 +7,47 @@ gamemode survival @s
 effect give @s minecraft:night_vision 900 0 true
 halcyon annex go task 1
 wait 200
-click
-wait 15
 solve 6
 wait 20
 solve 0
-wait 5
-shot f_before
-type 87
-wait 10
-say away
-click
 wait 15
+shot f_before
+halcyon annex go task 0
+wait 60
+halcyon annex go task 1
+wait 60
 shot f_after
 friend 1 1
 friend help 10
-wait 10
-shot f_friend
-until NO_REPAIR 400
+until REPAIRED 400
 friend help 0
-wait 20
-shot f_valve
-friend off
-halcyon annex power
 wait 40
-halcyon annex go task 2
-wait 120
-click
-wait 15
-damage @s 1 minecraft:mob_attack by @s
-wait 10
-shot f_hit
+shot f_friend
+friend off
 halcyon annex go task 2
 wait 60
-click
-wait 15
-damage @s 1 minecraft:generic
-wait 10
-shot f_not_hit
+shot f_two_lamps
 halcyon annex power
-wait 10
+wait 40
+halcyon annex power
+wait 40
 shot f_finished
-halcyon repair breakers 3
-wait 15
-tp @s ~8 ~ ~
-wait 10
-shot f_far
+halcyon repair pressure 0
+wait 30
+look 0 0
+halcyon repair pressure 0
+wait 20
+poke 0
+key use on
+wait 12
+say held
+damage @s 1 minecraft:generic
+wait 12
+shot f_still
+damage @s 1 minecraft:mob_attack by @s
+wait 25
+shot f_let_go
+key use off
+halcyon annex test 10
 wait 5
 quit

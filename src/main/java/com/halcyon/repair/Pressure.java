@@ -52,7 +52,7 @@ final class Pressure extends Puzzle {
         return Said.WRONG;
     }
 
-    @Override boolean lively() { return true; }
     @Override boolean solved() { return full >= 1; }
+    @Override void finish() { full = 1; needle = middle; held = false; }
     @Override int[] hint() { return null; }
 }

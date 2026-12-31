@@ -78,7 +78,7 @@ public final class HalcyonCommand {
         return real;
     }
 
-    /** /halcyon repair GAME [0 to 3]: that minigame, wherever they are. /halcyon repair test N: whether that many of each can be done. */
+    /** /halcyon repair GAME [0 to 3]: that machine, on the wall they look at or on one of its own. /halcyon repair test N: whether that many of each can be done. */
     private static LiteralArgumentBuilder<CommandSourceStack> repairs() {
         LiteralArgumentBuilder<CommandSourceStack> repair = Commands.literal("repair").then(Commands.literal("test").then(Commands.argument("many", IntegerArgumentType.integer(1, 100000)).executes(c -> com.halcyon.repair.Repairs.test(IntegerArgumentType.getInteger(c, "many")))));
         for (com.halcyon.repair.Repairs.Game game : com.halcyon.repair.Repairs.Game.values()) repair.then(Commands.literal(game.name().toLowerCase(Locale.ROOT)).executes(c -> repair(c.getSource(), game, 1))
@@ -88,8 +88,15 @@ public final class HalcyonCommand {
 
     private static int repair(CommandSourceStack source, com.halcyon.repair.Repairs.Game game, int level) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        BlockPos at = player.blockPosition().above();
-        com.halcyon.repair.Repairs.open(player, at, game, level, () -> true, by -> by.displayClientMessage(Component.translatable("halcyon.repair.done"), true));
+        net.minecraft.core.Direction facing = player.getDirection().getOpposite();
+        net.minecraft.core.BlockPos at = player.blockPosition().above().relative(facing.getOpposite(), 2);
+        for (int i = 1; i <= 4; i++) if (!player.serverLevel().getBlockState(player.blockPosition().above().relative(facing.getOpposite(), i)).canBeReplaced()) { // in front of the wall, or in place of the one that hangs there
+            boolean hangs = player.serverLevel().getBlockState(player.blockPosition().above().relative(facing.getOpposite(), i)).getBlock() instanceof com.halcyon.repair.RepairPanel;
+            at = player.blockPosition().above().relative(facing.getOpposite(), hangs ? i : i - 1);
+            break;
+        }
+        player.serverLevel().setBlock(at, com.halcyon.registry.ModBlocks.REPAIR_PANEL.get().defaultBlockState().setValue(com.halcyon.deco.Prop.FACING, facing), 3);
+        com.halcyon.repair.Repairs.start(player.serverLevel(), at, game, level, com.halcyon.repair.Repairs.own(player.serverLevel(), at));
         return 1;
     }
 

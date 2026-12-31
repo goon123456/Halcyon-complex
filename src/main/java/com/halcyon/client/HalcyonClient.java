@@ -87,6 +87,12 @@ public class HalcyonClient {
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("prompt"), PromptHud::draw));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.AIR_LEVEL, Halcyon.id("sprint"), SprintBar::draw));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("annex_end"), Daylight::race));
+        Machines.register(modBus);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Machines::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onFrame);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onScroll);
+        NeoForge.EVENT_BUS.addListener(Machines::onHighlight);
         NeoForge.EVENT_BUS.addListener(Daylight::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, Daylight::onInput);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Daylight::onUse);

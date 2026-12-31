@@ -91,10 +91,14 @@ for k, more in enumerate(inside):
     gather(f"specimen_tank_{k}", {"main": raw("specimen_tank", "0_0_0", kind="cutout"), **{p: raw("specimen_tank", p, kind=KIND.get(p, "cutout")) for p in more+["fluid", "glass"]}}); v.update(facing("", f"specimen_tank_{k}", f",cell=0,content={k}")); v.update(facing("", "specimen_tank_top", f",cell=1,content={k}"))
 model("specimen_tank_top", raw("specimen_tank", "0_1_0", kind="cutout")); state("specimen_tank", {"variants": v}); shown("specimen_tank", TALL+["lacquer", "fluid", "glass"], 1.7, (.5, 1, .5)); NAMES["specimen_tank"] = "Specimen Tank"
 # what a floor's task is worked with
-for n, name in (("valve_wheel", "Drain Valve"), ("lever_switch", "Lever Switch"), ("repair_panel", "Repair Panel")):
+for n, name in (("valve_wheel", "Drain Valve"), ("lever_switch", "Lever Switch")):
     v = {}
     for s, b in (("off", "false"), ("on", "true")): gather(f"{n}_{s}", {"main": raw(n, "", kind="cutout"), "handle": raw(n, s, kind="cutout")}); v.update(facing(n, f"{n}_{s}", f",on={b}"))
     state(n, {"variants": v}); shown(n, ["", "off"], 1, (.5, .5, .75)); NAMES[n] = name
+# the machines of the repair minigames are drawn piece by piece (client/Machines.java), the pieces come from art/blocks/machines.py
+model("repair_panel", {"textures": {"particle": H("annex_plating")}}); state("repair_panel", {"variants": {"": rot(H("repair_panel"))}}); shown("repair_panel", ["", "off"], 1, (.5, .5, .75)); NAMES["repair_panel"] = "Repair Panel"
+for f in sorted(glob.glob(os.path.join(A, "models/block/machine_*.obj"))):
+    f = os.path.basename(f)[:-4]; n = f[:-2] if f[-2:] in ("_w", "_t", "_g") and f != "machine_pipe_t" else f; model(f, raw(n, f[len(n)+1:], kind="cutout"))
 big("reactor_console", "Reactor Console", 1.7, (.5, 1, .5), TALL)
 # terminals
 for n, name, on_face in (("door_terminal", "Door Terminal", True), ("control_console", "Control Console", False)):

@@ -1,145 +1,143 @@
-# What each floor wants before the way down opens: three valves, a tissue sample, two levers, three pumps in order, and the reactor's two keys.
+# What each floor wants before the way down opens: three pipe walls, a tissue sample in the scope, two breaker boxes, three pumps in order, and the reactor's two keys.
 # The log says which was used (CHECK task), the pictures what it told them.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
 gamemode survival @s
 effect give @s minecraft:night_vision 900 0 true
-solve 2
+solve 0
 halcyon annex go task 0
 wait 200
 shot t_valve0_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
 shot t_valve0_b
+solve 0
 halcyon annex go task 1
 wait 120
 shot t_valve1_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
 shot t_valve1_b
+solve 0
 halcyon annex go task 2
 wait 120
 shot t_valve2_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
 shot t_valve2_b
+solve 0
 halcyon annex go task 4
 wait 200
-shot t_analyser_dead_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
-shot t_analyser_dead_b
-halcyon annex go task 3
-wait 120
-shot t_tank_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
-shot t_tank_b
+solve 4
+wait 40
+solve 0
+shot t_analyser_dead
 halcyon annex power
 wait 60
+solve 0
+halcyon annex go task 4
+wait 120
+solve 4
+wait 40
+solve 0
+shot t_analyser_wants
+halcyon annex go task 3
+wait 120
+click
+wait 14
+shot t_tank
+solve 0
 halcyon annex go task 4
 wait 120
 shot t_analyser_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
 shot t_analyser_b
+solve 0
 halcyon annex go task 5
 wait 200
 shot t_lever0_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
 shot t_lever0_b
+solve 0
 halcyon annex go task 6
 wait 120
 shot t_lever1_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
 shot t_lever1_b
 halcyon annex go breaker 4
 wait 200
 halcyon annex power
 wait 60
 click
-wait 10
-until NO_REPAIR 1200
 wait 14
 shot t_order
-halcyon annex go pump 1
+solve 0
+halcyon annex go pump 0
 wait 120
-shot t_pump_wrong_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
-shot t_pump_wrong_b
+shot t_pump0x_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_pump0x_b
+solve 0
+halcyon annex go pump 2
+wait 120
+solve 4
+wait 40
+solve 0
+shot t_pump_wrong
+solve 0
 halcyon annex go pump 0
 wait 120
 shot t_pump0_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
 shot t_pump0_b
+solve 0
 halcyon annex go pump 1
 wait 120
 shot t_pump1_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
 shot t_pump1_b
+solve 0
 halcyon annex go pump 2
 wait 120
 shot t_pump2_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
 shot t_pump2_b
 halcyon annex go reactor 0
 wait 200
-shot t_reactor_dead_a
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
-shot t_reactor_dead_b
 halcyon annex power
 wait 60
 give @s halcyon:reactor_key 2
 click
-wait 10
-until NO_REPAIR 1200
 wait 14
-shot t_key1
 click
-wait 10
-until NO_REPAIR 1200
 wait 14
-shot t_key2
-click
-wait 10
-until NO_REPAIR 1200
-wait 14
-shot t_sure
-look 0 0
-wait 5
-shot t_room
+shot t_keys
 quit

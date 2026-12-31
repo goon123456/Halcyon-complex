@@ -43,7 +43,6 @@ final class Signal extends Puzzle {
         return Said.NOTHING;
     }
 
-    @Override boolean lively() { return true; }
     @Override boolean solved() { return locked >= LOCK; }
 
     @Override int[] hint() {
