@@ -1,7 +1,8 @@
 #!/bin/sh
 # Two people on a real server get out of an Annex that goes. Ben has it in his blood: both run into the lift, he turns in front of Ada and dies, she kills what comes out of him,
 # comes up alone and coughs. With "clean" behind it nobody has it: one of the two coughs, and both of them see it.
-# Linux only, about five minutes, 12 GB. Needs Xvfb, xdotool and imagemagick. Usage: sh tools/checks/ending.sh [clean]. Pictures go to run-down/out.
+# With "building" the lift is that of a whole building, and nobody kills it: it comes up with Ada, she walks out of the front, and it stays in there alive.
+# Linux only, about five minutes, 12 GB. Needs Xvfb, xdotool and imagemagick. Usage: sh tools/checks/ending.sh [clean|building]. Pictures go to run-down/out.
 cd "$(dirname "$0")/../.." || exit 1
 root=$PWD
 sh ./gradlew -I tools/checks/run_lines.gradle runLines --console=plain > /tmp/ending_build.log 2>&1 || { echo "does not build"; exit 1; }
@@ -36,7 +37,8 @@ grep -q 'Done (' "$work/server.log" || { echo 'the server did not start'; tail -
 enter Ada; enter Ben; ben=$last
 for c in "gamerule sendCommandFeedback true" "gamerule doMobSpawning false" "gamerule doImmediateRespawn false" "time set 13000" "fill -8 199 -6 8 199 24 halcyon:annex_concrete" "tp Ada 0.5 200 0.5 0 0" "tp Ben 2.5 200 0.5 0 0"; do tell "$c"; done
 sleep 8
-tell "execute as Ada at @s run halcyon lift"; sleep 4
+z=17.5; bz=18.2
+if [ "$1" = building ]; then tell "execute as Ada at @s run halcyon surface"; z=93.5; bz=94.2; sleep 15; tell "execute as Ada at @s run halcyon annex power"; sleep 3; else tell "execute as Ada at @s run halcyon lift"; sleep 4; fi
 focus() { DISPLAY=$(disp $1) xdotool search --onlyvisible --name Minecraft windowfocus; }
 use() { DISPLAY=$(disp $1) xdotool mousedown 3; sleep 0.15; DISPLAY=$(disp $1) xdotool mouseup 3; }
 shot() { import -display $(disp $1) -window root "$work/out/$2.png"; }
@@ -45,7 +47,7 @@ state() { tell "say $1"; for w in Ada Ben; do tell "data get entity $w Pos"; tel
 seen() { for i in $(seq $3); do [ "$(grep -c "$1" "$work/server.log")" -ge $2 ] && return; sleep 1; done; echo "never seen: $1 ($2)"; exit 1; }
 down() { # both ride down to the first floor and stand in the hallway
     for w in Ada Ben; do tell "effect give $w minecraft:resistance 1000 4 true"; tell "effect give $w minecraft:saturation 1000 1 true"; done
-    tell "tp Ada 0.5 200 17.5 -140 2"; tell "tp Ben -0.9 200 18.2 0 2"; focus Ada; focus Ben; sleep 7; shot Ada down_$1
+    tell "tp Ada 0.5 200 $z -140 2"; tell "tp Ben -0.9 200 $bz 0 2"; focus Ada; focus Ben; sleep 7; shot Ada down_$1
     for i in 1 2 3 4 5; do [ "$(grep -c "goes from stop -1 to stop 0" "$work/server.log")" -ge $1 ] && break; focus Ada; use Ada; sleep 16; done; seen "goes from stop -1 to stop 0" $1 5; sleep 13
     tell "execute in halcyon:annex_0 run tp Ada 8.5 100 -7.5 0 2"; tell "execute in halcyon:annex_0 run tp Ben 9.2 100 -9 0 2"; sleep 5
 }
@@ -71,13 +73,21 @@ seen "TURNING Ben is dead" 1 20
 state ben_dead
 both birth 14
 sleep 4; both fight 3
-tell "execute as Ada at @s run damage @e[type=halcyon:outgrowth,limit=1] 1000 minecraft:player_attack by Ada"
-seen "TURNING is over" 1 45
+[ "$1" = building ] || tell "execute as Ada at @s run damage @e[type=halcyon:outgrowth,limit=1] 1000 minecraft:player_attack by Ada"
+seen "TURNING is over" 1 60
 seen "goes from stop [0-9]* to stop -1" 1 25; sleep 12
 state ada_up
+if [ "$1" = building ]; then
+    where() { tell "execute as @e[type=halcyon:outgrowth] run data get entity @s Pos"; sleep 1; shot Ada $1; }
+    where up; tell "fill -1 200 45 1 202 45 air"; tell "tp Ada 0.5 200 54.5 0 5"; sleep 8; where front
+    tell "tp Ada 0.5 200 34.5 0 5"; seen "ESCAPED" 1 40; sleep 15; where yard
+    tell "execute if entity @e[type=halcyon:outgrowth,nbt={DeathTime:0s}] run say PASS it is still alive"
+    tell "execute if entity @e[type=halcyon:outgrowth,x=-60,y=190,z=0,dx=121,dy=60,dz=45] run say FAIL it is out of the building"
+else
 tell "tp Ada 0.5 200 0.5 180 5"
 seen "ESCAPED" 1 40
 both sun 14
+fi
 fi
 state over
 tell stop; sleep 4
