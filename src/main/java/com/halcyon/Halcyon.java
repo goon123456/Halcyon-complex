@@ -169,6 +169,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.graft.Grafts::onClone);
         NeoForge.EVENT_BUS.addListener(com.halcyon.graft.Grafts::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.graft.Grafts::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.graft.Grafts::onHeal);
         NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogin);
         NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogout);
