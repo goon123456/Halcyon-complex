@@ -74,6 +74,9 @@ public final class Daylight {
     private static float yaw, pitch, open;
     @Nullable private static Loop alarm, rumble, outside;
 
+    /** No words and no arrow under the clock. */
+    private static final boolean SILENT = true;
+
     private Daylight() {}
 
     static void reload(ResourceManager resources) {
@@ -378,9 +381,7 @@ public final class Daylight {
         float t = begun + partial, in = ramp(t, 0, 8), last = 1 - ramp(left, 500, 640), beat = 0.5f + 0.5f * Mth.cos(left * Mth.TWO_PI / 20);
         int seconds = Mth.ceil(left / 20f), rgb = PromptHud.mixed(PromptHud.BONE, PromptHud.RED, last * (0.55f + 0.45f * beat));
         PromptHud.write(g, String.format("%d:%02d", seconds / 60, seconds % 60), w / 2f, 20, 2.3f + 0.25f * last * beat, rgb, in);
-        float first = in * (1 - ramp(t, 110, 130));
-        if (first > 0.05f) PromptHud.write(g, I18n.get("halcyon.end.run"), w / 2f, 74, 1.25f, PromptHud.BONE, first);
-        if (way.equals(BlockPos.ZERO)) return;
+        if (SILENT || way.equals(BlockPos.ZERO)) return; // the clock is all they are told: where to run to is for them to know
         Vec3 at = mc.player.getPosition(partial);
         double dx = way.getX() + 0.5 - at.x, dz = way.getZ() + 0.5 - at.z;
         int far = (int) Math.sqrt(dx * dx + dz * dz);

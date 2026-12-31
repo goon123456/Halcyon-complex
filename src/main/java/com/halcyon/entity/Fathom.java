@@ -169,6 +169,21 @@ public class Fathom extends Swallower {
         if (to != null) getNavigation().moveTo(to.x, to.y, to.z, 1);
     }
 
+    /** A floor has room for one. Another that the floor sends while one is about goes again before anyone sees it. */
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty, net.minecraft.world.entity.MobSpawnType reason, @Nullable net.minecraft.world.entity.SpawnGroupData data) {
+        if (reason == net.minecraft.world.entity.MobSpawnType.SPAWNER && !level.getEntitiesOfClass(Fathom.class, getBoundingBox().inflate(160), f -> f != this && f.isAlive()).isEmpty()) spare = true;
+        return super.finalizeSpawn(level, difficulty, reason, data);
+    }
+
+    private boolean spare;
+
+    @Override
+    public void baseTick() {
+        super.baseTick();
+        if (spare && !level().isClientSide) discard();
+    }
+
     // ------------------------------------------------------------------ hunting
 
     @Override

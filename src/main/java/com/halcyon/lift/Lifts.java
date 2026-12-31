@@ -259,7 +259,7 @@ public final class Lifts extends SavedData {
     }
 
     private static net.minecraft.network.chat.Component name(int stop) {
-        return stop == TOP ? net.minecraft.network.chat.Component.translatable("halcyon.lift.surface") : net.minecraft.network.chat.Component.translatable("halcyon.lift.floor", stop + 1, Underground.NAMES[stop]);
+        return stop == TOP ? net.minecraft.network.chat.Component.translatable("halcyon.lift.surface") : net.minecraft.network.chat.Component.translatable("halcyon.lift.floor", stop + 1, Underground.name(stop));
     }
 
     /** Someone pushed a button. Inside it sends the lift off, outside it calls it. Pushed while sneaking, the one inside chooses where to. */
@@ -284,7 +284,7 @@ public final class Lifts extends SavedData {
         List<Integer> ways = ways(shaft, stop);
         if (player != null && player.isSecondaryUseActive()) {
             shaft.want = ways.get((ways.indexOf(shaft.want) + 1) % ways.size());
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("halcyon.lift.to", name(shaft.want)), true);
+            show(server, shaft);
             return true;
         }
         int to = ways.contains(shaft.want) ? shaft.want : ways.getFirst();
@@ -301,7 +301,6 @@ public final class Lifts extends SavedData {
             if (!shaft.built) shaft.born = now;
             setDirty();
         }
-        if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("halcyon.lift.to", name(to)), true);
         send(server, shaft, to);
         return true;
     }
@@ -572,7 +571,11 @@ public final class Lifts extends SavedData {
             Lift end = shaft.end(server, stop);
             if (end == null || !end.loaded()) continue;
             for (boolean inside : new boolean[] {false, true})
-                if (end.level().getBlockEntity(end.panel(inside)) instanceof LiftPanelEntity panel) panel.show(Math.round(depth), !moving ? 0 : will > was ? -1 : 1);
+                if (end.level().getBlockEntity(end.panel(inside)) instanceof LiftPanelEntity panel) {
+                    boolean chosen = inside && shaft.phase == Phase.IDLE && shaft.want != NONE; // where it has been told to go next is all it says
+                    if (chosen) panel.show(Math.round(depth(shaft.want)), depth(shaft.want) > depth ? -1 : 1);
+                    else panel.show(Math.round(depth), !moving ? 0 : will > was ? -1 : 1);
+                }
         }
     }
 

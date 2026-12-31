@@ -509,5 +509,12 @@
   "item.halcyon.bang_stick": "Bang Stick",
   "item.halcyon.powerhead_round": "Powerhead Round",
   "subtitles.halcyon.dive.bang": "Bang stick fires",
-  "subtitles.halcyon.dive.load": "Chamber closes"
+  "subtitles.halcyon.dive.load": "Chamber closes",
+  "item.halcyon.forklift_battery": "Forklift Battery",
+  "item.halcyon.surgical_pass": "Surgical Pass",
+  "item.halcyon.warden_keys": "Warden's Keys",
+  "item.halcyon.fuel_can": "Fuel Can",
+  "item.halcyon.blast_charge": "Blasting Charge",
+  "halcyon.task.locked": "It stays shut",
+  "block.halcyon.caul": "Caul"
 }

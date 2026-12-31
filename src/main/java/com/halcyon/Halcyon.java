@@ -156,6 +156,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Ending::onBlow);
         NeoForge.EVENT_BUS.addListener(com.halcyon.dive.Diving::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.dive.Diving::onShoot);
+        com.halcyon.facility.Deep.join();
         NeoForge.EVENT_BUS.addListener(GunHits::onFire);
         NeoForge.EVENT_BUS.addListener(GunHits::onHit);
         Corpses.register(NeoForge.EVENT_BUS);
