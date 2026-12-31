@@ -120,7 +120,8 @@ public final class Walk {
         Underground u = plan;
         Furnishing things = u.things;
         Theme theme = Theme.of(floor);
-        BlockPos start = new BlockPos(0, Underground.HEIGHTS[floor], 4);
+        Direction out = plan.arrives[floor] == null ? Direction.SOUTH : plan.arrives[floor];
+        BlockPos start = new BlockPos(out.getStepX() * 4, Underground.HEIGHTS[floor], out.getStepZ() * 4);
         java.util.Map<Long, String> doors = new java.util.HashMap<>();
         things.data.long2ObjectEntrySet().forEach(e -> { if (e.getValue().contains("Needs") && Math.abs(BlockPos.getY(e.getLongKey()) - Underground.HEIGHTS[floor]) < 20) doors.put(e.getLongKey(), e.getValue().getString("Needs")); });
         List<Furnishing.Task> jobs = things.jobs.stream().filter(t -> t.floor() == floor).toList();
@@ -153,7 +154,7 @@ public final class Walk {
         if (!have.contains("power" + floor)) wrong.add("no way to get the power of floor " + floor + " (" + theme.name + "), fuses " + things.finds.stream().filter(f -> f.item().equals("fuse") && f.floor() == floor).map(f -> f.room() + (touched(f.at()) ? "" : " NOT REACHED")).toList() + ", breaker " + (things.breakers[floor] == null ? "none" : touched(things.breakers[floor]) ? "reached" : "not reached"));
         if (theme.mode != Theme.Mode.NONE && !have.contains("task" + floor)) wrong.add("no way to do the task of floor " + floor + " (" + theme.name + "): " + jobs.size() + " places, " + jobs.stream().filter(t -> touched(t.at())).count() + " reached, clues " + things.clues.stream().filter(t -> t.floor() == floor).map(t -> touched(t.at()) ? "y" : "n").toList() + ", has " + have.stream().filter(h -> !h.contains("#") && !h.startsWith("power") && !h.startsWith("task")).toList());
         for (Theme.Hide hide : theme.hides) if (!have.contains(hide.item())) wrong.add("no way to get " + hide.item() + " on floor " + floor + " (" + theme.name + ")");
-        if (floor < Underground.FLOORS - 1 && (plan.cars[floor] == null || !reached.contains(plan.cars[floor].asLong()))) wrong.add("no way into the elevator of floor " + floor + " (" + theme.name + "), doors " + doors.values());
+        if (floor < Underground.FLOORS - 1 && (plan.cars[floor] == null || !reached.contains((plan.carFacing[floor] == plan.carOut(floor) ? plan.cars[floor].relative(plan.carFacing[floor], 4) : plan.cars[floor]).asLong()))) wrong.add("no way into the elevator of floor " + floor + " (" + theme.name + "), doors " + doors.values());
         if (!shut.isEmpty()) wrong.add("doors stay shut on floor " + floor + " (" + theme.name + "): " + doors.values());
         shut.clear();
         return wrong;
@@ -173,10 +174,12 @@ public final class Walk {
             Walk walk = new Walk(u, floor);
             int height = Underground.HEIGHTS[floor];
             for (Direction side : Direction.Plane.HORIZONTAL) { // the lift may face any way
+                if (u.arrives[floor] != null && u.arrives[floor] != side) continue;
                 BlockPos start = new BlockPos(side.getStepX() * 4, height, side.getStepZ() * 4);
                 if (!walk.fits(start.asLong())) wrong.add(seed + ": the lift is shut in to the " + side + " on floor " + floor);
             }
-            BlockPos start = new BlockPos(0, height, 4);
+            Direction out = u.arrives[floor] == null ? Direction.SOUTH : u.arrives[floor];
+            BlockPos start = new BlockPos(out.getStepX() * 4, height, out.getStepZ() * 4);
             walk.go(start);
             for (Floor.Piece p : u.floors.get(floor).pieces()) {
                 Canvas c = p.canvas();
