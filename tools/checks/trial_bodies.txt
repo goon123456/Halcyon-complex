@@ -1,0 +1,43 @@
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doImmediateRespawn true
+hud off
+halcyon lift
+wait 40
+difficulty peaceful
+halcyon annex go arrival 12
+wait 260
+halcyon trial goto 24.5 14.2
+gamemode survival
+until TAKEN_WAKE_1 700
+wait 90
+halcyon trial goto 8.5 37.5
+look 180 28
+wait 30
+shot bodies_first
+halcyon trial find
+wait 8
+shot bodies_close
+key use on
+wait 50
+shot bodies_dig
+key use off
+wait 20
+shot bodies_left
+key use on
+wait 100
+key use off
+wait 10
+shot bodies_done
+halcyon trial goto 8.5 37.5
+look 180 28
+wait 20
+shot bodies_one_open
+halcyon trial
+gamemode creative
+wait 230
+shot bodies_second
+halcyon trial
+quit
