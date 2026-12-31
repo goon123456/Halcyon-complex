@@ -53,6 +53,8 @@ public final class ModItems {
     public static final DeferredItem<Item> FORKLIFT_BATTERY = ITEMS.registerSimpleItem("forklift_battery", new Item.Properties().stacksTo(1)), SURGICAL_PASS = ITEMS.registerSimpleItem("surgical_pass", new Item.Properties().stacksTo(1)),
             WARDEN_KEYS = ITEMS.registerSimpleItem("warden_keys", new Item.Properties().stacksTo(1)), FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(4)),
             BLAST_CHARGE = ITEMS.registerSimpleItem("blast_charge", new Item.Properties().stacksTo(4));
+    /** For the machines that run on blood, see com.halcyon.donor. */
+    public static final DeferredItem<com.halcyon.donor.BloodBag> BLOOD_BAG = ITEMS.registerItem("blood_bag", com.halcyon.donor.BloodBag::new, new Item.Properties().stacksTo(4));
     /** To patch somebody up without a table, see entity/Fallen.java. */
     public static final DeferredItem<com.halcyon.infection.AdrenalineItem> ADRENALINE = ITEMS.registerItem("adrenaline", com.halcyon.infection.AdrenalineItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<Item> TRAUMA_KIT = ITEMS.registerSimpleItem("trauma_kit", new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
@@ -120,6 +122,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.WEAVERLING, 0xC4A06A, 0x3A1512, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> LODGER_EGG = ITEMS.register("lodger_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.LODGER, 0xB59F90, 0x6B1513, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> HOLLOW_EGG = ITEMS.register("hollow_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.HOLLOW, 0xC7A98C, 0x2A0B0A, new Item.Properties()));
 
     public static final DeferredItem<DeferredSpawnEggItem> FATHOM_EGG = ITEMS.register("fathom_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.FATHOM, 0x8E8F86, 0xE9D27A, new Item.Properties()));
@@ -172,6 +176,7 @@ public final class ModItems {
             event.accept(CRAWLER_EGG);
             event.accept(BROOD_HOST_EGG);
             event.accept(LODGER_EGG);
+            event.accept(HOLLOW_EGG);
             event.accept(FATHOM_EGG);
             event.accept(CLINGER_EGG);
             event.accept(WEAVER_EGG);

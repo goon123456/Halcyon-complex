@@ -88,6 +88,7 @@ public class Halcyon {
         ModAttachments.ATTACHMENTS.register(modBus);
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.minecraft.core.registries.Registries.CHUNK_GENERATOR, id("annex"), () -> com.halcyon.facility.AnnexGenerator.CODEC));
         modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, id("scrap"), () -> com.halcyon.trade.Scrap.InBoxes.CODEC));
+        modBus.addListener((net.neoforged.neoforge.registries.RegisterEvent e) -> e.register(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, id("gear"), () -> com.halcyon.trade.Gear.InBoxes.CODEC));
         com.halcyon.facility.SurfaceStructure.TYPES.register(modBus);
         com.halcyon.facility.SurfaceStructure.PIECES.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
@@ -159,6 +160,11 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onTick);
         NeoForge.EVENT_BUS.addListener(Swallower::onMount);
         NeoForge.EVENT_BUS.addListener(Swallower::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onMount);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Skins::onTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Skins::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onMount);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onHurt);
@@ -182,6 +188,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.repair.Repairs::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.repair.Repairs::onLogout);
         NeoForge.EVENT_BUS.addListener(com.halcyon.repair.Repairs::onStop);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.donor.Donations::onPlayer);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.donor.Donations::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onHit);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onShot);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Ending::onBlow);
@@ -240,6 +248,7 @@ public class Halcyon {
         event.put(ModEntities.WEAVER.get(), com.halcyon.entity.Weaver.createAttributes().build());
         event.put(ModEntities.WEAVERLING.get(), com.halcyon.entity.Weaverling.createAttributes().build());
         event.put(ModEntities.SURGEON.get(), com.halcyon.entity.Surgeon.createAttributes().build());
+        event.put(ModEntities.HOLLOW.get(), com.halcyon.entity.Hollow.createAttributes().build());
         event.put(ModEntities.LODGER.get(), com.halcyon.entity.Lodger.createAttributes().build());
         event.put(ModEntities.QUARTERMASTER.get(), com.halcyon.entity.Quartermaster.createAttributes().build());
     }
@@ -297,6 +306,7 @@ public class Halcyon {
         registrar.playToClient(com.halcyon.network.AnnexEndPayload.TYPE, com.halcyon.network.AnnexEndPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.Daylight.on(p)));
         registrar.playToServer(com.halcyon.network.RepairTouchPayload.TYPE, com.halcyon.network.RepairTouchPayload.CODEC, com.halcyon.repair.Repairs::onTouch);
+        registrar.playToServer(com.halcyon.network.DonorPayload.TYPE, com.halcyon.network.DonorPayload.CODEC, com.halcyon.donor.Donations::onHold);
         registrar.playToServer(LiftArrivedPayload.TYPE, LiftArrivedPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> Lifts.arrived((net.minecraft.server.level.ServerPlayer) c.player())));
         registrar.playToClient(com.halcyon.network.ShopPayload.TYPE, com.halcyon.network.ShopPayload.CODEC,

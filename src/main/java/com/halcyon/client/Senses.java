@@ -144,7 +144,7 @@ public final class Senses {
             return;
         }
         if (mc.isPaused()) return;
-        Gloom.tick(player, mc.level);
+        Gloom.tick(mc.level);
         infectionOld = infectionShown;
         infectionShown += (infection - infectionShown) * 0.03f;
         goreOld = gore;
