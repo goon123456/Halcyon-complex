@@ -90,6 +90,7 @@ public final class LiftRide {
                 if (slams++ == 0 || door == null) door = door();
             }
             case POUND -> jolt = 0.45f;
+            case GUEST -> guest();
             case STOP -> {
                 if (riding) jolt = 0.6f;
                 riding = dark = false;
@@ -131,6 +132,41 @@ public final class LiftRide {
         return ease((slam + partial + (slams - 1) * 10) / 5) * (1 - ease((relief + partial - 200) / 50));
     }
 
+    // ---- the last way up: the lamps fail, and when they come back there is one more of them
+    /** Longer than the lamps are on for. */
+    private static final int STAYS = 25;
+    @Nullable private static GuiseRenderer.Borrowed guest;
+    private static int guestAge;
+
+    /** It stands by the doors with its back to them. Everybody sees somebody else there: themselves. */
+    private static void guest() {
+        Minecraft mc = Minecraft.getInstance();
+        com.halcyon.deco.SlidingDoorEntity by = door();
+        if (mc.level == null || mc.player == null || by == null) return;
+        net.minecraft.core.Direction in = by.getBlockState().getValue(com.halcyon.deco.Big.FACING);
+        guest = new GuiseRenderer.Borrowed(mc.level, mc.player.getGameProfile());
+        guest.nameless = true;
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) if (slot.isArmor()) guest.setItemSlot(slot, mc.player.getItemBySlot(slot).copy());
+        Vec3 at = by.middle().add(Vec3.atLowerCornerOf(in.getNormal()).scale(1.25));
+        float yaw = in.getOpposite().toYRot();
+        guest.moveTo(at.x, by.getBlockPos().getY(), at.z, yaw, 14);
+        guest.yBodyRot = guest.yBodyRotO = guest.yHeadRot = guest.yHeadRotO = yaw;
+        guest.setOldPosAndRot();
+        guestAge = 0;
+    }
+
+    /** For scripted checks. */
+    static int guests() { return guest != null ? guestAge : guestAge > 0 ? Integer.MAX_VALUE : -1; }
+
+    static void onStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (guest == null || event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES || guest.level() != mc.level) return;
+        Vec3 at = guest.position().subtract(event.getCamera().getPosition());
+        var buffers = mc.renderBuffers().bufferSource();
+        mc.getEntityRenderDispatcher().render(guest, at.x, at.y, at.z, guest.getYRot(), 0, event.getPoseStack(), buffers, net.minecraft.client.renderer.LevelRenderer.getLightColor(mc.level, guest.blockPosition().above()));
+        buffers.endBatch();
+    }
+
     /** How far the leaves of the lift's doors are bent inwards, in blocks: each blow, and what stays of all of them. */
     static float bent(com.halcyon.deco.SlidingDoorEntity which, float partial) {
         if (which != door || slams == 0) return 0;
@@ -163,6 +199,7 @@ public final class LiftRide {
         if (closing < 1000) closing++;
         if (relief < 1000) relief++;
         if (slam < 1000) slam++;
+        if (guest != null && (++guestAge > STAYS || dark)) guest = null;
         if (++age > 1500) riding = dark = false; // nothing was heard for over a minute
         shadeOld = shade;
         speedOld = speed;

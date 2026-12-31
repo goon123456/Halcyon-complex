@@ -131,7 +131,8 @@ public final class HalcyonCommand {
     }
 
     private static int last(CommandSourceStack source, boolean infected) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
-        com.halcyon.lift.Escape.begin(source.getPlayerOrException(), infected);
+        if (infected) com.halcyon.lift.Turning.begin(source.getPlayerOrException());
+        else com.halcyon.lift.Escape.begin(source.getPlayerOrException().serverLevel().getPlayers(p -> p.isAlive() && !p.isSpectator()));
         return 1;
     }
 

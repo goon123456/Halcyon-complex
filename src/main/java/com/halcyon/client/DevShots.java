@@ -30,7 +30,7 @@ import net.neoforged.neoforge.common.NeoForge;
 /**
  * Developer check: gradlew runClient -Pshots=file.txt makes a throwaway world, runs the script and quits.
  * Each line of the script is "wait N", "shot name", "film name|off", "log", "lights", "fps", "press N", "close", "gun ID", "fire ZONE TICKS",
- * "mash TICKS" (keep pressing jump), "solve N" (work the nearest machine, a touch every N ticks), "poke N" (use one part of it), "type KEY", "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "left on|off" (the left button), "hidden" (who is in a locker), "friend hide X Y Z", "friend press" (the button in the lift), "quit" or a server command.
+ * "mash TICKS" (keep pressing jump), "solve N" (work the nearest machine, a touch every N ticks), "poke N" (use one part of it), "type KEY", "play right|wrong|off" (answer the timed prompts), "track N" (a line about the nearest creature every N ticks), "watch TICKS" (keep facing the nearest hound), "use TICKS", "say quiet|normal|shout|hiss" and "hold KEY down|up" (both need voice.sh), "view first|back|front", "vision ID|off" (goggles, with -Pfracture), "radio down|up", "left on|off" (the left button), "hidden" (who is in a locker), "friend hide X Y Z", "rush N", "ride N", "turning N" (see there), "friend press" (the button in the lift), "quit" or a server command.
  */
 final class DevShots {
     private static List<String> script = new ArrayList<>();
@@ -539,6 +539,13 @@ final class DevShots {
                 }
                 case "board" -> { // board N: the same for the one who steps into a lift
                     if (BoardingView.age() < Integer.parseInt(w[1]) && ++parted < 600) {
+                        line--;
+                        return;
+                    }
+                }
+                case "rush", "ride", "turning" -> { // rush N: the same for the run into the lift. ride N: for the lamps of the car on the last way up, from when they come back. turning N: for somebody who turns in it
+                    int far = w[0].equals("rush") ? RushView.age() : w[0].equals("ride") ? LiftRide.guests() : TurningView.age();
+                    if (far < Integer.parseInt(w[1]) && ++parted < 900) {
                         line--;
                         return;
                     }
