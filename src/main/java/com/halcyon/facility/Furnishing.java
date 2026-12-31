@@ -181,11 +181,16 @@ final class Furnishing {
     }
 
     /** Whether there is room to stand in front of it. */
+    /** Nothing in the way of an arm: air, or water on a flooded floor. */
+    private static boolean clear(Canvas c, int x, int y, int z) {
+        return c.free(x, y, z) || c.at(x, y, z) instanceof BlockState s && s.is(net.minecraft.world.level.block.Blocks.WATER);
+    }
+
     private static boolean open(Box box) {
         Canvas c = box.piece().canvas();
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
             BlockPos at = box.local().relative(side);
-            for (int down = 0; down < 2; down++) if (c.free(at.getX(), at.getY() - down, at.getZ()) && c.free(at.getX(), at.getY() - down + 1, at.getZ()) && c.at(at.getX(), at.getY() - down - 1, at.getZ()) instanceof BlockState floor && !floor.isAir()) return true;
+            for (int down = 0; down < 2; down++) if (clear(c, at.getX(), at.getY() - down, at.getZ()) && clear(c, at.getX(), at.getY() - down + 1, at.getZ()) && c.at(at.getX(), at.getY() - down - 1, at.getZ()) instanceof BlockState floor && !floor.isAir()) return true;
         }
         return false;
     }

@@ -141,7 +141,7 @@ final class Research {
         for (int x = 1; x < 18; x += 4) { // beds along the south wall, with a screen between them
             c.flat(ModBlocks.GURNEY, x, 0, 11, NORTH);
             c.tall(ModBlocks.IV_STAND, x + 1, 0, 12, NORTH);
-            c.prop(r.nextBoolean() ? ModBlocks.LAB_MONITOR : ModBlocks.SURGICAL_TRAY, x + 1, 0, 11, NORTH);
+            c.prop(x > 1 && r.nextBoolean() ? ModBlocks.LAB_MONITOR : ModBlocks.SURGICAL_TRAY, x + 1, 0, 11, NORTH);
             if (x < 16) c.fill(x + 2, 0, 9, x + 2, 2, 12, Blocks.WHITE_STAINED_GLASS_PANE.defaultBlockState().setValue(net.minecraft.world.level.block.IronBarsBlock.NORTH, true).setValue(net.minecraft.world.level.block.IronBarsBlock.SOUTH, true));
             c.grow(r.nextBoolean() ? ModBlocks.FLESH_GROWTH : ModBlocks.BLOOD_SPLATTER, 14, x, 11, 1);
         }
