@@ -165,6 +165,9 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onMount);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Indoors::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Indoors::onJoin);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Indoors::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Airdrops::onTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Airdrops::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Skins::onTick);

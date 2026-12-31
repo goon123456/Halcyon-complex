@@ -25,6 +25,8 @@ public abstract class Prowler extends Monster {
     private static final double CALL = 32;
     private static final int CALL_AGAIN = 300;
 
+    /** Keeps it in the building above ground, if it is in there. */
+    protected final com.halcyon.facility.Indoors.Leash leash = new com.halcyon.facility.Indoors.Leash(this);
     private boolean squeezed;
     private int call, still;
     /** Whom it was after, where it last saw them, how often it has looked since, and when it looks next. */
@@ -49,6 +51,25 @@ public abstract class Prowler extends Monster {
     /** What it will not climb over, however low it is. */
     public boolean goesRound(BlockState state) {
         return false;
+    }
+
+    // ------------------------------------------------------------------ staying in
+
+    /** Whether it may go there: not out of the building that it is in. */
+    public boolean mayGo(net.minecraft.core.BlockPos at) {
+        return leash.walls() == null || leash.walls().holds(at);
+    }
+
+    @Override
+    public void move(net.minecraft.world.entity.MoverType type, Vec3 by) {
+        super.move(type, level().isClientSide ? by : leash.step(by));
+    }
+
+    /** Shot at from outside, where it cannot go, it gets away from there. */
+    @Override
+    protected void actuallyHurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        super.actuallyHurt(source, amount);
+        if (leash.walls() != null && source.getEntity() instanceof Player by && com.halcyon.facility.Indoors.out(by)) com.halcyon.facility.Director.away(this, position());
     }
 
     // ------------------------------------------------------------------ getting through gaps
@@ -106,7 +127,9 @@ public abstract class Prowler extends Monster {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (level().isClientSide || !isAlive() || isNoAi()) return;
+        if (level().isClientSide || !isAlive()) return;
+        leash.tick();
+        if (!isAlive() || isNoAi()) return;
         if (still > 0) {
             still--;
             return;

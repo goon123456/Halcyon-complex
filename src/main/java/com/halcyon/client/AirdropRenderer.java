@@ -25,7 +25,6 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -46,16 +45,14 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.common.NeoForge;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /** The crate under its parachute, on the ground and open (entity/Airdrop), its smoke and its lamp, and the plane it fell out of. The shapes are from art/blocks/airdrop.py. */
 public final class AirdropRenderer extends EntityRenderer<Airdrop> {
-    private static final String[] PIECES = {"airdrop_crate", "airdrop_crate_lid", "airdrop_crate_strap", "airdrop_crate_wet", "airdrop_crate_wet_lid", "airdrop_crate_wet_strap", "airdrop_chute", "airdrop_chute_down", "cargo_plane", "cargo_plane_prop"};
+    private static final String[] PIECES = {"airdrop_crate", "airdrop_crate_lid", "airdrop_crate_strap", "airdrop_chute", "airdrop_chute_down", "cargo_plane", "cargo_plane_prop"};
     /** Where the engines of the plane are, before it is turned. */
     private static final float[][] ENGINES = {{-10.4f, 1.75f, -6.95f}, {-5.2f, 1.75f, -6.95f}, {5.2f, 1.75f, -6.95f}, {10.4f, 1.75f, -6.95f}};
     /** Where the lines of the parachute meet, and the top of the crate. */
     private static final float TOP = 1.0f, HITCH = 1.5f;
-    private static final DustParticleOptions DRIP = new DustParticleOptions(new Vector3f(0.30f, 0.01f, 0.01f), 1.4f);
 
     static void register(IEventBus modBus) {
         modBus.addListener((ModelEvent.RegisterAdditional e) -> { for (String s : PIECES) e.register(model(s)); });
@@ -104,7 +101,7 @@ public final class AirdropRenderer extends EntityRenderer<Airdrop> {
     @Override
     public void render(Airdrop drop, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
         float t = drop.level().getGameTime() % 24000 + partial + drop.getId() * 13;
-        String kind = drop.wet() ? "airdrop_crate_wet" : "airdrop_crate";
+        String kind = "airdrop_crate";
         boolean falls = drop.state() == Airdrop.State.FALL, open = drop.state() == Airdrop.State.OPEN;
         float age = drop.age() + partial, sway = falls ? ramp(age, 20, 60) : 0;
         stack.pushPose();
@@ -134,7 +131,7 @@ public final class AirdropRenderer extends EntityRenderer<Airdrop> {
         super.render(drop, yaw, partial, stack, buffers, light);
     }
 
-    /** It gives a little with every pull, jumps when something knocks at it from inside, and ends up leaning against the crate. */
+    /** It gives a little with every pull and ends up leaning against the crate. */
     private static void lid(Airdrop drop, String kind, float t, float partial, boolean open, PoseStack stack, MultiBufferSource buffers, int light) {
         stack.pushPose();
         if (open) {
@@ -144,8 +141,8 @@ public final class AirdropRenderer extends EntityRenderer<Airdrop> {
             stack.mulPose(Axis.XP.rotationDegrees(68 * k * side));
             stack.translate(0, -0.90f, 0);
         } else {
-            float knock = Math.max(0, 1 - (drop.knockAge + partial) / 7), pry = drop.pried();
-            float up = 0.045f * pry * (1 + 0.3f * Mth.sin(t * 1.9f)) + 0.035f * knock * Math.abs(Mth.sin(t * 1.6f));
+            float pry = drop.pried();
+            float up = 0.045f * pry * (1 + 0.3f * Mth.sin(t * 1.9f));
             stack.translate(0, 0.90f, 0.62f);
             stack.mulPose(Axis.XP.rotation(up * 1.7f));
             stack.mulPose(Axis.ZP.rotation(0.02f * pry * Mth.sin(t * 1.3f)));
@@ -249,7 +246,6 @@ public final class AirdropRenderer extends EntityRenderer<Airdrop> {
                 mc.level.addParticle(ModParticles.SIGNAL.get(), true, at.x, at.y, at.z, (random.nextFloat() - 0.5) * 0.04, falls ? 0.03 : 0.14 + random.nextFloat() * 0.05, (random.nextFloat() - 0.5) * 0.04);
             }
             if (!falls) continue;
-            if (drop.wet() && drop.age() > 10 && random.nextInt(3) == 0) mc.level.addParticle(DRIP, true, drop.getX() + random.nextFloat() - 0.5, drop.getY() - 0.1, drop.getZ() + random.nextFloat() - 0.5, 0, 0, 0);
             if (drop.age() > Airdrop.CHUTE && !FLUTTER.containsKey(drop.getId())) {
                 Heard flutter = new Heard(ModSounds.AIRDROP_FLUTTER.get()) {
                     @Override

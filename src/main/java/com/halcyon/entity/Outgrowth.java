@@ -144,6 +144,7 @@ public class Outgrowth extends Butcher {
         getNavigation().stop();
         if (birth != null ? !birth.over() : stateTicks < 20) return;
         birth = null;
+        leash.born(50); // above ground it gets no further than that
         sated = 60;
         enter(State.ROAM);
     }
