@@ -1,0 +1,25 @@
+# No rat comes to a flooded duct. Let the water out, and one does.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+wait 40
+fill -9 199 0 9 207 40 halcyon:annex_concrete
+fill -8 200 1 8 206 5 minecraft:air
+fill 0 202 10 0 202 38 halcyon:vent_duct[waterlogged=true]
+tp @s 0.5 200 3.5 0 0
+wait 20
+execute if block 0 202 20 halcyon:vent_duct[waterlogged=true] run say PASS the duct is flooded
+gamerule doMobSpawning true
+wait 700
+execute unless entity @e[type=halcyon:vent_rat] run say PASS no rat in a flooded duct
+fill 0 202 10 0 202 38 minecraft:air
+fill 0 202 10 0 202 38 halcyon:vent_duct
+wait 400
+execute if entity @e[type=halcyon:vent_rat] run say PASS one in a dry duct
+quit

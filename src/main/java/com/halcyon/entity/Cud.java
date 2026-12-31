@@ -45,7 +45,9 @@ public class Cud extends Prowler {
     public static final byte EVENT_FLINCH = 79;
     // the same as in art/creatures/cud.py
     private static final int HATCH_TICKS = 30, SPIT_TICKS = 24, SPIT_LANDS = 13, BITE_TICKS = 14, BITE_LANDS = 7;
-    private static final double SENSE = 28;
+    /** Never more than this many at once. */
+    static final int MOST = 14;
+    private static final double SENSE = 34;
     private static final Vec3 BELLY = new Vec3(0, 0.94, -0.06);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Cud.class, EntityDataSerializers.INT);
 
@@ -62,7 +64,7 @@ public class Cud extends Prowler {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 28).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 4)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 36).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 6)
                 .add(Attributes.FOLLOW_RANGE, 40).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.SAFE_FALL_DISTANCE, 16);
     }
 
@@ -73,7 +75,7 @@ public class Cud extends Prowler {
 
     /** One comes out of what has just come down here. */
     static void hatch(ServerLevel level, Mob by, Vec3 at) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL || about(level, at) >= 10) return;
+        if (level.getDifficulty() == Difficulty.PEACEFUL || about(level, at) >= MOST) return;
         Cud c = new Cud(ModEntities.CUD.get(), level);
         float yaw = level.random.nextFloat() * 360;
         c.moveTo(at.x, at.y + 0.02, at.z, yaw, 0);
@@ -229,7 +231,7 @@ public class Cud extends Prowler {
             Gob.toss((ServerLevel) level(), this, from, new Vec3(from.x + ahead.x * far, to.y, from.z + ahead.z * far), Mth.clamp(far * 1.9, 5, 11), Spit.BILE, 0.34f);
         }
         if (stateTicks < SPIT_TICKS) return;
-        spitIn = 60 + random.nextInt(50);
+        spitIn = 40 + random.nextInt(40);
         enter(State.HUNT);
     }
 
@@ -244,11 +246,11 @@ public class Cud extends Prowler {
             playSound(ModSounds.CUD_BITE.get(), 1.2f, 0.92f + random.nextFloat() * 0.16f);
             if (p.getHealth() + p.getAbsorptionAmount() > 2 || !Spit.drown(this, player)) {
                 float before = Infection.vigour(p);
-                if (p.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) Infection.bite(player, 0.01f, before);
+                if (Spit.hurt(this, player, (float) getAttributeValue(Attributes.ATTACK_DAMAGE), 0.2f)) Infection.bite(player, 0.005f, before);
             } else return;
         }
         if (stateTicks < BITE_TICKS) return;
-        biteIn = 16 + random.nextInt(14);
+        biteIn = 10 + random.nextInt(12);
         enter(State.HUNT);
     }
 
@@ -291,9 +293,8 @@ public class Cud extends Prowler {
             }
             Blood.burst(server, at, new Vec3(0, 0.7, 0), 16, Blood.Kind.RED);
             for (ServerPlayer p : server.players()) if (Spit.prey(p) && !Prompts.frozen(p) && p.distanceTo(this) < 1.9 && p.getHealth() > 5) {
-                p.invulnerableTime = 0;
-                p.hurt(damageSources().mobAttack(this), 3);
-                Infection.add(p, 0.01f);
+                Spit.hurt(this, p, 4, 0.3f);
+                Infection.add(p, 0.004f);
             }
         }
         super.die(source);
