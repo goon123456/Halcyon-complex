@@ -69,7 +69,7 @@ def loop(x, seconds, f):
     return y
 
 
-LOOPS = {"annex_alarm", "annex_rumble", "annex_outside", "flare_burn"}
+LOOPS = {"annex_rumble", "annex_outside", "flare_burn"}
 S = {}
 def make(name, loud):
     """loud: the loudest 50 ms, in dB below full scale."""
@@ -159,8 +159,14 @@ for i in range(2):
     make(f"locker_hollow{i + 1}", -13)(lambda i=i, q=q: room(knocks(mix(die(src("metal_sheet_06", .55 * q, fade=.4), .28) * .7, src("metal_hit_03", .8 * q) * .5, lp(src("clank1", .5 * q), 2500) * .1)), .4, 1.1, 4000))
     make(f"locker_full{i + 1}", -14)(lambda i=i, q=q: knocks(ease(lp(mix(src("metal_slam_01", 1.1 * q, b=.12, fade=.1), src("metal_sheet_05", .6 * q, b=.07, fade=.06) * .3), 480), 0, .03)))
 
+# ---- wiping slime off a thing (0.75 s, the hand is quickest in the middle), and three shakes 0.35 s apart
+WIPES = [("slime10", "slime7", "slime4"), ("slime7", "slime10", "slime2")]
+for i in range(2):
+    q = 1 + .07 * i
+    make(f"goop_wipe{i + 1}", -17)(lambda i=i, q=q: mix(lp(src("cloth-heavy", .55 * q), 1800) * .30, lp(src(WIPES[i][2], .75 * q), 4500) * .5, at(.13, lp(src(WIPES[i][0], .62 * q), 5200)), at(.40, lp(src(WIPES[i][1], .68 * q), 5200) * .85), at(.74, lp(src("slime1", .8 * q), 4500) * .6)))
+    make(f"goop_flick{i + 1}", -18)(lambda i=i, q=q: room(mix(lp(src("swing", .95 * q), 2600) * .30, at(.05, lp(src(["slime1", "slime4"][i], 1.05 * q), 6000)), at(.33, lp(src(["slime4", "slime1"][i], 1.5 * q, b=.12), 3500) * .22), at(.47 + .04 * i, lp(src("slime2", 1.6 * q, b=.12), 3000) * .13)), .10, .5))
+
 # ---- the Annex coming down, and the flares
-make("annex_alarm", -10)(lambda: loop(room(src("siren_0", .92, a=3.4, b=11, fade=.01), .35, 1.6, 2600), 6, 1.2))
 make("annex_blast", -5)(lambda: mix(src("Chunky_Explosion", .72), at(.3, src("explosion_somewhere_far", .55) * .7), at(.9, lp(src("bfh1_rock_falling_03", .5), 1800) * .25), at(1.6, lp(src("bfh1_rock_falling_01", .45), 1600) * .2), at(2.6, lp(src("bfh1_rock_falling_09", .5), 1500) * .14), at(.2, ease(lp(src("rumble", .8, a=3, b=11), 500), .5, 7) * .35))[:int(10.2 * R)])
 make("annex_rumble", -9)(lambda: loop(lp(src("rumble", a=2, b=11.2, fade=.01), 900), 8, 1))
 for i in range(2):

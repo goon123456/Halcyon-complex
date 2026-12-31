@@ -49,8 +49,32 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Lifts extends SavedData {
     /** Goes up when the undergrounds are drawn in another way, so that old worlds get a new one and not half of each. */
     private static final int FORM = 6;
-    /** After this long the way down leads to a new layout, once nobody is left in the old one: ten days. */
-    private static final long KEPT = 10 * 24000;
+    /** The weeks of the real world begin here: Sunday, 0:00, in New York. With each one the way down leads to a new layout, once nobody is left in the old one. */
+    private static final java.time.ZoneId ZONE = java.time.ZoneId.of("America/New_York");
+    /** Only for trying it out: how far the clock is put forward, in milliseconds. */
+    private static long ahead;
+
+    /** The time of the real world, as the layouts count it. */
+    public static long now() { return System.currentTimeMillis() + ahead; }
+
+    /** Which week of the real world a time is in. It goes up by one each Sunday at midnight in New York, whatever the clocks there do. */
+    public static long week(long millis) {
+        java.time.LocalDate day = java.time.Instant.ofEpochMilli(millis).atZone(ZONE).toLocalDate();
+        return Math.floorDiv(day.toEpochDay() + 4, 7L); // day 0 was a Thursday
+    }
+
+    /** Puts the layouts' clock forward, for trying out what a Sunday does. */
+    public static void ahead(int days) { ahead += days * 86_400_000L; }
+
+    /** How the layout under a lift is emptied at the end of the week. Null if there is no such lift. */
+    @Nullable
+    public Purge purge(int id) { return id >= 0 && id < shafts.size() ? shafts.get(id).purge : null; }
+
+    /** Which of its layouts a lift goes to now. It goes up whenever a new one takes the old one's place, so what was learned about the old one can be dropped. -1 if there is no such lift. */
+    public int epoch(int id) { return id >= 0 && id < shafts.size() ? shafts.get(id).epoch : -1; }
+
+    /** When the layout a lift goes to now was first come to, by {@link #now()}. 0 if nobody has been down yet. */
+    public long since(int id) { return id >= 0 && id < shafts.size() && shafts.get(id).built ? shafts.get(id).born : 0; }
     private static final int LEG = 100, FADE = 18, LAST_LEG = 90, HIT_AT = 34, HIT_LASTS = 86, GIVE_UP = 700;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("halcyon_lift", Comparator.comparingLong(ChunkPos::toLong));
 
@@ -72,12 +96,14 @@ public final class Lifts extends SavedData {
         boolean built;
         /** Whether it stands in a building of its own that has to have power first. */
         boolean site;
-        /** Which of its undergrounds it goes to, and since when. */
+        /** Which of its undergrounds it goes to, and since when, by the clock of the real world. */
         int epoch;
         long born;
         final List<BlockPos> dents = new ArrayList<>(); // right, 0, forward
         /** How the underground at its other end comes to its end. */
         final Meltdown melt = new Meltdown(this);
+        /** And how it is emptied when the week is over. */
+        final Purge purge = new Purge(this);
 
         // only while it moves. A ride that is cut short by the server stopping ends where the car then was
         Phase phase = Phase.IDLE;
@@ -148,7 +174,7 @@ public final class Lifts extends SavedData {
 
     /** The next way down leads to a new layout, however long the old one has been there. */
     public void renew() {
-        for (Shaft shaft : shafts) shaft.born = -KEPT;
+        for (Shaft shaft : shafts) shaft.born = 0;
         setDirty();
     }
 
@@ -204,7 +230,7 @@ public final class Lifts extends SavedData {
     }
 
     private static boolean on(Shaft shaft, MinecraftServer server) {
-        return !shaft.melt.choked(server) && (!shaft.site || server.getLevel(shaft.world) instanceof ServerLevel level && com.halcyon.facility.Annex.powered(level, shaft.top));
+        return !shaft.melt.choked(server) && !shaft.purge.running() && (!shaft.site || server.getLevel(shaft.world) instanceof ServerLevel level && com.halcyon.facility.Annex.powered(level, shaft.top));
     }
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
@@ -226,6 +252,16 @@ public final class Lifts extends SavedData {
     public Meltdown melt(int id) {
         Shaft shaft = shaft(id);
         return shaft == null ? null : shaft.melt;
+    }
+
+    /** What is over the doors of the car on a floor, from outside. */
+    public record Doorway(BlockPos over, Direction facing) {}
+
+    @Nullable
+    public Doorway arrival(MinecraftServer server, int id, int floor) {
+        Shaft shaft = shaft(id);
+        Lift end = shaft == null ? null : shaft.end(server, floor);
+        return end == null ? null : new Doorway(end.at(0, 4, 4), end.facing());
     }
 
     public void hitNext() {
@@ -290,12 +326,13 @@ public final class Lifts extends SavedData {
         shaft.want = NONE;
         if (shaft.end(server, to) == null) return false;
         if (stop == TOP) {
-            long now = server.overworld().getGameTime();
-            if (shaft.built && !shaft.melt.running() && now - shaft.born >= KEPT && shaft.under(server, p -> true).isEmpty()) {
+            long now = now();
+            if (shaft.built && !shaft.melt.running() && week(now) != week(shaft.born) && shaft.under(server, p -> true).isEmpty()) {
                 shaft.epoch++;
                 shaft.built = false;
                 shaft.deepest = -1;
                 to = 0;
+                Halcyon.LOGGER.info("Lift {} leads to a new layout, number {}: a new week", shaft.id, shaft.epoch);
             }
             if (!shaft.built) shaft.born = now;
             setDirty();
@@ -332,6 +369,7 @@ public final class Lifts extends SavedData {
         }
         for (Shaft shaft : lifts.shafts) {
             shaft.melt.tick(server, lifts);
+            shaft.purge.tick(server, lifts);
             lifts.tick(server, shaft);
         }
     }
@@ -594,7 +632,7 @@ public final class Lifts extends SavedData {
             shaft.built = t.getBoolean("Built");
             shaft.epoch = t.getInt("Epoch");
             shaft.site = t.getBoolean("Site");
-            shaft.born = t.getLong("Born");
+            shaft.born = t.contains("Since") ? t.getLong("Since") : now(); // older worlds counted days of the game: theirs stands until the next Sunday
             if (shaft.built && t.getInt("Form") < FORM) { // from when there was less below: a bare room, or no power and no locks
                 shaft.epoch++;
                 shaft.built = false;
@@ -602,6 +640,7 @@ public final class Lifts extends SavedData {
                 shaft.deepest = -1;
             }
             shaft.melt.load(t);
+            shaft.purge.load(t);
             for (long dent : t.getLongArray("Dents")) shaft.dents.add(BlockPos.of(dent));
             lifts.shafts.add(shaft);
         }
@@ -622,8 +661,9 @@ public final class Lifts extends SavedData {
             t.putInt("Form", FORM);
             t.putInt("Epoch", shaft.epoch);
             if (shaft.site) t.putBoolean("Site", true);
-            t.putLong("Born", shaft.born);
+            t.putLong("Since", shaft.born);
             shaft.melt.save(t);
+            shaft.purge.save(t);
             t.putLongArray("Dents", shaft.dents.stream().mapToLong(BlockPos::asLong).toArray());
             list.add(t);
         }

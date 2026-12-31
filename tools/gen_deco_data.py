@@ -125,12 +125,12 @@ model("lift_seat", {"parent": "minecraft:block/block", "ambientocclusion": False
     _box([1, 0, 13.5], [2, 3.2, 15.2], "#frame"), _box([14, 0, 13.5], [15, 3.2, 15.2], "#frame"), _box([1, 2.2, 4], [2, 3.2, 13.5], "#frame"), _box([14, 2.2, 4], [15, 3.2, 13.5], "#frame")]})
 state("lift_seat", {"variants": facing("lift_seat", "lift_seat")}); item("lift_seat", {"parent": H("lift_seat")}); NAMES["lift_seat"] = "Fold-Down Seat"
 # lamps and what else is screwed to a face
-for n, src, name, lit in (("fluorescent_light", "fluorescent_light", "Fluorescent Light", 1), ("flickering_fluorescent_light", "fluorescent_light", "Flickering Fluorescent Light", 1), ("alarm_light", "alarm_light", "Alarm Light", 1), ("broken_fluorescent_light", "broken_fluorescent_light", "Broken Fluorescent Light", 0)):
+for n, src, name, lit in (("fluorescent_light", "fluorescent_light", "Fluorescent Light", 1), ("flickering_fluorescent_light", "fluorescent_light", "Flickering Fluorescent Light", 1), ("alarm_light", "alarm_light", "Alarm Light", 1), ("klaxon", "klaxon", "Klaxon", 1), ("broken_fluorescent_light", "broken_fluorescent_light", "Broken Fluorescent Light", 0)):
     v = {}
     for s in (("on", "off") if lit else ("",)):
         m = src+("_lit" if s == "on" else "_unlit" if s else ""); gather(m, {"main": raw(src, "", kind="cutout"), **({"bulb": raw(src, s, kind="cutout")} if s else {})})
         for f, a in DIR.items():
-            for face, x, y in (("floor", 0, a), ("wall", 270, a+180), ("ceiling", 180, a+180)): v[f"face={face},facing={f}"+(f",lit={str(s == 'on').lower()}" if s else "")] = rot(H(m), x, y)
+            for face, x, y in (("floor", 0, a), ("wall", 90, a) if n == "klaxon" else ("wall", 270, a+180), ("ceiling", 180, a+180)): v[f"face={face},facing={f}"+(f",lit={str(s == 'on').lower()}" if s else "")] = rot(H(m), x, y)
     state(n, {"variants": v}); shown(src, ["", "on"] if lit else [""], .7 if n == "alarm_light" else 1, (.5, .18 if n == "alarm_light" else .1, .5))
     if n != src: put(A, "models/item/"+n, {"parent": "halcyon:item/"+src})
     NAMES[n] = name
@@ -216,7 +216,7 @@ shaped("locker", 1, ["PPP", "PCP", "PPP"], P=PLATE, C="chest"); shaped("supply_c
 shaped("prison_bunk", 1, ["WWW", "PPP", "N N"], W="#minecraft:wool", P=PLATE, N=NUG); shaped("prison_toilet", 1, ["PB", "CP"], P=PLATE, B="bucket", C="cauldron"); shaped("shackles", 2, ["N N", "C C", "I I"], N=NUG, C="chain", I=IRON); shaped("meat_hook", 1, ["C", "I", "N"], C="chain", I=IRON, N=NUG)
 shaped("steel_pipe", 8, ["III", "   ", "III"], I=IRON); loose("rusted_pipe", 1, h("steel_pipe"), "water_bucket"); cut("steel_pipe", "rusted_pipe"); cut("steel_pipe", "burst_pipe"); shaped("vent_cover", 2, ["NNN", "PPP", "NNN"], N=NUG, P=PLATE)
 os.remove(os.path.join(D, "recipe/rusted_pipe.json"))
-shaped("fluorescent_light", 4, ["PPP", "GDG"], P=PLATE, G="glass_pane", D="glowstone_dust"); loose("flickering_fluorescent_light", 1, h("fluorescent_light"), "redstone"); cut("fluorescent_light", "broken_fluorescent_light"); shaped("alarm_light", 1, [" G ", "GDG", "PRP"], G="red_stained_glass_pane", D="glowstone_dust", P=PLATE, R="redstone")
+shaped("fluorescent_light", 4, ["PPP", "GDG"], P=PLATE, G="glass_pane", D="glowstone_dust"); loose("flickering_fluorescent_light", 1, h("fluorescent_light"), "redstone"); cut("fluorescent_light", "broken_fluorescent_light"); shaped("alarm_light", 1, [" G ", "GDG", "PRP"], G="red_stained_glass_pane", D="glowstone_dust", P=PLATE, R="redstone"); shaped("klaxon", 1, ["NNN", "NRN", " L "], N="copper_ingot", R="note_block", L=h("alarm_light"))
 shaped("specimen_tank", 1, ["PPP", "GWG", "PLP"], P=PLATE, G="glass", W="water_bucket", L="glowstone_dust"); shaped("operating_table", 1, ["LKL", "PPP", " P "], L="leather", K="black_wool", P=PLATE); shaped("steel_table", 1, ["PPP", "N N", "PPP"], P=PLATE, N=NUG); shaped("lab_glassware", 1, ["BBB", " P "], B="glass_bottle", P=h("steel_pipe")); shaped("surgical_tray", 1, ["SNN", "PPP"], S="shears", N=NUG, P=PLATE); shaped("gurney", 1, ["WWW", "PPP", "K K"], W="white_wool", P=h("steel_pipe"), K="black_dye"); shaped("iv_stand", 1, ["B B", " P ", "NPN"], B="glass_bottle", P=h("steel_pipe"), N=NUG)
 shaped("waste_drum", 1, ["PYP", "PBP", "PLP"], P=PLATE, Y="yellow_dye", B="barrel", L="black_dye"); shaped("annex_sign", 4, ["PPP", "PDP", " N "], P=PLATE, D="yellow_dye", N=NUG); shaped("body_bag", 1, ["KKK", "RBR", "KKK"], K="black_wool", R="rotten_flesh", B="bone"); shaped("hanging_body_bag", 1, ["C", "B"], C="chain", B=h("body_bag"))
 shaped("vent_duct", 4, ["PPP", "   ", "PPP"], P=PLATE); cut("vent_duct", "rusted_vent_duct"); cut("vent_duct", "torn_vent_duct"); shaped("vent_fan", 1, ["PNP", "NRN", "PNP"], P=PLATE, N=IRON, R="redstone"); cut("vent_cover", "broken_vent_cover")

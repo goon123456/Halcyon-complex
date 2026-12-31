@@ -1,0 +1,36 @@
+# Gasping gives people away. Two hounds in closed boxes, which can hear but not see: the one 8 blocks off comes looking, the one 16 off does not.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 18000
+fill ~-3 199 ~-3 ~3 199 ~110 deepslate_tiles
+fill ~-3 200 ~-3 ~3 204 ~110 air
+tp @s ~ 200 ~ 0 5
+wait 40
+# rested and still, nothing to hear
+key sneak on
+wait 20
+fill ~6 200 ~-2 ~10 204 ~2 polished_andesite hollow
+summon halcyon:inkhound ~8 201 ~
+wait 60
+log
+kill @e[type=halcyon:inkhound]
+key sneak off
+key forward on
+key sprint on
+wait 272
+key sprint off
+key forward off
+key sneak on
+wait 4
+fill ~6 200 ~-2 ~10 204 ~2 polished_andesite hollow
+fill ~-18 200 ~-2 ~-14 204 ~2 polished_andesite hollow
+summon halcyon:inkhound ~8 201 ~
+summon halcyon:inkhound ~-16 201 ~
+wait 6
+log
+wait 45
+log
+quit

@@ -294,6 +294,7 @@ public final class Annex extends SavedData {
         Residents.tick(event.getServer());
         Guests.tick(event.getServer());
         Ruin.tick();
+        Klaxons.tick(event.getServer());
     }
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
@@ -303,6 +304,7 @@ public final class Annex extends SavedData {
         Residents.forget();
         Lockdown.forget();
         Ruin.forget();
+        Klaxons.forget();
     }
 
     // ---- nobody digs their way round a lock

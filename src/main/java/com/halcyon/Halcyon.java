@@ -275,7 +275,7 @@ public class Halcyon {
         registrar.playToClient(GripPayload.TYPE, GripPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PromptHud.loose(p.loose())));
         registrar.playToClient(StaminaPayload.TYPE, StaminaPayload.CODEC,
-                (p, c) -> c.enqueueWork(() -> com.halcyon.client.SprintBar.set(p.left(), p.winded())));
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.Panting.set(p.left(), p.winded())));
         registrar.playToClient(com.halcyon.network.HeldPayload.TYPE, com.halcyon.network.HeldPayload.CODEC, (payload, context) -> com.halcyon.facility.Annex.held(payload.pos()));
         registrar.playToClient(LiftPayload.TYPE, LiftPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.LiftRide.on(p)));
