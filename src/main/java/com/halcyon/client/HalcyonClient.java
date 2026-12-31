@@ -86,6 +86,7 @@ public class HalcyonClient {
         modBus.addListener(DivingGear::onLayers);
         modBus.addListener(DivingGear::onModels);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.BANG_STICK.get(), Halcyon.id("loaded"), (stack, level, by, seed) -> com.halcyon.dive.BangStickItem.loaded(stack) ? 1 : 0)));
+        ArmRenderer.register(modBus);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
@@ -156,6 +157,12 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(LodgerView::onPlayer);
         NeoForge.EVENT_BUS.addListener(LodgerView::onName);
         NeoForge.EVENT_BUS.addListener(LodgerView::onGui);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onTick);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onCamera);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SurgeonView::onHand);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onPlayer);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onName);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onGui);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onTick);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onHand);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onCamera);

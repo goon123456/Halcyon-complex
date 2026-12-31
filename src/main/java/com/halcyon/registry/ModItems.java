@@ -49,6 +49,8 @@ public final class ModItems {
         return b.build();
     }
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
+    /** What the Surgeon took. Whose it is, is on it. */
+    public static final DeferredItem<com.halcyon.limb.ArmItem> ARM = ITEMS.registerItem("arm", com.halcyon.limb.ArmItem::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE));
     public static final DeferredItem<DeferredSpawnEggItem> INKHOUND_EGG = ITEMS.register("inkhound_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.INKHOUND, 0x0B0B10, 0x7A1714, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SEEPER_EGG = ITEMS.register("seeper_spawn_egg",
@@ -103,6 +105,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.FATHOM, 0x8E8F86, 0xE9D27A, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> CLINGER_EGG = ITEMS.register("clinger_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.CLINGER, 0xB98D84, 0x5B1A1A, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> SURGEON_EGG = ITEMS.register("surgeon_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.SURGEON, 0xA88A72, 0x6E8E86, new Item.Properties()));
 
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
@@ -128,6 +132,7 @@ public final class ModItems {
             event.accept(LODGER_EGG);
             event.accept(FATHOM_EGG);
             event.accept(CLINGER_EGG);
+            event.accept(SURGEON_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {

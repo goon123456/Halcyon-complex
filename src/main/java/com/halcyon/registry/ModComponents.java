@@ -32,6 +32,9 @@ public final class ModComponents {
     /** Whether a bang stick has a round in its chamber. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> LOADED = COMPONENTS.registerComponentType("loaded",
             b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    /** On an arm that is a right one. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> RIGHT = COMPONENTS.registerComponentType("right",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     private ModComponents() {}
 }

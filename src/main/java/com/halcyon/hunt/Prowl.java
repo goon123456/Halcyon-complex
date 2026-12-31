@@ -120,6 +120,7 @@ public class Prowl extends GroundPathNavigation {
 
         @Override
         public PathType getPathType(PathfindingContext context, int x, int y, int z) {
+            if (prowler.goesRound(context.getBlockState(new BlockPos(x, y - 1, z)))) return PathType.BLOCKED;
             PathType type = super.getPathType(context, x, y, z);
             if (type == PathType.DOOR_WOOD_CLOSED || type == PathType.DOOR_IRON_CLOSED) return prowler.ignoresDoors() ? PathType.DOOR_OPEN : type;
             if (type != PathType.BLOCKED && type != PathType.OPEN && type != PathType.WALKABLE) return type;
