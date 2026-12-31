@@ -37,6 +37,8 @@ for k, (name, more) in enumerate([("quarters", None), ("mess", EATS), ("gardens"
         ("excavation", TOOLS), ("webs", MEDS), ("nursery", MEDS), ("cavern", None), ("core", None)]):
     if name not in T: T[name] = tier(k) + ([more] if more else [])
     if "vault_"+name not in T: T["vault_"+name] = T["vault_works"] if k < 20 else T["vault_core"]
+# the case on the floor that is on no panel (lift/Stray). Its prize comes from trade/Gear
+T["vault_wrong_stop"] = [pool(1, [item("cure", 1)]), pool(1, [item("adrenaline", 1), item("trauma_kit", 1)])]
 for n, pools in T.items(): put("data/halcyon/loot_table/annex/"+n, {"type": "minecraft:chest", "pools": pools})
 if "loot" in sys.argv: sys.exit() # only the tables: the rest below would undo what was since changed by hand, like the tag annex_walls
 

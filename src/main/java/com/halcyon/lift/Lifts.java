@@ -105,6 +105,8 @@ public final class Lifts extends SavedData {
         final Meltdown melt = new Meltdown(this);
         /** And how it is emptied when the week is over. */
         final Purge purge = new Purge(this);
+        /** And where it stops now and then although there is no stop. */
+        final Stray stray = new Stray(this);
 
         // only while it moves. A ride that is cut short by the server stopping ends where the car then was
         Phase phase = Phase.IDLE;
@@ -129,9 +131,10 @@ public final class Lifts extends SavedData {
                 ServerLevel level = server.getLevel(world);
                 return level == null ? null : new Lift(level, top, facing);
             }
-            int floor = stop >= DOWN ? stop - DOWN : stop;
+            int floor = Stray.is(stop) ? Stray.floor(stop) : stop >= DOWN ? stop - DOWN : stop;
             ServerLevel level = floor < Underground.FLOORS ? server.getLevel(Lift.floor(floor)) : null;
             if (level == null) return null;
+            if (Stray.is(stop)) return new Lift(level, Stray.middle(id, epoch), facing);
             Underground plan = Underground.of(server.getWorldData().worldGenOptions().seed(), id, epoch);
             if (stop < DOWN) return new Lift(level, new BlockPos(Underground.middleX(id), Underground.LEVEL, Underground.middleZ(epoch)), plan.arrives(floor) == null ? facing : plan.arrives(floor));
             BlockPos car = plan.car(floor);
@@ -155,7 +158,7 @@ public final class Lifts extends SavedData {
     }
 
     final List<Shaft> shafts = new ArrayList<>();
-    private boolean hitNext;
+    private boolean hitNext, strayNext;
 
     public static Lifts get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Lifts::new, Lifts::load), "halcyon_lifts");
@@ -273,6 +276,11 @@ public final class Lifts extends SavedData {
         hitNext = true;
     }
 
+    /** For commands: the next ride with somebody in it stops where there is no stop. */
+    public void strayNext() {
+        strayNext = true;
+    }
+
     @Nullable
     private Shaft shaft(int id) {
         return id >= 0 && id < shafts.size() ? shafts.get(id) : null;
@@ -282,7 +290,7 @@ public final class Lifts extends SavedData {
     private static int stop(MinecraftServer server, Shaft shaft, LiftPanelEntity panel) {
         Level level = panel.getLevel();
         int floor = Lift.index(level);
-        for (int stop : level.dimension() == shaft.world ? new int[] {TOP} : floor < 0 ? new int[0] : new int[] {floor, DOWN + floor}) {
+        for (int stop : level.dimension() == shaft.world ? new int[] {TOP} : floor < 0 ? new int[0] : new int[] {floor, DOWN + floor, Stray.stop(floor)}) {
             Lift end = shaft.end(server, stop);
             if (end != null && end.level() == level && (end.panel(true).equals(panel.getBlockPos()) || end.panel(false).equals(panel.getBlockPos()))) return stop;
         }
@@ -292,6 +300,7 @@ public final class Lifts extends SavedData {
     /** Where the car can be sent from one of its stops, the first being where it goes unless told otherwise. */
     private static List<Integer> ways(Shaft shaft, int here) {
         List<Integer> all = new ArrayList<>();
+        if (Stray.is(here)) { all.add(shaft.stray.next); return all; }
         if (here >= DOWN) { all.add(here - DOWN + 1); return all; }
         if (here != TOP) all.add(TOP);
         for (int floor = Math.max(shaft.deepest, 0); floor >= 0; floor--) if (floor != here) all.add(floor);
@@ -316,6 +325,7 @@ public final class Lifts extends SavedData {
                 if (here.door() != null) here.door().hold(true);
                 return true;
             }
+            if (Stray.is(stop)) return false; // it was never there
             shaft.want = NONE;
             send(server, shaft, stop); // called
             return true;
@@ -348,11 +358,13 @@ public final class Lifts extends SavedData {
 
     /** Off it goes, from the end it is at. */
     void send(MinecraftServer server, Shaft shaft, int to) {
-        shaft.to = to;
-        shaft.left = shaft.at;
         ServerLevel level = shaft.end(server, shaft.at).level();
         boolean anyone = !players(shaft.end(server, shaft.at)).isEmpty();
-        shaft.hit = !anyone || shaft.melt.running() ? 0 : hitNext ? 2 : level.random.nextInt(3) == 0 ? 1 + level.random.nextInt(2) : 0;
+        boolean hunted = shaft.at >= DOWN && Maze.raging(level, shaft.end(server, shaft.at).middle());
+        shaft.to = hunted ? to : shaft.stray.turn(server, to, anyone, strayNext);
+        shaft.left = shaft.at;
+        if (Stray.is(shaft.to)) strayNext = false;
+        shaft.hit = !anyone || Stray.is(shaft.to) || shaft.melt.running() ? 0 : hitNext ? 2 : level.random.nextInt(3) == 0 ? 1 + level.random.nextInt(2) : 0;
         if (hitNext && anyone) hitNext = false;
         shaft.ready = shaft.dark = false;
         shaft.aboard = 0;
@@ -432,6 +444,7 @@ public final class Lifts extends SavedData {
             shaft.melt.tick(server, lifts);
             shaft.purge.tick(server, lifts);
             lifts.tick(server, shaft);
+            shaft.stray.tick(server, lifts);
         }
     }
 
@@ -439,6 +452,12 @@ public final class Lifts extends SavedData {
         if ((server.getTickCount() + shaft.id) % 100 == 0) fetch(server, shaft);
         Lift from = shaft.end(server, shaft.at);
         if (from == null) return;
+        if (shaft.phase == Phase.IDLE && Stray.is(shaft.at)) {
+            from.level().resetEmptyTime();
+            if ((server.getTickCount() + shaft.id) % 40 == 0) show(server, shaft);
+            shaft.stray.stand(server, this, from);
+            return;
+        }
         if (shaft.phase == Phase.IDLE) {
             if ((server.getTickCount() + shaft.id) % 5 == 0 && shaft.at >= DOWN && flee(server, shaft, from)) return;
             if ((server.getTickCount() + shaft.id) % 10 == 0) rest(server, shaft, from);
@@ -451,6 +470,7 @@ public final class Lifts extends SavedData {
         from.level().resetEmptyTime(); // a world with nobody in it stops, doors and all
         to.level().resetEmptyTime();
         if (!shaft.ready && to.loaded()) {
+            if (Stray.is(shaft.to)) shaft.stray.build(to);
             if (shaft.to != TOP) to.room(shaft.id, true);
             else to.car(shaft.id, shaft.dents);
             if (shaft.to != TOP) shaft.built = true;
@@ -472,7 +492,10 @@ public final class Lifts extends SavedData {
                 if (door != null && t % 40 == 1) door.hold(false); // and again, if somebody stood in it
                 from.lamps(true, true);
                 if (door != null && (door.opening() || door.moving())) {
-                    if (t > 900) stop(server, shaft); // somebody will not get out of the way
+                    if (t > 900) { // somebody will not get out of the way
+                        stop(server, shaft);
+                        shaft.stray.stuck();
+                    }
                     return;
                 }
                 putOut(from);
@@ -509,6 +532,7 @@ public final class Lifts extends SavedData {
                 if (shaft.fled) Maze.left(from.level(), from.middle());
                 if (shaft.at == TOP) players(to).forEach(Escape::forget); // back down again
                 shaft.at = shaft.to;
+                if (Stray.is(shaft.at)) shaft.stray.arrived();
                 if (shaft.at != TOP && shaft.at < DOWN) shaft.deepest = Math.max(shaft.deepest, shaft.at);
                 setDirty();
                 shaft.go(Phase.WAITING);
@@ -530,7 +554,7 @@ public final class Lifts extends SavedData {
                 shaft.go(Phase.OPENING);
             }
             case OPENING -> {
-                if (t == 26) sound(from, ModSounds.LIFT_DING.get(), 1, 1);
+                if (t == 26) sound(from, ModSounds.LIFT_DING.get(), 1, Stray.is(shaft.at) ? 0.7f : 1);
                 if (t == 32 && door != null) door.hold(true);
                 if (t == 32 && shaft.at == TOP) shaft.melt.out(server, players(from));
                 if (t > 32 && (door == null || !door.moving())) stop(server, shaft);
@@ -597,7 +621,7 @@ public final class Lifts extends SavedData {
     }
 
     /** With what they lie on, if they are down. */
-    private static void bring(ServerPlayer player, ServerLevel level, Vec3 to) {
+    static void bring(ServerPlayer player, ServerLevel level, Vec3 to) {
         if (com.halcyon.hunt.Down.is(player) && player.getVehicle() != null) {
             Entity bed = player.getVehicle();
             if (bed.level() == level) bed.teleportTo(to.x, to.y, to.z);
@@ -684,7 +708,7 @@ public final class Lifts extends SavedData {
     /** Nothing is moving: the doors stand open where the car is, whatever went on before. */
     private void rest(MinecraftServer server, Shaft shaft, Lift here) {
         if (here.loaded()) {
-            boolean on = shaft.below() || on(shaft, server) || shaft.melt.choked(server) && !players(here).isEmpty(); // nobody is shut in
+            boolean on = shaft.below() || on(shaft, server) || (shaft.melt.choked(server) || shaft.purge.running()) && !players(here).isEmpty(); // nobody is shut in
             if (here.door() != null) here.door().hold(on);
             here.lamps(on, false);
             putOut(here);
@@ -801,21 +825,23 @@ public final class Lifts extends SavedData {
             default -> 0;
         };
         boolean moving = shaft.phase != Phase.IDLE && shaft.phase != Phase.CLOSING && shaft.phase != Phase.SHUT;
-        float was = depth(shaft.left), will = depth(shaft.to), depth = moving ? was + (will - was) * gone : depth(shaft.at);
+        boolean nowhere = Stray.is(shaft.at) && (shaft.phase == Phase.IDLE || shaft.phase == Phase.OPENING); // it says nothing at all
+        float was = depth(shaft, shaft.left), will = depth(shaft, shaft.to), depth = nowhere ? -1 : moving ? was + (will - was) * gone : depth(shaft, shaft.at);
         for (int stop : shaft.phase == Phase.IDLE ? new int[] {shaft.at} : new int[] {shaft.left, shaft.to}) {
             Lift end = shaft.end(server, stop);
             if (end == null || !end.loaded()) continue;
             for (boolean inside : new boolean[] {false, true})
                 if (end.level().getBlockEntity(end.panel(inside)) instanceof LiftPanelEntity panel) {
                     boolean chosen = inside && shaft.phase == Phase.IDLE && shaft.want != NONE; // where it has been told to go next is all it says
-                    if (chosen) panel.show(Math.round(depth(shaft.want)), depth(shaft.want) > depth ? -1 : 1);
-                    else panel.show(Math.round(depth), !moving ? 0 : will > was ? -1 : 1);
+                    if (chosen && !nowhere) panel.show(Math.round(depth(shaft, shaft.want)), depth(shaft, shaft.want) > depth ? -1 : 1);
+                    else panel.show(Math.round(depth), !moving || nowhere ? 0 : will > was || will == was && shaft.stray.down ? -1 : 1);
                 }
         }
     }
 
-    /** Which floor a stop is on, as the panels count them: 0 at the surface, 1 for the first floor below. Both cars of a floor say its number. */
-    private static float depth(int stop) {
+    /** Which floor a stop is on, as the panels count them: 0 at the surface, 1 for the first floor below. Both cars of a floor say its number. On the way to where there is none, it counts to where it was sent. */
+    private static float depth(Shaft shaft, int stop) {
+        if (Stray.is(stop)) stop = shaft.stray.next;
         return stop == TOP ? 0 : 1 + (stop >= DOWN ? stop - DOWN : stop);
     }
 
@@ -839,6 +865,7 @@ public final class Lifts extends SavedData {
             }
             shaft.melt.load(t);
             shaft.purge.load(t);
+            shaft.stray.load(t);
             for (long dent : t.getLongArray("Dents")) shaft.dents.add(BlockPos.of(dent));
             lifts.shafts.add(shaft);
         }
@@ -862,6 +889,7 @@ public final class Lifts extends SavedData {
             t.putLong("Since", shaft.born);
             shaft.melt.save(t);
             shaft.purge.save(t);
+            shaft.stray.save(t);
             t.putLongArray("Dents", shaft.dents.stream().mapToLong(BlockPos::asLong).toArray());
             list.add(t);
         }

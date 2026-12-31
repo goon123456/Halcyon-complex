@@ -1,0 +1,49 @@
+# The stop that is on no panel, with a friend who is left behind there: the panel sends the lift on without them, and the other one brings them after.
+# Pictures of the room behind the door and of what is in its case.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+halcyon lift stray
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 500
+hud off
+tp @s 1227.5 100 -60.5 140 20
+give @s halcyon:flashlight
+wait 20
+flashlight
+wait 20
+shot f_01_room
+tp @s 1224.5 100 -52.6 180 12
+wait 20
+shot f_02_room
+tp @s 1224.5 100 -55.2 180 15
+wait 10
+click
+wait 25
+shot f_03_case
+close
+tp @s 1224.5 100 1.5 0 0
+wait 20
+friend 0 -12
+wait 20
+tp @s 1224.5 100 8.5 -140 2
+wait 30
+click
+wait 600
+where floor1
+friend say here
+wait 1500
+shot f_04_after
+wait 60
+log
+quit
