@@ -63,11 +63,11 @@ final class Residents {
             String key = zone.key() + "/" + zone.slot();
             long now = level.getGameTime();
             List<Mob> here = here(zone);
-            Director.tick(zone, players, here);
+            if (!alone(zone)) Director.tick(zone, players, here); // that one needs nobody to tell it
             if (!more) return; // those that are there go on looking, but nobody new comes
             if (zone instanceof Annex.Place place && Lockdown.dark(place)) return; // that brings its own
             Long next = NEXT.putIfAbsent(key, now + 500 + level.random.nextInt(500)); // a while to look round first
-            if (next == null || now < next || here.size() >= zone.atOnce() + players.size() / 3 + Ruin.more(times)) return;
+            if (next == null || now < next || here.size() >= (alone(zone) ? 1 : zone.atOnce() + players.size() / 3 + Ruin.more(times))) return;
             Mob mob = send(zone, players);
             if (mob != null) NEXT.put(key, now + (long) ((500 + level.random.nextInt(700)) * Ruin.sooner(times)));
         });
@@ -99,6 +99,11 @@ final class Residents {
         for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof com.halcyon.entity.Cast) && !(m instanceof com.halcyon.entity.Paunch) && !(m instanceof com.halcyon.entity.Cud) && !(m instanceof com.halcyon.entity.BroodMother) && !(m instanceof com.halcyon.entity.Crawler) && !(m instanceof com.halcyon.entity.Host) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger)
                 && EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID))) if (zone.equals(Annex.zone(zone.level(), mob.blockPosition()))) all.add(mob);
         return all;
+    }
+
+    /** Where only one of them ever is. */
+    static boolean alone(Annex.Zone zone) {
+        return zone instanceof Annex.Place place && Theme.of(place.floor()).maze();
     }
 
     static List<Mob> present(Annex.Zone zone) {

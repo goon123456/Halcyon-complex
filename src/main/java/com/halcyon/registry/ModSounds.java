@@ -299,6 +299,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CUD_STEP = register("cud.step");
 
     // ---- the Cast, by tools/gen_cast_sounds.py
+    /** The hunter of the maze: what it does to a shut door is heard from inside as "slam", and as "pound" once the car is on its way. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> CALLUS_GROWL = register("callus.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CALLUS_STEP = register("callus.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CALLUS_STRIKE = register("callus.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CALLUS_THUD = register("callus.thud");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CALLUS_ROAR = register("callus.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CALLUS_SLAM = register("callus.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CALLUS_POUND = register("callus.pound");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LIFT_RELIEF = register("lift.relief");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAST_WAKE = register("cast.wake");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAST_GROWL = register("cast.growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAST_SLEEP = register("cast.sleep");

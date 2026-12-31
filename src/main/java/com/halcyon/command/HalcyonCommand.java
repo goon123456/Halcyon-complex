@@ -161,6 +161,7 @@ public final class HalcyonCommand {
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.Cast.keep(c.getSource().getLevel(), p.blockPosition().relative(p.getDirection(), 8), p.getDirection().getOpposite().toYRot()) == null ? 0 : 1;
                 }))
+                .then(Commands.literal("maze").executes(c -> com.halcyon.facility.Maze.report(c.getSource().getPlayerOrException())))
                 .then(fits())
                 .then(Commands.literal("eggs").then(Commands.argument("seconds", IntegerArgumentType.integer(0, 300)).executes(c -> { // lays them, or takes them out again
                     int seconds = IntegerArgumentType.getInteger(c, "seconds");

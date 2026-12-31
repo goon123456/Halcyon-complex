@@ -79,6 +79,7 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.CLINGER.get(), ClingerRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> e.registerLayerDefinition(DivingSuitLook.LAYER, DivingSuitLook::layer));
         modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent e) -> e.registerItem(new DivingSuitLook(), com.halcyon.registry.ModItems.DIVING_SUIT.get()));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.CALLUS.get(), c -> new ButcherRenderer<>(c, "callus", 1f)));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.CAST.get(), CastRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModEntities.PAUNCH.get(), PaunchRenderer::new);

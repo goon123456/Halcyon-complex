@@ -84,6 +84,14 @@ public final class Klaxons {
         if (lift != null && done.add(new BlockPos(0, Underground.HEIGHTS[place.floor()], 0))) blow(place.level(), lift.over(), AttachFace.WALL, lift.facing(), 0, 2.2f);
     }
 
+    /** The same along some other way. "far" is how far it is from each to the end of that. */
+    static void lead(Annex.Place place, List<Floor.Horn> way, long now, int period, Set<BlockPos> done) {
+        for (Floor.Horn horn : way) {
+            if (way.getFirst().far() - horn.far() > AHEAD) return;
+            if (due(horn.far(), now, period) && done.add(horn.at())) blow(place.level(), place.real(horn.at()), horn.face(), horn.facing(), horn.far(), horn.volume());
+        }
+    }
+
     /** The further from the lift, the sooner. */
     private static boolean due(int far, long now, int period) {
         return Math.floorMod(now + (int) (far / RUNS), period) == 0;

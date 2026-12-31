@@ -1,6 +1,7 @@
 package com.halcyon.lift;
 
 import com.halcyon.Halcyon;
+import com.halcyon.facility.Maze;
 import com.halcyon.deco.SlidingDoorEntity;
 import com.halcyon.facility.Underground;
 import com.halcyon.network.LiftPayload;
@@ -80,7 +81,7 @@ public final class Lifts extends SavedData {
 
     static final int TOP = -1, DOWN = 100, NONE = -99;
 
-    enum Phase { IDLE, CLOSING, RIDING, DARK, WAITING, ARRIVING, OPENING }
+    enum Phase { IDLE, CLOSING, SHUT, RIDING, DARK, WAITING, ARRIVING, OPENING }
 
     static final class Shaft {
         final int id;
@@ -109,6 +110,10 @@ public final class Lifts extends SavedData {
         Phase phase = Phase.IDLE;
         int time, hit; // hit: 0 none, 1 before the lamps fail, 2 after
         boolean ready, dark;
+        /** Something was right behind them. The doors shut, they breathe out, and then it is at the doors. */
+        boolean chase;
+        /** How long somebody has been in the car that is to leave by itself. */
+        int aboard;
         final Set<UUID> waiting = new HashSet<>();
 
         Shaft(int id, ResourceKey<Level> world, BlockPos top, Direction facing) {
@@ -315,7 +320,7 @@ public final class Lifts extends SavedData {
             send(server, shaft, stop); // called
             return true;
         }
-        if (shaft.at != stop) return false;
+        if (shaft.at != stop || waits(shaft, here)) return false;
         List<Integer> ways = ways(shaft, stop);
         if (player != null && player.isSecondaryUseActive()) {
             shaft.want = ways.get((ways.indexOf(shaft.want) + 1) % ways.size());
@@ -350,6 +355,10 @@ public final class Lifts extends SavedData {
         shaft.hit = !anyone || shaft.melt.running() ? 0 : hitNext ? 2 : level.random.nextInt(3) == 0 ? 1 + level.random.nextInt(2) : 0;
         if (hitNext && anyone) hitNext = false;
         shaft.ready = shaft.dark = false;
+        shaft.aboard = 0;
+        Lift car = shaft.end(server, shaft.at);
+        shaft.chase = anyone && shaft.at >= DOWN && Maze.raging(car.level(), car.middle()) && Maze.hunter(car.level(), car.middle()) != null;
+        if (shaft.chase) shaft.hit = 0;
         shaft.waiting.clear();
         shaft.go(Phase.CLOSING);
         seat(shaft.end(server, shaft.at));
@@ -379,6 +388,7 @@ public final class Lifts extends SavedData {
         Lift from = shaft.end(server, shaft.at);
         if (from == null) return;
         if (shaft.phase == Phase.IDLE) {
+            if ((server.getTickCount() + shaft.id) % 5 == 0 && shaft.at >= DOWN && flee(server, shaft, from)) return;
             if ((server.getTickCount() + shaft.id) % 10 == 0) rest(server, shaft, from);
             if ((server.getTickCount() + shaft.id) % 40 == 0) cars(server, shaft);
             return;
@@ -402,6 +412,10 @@ public final class Lifts extends SavedData {
                     shaft.time = 0;
                     return;
                 }
+                if (shaft.chase && t == 1) {
+                    rush(from);
+                    tell(players(from), LiftPayload.Step.CLOSE);
+                }
                 if (t % 5 == 0) putOut(from);
                 if (door != null && t % 40 == 1) door.hold(false); // and again, if somebody stood in it
                 from.lamps(true, true);
@@ -410,12 +424,20 @@ public final class Lifts extends SavedData {
                     return;
                 }
                 putOut(from);
-                shaft.go(Phase.RIDING);
-                sound(from, ModSounds.LIFT_START.get(), 1.4f, 1);
-                tell(players(from), LiftPayload.Step.RIDE);
+                if (shaft.chase) shaft.go(Phase.SHUT);
+                else off(shaft, from);
+            }
+            case SHUT -> {
+                if (t == 4) {
+                    for (ServerPlayer player : players(from)) player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), ModSounds.LIFT_RELIEF.get(), SoundSource.PLAYERS, 0.9f, 0.94f + player.getRandom().nextFloat() * 0.12f);
+                    tell(players(from), LiftPayload.Step.RELIEF);
+                }
+                slam(shaft, from, t - SLAMS_AT);
+                if (t >= SLAMS_AT + SLAMS_FOR) off(shaft, from);
             }
             case RIDING -> {
                 hit(shaft, from, 1);
+                if (shaft.chase) slam(shaft, from, SLAMS_FOR + t);
                 if (t >= (shaft.hit == 1 ? HIT_AT + HIT_LASTS : LEG) && shaft.ready || t > GIVE_UP * 2) {
                     if (!shaft.ready) { // the far end will not load
                         stop(server, shaft);
@@ -430,6 +452,7 @@ public final class Lifts extends SavedData {
                 if (t < FADE) return;
                 Halcyon.LOGGER.info("Lift {} goes from stop {} to stop {} with {} aboard", shaft.id, shaft.at, shaft.to, players(from).size());
                 move(from, to, shaft);
+                if (shaft.chase) Maze.left(from.level(), from.middle());
                 if (shaft.at == TOP) players(to).forEach(Escape::forget); // back down again
                 shaft.at = shaft.to;
                 if (shaft.at != TOP && shaft.at < DOWN) shaft.deepest = Math.max(shaft.deepest, shaft.at);
@@ -446,6 +469,7 @@ public final class Lifts extends SavedData {
                 boolean lit = t > 14 || t > 3 && t < 6 || t == 10; // they catch, fail, and catch again
                 if (t <= 15) from.lamps(lit, true);
                 hit(shaft, from, 2);
+                if (shaft.chase) slam(shaft, from, SLAMS_FOR + LEG + FADE + 4 + t);
                 if (t < (shaft.hit == 2 ? HIT_AT + HIT_LASTS : LAST_LEG)) return;
                 sound(from, ModSounds.LIFT_STOP.get(), 1.4f, 1);
                 tell(players(from), LiftPayload.Step.STOP);
@@ -460,6 +484,93 @@ public final class Lifts extends SavedData {
             default -> {}
         }
         if (t % 3 == 0) show(server, shaft);
+    }
+
+    private static void off(Shaft shaft, Lift from) {
+        shaft.go(Phase.RIDING);
+        sound(from, ModSounds.LIFT_START.get(), 1.4f, 1);
+        tell(players(from), LiftPayload.Step.RIDE);
+    }
+
+    // ---- out of the maze, with the hunter behind them
+    /** When it reaches the shut doors, how long it beats on them before the car goes, and how near it has to be for the doors to wait for nobody. */
+    private static final int SLAMS_AT = 48, SLAMS_FOR = 72;
+    private static final double NEAR = 9;
+
+    /** Sends the car that goes down from a floor to that floor, if nobody is in it. It opens there and waits. */
+    public void summon(MinecraftServer server, int id, int floor) {
+        Shaft shaft = shaft(id);
+        if (shaft == null || shaft.phase != Phase.IDLE || shaft.at == DOWN + floor || shaft.end(server, DOWN + floor) == null) return;
+        Lift here = shaft.end(server, shaft.at);
+        if (here == null || !players(here).isEmpty()) return;
+        shaft.want = NONE;
+        send(server, shaft, DOWN + floor);
+    }
+
+    /** Whether it is right behind them. */
+    private static boolean near(Lift car) {
+        var it = Maze.hunter(car.level(), car.middle());
+        return it != null && it.distanceToSqr(Vec3.atBottomCenterOf(car.at(0, 0, 4))) < NEAR * NEAR;
+    }
+
+    /** Nobody leaves the others in the maze by pushing a button, as long as there is time to wait for them. */
+    private static boolean waits(Shaft shaft, Lift car) {
+        return shaft.at >= DOWN && Maze.raging(car.level(), car.middle()) && Maze.waitsFor(car.level(), car.middle(), players(car)) && !near(car);
+    }
+
+    /** With everybody in it, or with the hunter at the doors, the car goes by itself. */
+    private boolean flee(MinecraftServer server, Shaft shaft, Lift car) {
+        if (!Maze.raging(car.level(), car.middle()) || car.door() == null || !car.door().opening()) return false;
+        net.minecraft.world.phys.AABB in = net.minecraft.world.phys.AABB.encapsulatingFullBlocks(car.at(-2, 0, -2), car.at(2, 3, 2));
+        List<ServerPlayer> aboard = car.level().getPlayers(p -> p.isAlive() && !p.isSpectator() && in.contains(p.position()));
+        shaft.aboard = aboard.isEmpty() || Maze.waitsFor(car.level(), car.middle(), aboard) && !near(car) ? 0 : shaft.aboard + 1;
+        if (shaft.aboard < 2 || shaft.end(server, shaft.at - DOWN + 1) == null) return false;
+        shaft.want = NONE;
+        Halcyon.LOGGER.info("MAZE the elevator leaves with {} aboard, {} left behind", aboard.size(), Maze.waitsFor(car.level(), car.middle(), aboard) ? "somebody" : "nobody");
+        send(server, shaft, shaft.at - DOWN + 1);
+        return true;
+    }
+
+    /** It comes round the corner as the doors shut. */
+    private static void rush(Lift car) {
+        var it = Maze.hunter(car.level(), car.middle());
+        if (it == null) return;
+        Vec3 door = Vec3.atBottomCenterOf(car.at(0, 0, 5)), out = Maze.outside(car.level(), car.middle());
+        if (out != null && it.distanceToSqr(door) > out.distanceToSqr(door) + 36 && !it.isVehicle()) it.teleportTo(out.x, out.y, out.z);
+        it.rush(door);
+    }
+
+    /** One tick of it at the doors, counted from the first blow. Once the car is on its way every blow is fainter than the last. */
+    private static void slam(Shaft shaft, Lift car, int t) {
+        if (t < 0 || t % com.halcyon.entity.Callus.POUNDS != 0) {
+            if (t > 0 && t < SLAMS_FOR && t % com.halcyon.entity.Callus.POUNDS == 3) car.lamps(true, true);
+            return;
+        }
+        ServerLevel level = car.level();
+        int gone = t - SLAMS_FOR;
+        if (t == 0) {
+            var it = Maze.hunter(level, car.middle());
+            if (it == null || it.isVehicle()) { shaft.chase = false; return; } // it has its hands full
+            Vec3 at = Vec3.atBottomCenterOf(car.at(0, 0, 4)).add(Vec3.atLowerCornerOf(car.facing().getNormal()).scale(0.75));
+            it.pound(at, car.facing().getOpposite().toYRot(), SLAMS_FOR + LEG + FADE + 200);
+            Halcyon.LOGGER.info("MAZE it is at the doors, {}", it.state());
+        }
+        int n = t / com.halcyon.entity.Callus.POUNDS;
+        if (gone < 0) {
+            BlockPos door = car.at(0, 1, 3);
+            level.playSound(null, door, ModSounds.CALLUS_SLAM.get(), SoundSource.HOSTILE, n == 0 ? 2.6f : 1.7f, n == 0 ? 0.86f : 0.94f + level.random.nextFloat() * 0.12f);
+            if (n == 1 || n == 5) level.playSound(null, car.at(0, 2, 5), ModSounds.CALLUS_ROAR.get(), SoundSource.HOSTILE, 1.4f, 0.8f);
+            Vec3 in = Vec3.atCenterOf(car.at(0, 2, 2));
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.CONCRETE.get().defaultBlockState()), in.x, in.y, in.z, n == 0 ? 60 : 24, 1, 0.3, 1, 0.03);
+            car.lamps(false, true);
+            tell(players(car), LiftPayload.Step.SLAM);
+            return;
+        }
+        if (gone > 190 || n % 7 == 3) return; // now and then it stops, and one thinks that was all
+        float left = (float) Math.exp(-gone / 75.0);
+        level.playSound(null, car.at(0, 3 + Math.min(4, gone / 30), 3), ModSounds.CALLUS_POUND.get(), SoundSource.HOSTILE, 0.06f + 1.5f * left, 0.78f + 0.2f * left);
+        if (gone < 60) tell(players(car), LiftPayload.Step.POUND);
+        if (gone == 40) level.playSound(null, car.at(0, 6, 3), ModSounds.CALLUS_ROAR.get(), SoundSource.HOSTILE, 0.4f, 0.62f);
     }
 
     /** Whoever was away while the layout changed is brought up from the old one. */
@@ -602,7 +713,7 @@ public final class Lifts extends SavedData {
             case OPENING -> 1;
             default -> 0;
         };
-        boolean moving = shaft.phase != Phase.IDLE && shaft.phase != Phase.CLOSING;
+        boolean moving = shaft.phase != Phase.IDLE && shaft.phase != Phase.CLOSING && shaft.phase != Phase.SHUT;
         float was = depth(shaft.left), will = depth(shaft.to), depth = moving ? was + (will - was) * gone : depth(shaft.at);
         for (int stop : shaft.phase == Phase.IDLE ? new int[] {shaft.at} : new int[] {shaft.left, shaft.to}) {
             Lift end = shaft.end(server, stop);

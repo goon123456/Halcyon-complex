@@ -95,7 +95,7 @@ public abstract class Prowler extends Monster {
         if (call > 0) call--;
         else if ((tickCount + getId()) % 10 == 0 && getTarget() instanceof Player p && p.isAlive() && distanceToSqr(p) < Mth.square(24) && hasLineOfSight(p)) {
             call = CALL_AGAIN;
-            for (Prowler other : level().getEntitiesOfClass(Prowler.class, getBoundingBox().inflate(CALL, 10, CALL), o -> o != this && o.isAlive() && o.getTarget() == null && !(o instanceof Frost) && !(o instanceof BroodMother) && !(o instanceof Cast))) {
+            for (Prowler other : level().getEntitiesOfClass(Prowler.class, getBoundingBox().inflate(CALL, 10, CALL), o -> o != this && o.isAlive() && o.getTarget() == null && !(o instanceof Frost) && !(o instanceof BroodMother) && !(o instanceof Cast) && !(o instanceof Callus))) {
                 other.call = CALL_AGAIN; // it was told, and does not pass it on
                 Noise.tell(other, p.position(), 0.5f, p);
             }
@@ -112,6 +112,7 @@ public abstract class Prowler extends Monster {
      * stops at lockers and the mouths of ducts to listen. Somebody moving in a duct close by gives themselves away.
      */
     private void search() {
+        if (this instanceof Callus) return; // it has ideas of its own
         if (getTarget() instanceof Player p) {
             if (quarry != p || seen == null || (tickCount + getId()) % 5 == 0 && hasLineOfSight(p)) seen = p.position();
             quarry = p;
