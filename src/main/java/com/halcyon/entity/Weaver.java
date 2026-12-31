@@ -67,7 +67,7 @@ public class Weaver extends Butcher {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 240).add(Attributes.MOVEMENT_SPEED, 0.29).add(Attributes.ATTACK_DAMAGE, 7)
+                .add(Attributes.MAX_HEALTH, 310).add(Attributes.MOVEMENT_SPEED, 0.29).add(Attributes.ATTACK_DAMAGE, 7)
                 .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 0.8)
                 .add(Attributes.SAFE_FALL_DISTANCE, 24);
     }
@@ -171,6 +171,11 @@ public class Weaver extends Butcher {
         setTarget(p);
         playSound(growl(), 1.9f, 1.1f);
         enter(State.CHASE);
+    }
+
+    /** For checks: it does not go up to any ceiling. */
+    public void stayDown() {
+        climbCooldown = Integer.MAX_VALUE;
     }
 
     /** Up on its own thread, to wait, if there is a ceiling to wait under. */

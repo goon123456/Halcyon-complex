@@ -30,8 +30,6 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -40,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 /** What was in the egg. It is the Weaver a third of the size, it comes with others, and it will not touch anybody who still has eggs in them. */
-public class Weaverling extends Monster {
+public class Weaverling extends Prowler {
     public static final ResourceKey<DamageType> HATCHED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("hatched"));
     /** It is drawn this much smaller than it was sculpted. */
     public static final float SIZE = 0.33f;
@@ -56,7 +54,7 @@ public class Weaverling extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 8).add(Attributes.MOVEMENT_SPEED, 0.32).add(Attributes.ATTACK_DAMAGE, 2).add(Attributes.FOLLOW_RANGE, 20)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 10).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.MOVEMENT_SPEED, 0.32).add(Attributes.ATTACK_DAMAGE, 2).add(Attributes.FOLLOW_RANGE, 20)
                 .add(Attributes.SAFE_FALL_DISTANCE, 24);
     }
 
@@ -81,11 +79,6 @@ public class Weaverling extends Monster {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new WallClimberNavigation(this, level);
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CLIMBING, false);
@@ -95,7 +88,9 @@ public class Weaverling extends Monster {
     public void tick() {
         super.tick();
         if (level().isClientSide) clientStrikeAge++;
-        else entityData.set(CLIMBING, horizontalCollision && !isNoAi());
+        else {
+            entityData.set(CLIMBING, horizontalCollision && !isNoAi() && getTarget() != null && getTarget().getY() > getY() + 1.2); // only after somebody who is up there
+        }
     }
 
     @Override

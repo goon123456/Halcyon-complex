@@ -125,7 +125,7 @@ public final class ModEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Weaverling>> WEAVERLING = ENTITIES.register("weaverling",
             () -> EntityType.Builder.of(com.halcyon.entity.Weaverling::new, MobCategory.MONSTER)
-                    .sized(0.5f, 0.4f).eyeHeight(0.25f).clientTrackingRange(6).updateInterval(2).build("weaverling"));
+                    .sized(0.5f, 0.8f).eyeHeight(0.35f).clientTrackingRange(6).updateInterval(2).build("weaverling"));
 
     /** Silk with somebody in it. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Cocoon>> COCOON = ENTITIES.register("cocoon",
