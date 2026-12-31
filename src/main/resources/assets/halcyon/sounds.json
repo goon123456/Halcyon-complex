@@ -1417,5 +1417,108 @@
     "sounds": [
       "halcyon:annex_burst"
     ]
+  },
+  "dive.breath": {
+    "subtitle": "subtitles.halcyon.dive.breath",
+    "sounds": [
+      "halcyon:dive_breath1",
+      "halcyon:dive_breath2",
+      "halcyon:dive_breath3"
+    ]
+  },
+  "dive.low": {
+    "subtitle": "subtitles.halcyon.dive.low",
+    "sounds": [
+      "halcyon:dive_low"
+    ]
+  },
+  "dive.empty": {
+    "subtitle": "subtitles.halcyon.dive.empty",
+    "sounds": [
+      "halcyon:dive_empty"
+    ]
+  },
+  "dive.fill": {
+    "subtitle": "subtitles.halcyon.dive.fill",
+    "sounds": [
+      "halcyon:dive_fill"
+    ]
+  },
+  "dive.locker": {
+    "subtitle": "subtitles.halcyon.dive.locker",
+    "sounds": [
+      "halcyon:dive_locker"
+    ]
+  },
+  "dive.gun": {
+    "subtitle": "subtitles.halcyon.dive.gun",
+    "sounds": [
+      "halcyon:dive_gun"
+    ]
+  },
+  "fathom.call": {
+    "subtitle": "subtitles.halcyon.fathom.call",
+    "sounds": [
+      "halcyon:fathom_call1",
+      "halcyon:fathom_call2"
+    ]
+  },
+  "fathom.lure": {
+    "subtitle": "subtitles.halcyon.fathom.lure",
+    "sounds": [
+      "halcyon:fathom_lure1",
+      "halcyon:fathom_lure2"
+    ]
+  },
+  "fathom.strike": {
+    "subtitle": "subtitles.halcyon.fathom.strike",
+    "sounds": [
+      "halcyon:fathom_strike"
+    ]
+  },
+  "fathom.hurt": {
+    "subtitle": "subtitles.halcyon.fathom.hurt",
+    "sounds": [
+      "halcyon:fathom_hurt1",
+      "halcyon:fathom_hurt2"
+    ]
+  },
+  "fathom.death": {
+    "subtitle": "subtitles.halcyon.fathom.death",
+    "sounds": [
+      "halcyon:fathom_death"
+    ]
+  },
+  "clinger.chitter": {
+    "subtitle": "subtitles.halcyon.clinger.chitter",
+    "sounds": [
+      "halcyon:clinger_chitter1",
+      "halcyon:clinger_chitter2"
+    ]
+  },
+  "clinger.bite": {
+    "subtitle": "subtitles.halcyon.clinger.bite",
+    "sounds": [
+      "halcyon:clinger_bite"
+    ]
+  },
+  "clinger.suck": {
+    "subtitle": "subtitles.halcyon.clinger.suck",
+    "sounds": [
+      "halcyon:clinger_suck1",
+      "halcyon:clinger_suck2"
+    ]
+  },
+  "clinger.hurt": {
+    "subtitle": "subtitles.halcyon.clinger.hurt",
+    "sounds": [
+      "halcyon:clinger_hurt"
+    ]
+  },
+  "clinger.death": {
+    "subtitle": "subtitles.halcyon.clinger.death",
+    "sounds": [
+      "halcyon:clinger_death"
+    ]
   }
 }

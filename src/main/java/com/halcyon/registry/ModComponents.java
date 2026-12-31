@@ -22,5 +22,9 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHANNEL = COMPONENTS.registerComponentType("channel",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** How many ticks of air an air tank still has. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> AIR = COMPONENTS.registerComponentType("air",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
     private ModComponents() {}
 }

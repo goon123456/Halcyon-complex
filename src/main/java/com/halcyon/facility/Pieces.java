@@ -75,6 +75,15 @@ public final class Pieces {
         ALL.put("shelter", Works::shelter);
         ALL.put("shrine", Works::shrine);
         ALL.put("vault", Works::vault);
+        halls("deep_", Deep.HALL); // the flooded floor: whoever lays it out floods these with Deep.flood
+        ALL.put("dive_station", Deep::diveStation);
+        ALL.put("surface_lock", Deep::surfaceLock);
+        ALL.put("flooded_dorms", Deep::dorms);
+        ALL.put("flooded_lab", Deep::lab);
+        ALL.put("flooded_store", Deep::store);
+        ALL.put("air_bell", Deep::airBell);
+        ALL.put("cistern", Deep::cistern);
+        ALL.put("sump", Deep::sump);
         ALL.put("cavern", Core::cavern);
         ALL.put("pool", Core::pool);
         ALL.put("hoard", Core::hoard);

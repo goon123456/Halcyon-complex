@@ -687,6 +687,63 @@ def reactor_console(p):   # two blocks high, worked from the north: a desk with 
     p.tube([(.5, .30, 1), (.5, .30, .98)], .09, "rubber", n=8)
 
 
+# ======== for the flooded floor
+YEL, RUB = (.62,.47,.07), (.075,.08,.085)
+@prop(512, True)
+def dive_locker(p):   # an open diver's locker, against the wall behind (south): the suit hangs in it, the helmet is on the shelf, a tank stands below
+    k = dict(col=YEL, rust=.3); p.box(.04, 0, .92, .96, 1.98, .98, "paint", **k); p.box(.04, 0, .10, .96, .08, .92, "paint", **k); p.box(.04, 1.92, .10, .96, 1.98, .92, "paint", **k)
+    for x0, x1 in ((.04, .08), (.92, .96)): p.box(x0, .08, .10, x1, .999, .92, "paint", skip="ud", **k); p.box(x0, 1.001, .10, x1, 1.92, .92, "paint", skip="ud", **k)
+    p.box(.08, 1.50, .16, .92, 1.53, .92, "paint", skip="ew", **k); p.tube([(.09, 1.42, .52), (.91, 1.42, .52)], .014, "steel", n=5, cap=False)
+    G = np.array([[(.34+(x-.34)*w, y, .56+.05*np.sin(x*17)*w) for x in np.linspace(.12, .56, 9)] for y, w in ((1.42, .25), (1.34, .9), (1.2, 1.0), (1.02, 1.0))]); p.grid(G, "cloth", col=RUB, both=True, fold=.012)   # the suit, shoulders to waist
+    for x in (.22, .46): p.grid(np.array([[(x+(t-.5)*.16, y, .56+.03*np.sin(t*7+x*9)) for t in np.linspace(0, 1, 5)] for y in (.98, .7, .42, .16)]), "cloth", col=RUB, both=True, fold=.01)   # its legs
+    p.quad((.40, 1.30, .535), (.28, 1.30, .535), (.28, 1.22, .535), (.40, 1.22, .535), "picture", noshadow=1, im=drawn(120, 80, lambda d: (d.rectangle([0,0,120,80], fill=(170,130,24)), tx(d, (60,42), "H-17", 56, (20,20,20)))))
+    p.lathe([(1.86, .001), (1.855, .08), (1.80, .135), (1.70, .15), (1.60, .135), (1.545, .09), (1.535, .11), (1.53, .11)], "paint", .34, .52, 14, col=(.50,.36,.12), rust=.25)   # the helmet
+    a = np.linspace(-.9, .9, 7); p.grid(np.array([[(.34+.152*np.sin(t), y, .52-.152*np.cos(t)) for t in a] for y in (1.76, 1.63)]), "deadglass", col=(.16,.22,.22)); p.tube([(.34+.156*np.sin(t), 1.765, .52-.156*np.cos(t)) for t in a], .012, "steel", n=5, cap=False); p.tube([(.34+.156*np.sin(t), 1.625, .52-.156*np.cos(t)) for t in a], .012, "steel", n=5, cap=False)
+    p.box(.31, 1.865, .44, .37, 1.90, .50, "glow", col=(1., .93, .74), noshadow=1)   # its lamp
+    r = .13; x, z, h = .74, .56, .84; p.lathe([(h, .001), (h, .04), (h-.03, .05), (h-.08, .10), (h-.16, r-.01), (h-.22, r), (.10, r), (.085, r-.02), (.085, .001)], "paint", x, z, 14, col=YEL, rust=.3)   # the tank, in the bottom half
+    p.lathe([(h+.10, .001), (h+.10, .022), (h, .026)], "steel", x, z, 8); p.tube([(x, h+.06, z), (x-.07, h+.06, z-.03)], .016, "steel", n=6); p.tube([(x-.07, h+.06, z-.03), (x-.12, h-.05, z-.10), (x-.10, .52, z-.16), (x-.02, .40, z-.18)], .014, "rubber", n=6)
+    p.box(x-.14, .34, z-.145, x+.14, .38, z+.14, "rubber"); p.box(x-.14, .62, z-.145, x+.14, .66, z+.14, "rubber")
+    p.box(.10, .085, .30, .56, .12, .80, "rubber"); p.box(.14, .12, .34, .30, .20, .74, "rubber"); p.box(.36, .12, .34, .52, .20, .74, "rubber")   # fins, on the floor of it
+    p.box(.10, 1.905, .12, .90, 1.915, .20, "glow", col=(1., .93, .74), noshadow=1)   # a strip light under the top
+    p.quad((.84, 1.80, .0995+.82), (.60, 1.80, .0995+.82), (.60, 1.60, .0995+.82), (.84, 1.60, .0995+.82), "picture", noshadow=1, im=drawn(180, 150, lambda d: (d.rectangle([0,0,180,150], fill=(188,182,160)), tx(d, (90,34), "CHECK", 40, (30,28,26)), tx(d, (90,76), "YOUR AIR", 40, (30,28,26)), tx(d, (90,120), "8 MIN", 44, (150,30,22)))))
+@prop(512)
+def air_station(p):   # on the wall behind (south): a filling point for air tanks
+    k = dict(col=(.30,.34,.35), rust=.3); p.box(.10, .06, .94, .90, .96, 1, "paint", **k)
+    for x, c in ((.27, YEL), (.50, YEL), (.73, (.42,.41,.36))): p.lathe([(.86, .001), (.86, .03), (.83, .05), (.78, .085), (.72, .10), (.22, .10), (.19, .08), (.19, .001)], "paint", x, .83, 12, col=c, rust=.3); p.lathe([(.93, .001), (.93, .018), (.86, .02)], "steel", x, .83, 8)
+    p.tube([(.16, .93, .83), (.84, .93, .83)], .02, "steel", n=8); p.box(.14, .40, .715, .86, .44, .94, "steel", rust=.3); p.box(.14, .60, .715, .86, .63, .94, "steel", rust=.3)
+    def dial(d):
+        d.rectangle([0,0,128,128], fill=(40,44,44)); d.ellipse([4,4,124,124], fill=(214,208,186), outline=(20,20,20), width=5); d.pieslice([14,14,114,114], 135, 190, fill=(170,40,28)); d.ellipse([34,34,94,94], fill=(214,208,186))
+        for i in range(11): t = np.radians(135+i*27); d.line([64+44*np.cos(t), 64+44*np.sin(t), 64+54*np.cos(t), 64+54*np.sin(t)], fill=(20,20,20), width=3)
+        t = np.radians(360); d.line([64, 64, 64+40*np.cos(t), 64+40*np.sin(t)], fill=(20,20,20), width=5); tx(d, (64,96), "AIR", 22, (20,20,20))
+    p.tube([(.5, .52, .715), (.5, .52, .69)], .085, "steel", n=14); p.quad((.575, .595, .6895), (.425, .595, .6895), (.425, .445, .6895), (.575, .445, .6895), "picture", noshadow=1, im=drawn(128, 128, dial))
+    t = np.linspace(0, TAU, 17); p.tube([(.80+.07*np.cos(q), .30+.07*np.sin(q), .68) for q in t], .016, "paint", n=6, cap=False, col=(.52,.06,.04), rust=.2); p.tube([(.80, .30, .72), (.80, .30, .67)], .018, "steel", n=6)
+    for i in range(2): q = i*TAU/4; p.tube([(.80-.07*np.cos(q), .30-.07*np.sin(q), .68), (.80+.07*np.cos(q), .30+.07*np.sin(q), .68)], .012, "paint", n=5, cap=False, col=(.52,.06,.04))
+    t = np.linspace(0, 3.2*TAU, 60); p.tube([(.28+(.085+.004*q/TAU)*np.cos(q), .28+(.085+.004*q/TAU)*np.sin(q), .70-.006*q) for q in t], .017, "rubber", n=6, cap=False); p.tube([(.28, .28, .72), (.28, .28, .56)], .022, "steel", n=6); p.tube([(.365, .30, .58), (.40, .16, .56)], .02, "steel", n=6)
+    p.box(.44, .20, .705, .56, .26, .715, "glow", col=(.25, 1., .40), skip="s", noshadow=1); p.box(.20, .10, .705, .80, .16, .715, "picture", im=HAZ[:, :160], skip="s")
+@prop(256)
+def air_tank(p):   # carried: a yellow steel bottle with its valve and regulator
+    r = .15; h = .80; p.lathe([(h, .001), (h, .045), (h-.03, .06), (h-.09, .115), (h-.17, r-.01), (h-.24, r), (.10, r), (.07, r-.03), (.07, .001)], "paint", .5, .5, 16, col=YEL, rust=.25)
+    p.lathe([(h+.11, .001), (h+.11, .024), (h, .03)], "steel", .5, .5, 8); p.tube([(.5, h+.06, .5), (.41, h+.06, .5)], .02, "steel", n=6); p.tube([(.41, h+.06, .5), (.37, h+.06, .5)], .04, "rubber", n=8)
+    p.tube([(.5, h+.06, .5), (.60, h+.04, .46), (.68, .62, .40), (.66, .40, .37)], .016, "rubber", n=6); p.tube([(.66, .40, .37), (.66, .33, .37)], .045, "plastic", n=8, col=(.09,.09,.10))
+    for y in (.20, .52): p.lathe([(y+.035, r+.012), (y, r+.012)], "rubber", .5, .5, 16)
+    p.quad((.56, .46, .5-r-.0015), (.44, .46, .5-r-.0015), (.44, .30, .5-r-.0015), (.56, .30, .5-r-.0015), "picture", noshadow=1, im=drawn(96, 128, lambda d: (d.rectangle([0,0,96,128], fill=(190,184,162)), tx(d, (48,40), "AIR", 44, (30,28,26)), tx(d, (48,92), "H-17", 34, (140,28,20)))))
+@prop(256)
+def dive_knife(p):   # carried: point up, edge to the north
+    p.grid(np.array([[(.5, .93, .50), (.5, .93, .505)], [(.5, .80, .43), (.5, .80, .52)], [(.5, .42, .40), (.5, .42, .52)]]), "steel", both=True)
+    for x in (.492, .508): p.grid(np.array([[(.5, .93, .50), (.5, .93, .505)], [(x, .80, .47), (x, .80, .52)], [(x, .42, .46), (x, .42, .52)]]), "steel", both=True, rust=.15)
+    p.box(.47, .395, .37, .53, .425, .55, "steel"); p.tube([(.5, .40, .46), (.5, .12, .455), (.5, .10, .46)], [.034, .038, .03], "rubber", n=8)
+    for y in np.linspace(.16, .36, 5): p.tube([(.5, y, .458), (.5, y+.015, .458)], .042, "rubber", n=8)
+    p.tube([(.5, .10, .46), (.5, .085, .46)], .036, "steel", n=8)
+@prop(256)
+def diving_suit(p):   # carried: the helmet on the folded suit
+    p.box(.16, .04, .22, .84, .16, .78, "cloth", col=RUB); p.box(.20, .16, .26, .80, .24, .74, "cloth", col=RUB)
+    p.lathe([(.80, .001), (.795, .10), (.74, .19), (.62, .23), (.48, .215), (.36, .16), (.30, .15), (.24, .17), (.24, .001)], "paint", .5, .5, 16, col=(.50,.36,.12), rust=.25)
+    a = np.linspace(-.9, .9, 9); p.grid(np.array([[(.5+.232*np.sin(t)*w, y, .5-.232*np.cos(t)*w) for t in a] for y, w in ((.70, .90), (.60, 1.0), (.50, .97))]), "deadglass", col=(.16,.22,.22))
+    for y, w in ((.71, .90), (.49, .96)): p.tube([(.5+.236*np.sin(t)*w, y, .5-.236*np.cos(t)*w) for t in a], .014, "steel", n=5, cap=False)
+    p.box(.46, .80, .40, .54, .845, .48, "glow", col=(1., .93, .74), noshadow=1); p.lathe([(.30, .17), (.27, .19), (.24, .19)], "steel", .5, .5, 16)
+    for s in (-1, 1): p.tube([(.5+s*.225, .52, .5), (.5+s*.27, .52, .5)], .045, "steel", n=8)
+
+
 def build(n):
     f, size, cells, k = PROPS[n]; p = Prop(); f(p); count = bake(n, p, size, cells=cells, **k)
     if not os.environ.get("SHEET"): return None

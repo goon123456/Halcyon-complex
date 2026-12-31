@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/air_station.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/air_station",
+    "particle": "halcyon:block/air_station"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -92,6 +92,7 @@ public class Halcyon {
         ModBlocks.TABS.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModComponents.COMPONENTS.register(modBus);
+        com.halcyon.dive.DivingSuitItem.MATERIALS.register(modBus);
         modBus.addListener(ModItems::onCreativeTabs);
         modBus.addListener(ModBlocks::onCapabilities);
         modBus.addListener(Halcyon::onAttributes);
@@ -152,6 +153,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onHit);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onShot);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Ending::onBlow);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.dive.Diving::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.dive.Diving::onShoot);
         NeoForge.EVENT_BUS.addListener(GunHits::onFire);
         NeoForge.EVENT_BUS.addListener(GunHits::onHit);
         Corpses.register(NeoForge.EVENT_BUS);
@@ -179,6 +182,8 @@ public class Halcyon {
         event.put(ModEntities.LIKENESS.get(), Likeness.createAttributes().build());
         event.put(ModEntities.OUTGROWTH.get(), Outgrowth.createAttributes().build());
         event.put(ModEntities.VENT_RAT.get(), VentRat.createAttributes().build());
+        event.put(ModEntities.FATHOM.get(), com.halcyon.entity.Fathom.createAttributes().build());
+        event.put(ModEntities.CLINGER.get(), com.halcyon.entity.Clinger.createAttributes().build());
         event.put(ModEntities.LODGER.get(), com.halcyon.entity.Lodger.createAttributes().build());
     }
 

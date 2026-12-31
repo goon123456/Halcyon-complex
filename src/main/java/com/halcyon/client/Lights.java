@@ -280,6 +280,17 @@ public final class Lights {
                     item(stack, e, at, wet, now);
                 }
             }
+            if (e instanceof com.halcyon.entity.Fathom fathom && fathom.lamp() > 0) { // a diver's lamp, to all appearances
+                float t = now + e.getId() * 5.1f;
+                add(fathom.lampAt(partial), 11, fathom.lamp() * (0.95f + 0.05f * Mth.sin(t * 0.8f)), LAMP, 0.16f);
+            }
+            if (e instanceof Player diver && diver.isEyeInFluid(FluidTags.WATER) && com.halcyon.dive.Diving.suited(diver)) { // the lamp on the helmet comes on under water
+                boolean own = e == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
+                Vec3 way = diver.getViewVector(partial);
+                int air = own ? com.halcyon.dive.AirTankItem.air(com.halcyon.dive.Diving.tank(diver)) : com.halcyon.dive.AirTankItem.FULL; // nothing on the screen says how much air is left: the lamp does
+                boolean last = air < 30 * 20, blink = last && (int) now / 5 % 2 == 0;
+                add((own ? camera : diver.getEyePosition(partial)).add(0, 0.22, 0).add(way.scale(own ? 0.1 : 0.3)), 22, air == 0 ? 0.7f : blink ? 0.9f : 2.6f, last ? RED : air <= com.halcyon.dive.AirTankItem.LOW ? FIRE : WHITE, 0.03f, way, 0.86f);
+            }
             if (e instanceof Player p && p.getData(ModAttachments.SHINING)) flashlight(p, e == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson(), camera, partial);
             if (e.isOnFire() && !e.isInvisible() && e.getType() != EntityType.BLAZE && !(e instanceof AbstractHurtingProjectile)) {
                 float t = now + e.getId() * 3.1f;
