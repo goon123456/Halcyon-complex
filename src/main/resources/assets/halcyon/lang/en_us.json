@@ -510,5 +510,15 @@
   "halcyon.lift.surface": "the surface",
   "halcyon.lift.floor": "floor %s, %s",
   "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
-  "block.halcyon.lift_seat": "Fold-Down Seat"
+  "block.halcyon.lift_seat": "Fold-Down Seat",
+  "item.halcyon.flare": "Flare",
+  "item.halcyon.flare.about": "Use: strike it. It burns for %s seconds, under water too",
+  "item.halcyon.flare.about2": "Use again: throw it. Sneak: drop it ahead of you",
+  "item.halcyon.flare.lit": "Use: throw it. Put away, it falls at your feet",
+  "entity.halcyon.flare": "Flare",
+  "subtitles.halcyon.flare.strike": "Flare ignites",
+  "subtitles.halcyon.flare.burn": "Flare hisses",
+  "subtitles.halcyon.flare.throw": "Flare is thrown",
+  "subtitles.halcyon.flare.land": "Flare clatters",
+  "subtitles.halcyon.flare.out": "Flare dies"
 }

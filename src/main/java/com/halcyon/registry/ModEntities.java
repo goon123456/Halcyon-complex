@@ -1,6 +1,7 @@
 package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
+import com.halcyon.entity.Flare;
 import com.halcyon.entity.Frost;
 import com.halcyon.entity.Anaconda;
 import com.halcyon.entity.Echo;
@@ -117,6 +118,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Lodger>> LODGER = ENTITIES.register("lodger",
             () -> EntityType.Builder.of(com.halcyon.entity.Lodger::new, MobCategory.MONSTER)
                     .sized(0.8f, 1.85f).eyeHeight(1.6f).noSave().clientTrackingRange(8).updateInterval(1).build("lodger"));
+
+    /** A burning flare that was thrown or let go. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Flare>> FLARE = ENTITIES.register("flare",
+            () -> EntityType.Builder.<Flare>of(Flare::new, MobCategory.MISC)
+                    .sized(0.2f, 0.14f).fireImmune().clientTrackingRange(6).updateInterval(5).build("flare"));
 
     private ModEntities() {}
 }

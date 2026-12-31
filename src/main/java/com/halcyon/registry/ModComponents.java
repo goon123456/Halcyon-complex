@@ -22,5 +22,9 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHANNEL = COMPONENTS.registerComponentType("channel",
             b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** On a flare that has been struck: the game time at which it goes out. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> BURNS_UNTIL = COMPONENTS.registerComponentType("burns_until",
+            b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+
     private ModComponents() {}
 }
