@@ -8,16 +8,16 @@ import com.halcyon.registry.ModSounds;
 import com.halcyon.trade.Goods;
 import com.halcyon.trade.Scrap;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -26,8 +26,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -50,27 +48,24 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Whoever kept the stores of the Annex. It has grown fast to its place in the safe room, and its belly is the shop: it opens the front of itself when
- * somebody comes near. It takes scrap for points, which are each player's own, and hands out what is on its shelves for them.
+ * somebody comes near. It takes scrap for points, which are each player's own, and lets go of what hangs on its ribs for them. There is no screen: see client/Stall.java.
  * Nothing hurts it. Whoever tries finds the shop shut for a while.
  */
 public class Quartermaster extends Mob {
     /** Ticks. The clips in art/creatures/quartermaster.py have the same times. */
-    public static final int GIVE = 40, EAT = 50, NO = 22;
-    public static final byte EVENT_GIVE = 78, EVENT_EAT = 79, EVENT_NO = 80;
-    /** How many things are to be seen on its shelves. The first two places are for guns. */
-    public static final int SHELF = 5;
+    public static final int EAT = 50, NO = 22;
+    public static final byte EVENT_EAT = 79, EVENT_NO = 80;
+    /** How often what you take off it is covered in slime. */
+    public static float goopy = 0.35f;
     private static final int SHUT_FOR = 200, RESTOCK = 24000;
     private static final double NEAR = 6, REACH = 5;
 
     private static final EntityDataAccessor<Boolean> OPEN = SynchedEntityData.defineId(Quartermaster.class, EntityDataSerializers.BOOLEAN), COWERS = SynchedEntityData.defineId(Quartermaster.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> HELD = SynchedEntityData.defineId(Quartermaster.class, EntityDataSerializers.ITEM_STACK);
-    private static final List<EntityDataAccessor<ItemStack>> SHOWN = new ArrayList<>();
-    static {
-        for (int i = 0; i < SHELF; i++) SHOWN.add(SynchedEntityData.defineId(Quartermaster.class, EntityDataSerializers.ITEM_STACK));
-    }
 
     private final List<Goods.Offer> offers = new ArrayList<>();
-    private final Set<ServerPlayer> customers = new HashSet<>();
+    /** Whoever is near, and how many points they knew they had when they were last told. */
+    private final Map<ServerPlayer, Integer> customers = new HashMap<>();
     /** Counts how often the shelves have been filled, so that nobody buys what has just been replaced. */
     private int stock;
     private long filled;
@@ -100,7 +95,7 @@ public class Quartermaster extends Mob {
      * @param depth 0 on the top floor, 1 on the bottom one: how good its guns are
      */
     public static void keep(ServerLevel level, BlockPos at, Direction facing, float depth) {
-        if (!level.isLoaded(at) || !level.areEntitiesLoaded(ChunkPos.asLong(at)) || !level.getEntitiesOfClass(Quartermaster.class, new AABB(at).inflate(3)).isEmpty()) return;
+        if (!level.isLoaded(at) || !level.areEntitiesLoaded(ChunkPos.asLong(at)) || !level.getEntitiesOfClass(Quartermaster.class, new AABB(at).inflate(3), Quartermaster::isAlive).isEmpty()) return;
         Quartermaster q = ModEntities.QUARTERMASTER.get().create(level);
         if (q == null) return;
         q.depth = Math.clamp(depth, 0, 1);
@@ -129,7 +124,6 @@ public class Quartermaster extends Mob {
         builder.define(OPEN, false);
         builder.define(COWERS, false);
         builder.define(HELD, ItemStack.EMPTY);
-        for (EntityDataAccessor<ItemStack> place : SHOWN) builder.define(place, ItemStack.EMPTY);
     }
 
     public boolean opened() {
@@ -140,27 +134,9 @@ public class Quartermaster extends Mob {
         return entityData.get(COWERS);
     }
 
-    /** What it is handing over, or putting in its mouth. */
+    /** What it is putting in its mouth. */
     public ItemStack held() {
         return entityData.get(HELD);
-    }
-
-    public ItemStack shown(int place) {
-        return entityData.get(SHOWN.get(place));
-    }
-
-    private void lay() {
-        int guns = 0, rest = 2;
-        ItemStack[] out = new ItemStack[SHELF];
-        java.util.Arrays.fill(out, ItemStack.EMPTY);
-        for (Goods.Offer o : offers) {
-            if (o.left() <= 0) continue;
-            if (Goods.isGun(o.item())) {
-                if (guns < 2) out[guns++] = o.item().copy();
-            } else if (rest < SHELF && random.nextInt(3) > 0) out[rest++] = o.item().copyWithCount(1);
-        }
-        for (Goods.Offer o : offers) if (rest < SHELF && o.left() > 0 && !Goods.isGun(o.item())) out[rest++] = o.item().copyWithCount(1);
-        for (int i = 0; i < SHELF; i++) entityData.set(SHOWN.get(i), out[i]);
     }
 
     // ------------------------------------------------------------------ its day
@@ -183,7 +159,8 @@ public class Quartermaster extends Mob {
                 entityData.set(OPEN, near);
                 if (near) say(ModSounds.QUARTERMASTER_GREET.get(), 1);
             }
-            customers.removeIf(p -> p.isRemoved() || !p.isAlive() || p.level() != level() || p.distanceTo(this) > NEAR + 2);
+            customers.keySet().removeIf(p -> p.isRemoved() || !p.isAlive() || p.level() != level() || p.distanceTo(this) > NEAR + 2);
+            if (near) for (Player p : level().players()) if (p instanceof ServerPlayer s && s.isAlive() && !s.isSpectator() && s.distanceTo(this) <= NEAR + 1 && !Objects.equals(customers.get(s), s.getData(ModAttachments.POINTS))) send(s);
         }
         if (--breath <= 0) {
             breath = 90 + random.nextInt(60);
@@ -196,7 +173,6 @@ public class Quartermaster extends Mob {
         offers.addAll(Goods.roll(random, depth, level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(24)), registryAccess()));
         filled = level().getGameTime();
         stock++;
-        lay();
     }
 
     private void say(SoundEvent sound, float volume) {
@@ -209,12 +185,12 @@ public class Quartermaster extends Mob {
         busy = ticks;
         entityData.set(HELD, with.copyWithCount(1));
         level().broadcastEntityEvent(this, what);
-        say(what == EVENT_GIVE ? ModSounds.QUARTERMASTER_GIVE.get() : what == EVENT_EAT ? ModSounds.QUARTERMASTER_EAT.get() : ModSounds.QUARTERMASTER_NO.get(), 0.9f);
+        say(what == EVENT_EAT ? ModSounds.QUARTERMASTER_EAT.get() : ModSounds.QUARTERMASTER_NO.get(), 0.9f);
     }
 
     @Override
     public void handleEntityEvent(byte id) {
-        if (id == EVENT_GIVE || id == EVENT_EAT || id == EVENT_NO) {
+        if (id == EVENT_EAT || id == EVENT_NO) {
             clientAct = id;
             clientActAge = 0;
         } else super.handleEntityEvent(id);
@@ -222,30 +198,17 @@ public class Quartermaster extends Mob {
 
     // ------------------------------------------------------------------ trade
 
-    @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || player.isSpectator()) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer p) {
-            if (cower > 0) p.displayClientMessage(Component.translatable("halcyon.quartermaster.shut"), true);
-            else {
-                if (offers.isEmpty()) fill();
-                customers.add(p);
-                send(p, true);
-            }
-        }
-        return InteractionResult.sidedSuccess(level().isClientSide);
-    }
-
-    private void send(ServerPlayer p, boolean open) {
-        PacketDistributor.sendToPlayer(p, new ShopPayload(getId(), open, p.getData(ModAttachments.POINTS), stock, List.copyOf(offers)));
+    private void send(ServerPlayer p) {
+        customers.put(p, p.getData(ModAttachments.POINTS));
+        PacketDistributor.sendToPlayer(p, new ShopPayload(getId(), p.getData(ModAttachments.POINTS), stock, List.copyOf(offers)));
     }
 
     public static void onDeal(DealPayload deal, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer p) || !p.isAlive() || p.isSpectator() || !(p.level().getEntity(deal.merchant()) instanceof Quartermaster q)) return;
-        if (!q.isAlive() || q.cower > 0 || p.distanceTo(q) > REACH + 1 || !q.customers.contains(p)) return;
+        if (!q.isAlive() || q.cower > 0 || p.distanceTo(q) > REACH + 1 || !q.customers.containsKey(p)) return;
         if (deal.buy()) q.buy(p, deal.stock(), deal.which());
         else q.take(p, deal.which());
-        for (ServerPlayer c : q.customers) q.send(c, false);
+        for (ServerPlayer c : List.copyOf(q.customers.keySet())) q.send(c);
     }
 
     private void buy(ServerPlayer p, int from, int which) {
@@ -259,8 +222,8 @@ public class Quartermaster extends Mob {
         p.setData(ModAttachments.POINTS, points - offer.price());
         offers.set(which, offer.less());
         ItemHandlerHelper.giveItemToPlayer(p, offer.item().copy());
-        act(EVENT_GIVE, GIVE, offer.item());
-        if (offer.left() == 1) lay();
+        say(ModSounds.QUARTERMASTER_GIVE.get(), 0.9f);
+        if (random.nextFloat() < goopy) PacketDistributor.sendToPlayer(p, new com.halcyon.network.GoopPayload(offer.item().copyWithCount(1)));
     }
 
     /** Scrap, and nothing else. */
@@ -316,7 +279,6 @@ public class Quartermaster extends Mob {
         if (tag.contains("Depth")) depth = tag.getFloat("Depth");
         filled = tag.getLong("Filled");
         stock = tag.getInt("Stock");
-        if (!level().isClientSide) lay();
     }
 
     @Override protected void registerGoals() {}

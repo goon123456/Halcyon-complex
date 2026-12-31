@@ -121,7 +121,11 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Gut::onLayer);
         NeoForge.EVENT_BUS.addListener(Gut::onPlayer);
         NeoForge.EVENT_BUS.addListener(Gut::onName);
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ShopScreen::onHand);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Goop::onHand);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Stall::onHand);
+        NeoForge.EVENT_BUS.addListener(Goop::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Stall::onButton);
+        NeoForge.EVENT_BUS.addListener(Stall::onTick);
         NeoForge.EVENT_BUS.addListener(LodgerView::onTick);
         NeoForge.EVENT_BUS.addListener(LodgerView::onHand);
         NeoForge.EVENT_BUS.addListener(LodgerView::onPlayer);

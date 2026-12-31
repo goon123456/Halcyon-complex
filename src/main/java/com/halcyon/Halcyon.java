@@ -239,7 +239,8 @@ public class Halcyon {
         registrar.playToServer(LiftArrivedPayload.TYPE, LiftArrivedPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> Lifts.arrived((net.minecraft.server.level.ServerPlayer) c.player())));
         registrar.playToClient(com.halcyon.network.ShopPayload.TYPE, com.halcyon.network.ShopPayload.CODEC,
-                (p, c) -> c.enqueueWork(() -> com.halcyon.client.ShopScreen.on(p)));
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.Stall.on(p)));
+        registrar.playToClient(com.halcyon.network.GoopPayload.TYPE, com.halcyon.network.GoopPayload.CODEC, (p, c) -> c.enqueueWork(() -> com.halcyon.client.Goop.on(p)));
         registrar.playToServer(com.halcyon.network.DealPayload.TYPE, com.halcyon.network.DealPayload.CODEC, com.halcyon.entity.Quartermaster::onDeal);
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);

@@ -1,5 +1,6 @@
-# The Quartermaster: shut and open, the shop, buying, selling, nothing for the poor, and what comes of hitting it.
-wait 60
+# The Quartermaster: trading by hand. Too poor, buying, slime, feeding it one piece and then everything, hitting it, dying with points.
+wait 20
+gamemode creative
 gamerule doMobSpawning false
 gamerule fallDamage false
 gamerule sendCommandFeedback false
@@ -19,83 +20,144 @@ setblock 8 203 10 halcyon:fluorescent_light[face=ceiling]
 setblock 4 203 10 halcyon:fluorescent_light[face=ceiling]
 setblock 12 203 10 halcyon:fluorescent_light[face=ceiling]
 tp @s 8.5 200 10.5 0 5
+kill @e[type=!player]
+tp @s 8.5 200 10.5 0 5
 gamemode survival
 clear @s
 gun tacz:ak47
 wait 10
 halcyon merchant 60
-halcyon merchant 60
 wait 10
-hud off
-tp @s 8.5 200 4.5 0 5
-wait 50
-shop
-tp @s 6.9 200 6.4 -25 3
-wait 6
-shot m_shut
-tp @s 8.5 200 10.2 0 8
+tp @s 8.5 200 10.6 0 5
 wait 60
 shop
 shot m_open
-tp @s 6.8 200 10.9 -45 10
-wait 30
-shot m_side
-tp @s 7.9 200 11.6 -18 12
-wait 30
-shot m_close
-hud on
-tp @s 8.5 200 9.8 0 5
+aim 0
+wait 12
+shot m_look
+mouse on
+wait 17
+mouse off
+wait 6
+shot m_poor
+shop
 give @s halcyon:gold_tooth 3
 give @s halcyon:jar_of_teeth 1
 give @s halcyon:beating_heart 1
-give @s halcyon:copper_wire 5
 wait 10
-talk
+tp @s 8.5 200 11.7 0 5
+aim mouth
 wait 25
-shot s_shop
-press 0
-wait 9
-shot s_poor
+shot m_mouth
+mouse on
+wait 3
+mouse off
+wait 22
+shot m_eat
+shop
+tp @s 8.5 200 10.9 0 5
+wait 25
+key sneak on
+mouse on
+wait 3
+mouse off
+key sneak off
 wait 30
-halcyon points 2000
-talk
-wait 8
-press 0
+shop
+halcyon points 3000
+goopy 0
 wait 10
-shot s_give1
-wait 12
-shot s_give2
-wait 20
-press 3
-wait 30
+aim 0
+wait 8
+mouse on
+wait 10
+shot m_pull
+wait 7
+mouse off
+shot m_fly
+wait 10
 shop
 log
-sellall
-wait 16
-shot s_eat1
-wait 10
-shot s_eat2
-wait 35
-shop
-shot s_after
-closescreen
+goopy 1
+aim 1
+wait 8
+mouse on
+wait 17
+mouse off
+aim off
+wait 13
+shot g_up
+wait 6
+shot g_wipe1
 wait 5
+shot g_wipe2
+wait 9
+shot g_wipe3
+wait 9
+shot g_shake1
+wait 4
+shot g_shake2
+wait 4
+shot g_shake3
+wait 25
+aim 2
+wait 6
+mouse on
+wait 17
+mouse off
+aim off
+wait 14
+shot g_small2a
+wait 27
+shot g_small2b
+wait 30
+aim 5
+wait 6
+mouse on
+wait 17
+mouse off
+aim off
+wait 14
+shot g_small5a
+wait 27
+shot g_small5b
+wait 30
+aim 6
+wait 6
+mouse on
+wait 17
+mouse off
+aim off
+wait 14
+shot g_small6a
+wait 27
+shot g_small6b
+wait 30
+aim 7
+wait 6
+mouse on
+wait 17
+mouse off
+aim off
+wait 14
+shot g_small7a
+wait 27
+shot g_small7b
+wait 30
+shop
 hud off
 fire CHEST 6
 wait 14
 shot m_cower
 shop
-talk
-wait 5
 wait 210
-data merge entity @e[type=halcyon:quartermaster,limit=1] {Depth:0.2f}
 kill @s
 wait 30
 respawn
 wait 20
 gamemode creative
-tp @s 8.5 200 9.8 0 5
-wait 20
+tp @s 8.5 200 10.6 0 5
+wait 40
 shop
 log
 quit

@@ -446,9 +446,12 @@ final class DevShots {
                     for (var q : me.level().getEntitiesOfClass(com.halcyon.entity.Quartermaster.class, me.getBoundingBox().inflate(32)))
                         Halcyon.LOGGER.info("CHECK shop open {} cowers {} at {} yaw {} points {} {}", q.opened(), q.cowers(), q.position(), q.getYRot(), me.getData(com.halcyon.registry.ModAttachments.POINTS), q.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getList("Offers", 10));
                 });
-                case "sellall" -> { // the last button of the shop
-                    if (mc.screen != null && mc.screen.children().getLast() instanceof net.minecraft.client.gui.components.AbstractButton b) mc.screen.mouseClicked(b.getX() + b.getWidth() / 2.0, b.getY() + b.getHeight() / 2.0, 0);
+                case "goopy" -> com.halcyon.entity.Quartermaster.goopy = Float.parseFloat(w[1]); // goopy 0..1: how often what the Quartermaster sells is covered in slime
+                case "mouse" -> { // mouse on|off: the right button itself, as mods get to see it. Says whether one of them took it
+                    boolean took = net.neoforged.neoforge.client.ClientHooks.onMouseButtonPre(1, w[1].equals("on") ? 1 : 0, 0);
+                    Halcyon.LOGGER.info("CHECK mouse {} taken {}", w[1], took);
                 }
+                case "aim" -> Stall.aim(w[1]); // aim N|mouth|off: keeps looking at the Quartermaster's Nth thing. "mouse on" then takes it
                 case "closescreen" -> { if (mc.screen != null) mc.screen.onClose(); }
                 case "redraw" -> mc.levelRenderer.allChanged();
                 case "quit" -> mc.stop();

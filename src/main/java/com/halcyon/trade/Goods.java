@@ -29,6 +29,9 @@ import net.minecraft.world.item.Items;
 
 /** What the Quartermaster has on its shelves, and for how many points. A few of each kind, and there is never much ammunition. */
 public final class Goods {
+    /** How many places it has for anything that is not a gun. */
+    public static final int THINGS = 13;
+
     private Goods() {}
 
     /** @param left how many times it can still be bought */
@@ -107,12 +110,14 @@ public final class Goods {
         List<Offer> food = new ArrayList<>(List.of(new Offer(new ItemStack(Items.BREAD, 3), 12, 3), new Offer(new ItemStack(Items.BAKED_POTATO, 4), 14, 2), new Offer(new ItemStack(Items.COOKED_BEEF, 2), 22, 2),
                 new Offer(new ItemStack(Items.DRIED_KELP, 8), 10, 2), new Offer(new ItemStack(Items.HONEY_BOTTLE), 12, 2), new Offer(new ItemStack(Items.GOLDEN_CARROT, 2), 32, 1), new Offer(new ItemStack(Items.COOKED_PORKCHOP, 2), 18, 2)));
         Collections.shuffle(food, new java.util.Random(random.nextLong()));
+        int eat = all.size();
         all.addAll(food.subList(0, 3));
 
         if (random.nextFloat() < 0.35f) all.add(new Offer(new ItemStack(ModItems.FUSE.get()), 110, 1));
         if (random.nextFloat() < 0.6f) other(all, "halcyon:flare", 2, 25, 3);
         if (random.nextFloat() < 0.4f) all.add(new Offer(new ItemStack(ModItems.FLASHLIGHT.get()), 45, 1));
         if (random.nextFloat() < 0.35f) all.add(new Offer(new ItemStack(ModItems.RADIO.get()), 60, 2));
+        while (all.size() > 2 + THINGS) all.remove(eat); // it only has so much room
         return all;
     }
 

@@ -1448,6 +1448,20 @@
       "halcyon:quartermaster_eat2"
     ]
   },
+  "goop.wipe": {
+    "subtitle": "subtitles.halcyon.goop.wipe",
+    "sounds": [
+      "halcyon:goop_wipe1",
+      "halcyon:goop_wipe2"
+    ]
+  },
+  "goop.flick": {
+    "subtitle": "subtitles.halcyon.goop.flick",
+    "sounds": [
+      "halcyon:goop_flick1",
+      "halcyon:goop_flick2"
+    ]
+  },
   "quartermaster.no": {
     "subtitle": "subtitles.halcyon.quartermaster.no",
     "sounds": [

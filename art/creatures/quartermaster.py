@@ -161,18 +161,13 @@ def shut(t):
 def show(t):
     """Come closer. Everything has its price."""
     p = P0((0,.004*S(t),0)); p.rot("spine", 1.2*S(t)).rot("chest", 5+1.4*S(t), 2*S(t+.3)).rot("neck", 4+1.5*S(t+.1)).rot("head", -9+3*S(t+.2), 9*S(t+.4), 7*S(t+.15)).rot("jaw", 3+2*S(2*t)); doors(p, .94+.06*S(t+.1))
-    for (s, m), o in zip(LR, (0,.35)): p.hand(s, (.80*m,.90+.020*S(t+o),.50+.015*S(t+o)), (-96,-30*m,-58*m), (.8*m,-.6,-.25)); fist(p, s, 14+9*S(t+o)); p.rot(f"sub_{s}", 4*S(2*t+o), 5*S(t+o)); p.rot(f"suf_{s}", 6*S(3*t+o))
+    for (s, m), o in zip(LR, (0,.35)): p.hand(s, (.82*m,.735+.020*S(t+o),.50+.015*S(t+o)), (-96,-30*m,-58*m), (.8*m,-.6,-.25)); fist(p, s, 14+9*S(t+o)); p.rot(f"sub_{s}", 4*S(2*t+o), 5*S(t+o)); p.rot(f"suf_{s}", 6*S(3*t+o))
     return p
-def give(t):
-    """Two seconds. It takes something off the shelf after half of one, and lets go of it after 1.4."""
-    p = show(0); a = env(t, .02, .22, .28, .46); b = env(t, .30, .52, .72, .98); k = np.clip(a+b, 0, 1); m = -1
-    p.rot("chest", 5*b, 9*a-10*b).rot("neck", 12*a).rot("head", 16*a-6*b, 10*a, -6*a); q = A(-.80,.90,.50)*(1-k)+(A(-.150,1.02,.370)*a+A(-.16,1.13,.930)*b)/max(a+b,1e-6)*k
-    p.hand("r", q, (-96+14*a+4*b,30-40*a-22*b,58-58*k), (.8*m,-.7+.2*b,-.15)); fist(p, "r", 30*k-26*env(t,.62,.70,.80,.95)); return p
 def eat(t):
     """Two seconds and a half. It takes it from them, holds it to the loupe, and then it is gone."""
     p = show(0); a = env(t, .02, .16, .20, .36); b = env(t, .22, .38, .50, .60); c = env(t, .50, .60, .66, .90); k = np.clip(a+b+c, 0, 1); chew = env(t, .66, .72, .92, 1)
     p.rot("chest", 5*a, 7*a).rot("neck", 6*b).rot("head", -4*a+12*b-16*c+3*chew*S(9*t), -9*b, 9*b).rot("jaw", 32*c*(1-ramp(t,.64,.70))+11*chew*abs(S(5*t)))
-    q = A(.80,.90,.50)*(1-k)+(A(.16,1.10,.930)*a+A(.150,1.500,.540)*b+A(.060,1.440,.430)*c)/max(a+b+c,1e-6)*k; p.hand("l", q, (-92-28*b-34*c,-30+16*k,-58+58*k), (.9,-.6,.1)); fist(p, "l", 20+24*k-30*env(t,.60,.65,.72,.85)); return p
+    q = A(.82,.735,.50)*(1-k)+(A(.16,1.10,.930)*a+A(.150,1.500,.540)*b+A(.060,1.440,.430)*c)/max(a+b+c,1e-6)*k; p.hand("l", q, (-92-28*b-34*c,-30+16*k,-58+58*k), (.9,-.6,.1)); fist(p, "l", 20+24*k-30*env(t,.60,.65,.72,.85)); return p
 def no(t):
     p = show(0); e = env(t, 0, .15, .8, 1); p.rot("head", -3*e, 24*e*S(2.5*t), 5*e).rot("neck", 0, 8*e*S(2.5*t)); p.both("door", 0, 26*e); p.rot("fing_l", -20*e*abs(S(3*t))); return p
 def cower(t):
@@ -180,7 +175,7 @@ def cower(t):
     p = P0((0,-.01,0)); p.rot("spine", 5+1.5*S(3*t)).rot("chest", 13+1.5*S(3*t)).rot("neck", 20).rot("head", 18+2*S(6*t), 5*S(2*t), 9).rot("jaw", 8+3*S(6*t)); doors(p, 0)
     for s, m in LR: p.hand(s, (.13*m,1.40+.03*m,.50), (-160,-10*m,-24*m), (.95*m,-.25,.2)); fist(p, s, 30)
     return p
-CLIPS = {"shut": (shut,5.0,1,0), "show": (show,5.0,1,0), "give": (give,2.0,0,0), "eat": (eat,2.5,0,0), "no": (no,1.1,0,0), "cower": (cower,3.0,1,0)}
+CLIPS = {"shut": (shut,5.0,1,0), "show": (show,5.0,1,0), "eat": (eat,2.5,0,0), "no": (no,1.1,0,0), "cower": (cower,3.0,1,0)}
 
 if __name__ == "__main__":
     what, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True)

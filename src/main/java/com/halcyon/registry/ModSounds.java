@@ -39,6 +39,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_HURT = register("lodger.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_DEATH = register("lodger.death");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOOP_WIPE = register("goop.wipe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOOP_FLICK = register("goop.flick");
     public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_BREATH = register("quartermaster.breath");
     public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_GREET = register("quartermaster.greet");
     public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_GIVE = register("quartermaster.give");
