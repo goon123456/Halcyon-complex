@@ -23,7 +23,7 @@ final class Chase {
             {"foyer", "offices"}, {"offices", "lockers"}, {"lift hall", "ward"}, {"ward", "records"}, {"security", "loading bay"}, {"records", "foyer"}, {"loading bay", "lift hall"},
             {"foyer", "canteen"}, {"canteen", "lab"}, {"bunks", "director"}, {"director", "bay gallery"}, {"control room", "meeting"}, {"gate", "security"}, {"truck yard", "offices"}};
     private static final List<Supplier<? extends EntityType<? extends Mob>>> KINDS = List.of(ModEntities.INKHOUND, ModEntities.SEEPER, ModEntities.MOTH, ModEntities.ECHO, ModEntities.VIPER, ModEntities.ROSEMAW, ModEntities.NOCTURNAL,
-            ModEntities.REEF, ModEntities.GUISE, ModEntities.ANACONDA, ModEntities.GULLET, ModEntities.GLUTTON, ModEntities.OUTGROWTH, ModEntities.LIKENESS, ModEntities.FROST);
+            ModEntities.REEF, ModEntities.GUISE, ModEntities.ANACONDA, ModEntities.GULLET, ModEntities.GLUTTON, ModEntities.OUTGROWTH, ModEntities.LIKENESS, ModEntities.FROST, ModEntities.SURGEON);
     private static final int LIMIT = 700;
 
     private static final class Runner {

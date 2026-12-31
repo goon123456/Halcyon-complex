@@ -38,17 +38,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.level.pathfinder.PathFinder;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.PathfindingContext;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -88,7 +82,7 @@ public class Surgeon extends Butcher {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 300).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 6)
+                .add(Attributes.MAX_HEALTH, 390).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 6)
                 .add(Attributes.FOLLOW_RANGE, 64).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 0.8)
                 .add(Attributes.SAFE_FALL_DISTANCE, 16);
     }
@@ -182,20 +176,8 @@ public class Surgeon extends Butcher {
 
     /** It goes round a table, not over it, whoever is lying there. */
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new GroundPathNavigation(this, level) {
-            @Override
-            protected PathFinder createPathFinder(int nodes) {
-                nodeEvaluator = new WalkNodeEvaluator() {
-                    @Override
-                    public PathType getPathType(PathfindingContext context, int x, int y, int z) {
-                        return context.getBlockState(new BlockPos(x, y - 1, z)).is(ModBlocks.OPERATING_TABLE.get()) ? PathType.BLOCKED : super.getPathType(context, x, y, z);
-                    }
-                };
-                nodeEvaluator.setCanPassDoors(true);
-                return new PathFinder(nodeEvaluator, nodes);
-            }
-        };
+    public boolean goesRound(BlockState state) {
+        return state.is(ModBlocks.OPERATING_TABLE.get());
     }
 
     // ------------------------------------------------------------------ looking for a patient
