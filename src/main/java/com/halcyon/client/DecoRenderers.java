@@ -43,6 +43,7 @@ final class DecoRenderers {
             e.registerBlockEntityRenderer(ModBlocks.SLIDING_DOOR.get(), c -> new Doors());
             e.registerBlockEntityRenderer(ModBlocks.STORAGE.get(), c -> new Lids());
             e.registerBlockEntityRenderer(ModBlocks.FAN.get(), c -> new Blades());
+            e.registerBlockEntityRenderer(ModBlocks.NOTES.get(), c -> new Paper.OnWall());
             e.registerBlockEntityRenderer(ModBlocks.LIFT.get(), c -> new Depth(c.getFont()));
         });
     }

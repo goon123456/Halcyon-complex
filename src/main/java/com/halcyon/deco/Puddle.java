@@ -51,6 +51,10 @@ public class Puddle extends Block {
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (state.getValue(ACID) && entity instanceof net.minecraft.world.entity.Mob m && !(m instanceof com.halcyon.entity.Paunch) && !(m instanceof com.halcyon.entity.Cud)) {
+            if (level instanceof ServerLevel server && m.tickCount % 10 == 0) m.hurt(new DamageSource(server.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(DISSOLVING)), 2);
+            return;
+        }
         if (!(entity instanceof Player p) || p.isSpectator() || p.isCreative() || p.getY() > pos.getY() + 0.2) return;
         if (!state.getValue(ACID)) p.makeStuckInBlock(state, GLUE);
         else if (level instanceof ServerLevel server && p.tickCount % 10 == 0 && p.getHealth() > 2)

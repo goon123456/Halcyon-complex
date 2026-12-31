@@ -20,6 +20,9 @@ final class Operating {
     static final float[][] EGGS = {{-0.66f, 0}, {-0.40f, 0.19f}, {-0.36f, -0.24f}, {0.10f, -0.24f}, {0.14f, 0.24f}}, VESSELS = {{-0.13f, -0.03f}, {0.46f, 0.05f}};
     static final float[] MARKS = {-0.68f, -0.34f, 0, 0.34f, 0.68f};
 
+    /** Where a piece of a boss is to go, and how near to it is near enough. */
+    static final float PLACE = -0.42f, NEAR = 0.13f;
+
     /** For checks: "right" plays it well, "wrong" does not, and "off" leaves it to whoever plays. */
     static String auto = "off";
 
@@ -73,6 +76,12 @@ final class Operating {
 
     boolean cutting() { return cut < 1; }
     boolean stapling() { return on.empty(); }
+    /** Not eggs: one thing, that comes out of the dish and goes in, or the other way. */
+    boolean one() { return on.part() != com.halcyon.graft.Graft.NONE; }
+
+    /** Where the only thing there is lies. */
+    float[] lies(int i) { return !one() ? EGGS[i] : on.putsIn() ? new float[] {1.44f, 0} : new float[] {PLACE, middle(PLACE)}; }
+    int many() { return one() ? 1 : EGGS.length; }
 
     void press(boolean now) {
         if (now == down) return;
@@ -84,9 +93,9 @@ final class Operating {
         }
         if (cutting() || on.clientOpen < 0.9f && !stapling()) return;
         if (!stapling()) {
-            float best = alone ? 0.115f : 0.14f;
-            for (int i = 0; i < EGGS.length; i++) {
-                float d = Mth.sqrt(Mth.square(x - EGGS[i][0]) + Mth.square(y - EGGS[i][1]));
+            float best = (alone ? 0.115f : 0.14f) + (one() ? 0.06f : 0);
+            for (int i = 0; i < many(); i++) {
+                float d = Mth.sqrt(Mth.square(x - lies(i)[0]) + Mth.square(y - lies(i)[1]));
                 if (on.out(i) || i == gone || d > best) continue;
                 best = d;
                 holding = i;
@@ -162,7 +171,7 @@ final class Operating {
             if (x > front) cut = Math.min(1, (Math.min(x, A1) - A0) / (A1 - A0) + 0.002f);
             if (cut > 0.985f) cut = 1;
         } else if (holding >= 0) {
-            if (x > DISH) {
+            if (one() && on.putsIn() ? Mth.square(x - PLACE) + Mth.square(y - middle(PLACE)) < NEAR * NEAR : x > DISH) {
                 tell(Act.EGG, holding);
                 gone = holding;
                 holding = -1;
@@ -203,18 +212,19 @@ final class Operating {
             if (holding < 0) {
                 if (down) press(false);
                 leg = 0;
-                for (int i = 0; i < EGGS.length; i++) if (!on.out(i) && i != gone) {
-                    toX = EGGS[i][0];
-                    toY = EGGS[i][1];
+                for (int i = 0; i < many(); i++) if (!on.out(i) && i != gone) {
+                    toX = lies(i)[0];
+                    toY = lies(i)[1];
                     if (Mth.square(x - toX) + Mth.square(y - toY) < 0.004f && slipped > 0.8f) press(true);
                     return;
                 }
                 return;
             }
-            boolean low = EGGS[holding][1] < -0.1f; // above the first artery or below it, and below the second
+            boolean low = !one() && EGGS[holding][1] < -0.1f; // above the first artery or below it, and below the second
             float[][] way = {{low ? -0.10f : -0.13f, low ? -0.23f : 0.245f}, {0.20f, low ? -0.16f : 0.02f}, {0.44f, -0.155f}, {0.60f, -0.06f}, {0.70f, 0.035f}, {0.95f, 0.012f}, {1.35f, -0.03f}};
+            if (one() && on.putsIn()) way = new float[][] {{1.15f, 0}, {0.95f, 0.012f}, {0.70f, 0.035f}, {0.60f, -0.06f}, {0.44f, -0.155f}, {0.20f, 0.02f}, {0, 0.20f}, {-0.13f, 0.245f}, {-0.30f, 0.12f}, {PLACE, middle(PLACE)}};
             if (wrong) way = new float[][] {{0.46f, 0.05f}};
-            while (leg < way.length - 1 && (way[leg][0] < x - 0.02f || Mth.square(x - way[leg][0]) + Mth.square(y - way[leg][1]) < 0.0012f)) leg++;
+            while (leg < way.length - 1 && ((one() && on.putsIn() ? way[leg][0] > x + 0.02f : way[leg][0] < x - 0.02f) || Mth.square(x - way[leg][0]) + Mth.square(y - way[leg][1]) < 0.0012f)) leg++;
             float dx = way[leg][0] - x, dy = way[leg][1] - y, l = Mth.sqrt(dx * dx + dy * dy), step = Math.min(l, alone ? 0.10f : 0.07f);
             toX = x + dx / Math.max(l, 0.001f) * step;
             toY = y + dy / Math.max(l, 0.001f) * step;

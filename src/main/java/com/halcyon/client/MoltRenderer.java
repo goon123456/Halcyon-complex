@@ -59,9 +59,9 @@ public class MoltRenderer extends EntityRenderer<Molt> {
         LastMoments.Scene scene = LastMoments.with(e);
         float last = scene == null ? -1 : scene.time(partial);
         Vec3 here = e.getPosition(partial);
-        m.move(time, new Vec3(here.x / k, 0, here.z / k), dead ? 100 : scene != null ? last < Ending.OFF ? 101 : 102 : state.ordinal(), 4, x -> {
+        m.move(time, new Vec3(here.x / k, 0, here.z / k), dead ? 100 : scene != null ? last < Ending.DRESSES ? 101 : 102 : state.ordinal(), 4, x -> {
             if (dead) x.play("death", e.deathTime - 1 + partial);
-            else if (scene != null) x.play(last < Ending.OFF ? "hold" : last > Ending.DRESSES && last < Ending.DRESSES + 40 ? "split" : "idle", last < Ending.OFF ? time : last > Ending.DRESSES && last < Ending.DRESSES + 40 ? 9 + 6 * Mth.sin(last * 0.4f) : time);
+            else if (scene != null) x.play(last < Ending.DRESSES ? "hold" : last > Ending.DRESSES && last < Ending.DRESSES + 40 ? "split" : "idle", last < Ending.DRESSES ? time : last > Ending.DRESSES && last < Ending.DRESSES + 40 ? 9 + 6 * Mth.sin(last * 0.4f) : time);
             else switch (state) {
                 case BURST -> x.play("claw", Math.min(22, t * 1.35f));
                 case CLAW -> x.play("claw", t);

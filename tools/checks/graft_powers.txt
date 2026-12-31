@@ -1,0 +1,112 @@
+# What each of them does, on something that stands there: the arm pulls, acid burns, breath freezes, iron stops blows, and the pouch leads a hunter away. Then a boss dies and leaves one, and whoever has one dies.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+gamemode survival
+tp @s 8.5 200 12.5 180 5
+halcyon graft long_arm
+summon husk 8.5 200 3.5 {PersistenceRequired:1b}
+wait 20
+data merge entity @e[type=husk,limit=1] {NoAI:0b}
+look 180 5
+graft
+wait 9
+shot gp_pull
+wait 12
+mobs
+kill @e[type=husk]
+halcyon graft bile_sac
+summon husk 8.5 200 5.5 {NoAI:1b,Health:20f}
+wait 10
+look 180 8
+graft
+wait 5
+shot gp_spit
+wait 12
+shot gp_acid
+mobs
+kill @e[type=husk]
+fill -6 200 -6 24 200 13 air
+halcyon graft frost_lungs
+summon halcyon:inkhound 8.5 200 7.5 {NoAI:1b}
+wait 10
+look 180 8
+graft
+wait 8
+shot gp_breath
+wait 14
+mobs
+shot gp_frozen
+kill @e[type=halcyon:inkhound]
+fill -6 200 -6 24 200 13 air
+effect give @s instant_health 1 5
+wait 10
+log
+halcyon graft living_iron
+wait 25
+damage @s 10 minecraft:mob_attack
+wait 15
+log
+graft
+wait 5
+damage @s 10 minecraft:mob_attack
+log
+view front
+wait 5
+shot gp_brace
+view first
+halcyon graft brood_pouch
+effect give @s instant_health 1 5
+wait 25
+log
+summon halcyon:nocturnal 8.5 200 -4.5
+wait 30
+mobs
+look 180 -5
+wait 3
+graft
+wait 14
+look 180 14
+wait 3
+shot gp_foundling
+mobs
+wait 30
+mobs
+shot gp_lured
+wait 25
+mobs
+kill @e[type=halcyon:nocturnal]
+gamemode creative
+kill @e[type=item]
+summon halcyon:cast 8.5 200 3.5
+wait 20
+kill @e[type=halcyon:cast]
+wait 30
+look 180 15
+wait 4
+mobs
+shot gp_drop
+gamemode survival
+halcyon graft bile_sac
+wait 5
+kill @s
+wait 20
+mobs
+log
+quit

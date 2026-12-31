@@ -160,7 +160,8 @@ final class Chest {
         }
         int lies = 0;
         dish();
-        for (int i = 0; i < EGGS.length; i++) {
+        if (s.part() != com.halcyon.graft.Graft.NONE) part(s, hand, cut, open);
+        else for (int i = 0; i < EGGS.length; i++) {
             boolean out = s.out(i) || hand != null && hand.gone == i, held = hand != null && hand.holding == i;
             if (!out && (cut < 1 || open < 0.05f)) continue;
             float x = EGGS[i][0], y = Operating.middle(x) + (EGGS[i][1] - Operating.middle(x)) * open, up = -DEEP * open + 0.024f, size = open;
@@ -184,6 +185,15 @@ final class Chest {
             else mark(MARKS[i], Operating.path(MARKS[i]));
         }
         if (hand != null) tool(hand, empty);
+    }
+
+    /** The piece of a boss, in the dish, in the forceps, or where it is to stay. */
+    private void part(Surgery s, @Nullable Operating hand, float cut, float open) {
+        boolean done = s.out(0) || hand != null && hand.gone == 0, held = hand != null && hand.holding == 0, inside = done == s.putsIn();
+        if (!held && inside && (cut < 1 || open < 0.05f)) return;
+        float in = Operating.middle(PLACE);
+        Vector3f middle = held ? at(hand.x, hand.y, 0.030f) : inside ? at(PLACE + 0.12f, in, -DEEP * open + 0.030f) : chest.transformPosition(new Vector3f(0, restY(1.44f), SKIN + 0.042f));
+        GraftRenderer.small(s.part(), new Matrix4f().translation(middle).mul(new Matrix4f(turn)).rotateZ(held ? 0.2f * Mth.sin(t * 0.7f) : 0.4f).scale(1, 1, 0.75f), new Matrix3f(turn), held ? 0.085f : inside ? 0.10f * open : 0.095f, buffers, light);
     }
 
     /** Four dots of the same pen, two either side of where a staple goes. */

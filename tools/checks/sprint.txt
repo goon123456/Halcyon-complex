@@ -1,4 +1,4 @@
-# The sprint bar: run until out of breath, be stopped, not be able to run, get it back, run again.
+# Breathing in place of a sprint bar: run until out of breath, be stopped, not be able to run, get it back, run again.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
@@ -19,7 +19,7 @@ shot sprint_1_running
 wait 75
 log
 shot sprint_2_low
-wait 45
+wait 105
 log
 shot sprint_3_winded
 # still holding both keys: walking, slowly getting it back

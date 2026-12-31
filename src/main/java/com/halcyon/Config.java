@@ -13,7 +13,8 @@ public final class Config {
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         REACTION_TIME = b.comment("How long you get for each timed prompt. 1 is normal, 2 is twice as long.").defineInRange("reactionTime", 1.0, 0.5, 3);
-        SPRINT_SECONDS = b.comment("How many seconds you can sprint before you are out of breath. 0 is no limit.").defineInRange("sprintSeconds", 10.0, 0, 120);
+        // not "sprintSeconds", which older settings files have at 10
+        SPRINT_SECONDS = b.comment("How many seconds you can sprint before you are out of breath. 0 is no limit.").defineInRange("runSeconds", 13.0, 0, 120);
         VOICE_REACH = b.comment("How far creatures hear you talk in Simple Voice Chat. 1 is normal, 2 is twice as far (60 blocks at most), 0 turns it off.").defineInRange("voiceReach", 1.0, 0, 2);
         RADIO_RANGE = b.comment("How far radios reach, in blocks. From halfway there the voice breaks up more and more.").defineInRange("radioRange", 2000.0, 50, 100000);
         CREATURE_SPEED = b.comment("How fast creatures come after you. 1 is normal: walking never gets you away from one. At 0.7 most of them are slower than a walk.").defineInRange("creatureSpeed", 1.0, 0.5, 1.5);

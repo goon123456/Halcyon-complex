@@ -96,6 +96,10 @@
     {
       "id": "halcyon:coolant_wheel",
       "required": false
+    },
+    {
+      "id": "halcyon:note",
+      "required": false
     }
   ]
 }
