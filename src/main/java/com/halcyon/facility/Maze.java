@@ -27,14 +27,16 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What goes on in the maze. One {@link Callus} walks it. Every machine that is put right makes it angrier. With all of them and the fuses the main
- * switch can be thrown, and then the run is on: it comes for everybody at once, klaxons lead to the elevator down, and that stands open and waits.
- * The run is not kept when the server stops: whoever was in it finds the power on and the hunter as it was before.
+ * What goes on in the maze. Two of the {@link Callus} walk it, each by its own way. Every machine that is put right makes them angrier. With all of them and the fuses the main
+ * switch can be thrown, and then the run is on: they come for everybody at once, klaxons lead to the elevator down, and that stands open and waits.
+ * The run is not kept when the server stops: whoever was in it finds the power on and the hunters as they were before.
  */
 public final class Maze {
     /** The longest a run goes on, and after how long at the latest the hunter turns up on the floor. */
     private static final int LASTS = 4200;
     private static final int PERIOD = 26;
+    /** So many of them there are. */
+    static final int PAIR = 2;
 
     private static final class Run {
         final long from;
@@ -71,12 +73,41 @@ public final class Maze {
         return !RUNS.isEmpty() && RUNS.containsKey(Annex.place(level, pos));
     }
 
-    /** There is only ever one. Should there be two, the one that nobody sees goes. */
-    public static void alone(Callus it) {
+    /** The other one on the floor. Should there be more than the two, those that nobody sees go. */
+    @Nullable
+    public static Callus other(Callus it) {
         Annex.Place place = at(it);
-        if (place == null || !(it.level() instanceof ServerLevel level)) return;
-        for (Callus other : level.getEntities(ModEntities.CALLUS.get(), o -> o != it && o.isAlive() && place.equals(at(o))))
-            if (other.getId() > it.getId() && !seen(level, other.position())) other.discard();
+        if (place == null) return null;
+        List<Callus> all = hunters(place);
+        for (int i = PAIR; i < all.size(); i++) if (!seen(place.level(), all.get(i).position())) all.get(i).discard();
+        for (Callus one : all) if (one != it && one.isAlive()) return one;
+        return null;
+    }
+
+    /**
+     * The way for the second of them: not the one the first takes, if there is another. On the run it never comes out in front of
+     * whoever it is after: nothing gets past it, and the way to the elevator has to stay open.
+     */
+    public static List<BlockPos> around(Callus who, BlockPos to, Callus other, BlockPos otherTo) {
+        Annex.Place place = at(who);
+        if (place == null) return List.of();
+        Floor floor = place.plan().floors.get(place.floor());
+        BlockPos from = place.plan(who.blockPosition()), end = place.plan(to);
+        List<BlockPos> straight = floor.route(from, end), taken = floor.route(place.plan(other.blockPosition()), place.plan(otherTo));
+        List<BlockPos> best = straight;
+        if (straight.size() > 2 && taken.size() > 1) {
+            best = floor.route(from, end, taken.subList(0, taken.size() - 1));
+            BlockPos way = RUNS.containsKey(place) ? floor.wayDown() : null;
+            if (way != null && best.size() > straight.size() + 3) best = straight; // too far round to be of any use
+            else if (way != null) {
+                int out = floor.route(end, way).size();
+                for (int i = 0; i < best.size() - 1; i++) if (floor.route(best.get(i), way).size() < out) {
+                    best = straight;
+                    break;
+                }
+            }
+        }
+        return best.stream().map(place::real).toList();
     }
 
     /** The hallways between it and somewhere, as places to walk to one after the other. Empty where there are none. */
@@ -96,18 +127,19 @@ public final class Maze {
         return false;
     }
 
-    @Nullable
-    private static Callus hunter(Annex.Place place) {
-        for (Callus it : place.level().getEntities(ModEntities.CALLUS.get(), o -> o.isAlive() && place.equals(at(o)))) return it;
-        return null;
+    /** The two of them, the first always first. */
+    private static List<Callus> hunters(Annex.Place place) {
+        List<Callus> all = new ArrayList<>(place.level().getEntities(ModEntities.CALLUS.get(), o -> o.isAlive() && place.equals(at(o))));
+        all.sort(Comparator.comparingInt(Entity::getId));
+        return all;
     }
 
     /** One of the machines runs again, and can be heard to. */
     static void stir(Annex.Place place, BlockPos at) {
         if (!Theme.of(place.floor()).maze()) return;
-        Callus it = hunter(place);
-        if (it == null && place.level().getDifficulty() != Difficulty.PEACEFUL && Residents.send(place, players(place)) instanceof Callus came) it = came;
-        if (it != null) it.stir(Vec3.atBottomCenterOf(at));
+        List<Callus> all = hunters(place);
+        if (place.level().getDifficulty() != Difficulty.PEACEFUL) for (int i = all.size(); i < PAIR; i++) if (Residents.send(place, players(place)) instanceof Callus came) all.add(came);
+        for (Callus it : all) it.stir(Vec3.atBottomCenterOf(at));
         Noise.emit(place.level(), Vec3.atCenterOf(at), 64, null);
         Halcyon.LOGGER.info("MAZE stirred at {}, done {}", at.toShortString(), Integer.bitCount(place.done()));
     }
@@ -126,33 +158,39 @@ public final class Maze {
         }
         Lifts.get(level.getServer()).summon(level.getServer(), place.id(), place.floor());
         if (level.getDifficulty() == Difficulty.PEACEFUL) return;
-        come(place, floor, way, player);
+        come(place, floor, way, player, true);
     }
 
-    /** From somewhere behind them, whether it was there already or not. */
-    private static void come(Annex.Place place, Floor floor, @Nullable BlockPos way, Player player) {
+    /** From two places behind them. Those that were there already are only told once. */
+    private static void come(Annex.Place place, Floor floor, @Nullable BlockPos way, Player player, boolean first) {
         ServerLevel level = place.level();
-        Callus it = hunter(place);
-        Vec3 behind = way == null ? null : behind(place, floor, way, player);
-        if (it == null) {
-            it = ModEntities.CALLUS.get().create(level);
-            if (it == null || behind == null) return; // the floor is still loading. It comes a moment later
-            it.moveTo(behind.x, behind.y, behind.z, level.random.nextFloat() * 360, 0);
-            level.addFreshEntity(it);
-        } else if (behind != null && it.position().distanceToSqr(player.position()) > 12 * 12 && !seen(level, it.position())) it.teleportTo(behind.x, behind.y, behind.z); // not between them and the way out
-        it.rage();
-        Halcyon.LOGGER.info("MAZE the power is on, it is {} blocks away, and the elevator is {}", Math.round(it.position().distanceTo(player.position())), way == null ? "?" : Math.round(Math.sqrt(place.real(way).distSqr(player.blockPosition()))));
+        List<Callus> all = hunters(place);
+        for (int i = 0; i < PAIR; i++) {
+            Callus it = i < all.size() ? all.get(i) : null;
+            if (it != null && !first) continue;
+            Vec3 behind = way == null ? null : behind(place, floor, way, player, it, all);
+            if (it == null) {
+                it = ModEntities.CALLUS.get().create(level);
+                if (it == null || behind == null) return; // the floor is still loading. It comes a moment later
+                it.moveTo(behind.x, behind.y, behind.z, level.random.nextFloat() * 360, 0);
+                level.addFreshEntity(it);
+                all.add(it);
+            } else if (behind != null && it.position().distanceToSqr(player.position()) > 12 * 12 && !seen(level, it.position())) it.teleportTo(behind.x, behind.y, behind.z); // not between them and the way out
+            it.rage();
+            Halcyon.LOGGER.info("MAZE the power is on, number {} is {} blocks away, and the elevator is {}", i + 1, Math.round(it.position().distanceTo(player.position())), way == null ? "?" : Math.round(Math.sqrt(place.real(way).distSqr(player.blockPosition()))));
+        }
     }
 
-    /** Somewhere it can come from that is further from the way out than they are. */
+    /** Somewhere it can come from that is further from the way out than they are, and not where another one is. */
     @Nullable
-    private static Vec3 behind(Annex.Place place, Floor floor, BlockPos way, Player player) {
+    private static Vec3 behind(Annex.Place place, Floor floor, BlockPos way, Player player, @Nullable Callus who, List<Callus> there) {
         BlockPos from = place.plan(player.blockPosition());
         int out = floor.route(from, way).size();
         List<BlockPos> all = new ArrayList<>(floor.crossings());
         all.removeIf(at -> {
             double d = Math.sqrt(at.distSqr(from));
-            return d < 18 || d > 70 || !place.level().isPositionEntityTicking(place.real(at)) || seen(place.level(), Vec3.atBottomCenterOf(place.real(at)));
+            return d < 18 || d > 70 || !place.level().isPositionEntityTicking(place.real(at)) || seen(place.level(), Vec3.atBottomCenterOf(place.real(at)))
+                    || there.stream().anyMatch(o -> o != who && o.position().distanceToSqr(Vec3.atBottomCenterOf(place.real(at))) < 14 * 14);
         });
         BlockPos best = all.stream().min(Comparator.comparingDouble(at -> {
             int to = floor.route(at, from).size(), past = floor.route(at, way).size();
@@ -179,10 +217,12 @@ public final class Maze {
         return place != null && players(place).stream().anyMatch(p -> !aboard.contains(p));
     }
 
-    @Nullable
-    public static Callus hunter(ServerLevel level, BlockPos car) {
+    /** Those on the floor of that lift, the nearest to it first. */
+    public static List<Callus> hunters(ServerLevel level, BlockPos car) {
         Annex.Place place = Annex.place(level, car);
-        return place == null ? null : hunter(place);
+        List<Callus> all = place == null ? List.of() : hunters(place);
+        if (all.size() > 1) all.sort(Comparator.comparingDouble(it -> it.distanceToSqr(Vec3.atCenterOf(car))));
+        return all;
     }
 
     /** A way for it to the doors of the lift that nobody in the lift sees it take: just outside the room before it. */
@@ -209,7 +249,7 @@ public final class Maze {
             }
             if (now % 40 == 0) Lifts.get(server).summon(server, place.id(), place.floor());
             List<ServerPlayer> here = players(place);
-            if (now % 20 == 0 && !here.isEmpty() && place.level().getDifficulty() != Difficulty.PEACEFUL && hunter(place) == null) come(place, floor, way, here.getFirst());
+            if (now % 20 == 0 && !here.isEmpty() && place.level().getDifficulty() != Difficulty.PEACEFUL && hunters(place).size() < PAIR) come(place, floor, way, here.getFirst(), false);
             Set<BlockPos> done = new HashSet<>();
             for (ServerPlayer player : here) {
                 if (now % 10 == 0 || !run.ways.containsKey(player.getUUID())) run.ways.put(player.getUUID(), floor.horns(place.plan(player.blockPosition()), way));
@@ -236,11 +276,10 @@ public final class Maze {
     /** For commands: where it is, and what it is doing. */
     public static int report(ServerPlayer player) {
         Annex.Place place = at(player);
-        Callus it = place == null ? null : hunter(place);
         if (place == null) return 0;
         BlockPos way = place.plan().floors.get(place.floor()).wayDown();
-        Halcyon.LOGGER.info("MAZE done {} fuses {} of {} raging {} hunter {} way out {} route {}", Integer.bitCount(place.done()), place.have(), place.needed(), RUNS.containsKey(place),
-                it == null ? "none" : it.state() + " " + it.blockPosition().toShortString() + " " + Math.round(it.distanceTo(player)) + " away", way == null ? "-" : place.real(way).toShortString(), way == null ? 0 : route(player, place.real(way)).size());
+        Halcyon.LOGGER.info("MAZE done {} fuses {} of {} raging {} hunters {} way out {} route {}", Integer.bitCount(place.done()), place.have(), place.needed(), RUNS.containsKey(place),
+                hunters(place).stream().map(it -> it.state() + " " + it.blockPosition().toShortString() + " " + Math.round(it.distanceTo(player)) + " away").toList(), way == null ? "-" : place.real(way).toShortString(), way == null ? 0 : route(player, place.real(way)).size());
         for (int i = 0; i < place.plan().things.jobs.size(); i++) if (place.plan().things.jobs.get(i).floor() == place.floor()) Halcyon.LOGGER.info("MAZE task {} is {}", i, place.plan().things.jobs.get(i).kind());
         return 1;
     }
