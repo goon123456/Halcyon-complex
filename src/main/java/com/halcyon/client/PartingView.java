@@ -555,6 +555,8 @@ public final class PartingView {
     /** An arm or a leg of somebody from one place to another. short: how much of it, 0 for as long as it has to be. */
     private static void limb(AbstractClientPlayer who, boolean right, boolean leg, Vector3f end, Vector3f from, Vector3f front, float size, float stretch, PoseStack stack, MultiBufferSource buffers, int light) {
         PlayerSkin skin = who.getSkin();
+        Armor armor = Armor.of(who);
+        String name = (leg ? "leg" : "arm") + (right ? "_r" : "_l");
         PlayerModel<?> model = ((PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap().get(skin.model())).getModel();
         ModelPart[] parts = leg ? new ModelPart[] {right ? model.rightLeg : model.leftLeg, right ? model.rightPants : model.leftPants} : new ModelPart[] {right ? model.rightArm : model.leftArm, right ? model.rightSleeve : model.leftSleeve};
         PlayerModelPart over = leg ? right ? PlayerModelPart.RIGHT_PANTS_LEG : PlayerModelPart.LEFT_PANTS_LEG : right ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE;
@@ -575,7 +577,7 @@ public final class PartingView {
         stack.translate(right ? middle : -middle, leg ? -12 / 16f : -10 / 16f, 0);
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(skin.texture()));
         for (ModelPart part : parts) {
-            if (part == parts[1] && !who.isModelPartShown(over)) continue;
+            if (part == parts[1] && (!who.isModelPartShown(over) || armor.bare.contains(name))) continue;
             boolean was = part.visible;
             PartPose before = part.storePose();
             float sx = part.xScale, sy = part.yScale, sz = part.zScale;
@@ -589,6 +591,7 @@ public final class PartingView {
             part.zScale = sz;
             part.visible = was;
         }
+        armor.limb(name, 0, stack.last(), null, buffers, light);
         stack.popPose();
     }
 
@@ -602,7 +605,7 @@ public final class PartingView {
         boolean right = Arms.side(owner) == HumanoidArm.RIGHT;
         float hangs = ramp(t, Parting.CUT + 1, Parting.CUT + 14), swing = 0.16f * (1 - ramp(t, Parting.CUT + 10, Parting.CUT + 34)) * Mth.sin((t - Parting.CUT) * 0.42f);
         Vector3f end = new Vector3f(-0.85f * way * hangs, (-0.12f + swing) * hangs, Mth.lerp(hangs, 0.72f, 0.30f)).normalize();
-        EndingRenderer.wear(owner.getSkin(), right ? "arm_r" : "arm_l", new Vector3f(end).mul(0.56f).add(hand).sub(0, 0.02f, 0), new Quaternionf().rotationTo(new Vector3f(0, 1, 0), end), 0.86f, stack.last(), buffers, light);
+        EndingRenderer.wear(owner.getSkin(), Armor.of(owner), right ? "arm_r" : "arm_l", new Vector3f(end).mul(0.56f).add(hand).sub(0, 0.02f, 0), new Quaternionf().rotationTo(new Vector3f(0, 1, 0), end), 0.86f, stack.last(), buffers, light);
     }
 
     // ------------------------------------------------------------------ the arms of something else
@@ -708,7 +711,7 @@ public final class PartingView {
                 EndingRenderer.scrap(from, new Quaternionf().rotationTo(new Vector3f(0, 1, 0), new Vector3f(from).sub(to).normalize()), 0.16f, stack.last(), buffers, light);
             } else if (s.owner().isPresent()) {
                 Vector3f end = new Vector3f(0, 0.95f * (1 - flat) + 0.05f * Math.abs(jerk), 1).normalize(); // from the hand to where it came off
-                EndingRenderer.wear(ArmRenderer.skin(s.owner().get()), s.right() ? "arm_r" : "arm_l", new Vector3f(end).mul(0.32f).add(0, 0.12f, 0), new Quaternionf().rotationTo(new Vector3f(0, 1, 0), end).rotateY(0.5f), 0.86f, stack.last(), buffers, light);
+                EndingRenderer.wear(ArmRenderer.skin(s.owner().get()), Armor.kept(s, s.owner().get()), s.right() ? "arm_r" : "arm_l", new Vector3f(end).mul(0.32f).add(0, 0.12f, 0), new Quaternionf().rotationTo(new Vector3f(0, 1, 0), end).rotateY(0.5f), 0.86f, stack.last(), buffers, light);
             }
             stack.popPose();
             super.render(s, yaw, partial, stack, buffers, light);

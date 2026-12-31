@@ -35,6 +35,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
  */
 public class Outgrowth extends Butcher {
     private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(Outgrowth.class, EntityDataSerializers.OPTIONAL_UUID);
+    /** What they had on, see Worn. It takes that along with what it is on. */
+    private static final EntityDataAccessor<CompoundTag> WORN = SynchedEntityData.defineId(Outgrowth.class, EntityDataSerializers.COMPOUND_TAG);
     /** How long it leaves someone alone who has just come back, so that dying beside it is not dying again and again. */
     private static final int MERCY = 1200;
     /** Who has come back lately, and when that ends. */
@@ -57,12 +59,18 @@ public class Outgrowth extends Butcher {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(OWNER, Optional.empty());
+        builder.define(WORN, new CompoundTag());
     }
 
     /** Whose head it has. */
     @Nullable
     public UUID owner() {
         return entityData.get(OWNER).orElse(null);
+    }
+
+    /** What the pieces of them that it wears have on. Only to look at. */
+    public CompoundTag worn() {
+        return entityData.get(WORN);
     }
 
     /** Before the player it is in dies of it. */
@@ -78,6 +86,7 @@ public class Outgrowth extends Butcher {
     /** After. */
     public void comeOut(ServerPlayer who) {
         birth = Ending.begin(Ending.Kind.BIRTH, this, who);
+        if (birth != null) entityData.set(WORN, birth.worn());
     }
 
     /** Still in there, as far as anybody can tell. */
@@ -183,11 +192,13 @@ public class Outgrowth extends Butcher {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (owner() != null) tag.putUUID("Owner", owner());
+        tag.put("Worn", worn());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.hasUUID("Owner")) entityData.set(OWNER, Optional.of(tag.getUUID("Owner")));
+        entityData.set(WORN, tag.getCompound("Worn"));
     }
 }

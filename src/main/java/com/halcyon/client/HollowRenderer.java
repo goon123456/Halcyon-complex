@@ -67,7 +67,7 @@ public class HollowRenderer extends EntityRenderer<Hollow> {
         if (h.victim() instanceof AbstractClientPlayer p && p.isAlive()) {
             float cut = h.cut(partial) < 0.05f ? 0 : h.cut(partial);
             wearer(h, p, on, time, partial, own);
-            EndingRenderer.patient(p.getSkin(), body, (x, y, z) -> Sheet.order(x, y) < on - 0.02f && (z > -0.05f || Math.abs(x) > 0.15f || y + LastMoments.WAIST < 1.86f - cut) ? 1 : 0, stack.last(), buffers, light, own, (rest, v) -> {});
+            EndingRenderer.patient(p.getSkin(), Armor.of(p), body, (x, y, z) -> Sheet.order(x, y) < on - 0.02f && (z > -0.05f || Math.abs(x) > 0.15f || y + LastMoments.WAIST < 1.86f - cut) ? 1 : 0, stack.last(), buffers, light, own, (rest, v) -> {});
         } else if (h.state() == State.FULL) {
             pose(body, scene == null ? 999 : seen);
             stride(h, partial, scene == null ? 1 : LastMoments.ramp(seen, Ending.WALKS, Ending.WALKS + 8));
@@ -205,13 +205,22 @@ public class HollowRenderer extends EntityRenderer<Hollow> {
     /** What is left of them, on its way out at the back. */
     private static final Sheet LEFT = new Sheet();
 
-    static void left(Ending ending, float t, Hide hide, float[] v) {
-        LEFT.on = Sheet.ALL * (1 - LastMoments.ramp(t, Ending.SLIPS, Ending.SLIPPED));
+    private static float in(float t) {
+        return Sheet.ALL * (1 - LastMoments.ramp(t, Ending.SLIPS, Ending.SLIPPED));
+    }
+
+    /** Whether that place on them is still in there. */
+    static boolean within(float t, float x, float y) {
+        return Sheet.order(x, y) < in(t);
+    }
+
+    static void left(Ending ending, float t, Hide hide, float[] rest, float[] v) {
+        LEFT.on = in(t);
         LEFT.inner = true;
         LEFT.time = t < Ending.SLIPPED ? t : 0;
         if (ending.tickCount % 10 == 0 || LEFT.room > 8) LEFT.room = Hollow.room(ending, ending.getYRot());
-        LEFT.arms = hide.arms;
-        LEFT.lay(hide.rest, v);
+        LEFT.arms = rest == hide.rest ? hide.arms : null; // what they had on goes by how far out it is
+        LEFT.lay(rest, v);
     }
 
     @Override

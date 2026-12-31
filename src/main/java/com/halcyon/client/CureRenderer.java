@@ -559,10 +559,11 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
                 PartPose before = part.storePose();
                 part.loadPose(PartPose.ZERO);
                 part.visible = true;
-                if (part == arm || player.isModelPartShown(rightArm ? net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE : net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE)) part.render(poses, out, light, OverlayTexture.NO_OVERLAY);
+                if (part == arm || !Sleeves.over(player) && player.isModelPartShown(rightArm ? net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE : net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE)) part.render(poses, out, light, OverlayTexture.NO_OVERLAY);
                 part.loadPose(before);
                 part.visible = was;
             }
+            if (veins >= 0) Sleeves.draw(poses, buffers, player, rightArm, light);
             if (Math.abs(veins) > 0.01f) { // below nothing it is on the skin
                 boolean was = sleeve.visible;
                 PartPose before = sleeve.storePose();

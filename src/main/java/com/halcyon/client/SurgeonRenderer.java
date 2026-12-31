@@ -36,6 +36,7 @@ public class SurgeonRenderer extends ButcherRenderer<Surgeon> {
         stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, s.yBodyRotO, s.yBodyRot)));
         if (s.getFirstPassenger() instanceof AbstractClientPlayer p && p.isAlive() && (now == State.DRAG || now == State.OPERATE)) victim(s, p, partial, stack, buffers, light);
         if (s.carrying() && s.victim() != null) arm(s, now, stack, buffers, light);
+        if (!s.carrying()) Armor.forget(s);
         stack.popPose();
     }
 
@@ -46,7 +47,7 @@ public class SurgeonRenderer extends ButcherRenderer<Surgeon> {
         Quaternionf turn = new Quaternionf(pose.globalRotation[hand]).rotateZ(1.45f).rotateX(0.25f);
         Vector3f at = new Vector3f(0.02f, -0.07f, 0.03f).rotate(pose.globalRotation[hand]).add(pose.globalPosition[hand]);
         at.add(new Vector3f(0, 0.50f, 0).rotate(turn)); // it is held near the wrist, and what is drawn hangs from the shoulder
-        EndingRenderer.wear(ArmRenderer.skin(s.victim()), s.rightArm() ? "arm_r" : "arm_l", at, turn, 1, stack.last(), buffers, light);
+        EndingRenderer.wear(ArmRenderer.skin(s.victim()), Armor.kept(s, s.victim()), s.rightArm() ? "arm_r" : "arm_l", at, turn, 1, stack.last(), buffers, light);
     }
 
     private void victim(Surgeon s, AbstractClientPlayer p, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
@@ -59,7 +60,7 @@ public class SurgeonRenderer extends ButcherRenderer<Surgeon> {
         body.solve();
         EndingRenderer.missing = Arms.lost(p) || off ? right ? "arm_r" : "arm_l" : null;
         float wet = s.state() == State.OPERATE ? LastMoments.ramp(t, Surgeon.BEGIN, Surgeon.OFF + 30) * 0.55f : 0.1f;
-        EndingRenderer.held(p.getSkin(), body, wet, stack.last(), buffers, light, own, v -> {});
+        EndingRenderer.held(p.getSkin(), Armor.of(p), body, wet, stack.last(), buffers, light, own, v -> {});
         if (EndingRenderer.missing != null) stump(right, stack, buffers, light);
         if (s.state() == State.OPERATE && t > Surgeon.LAY) straps(s, right ? -1 : 1, age, stack.last(), buffers.getBuffer(STRAP), light);
         EndingRenderer.missing = null;

@@ -101,13 +101,15 @@ final class Hide {
     float pressed;
 
     void skin(HoundPose pose, HoundMesh skeleton) {
-        Vector3f p = new Vector3f(), q = new Vector3f(), n = new Vector3f(), m = new Vector3f();
+        Vector3f p = new Vector3f(), q = new Vector3f(), n = new Vector3f(), m = new Vector3f(), at = new Vector3f(), normal = new Vector3f();
         for (int i = 0; i < boneA.length; i++) {
             int r = i * 8, s = i * 6;
             float t = towardsB[i];
-            move(pose, skeleton, t < 1 ? boneA[i] : boneB[i], r, p, n);
+            at.set(rest[r], rest[r + 1], rest[r + 2]);
+            normal.set(rest[r + 3], rest[r + 4], rest[r + 5]);
+            move(pose, skeleton, t < 1 ? boneA[i] : boneB[i], pressed, at, normal, p, n);
             if (t > 0 && t < 1) {
-                move(pose, skeleton, boneB[i], r, q, m);
+                move(pose, skeleton, boneB[i], pressed, at, normal, q, m);
                 p.lerp(q, t);
                 n.lerp(m, t).normalize();
             }
@@ -120,11 +122,12 @@ final class Hide {
         }
     }
 
-    private void move(HoundPose pose, HoundMesh skeleton, int bone, int r, Vector3f p, Vector3f n) {
+    /** One point of a body, and its normal, to where that bone takes them. */
+    static void move(HoundPose pose, HoundMesh skeleton, int bone, float pressed, Vector3f at, Vector3f normal, Vector3f p, Vector3f n) {
         Quaternionf turn = pose.globalRotation[bone];
-        float y = rest[r + 1], in = pressed > 0 && bone < 2 ? pressed * Mth.clamp((y + 0.22f) * 7, 0, 1) : 0;
-        p.set(rest[r] * (1 - in * (0.33f + 0.09f * Mth.cos(y * 23))), y, rest[r + 2] * (1 - in * (0.20f + 0.10f * Mth.cos(y * 23)))).sub(skeleton.rest[bone]).rotate(turn).add(pose.globalPosition[bone]);
-        n.set(rest[r + 3], rest[r + 4], rest[r + 5]).rotate(turn);
+        float y = at.y, in = pressed > 0 && bone < 2 ? pressed * Mth.clamp((y + 0.22f) * 7, 0, 1) : 0;
+        p.set(at.x * (1 - in * (0.33f + 0.09f * Mth.cos(y * 23))), y, at.z * (1 - in * (0.20f + 0.10f * Mth.cos(y * 23)))).sub(skeleton.rest[bone]).rotate(turn).add(pose.globalPosition[bone]);
+        n.set(normal).rotate(turn);
     }
 
     /** colour and mark are asked for each vertex by its rest position. */

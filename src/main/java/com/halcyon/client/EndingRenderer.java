@@ -84,19 +84,20 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         HoundPose pose = scene.pose(partial);
         PlayerSkin skin = skin(ending);
         Hide hide = hide(skin);
+        Armor armor = Armor.dead(ending, ending.owner(), ending.worn());
         boolean pack = pack(), melting = scene.kind == Kind.MELT || scene.kind == Kind.DROWNED, headless = LastMoments.ownEyes(scene, t);
 
         String without = WITHOUT.computeIfAbsent(ending, e -> ending.level().getPlayerByUUID(ending.owner()) instanceof net.minecraft.world.entity.player.Player p && com.halcyon.limb.Arms.lost(p) ? com.halcyon.limb.Arms.side(p) == net.minecraft.world.entity.HumanoidArm.LEFT ? "arm_l" : "arm_r" : "");
         missing = without.isEmpty() ? null : without;
         try {
-            draw(ending, scene, t, pose, skin, hide, pack, melting, headless, partial, stack, buffers, light);
+            draw(ending, scene, t, pose, skin, hide, armor, pack, melting, headless, partial, stack, buffers, light);
         } finally {
             missing = null;
         }
         super.render(ending, yaw, partial, stack, buffers, light);
     }
 
-    private void draw(Ending ending, LastMoments.Scene scene, float t, HoundPose pose, PlayerSkin skin, Hide hide, boolean pack, boolean melting, boolean headless, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
+    private void draw(Ending ending, LastMoments.Scene scene, float t, HoundPose pose, PlayerSkin skin, Hide hide, Armor armor, boolean pack, boolean melting, boolean headless, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(-ending.getYRot()));
         PoseStack.Pose at = stack.last();
@@ -108,6 +109,10 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                 VertexConsumer out = buffers.getBuffer(pack ? BONES_PACK : BONES);
                 String[] of = {"torso", "torso", "head", "head", "arm_l", "arm_l", "leg_l", "leg_l", "arm_r", "arm_r", "leg_r", "leg_r"};
                 for (int i = 0; i < of.length; i += 2) if (scene.up(i, t)) bones.draw(of[i], out, light);
+                armor.draw(pose, 0, null, false, at, buffers, light, part -> { // it did not agree with it
+                    for (int i = 0; i < of.length; i += 2) if (of[i].equals(part)) return !scene.up(i, t);
+                    return true;
+                }, false, null);
                 if (scene.how() == Digestion.TEETH) Digestion.leavings(t, scene.lips(partial), at, buffers, light);
             }
             stack.popPose();
@@ -118,7 +123,21 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             return;
         }
         if (scene.kind == Kind.EMPTIED) { // in there until it comes out, and then there is nothing in it
-            if (t > Ending.SLIPS) hide(hide, skin, pose, scene.look(t, false), at, buffers, light, false, v -> HollowRenderer.left(ending, t, hide, v));
+            if (t > Ending.SLIPS) {
+                Hide.Look look = scene.look(t, false);
+                hide(hide, armor.off(), skin, pose, look, at, buffers, light, false, (rest, v, n) -> HollowRenderer.left(ending, t, hide, rest, v));
+                armor.draw(pose, 0, new Hide.Look() { // it is thicker than skin, so only as much of it as is out
+                    @Override
+                    public int color(float x, float y, float z) {
+                        return HollowRenderer.within(t, x, y) ? 0xFF000000 : 0;
+                    }
+
+                    @Override
+                    public int mark(float x, float y, float z) {
+                        return look.mark(x, y, z);
+                    }
+                }, true, at, buffers, light, part -> gone(part, false), false, (rest, v, n) -> HollowRenderer.left(ending, t, hide, rest, v));
+            }
             stack.popPose();
             return;
         }
@@ -142,21 +161,22 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         if (flaying ? t < (scene.kind == Kind.WORN ? Ending.DRESSES + 6 : scene.kind.length) : !melting || scene.eaten(t) < Ending.SKIN + 90) {
             robbed = birth && t >= Ending.TAKE;
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
-            hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
-                if (melting) scene.run(hide.rest, v, t, false);
-                if (flaying) scene.peel(hide.rest, v, t);
+            hide(hide, melting ? armor.off() : armor, skin, pose, scene.look(t, false), at, buffers, light, headless, (rest, v, n) -> {
+                if (melting) scene.run(rest, v, t, false);
+                if (flaying) scene.peel(rest, v, t);
                 if (piped) scene.narrow(v, t);
-                if (bearing) scene.swell(hide.rest, v, t);
-                if (smashed) scene.smash(hide.rest, v, t, true, partial);
+                if (bearing) scene.swell(rest, v, t);
+                if (smashed) scene.smash(rest, v, t, n, partial);
             });
         }
+        if (melting) armor.draw(pose, 0, scene.look(t, false), false, at, buffers, light, part -> gone(part, headless), headless, null); // nothing it can do to that
         if (melting && scene.eaten(t) > Ending.SKIN && scene.eaten(t) < Ending.FLESH + 82 || flaying && t > Ending.SLIT || faceless || bearing && t > burst - 4)
             flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> {
                 if (melting) scene.run(flayed.made(), v, t, true);
                 if (bearing) scene.swell(flayed.made(), v, t);
             });
         if (smashed) {
-            flesh(broken, pose, scene.look(t, true), at, buffers, light, headless, v -> scene.smash(broken.made(), v, t, false, partial));
+            flesh(broken, pose, scene.look(t, true), at, buffers, light, headless, v -> scene.smash(broken.made(), v, t, 1, partial));
             VertexConsumer out = buffers.getBuffer(pack ? FLAYED_PACK : FLAYED);
             float[] made = broken.made();
             for (String part : Hide.PARTS) {
@@ -213,16 +233,18 @@ public class EndingRenderer extends EntityRenderer<Ending> {
         return HIDES[slim];
     }
 
-    private static void hide(Hide hide, PlayerSkin skin, HoundPose pose, Hide.Look look, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
+    private static void hide(Hide hide, Armor armor, PlayerSkin skin, HoundPose pose, Hide.Look look, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Armor.Run run) {
         boolean pack = pack();
+        Hide.Look below = look;
         hide.skin(pose, bones);
         if (pack) look = plain(look);
-        run.accept(hide.skinned);
+        run.move(hide.rest, hide.skinned, 6);
         SeeperRenderer.place(hide.skinned, at.pose(), at.normal());
         VertexConsumer out = pack ? cut(buffers.getBuffer(PACK.apply(skin.texture()))) : buffers.getBuffer(HIDE.apply(skin.texture()));
         for (var layer : List.of(hide.under, hide.over)) for (String part : Hide.PARTS)
-            if (!gone(part, headless)) hide.draw(layer.get(part), out, light, look);
+            if (!gone(part, headless) && !(armor.enclosed && part.equals("head")) && !(layer == hide.over && armor.bare.contains(part))) hide.draw(layer.get(part), out, light, look);
         if (out instanceof Cut c) c.flush();
+        armor.draw(pose, hide.pressed, below, true, at, buffers, light, part -> gone(part, headless), headless, run);
     }
 
     private static void flesh(HoundPose pose, Hide.Look look, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
@@ -251,6 +273,11 @@ public class EndingRenderer extends EntityRenderer<Ending> {
 
     /** One part of somebody, torn off and somewhere else. For what the Outgrowth wears. */
     static void wear(PlayerSkin skin, String part, Vector3f at, Quaternionf turn, float size, PoseStack.Pose view, MultiBufferSource buffers, int light) {
+        wear(skin, Armor.NONE, part, at, turn, size, view, buffers, light);
+    }
+
+    /** The same, with what they had on it. */
+    static void wear(PlayerSkin skin, Armor armor, String part, Vector3f at, Quaternionf turn, float size, PoseStack.Pose view, MultiBufferSource buffers, int light) {
         boolean pack = pack(), back = part.equals("torso"), head = part.equals("head");
         Hide hide = hide(skin);
         Matrix4f m = new Matrix4f(view.pose()).translate(at.x, at.y, at.z).rotate(turn).scale(size).translate(pivot(part, skin).negate());
@@ -275,6 +302,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
                     return (int) (255 * Mth.clamp(wet, 0.15f, 1)) | (int) (255 * 0.22f) << 16;
                 }
             };
+            Hide.Look below = look;
             if (pack) look = plain(look);
             if (flesh) {
                 move(flayed.made(), flayed.skinned(), m, n);
@@ -284,9 +312,12 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             } else {
                 move(hide.rest, hide.skinned, m, n);
                 VertexConsumer out = pack ? cut(buffers.getBuffer(PACK.apply(skin.texture()))) : buffers.getBuffer(HIDE.apply(skin.texture()));
-                hide.draw(hide.under.get(part), out, light, look);
-                hide.draw(hide.over.get(part), out, light, look);
+                if (!(armor.enclosed && head)) {
+                    hide.draw(hide.under.get(part), out, light, look);
+                    if (!armor.bare.contains(part)) hide.draw(hide.over.get(part), out, light, look);
+                }
                 if (out instanceof Cut c) c.flush();
+                armor.part(part, 0, m, n, below, buffers, light);
             }
         }
     }
@@ -321,33 +352,35 @@ public class EndingRenderer extends EntityRenderer<Ending> {
     }
 
     /** Whoever is dead and still in there. */
-    static void digested(LastMoments.Scene scene, Digestion how, float t, PlayerSkin skin, HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless) {
+    static void digested(LastMoments.Scene scene, Digestion how, float t, PlayerSkin skin, Armor armor, HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless) {
         Hide hide = hide(skin);
         hide.pressed = how == Digestion.SNAKE ? Digestion.pressed(t) : 0;
         boolean runs = how != Digestion.TEETH;
-        if (how.skin(t)) hide(hide, skin, pose, scene.look(t, false), at, buffers, light, headless, v -> {
-            if (runs) scene.run(hide.rest, v, t, false);
+        if (how.skin(t)) hide(hide, armor.off(), skin, pose, scene.look(t, false), at, buffers, light, headless, (rest, v, n) -> {
+            if (runs) scene.run(rest, v, t, false);
         });
         if (how.raw(t)) flesh(pose, scene.look(t, true), at, buffers, light, headless, v -> {
             if (runs) scene.run(flayed.made(), v, t, true);
         });
         if (how.bare(t)) bones(pose, at, buffers, light, headless);
+        armor.draw(pose, hide.pressed, null, false, at, buffers, light, part -> gone(part, headless), headless, null);
         hide.pressed = 0;
     }
 
     /** Whoever is not dead yet, seen by themselves. */
-    static void alive(Digestion how, float t, float hurt, PlayerSkin skin, HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light) {
+    static void alive(Digestion how, float t, float hurt, PlayerSkin skin, Armor armor, HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light) {
         Hide hide = hide(skin);
         hide.pressed = 0;
         if (hurt > 0.05f) flesh(pose, how.look(t, false, hurt, true), at, buffers, light, true, v -> {});
-        hide(hide, skin, pose, how.look(t, false, hurt, false), at, buffers, light, true, v -> {});
+        hide(hide, armor.off(), skin, pose, how.look(t, false, hurt, false), at, buffers, light, true, (rest, v, n) -> {});
+        armor.draw(pose, 0, null, false, at, buffers, light, part -> gone(part, true), true, null);
     }
 
     /** Whoever a Lodger has, alive. wet: how much of the blood on them is to be seen, from the feet up. */
-    static void held(PlayerSkin skin, HoundPose pose, float wet, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
+    static void held(PlayerSkin skin, Armor armor, HoundPose pose, float wet, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, Consumer<float[]> run) {
         Hide hide = hide(skin);
         hide.pressed = 0;
-        hide(hide, skin, pose, new Hide.Look() {
+        hide(hide, armor, skin, pose, new Hide.Look() {
             @Override
             public int color(float x, float y, float z) {
                 return (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
@@ -357,14 +390,14 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             public int mark(float x, float y, float z) {
                 return Math.abs(x) > 0.2355f && y > -0.24f ? 0 : (int) (255 * Mth.clamp(wet * 1.3f - 0.4f - y * 1.4f + 0.12f * Mth.sin(x * 40 + z * 31), 0, 1));
             }
-        }, at, buffers, light, headless, run);
+        }, at, buffers, light, headless, (rest, v, n) -> run.accept(v));
     }
 
-    /** Whoever is on a table, in nothing but their own skin. hole: how much of it is gone at a place. Chest draws what is in there. */
-    static void patient(PlayerSkin skin, HoundPose pose, Hole hole, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, java.util.function.BiConsumer<float[], float[]> run) {
+    /** Whoever is on a table, or lies where they fell. hole: how much of it is gone at a place. Chest draws what is in there. */
+    static void patient(PlayerSkin skin, Armor armor, HoundPose pose, Hole hole, PoseStack.Pose at, MultiBufferSource buffers, int light, boolean headless, java.util.function.BiConsumer<float[], float[]> run) {
         Hide hide = hide(skin);
         hide.pressed = 0;
-        hide(hide, skin, pose, new Hide.Look() {
+        hide(hide, armor, skin, pose, new Hide.Look() {
             @Override
             public int color(float x, float y, float z) {
                 return (int) (255 * Mth.clamp(hole.gone(x, y, z), 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
@@ -374,7 +407,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             public int mark(float x, float y, float z) {
                 return 0;
             }
-        }, at, buffers, light, headless, v -> run.accept(hide.rest, v));
+        }, at, buffers, light, headless, (rest, v, n) -> run.accept(rest, v));
     }
 
     interface Hole {

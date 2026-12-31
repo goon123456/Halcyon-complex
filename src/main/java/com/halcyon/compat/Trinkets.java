@@ -2,6 +2,8 @@ package com.halcyon.compat;
 
 import java.util.List;
 import java.util.stream.IntStream;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.CuriosApi;
@@ -17,6 +19,16 @@ public final class Trinkets {
             kind.getStacks().setStackInSlot(0, stack);
             return true;
         }).orElse(false);
+    }
+
+    /** All of them, to be put on somebody else with load. */
+    @Nullable
+    public static Tag save(Player player) {
+        return CuriosApi.getCuriosInventory(player).map(all -> all.writeTag().copy()).orElse(null);
+    }
+
+    public static void load(Player player, Tag saved) {
+        CuriosApi.getCuriosInventory(player).ifPresent(all -> all.readTag(saved));
     }
 
     /** Everything worn in them. */
