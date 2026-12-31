@@ -74,6 +74,9 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.COCOON.get(), BoundRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SURGERY.get(), BoundRenderer::new));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) SurgeryView::reload));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.BROOD_MOTHER.get(), BroodMotherRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.CRAWLER.get(), CrawlerRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.BROOD_HOST.get(), HostRenderer::new));
         modBus.addListener(Lump::onLayers);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
@@ -205,6 +208,8 @@ public class HalcyonClient {
                     shader -> EndingRenderer.meltShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("ice"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> FrostRenderer.iceShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("membrane"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> Membrane.shader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("acid"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> Gut.acidShader = shader);
         } catch (IOException e) {

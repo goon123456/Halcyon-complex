@@ -1,0 +1,39 @@
+# With the Corpse mod (needs -Pcorpse): somebody who dies of a crawler is still the one body, with their things in it, and one that has been opened already is not used again.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+difficulty hard
+hud off
+play off
+give @s diamond 7
+damage @s 15
+summon halcyon:crawler ~ ~ ~5
+until ENDING 1500
+until ENDING60 260
+log
+shot cb_scene
+until ENDING190 260
+log
+until ENDING999 80
+respawn
+wait 30
+gamemode creative
+log
+execute at @e[type=corpse:corpse,limit=1] anchored eyes run tp @s ~1.7 ~ ~0.6 facing entity @e[type=corpse:corpse,limit=1] feet
+wait 30
+shot cb_body
+log
+use 4
+wait 20
+log
+shot cb_open
+quit

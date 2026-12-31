@@ -1,0 +1,73 @@
+# Bullets: the belly until it bursts, the rest of her, then a prisoner before anything can come out of them, and a crawler.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+attribute @s minecraft:generic.max_health base set 400
+effect give @s instant_health 1 12
+effect give @s resistance 1000 3 true
+play right
+hud off
+hunt brood_mother
+summon halcyon:brood_mother ~ ~ ~9 {Rotation:[180f,0f]}
+gun tacz:ak47
+fire BELLY 40
+log
+gun tacz:ak47
+fire BELLY 40
+log
+shot bg_burst
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+shot bg_dying
+gun tacz:ak47
+fire CHEST 40
+wait 40
+log
+shot bg_dead
+kill @e[type=halcyon:brood_mother]
+wait 40
+kill @e[type=halcyon:crawler]
+wait 200
+log
+hunt brood_host
+summon halcyon:brood_host ~ ~ ~6 {Rotation:[180f,0f]}
+wait 10
+gun tacz:ak47
+fire CHEST 30
+wait 10
+log
+shot bg_prisoner
+hunt crawler
+summon halcyon:crawler ~ ~ ~8
+wait 5
+gun tacz:ak47
+fire CHEST 20
+log
+wait 60
+log
+quit

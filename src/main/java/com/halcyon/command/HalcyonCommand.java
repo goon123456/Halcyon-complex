@@ -89,6 +89,10 @@ public final class HalcyonCommand {
                         })))
                 .then(Commands.literal("turn").executes(c -> turn(c.getSource(), List.of(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("players", EntityArgument.players()).executes(c -> turn(c.getSource(), EntityArgument.getPlayers(c, "players")))))
+                .then(Commands.literal("nest").executes(c -> { // the Brood Mother and her prisoners, round whoever asks
+                    var p = c.getSource().getPlayerOrException();
+                    return com.halcyon.entity.BroodMother.nest(c.getSource().getLevel(), p.blockPosition(), p.getYRot()) == null ? 0 : 1;
+                }))
                 .then(fits())
                 .then(Commands.literal("eggs").then(Commands.argument("seconds", IntegerArgumentType.integer(0, 300)).executes(c -> { // lays them, or takes them out again
                     int seconds = IntegerArgumentType.getInteger(c, "seconds");
