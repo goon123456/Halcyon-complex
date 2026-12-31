@@ -388,6 +388,11 @@ final class DevShots {
                     aimTicks = Integer.parseInt(w[1].split(" ")[1]);
                     return;
                 }
+                case "shoot" -> com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(mc.player).shoot(); // one shot at whatever is in front
+                case "flesh" -> { // flesh [on|off|plain]: how much there is, or not drawn, or as with a shader pack
+                    if (w.length > 1) FleshRenderer.forced = w[1];
+                    Halcyon.LOGGER.info("CHECK flesh {}", FleshRenderer.state());
+                }
                 case "hunt" -> hunted = w[1].equals("any") ? null : w[1]; // hunt crawler: aim only at those
                 case "play" -> play = w[1];
                 case "solve" -> {

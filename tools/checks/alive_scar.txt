@@ -1,0 +1,63 @@
+# What else opens a healed hallway: bullets, and a creature that wants to get at somebody. Then what the walls cost, and how they look with a shader pack.
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+halcyon annex go halls 24
+wait 120
+halcyon annex power
+halcyon annex power
+wait 60
+fps with
+flesh off
+wait 60
+fps without
+flesh plain
+wait 40
+shot as_1_plain
+flesh on
+halcyon annex heal 60
+gun tacz:ak47
+wait 85
+execute as @e[type=halcyon:scar,limit=1,sort=nearest] at @s run tp @p ~5 ~ ~ 90 -2
+wait 10
+shoot
+wait 7
+shoot
+wait 7
+shoot
+wait 7
+shoot
+wait 7
+shot as_2_shot
+shoot
+wait 7
+shoot
+wait 7
+shoot
+wait 7
+shoot
+wait 7
+shoot
+wait 7
+shoot
+wait 7
+shoot
+wait 7
+shoot
+wait 7
+wait 30
+shot as_3_shot_open
+execute as @p at @s run tp @s ~4 ~ ~ 90 0
+halcyon annex heal 60
+wait 85
+gamemode survival @s
+effect give @s minecraft:resistance 60 4 true
+execute as @e[type=halcyon:scar,limit=1,sort=nearest] at @s run summon halcyon:inkhound ~-5 ~ ~
+track 10
+wait 30
+shot as_4_before
+wait 130
+track 0
+shot as_5_hound
+kill @e[type=halcyon:inkhound]
+quit

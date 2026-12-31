@@ -745,5 +745,9 @@
   "subtitles.halcyon.cud.bite": "Cud bites",
   "subtitles.halcyon.cud.hurt": "Cud shrieks",
   "subtitles.halcyon.cud.death": "A full belly bursts",
-  "subtitles.halcyon.cud.step": "Hands slap the floor"
+  "subtitles.halcyon.cud.step": "Hands slap the floor",
+  "subtitles.halcyon.alive.breath": "The walls breathe",
+  "subtitles.halcyon.alive.wound": "The wall bleeds",
+  "subtitles.halcyon.alive.close": "Something heals",
+  "entity.halcyon.scar": "Scar"
 }

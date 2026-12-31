@@ -1,0 +1,42 @@
+# A hallway of the Core heals shut: closing, closed, pulled open by hand, and walked through, and one that opens by itself after 8 seconds.
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+halcyon annex go halls 24
+wait 120
+halcyon annex power
+halcyon annex power
+wait 50
+hud off
+halcyon annex heal 60
+wait 85
+execute as @e[type=halcyon:scar,limit=1,sort=nearest] at @s run tp @p ~4 ~ ~ 90 -5
+wait 14
+shot ah_1_shut
+key forward on
+wait 30
+key forward off
+execute as @p run data get entity @s Pos
+shot ah_2_pushed
+key use on
+wait 50
+shot ah_3_pulling
+wait 70
+key use off
+shot ah_4_open
+key forward on
+wait 30
+key forward off
+execute as @p run data get entity @s Pos
+execute as @p at @s run tp @s ~6 ~ ~ 90 0
+wait 20
+halcyon annex go halls 24
+wait 20
+halcyon annex heal 8
+wait 80
+gun tacz:ak47
+wait 20
+shot ah_5_again
+wait 170
+shot ah_6_by_itself
+quit

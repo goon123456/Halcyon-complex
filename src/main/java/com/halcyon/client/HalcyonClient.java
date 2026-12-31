@@ -207,6 +207,9 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Sickness::onCamera);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, Sickness::onHand);
         NeoForge.EVENT_BUS.addListener(Sickness::onTick);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SCAR.get(), FleshRenderer.Closed::new));
+        NeoForge.EVENT_BUS.addListener(FleshRenderer::onTick);
+        NeoForge.EVENT_BUS.addListener(FleshRenderer::onStage);
         NeoForge.EVENT_BUS.addListener(Gobbets::onTick);
         NeoForge.EVENT_BUS.addListener(Gobbets::onStage);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);
@@ -244,6 +247,8 @@ public class HalcyonClient {
         try {
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("flesh"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> InkhoundRenderer.fleshShader = shader);
+            event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("living"), DefaultVertexFormat.NEW_ENTITY),
+                    shader -> FleshRenderer.shader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("gel"), DefaultVertexFormat.NEW_ENTITY),
                     shader -> SeeperRenderer.gelShader = shader);
             event.registerShader(new ShaderInstance(event.getResourceProvider(), Halcyon.id("velvet"), DefaultVertexFormat.NEW_ENTITY),
