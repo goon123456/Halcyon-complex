@@ -58,7 +58,9 @@ shot run_70
 tick rate 20
 wait 60
 shot run_doors
-ride 8
+ride 6
+shot run_guest_06
+ride 20
 shot run_guest
 turning 4
 shot turn_004

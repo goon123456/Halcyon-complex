@@ -134,7 +134,7 @@ public final class LiftRide {
 
     // ---- the last way up: the lamps fail, and when they come back there is one more of them
     /** Longer than the lamps are on for. */
-    private static final int STAYS = 25;
+    private static final int STAYS = 31;
     @Nullable private static GuiseRenderer.Borrowed guest;
     private static int guestAge;
 
@@ -147,7 +147,7 @@ public final class LiftRide {
         guest = new GuiseRenderer.Borrowed(mc.level, mc.player.getGameProfile());
         guest.nameless = true;
         for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) if (slot.isArmor()) guest.setItemSlot(slot, mc.player.getItemBySlot(slot).copy());
-        Vec3 at = by.middle().add(Vec3.atLowerCornerOf(in.getNormal()).scale(1.25));
+        Vec3 at = by.middle().add(Vec3.atLowerCornerOf(in.getNormal()).scale(1.9));
         float yaw = in.getOpposite().toYRot();
         guest.moveTo(at.x, by.getBlockPos().getY(), at.z, yaw, 14);
         guest.yBodyRot = guest.yBodyRotO = guest.yHeadRot = guest.yHeadRotO = yaw;

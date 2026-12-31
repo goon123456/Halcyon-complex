@@ -653,7 +653,7 @@ public final class Lifts extends SavedData {
     }
 
     /** The last way up: when those who have it stand up, and before that, when the lamps come back and there is somebody they had not counted, and for how long. */
-    private static final int TURNS_AT = 84, GUEST = 30, GUEST_GONE = 52;
+    private static final int TURNS_AT = 84, GUEST = 30, GUEST_GONE = 58;
 
     private static void guest(Lift car, int t) {
         if (t < 20 || t > GUEST_GONE + 8) return;
