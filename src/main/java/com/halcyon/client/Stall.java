@@ -86,7 +86,7 @@ public final class Stall {
     /** What they hold sinks out of the way while they look at it, unless it is something to feed it. */
     static void onHand(RenderHandEvent event) {
         float down = Mth.lerp(event.getPartialTick(), loweredOld, lowered);
-        if (event.isCanceled() || down <= 0) return;
+        if (event.isCanceled() || down <= 0 || Goop.playing()) return;
         if (down >= 0.99f) event.setCanceled(true);
         else event.getPoseStack().translate(0, -0.9f * down * down, 0);
     }

@@ -1,0 +1,54 @@
+# Wiping the slime off what the Quartermaster sold: a rifle, one with a scope and food, filmed (tools/film.py). "slime" puts it on whatever is held.
+wait 20
+gamemode creative
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule announceAdvancements false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 6000
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill 2 199 2 15 199 14 halcyon:annex_floor
+fill 2 200 14 15 203 14 halcyon:annex_tiles
+fill 2 200 2 2 203 14 halcyon:annex_tiles
+fill 15 200 2 15 203 14 halcyon:annex_tiles
+fill 2 204 2 15 204 14 halcyon:annex_ceiling
+setblock 8 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 12 203 10 halcyon:fluorescent_light[face=ceiling]
+tp @s 8.5 200 10.5 0 5
+kill @e[type=!player]
+tp @s 8.5 200 10.5 0 5
+gamemode survival
+clear @s
+halcyon merchant 60
+tp @s 8.5 200 10.9 0 5
+gun tacz:ak47
+wait 130
+film goop_ak47
+slime
+wait 100
+film off
+wait 5
+clear @s
+wait 5
+gun tacz:aug
+wait 130
+film goop_aug
+slime
+wait 100
+film off
+wait 5
+clear @s
+give @s minecraft:cooked_porkchop 2
+wait 20
+film goop_food
+slime
+wait 100
+film off
+wait 5
+quit
