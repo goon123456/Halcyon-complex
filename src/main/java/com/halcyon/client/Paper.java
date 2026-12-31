@@ -36,6 +36,10 @@ public final class Paper {
 
     /** The sheet's upper left corner is at 0, 0 and y runs down. The writing is as large as fits. */
     private static void sheet(PoseStack pose, MultiBufferSource buffers, int light, @Nullable Notes note) {
+        if (note != null && note.card()) {
+            card(pose, buffers, light, note);
+            return;
+        }
         boolean scratched = note != null && note.scratched();
         if (!scratched) {
             VertexConsumer out = buffers.getBuffer(RenderType.text(Halcyon.id("textures/note/" + (note == null ? "clean" : note.paper) + ".png")));
@@ -78,6 +82,29 @@ public final class Paper {
         return true;
     }
 
+    /** Lies across the sheet's middle and is as wide as one. The name goes beside what is left of the picture. */
+    private static void card(PoseStack pose, MultiBufferSource buffers, int light, Notes note) {
+        float high = W * 0.63f, top = (H - high) / 2, wide = 52;
+        VertexConsumer out = buffers.getBuffer(RenderType.text(Halcyon.id("textures/note/card.png")));
+        Matrix4f m = pose.last().pose();
+        out.addVertex(m, 0, top + high, 0).setColor(-1).setUv(0, 1).setLight(light);
+        out.addVertex(m, W, top + high, 0).setColor(-1).setUv(1, 1).setLight(light);
+        out.addVertex(m, W, top, 0).setColor(-1).setUv(1, 0).setLight(light);
+        out.addVertex(m, 0, top, 0).setColor(-1).setUv(0, 0).setLight(light);
+        Font font = Minecraft.getInstance().font;
+        float y = top + 24;
+        for (String line : note.text().split("\n")) {
+            MutableComponent text = in(note.hand, line);
+            float scale = Math.min(1, wide / font.width(text));
+            pose.pushPose();
+            pose.translate(45, y, 0);
+            pose.scale(scale, scale, 1);
+            font.drawInBatch(text, 0, 0, 0xFF1E1C1A, false, pose.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, light);
+            pose.popPose();
+            y += LINE * scale + 3;
+        }
+    }
+
     private static List<FormattedCharSequence> lines(Font font, String hand, String text, int wide) {
         List<FormattedCharSequence> all = new ArrayList<>();
         for (String line : text.split("\n", -1)) { // an empty line stays one
@@ -118,7 +145,7 @@ public final class Paper {
             long lot = entity.getBlockPos().asLong() * 0x9E3779B97F4A7C15L >>> 60; // nobody pins one up quite straight
             pose.mulPose(Axis.ZP.rotationDegrees((lot - 7.5f) * (face == AttachFace.WALL ? 0.4f : 1.2f)));
             pose.translate(0, 0, -0.5 + 0.004);
-            float size = (note != null && note.scratched() ? 1.15f : 0.62f) / H;
+            float size = (note != null && note.scratched() ? 1.15f : note != null && note.card() ? 0.42f : 0.62f) / H;
             pose.scale(size, -size, size);
             pose.translate(-W / 2, -H / 2, 0);
             sheet(pose, buffers, light, note);

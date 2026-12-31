@@ -1,4 +1,5 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": {"layer0": "halcyon:item/note"}
+  "textures": {"layer0": "halcyon:item/note"},
+  "overrides": [{"predicate": {"custom_model_data": 1}, "model": "halcyon:item/note_id_card"}]
 }

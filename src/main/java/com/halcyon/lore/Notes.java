@@ -19,7 +19,9 @@ public enum Notes {
     ORDER(9, "security", "typed", "clean", false),
     CELL_WALL(11, "cellblock", "scratched", "", false),
     DIGGER(20, "dig", "digger", "greasy", false),
-    LAST_PAGE(24, "shelter", "vasko", "lined", true);
+    LAST_PAGE(24, "shelter", "vasko", "lined", true),
+    /** Not a page but the card that page speaks of, on the floor beside the way in. */
+    ID_CARD(24, "shelter", "typed", "card", true);
 
     /** Counted from 0. */
     public final int floor;
@@ -47,6 +49,8 @@ public enum Notes {
     public String text() { return text == null ? "" : text; }
     /** Cut into the wall itself, so nobody takes it along. */
     public boolean scratched() { return hand.equals("scratched"); }
+
+    public boolean card() { return this == ID_CARD; }
 
     @Nullable
     public static Notes of(String id) {
