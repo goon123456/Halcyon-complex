@@ -17,6 +17,7 @@ uniform vec4 FogColor;
 uniform vec3 Tone;
 uniform float Pale;
 uniform float Clock;
+uniform float Motion;
 uniform float Veins;
 uniform vec4 Wounds[16]; // where, from the camera, and how large. client/FleshRenderer.java fills these two
 uniform vec4 Ages[16];   // seconds since, and how far closed
@@ -79,6 +80,7 @@ void main() {
     // the heart: twice, and then a rest. It runs along the walls
     float beat = fract(Clock * 0.95 - (pos.x + pos.y + pos.z) * 0.012 + uv.x * 0.11);
     float pulse = exp(-beat * 9.0) + 0.7 * exp(-abs(beat - 0.24) * 14.0);
+    pulse = mix(0.3, pulse, Motion);
     float vein = surf.a * Veins;
     albedo = mix(albedo, vec3(0.115, 0.014, 0.045), clamp(vein * 0.9, 0.0, 1.0) * (0.62 - 0.35 * pulse));
     albedo += vec3(0.16, 0.012, 0.01) * vein * pulse;

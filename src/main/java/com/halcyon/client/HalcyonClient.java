@@ -209,7 +209,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Sickness::onTick);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SCAR.get(), FleshRenderer.Closed::new));
         NeoForge.EVENT_BUS.addListener(FleshRenderer::onTick);
-        NeoForge.EVENT_BUS.addListener(FleshRenderer::onStage);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOW, FleshRenderer::onStage); // after Lights has said which there are
         NeoForge.EVENT_BUS.addListener(Gobbets::onTick);
         NeoForge.EVENT_BUS.addListener(Gobbets::onStage);
         NeoForge.EVENT_BUS.addListener(Gloom::onFog);

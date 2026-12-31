@@ -18,6 +18,7 @@ uniform vec3 Offset; // from the camera to where Position is counted from
 uniform vec3 Origin; // the same place in the world
 uniform float Breath;
 uniform float Bulge;
+uniform float Motion;
 uniform vec4 Wounds[16];
 uniform vec4 Ages[16];
 
@@ -49,7 +50,7 @@ float height(vec3 p, float air) {
 void main() {
     tint = Color;
     vec3 world = Origin + Position, n = Normal;
-    float air = breathing(world);
+    float air = mix(0.4, breathing(world), Motion);
     vec3 at = Offset + Position;
     for (int i = 0; i < 16 && Wounds[i].w > 0.0; i++) if (Ages[i].x < 1.6) { // it flinches
         float d = distance(at, Wounds[i].xyz);

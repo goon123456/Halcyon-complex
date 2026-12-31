@@ -9,6 +9,7 @@ import com.halcyon.lift.Lift;
 import com.halcyon.network.FleshPayload;
 import com.halcyon.network.WoundPayload;
 import com.halcyon.registry.ModSounds;
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -27,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -65,7 +67,7 @@ public final class FleshRenderer {
     private static final ResourceLocation TEXTURE = Halcyon.id("textures/entity/living.png"), COLOR = Halcyon.id("hd/living");
     /** For checks: "off", or "plain" for what a shader pack gets. */
     static String forced = "on";
-    private static final int NEAR = 44, FINE = 4;
+    private static final int NEAR = 44;
     private static final Flesh NOWHERE = new Flesh(-1, List.of());
 
     private static final class Piece {
@@ -76,6 +78,7 @@ public final class FleshRenderer {
         float[] plain;
         final List<Vec3> spots = new ArrayList<>();
         boolean made;
+        int fine;
 
         Piece(SectionPos at) { x = at.minBlockX(); y = at.minBlockY(); z = at.minBlockZ(); }
         double far(Vec3 eye) { return Math.max(Math.max(Math.abs(eye.x - x - 8), Math.abs(eye.z - z - 8)) - 8, 0) + Math.abs(eye.y - y - 8) * 0.5; }
@@ -159,13 +162,21 @@ public final class FleshRenderer {
             Piece p = order.get(i).getValue();
             if (p.made && (turn + i) % (i < 8 ? 4 : 12) != 0) continue;
             long hash = hash(world, order.get(i).getKey());
-            if (p.made && hash == p.hash) continue;
+            int fine = fine(p, eye);
+            if (p.made && hash == p.hash && fine == p.fine) continue;
+            p.fine = fine;
             p.hash = hash;
             p.made = hash != 0;
             p.close();
             if (hash != 0) make(world, p);
         }
         sounds(mc, eye, time);
+    }
+
+    /** Into how many pieces each side of a block goes. Far off nobody sees how it bends. It takes a few steps back to lose them again. */
+    private static int fine(Piece p, Vec3 eye) {
+        double far = p.far(eye), back = 3;
+        return far < 9 || p.fine == 4 && far < 9 + back ? 4 : far < 22 || p.fine >= 2 && far < 22 + back ? 2 : 1;
     }
 
     private static FleshPayload known;
@@ -268,7 +279,7 @@ public final class FleshRenderer {
                 }
                 if (most > 0.6f) p.spots.add(Vec3.atCenterOf(wall).add(side.getStepX() * 0.6, side.getStepY() * 0.6, side.getStepZ() * 0.6));
                 boolean turns = u.getStepX() * (v.getStepY() * side.getStepZ() - v.getStepZ() * side.getStepY()) + u.getStepY() * (v.getStepZ() * side.getStepX() - v.getStepX() * side.getStepZ()) + u.getStepZ() * (v.getStepX() * side.getStepY() - v.getStepY() * side.getStepX()) < 0;
-                int fine = pack ? 2 : FINE;
+                int fine = pack ? 2 : p.fine;
                 for (int j = 0; j < fine; j++) for (int i = 0; i < fine; i++) for (int k = 0; k < 4; k++) {
                     int q = turns ? 3 - k : k;
                     float a = (i + (q == 1 || q == 2 ? 1 : 0)) / (float) fine, b = (j + (q > 1 ? 1 : 0)) / (float) fine;
@@ -340,6 +351,7 @@ public final class FleshRenderer {
         Flesh.Kind kind = flesh.floor < 0 ? new Flesh.Kind(0, 0, 0, 0, 3, 1, 0.9f, 0.86f, 6, 1, 0.7f) : flesh.kind;
         shader.safeGetUniform("Breath").set((float) flesh.breath(time));
         shader.safeGetUniform("Clock").set((float) (time / 20 % 1000));
+        shader.safeGetUniform("Motion").set(com.halcyon.Config.FLESH_MOVEMENT.get().floatValue());
         shader.safeGetUniform("Bulge").set(kind.bulge());
         shader.safeGetUniform("Veins").set(kind.veins());
         shader.safeGetUniform("Pale").set(Mth.clamp(((kind.g() + kind.b()) / (2 * kind.r()) - 0.7f) * 1.25f, 0, 0.62f)); // colder kinds have less blood in them
@@ -376,20 +388,25 @@ public final class FleshRenderer {
             shader.apply();
             holes();
             shader.clear();
+            if (!PIECES.isEmpty() && !forced.equals("off")) draw(mc, event, camera);
             return;
         }
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || PIECES.isEmpty() || forced.equals("off")) return;
-        if (pack) {
-            plain(mc, event, camera);
-            return;
-        }
-        if (shader == null) return;
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES && pack && !PIECES.isEmpty() && !forced.equals("off")) plain(mc, event, camera);
+    }
+
+    /** Before the blocks, and the near ones first: what lies under it is then never drawn at all, which pays for most of it. */
+    private static void draw(Minecraft mc, RenderLevelStageEvent event, Vec3 camera) {
+        FogRenderer.setupFog(event.getCamera(), FogRenderer.FogMode.FOG_TERRAIN, Math.max(mc.gameRenderer.getRenderDistance(), 32), false, event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        if (world.effects().constantAmbientLight()) Lighting.setupNetherLevel(); else Lighting.setupLevel();
+        List<Piece> seen = new ArrayList<>();
+        for (Piece p : PIECES.values()) if (p.buffer != null && p.far(camera) <= NEAR + 4 && event.getFrustum().isVisible(new AABB(p.x - 0.5, p.y - 0.5, p.z - 0.5, p.x + 16.5, p.y + 16.5, p.z + 16.5))) seen.add(p);
+        if (seen.isEmpty()) return;
+        seen.sort(Comparator.comparingDouble(p -> p.far(camera)));
         RenderType type = Types.LIVING;
         type.setupRenderState();
         ShaderInstance s = RenderSystem.getShader();
         boolean started = false;
-        for (Piece p : PIECES.values()) {
-            if (p.buffer == null || p.far(camera) > NEAR + 4 || !event.getFrustum().isVisible(new AABB(p.x - 0.5, p.y - 0.5, p.z - 0.5, p.x + 16.5, p.y + 16.5, p.z + 16.5))) continue;
+        for (Piece p : seen) {
             s.safeGetUniform("Offset").set((float) (p.x - camera.x), (float) (p.y - camera.y), (float) (p.z - camera.z));
             s.safeGetUniform("Origin").set(wrap(p.x), wrap(p.y), wrap(p.z));
             if (!started) {
