@@ -49,7 +49,8 @@ import net.minecraft.world.phys.Vec3;
  * The boss of the Core: everybody who was down there, in one skin, on top of the reactor. It cannot go anywhere, it is tied to every wall of the
  * room, and it is full. It throws up on whoever it can see. Hardly anything gets through the fat of it, but on it hang four sacs, and those
  * tear. What was in one is what it brings up from then on, so whoever breaks them decides what they will be hit with next, and there is more of
- * it every time.
+ * it every time. It draws them in under its skin whenever it is not bringing anything up, and for a good while after each piece that is shot out
+ * of one: they can only be got at while it is at its worst.
  */
 public class Paunch extends Monster {
     public enum State {
@@ -67,7 +68,9 @@ public class Paunch extends Monster {
         /** One of the sacs has gone. */
         BURST,
         /** It has killed somebody, and is not done with them. */
-        KILL
+        KILL,
+        /** Straight up, and all of that comes down again. */
+        RAIN
     }
 
     public static final ResourceKey<DamageType> DROWNED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("drowned"));
@@ -79,12 +82,17 @@ public class Paunch extends Monster {
     /** Roughly the rest of it: middle, and half its size. */
     private static final Vec3[][] BODY = {{new Vec3(0, 1.05, 0), new Vec3(2.62, 1.25, 2.55)}, {new Vec3(0.1, 2.25, -0.1), new Vec3(2.2, 1.45, 2.1)}, {new Vec3(-0.05, 3.45, 0.1), new Vec3(1.95, 1.3, 1.85)}, {new Vec3(0.3, 4.7, -0.2), new Vec3(1.65, 1.35, 1.45)}};
     /** Ticks. client/PaunchRenderer.java moves it by these. */
-    public static final int WAKE = 64, HEAVE = 26, REACHES = 13, CONVULSION = 74;
+    public static final int WAKE = 64, HEAVE = 26, REACHES = 13, FAR_REACHES = 25, CONVULSION = 74, RAINS = 70;
     /** Of all it has: what each sac takes before it goes, and what it loses besides when one does. */
-    private static final float SAC = 0.09f, RIPS = 0.12f;
+    private static final float SAC = 0.10f, RIPS = 0.08f;
+    /** What the fat alone can never lose while there is a sac left, and how much of what is left then goes in one piece. */
+    private static final float LEAST = 0.12f, PIECE = 0.05f;
+    /** In how many pieces a sac goes, and for how long all of them are drawn in after each. */
+    private static final int PIECES = 3, SHY = 95;
     /** How much of what hits the fat gets through, for as long as there is a sac left. */
-    private static final float FAT = 0.35f;
-    private static final double SIGHT = 30, NEAR = 7.2;
+    private static final float FAT = 0.25f, TIGHT = 0.10f, OPEN = 1.5f;
+    /** How far it sees, how near somebody has to be for the short ones, and from where on it sends the long ones. */
+    private static final double SIGHT = 36, NEAR = 7.2, FAR = 13;
 
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(Paunch.class, EntityDataSerializers.INT);
     /** What is left of each of the sacs, 0 to 255, in a byte each. */
@@ -97,6 +105,11 @@ public class Paunch extends Monster {
     private static final EntityDataAccessor<Integer> LONG = SynchedEntityData.defineId(Paunch.class, EntityDataSerializers.INT);
     /** Whoever is being held. */
     private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(Paunch.class, EntityDataSerializers.INT);
+
+    /** Whether what hangs on it can be got at. */
+    private static final EntityDataAccessor<Boolean> OUT = SynchedEntityData.defineId(Paunch.class, EntityDataSerializers.BOOLEAN);
+    /** Whether whoever it is reaching for is a long way off. */
+    private static final EntityDataAccessor<Boolean> LONG_ARM = SynchedEntityData.defineId(Paunch.class, EntityDataSerializers.BOOLEAN);
 
     /** A tick's worth of it on its way through the air. */
     public static final class Slug {
@@ -119,8 +132,10 @@ public class Paunch extends Monster {
     private final List<Slug> stream = new ArrayList<>();
     private final Map<UUID, Integer> soaked = new HashMap<>();
     private final Set<UUID> hostile = new HashSet<>();
-    private int stateTicks, wait = 40, grabIn = 60, coughIn = 200, alone, hitSac = -1, newest, volleys, flinches;
-    private float grip, facing;
+    private int stateTicks, wait = 40, grabIn = 60, coughIn = 200, alone, hitSac = -1, newest, volleys, flinches, shy, crowd = 1, rootsIn = 160, rainIn = 200, haulIn = 200, answerIn;
+    private float grip, facing, nextFit = LEAST;
+    private float outness = 1, outnessOld = 1;
+    private Vec3 reachedAt = Vec3.ZERO;
     private boolean settled;
     @Nullable private BlockPos place;
     @Nullable private ServerPlayer held;
@@ -139,7 +154,7 @@ public class Paunch extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 5000).add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.ATTACK_DAMAGE, 8)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 5000).add(Attributes.MOVEMENT_SPEED, 0).add(Attributes.ATTACK_DAMAGE, 12)
                 .add(Attributes.FOLLOW_RANGE, SIGHT).add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1);
     }
 
@@ -177,6 +192,8 @@ public class Paunch extends Monster {
         builder.define(DROP, -3f);
         builder.define(LONG, 30);
         builder.define(HELD, -1);
+        builder.define(OUT, true);
+        builder.define(LONG_ARM, false);
     }
 
     @Override
@@ -215,6 +232,16 @@ public class Paunch extends Monster {
         return entityData.get(LONG);
     }
 
+    /** How far out the sacs hang: 0 is under the skin, and 1 is all the way. */
+    public float out(float partial) {
+        return Mth.lerp(partial, outnessOld, outness);
+    }
+
+    /** Ticks until what it reaches for somebody with gets there. */
+    public int reachTicks() {
+        return entityData.get(LONG_ARM) ? FAR_REACHES : REACHES;
+    }
+
     @Nullable
     public Entity held() {
         int id = entityData.get(HELD);
@@ -241,6 +268,8 @@ public class Paunch extends Monster {
         super.addAdditionalSaveData(tag);
         for (int i = 0; i < left.length; i++) tag.putFloat("Sac" + i, left[i]);
         tag.putInt("Newest", newest);
+        tag.putInt("Crowd", crowd);
+        tag.putFloat("NextFit", nextFit);
         if (place != null) tag.put("Place", NbtUtils.writeBlockPos(place));
     }
 
@@ -250,6 +279,9 @@ public class Paunch extends Monster {
         for (int i = 0; i < left.length; i++) if (tag.contains("Sac" + i)) left[i] = tag.getFloat("Sac" + i);
         tell();
         newest = tag.getInt("Newest");
+        if (tag.contains("Crowd")) crowd = tag.getInt("Crowd");
+        if (tag.contains("NextFit")) nextFit = tag.getFloat("NextFit");
+        if (getHealth() > 0 && getHealth() < least()) setHealth(least());
         NbtUtils.readBlockPos(tag, "Place").ifPresent(at -> place = at);
         for (State s : State.values()) if (s.name().equals(tag.getString("Pose"))) enter(s); // to look at it with NoAI
         if (tag.contains("Kind")) entityData.set(KIND, tag.getInt("Kind"));
@@ -284,7 +316,7 @@ public class Paunch extends Monster {
 
     /** The way what comes out of its mouth goes at this moment. */
     public Vec3 jet() {
-        double reach = entityData.get(REACH) - MOUTH.z, ticks = Mth.clamp(reach / 0.85, 7, 20);
+        double reach = entityData.get(REACH) - MOUTH.z, ticks = Mth.clamp(reach / 0.85, 7, 38);
         Vec3 from = mouthAt(), to = toWorld(new Vec3(0, MOUTH.y + entityData.get(DROP), entityData.get(REACH)));
         return Gob.way(from, to, ticks);
     }
@@ -300,8 +332,11 @@ public class Paunch extends Monster {
             part.yo = part.yOld = old.y;
             part.zo = part.zOld = old.z;
         }
+        outnessOld = outness;
+        outness = Mth.clamp(outness + (entityData.get(OUT) ? 0.12f : -0.12f), 0, 1);
         flow();
         if (!level().isClientSide) return;
+        if (state() == State.GRAB && clientStateAge > reachTicks() && held() instanceof Player p && p.isLocalPlayer()) reel(p); // people move themselves
         clientStateAge++;
         clientFlinchAge++;
         com.halcyon.client.Spatter.paunch(this);
@@ -426,7 +461,7 @@ public class Paunch extends Monster {
     private void aim(@Nullable LivingEntity at, float slow) {
         if (at == null) return;
         Vec3 d = at.position().subtract(position());
-        float reach = Mth.clamp((float) d.horizontalDistance(), 3.4f, 22), drop = (float) Mth.clamp(at.getY() + 0.9 - getY() - MOUTH.y, -9, 3);
+        float reach = Mth.clamp((float) d.horizontalDistance(), 3.4f, 34), drop = (float) Mth.clamp(at.getY() + 0.9 - getY() - MOUTH.y, -9, 3);
         entityData.set(REACH, Mth.approach(entityData.get(REACH), reach, slow));
         entityData.set(DROP, Mth.approach(entityData.get(DROP), drop, slow));
     }
@@ -443,6 +478,12 @@ public class Paunch extends Monster {
         }
         if (grabIn > 0) grabIn--;
         if (coughIn > 0) coughIn--;
+        if (rainIn > 0) rainIn--;
+        if (haulIn > 0) haulIn--;
+        if (answerIn > 0) answerIn--;
+        if (shy > 0) shy--;
+        entityData.set(OUT, shy == 0 && (broken() == SACS.length || switch (state()) { case SLEEP, SPEW, LOB, COUGH, RAIN -> true; case GRAB -> entityData.get(LONG_ARM); default -> false; }));
+        if (state() != State.SLEEP && state() != State.WAKE && state() != State.KILL) roots();
         LivingEntity target = prey(getTarget()) && getTarget().distanceTo(this) < SIGHT && getTarget().level() == level() ? getTarget() : null;
         switch (state()) {
             case SLEEP -> sleep();
@@ -456,6 +497,7 @@ public class Paunch extends Monster {
             case COUGH -> cough(target);
             case GRAB -> grab();
             case BURST -> convulse();
+            case RAIN -> rain();
             case KILL -> {
                 if (target == null && getTarget() instanceof Player dead) turn(dead, 2.5f);
                 if (stateTicks > 110) watch(30);
@@ -469,6 +511,7 @@ public class Paunch extends Monster {
     }
 
     private void sleep() {
+        if (stateTicks == 200) crowd(1);
         if (stateTicks % 20 == 0) {
             float most = getMaxHealth() * (1 - (SAC + RIPS) * broken());
             if (getHealth() < most) heal(getMaxHealth() * 0.01f);
@@ -486,7 +529,9 @@ public class Paunch extends Monster {
     private void ponder(@Nullable LivingEntity target) {
         List<ServerPlayer> all = about(SIGHT, true);
         if (all.isEmpty()) {
-            if (++alone > 260) {
+            List<ServerPlayer> hiding = about(SIGHT, false);
+            hiding.removeIf(p -> !hostile.contains(p.getUUID()));
+            if (++alone > (hiding.isEmpty() ? 300 : 900)) {
                 setTarget(null);
                 enter(State.SLEEP);
             }
@@ -494,24 +539,38 @@ public class Paunch extends Monster {
         }
         alone = 0;
         if (target == null || !all.contains(target) || stateTicks == 1 && random.nextInt(3) == 0) setTarget(target = all.get(random.nextInt(all.size())));
-        turn(target, 1.0f);
+        if (stateTicks % 20 == 1 && all.size() > crowd) crowd(all.size());
+        turn(target, 2f);
         aim(target, 1);
         if (stateTicks % 70 == 30) playSound(ModSounds.PAUNCH_GROWL.get(), 2.4f, 0.92f + random.nextFloat() * 0.14f);
         if (stateTicks < wait) return;
         if (grabIn == 0) for (ServerPlayer p : all) if (reaches(p) && Prompts.free(p) && !Prompts.frozen(p) && !p.isPassenger()) {
-            held = p;
-            entityData.set(HELD, p.getId());
-            enter(State.GRAB);
+            take(p, false);
             return;
         }
+        if (haulIn == 0) { // nobody gets to stand in a doorway and shoot
+            ServerPlayer farthest = null;
+            for (ServerPlayer p : all) if (p.distanceTo(this) > FAR && Prompts.free(p) && !Prompts.frozen(p) && !p.isPassenger() && (farthest == null || p.distanceToSqr(this) > farthest.distanceToSqr(this))) farthest = p;
+            if (farthest != null) {
+                take(farthest, true);
+                return;
+            }
+        }
         int n = broken(), few = Cud.about(level(), position());
-        if (coughIn == 0 && few < Math.min(9, 2 + n + all.size())) {
+        if (coughIn == 0 && few < Math.min(Cud.MOST - 2, n == SACS.length ? 1 + all.size() : n / 2 + 2 * all.size())) {
             entityData.set(KIND, Spit.BROOD.ordinal());
             enter(State.COUGH);
             playSound(ModSounds.PAUNCH_HEAVE.get(), 3f, 1.12f);
             return;
         }
-        boolean behind = aside(target) > 60;
+        if (n > 0 && rainIn == 0) {
+            Spit kind = next();
+            entityData.set(KIND, (kind == Spit.BROOD ? Spit.BILE : kind).ordinal());
+            enter(State.RAIN);
+            playSound(ModSounds.PAUNCH_HEAVE.get(), 3.6f, 0.82f);
+            return;
+        }
+        boolean behind = aside(target) > 75;
         if (volleys < 2 && (behind || random.nextInt(5) < 2)) {
             volleys++;
             entityData.set(KIND, next().ordinal());
@@ -522,7 +581,7 @@ public class Paunch extends Monster {
             Spit kind = next();
             if (kind == Spit.BROOD && few >= 4) kind = Spit.BILE;
             entityData.set(KIND, kind.ordinal());
-            entityData.set(LONG, 34 + 9 * n);
+            entityData.set(LONG, 44 + 11 * n);
             enter(State.SPEW);
             playSound(ModSounds.PAUNCH_HEAVE.get(), 3.4f, 0.97f + random.nextFloat() * 0.06f);
         }
@@ -530,10 +589,10 @@ public class Paunch extends Monster {
 
     /** How long it rests between two of them. */
     private int pause() {
-        return 46 - 8 * broken() + random.nextInt(16);
+        return broken() == SACS.length ? 20 + random.nextInt(10) : 30 - 6 * broken() + random.nextInt(12);
     }
 
-    /** It can be seen coming, and then it can be outrun, but not at a walk. */
+    /** It can be seen coming, and then it can just be outrun, but only at a run. After the second sac it goes from one of them to another halfway. */
     private void spew(@Nullable LivingEntity target) {
         int t = stateTicks;
         if (t < HEAVE) {
@@ -542,8 +601,21 @@ public class Paunch extends Monster {
         } else {
             if (t == HEAVE) playSound(ModSounds.PAUNCH_SPEW.get(), 4f, 1 - 0.02f * broken());
             if (t < HEAVE + lasts()) {
-                turn(target, 1.12f + 0.11f * broken());
-                aim(target, 0.34f);
+                if (broken() > 1 && t == HEAVE + lasts() / 2) {
+                    List<ServerPlayer> others = about(SIGHT, true);
+                    others.remove(target);
+                    if (!others.isEmpty()) setTarget(others.get(random.nextInt(others.size())));
+                }
+                // as fast as somebody a little slower than a sprint, wherever they are
+                double far = target == null ? 10 : Math.max(3, target.position().subtract(position()).horizontalDistance());
+                turn(target, (float) Mth.clamp((4.5 + 0.22 * broken()) / 20 / far * Mth.RAD_TO_DEG, 0.9, 4));
+                aim(target, 0.40f);
+                int every = 16 - 2 * broken();
+                if (broken() > 1 && t % every == 0) {
+                    List<ServerPlayer> all = about(SIGHT, true);
+                    if (all.size() > 1) all.remove(target);
+                    if (!all.isEmpty()) volley(all.get(random.nextInt(all.size())), all.size() == 1);
+                }
             }
         }
         if (t > HEAVE + lasts() + 14) watch(pause());
@@ -551,17 +623,72 @@ public class Paunch extends Monster {
 
     private void lob(@Nullable LivingEntity target) {
         turn(target, 1.2f);
-        int n = 3 + 2 * broken(), t = stateTicks - 12;
+        int n = 4 + 2 * broken() + 2 * (crowd - 1), t = stateTicks - 12;
         if (t >= 0 && t % 4 == 0 && t / 4 < n) {
             List<ServerPlayer> all = about(SIGHT, true);
             LivingEntity at = all.isEmpty() ? target : all.get(random.nextInt(all.size()));
-            if (at != null) {
-                double ticks = Mth.clamp(at.distanceTo(this) * 1.35, 16, 30);
-                Vec3 to = (t % 8 == 0 ? com.halcyon.hunt.Pursuit.ahead(at, ticks * 0.8) : at.position()).add(random.nextGaussian() * 0.9, 0.2, random.nextGaussian() * 0.9);
-                throwOne(to, ticks, bringing() == Spit.BROOD ? Spit.BILE : bringing(), 0.42f + random.nextFloat() * 0.2f);
-            }
+            if (at != null) volley(at, t % 8 == 0);
         }
         if (t > n * 4 + 12) watch(pause());
+    }
+
+    private void volley(LivingEntity at, boolean lead) {
+        double ticks = Mth.clamp(at.distanceTo(this) * 1.25, 13, 34);
+        Vec3 to = (lead ? com.halcyon.hunt.Pursuit.ahead(at, ticks * 0.85) : at.position()).add(random.nextGaussian() * 0.8, 0.2, random.nextGaussian() * 0.8);
+        throwOne(to, ticks, bringing() == Spit.BROOD ? Spit.BILE : bringing(), 0.48f + random.nextFloat() * 0.25f);
+    }
+
+    /** All of it goes to the ceiling, and comes down where people are, and where they are about to be. */
+    private void rain() {
+        int t = stateTicks - HEAVE;
+        if (t == 0) playSound(ModSounds.PAUNCH_SPEW.get(), 4f, 1.12f);
+        if (t >= 0 && t < 26 && t % 3 == 0) Gob.toss((ServerLevel) level(), this, position().add(0, 5.4, 0), position().add(random.nextGaussian() * 3, 5.8, random.nextGaussian() * 3), 26, bringing(), 0.6f);
+        if (t >= 16 && t < 16 + RAINS && t % 3 == 0) {
+            int n = 1 + broken() / 2;
+            for (ServerPlayer p : about(SIGHT, false)) for (int i = 0; i < n; i++) {
+                Vec3 at = (i == 0 && t % 2 == 0 ? com.halcyon.hunt.Pursuit.ahead(p, 18) : p.position()).add(random.nextGaussian() * 2.1, 0, random.nextGaussian() * 2.1);
+                Vec3 from = new Vec3(at.x, p.getEyeY(), at.z);
+                BlockHitResult roof = level().clip(new ClipContext(from, from.add(0, 14, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+                Vec3 top = roof.getLocation().add(0, -0.3, 0);
+                if (top.y - at.y > 2.2) Gob.toss((ServerLevel) level(), this, top, new Vec3(at.x, at.y, at.z), 5 + Math.sqrt(2 * (top.y - at.y) / Gob.FALL) * 0.9, bringing(), 0.42f + random.nextFloat() * 0.3f);
+            }
+        }
+        if (t < 16 + RAINS + 8) return;
+        rainIn = 460 - 70 * broken() + random.nextInt(80);
+        watch(pause());
+    }
+
+    // ---- what it has grown into the floor
+
+    /** The rest of it goes on under them, whatever its mouth is doing. */
+    private void roots() {
+        if (--rootsIn > 0) return;
+        int n = broken();
+        List<ServerPlayer> all = about(SIGHT, false);
+        all.removeIf(p -> Math.abs(p.getY() - getY()) > 9);
+        for (ServerPlayer p : all) if (p != held) Root.under(this, p, volleysOfRoots % 2 == 0 ? p.position() : com.halcyon.hunt.Pursuit.ahead(p, Root.RISE * 0.8));
+        if (++volleysOfRoots <= 1 + n / 2) rootsIn = 15 - n;
+        else {
+            volleysOfRoots = 0;
+            rootsIn = n == SACS.length ? 90 : 200 - 26 * n + random.nextInt(50);
+        }
+    }
+
+    private int volleysOfRoots;
+
+    /** Somebody hurts it from where it cannot see them, or can hardly reach. It knows well enough where the floor is that they stand on. */
+    private void answer(ServerPlayer p) {
+        if (answerIn > 0 || p.distanceTo(this) > 90) return;
+        answerIn = 34;
+        Root.under(this, p, p.position());
+    }
+
+    /** The more of them there are, the more there is of it. */
+    private void crowd(int n) {
+        crowd = Mth.clamp(n, 1, 6);
+        float part = getHealth() / getMaxHealth();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(5000 * (1 + 0.65 * (crowd - 1)));
+        setHealth(getMaxHealth() * part);
     }
 
     private void throwOne(Vec3 to, double ticks, Spit kind, float size) {
@@ -571,10 +698,10 @@ public class Paunch extends Monster {
 
     private void cough(@Nullable LivingEntity target) {
         turn(target, 1.2f);
-        int n = 1 + (broken() + 1) / 2 + (open(3) ? 1 : 0), t = stateTicks - 24;
-        if (t >= 0 && t % 9 == 0 && t / 9 < n) throwOne(round(target), 24, Spit.BROOD, 0.95f);
-        if (t <= n * 9 + 14) return;
-        coughIn = 420 - 50 * broken() + random.nextInt(120);
+        int n = 1 + broken() / 2 + (open(3) ? 1 : 0) + (crowd - 1), t = stateTicks - 24;
+        if (t >= 0 && t % 7 == 0 && t / 7 < n) throwOne(round(target), 24, Spit.BROOD, 0.95f);
+        if (t <= n * 7 + 14) return;
+        coughIn = 420 - 45 * broken() + random.nextInt(120);
         watch(pause());
     }
 
@@ -594,24 +721,48 @@ public class Paunch extends Monster {
         return p.position().subtract(position()).horizontalDistance() < NEAR && Math.abs(p.getY() - getY()) < 3.5;
     }
 
+    private void take(ServerPlayer p, boolean far) {
+        held = p;
+        reachedAt = Vec3.ZERO;
+        entityData.set(HELD, p.getId());
+        entityData.set(LONG_ARM, far);
+        enter(State.GRAB);
+    }
+
+    /** Nearer, through the air, over whatever is in the way. */
+    private void reel(Player p) {
+        Vec3 to = position().add(0, 1.3, 0).subtract(p.position()), flat = to.multiply(1, 0, 1);
+        if (flat.length() < 4.6) return;
+        double lift = flat.length() < 6 ? 0 : Mth.clamp((to.y + 0.4) * 0.2, -0.25, 0.25);
+        p.setDeltaMovement(flat.normalize().scale(0.36).add(0, lift, 0));
+        p.fallDistance = 0;
+    }
+
     private void release() {
         if (held != null) Prompts.cancel(this, held);
         held = null;
         entityData.set(HELD, -1);
-        grabIn = 150 - 15 * broken() + random.nextInt(60);
+        if (entityData.get(LONG_ARM)) haulIn = 300 - 30 * broken() + random.nextInt(60);
+        else grabIn = 170 - 18 * broken() + random.nextInt(50);
     }
 
     private void grab() {
         ServerPlayer p = held;
-        if (p == null || !prey(p) || p.level() != level() || !reaches(p) && stateTicks <= REACHES || p.position().distanceTo(position()) > NEAR + 3) {
+        boolean far = entityData.get(LONG_ARM);
+        int reach = reachTicks();
+        if (stateTicks == 9 && p != null) reachedAt = p.position();
+        // the long ones go where somebody was; out of its sight, or a few steps on, there is nobody there
+        if (p == null || !prey(p) || p.level() != level() || !far && (!reaches(p) && stateTicks <= reach || p.position().distanceTo(position()) > NEAR + 3)
+                || far && (stateTicks == reach && (p.position().distanceTo(reachedAt) > 3.6 || !sees(p)) || p.position().distanceTo(position()) > SIGHT + 8)) {
             release();
             watch(12);
             return;
         }
         turn(p, 1.6f);
+        if (far && stateTicks == 1) playSound(ModSounds.PAUNCH_GROWL.get(), 3.2f, 1.3f);
         if (stateTicks == 2) playSoundAt((ServerLevel) level(), p.position(), ModSounds.PAUNCH_GRAB.get(), 1.8f, 1);
-        if (stateTicks < REACHES) return;
-        if (stateTicks == REACHES) {
+        if (stateTicks < reach) return;
+        if (stateTicks == reach) {
             grip = 0;
             facing = p.getYRot();
             p.stopRiding();
@@ -632,12 +783,12 @@ public class Paunch extends Monster {
             watch(8);
             return;
         }
-        if (stateTicks < REACHES + Prompts.unhurried(p, 58)) return;
+        p.fallDistance = 0;
+        if (stateTicks < reach + Prompts.unhurried(p, far ? 64 : 50)) return;
         Prompts.miss(this);
         release();
         if (p.getHealth() + p.getAbsorptionAmount() <= 8 && Spit.drown(this, p)) return;
-        p.invulnerableTime = 0;
-        if (p.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) {
+        if (Spit.hurt(this, p, (float) getAttributeValue(Attributes.ATTACK_DAMAGE), 0.6f)) {
             Blood.hit(p, p.position().add(0, 1, 0), out, 14, Blood.Style.BURST);
             p.playSound(ModSounds.GORE_CRUNCH.get(), 1.4f, 0.9f);
         }
@@ -652,6 +803,7 @@ public class Paunch extends Monster {
         left[sac] = 0;
         tell();
         newest = sac + 1;
+        shy = CONVULSION + 30;
         if (held != null) release();
         Prompts.cancel(this);
         entityData.set(KIND, newest);
@@ -661,13 +813,46 @@ public class Paunch extends Monster {
         Vec3 at = sacAt(sac), out = at.subtract(position().add(0, SACS[sac].y, 0)).normalize();
         for (int i = 0; i < 4; i++) Blood.burst(level, at, out.add(random.nextGaussian() * 0.4, 0.3, random.nextGaussian() * 0.4), 24, Blood.Kind.RED);
         Spit kind = Spit.values()[newest];
-        for (int i = 0; i < 7; i++) { // everything that was in it, over whoever stands under it
+        for (int i = 0; i < 11; i++) { // everything that was in it, over whoever stands under it
             double a = Mth.atan2(out.x, out.z) + random.nextGaussian() * 0.5, d = 5.5 + random.nextDouble() * 6.5;
             Gob.toss(level, this, at, new Vec3(getX() + Math.sin(a) * d, getY() + 0.1, getZ() + Math.cos(a) * d), 13 + random.nextInt(9), kind == Spit.BROOD && i > 1 ? Spit.BILE : kind, kind == Spit.BROOD && i <= 1 ? 0.95f : 0.45f + random.nextFloat() * 0.25f);
         }
         Halcyon.LOGGER.info("CHECK paunch sac {} broken, health {}", sac, getHealth());
         invulnerableTime = 0;
         super.hurt(damageSources().generic(), getMaxHealth() * RIPS);
+        if (broken() == SACS.length) nextFit = getHealth() / getMaxHealth() - PIECE;
+        rootsIn = CONVULSION;
+        rainIn = Math.min(rainIn, 160);
+    }
+
+    /** Less than this it cannot have yet, however much is shot into the fat of it. */
+    private float least() {
+        float all = LEAST;
+        for (float l : left) if (l > 0) all += l * SAC + RIPS;
+        return broken() == SACS.length ? 0 : all * getMaxHealth();
+    }
+
+    /** A piece of it is gone. It lets go of whoever it has, and draws in everything it has to lose. */
+    private void smart() {
+        shy = SHY + 6 * broken();
+        wait = 0;
+        rootsIn = Math.min(rootsIn, 12);
+        playSound(ModSounds.PAUNCH_HURT.get(), 4f, 0.7f);
+        playSound(ModSounds.GORE_STRETCH.get(), 3f, 0.6f);
+        if (state() == State.GRAB) {
+            release();
+            watch(4);
+        }
+    }
+
+    /** There is nothing left on it to break, and it throws itself about. */
+    private void fit() {
+        nextFit = getHealth() / getMaxHealth() - PIECE;
+        if (held != null) release();
+        shy = CONVULSION + 10;
+        entityData.set(KIND, next().ordinal());
+        enter(State.BURST);
+        playSound(ModSounds.PAUNCH_DEATH.get(), 3.4f, 1.35f);
     }
 
     /** All round, whoever is there. */
@@ -675,9 +860,9 @@ public class Paunch extends Monster {
         int t = stateTicks;
         turnTo(getYRot() + 6 * Mth.sin(t * 0.33f), 5);
         if (t == 14) playSound(ModSounds.PAUNCH_DEATH.get(), 2.6f, 1.3f);
-        Spit kind = Spit.values()[newest];
-        if (t > 18 && t < 58 && t % 4 == 0) {
-            double a = getYRot() * Mth.DEG_TO_RAD + random.nextGaussian() * 0.9, d = 8 + random.nextDouble() * 5.5;
+        Spit kind = bringing();
+        if (t > 18 && t < 58) for (int i = t % 3 == 0 ? broken() / 2 : 0; i >= 0 && t % 3 == 0; i--) {
+            double a = getYRot() * Mth.DEG_TO_RAD + random.nextDouble() * Mth.TWO_PI, d = 5 + random.nextDouble() * 11;
             throwOne(position().add(-Math.sin(a) * d, 0.2, Math.cos(a) * d), 18 + random.nextInt(8), kind == Spit.BROOD ? Spit.BILE : kind, 0.4f + random.nextFloat() * 0.25f);
         }
         if (t >= CONVULSION) watch(14);
@@ -699,7 +884,7 @@ public class Paunch extends Monster {
         for (Vec3[] b : BODY) body = Math.min(body, enters(o, d, b[0], b[1]));
         hitSac = -1;
         for (int i = 0; i < SACS.length; i++) {
-            double t = left[i] <= 0 ? Double.MAX_VALUE : enters(o, d, SACS[i], new Vec3(SIZE[i], SIZE[i] * 1.06, SIZE[i]).scale(1.05));
+            double t = left[i] <= 0 || outness < 0.45f ? Double.MAX_VALUE : enters(o, d, SACS[i], new Vec3(SIZE[i], SIZE[i] * 1.06, SIZE[i]).scale(1.05));
             if (t >= best) continue;
             best = t;
             hitSac = i;
@@ -707,7 +892,11 @@ public class Paunch extends Monster {
         if (best > body + 0.35) hitSac = -1;
         Vec3 at = hitSac >= 0 ? sacAt(hitSac) : body == Double.MAX_VALUE ? position().add(0, 2.5, 0) : from.add(dir.scale(body));
         Blood.aim(this, at, from, dir, hitSac >= 0 ? 1.2f : 0.5f);
-        return hitSac >= 0 ? 1.2f : broken() == SACS.length ? 1 : FAT;
+        return hitSac >= 0 ? 1 : fat();
+    }
+
+    private float fat() {
+        return !entityData.get(OUT) ? TIGHT : broken() == SACS.length ? OPEN : FAT;
     }
 
     /** How far along a line it gets into something round. */
@@ -723,7 +912,10 @@ public class Paunch extends Monster {
 
     /** One of the sacs has been hit by something. What a bullet hit is known better already. */
     boolean struck(int sac, DamageSource source, float amount) {
-        if (!bullet(source)) hitSac = left[sac] > 0 ? sac : -1;
+        if (!bullet(source)) {
+            hitSac = left[sac] > 0 && outness >= 0.45f ? sac : -1;
+            if (hitSac < 0) amount *= fat();
+        }
         return hurt(source, amount, true);
     }
 
@@ -736,7 +928,20 @@ public class Paunch extends Monster {
         if (source.is(DamageTypes.IN_WALL) || source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypeTags.IS_DROWNING) || source.getEntity() instanceof Paunch || source.getEntity() instanceof Cud) return false;
         boolean all = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         int sac = known && !all ? hitSac : -1;
-        if (!level().isClientSide && !known && !all && broken() < SACS.length) amount *= FAT;
+        if (!level().isClientSide && !all && isAlive()) {
+            if (!known) amount *= fat();
+            if (source.getEntity() instanceof ServerPlayer p && prey2(p)) {
+                hostile.add(p.getUUID());
+                if (state() != State.SLEEP && (p.distanceTo(this) > SIGHT || !sees(p))) {
+                    amount *= 0.1f;
+                    answer(p);
+                }
+            }
+            if (sac >= 0) amount = Math.min(amount, (left[sac] - piece(sac)) * getMaxHealth() * SAC + 0.05f);
+            else if (broken() < SACS.length) amount = Math.min(amount, getHealth() - least());
+            else amount = Math.min(amount, Math.max(getHealth() - nextFit * getMaxHealth(), 0) + 0.05f);
+            if (amount <= 0) return false;
+        }
         float before = getHealth();
         boolean hit = super.hurt(source, amount);
         if (!hit || level().isClientSide || !isAlive()) return hit;
@@ -750,11 +955,20 @@ public class Paunch extends Monster {
             level().broadcastEntityEvent(this, EVENT_FLINCH);
         }
         if (sac >= 0 && left[sac] > 0) {
+            float piece = piece(sac);
             left[sac] -= (before - getHealth()) / (getMaxHealth() * SAC);
-            if (left[sac] <= 0) burst(sac);
-            else tell();
-        }
+            if (left[sac] <= 0.004f) burst(sac);
+            else {
+                tell();
+                if (left[sac] <= piece + 0.002f) smart();
+            }
+        } else if (!all && broken() == SACS.length && state() != State.BURST && getHealth() <= nextFit * getMaxHealth() + 0.01f) fit();
         return hit;
+    }
+
+    /** How much of a sac is left once the piece that is being shot at has gone. */
+    private float piece(int sac) {
+        return Math.max(0, (Mth.ceil(left[sac] * PIECES - 0.02f) - 1) / (float) PIECES);
     }
 
     private static boolean prey2(Player p) {

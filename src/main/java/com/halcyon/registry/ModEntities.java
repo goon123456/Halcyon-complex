@@ -175,6 +175,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Gob>> GOB = ENTITIES.register("gob",
             () -> EntityType.Builder.<com.halcyon.entity.Gob>of(com.halcyon.entity.Gob::new, MobCategory.MISC)
                     .sized(0.4f, 0.4f).noSummon().fireImmune().clientTrackingRange(6).updateInterval(20).build("gob"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Root>> ROOT = ENTITIES.register("root",
+            () -> EntityType.Builder.<com.halcyon.entity.Root>of(com.halcyon.entity.Root::new, MobCategory.MISC)
+                    .sized(0.6f, 0.6f).noSummon().fireImmune().clientTrackingRange(6).updateInterval(20).build("root"));
 
     /** Its arms reach further than this, and fold when it goes through a doorway. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Fathom>> FATHOM = ENTITIES.register("fathom",

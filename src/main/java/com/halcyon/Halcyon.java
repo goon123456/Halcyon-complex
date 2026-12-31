@@ -80,6 +80,7 @@ public class Halcyon {
     public static final boolean CHECKING = System.getProperty("halcyon.shots") != null;
 
     public Halcyon(IEventBus modBus, ModContainer container) {
+        if (CHECKING) com.halcyon.hunt.Barrel.check();
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         ModEntities.ENTITIES.register(modBus);
         ModEffects.EFFECTS.register(modBus);

@@ -8,10 +8,12 @@ import com.halcyon.registry.ModSounds;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -24,15 +26,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** What the Paunch has to bring up. There is always bile. Each of the others is in one of its sacs, in this order, until that is open. */
 public enum Spit {
     /** What it is mostly full of. */
-    BILE(3, 0xC8AC3A),
+    BILE(6, 0xC8AC3A),
     /** Eats what they wear, and stays on the floor. */
-    ACID(4, 0x86D21C),
+    ACID(7, 0x86D21C),
     /** Hardly hurts, but nobody gets through it in a hurry. */
-    PHLEGM(2, 0xE4DCB0),
+    PHLEGM(4, 0xE4DCB0),
     /** Heavy, and in their eyes. */
-    BLOOD(5, 0x8A0C0E),
+    BLOOD(8, 0x8A0C0E),
     /** People, as far as it had got with them. */
-    BROOD(2, 0xD08A72);
+    BROOD(4, 0xD08A72);
 
     public final float damage;
     /** What it is tinted with where it is drawn. */
@@ -51,26 +53,42 @@ public enum Spit {
     boolean hit(Mob by, ServerPlayer p, float much, Vec3 way) {
         if (!prey(p) || !by.isAlive()) return false;
         if (p.getHealth() + p.getAbsorptionAmount() <= 2 && drown(by, p)) return true;
-        p.invulnerableTime = 0;
-        if (!p.hurt(p.damageSources().mobAttack(by), damage * much)) return false;
+        if (!hurt(by, p, damage * much, 0.3f)) return false;
         PacketDistributor.sendToPlayer(p, new GorePayload(this == BLOOD ? 0.55f * much : 0.08f));
         Vec3 push = way.multiply(1, 0, 1).normalize().scale(this == BLOOD ? 0.42 * much : 0.10);
         p.push(push.x, this == BLOOD ? 0.12 : 0, push.z);
         p.hurtMarked = true;
         switch (this) {
             case BILE, BROOD -> {
-                Infection.add(p, 0.004f);
+                Infection.add(p, 0.002f);
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, false, false));
             }
             case ACID -> {
                 for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                     ItemStack worn = p.getItemBySlot(slot);
-                    if (!worn.isEmpty()) worn.hurtAndBreak(4, p, slot);
+                    if (!worn.isEmpty()) worn.hurtAndBreak(6, p, slot);
                 }
                 p.playSound(ModSounds.SPIT_HISS.get(), 0.7f, 1);
             }
             case PHLEGM -> p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 2, false, false));
             case BLOOD -> {}
+        }
+        return true;
+    }
+
+    /** It is wet, and gets in everywhere: whatever they wear, this much of it goes through. Only a shield held up in time keeps all of it off. */
+    static boolean hurt(Mob by, ServerPlayer p, float amount, float seeps) {
+        if (Prompts.frozen(p) && Prompts.keeper(p) != by) return false;
+        DamageSource how = p.damageSources().mobAttack(by);
+        if (p.isInvulnerableTo(how) || p.isDamageSourceBlocked(how) || p.getAbilities().invulnerable) return false;
+        float before = p.getHealth() + p.getAbsorptionAmount();
+        p.invulnerableTime = 0;
+        p.hurt(how, amount);
+        if (!p.isAlive()) return true;
+        float more = Math.min(amount * seeps - (before - p.getHealth() - p.getAbsorptionAmount()), p.getHealth() + p.getAbsorptionAmount() - 1);
+        if (more > 0.05f) {
+            p.invulnerableTime = 0;
+            p.hurt(new DamageSource(p.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(com.halcyon.hunt.Venom.SOURCE)), more);
         }
         return true;
     }

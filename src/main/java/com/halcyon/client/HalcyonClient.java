@@ -48,6 +48,7 @@ public class HalcyonClient {
     static final KeyMapping RADIO = new KeyMapping("key.halcyon.radio", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_GRAVE_ACCENT, "key.categories.halcyon");
 
     public HalcyonClient(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.CLIENT, PhobiaConfig.SPEC, "halcyon-phobia.toml");
         container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new));
@@ -95,6 +96,7 @@ public class HalcyonClient {
             e.registerEntityRenderer(ModEntities.LONG_MAN.get(), LongManRenderer::new);
             e.registerEntityRenderer(ModEntities.PASSING.get(), LongManRenderer.PassingBy::new);
             e.registerEntityRenderer(ModEntities.GOB.get(), GobRenderer::new);
+            e.registerEntityRenderer(ModEntities.ROOT.get(), RootRenderer::new);
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.WEAVER.get(), WeaverRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.WEAVERLING.get(), WeaverlingRenderer::new));
@@ -128,6 +130,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PartingView::afterPlayer);
         NeoForge.EVENT_BUS.addListener(PartingView::onStage);
         NeoForge.EVENT_BUS.addListener(PartingView::onGui);
+        Filters.register();
         GraftRenderer.register(modBus);
         TrialView.register(modBus);
         DecoRenderers.register(modBus);
