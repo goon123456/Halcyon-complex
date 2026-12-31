@@ -104,6 +104,18 @@
     {
       "id": "halcyon:bone_door",
       "required": false
+    },
+    {
+      "id": "halcyon:dive_locker",
+      "required": false
+    },
+    {
+      "id": "halcyon:dive_rack",
+      "required": false
+    },
+    {
+      "id": "halcyon:air_station",
+      "required": false
     }
   ]
 }

@@ -1,0 +1,47 @@
+# The diving suit over the usual test gear (run with -Pfracture): first person with an empty hand, and from outside.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 6000
+kill @e[type=!player]
+gamemode creative @s
+fill -4 199 -4 4 199 6 halcyon:annex_tiles
+fill -4 200 6 4 203 6 halcyon:annex_plating
+tp @s 0.5 200 0.5 0 0
+wait 30
+gamemode survival @s
+clear @s
+testkit
+wait 20
+item replace entity @s armor.chest with halcyon:diving_suit
+item replace entity @s weapon.mainhand with air
+item replace entity @s armor.head with air
+tp @s 0.5 200 2.5 0 5
+wait 20
+shot df_first_empty
+look 0 40
+wait 10
+shot df_first_down
+look 60 10
+wait 10
+shot df_first_turned
+item replace entity @s weapon.mainhand with halcyon:dive_knife
+look 0 5
+wait 10
+shot df_first_knife
+item replace entity @s weapon.mainhand with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:ak47",GunFireMode:"AUTO",GunCurrentAmmoCount:3}]
+wait 40
+shot df_first_gun
+item replace entity @s weapon.mainhand with air
+hud off
+view front
+wait 10
+shot df_front
+view back
+wait 10
+shot df_back
+view first
+hud on
+quit

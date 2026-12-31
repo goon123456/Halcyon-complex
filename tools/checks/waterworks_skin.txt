@@ -1,0 +1,65 @@
+# The skin over a doorway of the dry arrival room from both sides along the wall, what is behind it, and a diver in the usual gear from outside (-Pfracture).
+wait 60
+gamerule doMobSpawning false
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+halcyon annex go arrival 16
+wait 120
+gamemode survival @s
+clear @s
+testkit
+wait 20
+slot 4
+effect give @s minecraft:night_vision 600 0 true
+hud off
+execute at @s rotated ~ 0 run tp @s ^3 ^ ^-0.3
+turn 90 0
+wait 20
+shot s_00_side_a
+halcyon annex go arrival 16
+wait 20
+execute at @s rotated ~ 0 run tp @s ^-3 ^ ^-0.3
+turn -90 0
+wait 20
+shot s_01_side_b
+halcyon annex go arrival 16
+wait 20
+execute at @s rotated ~ 0 run tp @s ^ ^ ^3
+turn 180 0
+wait 20
+shot s_02_front
+halcyon annex go arrival 16
+wait 20
+execute at @s if block ^ ^ ^-1 minecraft:water run say BEHIND water 1
+execute at @s if block ^ ^ ^-2 minecraft:water run say BEHIND water 2
+execute at @s if block ^ ^ ^-4 minecraft:water run say BEHIND water 4
+execute at @s if block ^ ^-1 ^-4 minecraft:water run say BEHIND water 4 low
+execute at @s if block ^ ^ ^ halcyon:caul run say AT caul
+item replace entity @s armor.chest with halcyon:diving_suit
+item replace entity @s hotbar.5 with halcyon:air_tank
+execute at @s rotated ~ 0 run tp @s ^ ^ ^4
+view front
+wait 20
+shot s_03_diver_front
+view back
+wait 20
+shot s_04_diver_back
+view first
+turn 180 0
+wait 10
+key forward on
+wait 200
+key forward off
+log
+where out
+execute at @s if block ~ ~ ~ minecraft:water run say OUT in water
+shot s_05_out
+quit
