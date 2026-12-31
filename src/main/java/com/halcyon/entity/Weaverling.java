@@ -174,6 +174,13 @@ public class Weaverling extends Prowler {
         PacketDistributor.sendToPlayer(who, new GorePayload(0.8f));
     }
 
+    /** The game makes everything without an effect on it visible again on its first tick. Not one that is still in somebody. */
+    @Override
+    protected void updateInvisibilityStatus() {
+        super.updateInvisibilityStatus();
+        if (isInvulnerable()) setInvisible(true);
+    }
+
     /** It is no longer in anybody. */
     void out() {
         setInvisible(false);

@@ -24,6 +24,7 @@ wait 40
 kill @e[type=halcyon:weaver]
 kill @e[type=halcyon:weaverling]
 wait 60
+kill @e[type=halcyon:guise]
 gamemode survival
 play off
 tp @s 8.5 200 2 0 5
