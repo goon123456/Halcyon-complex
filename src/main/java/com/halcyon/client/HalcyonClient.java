@@ -128,6 +128,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PartingView::afterPlayer);
         NeoForge.EVENT_BUS.addListener(PartingView::onStage);
         NeoForge.EVENT_BUS.addListener(PartingView::onGui);
+        ShowingView.register();
         GraftRenderer.register(modBus);
         TrialView.register(modBus);
         DecoRenderers.register(modBus);

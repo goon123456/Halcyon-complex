@@ -49,6 +49,8 @@ public abstract class Titan extends Monster {
     private final TitanPart[] parts;
     protected final Set<UUID> hostile = new HashSet<>();
     protected int stateTicks;
+    /** Those who came first have seen it wake. */
+    protected boolean shown;
     @Nullable protected BlockPos place;
     @Nullable protected ServerPlayer held;
     private float grip, facing;
@@ -141,12 +143,14 @@ public abstract class Titan extends Monster {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (place != null) tag.put("Place", NbtUtils.writeBlockPos(place));
+        tag.putBoolean("Shown", shown);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         NbtUtils.readBlockPos(tag, "Place").ifPresent(at -> place = at);
+        shown = tag.getBoolean("Shown");
         for (Enum<?> s : states()) if (s.name().equals(tag.getString("Pose"))) enter(s);
     }
 

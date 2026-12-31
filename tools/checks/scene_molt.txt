@@ -1,0 +1,60 @@
+# The Molt is finished by whoever killed it, from behind their eyes. With scene_molt_other.txt it is seen by somebody else.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~5 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+kill @e[type=!player]
+item replace entity @s armor.chest with iron_chestplate
+gamemode creative @s
+summon halcyon:molt ~ ~ ~7 {Rotation:[180f,0f],Stage:3,Hidden:0b,NoAI:1b}
+wait 40
+damage @e[type=halcyon:molt,limit=1] 100000 minecraft:player_attack by @s
+scene 14
+shot ms_014
+scene 20
+shot ms_020
+scene 28
+shot ms_028
+scene 38
+shot ms_038
+scene 44
+shot ms_044
+scene 52
+shot ms_052
+scene 58
+shot ms_058
+scene 64
+shot ms_064
+scene 72
+shot ms_072
+scene 80
+shot ms_080
+scene 88
+shot ms_088
+scene 93
+shot ms_093
+scene 104
+shot ms_104
+scene 116
+shot ms_116
+scene 128
+shot ms_128
+scene 139
+shot ms_139
+wait 30
+shot ms_after
+log
+quit

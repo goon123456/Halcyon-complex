@@ -59,6 +59,10 @@ public abstract class CameraMixin {
             setRotation(yaw, pitch, roll);
             setPosition(at);
         });
+        com.halcyon.client.ShowingView.camera(entity, partial, (Camera) (Object) this, (at, yaw, pitch, roll) -> {
+            setRotation(yaw, pitch, roll);
+            setPosition(at);
+        });
         LastMoments.camera(entity, partial, (Camera) (Object) this, (at, yaw, pitch, roll) -> {
             setRotation(yaw, pitch, roll);
             setPosition(at);

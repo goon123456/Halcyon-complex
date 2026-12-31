@@ -358,6 +358,8 @@ public final class Lights {
             else if (e.getType() == EntityType.SPECTRAL_ARROW) add(middle, 5, 0.6f, FIRE, 0.05f);
         }
 
+        if (ShowingView.light(partial) instanceof Vec3 at) add(at, 11, 1.15f, LAMP, 0.35f); // nobody should have to guess what they see
+
         for (Glow g : glows) {
             BlockState state = g.state;
             Vec3 middle = Vec3.atCenterOf(g.at);

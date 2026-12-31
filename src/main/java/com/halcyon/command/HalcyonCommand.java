@@ -199,6 +199,9 @@ public final class HalcyonCommand {
                 }).then(Commands.literal("split").executes(c -> {
                     for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Molt.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) m.split();
                     return 1;
+                })).then(Commands.literal("show").executes(c -> { // as if somebody had just come in
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Molt.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.show()) return 1;
+                    return 0;
                 })).then(Commands.literal("hide").executes(c -> {
                     for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Molt.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.goHide()) return 1;
                     return 0;
