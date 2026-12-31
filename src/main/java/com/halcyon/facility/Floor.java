@@ -9,7 +9,9 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 
 /**
@@ -541,6 +543,113 @@ final class Floor {
         int i = node / SIZE, j = node % SIZE;
         for (Direction d : Direction.Plane.HORIZONTAL) if (leads(i, j, d)) all.add(new int[] {(i + d.getStepX()) * SIZE + j + d.getStepZ(), STEP});
         for (int r = 0; r < rooms.size(); r++) for (Canvas.Way way : ways(rooms.get(r))) { int[] p = rooms.get(r).door(way); if (cell(p[0]) == i && cell(p[1]) == j) all.add(new int[] {rock + r, Math.max(rooms.get(r).halfX(), rooms.get(r).halfZ()) + 4}); }
+        return all;
+    }
+
+    // ---- the way out
+    /** A klaxon: where it hangs in the plan, which way it looks, how far it is from there to the lift on foot, and how loud it is, 0 for one that only flashes. */
+    record Horn(BlockPos at, AttachFace face, Direction facing, int far, float volume) {}
+    /** For every crossing, and after those for every room: how far it is to the lift, where they go next, and what hangs there. */
+    private int[] far, after;
+    private Horn[] horns;
+
+    private void lead() {
+        int rock = SIZE * SIZE, many = rock + rooms.size();
+        int[] cost = new int[many], then = new int[many];
+        Arrays.fill(cost, Integer.MAX_VALUE);
+        Arrays.fill(then, -1);
+        record At(int node, int cost) {}
+        PriorityQueue<At> queue = new PriorityQueue<>((a, b) -> a.cost != b.cost ? a.cost - b.cost : a.node - b.node);
+        for (int i = 0; i < rooms.size(); i++) if (rooms.get(i).kind == Kind.LANDING) { cost[rock + i] = 0; queue.add(new At(rock + i, 0)); }
+        while (!queue.isEmpty()) {
+            At at = queue.poll();
+            if (at.cost > cost[at.node]) continue;
+            for (int[] next : next(at.node)) {
+                int c = at.cost + next[1];
+                if (c >= cost[next[0]]) continue;
+                cost[next[0]] = c;
+                then[next[0]] = at.node;
+                queue.add(new At(next[0], c));
+            }
+        }
+        far = cost;
+        after = then;
+        horns = new Horn[many];
+    }
+
+    /** Hangs the klaxons, once everything else is in its place: one at every point of the hallways and one over every door. On a straight stretch only every second one sounds. */
+    void hang() {
+        lead();
+        int rock = SIZE * SIZE;
+        for (int node = 0; node < rock; node++) if (after[node] >= 0) {
+            int i = node / SIZE, j = node % SIZE;
+            Direction way = null;
+            if (after[node] < rock) way = Direction.fromDelta(after[node] / SIZE - i, 0, after[node] % SIZE - j);
+            else for (Canvas.Way w : ways(rooms.get(after[node] - rock))) {
+                int[] p = rooms.get(after[node] - rock).door(w);
+                if (cell(p[0]) == i && cell(p[1]) == j) way = rooms.get(after[node] - rock).out(w).getOpposite();
+            }
+            if (way == null) continue;
+            boolean straight = after[node] < rock && joins(i, j) == 2 && leads(i, j, way) && leads(i, j, way.getOpposite());
+            int x = i * STEP + 4, z = j * STEP + 4;
+            for (int off : new int[] {2, 1, 3}) if (hang(halls, x + way.getStepX() * off, z + way.getStepZ() * off, AttachFace.CEILING, way.getOpposite())) {
+                horns[node] = new Horn(new BlockPos(baseX - MIDDLE + x + way.getStepX() * off, y + 3, baseZ - MIDDLE + z + way.getStepZ() * off), AttachFace.CEILING, way.getOpposite(), far[node], !straight || (i + j) % 2 == 0 ? 2.2f : 0);
+                break;
+            }
+        }
+        for (Piece piece : pieces()) {
+            Room room = piece.room();
+            if (room == null || after[rock + rooms.indexOf(room)] < 0) continue;
+            int node = rock + rooms.indexOf(room);
+            for (Canvas.Way w : ways(room)) {
+                int[] p = room.door(w);
+                if (cell(p[0]) * SIZE + cell(p[1]) != after[node]) continue;
+                for (int off = 0; off < 3 && horns[node] == null; off++) { // over the door, or where a lamp is in the way there, under the ceiling in front of it
+                    int[] in = room.canvas.on(w.side(), w.along(), off);
+                    AttachFace face = off == 0 ? AttachFace.WALL : AttachFace.CEILING;
+                    if (off > 0 && (room.canvas.at(in[0], 4, in[1]) == null || room.canvas.at(in[0], 4, in[1]).isAir()) || !hang(room.canvas, in[0], in[1], face, w.side().getOpposite())) continue;
+                    horns[node] = new Horn(piece.at(new BlockPos(in[0], 3, in[1])), face, room.out(w).getOpposite(), far[node], Math.max(2.2f, Math.max(room.halfX(), room.halfZ()) / 9f));
+                }
+                break;
+            }
+        }
+    }
+
+    private static boolean hang(Canvas c, int x, int z, AttachFace face, Direction facing) {
+        BlockState there = c.at(x, 3, z);
+        if (there == null || !Klaxons.gives(there)) return false;
+        boolean water = there.is(Blocks.WATER);
+        c.put(x, 3, z, Klaxons.state(face, facing).setValue(com.halcyon.deco.Wet.IN, water));
+        return true;
+    }
+
+    int horns() {
+        return (int) Arrays.stream(horns).filter(java.util.Objects::nonNull).count();
+    }
+
+    /** How many places there are where one belongs and none fits. */
+    int bare() {
+        int n = 0;
+        for (int i = 0; i < horns.length; i++) if (after[i] >= 0 && horns[i] == null) n++;
+        return n;
+    }
+
+    /** The klaxons between some place and the lift, the nearest first. */
+    List<Horn> wayOut(BlockPos from) {
+        int x = from.getX() - baseX, z = from.getZ() - baseZ, rock = SIZE * SIZE, node = -1;
+        for (int i = 0; i < rooms.size(); i++) {
+            Room room = rooms.get(i);
+            if (Math.abs(x - room.x) <= room.halfX() + 2 && Math.abs(z - room.z) <= room.halfZ() + 2 && far[rock + i] < Integer.MAX_VALUE) node = rock + i;
+        }
+        if (node < 0) { // in a hallway, or behind a door that is not simply walked through
+            double best = Double.MAX_VALUE;
+            for (int i = 0; i < rock; i++) if (far[i] < Integer.MAX_VALUE) {
+                double d = Math.hypot((i / SIZE - REACH) * STEP - x, (i % SIZE - REACH) * STEP - z);
+                if (d < best) { best = d; node = i; }
+            }
+        }
+        List<Horn> all = new ArrayList<>();
+        for (; node >= 0; node = after[node]) if (horns[node] != null) all.add(horns[node]);
         return all;
     }
 

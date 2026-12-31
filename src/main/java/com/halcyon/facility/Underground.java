@@ -76,6 +76,7 @@ public final class Underground {
             if (dress != null) for (Floor.Piece p : floors.get(i).pieces()) dress.accept(p.name(), p.canvas());
         }
         Writings.put(this, seed);
+        for (Floor floor : floors) floor.hang();
     }
 
     /** The middle of the car in a room that says where its elevator is: four behind the mark, which is in front of its doorway to the south. */

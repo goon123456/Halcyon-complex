@@ -69,7 +69,7 @@ def loop(x, seconds, f):
     return y
 
 
-LOOPS = {"annex_alarm", "annex_rumble", "annex_outside", "flare_burn"}
+LOOPS = {"annex_rumble", "annex_outside", "flare_burn"}
 S = {}
 def make(name, loud):
     """loud: the loudest 50 ms, in dB below full scale."""
@@ -160,7 +160,6 @@ for i in range(2):
     make(f"locker_full{i + 1}", -14)(lambda i=i, q=q: knocks(ease(lp(mix(src("metal_slam_01", 1.1 * q, b=.12, fade=.1), src("metal_sheet_05", .6 * q, b=.07, fade=.06) * .3), 480), 0, .03)))
 
 # ---- the Annex coming down, and the flares
-make("annex_alarm", -10)(lambda: loop(room(src("siren_0", .92, a=3.4, b=11, fade=.01), .35, 1.6, 2600), 6, 1.2))
 make("annex_blast", -5)(lambda: mix(src("Chunky_Explosion", .72), at(.3, src("explosion_somewhere_far", .55) * .7), at(.9, lp(src("bfh1_rock_falling_03", .5), 1800) * .25), at(1.6, lp(src("bfh1_rock_falling_01", .45), 1600) * .2), at(2.6, lp(src("bfh1_rock_falling_09", .5), 1500) * .14), at(.2, ease(lp(src("rumble", .8, a=3, b=11), 500), .5, 7) * .35))[:int(10.2 * R)])
 make("annex_rumble", -9)(lambda: loop(lp(src("rumble", a=2, b=11.2, fade=.01), 900), 8, 1))
 for i in range(2):

@@ -1477,10 +1477,10 @@
       "halcyon:radio_close"
     ]
   },
-  "annex.alarm": {
-    "subtitle": "subtitles.halcyon.annex.alarm",
+  "annex.klaxon": {
+    "subtitle": "subtitles.halcyon.annex.klaxon",
     "sounds": [
-      "halcyon:annex_alarm"
+      "halcyon:annex_klaxon"
     ]
   },
   "annex.rumble": {
@@ -1512,12 +1512,6 @@
     "subtitle": "subtitles.halcyon.annex.turning",
     "sounds": [
       "halcyon:annex_turning"
-    ]
-  },
-  "annex.burst": {
-    "subtitle": "subtitles.halcyon.annex.burst",
-    "sounds": [
-      "halcyon:annex_burst"
     ]
   },
   "blackout": {

@@ -1,4 +1,4 @@
-# The whole end of an Annex: overload the reactor by hand, ride out clean, find the shaft choked, go down again to a new and harder layout, and be left behind in it.
+# The klaxons on the way back are KLAXON lines in the log. The whole end of an Annex: overload the reactor by hand, ride out clean, find the shaft choked, go down again to a new and harder layout, and be left behind in it.
 wait 60
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
