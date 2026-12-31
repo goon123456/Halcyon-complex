@@ -116,6 +116,9 @@ public final class Meltdown {
         lifts.setDirty();
         List<ServerPlayer> below = below(server);
         if (left >= 0) {
+            int core = Underground.FLOORS - 1; // the car comes down for whoever set it off, if nobody is using it
+            if (left % 40 == 0 && shaft.phase == Lifts.Phase.IDLE && shaft.at != core && shaft.end(server, shaft.at) != null && Lifts.players(shaft.end(server, shaft.at)).isEmpty()
+                    && below.stream().anyMatch(p -> Lift.index(p.level()) == core)) lifts.send(server, shaft, core);
             if (left > SOON && someoneOut && below.isEmpty()) left = SOON;
             if (left % 20 == 0 || left == total) below.forEach(this::count);
             float how = 1 - left / (float) Math.max(1, total);

@@ -30,15 +30,21 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     /** It, while it is to be seen. */
     @javax.annotation.Nullable public com.halcyon.entity.Lodger out;
     private int held, twitch;
+    /** On the client: ticks for which it is known that something is in there, how plain that is by now, and what it is doing. */
+    private int told, puffs, jolt;
+    private float seen, seenBefore;
+    private boolean peeks;
+    /** How far the door is out when it looks out. LodgerPeek and the clip "peek" go by it. */
+    public static final float AJAR = 16 / 105f;
     private final ContainerOpenersCounter openers = new ContainerOpenersCounter() {
         @Override
         protected void onOpen(Level level, BlockPos pos, BlockState state) {
-            sound(kind().open);
+            sound(kind().open.get());
         }
 
         @Override
         protected void onClose(Level level, BlockPos pos, BlockState state) {
-            sound(kind().close);
+            sound(kind().close.get());
         }
 
         @Override
@@ -61,15 +67,21 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     }
 
     private void sound(SoundEvent sound) {
-        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.5f, kind().pitch * (0.95f + level.random.nextFloat() * 0.1f));
+        level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.7f, (0.95f + level.random.nextFloat() * 0.1f));
     }
 
     void move() {
         before = open;
+        seenBefore = seen;
+        seen = Mth.clamp(seen + (told > 0 ? 0.05f : -0.025f), 0, 1);
+        if (told > 0 && --told == 0) peeks = false;
+        if (jolt > 0) jolt--;
+        if (puffs > 0 && puffs-- % 3 == 0) puff();
         boolean forced = held > 0;
         if (forced) held--;
         if (twitch > 0) twitch--;
-        open = Mth.clamp(open + (forced ? 0.34f : wide ? 0.12f : kind() == Storage.Kind.LOCKER && slams ? -0.28f : -0.12f), 0, 1);
+        if (peeks && !forced && !wide && open <= 0.246f) open = Math.min(0.246f, open + 0.02f);
+        else open = Mth.clamp(open + (forced ? 0.34f : wide ? 0.12f : kind() == Storage.Kind.LOCKER && slams ? -0.28f : -0.12f), 0, 1);
         if (forced) slams = true;
         else if (open == 0) slams = false;
     }
@@ -78,7 +90,8 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     public float open(float partial) {
         float t = Mth.lerp(partial, before, open);
         t = t * t * (3 - 2 * t);
-        return twitch > 0 ? Math.max(t, 0.045f * Math.abs(Mth.sin((twitch - partial) * 1.5f)) * twitch / 9) : t;
+        if (twitch > 0) t = Math.max(t, 0.075f * Math.abs(Mth.sin((twitch - partial) * 1.5f)) * twitch / 9);
+        return jolt > 0 ? Math.max(t, 0.09f * (jolt - partial) / 6) : t;
     }
 
     private boolean slams;
@@ -107,6 +120,36 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
         if (level != null) level.blockEvent(worldPosition, getBlockState().getBlock(), 2, 0);
     }
 
+    /** For those near it: something is in here, and may be breathing out. */
+    public void tell(boolean breathes) {
+        level.blockEvent(worldPosition, getBlockState().getBlock(), 3, breathes ? 1 : 0);
+    }
+
+    public void peek(boolean out) {
+        level.blockEvent(worldPosition, getBlockState().getBlock(), 4, out ? 1 : 0);
+    }
+
+    /** It hits the door from the inside. */
+    public void jolt() {
+        level.blockEvent(worldPosition, getBlockState().getBlock(), 5, 0);
+    }
+
+    public float seen(float partial) {
+        return Mth.lerp(partial, seenBefore, seen);
+    }
+
+    public boolean peeks() {
+        return peeks;
+    }
+
+    /** Its breath, out of the slits at the top. */
+    private void puff() {
+        net.minecraft.core.Direction f = getBlockState().getValue(Prop.FACING), side = f.getClockWise();
+        double across = (level.random.nextDouble() - 0.5) * 0.4, x = worldPosition.getX() + 0.5 + f.getStepX() * 0.50 + side.getStepX() * across, z = worldPosition.getZ() + 0.5 + f.getStepZ() * 0.50 + side.getStepZ() * across;
+        double fast = 0.018 + level.random.nextDouble() * 0.014;
+        level.addParticle(com.halcyon.registry.ModParticles.BREATH.get(), x, worldPosition.getY() + 1.62 + level.random.nextDouble() * 0.16, z, f.getStepX() * fast, -0.002, f.getStepZ() * fast);
+    }
+
     /** Someone opens it. Gives whether that was the last thing they did. */
     boolean answers(Player player) {
         if (busy()) return true;
@@ -117,6 +160,18 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     public boolean triggerEvent(int id, int value) {
         if (id == 2) {
             twitch = 9;
+            return true;
+        }
+        if (id >= 3 && id <= 5) {
+            if (id == 3) {
+                told = 50;
+                if (value > 0) puffs = 24;
+            } else if (id == 5) jolt = 6;
+            else {
+                if (peeks && value == 0) slams = true;
+                peeks = value > 0;
+                told = Math.max(told, 50);
+            }
             return true;
         }
         if (id != 1) return super.triggerEvent(id, value);

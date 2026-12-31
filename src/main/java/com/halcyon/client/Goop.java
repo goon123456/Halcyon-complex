@@ -56,6 +56,7 @@ public final class Goop {
 
     public static void on(GoopPayload goop) {
         if (!item.isEmpty() || goop.item().isEmpty()) return;
+        if (com.halcyon.limb.Arms.lost(Minecraft.getInstance().player)) return; // nothing to wipe it with
         item = goop.item();
         age = -WAIT;
         shape = new Shape();

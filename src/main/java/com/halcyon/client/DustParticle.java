@@ -13,6 +13,7 @@ public final class DustParticle extends TextureSheetParticle {
     private final boolean haze;
     private final float turn, phase;
     private float full;
+    private boolean hot;
 
     DustParticle(ClientLevel level, double x, double y, double z, double dx, double dy, double dz, SpriteSet sprites, boolean haze) {
         super(level, x, y, z);
@@ -51,9 +52,41 @@ public final class DustParticle extends TextureSheetParticle {
         return this;
     }
 
+    /** A drop of metal. It falls, and goes from yellow to a dark red on the way. */
+    DustParticle hot() {
+        quadSize = 0.012f + random.nextFloat() * 0.022f;
+        lifetime = 14 + random.nextInt(26);
+        gravity = 0.35f + random.nextFloat() * 0.35f;
+        friction = 0.97f;
+        full = 1;
+        hot = true;
+        setColor(1, 0.72f, 0.28f);
+        return this;
+    }
+
+    /** Water, all at once. */
+    DustParticle steam() {
+        float shade = 0.80f + random.nextFloat() * 0.18f;
+        setColor(shade, shade, shade);
+        quadSize = 0.35f + random.nextFloat() * 0.45f;
+        lifetime = 30 + random.nextInt(34);
+        gravity = -0.03f - random.nextFloat() * 0.03f;
+        full = 0.30f + random.nextFloat() * 0.18f;
+        return this;
+    }
+
+    @Override
+    protected int getLightColor(float partial) {
+        return hot ? 0xF000F0 : super.getLightColor(partial);
+    }
+
     @Override
     public void tick() {
         super.tick();
+        if (hot) {
+            float left = 1 - age / (float) lifetime;
+            setColor(0.35f + 0.65f * left, 0.05f + 0.67f * left * left, 0.02f + 0.26f * left * left * left);
+        }
         oRoll = roll;
         roll += turn;
         xd += Mth.sin(age * 0.11f + phase) * 0.0007;

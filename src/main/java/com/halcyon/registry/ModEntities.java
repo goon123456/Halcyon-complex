@@ -1,6 +1,7 @@
 package com.halcyon.registry;
 
 import com.halcyon.Halcyon;
+import com.halcyon.entity.Flare;
 import com.halcyon.entity.Frost;
 import com.halcyon.entity.Anaconda;
 import com.halcyon.entity.Echo;
@@ -108,6 +109,32 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Frost::new, MobCategory.MONSTER)
                     .sized(0.95f, 2.1f).eyeHeight(1.95f).clientTrackingRange(8).updateInterval(1).build("frost"));
 
+    /** Its arms reach further than this, and fold when it goes through a doorway. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Fathom>> FATHOM = ENTITIES.register("fathom",
+            () -> EntityType.Builder.of(com.halcyon.entity.Fathom::new, MobCategory.MONSTER)
+                    .sized(1.9f, 1.9f).eyeHeight(1.4f).clientTrackingRange(8).updateInterval(1).build("fathom"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Clinger>> CLINGER = ENTITIES.register("clinger",
+            () -> EntityType.Builder.of(com.halcyon.entity.Clinger::new, MobCategory.MONSTER)
+                    .sized(0.5f, 0.4f).eyeHeight(0.2f).clientTrackingRange(6).updateInterval(1).build("clinger"));
+    /** The boss of the Foundry. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Cast>> CAST = ENTITIES.register("cast",
+            () -> EntityType.Builder.of(com.halcyon.entity.Cast::new, MobCategory.MONSTER)
+                    .sized(1.2f, 2.3f).eyeHeight(2.05f).fireImmune().clientTrackingRange(8).updateInterval(1).build("cast"));
+
+    /** What she drags behind her is a part of its own. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.BroodMother>> BROOD_MOTHER = ENTITIES.register("brood_mother",
+            () -> EntityType.Builder.of(com.halcyon.entity.BroodMother::new, MobCategory.MONSTER)
+                    .sized(1.35f, 2.3f).eyeHeight(2.15f).clientTrackingRange(8).updateInterval(1).build("brood_mother"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Crawler>> CRAWLER = ENTITIES.register("crawler",
+            () -> EntityType.Builder.of(com.halcyon.entity.Crawler::new, MobCategory.MONSTER)
+                    .sized(0.5f, 0.35f).eyeHeight(0.2f).clientTrackingRange(6).updateInterval(1).build("crawler"));
+
+    /** Whoever they come out of. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Host>> BROOD_HOST = ENTITIES.register("brood_host",
+            () -> EntityType.Builder.of(com.halcyon.entity.Host::new, MobCategory.MISC)
+                    .sized(1.0f, 1.5f).eyeHeight(1.3f).clientTrackingRange(6).updateInterval(3).build("brood_host"));
+
     /** Small enough for a duct, with room to pass whoever is lying in it. */
     public static final DeferredHolder<EntityType<?>, EntityType<VentRat>> VENT_RAT = ENTITIES.register("vent_rat",
             () -> EntityType.Builder.of(VentRat::new, MobCategory.MONSTER)
@@ -118,6 +145,38 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.halcyon.entity.Lodger::new, MobCategory.MONSTER)
                     .sized(0.8f, 1.85f).eyeHeight(1.6f).noSave().clientTrackingRange(8).updateInterval(1).build("lodger"));
 
+    /** A burning flare that was thrown or let go. */
+    public static final DeferredHolder<EntityType<?>, EntityType<Flare>> FLARE = ENTITIES.register("flare",
+            () -> EntityType.Builder.<Flare>of(Flare::new, MobCategory.MISC)
+                    .sized(0.2f, 0.14f).fireImmune().clientTrackingRange(6).updateInterval(5).build("flare"));
+    /** Low and wide. Its legs reach a good way past this, and through walls. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Weaver>> WEAVER = ENTITIES.register("weaver",
+            () -> EntityType.Builder.of(com.halcyon.entity.Weaver::new, MobCategory.MONSTER)
+                    .sized(0.95f, 1.5f).eyeHeight(1.05f).clientTrackingRange(8).updateInterval(1).build("weaver"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Weaverling>> WEAVERLING = ENTITIES.register("weaverling",
+            () -> EntityType.Builder.of(com.halcyon.entity.Weaverling::new, MobCategory.MONSTER)
+                    .sized(0.5f, 0.8f).eyeHeight(0.35f).clientTrackingRange(6).updateInterval(2).build("weaverling"));
+
+    /** Silk with somebody in it. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Cocoon>> COCOON = ENTITIES.register("cocoon",
+            () -> EntityType.Builder.<com.halcyon.entity.Cocoon>of(com.halcyon.entity.Cocoon::new, MobCategory.MISC)
+                    .sized(0.7f, 0.4f).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1).build("cocoon"));
+
+    /** Somebody on a table who is being cut open. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Surgery>> SURGERY = ENTITIES.register("surgery",
+            () -> EntityType.Builder.<com.halcyon.entity.Surgery>of(com.halcyon.entity.Surgery::new, MobCategory.MISC)
+                    .sized(0.7f, 0.4f).noSave().noSummon().fireImmune().clientTrackingRange(8).updateInterval(1).build("surgery"));
+
+    /** It has a theatre of its own, and never comes by itself anywhere else. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Surgeon>> SURGEON = ENTITIES.register("surgeon",
+            () -> EntityType.Builder.of(com.halcyon.entity.Surgeon::new, MobCategory.MONSTER)
+                    .sized(0.8f, 1.95f).eyeHeight(1.85f).clientTrackingRange(8).updateInterval(1).build("surgeon"));
+
+    /** What it has taken, on a floor somewhere. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.limb.ArmJar>> ARM_JAR = ENTITIES.register("arm_jar",
+            () -> EntityType.Builder.<com.halcyon.limb.ArmJar>of(com.halcyon.limb.ArmJar::new, MobCategory.MISC)
+                    .sized(0.52f, 1.08f).fireImmune().clientTrackingRange(6).updateInterval(20).build("arm_jar"));
     /** Sits in a safe room and sells things. As wide as a doorway, and it never moves. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Quartermaster>> QUARTERMASTER = ENTITIES.register("quartermaster",
             () -> EntityType.Builder.of(com.halcyon.entity.Quartermaster::new, MobCategory.MISC)

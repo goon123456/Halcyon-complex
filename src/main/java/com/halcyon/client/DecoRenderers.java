@@ -145,8 +145,12 @@ final class DecoRenderers {
                 case FILING_CABINET -> pose.translate(0, 0, -0.55f * t);
             }
             String name = block.kind().name().toLowerCase(java.util.Locale.ROOT) + "_" + block.kind().part;
-            draw(name, state, pose, buffers, Sheets.cutoutBlockSheet(), brightest(storage, at, at.above(), at.relative(facing)));
+            int light = brightest(storage, at, at.above(), at.relative(facing));
+            draw(name, state, pose, buffers, Sheets.cutoutBlockSheet(), light);
+            float seen = block.kind() == Storage.Kind.LOCKER ? storage.seen(partial) : 0;
+            if (seen > 0) LodgerPeek.door(storage, seen, partial, pose, buffers, light);
             pose.popPose();
+            if (seen > 0) LodgerPeek.rest(storage, seen, partial, pose, buffers, light);
         }
 
         private static void hinge(PoseStack pose, Axis axis, float degrees, float x, float y, float z) {

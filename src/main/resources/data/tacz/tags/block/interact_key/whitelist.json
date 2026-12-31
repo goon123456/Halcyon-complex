@@ -1,0 +1,93 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "halcyon:locker",
+      "required": false
+    },
+    {
+      "id": "halcyon:supply_crate",
+      "required": false
+    },
+    {
+      "id": "halcyon:specimen_crate",
+      "required": false
+    },
+    {
+      "id": "halcyon:filing_cabinet",
+      "required": false
+    },
+    {
+      "id": "halcyon:door_terminal",
+      "required": false
+    },
+    {
+      "id": "halcyon:lift_panel",
+      "required": false
+    },
+    {
+      "id": "halcyon:lab_door",
+      "required": false
+    },
+    {
+      "id": "halcyon:cell_door",
+      "required": false
+    },
+    {
+      "id": "halcyon:blast_door",
+      "required": false
+    },
+    {
+      "id": "halcyon:specimen_tank",
+      "required": false
+    },
+    {
+      "id": "halcyon:lab_monitor",
+      "required": false
+    },
+    {
+      "id": "halcyon:valve_wheel",
+      "required": false
+    },
+    {
+      "id": "halcyon:lever_switch",
+      "required": false
+    },
+    {
+      "id": "halcyon:reactor_console",
+      "required": false
+    },
+    {
+      "id": "halcyon:control_console",
+      "required": false
+    },
+    {
+      "id": "halcyon:fuse_box",
+      "required": false
+    },
+    {
+      "id": "halcyon:vent_cover",
+      "required": false
+    },
+    {
+      "id": "halcyon:annex_sign",
+      "required": false
+    },
+    {
+      "id": "halcyon:lift_seat",
+      "required": false
+    },
+    {
+      "id": "halcyon:prison_bunk",
+      "required": false
+    },
+    {
+      "id": "halcyon:gurney",
+      "required": false
+    },
+    {
+      "id": "halcyon:operating_table",
+      "required": false
+    }
+  ]
+}

@@ -26,6 +26,10 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Long>> RAT_OUT = ATTACHMENTS.register("rat_out",
             () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
 
+    /** When the eggs in somebody hatch, in game time. 0 for none. See hunt/Clutch.java. */
+    public static final Supplier<AttachmentType<Long>> EGGS = ATTACHMENTS.register("eggs",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+
     /** Which fit somebody is having, in the lowest three bits, and above them the game time at which it began. See infection/Fits.java. */
     public static final Supplier<AttachmentType<Long>> FIT = ATTACHMENTS.register("fit",
             () -> AttachmentType.builder(() -> 0L).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
@@ -34,6 +38,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Integer>> RADIO = ATTACHMENTS.register("radio",
             () -> AttachmentType.builder(() -> 0).sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** Whether the Surgeon has their other arm. Everyone near is told. Saved with the player, and not kept when they die. See limb/Arms.java. */
+    public static final Supplier<AttachmentType<Boolean>> ARM_LOST = ATTACHMENTS.register("arm_lost",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).sync(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
     /** What the Quartermaster owes somebody for scrap. Their own, and dying does not lose it. */
     public static final Supplier<AttachmentType<Integer>> POINTS = ATTACHMENTS.register("points",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());

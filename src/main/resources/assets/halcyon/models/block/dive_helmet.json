@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/dive_helmet.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/dive_helmet",
+    "particle": "halcyon:block/dive_helmet"
+  },
+  "render_type": "minecraft:cutout"
+}

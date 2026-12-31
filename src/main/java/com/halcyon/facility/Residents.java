@@ -29,14 +29,6 @@ import net.minecraft.world.phys.Vec3;
  * and never near the lift or in a room with a door that is safe. The next one is never long in coming.
  */
 final class Residents {
-    static final int[] AT_ONCE = {4, 5, 5, 5, 5, 6};
-    private static final List<List<Supplier<? extends EntityType<? extends Mob>>>> FLOORS = List.of(
-            List.of(ModEntities.INKHOUND, ModEntities.GUISE, ModEntities.ROSEMAW),
-            List.of(ModEntities.ROSEMAW, ModEntities.VIPER, ModEntities.GUISE, ModEntities.ANACONDA, ModEntities.MOTH),
-            List.of(ModEntities.MOTH, ModEntities.VIPER, ModEntities.NOCTURNAL, ModEntities.GLUTTON),
-            List.of(ModEntities.INKHOUND, ModEntities.NOCTURNAL, ModEntities.REEF, ModEntities.GUISE, ModEntities.GLUTTON),
-            List.of(ModEntities.SEEPER, ModEntities.REEF, ModEntities.ECHO, ModEntities.ANACONDA),
-            List.of(ModEntities.GULLET, ModEntities.INKHOUND, ModEntities.NOCTURNAL, ModEntities.REEF, ModEntities.ECHO, ModEntities.GLUTTON));
     /** Some have a favourite room. */
     private static final Map<String, Supplier<? extends EntityType<? extends Mob>>> ROOMS = Map.ofEntries(
             Map.entry("dorms", ModEntities.ROSEMAW), Map.entry("kitchen", ModEntities.INKHOUND), Map.entry("atrium", ModEntities.GUISE), Map.entry("cafeteria", ModEntities.GUISE),
@@ -69,11 +61,24 @@ final class Residents {
             long now = level.getGameTime();
             List<Mob> here = here(zone);
             if (server.getTickCount() % 400 == 0) for (Mob mob : here) if (level.random.nextInt(3) > 0) lead(mob, players);
+            if (zone instanceof Annex.Place place && Lockdown.dark(place)) return; // that brings its own
             Long next = NEXT.putIfAbsent(key, now + 500 + level.random.nextInt(500)); // a while to look round first
             if (next == null || now < next || here.size() >= zone.atOnce() + players.size() / 3 + Ruin.more(times)) return;
             Mob mob = send(zone, players);
             if (mob != null) NEXT.put(key, now + (long) ((500 + level.random.nextInt(700)) * Ruin.sooner(times)));
         });
+    }
+
+    /** The lights went out: whoever is about comes closer, and if nobody is, somebody turns up. */
+    static void stir(Annex.Zone zone, List<ServerPlayer> players) {
+        List<Mob> here = here(zone);
+        if (here.isEmpty()) send(zone, players);
+        else for (Mob mob : here) lead(mob, players);
+    }
+
+    /** Whether one of them is already after somebody there. */
+    static boolean hunting(Annex.Zone zone) {
+        return here(zone).stream().anyMatch(mob -> mob.getTarget() instanceof ServerPlayer);
     }
 
     /** Those at the site over some lift. */
@@ -87,7 +92,7 @@ final class Residents {
 
     private static List<Mob> here(Annex.Zone zone) {
         List<Mob> all = new ArrayList<>();
-        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger)
+        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof com.halcyon.entity.Cast) && !(m instanceof com.halcyon.entity.BroodMother) && !(m instanceof com.halcyon.entity.Crawler) && !(m instanceof com.halcyon.entity.Host) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger)
                 && EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID))) if (zone.equals(Annex.zone(zone.level(), mob.blockPosition()))) all.add(mob);
         return all;
     }
@@ -114,8 +119,10 @@ final class Residents {
     }
 
     static EntityType<? extends Mob> kind(int floor, @Nullable String room, net.minecraft.util.RandomSource random) {
-        List<Supplier<? extends EntityType<? extends Mob>>> all = FLOORS.get(floor);
-        return (room != null && random.nextInt(3) > 0 ? ROOMS.get(room) : all.get(random.nextInt(all.size()))).get();
+        List<Supplier<? extends EntityType<? extends Mob>>> all = Guests.residents(floor);
+        Supplier<? extends EntityType<? extends Mob>> liked = room == null ? null : ROOMS.get(room);
+        if (liked != null && all.contains(liked) && random.nextInt(3) == 0) return liked.get(); // some have a favourite room
+        return (random.nextInt(5) < 2 ? all.getFirst() : all.get(random.nextInt(all.size()))).get(); // the floor is known for the first of them
     }
 
     /** Tries to bring one more in. */

@@ -1,0 +1,31 @@
+# A blackout that ends by itself, shutters that nobody knows of, one by itself (needs lockdownMinutes = 0.1 in config/halcyon-common.toml of the run), and the reactor, which ends a lockdown at once.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+halcyon lift
+wait 40
+halcyon annex go halls 2
+wait 200
+halcyon annex power
+wait 60
+halcyon annex blackout
+wait 80
+shot e_1_blackout
+tick sprint 1800
+wait 5
+shot e_2_back
+execute at @s run setblock ^ ^1 ^3 halcyon:shutter
+wait 5
+shot e_3_lost_shutter
+wait 100
+shot e_4_gone
+gamerule doMobSpawning true
+wait 500
+gamerule doMobSpawning false
+shot e_5_by_itself
+halcyon ending overload 600
+wait 60
+shot e_6_reactor
+wait 100
+quit

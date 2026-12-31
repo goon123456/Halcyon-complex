@@ -37,7 +37,7 @@ shot e_04_floor1
 look 0 0
 wait 10
 shot e_05_floor1_out
-tp @s ~ ~ ~ -140 2
+tp @s 8.5 100 8.5 -140 2
 wait 10
 click
 wait 520

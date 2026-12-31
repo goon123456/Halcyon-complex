@@ -32,6 +32,8 @@ final class Floor {
         final List<Canvas.Way> ways;
         final int w, d;
         final List<Canvas.Way> used = new ArrayList<>();
+        /** Ways that are no door but the mouth of a duct. */
+        final List<Canvas.Way> vents = new ArrayList<>();
         /** The middle, in blocks from the middle of the floor. */
         int x, z;
         Rotation turn = Rotation.NONE;
@@ -48,6 +50,38 @@ final class Floor {
         int halfX() { return (sideways() ? d : w) / 2; }
         int halfZ() { return (sideways() ? w : d) / 2; }
         Direction out(Canvas.Way way) { return turn.rotate(way.side()); }
+
+        /** A point of a side, so far in from its wall (or out, below nothing), in blocks from the middle of the floor. */
+        int[] spot(Canvas.Way way, int off) {
+            int[] p = canvas.on(way.side(), way.along(), off);
+            BlockPos turned = new BlockPos(p[0] - w / 2, 0, p[1] - d / 2).rotate(turn);
+            return new int[] {x + turned.getX(), z + turned.getZ()};
+        }
+
+        /** How far out from the wall the grid's first point in front of a side is. */
+        int reach(Canvas.Way way) {
+            int[] in = spot(way, 0), to = door(way);
+            return Math.abs(to[0] - in[0]) + Math.abs(to[1] - in[1]) - lateral(way);
+        }
+
+        private int lateral(Canvas.Way way) {
+            return Math.abs(way.along() - (way.side().getAxis() == Direction.Axis.Z ? w : d) / 2);
+        }
+
+        /** Where on its walls a duct could come out: level with the grid, clear inside, and away from the doors. */
+        List<Canvas.Way> mouths() {
+            List<Canvas.Way> all = new ArrayList<>();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                int length = side.getAxis() == Direction.Axis.Z ? w : d;
+                for (int along = length / 2 % STEP; along < length - 2; along += STEP) {
+                    int at = along;
+                    if (at < 2 || ways.stream().anyMatch(w -> w.side() == side && Math.abs(w.along() - at) < 5) || vents.stream().anyMatch(w -> w.side() == side && w.along() == at)) continue;
+                    int[] p = canvas.on(side, at, 0);
+                    if (canvas.free(p[0], 0, p[1]) && canvas.free(p[0], 1, p[1])) all.add(new Canvas.Way(side, at));
+                }
+            }
+            return all;
+        }
 
         /** The first point of the grid in front of a door. */
         int[] door(Canvas.Way way) {
@@ -75,6 +109,8 @@ final class Floor {
     private final boolean[][] net = new boolean[SIZE][SIZE], taken = new boolean[SIZE][SIZE];
     private final boolean[][] east = new boolean[SIZE][SIZE], south = new boolean[SIZE][SIZE];
     private final List<int[]> rubble = new ArrayList<>();
+    /** Ducts through the rock, from room to room: where they run, and where one goes on to the east or the south. */
+    private final boolean[][] duct = new boolean[SIZE][SIZE], ductEast = new boolean[SIZE][SIZE], ductSouth = new boolean[SIZE][SIZE];
 
     Floor(int depth, int y, int baseX, int baseZ, RandomSource random) {
         this.depth = depth; this.y = y; this.baseX = baseX; this.baseZ = baseZ; this.random = random;
@@ -239,8 +275,73 @@ final class Floor {
             if (!one) return false;
         }
         for (int i = 0, made = 0; i < 200 && made < 5; i++) if (deadEnd()) made++;
+        for (int i = 0, made = 0; i < 120 && made < 6; i++) if (duct(false)) made++;
+        for (Room room : rooms) if (room.name.equals("safe_room") && room.vents.isEmpty()) for (int i = 0; i < 20 && !duct(room, true); i++); // a back way out of there
         return true;
     }
+
+    /** A duct from a room that has a side to spare to another such room, for whoever would rather not use the hallway. */
+    private boolean duct(boolean toHall) {
+        return duct(rooms.get(random.nextInt(rooms.size())), toHall);
+    }
+
+    private boolean duct(Room from, boolean toHall) {
+        if (from.kind != Kind.OPEN || from.canvas == null) return false;
+        List<Canvas.Way> spare = from.mouths();
+        if (spare.isEmpty()) return false;
+        Canvas.Way way = spare.get(random.nextInt(spare.size()));
+        int[] p = from.spot(way, -from.reach(way));
+        if (Math.abs(p[0]) > REACH * STEP || Math.abs(p[1]) > REACH * STEP || p[0] % STEP != 0 || p[1] % STEP != 0) return false;
+        int si = cell(p[0]), sj = cell(p[1]);
+        if (!open(si, sj) || net[si][sj] || duct[si][sj]) return false;
+        java.util.Map<Integer, Object[]> ends = new java.util.HashMap<>(); // where another room's spare side is
+        for (Room room : rooms) if (room != from && room.kind == Kind.OPEN && room.canvas != null) for (Canvas.Way w : room.mouths()) {
+            int[] q = room.spot(w, -room.reach(w));
+            if (Math.abs(q[0]) > REACH * STEP || Math.abs(q[1]) > REACH * STEP || q[0] % STEP != 0 || q[1] % STEP != 0) continue;
+            if (open(cell(q[0]), cell(q[1])) && !net[cell(q[0])][cell(q[1])]) ends.putIfAbsent(cell(q[0]) * SIZE + cell(q[1]), new Object[] {room, w});
+        }
+        int[] back = new int[SIZE * SIZE], far = new int[SIZE * SIZE];
+        Arrays.fill(back, -1);
+        java.util.ArrayDeque<Integer> queue = new java.util.ArrayDeque<>();
+        queue.add(si * SIZE + sj);
+        back[si * SIZE + sj] = 4;
+        while (!queue.isEmpty()) {
+            int at = queue.poll(), i = at / SIZE, j = at % SIZE;
+            Object[] end = at == si * SIZE + sj ? null : ends.get(at);
+            boolean hall = toHall && net[i][j];
+            if (end != null || hall) {
+                if (end != null) ((Room) end[0]).vents.add((Canvas.Way) end[1]);
+                from.vents.add(way);
+                if (hall) ductEnds.add(new int[] {i, j, back[at]});
+                while (back[at] != 4) {
+                    Direction d = Direction.from2DDataValue(back[at]);
+                    if (!net[i][j]) duct[i][j] = true;
+                    i -= d.getStepX(); j -= d.getStepZ();
+                    switch (d) {
+                        case EAST -> ductEast[i][j] = true;
+                        case WEST -> ductEast[i - 1][j] = true;
+                        case SOUTH -> ductSouth[i][j] = true;
+                        default -> ductSouth[i][j - 1] = true;
+                    }
+                    at = i * SIZE + j;
+                }
+                duct[si][sj] = true;
+                return true;
+            }
+            if (far[at] >= (toHall ? 16 : 9)) continue;
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                int i2 = i + d.getStepX(), j2 = j + d.getStepZ(), to = i2 * SIZE + j2;
+                if (!open(i2, j2) || duct[i2][j2] || back[to] >= 0 || net[i2][j2] && !toHall) continue;
+                back[to] = d.get2DDataValue();
+                far[to] = far[at] + 1;
+                queue.add(to);
+            }
+        }
+        return false;
+    }
+
+    /** Where a duct comes out into a hallway: the hallway's point, and which way the duct came. */
+    private final List<int[]> ductEnds = new ArrayList<>();
 
     /** A hallway that only leads to where the roof came down. */
     private boolean deadEnd() {
@@ -265,6 +366,17 @@ final class Floor {
             mark(in, x - 2, z - 2, x + 2, z + 2, 1);
             if (east[i][j]) mark(in, x, z - 2, x + STEP, z + 2, 1);
             if (south[i][j]) mark(in, x - 2, z, x + 2, z + STEP, 1);
+        }
+        for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) { // no wider than whoever crawls through them
+            int x = (i - REACH) * STEP, z = (j - REACH) * STEP;
+            if (ductEast[i][j]) mark(in, x, z, x + STEP, z, 3);
+            if (ductSouth[i][j]) mark(in, x, z, x, z + STEP, 3);
+        }
+        for (Room room : rooms) for (Canvas.Way way : room.vents) {
+            for (int off = 2; off <= room.reach(way); off++) {
+                int[] p = room.spot(way, -off);
+                mark(in, p[0], p[1], p[0], p[1], 3);
+            }
         }
         for (Room room : rooms) for (Canvas.Way way : room.used) {
             Direction out = room.out(way), side = out.getClockWise();
@@ -295,20 +407,31 @@ final class Floor {
             if (behind) c.data(x + side.getStepX() * 2, 1, z + side.getStepZ() * 2).putBoolean("Free", true);
             if (behind || room.kind == Kind.SHUT || room.kind == Kind.STAIRS) c.on(ModBlocks.DOOR_TERMINAL, x + side.getStepX() * 2, 1, z + side.getStepZ() * 2, AttachFace.WALL, out);
         }
+        for (int[] at : ductEnds) { // a cover where a duct meets a hallway
+            Direction came = Direction.from2DDataValue(at[2]);
+            int x = at[0] * STEP + 4 - came.getStepX() * 2, z = at[1] * STEP + 4 - came.getStepZ() * 2;
+            c.put(x, 0, z, Canvas.AIR);
+            c.on(ModBlocks.VENT_COVER, x, 0, z, AttachFace.WALL, came);
+        }
         for (int[] at : rubble) Halls.rubble(c, at[0] * STEP + 4, at[1] * STEP + 4, Direction.from2DDataValue(at[2]));
         for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) {
-            if (east[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 8, j * STEP + 4, true, depth * 3 / 5);
-            if (south[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 4, j * STEP + 8, false, depth * 3 / 5);
+            if (east[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 8, j * STEP + 4, true, depth * 3 / (Underground.FLOORS - 1));
+            if (south[i][j] && random.nextInt(5) > 0) Halls.dress(c, i * STEP + 4, j * STEP + 8, false, depth * 3 / (Underground.FLOORS - 1));
         }
-        for (Room room : rooms) if (room.canvas != null) for (Canvas.Way way : room.ways) {
+        for (Room room : rooms) if (room.canvas != null) for (Canvas.Way way : java.util.stream.Stream.concat(room.ways.stream(), room.vents.stream()).toList()) {
             if (room.kind == Kind.GATE && way == room.ways.getFirst()) room.canvas.lock(way, "power+id_tag");
-            if (!room.used.contains(way)) room.canvas.seal(room.look, way);
+            if (room.vents.contains(way)) {
+                int[] p = room.canvas.on(way.side(), way.along(), -1);
+                room.canvas.put(p[0], 0, p[1], ModBlocks.VENT_DUCT);
+                p = room.canvas.on(way.side(), way.along(), 0);
+                if (room.canvas.free(p[0], 0, p[1])) room.canvas.on(ModBlocks.VENT_COVER, p[0], 0, p[1], AttachFace.WALL, way.side().getOpposite());
+            } else if (!room.used.contains(way)) room.canvas.seal(room.look, way);
             else if (room.kind == Kind.HIDDEN) room.canvas.crawl(room.look, way);
             else if (room.kind == Kind.SHUT || room.kind == Kind.STAIRS) {
                 int[] p = room.canvas.on(way.side(), way.along(), -1);
                 room.canvas.door(ModBlocks.BLAST_DOOR, p[0], 0, p[1], way.side());
                 room.canvas.terminal(way);
-                String needs = room.kind == Kind.STAIRS ? depth == 2 ? "red_keycard+task" : depth > 0 ? "power+task" : "" : depth == 4 ? "blue_keycard" : "black_keycard";
+                String needs = room.kind == Kind.STAIRS ? Theme.of(depth).door : Theme.of(depth).vault;
                 if (!needs.isEmpty()) room.canvas.lock(way, needs);
             }
         }
@@ -338,6 +461,87 @@ final class Floor {
         }
         all.sort((a, b) -> b[4] - a[4]);
         return all.isEmpty() ? null : all.get(which % all.size());
+    }
+
+    // ---- lockdowns
+    /** Where a shutter may come down: the middle of its lowest row, in one of a few places, and which way out it is. */
+    record Gate(List<BlockPos> middles, Direction out, int half, int high) {}
+    /** The part of a floor round some place, all the ways out of it, and where in it the hallways meet. */
+    record Section(List<Gate> gates, List<BlockPos> inside) {}
+
+    /** What lies within so many blocks on foot. Null if there is nothing to seal there: on the stairs, in a vault, or in a hole that is only crawled into. */
+    @Nullable
+    Section section(BlockPos from, int reach) {
+        int x = from.getX() - baseX, z = from.getZ() - baseZ, rock = SIZE * SIZE;
+        int[] cost = new int[rock + rooms.size()];
+        Arrays.fill(cost, Integer.MAX_VALUE);
+        record At(int node, int cost) {}
+        PriorityQueue<At> queue = new PriorityQueue<>((a, b) -> a.cost - b.cost);
+        for (int i = 0; i < rooms.size(); i++) {
+            Room room = rooms.get(i);
+            if (Math.abs(x - room.x) > room.halfX() + 2 || Math.abs(z - room.z) > room.halfZ() + 2) continue;
+            if (!walkIn(room)) return null;
+            queue.add(new At(rock + i, 0));
+        }
+        if (queue.isEmpty()) {
+            int i = Math.round(x / (float) STEP) + REACH, j = Math.round(z / (float) STEP) + REACH;
+            if (i < 0 || j < 0 || i >= SIZE || j >= SIZE || !net[i][j]) return null;
+            queue.add(new At(i * SIZE + j, 0));
+        }
+        cost[queue.peek().node] = 0;
+        while (!queue.isEmpty()) {
+            At at = queue.poll();
+            if (at.cost > cost[at.node]) continue;
+            for (int[] next : next(at.node)) {
+                int c = at.cost + next[1];
+                if (c > reach || c >= cost[next[0]]) continue;
+                cost[next[0]] = c;
+                queue.add(new At(next[0], c));
+            }
+        }
+        List<Gate> gates = new ArrayList<>();
+        List<BlockPos> inside = new ArrayList<>();
+        for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) if (net[i][j] && cost[i * SIZE + j] < Integer.MAX_VALUE) {
+            BlockPos middle = new BlockPos(baseX + (i - REACH) * STEP, y, baseZ + (j - REACH) * STEP);
+            inside.add(middle);
+            for (Direction d : Direction.Plane.HORIZONTAL) if (leads(i, j, d) && cost[(i + d.getStepX()) * SIZE + j + d.getStepZ()] == Integer.MAX_VALUE)
+                gates.add(new Gate(List.of(middle.relative(d, 3), middle.relative(d, 5)), d, Halls.WIDE / 2, Halls.HIGH));
+        }
+        for (int i = 0; i < rooms.size(); i++) for (Canvas.Way way : ways(rooms.get(i))) {
+            Room room = rooms.get(i);
+            int[] p = room.door(way);
+            boolean in = cost[rock + i] < Integer.MAX_VALUE;
+            if (in == cost[cell(p[0]) * SIZE + cell(p[1])] < Integer.MAX_VALUE) continue;
+            Direction out = room.out(way);
+            BlockPos middle = new BlockPos(baseX + room.x, y, baseZ + room.z).relative(out, (out.getAxis() == Direction.Axis.X ? room.halfX() : room.halfZ()) + 2);
+            gates.add(new Gate(List.of(middle), in ? out : out.getOpposite(), 1, 3));
+        }
+        return new Section(gates, inside);
+    }
+
+    /** Not those with a blast door, nor those that are crawled into. */
+    private static boolean walkIn(Room room) {
+        return room.kind == Kind.OPEN || room.kind == Kind.LANDING || room.kind == Kind.GATE;
+    }
+
+    /** The doors of a room that lead into the hallways without anything in them. */
+    private List<Canvas.Way> ways(Room room) {
+        return walkIn(room) ? room.used.stream().filter(way -> room.kind != Kind.GATE || way != room.ways.getFirst()).toList() : List.of();
+    }
+
+    /** Where someone gets to from a crossing or a room, and how far it is. */
+    private List<int[]> next(int node) {
+        List<int[]> all = new ArrayList<>();
+        int rock = SIZE * SIZE;
+        if (node >= rock) {
+            Room room = rooms.get(node - rock);
+            for (Canvas.Way way : ways(room)) { int[] p = room.door(way); all.add(new int[] {cell(p[0]) * SIZE + cell(p[1]), Math.max(room.halfX(), room.halfZ()) + 4}); }
+            return all;
+        }
+        int i = node / SIZE, j = node % SIZE;
+        for (Direction d : Direction.Plane.HORIZONTAL) if (leads(i, j, d)) all.add(new int[] {(i + d.getStepX()) * SIZE + j + d.getStepZ(), STEP});
+        for (int r = 0; r < rooms.size(); r++) for (Canvas.Way way : ways(rooms.get(r))) { int[] p = rooms.get(r).door(way); if (cell(p[0]) == i && cell(p[1]) == j) all.add(new int[] {rock + r, Math.max(rooms.get(r).halfX(), rooms.get(r).halfZ()) + 4}); }
+        return all;
     }
 
     /** Whether something in a hallway may lie behind where the roof came down. */

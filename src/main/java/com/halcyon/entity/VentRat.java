@@ -91,7 +91,7 @@ public class VentRat extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 10).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 2)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 13).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 2)
                 .add(Attributes.FOLLOW_RANGE, 32).add(Attributes.STEP_HEIGHT, 0.6).add(Attributes.SAFE_FALL_DISTANCE, 12);
     }
 
@@ -528,7 +528,7 @@ public class VentRat extends Monster {
 
     private void latch(Player p) {
         grip = GRIP;
-        holdFor = Prompts.window(p, 62);
+        holdFor = Prompts.unhurried(p, 62);
         way.clear();
         enter(State.LATCH);
         entityData.set(HOST, p.getId());
@@ -536,7 +536,7 @@ public class VentRat extends Monster {
         noPhysics = true;
         setNoGravity(true);
         playSound(ModSounds.RAT_SQUEAK.get(), 1f, 0.8f);
-        Prompts.mash(p, this, Prompts.Action.JUMP, "rat", () -> 1 - grip / GRIP, () -> grip -= 2);
+        Prompts.mashFrozen(p, this, Prompts.Action.JUMP, "rat", () -> 1 - grip / GRIP, () -> grip -= 2);
     }
 
     /** Where on them it hangs: on the chest, in front of the face. */

@@ -163,7 +163,6 @@ public class SlidingDoor extends Big implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            player.displayClientMessage(Component.translatable("halcyon.door.locked"), true);
             level.playSound(null, pos, ModSounds.TERMINAL_NO.get(), SoundSource.BLOCKS, 0.4f, 0.8f);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

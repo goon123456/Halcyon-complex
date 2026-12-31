@@ -1,5 +1,7 @@
 package com.halcyon.client;
 
+import com.halcyon.entity.BroodMother;
+import com.halcyon.entity.Crawler;
 import com.halcyon.entity.Echo;
 import com.halcyon.entity.Ending;
 import com.halcyon.entity.Ending.Kind;
@@ -124,7 +126,7 @@ public final class LastMoments {
             Vec3 lands = ending.out(side * 1.05 * room, 0.6, -1.8 * room);
             HitResult floor = level.clip(new ClipContext(lands, lands.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, ending));
             headFloor = floor.getType() == HitResult.Type.MISS ? 0 : (float) (floor.getLocation().y - ending.getY());
-            float want = kind == Kind.FOLD ? 130 : kind == Kind.BIRTH ? 52 : kind == Kind.MAUL ? 105 : kind == Kind.CRUSH ? 92 : 80;
+            float want = kind == Kind.FOLD ? 130 : kind == Kind.BIRTH ? 52 : kind == Kind.HATCH ? 62 : kind == Kind.MAUL ? 105 : kind == Kind.CRUSH ? 92 : 80;
             best = -1;
             for (float turn : new float[] {0, 30, -30, 60, -50, 80}) for (int s = kind == Kind.CRUSH ? -1 : 1, i = 0; i < 2; s = -s, i++) {
                 float a = s * (want + turn);
@@ -161,6 +163,9 @@ public final class LastMoments {
                 case BIRTH -> Ending.BURST + 12;
                 case SHATTER -> Ending.FROZEN + 3;
                 case FOLD -> Ending.SEEN;
+                case HATCH -> Ending.EGGS_OUT + 12;
+                case BROOD -> ending.heldUp() ? 57 : 38;
+                case POUR -> Ending.POURS + 15;
             };
         }
 
@@ -207,6 +212,9 @@ public final class LastMoments {
                 case BIRTH -> born(t);
                 case SHATTER -> frozen(t);
                 case FOLD -> folded(t);
+                case HATCH -> hatched(t);
+                case BROOD -> filled(t);
+                case POUR -> poured(t);
             }
             return pose;
         }
@@ -693,6 +701,102 @@ public final class LastMoments {
             turn.slerp(held, up).slerp(stuck, in);
         }
 
+        // ---- the Cast
+
+        private void poured(float t) {
+            float in = ramp(t, 0, 8), up = ramp(t, 4, Ending.FACE_UP), stiff = ramp(t, Ending.POURS + 14, Ending.STOPS - 4), full = ramp(t, Ending.POURS, Ending.POURS + 6), live = in * (1 - stiff), legs = 1 - ramp(t, Ending.STOPS - 26, Ending.STOPS + 4);
+            float f = Math.min(t, Ending.STOPS), shake = live * Mth.sin(f * (2.1f + 0.8f * full));
+            float sag = ramp(t, Ending.POURS + 2, Ending.POURS + 30); // the knees go, and that is as far as they get
+            pose.root.y -= 0.15f * sag;
+            turn("hips", -3 * in + 1.2f * shake, 4 * live * Mth.sin(f * 0.6f), 2 * live * Mth.sin(f * 0.5f));
+            turn("chest", -10 * up + 2.4f * shake * (0.5f + full), 3 * live * Mth.sin(f * 0.8f), 2 * live * Mth.sin(f * 0.7f));
+            turn("head", -46 * up + 2.2f * shake, 7 * live * (1 - up) * Mth.sin(f * 0.7f), 4 * live * Mth.sin(f * 0.9f));
+            turn("jaw", 0, 0, 0);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                turn("leg" + l, (s > 0 ? -7 : 6) * in - (s > 0 ? 38 : 24) * sag + 3 * shake * s * legs, 0, 5 * in * s);
+                turn("shin" + l, 7 * in + (s > 0 ? 58 : 66) * sag + 12 * in * legs * Math.max(0, Mth.sin(f * 0.8f + s)), 0, 0);
+            }
+            pose.solve();
+            // both on the wrist that has them, then one of them on nothing at all
+            float lets = ramp(t, Ending.POURS + 4, Ending.POURS + 22);
+            hand(true, 0.24f - 0.02f * shake, 1.36f - 0.12f * sag + 0.03f * live * Mth.sin(f * 1.4f) + 0.18f * lets, 0.42f + 0.10f * lets, in);
+            hand(false, -0.10f - 0.24f * lets + 0.02f * shake, 1.33f - 0.10f * sag + 0.03f * live * Mth.sin(f * 1.1f) + 0.02f * lets, 0.40f + 0.06f * lets, in);
+        }
+
+        /** 0 to a half: how much of it there has run over; from there to one: how far that has gone cold. */
+        private static float iron(float t, float x, float y, float z) {
+            boolean arm = Math.abs(x) > 0.2355f && y < 0.4687f;
+            float down = (0.80f - y) * 27 + (z < 0 ? 5 : 0) + (arm ? 7 : 0), over = Mth.clamp((t - Ending.POURS - 1 - down) / 13, 0, 1);
+            return over < 1 ? over * 0.5f : 0.5f + 0.5f * ramp(t, Ending.STOPS + (arm || y < -0.2f ? 2 : 14), Ending.STOPS + (arm || y < -0.2f ? 60 : 88));
+        }
+
+        // ---- the Brood Mother, and hers
+
+        private void filled(float t) {
+            boolean held = ending.heldUp();
+            float lay = held ? ramp(t, 58, Ending.LAID) : ramp(t, 8, 34), up = held ? ramp(t, 0, 8) * (1 - lay) : 0, alive = 1 - ramp(t, Ending.LAID, Ending.STILL), fight = alive * (1 - 0.6f * lay), over = Math.signum(angle);
+            float bit = 0, push = brood(t), jolt = ramp(t, Ending.HATCHED - 1, Ending.HATCHED + 1) * (1 - ramp(t, Ending.HATCHED + 3, Ending.HATCHED + 16)), move = ramp(t, Ending.STILL + 10, Ending.HATCHED) * (1 - ramp(t, Ending.HATCHED + 4, Ending.HATCHED + 20));
+            for (int[] c : Ending.CLIMBS) bit += ramp(t, c[0], c[0] + 2) * (1 - ramp(t, c[0] + 4, c[0] + 14));
+            float shake = fight * Mth.sin(t * 2.1f), stir = move * Mth.sin(t * 0.8f); // it is not they who are moving
+            pose.root.set(0.012f * shake, Mth.lerp(held ? ramp(t, 0, 6) : 1, WAIST, Ending.lying(t, held)) + 0.02f * push + 0.05f * jolt, held ? Mth.lerp(lay, 0.44f * ramp(t, 0, 6), 0.10f) : 0.10f * lay);
+            turn("hips", -88 * lay - 6 * bit * (1 - lay), 5 * fight * Mth.sin(t * 0.5f) + 3 * stir, 5 * fight * Mth.sin(t * 0.7f));
+            turn("chest", -9 * bit + 3 * shake - 13 * push * lay - 14 * jolt, 4 * stir, 6 * fight * Mth.sin(t * 0.63f));
+            turn("head", -12 * fight + 15 * bit + 2 * shake + 9 * push * lay, 14 * fight * Mth.sin(t * 0.4f) + 30 * (1 - alive) * over + 5 * stir, 9 * (1 - alive) * over);
+            turn("jaw", 0, 0, 0);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                boolean near = s * over > 0;
+                float kick = fight * Mth.sin(t * 0.8f + (s > 0 ? 0 : 2.7f));
+                turn("leg" + l, -8 * up + 22 * kick - (near ? 4 : 16) * lay * alive, 0, (4 + (near ? 16 : 7) * lay) * s);
+                turn("shin" + l, 20 * up + 14 * fight - 16 * kick + (near ? 6 : 24) * lay * (0.4f + 0.6f * alive) + 5 * stir, 0, 0);
+                turn("arm" + l, -20 * fight - 12 * bit + 4 * stir, 0, (12 + (near ? 50 : 26) * lay) * s);
+                turn("fore" + l, -34 * fight - (near ? 16 : 34) * lay, 0, 0);
+            }
+            pose.solve();
+            // at the ones on them, and it is not enough
+            float y = pose.root.y, grab = fight * ramp(t, Ending.CLIMBS[0][0] + 3, Ending.CLIMBS[0][0] + 10) * (1 - lay);
+            hand(true, 0.13f + 0.02f * shake, y + 0.36f, pose.root.z + 0.26f, grab);
+            hand(false, -0.18f, y + 0.42f + 0.02f * shake, pose.root.z + 0.24f, grab * ramp(t, Ending.CLIMBS[1][0] + 2, Ending.CLIMBS[1][0] + 9));
+        }
+
+        /** 0 to 1: how full of them they are. */
+        private static float brood(float t) {
+            return Math.max(0, 0.30f * ramp(t, Ending.CLIMBS[0][1], Ending.STILL + 6) + 0.70f * ramp(t, Ending.STILL + 6, Ending.HATCHED - 2) + 0.07f * ramp(t, Ending.STILL, Ending.HATCHED) * Mth.sin(t * 0.7f)) * (1 - ramp(t, Ending.HATCHED, Ending.HATCHED + 4));
+        }
+
+        /** Where on them each of the small ones goes in: the bone, the place on it, and where it comes from. */
+        private static final float[][] INTO = {{0.11f, 0.19f, 0.15f, 0.9f, -0.5f}, {-0.10f, 0.25f, 0.15f, -1.0f, 0.1f}, {0.02f, 0.06f, 0.16f, 0.3f, -1.3f}};
+
+        /** Draws the small ones, until they are in. */
+        void climbers(HoundPose pose, float t, com.mojang.blaze3d.vertex.PoseStack stack, net.minecraft.client.renderer.MultiBufferSource buffers, int light) {
+            int chest = bone("chest");
+            for (int i = 0; i < Ending.CLIMBS.length; i++) {
+                int on = Ending.CLIMBS[i][0], in = Ending.CLIMBS[i][1];
+                boolean there = i == 0 && !ending.heldUp(); // it has been on them since before this began
+                if (t < on - 14 && !there || t >= in) continue;
+                float climb = there ? 1 : ramp(t, on - 14, on), dig = ramp(t, in - 16, in);
+                float[] w = INTO[i];
+                Vector3f out = new Vector3f(0, 0, 1).rotate(pose.globalRotation[chest]), at = new Vector3f(w[0], w[1], w[2] - 0.02f - 0.20f * dig).sub(EndingRenderer.bones.rest[chest]).rotate(pose.globalRotation[chest]).add(pose.globalPosition[chest]);
+                Vector3f from = new Vector3f(w[3], 0, w[4]), where = new Vector3f(from).lerp(at, climb);
+                where.y = Mth.lerp(climb * climb, 0, at.y) + 0.35f * Mth.sin(climb * Mth.PI);
+                // it faces what it is going into: head first, back to the world
+                Quaternionf ground = new Quaternionf().rotationY((float) Mth.atan2(at.x - from.x, at.z - from.z)), onto = new Quaternionf(pose.globalRotation[chest]).rotateY((i - 1) * 0.6f).rotateX((66 - 30 * dig) * DEG).rotateY(Mth.PI);
+                stack.pushPose();
+                stack.translate(where.x + out.x * 0.02f, where.y, where.z);
+                stack.mulPose(ground.slerp(onto, climb));
+                float size = (1 - 0.45f * dig) * (1 - 0.22f * climb); // any bigger and they would be in their eyes
+                stack.scale(size, size, size);
+                CrawlerRenderer.prop(climb < 1 ? "run" : "bite", climb < 1 ? t / 7.2f : 0.38f + 0.40f * ((t * 0.06f + i * 0.3f) % 1), stack, buffers, light);
+                stack.popPose();
+            }
+        }
+
+        /** When whatever is in them comes out. */
+        private float bursts() {
+            return kind == Kind.BROOD ? Ending.HATCHED : kind == Kind.HATCH ? Ending.EGGS_OUT : Ending.BURST;
+        }
+
         // ---- the Outgrowth
 
         /** 0 to 1: how hard it is coming up. */
@@ -732,11 +836,43 @@ public final class LastMoments {
             return Math.max(0, 0.35f * ramp(t, 50, 90) + 0.65f * ramp(t, Ending.HOWL, Ending.BURST - 2) + 0.10f * ramp(t, Ending.HOWL, Ending.HOWL + 10) * Mth.sin(t * 0.8f)) * (1 - ramp(t, Ending.BURST, Ending.BURST + 4));
         }
 
+        // ---- the Weaver's eggs
+
+        /** What they do before they are out: nothing for a moment, and then all of it. */
+        private static float full(float t) {
+            return (0.42f + 0.10f * ramp(t, Ending.LAIN, Ending.LAIN + 8) + 0.48f * ramp(t, Ending.WRITHE - 6, Ending.EGGS_OUT - 2) + 0.08f * ramp(t, Ending.LAIN, Ending.WRITHE) * Mth.sin(t * 0.9f)) * (1 - 0.9f * ramp(t, Ending.EGGS_OUT, Ending.EGGS_OUT + 5));
+        }
+
+        private void hatched(float t) {
+            float down = Math.min(1, (float) Math.pow(ramp(t, 0, Ending.LAIN), 1.5)), knees = Mth.sin(down * Mth.PI), wild = ramp(t, Ending.WRITHE - 4, Ending.WRITHE + 6) * (1 - ramp(t, Ending.EGGS_OUT + 2, Ending.EGGS_STILL)), alive = 1 - ramp(t, Ending.EGGS_OUT + 8, Ending.EGGS_STILL), over = Math.signum(angle);
+            float arch = wild * (0.55f + 0.45f * Mth.sin(t * 0.52f)) * (1 - 0.8f * ramp(t, Ending.EGGS_OUT - 14, Ending.EGGS_OUT - 4)) + 0.25f * ramp(t, Ending.EGGS_OUT - 5, Ending.EGGS_OUT) * (1 - ramp(t, Ending.EGGS_OUT + 2, Ending.EGGS_OUT + 14)), shiver = down * alive * Mth.sin(t * 2.6f), eaten = ramp(t, Ending.EGGS_STILL, Ending.EGGS_STILL + 10) * Math.max(0, Mth.sin(t * 0.7f)) * Math.max(0, Mth.sin(t * 0.23f)); // what is left moves when they pull at it
+            pose.root.set(0.012f * wild * Mth.sin(t * 1.3f), Mth.lerp(down, WAIST, 0.135f) + 0.10f * arch + 0.01f * eaten, 0);
+            turn("hips", -88 * down + 12 * arch, 4 * wild * Mth.sin(t * 0.8f), 3 * eaten);
+            turn("chest", 10 * (1 - down) - 22 * arch + 1.4f * shiver, 0, 5 * wild * Mth.sin(t * 0.67f) + 2 * eaten);
+            turn("head", 34 * down * alive * (1 - ramp(t, Ending.WRITHE - 2, Ending.WRITHE + 4)) - 20 * arch - 8 * (1 - alive), 13 * wild * Mth.sin(t * 0.61f) + 24 * over * (1 - alive), 0);
+            turn("jaw", 0, 0, 0);
+            for (int s = 1; s >= -1; s -= 2) {
+                String l = s > 0 ? "_l" : "_r";
+                float kick = wild * Mth.sin(t * 0.71f + (s > 0 ? 0 : 2.4f));
+                turn("leg" + l, -52 * knees - 10 * down * alive - 24 * wild - 20 * kick, 0, (5 + 5 * (1 - alive)) * s);
+                turn("shin" + l, 88 * knees + 22 * down * alive + 34 * wild + 24 * kick, 0, 0);
+                turn("arm" + l, 8 * (1 - alive), 0, (10 * knees + 46 * wild + 30 * (1 - alive)) * s);
+                turn("fore" + l, -34 * wild - 18 * (1 - alive), 0, 0);
+            }
+            pose.solve();
+            float hold = ramp(t, 2, 12) * (1 - ramp(t, Ending.EGGS_OUT - 8, Ending.EGGS_OUT - 1)), y = Mth.lerp(down, WAIST + 0.12f, 0.33f), z = Mth.lerp(down, 0.22f, -0.12f), out = 0.13f * full(t);
+            for (int s = 1; s >= -1; s -= 2) hand(s > 0, s * 0.11f + 0.02f * wild * Mth.sin(t * 1.1f + s), y + down * out, z + (1 - down) * out + 0.05f * s * down, hold);
+        }
+
         /** What is inside pushes against the front of them. Moves skinned vertices in this space. */
         void swell(float[] rest, float[] v, float t) {
-            float k = swollen(t), split = ramp(t, Ending.BURST - 1, Ending.BURST + 5);
+            float k = kind == Kind.HATCH ? full(t) : kind == Kind.BROOD ? 1.25f * brood(t) : swollen(t);
+            bulge(pose, rest, v, k, ramp(t, bursts() - 1, bursts() + 5), t);
+        }
+
+        static void bulge(HoundPose pose, float[] rest, float[] v, float k, float split, float t) {
             if (k <= 0 && split <= 0) return;
-            Quaternionf turn = pose.globalRotation[bone("chest")];
+            Quaternionf turn = pose.globalRotation[EndingRenderer.bones.bone.get("chest")];
             Vector3f ahead = new Vector3f(0, 0, 1).rotate(turn), left = new Vector3f(1, 0, 0).rotate(turn);
             for (int i = 0; i < v.length / 6; i++) {
                 float x = rest[i * 8], y = rest[i * 8 + 1], z = rest[i * 8 + 2];
@@ -750,9 +886,9 @@ public final class LastMoments {
         }
 
         /** The way out it made, and what it took with it when it had room to turn round. */
-        private static float opened(float t, float x, float y, float z, boolean flesh) {
-            float k = ramp(t, Ending.BURST - 2, Ending.BURST + 5);
-            if (k <= 0 || z < 0 || Math.abs(x) > 0.2355f || y > 0.4687f) return flesh ? 0 : 0.10f * swollen(t) * (z > 0.05f && y < 0.46f ? 1 : 0);
+        private float opened(float t, float x, float y, float z, boolean flesh) {
+            float k = ramp(t, bursts() - 2, bursts() + 5);
+            if (k <= 0 || z < 0 || Math.abs(x) > 0.2355f || y > 0.4687f) return flesh ? 0 : 0.10f * (kind == Kind.BROOD ? brood(t) : kind == Kind.HATCH ? full(t) : swollen(t)) * (z > 0.05f && y < 0.46f ? 1 : 0);
             float r = Mth.sqrt(Mth.square(x / 0.155f) + Mth.square((y - 0.12f) / 0.23f)) + 0.16f * Mth.sin(6 * (float) Mth.atan2(y - 0.12f, x) + 1) + 0.09f * Mth.sin(x * 71 + y * 53);
             return Mth.clamp((k * (flesh ? 0.92f : 1.12f) - r) * 3.2f + 0.45f, 0, 1);
         }
@@ -852,11 +988,14 @@ public final class LastMoments {
                 case BIRTH -> ramp(t, Ending.SURGES[0][0], Ending.SURGES[1][0]);
                 case SHATTER -> 0;
                 case FOLD -> 1;
-            }, open = ramp(t, Ending.BURST, Ending.BURST + 10), took = ramp(t, Ending.TAKE, Ending.TAKE + 8), wet1 = ramp(t, Ending.THROAT, Ending.THROAT + 16), wet2 = ramp(t, Ending.LEG_BITE, Ending.LEG + 14), blue = kind == Kind.CRUSH ? 0.95f * ramp(t, 10, 86) : kind == Kind.SHATTER ? 0.75f * ramp(t, 4, 34) : 0;
+                case HATCH -> 0;
+                case BROOD -> ramp(t, Ending.CLIMBS[0][0], Ending.CLIMBS[2][0] + 20);
+                case POUR -> 0;
+            }, open = ramp(t, bursts(), bursts() + 10), took = ramp(t, Ending.TAKE, Ending.TAKE + 8), wet1 = ramp(t, Ending.THROAT, Ending.THROAT + 16), wet2 = ramp(t, Ending.LEG_BITE, Ending.LEG + 14), blue = kind == Kind.CRUSH ? 0.95f * ramp(t, 10, 86) : kind == Kind.SHATTER ? 0.75f * ramp(t, 4, 34) : 0;
             return new Hide.Look() {
                 @Override
                 public int color(float x, float y, float z) {
-                    float gone = kind == Kind.BIRTH ? opened(t, x, y, z, flesh) : kind == Kind.FACE ? flesh ? 0 : faceless(t, x, y, z) : kind == Kind.FLAY ? flesh ? 0 : slit(t, x, y, z) : kind != Kind.MELT ? 0 : flesh ? (t - Ending.FLESH - late(x, y) * 0.8f) / 50 : (t - Ending.SKIN - late(x, y)) / 46;
+                    float gone = kind == Kind.BIRTH || kind == Kind.BROOD || kind == Kind.HATCH ? opened(t, x, y, z, flesh) : kind == Kind.FACE ? flesh ? 0 : faceless(t, x, y, z) : kind == Kind.FLAY ? flesh ? 0 : slit(t, x, y, z) : kind != Kind.MELT ? 0 : flesh ? (t - Ending.FLESH - late(x, y) * 0.8f) / 50 : (t - Ending.SKIN - late(x, y)) / 46;
                     return (int) (255 * Mth.clamp(gone, 0, 1)) << 24 | (int) (255 * (x * 0.5f + 0.5f)) << 16 | (int) (255 * (y * 0.5f + 0.5f)) << 8 | (int) (255 * (z * 0.5f + 0.5f));
                 }
 
@@ -867,13 +1006,15 @@ public final class LastMoments {
                         case MAUL -> 1.5f * Math.max(wet0 * near(x, y, z, 0.26f, 0.32f, 0, 0.17f), Math.max(wet1 * near(x, y, z, 0, 0.45f, 0.10f, 0.20f), wet2 * near(x, y, z, -0.117f, -0.26f, 0, 0.17f)));
                         case CRUSH -> 1.6f * wet0 * near(x, y, z, 0, 0.54f, 0.235f, 0.085f);
                         case DIGEST -> 0;
-                        case MELT, SHATTER -> 0;
+                        case MELT, SHATTER, POUR -> 0;
                         case BIRTH -> Math.max(1.6f * wet0 * near(x, y > 0.4687f ? y : y * 0.5f + 0.234f, z, 0, 0.52f, 0.22f, 0.10f), Math.max(1.5f * open * near(x, y, z, 0, 0.06f, 0.12f, 0.19f), 1.4f * took * Math.max(near(x, y, z, 0, 0.4687f, 0, 0.12f), near(Math.abs(x), y, z, 0.2344f, 0.36f, 0, 0.11f))));
+                        case HATCH -> 1.6f * open * near(x, y, z, 0, 0.06f, 0.12f, 0.21f);
                         case FACE -> flesh ? 0 : 1.5f * wet0 * near(x * 0.6f, y, z, 0, 0.62f, 0.16f, 0.19f);
                         case FOLD -> 1.7f * holes(x, y, z);
+                        case BROOD -> Math.max(1.6f * wet0 * near(x * 0.8f, y, z, 0, 0.22f, 0.14f, 0.12f), 1.7f * open * near(x, y, z, 0, 0.10f, 0.12f, 0.22f));
                         case FLAY -> flesh ? 0 : 1.6f * wet0 * near(x * 0.6f, 0, z, 0, 0, -0.14f, 0.13f) * (y > slitY(t) - 0.1f ? 1 : 0);
                     };
-                    int ice = kind != Kind.SHATTER ? 0 : (int) (127 * ice(t, x, y, z, flesh)) << 24;
+                    int ice = kind == Kind.POUR ? 1 << 31 | (int) (127 * iron(t, x, y, z)) << 24 : kind != Kind.SHATTER ? 0 : (int) (127 * ice(t, x, y, z, flesh)) << 24;
                     return ice | (int) (255 * Mth.clamp(wet, 0, 1)) | (int) (255 * (y > 0.4687f ? blue : blue * 0.35f * Mth.clamp((y - 0.25f) * 5, 0, 1))) << 16;
                 }
             };
@@ -944,7 +1085,10 @@ public final class LastMoments {
                 case FACE -> new Vector3f(0, 1.85f, 0.55f).lerp(new Vector3f(0, 1.36f, 0.85f), ramp(t, 3, 12));
                 case BIRTH -> new Vector3f(0, 0.05f, 0.72f).lerp(new Vector3f(0.1f, 2.6f, 0.9f), ramp(t, Ending.HOWL - 2, Ending.HOWL + 8)).lerp(new Vector3f(0, 0.62f, 0.42f), ramp(t, Ending.HOWL + 13, Ending.HOWL + 24));
                 case FOLD -> new Vector3f(0, 1.3f, -1.2f);
+                case HATCH -> new Vector3f(0, 0.9f, 0.7f).lerp(new Vector3f(0, 0.36f, -0.08f), ramp(t, 6, Ending.LAIN)).lerp(new Vector3f(0.25f, 2.2f, -0.35f), ramp(t, Ending.WRITHE - 2, Ending.WRITHE + 5) * (1 - ramp(t, Ending.EGGS_OUT - 18, Ending.EGGS_OUT - 9)));
+                case BROOD -> ending.heldUp() ? new Vector3f(0, 2.12f, 1.0f).lerp(new Vector3f(0.08f, 1.62f, 0.75f), ramp(t, 9, 16) * (1 - ramp(t, 24, 30))).lerp(new Vector3f(-0.12f, 1.66f, 0.75f), ramp(t, 32, 38) * (1 - ramp(t, 46, 52))) : new Vector3f(0.05f, 0.95f, 0.55f).lerp(new Vector3f(0, 0.50f, 0.10f), ramp(t, 10, 30));
                 case SHATTER -> new Vector3f(0, 1.94f, 0.62f).lerp(new Vector3f(0.14f, 1.45f, 0.52f), ramp(t, 20, 28) * (1 - ramp(t, 38, 46)));
+                case POUR -> new Vector3f(0, 1.95f, 0.85f).lerp(new Vector3f(-0.02f, 1.80f, 0.74f), ramp(t, 8, Ending.POURS));
                 case MAUL -> t > Ending.ARM + 2 && t < Ending.ARM + 14 ? new Vector3f(0.55f, 0.30f, -0.05f) : new Vector3f(mouth).add(0, 0.12f, 0);
             };
             return ending.out(to.x, to.y, to.z);
@@ -1011,7 +1155,7 @@ public final class LastMoments {
             } else if (within(t)) {
                 at = eyes(partial);
                 dir = look == null ? at(t).subtract(at) : lookOld.lerp(look, partial);
-                float hard = kind == Kind.BIRTH ? 0.5f + 1.4f * heaving(t) + 1.7f * ramp(t, Ending.HOWL, Ending.BURST) + 2 * ramp(t, Ending.BURST - 1, Ending.BURST) : kind == Kind.FACE ? 1.6f : kind == Kind.SHATTER ? 1.5f * (1 - ramp(t, 26, 56)) : kind == Kind.FLAY ? 0.6f + 2.4f * ramp(t, Ending.SLIT, Ending.SLIT + 6) : kind == Kind.CRUSH ? 2.2f * squeeze(t) : kind == Kind.MAUL ? 2.6f : kind == Kind.DIGEST ? how() == Digestion.SNAKE ? 0.5f + 1.6f * Digestion.tight(t, true) : how() == Digestion.TEETH ? 1.5f : 0.6f : 0.5f;
+                float hard = kind == Kind.POUR ? 0.8f + 2.4f * ramp(t, Ending.POURS - 2, Ending.POURS + 2) : kind == Kind.BROOD ? 2 : kind == Kind.HATCH ? 0.5f + 1.7f * ramp(t, Ending.WRITHE - 4, Ending.WRITHE + 6) + 2.4f * ramp(t, Ending.EGGS_OUT - 1, Ending.EGGS_OUT) : kind == Kind.BIRTH ? 0.5f + 1.4f * heaving(t) + 1.7f * ramp(t, Ending.HOWL, Ending.BURST) + 2 * ramp(t, Ending.BURST - 1, Ending.BURST) : kind == Kind.FACE ? 1.6f : kind == Kind.SHATTER ? 1.5f * (1 - ramp(t, 26, 56)) : kind == Kind.FLAY ? 0.6f + 2.4f * ramp(t, Ending.SLIT, Ending.SLIT + 6) : kind == Kind.CRUSH ? 2.2f * squeeze(t) : kind == Kind.MAUL ? 2.6f : kind == Kind.DIGEST ? how() == Digestion.SNAKE ? 0.5f + 1.6f * Digestion.tight(t, true) : how() == Digestion.TEETH ? 1.5f : 0.6f : 0.5f;
                 roll = shaky * hard * Mth.sin(t * 1.9f) + (kind == Kind.MAUL ? 9 : 0);
                 dir = dir.normalize().add(new Vec3(Mth.sin(t * 2.3f), Mth.sin(t * 2.7f + 1), Mth.sin(t * 2.1f + 2)).scale(shaky * hard * 0.009));
                 float in = ramp(t, 0, 6);
@@ -1056,6 +1200,12 @@ public final class LastMoments {
                         up = 1.35f - 0.15f * slow;
                         round = 26 * slow;
                     }
+                    case HATCH -> { // what comes out, and where it goes
+                        focus = ending.out(0, 0.38 - 0.12 * slow, -0.08);
+                        away = 2.0f + 0.7f * slow;
+                        up = 1.35f + 0.25f * slow;
+                        round = 34 * slow;
+                    }
                     case FACE -> { // the same: what is on the floor, and then what is wearing it
                         float down = ramp(t, Ending.FACE_OFF, Ending.FACE_DOWN + 2), up2 = ramp(t, Ending.TRY_ON - 6, Ending.TRY_ON + 16);
                         focus = ending.out(0, 1.30 - 0.85 * down + 0.80 * up2, 0.35 - 0.95 * down + 0.95 * up2);
@@ -1069,6 +1219,20 @@ public final class LastMoments {
                         away = 2.8f + 0.7f * ramp(t, Ending.OFF, Ending.DROPPED + 20);
                         up = 1.5f - 0.2f * slow;
                         round = -26 * slow;
+                    }
+                    case BROOD -> { // down with them, then what comes out, and then who has come to look
+                        float down = ending.heldUp() ? ramp(t, 58, Ending.LAID) : 1, up2 = ending.heldUp() ? ramp(t, Ending.HATCHED + 14, Ending.HATCHED + 40) : 0;
+                        focus = ending.out(0, 1.45 - 1.0 * down + 0.55 * up2, 0.45 - 0.55 * down + 0.45 * up2);
+                        away = 3.2f - 0.8f * ramp(t, Ending.LAID, Ending.HATCHED - 10) + 0.9f * ramp(t, Ending.HATCHED, Ending.HATCHED + 30);
+                        up = 1.6f - 0.35f * down;
+                        round = 26 * slow;
+                    }
+                    case POUR -> { // what is being done, then what is left of them, and it going away
+                        float down = ramp(t, Ending.POURS + 16, Ending.STOPS);
+                        focus = ending.out(0, 1.55 - 0.35 * down, 0.35 - 0.10 * down);
+                        away = 2.5f + 0.8f * ramp(t, Ending.STOPS, Ending.LETS_GO + 30);
+                        up = 1.75f - 0.35f * down;
+                        round = 30 * slow;
                     }
                     case FOLD -> { // the locker, and then what comes out of it
                         float down = ramp(t, Ending.TIPPED, Ending.LANDED + 4);
@@ -1112,7 +1276,10 @@ public final class LastMoments {
                 case BIRTH -> within(t) ? 0.35f * ramp(t, 60, Ending.BURST) : 0;
                 case FACE -> within(t) ? 0.5f * ramp(t, 8, Ending.SHUT) : 0;
                 case FOLD -> 0;
+                case HATCH -> within(t) ? 0.30f * ramp(t, Ending.WRITHE, Ending.EGGS_OUT) : 0;
+                case BROOD -> within(t) ? 0.35f * ramp(t, 20, 56) : 0;
                 case SHATTER -> within(t) ? 0.75f * ramp(t, 16, Ending.FROZEN) : 0;
+                case POUR -> within(t) ? 0.35f * ramp(t, 10, Ending.POURS) : 0;
                 case MAUL -> within(t) ? 0.25f * ramp(t, 8, Ending.ARM) + 0.35f * ramp(t, Ending.ARM, Ending.THROAT) : 0;
             };
         }
@@ -1284,7 +1451,7 @@ public final class LastMoments {
         if (letThrough || event.isCanceled() || !(event.getNewScreen() instanceof DeathScreen screen) || !ClientConfig.DEATH_VIEW.get()) return;
         Minecraft mc = Minecraft.getInstance();
         Scene s = mine();
-        if (s != null ? s.over() : mc.player == null || kept == null && mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(6), e -> e instanceof Lodger || e instanceof Guise || e instanceof Frost || e instanceof Outgrowth || e instanceof Likeness || e instanceof Seeper || e instanceof Viper || e instanceof Echo || e instanceof Inkhound || e instanceof Swallower).isEmpty()) return;
+        if (s != null ? s.over() : mc.player == null || kept == null && mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(6), e -> e instanceof com.halcyon.entity.Cast || e instanceof com.halcyon.entity.Weaverling || e instanceof BroodMother || e instanceof Crawler || e instanceof Lodger || e instanceof Guise || e instanceof Frost || e instanceof Outgrowth || e instanceof Likeness || e instanceof Seeper || e instanceof Viper || e instanceof Echo || e instanceof Inkhound || e instanceof Swallower).isEmpty()) return;
         if (kept == null) {
             kept = screen;
             waited = 0;

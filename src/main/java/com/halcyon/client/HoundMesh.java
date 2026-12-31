@@ -36,6 +36,7 @@ public final class HoundMesh {
     private final byte[] influence;
     private final float[] weight;
     private final float[] skinned;
+    private final Map<String, float[]> middles = new HashMap<>();
 
     private HoundMesh(ByteBuffer in) throws IOException {
         if (in.getInt() != 0x4C444D48) throw new IOException("not a creature file");
@@ -192,6 +193,26 @@ public final class HoundMesh {
             int s = i * 6, v = i * 8;
             float x = vertex[v], y = vertex[v + 1], z = vertex[v + 2];
             out.addVertex(skinned[s], skinned[s + 1], skinned[s + 2], look.color(x, y, z), vertex[v + 6], vertex[v + 7], look.mark(x, y, z), light, skinned[s + 3], skinned[s + 4], skinned[s + 5]);
+        }
+    }
+
+    /** One piece by itself, its middle at the origin of a matrix and about size in radius. */
+    void drawAt(String group, Matrix4f at, Matrix3f normal, float size, VertexConsumer out, int light) {
+        float[] box = middles.computeIfAbsent(group, g -> {
+            float[] b = {9e9f, 9e9f, 9e9f, -9e9f, -9e9f, -9e9f};
+            for (int i : groups.get(g)) for (int a = 0; a < 3; a++) {
+                b[a] = Math.min(b[a], vertex[i * 8 + a]);
+                b[a + 3] = Math.max(b[a + 3], vertex[i * 8 + a]);
+            }
+            return b;
+        });
+        float x = (box[0] + box[3]) / 2, y = (box[1] + box[4]) / 2, z = (box[2] + box[5]) / 2, s = 6 * size / (box[3] - box[0] + box[4] - box[1] + box[5] - box[2]);
+        Vector3f p = new Vector3f(), n = new Vector3f();
+        for (int i : groups.get(group)) {
+            int v = i * 8;
+            at.transformPosition(p.set((vertex[v] - x) * s, (vertex[v + 1] - y) * s, (vertex[v + 2] - z) * s));
+            normal.transform(n.set(vertex[v + 3], vertex[v + 4], vertex[v + 5])).normalize();
+            out.addVertex(p.x, p.y, p.z, -1, vertex[v + 6], vertex[v + 7], OverlayTexture.NO_OVERLAY, light, n.x, n.y, n.z);
         }
     }
 

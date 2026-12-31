@@ -12,12 +12,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** TaCZ draws a second hand on the gun. Whoever is coughing, or wiping slime off it, needs that one. */
+/** TaCZ draws a second hand on the gun. Whoever is coughing, or wiping slime off it, needs that one, and not everybody has it. */
 @Mixin(value = LeftHandRender.class, remap = false)
 public abstract class LeftHandRenderMixin {
     @Inject(method = "render(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/item/ItemDisplayContext;IILnet/minecraft/client/renderer/MultiBufferSource;)V", at = @At("HEAD"), cancellable = true, require = 0)
     private void halcyon$letGo(PoseStack poses, VertexConsumer out, ItemDisplayContext how, int light, int overlay, MultiBufferSource buffers, CallbackInfo info) {
         if (how.firstPerson()) Goop.onLeftHand(poses.last().pose());
-        if (Sickness.letGo() || Goop.letGo()) info.cancel();
+        if (Sickness.letGo() || Goop.letGo() || com.halcyon.limb.Arms.lost(net.minecraft.client.Minecraft.getInstance().player)) info.cancel();
     }
 }

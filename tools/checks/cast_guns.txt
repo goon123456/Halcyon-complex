@@ -1,0 +1,82 @@
+# Bullets on the iron, then on what is under it, until it is down; then one more, choked while it pours.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+kill @e[type=!player]
+attribute @s minecraft:generic.max_health base set 400
+effect give @s instant_health 1 12
+effect give @s resistance 1000 3 true
+effect give @s fire_resistance 1000 0 true
+play right
+hud off
+hunt cast
+wait 40
+# a Guise that came with the land would spoil it
+kill @e[type=!player]
+wait 2
+summon halcyon:cast ~ ~ ~9 {Rotation:[180f,0f],Pose:"CHASE"}
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+shot cg_5
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+gun tacz:ak47
+fire CHEST 40
+log
+shot cg_11
+kill @e[type=halcyon:cast]
+wait 70
+shot cg_statue
+log
+summon halcyon:cast ~ ~ ~8 {Rotation:[180f,0f],Pose:"CHASE"}
+effect give @s instant_health 1 12
+until INHALE 1500
+wait 26
+gun tacz:ak47
+fire CHEST 24
+log
+wait 5
+shot cg_choked
+log
+quit

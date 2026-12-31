@@ -1,0 +1,100 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "slats": "halcyon:block/shutter",
+    "bar": "halcyon:block/shutter_bar",
+    "box": "halcyon:block/shutter_box",
+    "lamp": "halcyon:block/shutter_lamp",
+    "particle": "halcyon:block/shutter"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#slats",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#slats",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#slats"
+        },
+        "west": {
+          "texture": "#slats"
+        },
+        "up": {
+          "texture": "#slats"
+        },
+        "down": {
+          "texture": "#slats"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#box",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#box",
+          "uv": [
+            0,
+            0,
+            16,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#box"
+        },
+        "west": {
+          "texture": "#box"
+        },
+        "up": {
+          "texture": "#box"
+        },
+        "down": {
+          "texture": "#box"
+        }
+      }
+    }
+  ]
+}

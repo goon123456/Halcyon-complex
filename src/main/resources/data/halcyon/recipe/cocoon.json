@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "halcyon:hanging_body_bag"
+    },
+    {
+      "item": "halcyon:spider_silk"
+    }
+  ],
+  "result": {
+    "id": "halcyon:cocoon",
+    "count": 1
+  }
+}

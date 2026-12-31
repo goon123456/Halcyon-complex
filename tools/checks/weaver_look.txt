@@ -1,0 +1,54 @@
+# How the Weaver and its young look, standing, hanging, wrapping somebody, and what a dressed room looks like.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+hud off
+tp @s 8.5 200 3 0 8
+summon halcyon:weaver 8.5 200 6.5 {NoAI:1b,Rotation:[150f,0f]}
+summon halcyon:weaverling 6.5 200 5.5 {NoAI:1b,Rotation:[200f,0f]}
+summon halcyon:weaverling 10.3 200 5.2 {NoAI:1b,Rotation:[120f,0f]}
+wait 40
+shot weaver_look
+tp @s 6.2 200.2 7.5 -115 -2
+wait 10
+shot weaver_side
+kill @e[type=halcyon:weaver]
+kill @e[type=halcyon:weaverling]
+wait 70
+summon halcyon:weaver 8.5 205.5 7.5 {NoAI:1b,Pose:"REST",NoGravity:1b,Rotation:[160f,0f]}
+tp @s 8.5 200 3 0 -38
+wait 50
+shot weaver_hangs
+kill @e[type=halcyon:weaver]
+setblock 6 200 6 halcyon:egg_sac
+setblock 10 205 7 halcyon:cocoon[cell=0]
+setblock 10 206 7 halcyon:cocoon[cell=1]
+tp @s 8.5 201 2.5 0 -10
+wait 30
+shot weaver_blocks
+tp @s 60 200 60
+fill 58 199 58 90 199 90 stone
+wait 20
+halcyon webs medbay 100
+wait 1
+wait 40
+tp @s 66 200 66 -45 -10
+wait 30
+shot weaver_room
+quit

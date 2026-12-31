@@ -13,11 +13,11 @@ import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** The six floors under one lift, the same every time they are drawn from the same number. */
+/** The twenty-five floors under one lift, the same every time they are drawn from the same number. */
 public final class Underground {
     /** How high the floors are. The stairs go 12 down for each time round, so these lie a multiple of that apart. */
     /** How many floors there are. */
-    public static final int FLOORS = 6;
+    public static final int FLOORS = 25;
     /**
      * Where each floor is in the plan. In the world every floor is a dimension of its own and stands at {@link #LEVEL}:
      * the plan keeps them one under the other only so that every place in it has its own numbers.
@@ -29,6 +29,12 @@ public final class Underground {
     /** The car that goes down from each floor, in the plan: its middle and the way its doors look. Null for the lowest. */
     final BlockPos[] cars = new BlockPos[FLOORS];
     final Direction[] carFacing = new Direction[FLOORS];
+    /** Which way the car that arrives on a floor opens, where the floor's own room says so. Null where it opens as the lift above does. */
+    final Direction[] arrives = new Direction[FLOORS];
+    /** Which way a floor's car down opens if its room is the floor's own, cut out of solid wall. Null otherwise. */
+    final Direction[] carOuts = new Direction[FLOORS];
+    @javax.annotation.Nullable Direction carOut(int floor) { return carOuts[floor]; }
+    @javax.annotation.Nullable public Direction arrives(int floor) { return arrives[floor]; }
 
     @javax.annotation.Nullable public BlockPos car(int floor) { return cars[floor]; }
     public Direction carFacing(int floor) { return carFacing[floor]; }
@@ -36,8 +42,8 @@ public final class Underground {
     /** From the plan to the world, and back. */
     public static int realY(int planY, int floor) { return planY - HEIGHTS[floor] + LEVEL; }
     public static int planY(int realY, int floor) { return realY - LEVEL + HEIGHTS[floor]; }
-    public static final String[] NAMES = {"Quarters", "Gardens", "Research", "Cells", "Works", "Core"};
-    private static final Canvas.Look[] HALLS = {Looks.HALL, Looks.GARDEN_HALL, Looks.LAB_HALL, Looks.CELL_HALL, Looks.WORKS_HALL, Looks.FLESH};
+    /** What a floor is called, on the lift's panel. */
+    public static String name(int floor) { return Theme.of(floor).name; }
     final List<Floor> floors = new ArrayList<>();
     final List<Floor.Piece> pieces = new ArrayList<>();
     final Furnishing things;
@@ -47,108 +53,76 @@ public final class Underground {
         for (int i = 0; i < HEIGHTS.length; i++) {
             Floor floor = null;
             for (int tries = 0; floor == null; tries++) {
-                floor = new Floor(i, HEIGHTS[i], 0, 0, RandomSource.create(random.nextLong()));
-                if (!lay(floor, i, RandomSource.create(random.nextLong()))) floor = null;
+                floor = new Floor(i, HEIGHTS[i] - Guests.SUNK.getOrDefault(Theme.of(i).name, 0), 0, 0, RandomSource.create(random.nextLong()));
+                if (!lay(floor, i, RandomSource.create(random.nextLong())) || !offers(floor, Theme.of(i))) floor = null;
                 if (tries > 200) throw new IllegalStateException("No layout for floor " + i + " of " + seed);
             }
-            floor.paint(HALLS[i]);
+            floor.paint(Theme.of(i).hall);
             floors.add(floor);
             for (Floor.Piece p : floor.pieces()) {
                 pieces.add(p);
+                if (p.name().equals("arrival") && car(p.canvas()) != null) arrives[i] = p.turn().rotate(Direction.SOUTH);
                 if (p.name().equals("elevator")) {
-                    cars[i] = p.at(Quarters.CAR);
-                    carFacing[i] = p.turn().rotate(Direction.NORTH);
+                    BlockPos own = car(p.canvas());
+                    cars[i] = p.at(own == null ? Quarters.CAR : own);
+                    carFacing[i] = p.turn().rotate(own == null ? Direction.NORTH : Direction.SOUTH);
+                    if (own != null) carOuts[i] = carFacing[i];
                 }
             }
         }
         things = new Furnishing(this, RandomSource.create(random.nextLong()));
+        for (int i = 0; i < floors.size(); i++) { // last of all, so that water and webs come over what the floor's things put in
+            java.util.function.BiConsumer<String, Canvas> dress = Guests.DRESS.get(Theme.of(i).name);
+            if (dress != null) for (Floor.Piece p : floors.get(i).pieces()) dress.accept(p.name(), p.canvas());
+        }
+    }
+
+    /** The middle of the car in a room that says where its elevator is: four behind the mark, which is in front of its doorway to the south. */
+    @javax.annotation.Nullable
+    private static BlockPos car(Canvas c) {
+        for (Canvas.Mark mark : c.marks) if (mark.kind().equals("elevator")) return mark.at().north(4);
+        return null;
     }
 
     private static Floor.Room room(String name, Floor.Kind kind, Canvas.Look look, Function<RandomSource, Canvas> painter, RandomSource r) {
         return new Floor.Room(name, kind, look, painter.apply(RandomSource.create(r.nextLong())));
     }
 
+    /** Whether the rooms that came of it have enough places for what the floor wants done. */
+    private static boolean offers(Floor floor, Theme theme) {
+        java.util.Map<String, Integer> found = new java.util.HashMap<>();
+        for (Floor.Room room : floor.rooms) if (room.kind == Floor.Kind.OPEN && room.canvas != null) for (Canvas.Mark mark : room.canvas.marks) found.merge(mark.kind(), 1, Integer::sum);
+        return switch (theme.mode) {
+            case NONE -> true;
+            case SAMPLE -> found.containsKey("tank") && found.containsKey("analyser");
+            case KEYS -> found.containsKey("reactor");
+            case CODE -> found.getOrDefault(theme.kind, 0) >= theme.many && found.getOrDefault("clue", 0) >= theme.many;
+            default -> found.getOrDefault(theme.kind, 0) >= theme.many;
+        };
+    }
+
     private static boolean lay(Floor floor, int i, RandomSource r) {
-        Floor.Room first = room("arrival", Floor.Kind.LANDING, Looks.LIVING, Quarters::landing, r), gate = null, last = null;
-        if (i < HEIGHTS.length - 1) last = room("elevator", Floor.Kind.STAIRS, Looks.PLANT, Quarters::elevator, r);
-        if (i == 0) gate = room("decontamination", Floor.Kind.GATE, Looks.LAB, Research::decontamination, r);
-        List<Floor.Room> others = new ArrayList<>();
-        Floor.Kind open = Floor.Kind.OPEN, shut = Floor.Kind.SHUT, hidden = Floor.Kind.HIDDEN;
-        switch (i) { // the big ones first, while there is room
-            case 0 -> {
-                others.add(room("atrium", open, Looks.LIVING, Quarters::atrium, r));
-                others.add(room("cafeteria", open, Looks.LIVING, Quarters::cafeteria, r));
-                others.add(room("generators", open, Looks.PLANT, Quarters::generators, r));
-                for (int k = 0; k < 2; k++) others.add(room("dorms", open, Looks.LIVING, Quarters::dorms, r));
-                others.add(room("freezer", open, Looks.COLD, Quarters::freezer, r));
-                others.add(room("pumps", open, Looks.PLANT, Quarters::pumps, r));
-                others.add(room("kitchen", open, Looks.WET, Quarters::kitchen, r));
-                for (int k = 0; k < 2; k++) others.add(room("washroom", open, Looks.WET, Quarters::washroom, r));
-                for (int k = 0; k < 2; k++) others.add(room("store", open, Looks.PLANT, Quarters::store, r));
-                others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
-                others.add(room("nursery", hidden, Looks.PADDED, Quarters::nursery, r));
-                others.add(room("hideout", hidden, Looks.PLANT, Quarters::hideout, r));
-            }
-            case 1 -> {
-                others.add(room("greenhouse", open, Looks.GARDEN, Tasks.with("valve", Gardens::greenhouse), r));
-                others.add(room("orchard", open, Looks.GARDEN, Tasks.with("valve", Gardens::orchard), r));
-                for (int k = 0; k < 2; k++) others.add(room("racks", open, Looks.GARDEN, Tasks.with("valve", Gardens::racks), r));
-                others.add(room("fishery", open, Looks.WET, Tasks.with("valve", Gardens::fishery), r));
-                others.add(room("cellar", open, Looks.PLANT, Tasks.with("valve", Gardens::cellar), r));
-                others.add(room("compost", open, Looks.PLANT, Tasks.with("valve", Gardens::compost), r));
-                others.add(room("switchroom", open, Looks.PLANT, Gardens::switchroom, r));
-                others.add(room("pumps", open, Looks.PLANT, Tasks.with("valve", Quarters::pumps), r));
-                for (int k = 0; k < 2; k++) others.add(room("store", open, Looks.PLANT, Quarters::store, r));
-                others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
-                others.add(room("bower", hidden, Looks.GARDEN, Gardens::bower, r));
-            }
-            case 2 -> {
-                others.add(room("specimens", open, Looks.LAB, Tasks.with("tank", Research::specimens), r));
-                others.add(room("containment", open, Looks.PLANT, Tasks.with("tank", Research::containment), r));
-                others.add(room("library", open, Looks.LIVING, Tasks.with("analyser", Research::library), r));
-                for (int k = 0; k < 2; k++) others.add(room("medbay", open, Looks.LAB, Tasks.with("analyser", Research::medbay), r));
-                others.add(room("servers", open, Looks.COLD, Research::servers, r));
-                others.add(room("theatre", open, Looks.LAB, Tasks.with("analyser", Research::theatre), r));
-                others.add(room("security", open, Looks.HALL, Research::security, r));
-                others.add(room("washroom", open, Looks.WET, Quarters::washroom, r));
-                for (int k = 0; k < 2; k++) others.add(room("store", open, Looks.PLANT, Quarters::store, r));
-                others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
-                others.add(room("study", hidden, Looks.SAFE, Research::study, r));
-                others.add(room("listening", hidden, Looks.PADDED, Research::listening, r));
-            }
-            case 3 -> {
-                others.add(room("cellblock", open, Looks.CELL, Tasks.with("lever", Cells::cellblock), r));
-                others.add(room("exercise", open, Looks.CELL, Tasks.with("lever", Cells::exercise), r));
-                others.add(room("chapel", open, Looks.CELL, Tasks.with("lever", Cells::chapel), r));
-                for (int k = 0; k < 2; k++) others.add(room("padded", open, Looks.CELL, Tasks.with("lever", Cells::padded), r));
-                others.add(room("morgue", open, Looks.LAB, Tasks.with("lever", Cells::morgue), r));
-                others.add(room("showers", open, Looks.WET, Tasks.with("lever", Cells::showers), r));
-                others.add(room("interrogation", open, Looks.CELL, Tasks.with("lever", Cells::interrogation), r));
-                others.add(room("guardroom", open, Looks.HALL, Cells::guardroom, r));
-                others.add(room("store", open, Looks.PLANT, Quarters::store, r));
-                others.add(room("safe_room", open, Looks.SAFE, Quarters::safe, r));
-                others.add(room("burrow", hidden, Looks.CELL, Cells::burrow, r));
-            }
-            case 4 -> {
-                others.add(room("turbines", open, Looks.PLANT, Works::turbines, r));
-                for (int k = 0; k < 2; k++) others.add(room("maze", open, Looks.WORKS, Tasks.with("pump", Works::maze), r));
-                for (int k = 0; k < 2; k++) others.add(room("tunnel", open, Looks.WORKS, Tasks.with("pump", Works::tunnel), r));
-                for (int k = 0; k < 2; k++) others.add(room("valves", open, Looks.PLANT, Tasks.with("pump", Works::valves), r));
-                others.add(room("pumps", open, Looks.PLANT, Tasks.with("pump", Quarters::pumps), r));
-                others.add(room("store", open, Looks.PLANT, Quarters::store, r));
-                others.add(room("shelter", open, Looks.SAFE, Works::shelter, r));
-                others.add(room("vault", shut, Looks.COLD, Works::vault, r));
-                others.add(room("shrine", hidden, Looks.WET, Works::shrine, r));
-            }
-            default -> {
-                others.add(room("cavern", open, Looks.FLESH, Core::cavern, r));
-                others.add(room("reactor", open, Looks.PLANT, Works::reactor, r));
-                others.add(room("pool", open, Looks.FLESH, Core::pool, r));
-                for (int k = 0; k < 3; k++) others.add(room("hoard", shut, Looks.FLESH, Core::hoard, r));
-                others.add(room("shelter", open, Looks.SAFE, Works::shelter, r));
-            }
-        }
+        String name = Theme.of(i).name; // a floor may bring its own rooms for the two cars
+        Floor.Room first = room("arrival", Floor.Kind.LANDING, Looks.LIVING, Guests.room("arrival@" + name, Quarters::landing), r), last = null;
+        BlockPos own = car(first.canvas);
+        if (own != null) { first.x = first.canvas.w / 2 - own.getX(); first.z = first.canvas.d / 2 - own.getZ(); }
+        if (i < HEIGHTS.length - 1) last = room("elevator", Floor.Kind.STAIRS, Looks.PLANT, Guests.room("elevator@" + name, Quarters::elevator), r);
+        Theme.Plan plan = new Theme.Plan(Theme.of(i));
+        plan.theme.rooms.add(plan, r);
+        Floor.Room gate = plan.gate;
+        List<Floor.Room> others = plan.rooms;
         return floor.lay(first, gate, last, others);
+    }
+
+    /** The name of the room that holds a point of the plan, or null in a hallway and in rock. */
+    @javax.annotation.Nullable
+    String room(BlockPos at) {
+        for (Floor.Piece p : pieces) {
+            if (p.room() == null || Math.abs(at.getY() - p.y()) > 20) continue;
+            BlockPos far = new BlockPos(p.canvas().w - 1, 0, p.canvas().d - 1).rotate(p.turn());
+            if (at.getX() >= Math.min(p.x(), p.x() + far.getX()) - 1 && at.getX() <= Math.max(p.x(), p.x() + far.getX()) + 1 && at.getZ() >= Math.min(p.z(), p.z() + far.getZ()) - 1 && at.getZ() <= Math.max(p.z(), p.z() + far.getZ()) + 1) return p.name();
+        }
+        return null;
     }
 
     /** What stands there, in blocks from the middle of the lift's floor. Null for rock. */

@@ -98,7 +98,8 @@ public final class Annex extends SavedData {
             annex.fuses.put("t" + key(), all);
             annex.setDirty();
         }
-        boolean finished() { return done() == (1 << Furnishing.TASKS[floor]) - 1; }
+        @Override public boolean powered() { return Zone.super.powered() && !Lockdown.dark(this); }
+        boolean finished() { return Theme.of(floor).mode == Theme.Mode.NONE || done() == plan().things.goal(floor); }
         /** From the plan to the world, and back. A place in the plan may be on any floor, and is then in that floor's dimension. */
         BlockPos real(BlockPos at) { return at.offset(Underground.middleX(id), Underground.LEVEL - Underground.HEIGHTS[floor], Underground.middleZ(epoch)); }
         BlockPos plan(BlockPos real) { return real.offset(-Underground.middleX(id), Underground.HEIGHTS[floor] - Underground.LEVEL, -Underground.middleZ(epoch)); }
@@ -115,9 +116,13 @@ public final class Annex extends SavedData {
             return plan().things.lamps.get(floor).getOrDefault(key, List.of()).stream().map(this::real).toList();
         }
 
-        @Override public int atOnce() { return Residents.AT_ONCE[floor]; }
+        @Override public int atOnce() { return Theme.of(floor).atOnce; }
         @Override public List<Residents.Spot> spots() { return Residents.spots(this); }
-        @Override public boolean safe(BlockPos at) { return new BlockPos(Underground.middleX(id), at.getY(), Underground.middleZ(epoch)).closerThan(at, 26); } // by the lift
+        @Override public boolean safe(BlockPos at) { // round the lift, in the elevator down and in the safe rooms
+            if (new BlockPos(Underground.middleX(id), at.getY(), Underground.middleZ(epoch)).closerThan(at, 26)) return true;
+            String room = plan().room(plan(at));
+            return Bunks.safe(room) || "elevator".equals(room);
+        }
         @Override public net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> kind(Residents.Spot spot) { return Residents.kind(floor, spot.room(), level.random); }
     }
 
@@ -144,6 +149,11 @@ public final class Annex extends SavedData {
         return found[0];
     }
 
+    /** Whether creatures break doors open there. They do above ground. Below, a shut door is what makes a room safe. */
+    public static boolean forces(Level level, BlockPos pos) {
+        return zone(level, pos) instanceof Site;
+    }
+
     /** How far down somewhere is: 0 on the top floor, 1 on the bottom one, and 0 anywhere else. */
     public static float depth(Level level, BlockPos pos) {
         Place place = place(level, pos);
@@ -159,6 +169,7 @@ public final class Annex extends SavedData {
     /** What is missing to open a door, or null if nothing is. */
     @Nullable
     public static Component locked(Player player, SlidingDoorEntity door) {
+        if (Lockdown.dark(place(door.getLevel(), door.getBlockPos()))) return Component.empty(); // it only beeps
         if (!powered(door.getLevel(), door.getBlockPos())) return Component.translatable(Lift.below(door.getLevel()) ? "halcyon.terminal.dead" : "halcyon.terminal.dead_site");
         for (String needs : door.needs().split("\\+")) {
             if (needs.equals("power")) continue;
@@ -179,25 +190,22 @@ public final class Annex extends SavedData {
     public static boolean fuse(Player player, BlockPos pos) {
         Zone zone = zone(player.level(), pos);
         if (zone == null) return false;
-        if (zone instanceof Place place && place.floor == Ruin.WORKS && zone.powered() && !place.finished()) { // it knows what order the pumps want
-            player.displayClientMessage(Tasks.order(place.plan()), true);
+        if (zone instanceof Place place && Lockdown.reset(place, pos)) return true; // it only tripped
+        if (zone instanceof Place place && Theme.of(place.floor).mode == Theme.Mode.ORDER && zone.powered() && !place.finished()) { // it knows what order the pumps want
             return true;
         }
         if (zone.powered()) {
-            player.displayClientMessage(Component.translatable("halcyon.power.running"), true);
             return true;
         }
         int needed = zone.needed(), slot = -1;
         for (int i = 0; i < player.getInventory().getContainerSize() && slot < 0; i++) if (player.getInventory().getItem(i).is(ModItems.FUSE)) slot = i;
         if (slot < 0) {
-            player.displayClientMessage(Component.translatable(zone instanceof Site ? "halcyon.power.missing_site" : "halcyon.power.missing", needed - zone.have(), needed), true);
             return false;
         }
         if (!player.isCreative()) player.getInventory().getItem(slot).shrink(1);
         zone.give(zone.have() + 1);
         zone.level().playSound(null, pos, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 1.4f, 0.6f);
         if (!zone.powered()) {
-            player.displayClientMessage(Component.translatable("halcyon.power.fuse", zone.have(), needed), true);
             return true;
         }
         start(zone, pos);
@@ -215,8 +223,9 @@ public final class Annex extends SavedData {
     /** For commands: gives the floor or the site someone is on its power back. */
     public static boolean restore(ServerPlayer player) {
         Zone zone = zone(player.level(), player.blockPosition());
+        if (zone instanceof Place place && Lockdown.reset(place, player.blockPosition())) return true;
         if (zone instanceof Place place && place.powered() && !place.finished()) { // asked twice: what else the floor wants is done as well
-            place.mark((1 << Furnishing.TASKS[place.floor]) - 1);
+            place.mark(place.plan().things.goal(place.floor));
             return true;
         }
         if (zone == null || zone.powered()) return false;
@@ -231,15 +240,21 @@ public final class Annex extends SavedData {
     private static final List<Wave> WAVES = new ArrayList<>();
     private static final ConcurrentLinkedQueue<Fresh> LOADED = new ConcurrentLinkedQueue<>();
 
-    private static void start(Zone zone, BlockPos from) {
+    static void start(Zone zone, BlockPos from) {
         List<BlockPos> lamps = new ArrayList<>(zone.lamps());
         lamps.sort(Comparator.comparingDouble(at -> at.distSqr(from)));
         WAVES.add(new Wave(zone, lamps, from, new int[1], new int[1]));
         zone.level().playSound(null, from, ModSounds.LIFT_START.get(), SoundSource.BLOCKS, 3, 0.8f);
-        for (ServerPlayer player : zone.level().getPlayers(p -> zone.equals(zone(p.level(), p.blockPosition())))) player.displayClientMessage(Component.translatable(zone instanceof Site ? "halcyon.power.on_site" : "halcyon.power.on"), true);
     }
 
     private record Fresh(ServerLevel level, ChunkPos chunk) {}
+
+    /** Chunks that were out of reach when their lamps should have changed. They can come back without being loaded anew, and then no event tells. */
+    private static final java.util.Set<Fresh> AWAY = new java.util.HashSet<>();
+
+    static void away(ServerLevel level, BlockPos lamp) {
+        AWAY.add(new Fresh(level, new ChunkPos(lamp)));
+    }
 
     public static void onChunk(ChunkEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) LOADED.add(new Fresh(level, event.getChunk().getPos()));
@@ -252,28 +267,41 @@ public final class Annex extends SavedData {
             double reach = Math.pow(++wave.time[0] * 1.6, 2);
             for (; wave.next[0] < wave.lamps.size() && wave.lamps.get(wave.next[0]).distSqr(wave.from) < reach; wave.next[0]++) {
                 BlockPos at = wave.lamps.get(wave.next[0]);
-                if (!level.isLoaded(at)) continue;
+                if (!level.isLoaded(at)) {
+                    away(level, at);
+                    continue;
+                }
                 Lamp.revive(level, at);
                 if (wave.next[0] % 5 == 0) level.playSound(null, at, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 0.7f, 0.8f + level.random.nextFloat() * 0.3f);
             }
             return wave.next[0] >= wave.lamps.size();
         });
+        Lockdown.tick(event.getServer());
+        if (event.getServer().getTickCount() % 5 == 0) AWAY.removeIf(away -> away.level.hasChunk(away.chunk.x, away.chunk.z) && LOADED.add(away));
         for (int i = LOADED.size(); i > 0; i--) { // those that were not there when the power came back
             Fresh fresh = LOADED.poll();
             if (fresh == null) break;
-            if (event.getServer().getLevel(fresh.level.dimension()) != fresh.level || !fresh.level.hasChunk(fresh.chunk.x, fresh.chunk.z)) continue;
+            if (event.getServer().getLevel(fresh.level.dimension()) != fresh.level) continue;
+            if (!fresh.level.hasChunk(fresh.chunk.x, fresh.chunk.z)) {
+                if (Lift.below(fresh.level)) AWAY.add(fresh);
+                continue;
+            }
             Zone any = zone(fresh.level, fresh.chunk.getMiddleBlockPosition(Lift.below(fresh.level) ? Underground.LEVEL : Site.ANY));
             if (any instanceof Site && any.powered()) any.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
             else if (any instanceof Place place && place.powered()) place.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
+            else if (any instanceof Place place && Lockdown.dark(place)) place.lamps(fresh.chunk).forEach(at -> Lamp.kill(fresh.level, at));
         }
         Residents.tick(event.getServer());
+        Guests.tick(event.getServer());
         Ruin.tick();
     }
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         WAVES.clear();
         LOADED.clear();
+        AWAY.clear();
         Residents.forget();
+        Lockdown.forget();
         Ruin.forget();
     }
 

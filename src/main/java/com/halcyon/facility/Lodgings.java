@@ -71,7 +71,14 @@ public final class Lodgings {
 
     public static void onTick(ServerTickEvent.Post event) {
         int now = event.getServer().getTickCount();
-        if (now % 20 == 0) for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) if (player.isAlive() && !player.isSpectator()) tells(player);
+        if (now % 20 == 0) for (ServerLevel level : event.getServer().getAllLevels()) if (!level.players().isEmpty()) tells(level, level.getGameTime());
+        answers();
+        PEEKS.removeIf(p -> {
+            if (!p.over(p.level.getGameTime())) return false;
+            p.locker.peek(false);
+            if (!p.locker.isRemoved() && !p.locker.busy()) sound(p.level, Vec3.atCenterOf(p.locker.getBlockPos().above()), ModSounds.LODGER_DOOR.get(), 0.8f, p.level.random);
+            return true;
+        });
         if (now % 100 != 50 || !Config.LODGERS.get() || !event.getServer().getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
         QUIET.removeIf(q -> event.getServer().getLevel(q.level.dimension()) != q.level || q.level.getGameTime() > q.until);
         Set<Annex.Zone> done = new LinkedHashSet<>();
@@ -82,19 +89,107 @@ public final class Lodgings {
         }
     }
 
-    /** What there is to notice, for those who listen before they open one. */
-    private static void tells(ServerPlayer player) {
-        ServerLevel level = player.serverLevel();
+    /** What there is to notice, for those who look and listen before they open one. Once a second. */
+    private static void tells(ServerLevel level, long now) {
+        Set<StorageEntity> all = new LinkedHashSet<>();
+        for (ServerPlayer p : level.players()) if (p.isAlive() && !p.isSpectator()) for (StorageEntity s : near(level, p.blockPosition(), 18)) if (s.lodged() && !s.busy()) all.add(s);
         RandomSource random = level.random;
-        for (StorageEntity s : near(level, player.blockPosition(), 8)) {
-            if (!s.lodged() || s.busy() || random.nextInt(5) != 0) continue;
+        for (StorageEntity s : all) {
             Vec3 at = Vec3.atCenterOf(s.getBlockPos().above());
-            if (random.nextInt(3) > 0) level.playSound(null, at.x, at.y, at.z, ModSounds.LODGER_BREATH.get(), SoundSource.HOSTILE, 0.5f, 0.9f + random.nextFloat() * 0.2f);
-            else {
+            long beat = now / 20 + (s.getBlockPos().asLong() & 0xFF);
+            boolean breathes = beat % 4 == 0;
+            s.tell(breathes); // its eyes, what runs out under the door, and its breath: client/LodgerPeek
+            if (breathes) sound(level, at, ModSounds.LODGER_BREATH.get(), 0.75f, random);
+            else if (random.nextInt(9) == 0) {
                 s.twitch();
-                level.playSound(null, at.x, at.y, at.z, ModSounds.LODGER_KNOCK.get(), SoundSource.HOSTILE, 0.45f, 0.9f + random.nextFloat() * 0.2f);
+                sound(level, at, ModSounds.LODGER_KNOCK.get(), 0.85f, random);
+            } else if (random.nextInt(16) == 0 && PEEKS.stream().noneMatch(p -> p.locker == s) && watcher(level, s, 4.5, 15) != null && watcher(level, s, 0, 4.5) == null) {
+                lookOut(level, s);
             }
         }
+    }
+
+    public static void lookOut(ServerLevel level, StorageEntity s) {
+        PEEKS.removeIf(p -> p.locker == s);
+        s.peek(true);
+        sound(level, Vec3.atCenterOf(s.getBlockPos().above()), ModSounds.LODGER_CREAK.get(), 0.8f, level.random);
+        PEEKS.add(new Peek(s, level, level.getGameTime() + 80 + level.random.nextInt(60)));
+    }
+
+    private static void sound(ServerLevel level, Vec3 at, net.minecraft.sounds.SoundEvent sound, float loud, RandomSource random) {
+        level.playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, loud, 0.92f + random.nextFloat() * 0.16f);
+    }
+
+    /** It looks out of the door, until somebody comes too near or looks back. */
+    private static final class Peek {
+        final StorageEntity locker;
+        final ServerLevel level;
+        final long until;
+        int stared;
+
+        Peek(StorageEntity locker, ServerLevel level, long until) {
+            this.locker = locker;
+            this.level = level;
+            this.until = until;
+        }
+
+        boolean over(long now) {
+            if (locker.isRemoved() || !locker.lodged() || locker.busy()) return true;
+            if (now >= until || watcher(level, locker, 0, 3.6) != null) return true;
+            Vec3 at = Vec3.atCenterOf(locker.getBlockPos().above());
+            boolean looked = false;
+            for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.getEyePosition().closerThan(at, 24) && p.getLookAngle().dot(at.subtract(p.getEyePosition()).normalize()) > 0.985 && sees(level, p, locker)) looked = true;
+            return looked && ++stared > 26;
+        }
+    }
+
+    private static final List<Peek> PEEKS = new ArrayList<>();
+
+    private static boolean sees(ServerLevel level, ServerPlayer p, StorageEntity s) {
+        Vec3 front = Vec3.atCenterOf(s.getBlockPos().relative(s.getBlockState().getValue(Prop.FACING)).above());
+        return level.clip(new ClipContext(p.getEyePosition(), front, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
+    }
+
+    /** Somebody that far from its door who could see it, or null. */
+    @javax.annotation.Nullable
+    private static ServerPlayer watcher(ServerLevel level, StorageEntity s, double from, double to) {
+        Vec3 at = Vec3.atCenterOf(s.getBlockPos().above());
+        for (ServerPlayer p : level.players()) {
+            double d = p.getEyePosition().distanceTo(at);
+            if (p.isAlive() && !p.isSpectator() && d >= from && d < to && sees(level, p, s)) return p;
+        }
+        return null;
+    }
+
+    // ---- knocking
+
+    private record Answer(StorageEntity locker, ServerLevel level, long at, int left) {}
+
+    private static final List<Answer> ANSWERS = new ArrayList<>();
+
+    /** An empty one rings. One that is not does not, and then there is an answer. */
+    private static void rap(ServerLevel level, StorageEntity s) {
+        Vec3 at = Vec3.atCenterOf(s.getBlockPos().above());
+        boolean full = s.lodged() && !s.busy();
+        level.playSound(null, at.x, at.y, at.z, full ? ModSounds.LOCKER_FULL.get() : ModSounds.LOCKER_HOLLOW.get(), SoundSource.BLOCKS, 0.9f, 0.95f + level.random.nextFloat() * 0.1f);
+        if (full && ANSWERS.stream().noneMatch(a -> a.locker == s)) ANSWERS.add(new Answer(s, level, level.getGameTime() + 22 + level.random.nextInt(14), 3));
+    }
+
+    private static void answers() {
+        for (Answer a : List.copyOf(ANSWERS)) {
+            if (a.level.getGameTime() < a.at) continue;
+            ANSWERS.remove(a);
+            if (a.locker.isRemoved() || !a.locker.lodged() || a.locker.busy()) continue;
+            a.locker.jolt();
+            sound(a.level, Vec3.atCenterOf(a.locker.getBlockPos().above()), ModSounds.LODGER_ANSWER.get(), 1.1f, a.level.random);
+            if (a.left > 1) ANSWERS.add(new Answer(a.locker, a.level, a.at + (a.left == 3 ? 11 : 7), a.left - 1));
+        }
+    }
+
+    public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        PEEKS.clear();
+        ANSWERS.clear();
+        QUIET.clear();
     }
 
     private static void settle(Annex.Zone zone, ServerPlayer player) {
@@ -136,6 +231,16 @@ public final class Lodgings {
     public static void onUse(PlayerInteractEvent.RightClickBlock event) {
         if (event.getEntity().getVehicle() instanceof Lodger) { // their hands are full
             event.setCanceled(true);
+            return;
+        }
+        StorageEntity knocked = event.getEntity().isSecondaryUseActive() && !event.getItemStack().is(ModItems.LODGER_EGG) && !(event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem) ? at(event.getLevel(), event.getPos()) : null;
+        if (knocked != null) {
+            event.setCanceled(true);
+            event.setCancellationResult(event.getHand() == InteractionHand.MAIN_HAND ? InteractionResult.sidedSuccess(event.getLevel().isClientSide) : InteractionResult.PASS);
+            if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity() instanceof ServerPlayer p && !p.isSpectator() && p.serverLevel().getGameTime() >= p.getPersistentData().getLong("HalcyonKnocks")) {
+                p.getPersistentData().putLong("HalcyonKnocks", p.serverLevel().getGameTime() + 12);
+                rap(p.serverLevel(), knocked);
+            }
             return;
         }
         if (!event.getItemStack().is(ModItems.LODGER_EGG)) return;
