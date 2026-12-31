@@ -66,6 +66,7 @@ public class RosemawRenderer extends EntityRenderer<Rosemaw> {
         animator.update(rose, partial);
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, rose.yBodyRotO, rose.yBodyRot)));
+        mesh.detail(stack.last().pose());
         mesh.skin(animator.pose, HERE, UPRIGHT);
         float[] v = mesh.skinned();
         SeeperRenderer.place(v, stack.last().pose(), stack.last().normal());

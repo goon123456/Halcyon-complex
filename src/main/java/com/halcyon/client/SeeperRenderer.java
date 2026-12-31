@@ -74,6 +74,7 @@ public class SeeperRenderer extends EntityRenderer<Seeper> {
         int light = LastMoments.light(seeper, dim);
         SeeperAnimator animator = SeeperAnimator.of(seeper, mesh);
         animator.update(seeper, partial);
+        mesh.detail(stack.last().pose());
         mesh.skin(animator.pose, HERE, UPRIGHT);
         float[] v = mesh.skinned();
         boolean[] done = new boolean[v.length / 6];

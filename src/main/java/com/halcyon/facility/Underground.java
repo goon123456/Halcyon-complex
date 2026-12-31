@@ -182,18 +182,58 @@ public final class Underground {
     public static int epoch(double z) { return Math.floorDiv((int) Math.floor(z) + NEXT / 2, NEXT); }
 
     private record Key(long seed, int id, int epoch) {}
-    private static final java.util.LinkedHashMap<Key, Underground> DRAWN = new java.util.LinkedHashMap<>(8, .75f, true) {
-        @Override protected boolean removeEldestEntry(java.util.Map.Entry<Key, Underground> eldest) { return size() > 4; }
-    };
+    private static final class Drawn {
+        final java.util.concurrent.CompletableFuture<Underground> plan = new java.util.concurrent.CompletableFuture<>();
+        volatile long asked = System.nanoTime();
+    }
+    private static final java.util.concurrent.ConcurrentHashMap<Key, Drawn> DRAWN = new java.util.concurrent.ConcurrentHashMap<>();
+    /** So many are kept, however long nobody asks for them, and those of the last minutes besides. */
+    private static final int KEPT = 4;
+    private static final long RECENT = 300_000_000_000L;
 
+    /** Waits for it if it is still being drawn, and draws it here if nobody has begun to. */
     public static Underground of(long worldSeed, int id, int epoch) {
-        synchronized (DRAWN) {
-            return DRAWN.computeIfAbsent(new Key(worldSeed, id, epoch), k -> {
-                long t = System.nanoTime();
-                Underground u = new Underground(net.minecraft.util.Mth.getSeed(id, epoch, 77) ^ worldSeed * 0x9E3779B97F4A7C15L);
-                Halcyon.LOGGER.info("Drew the underground of lift {}, layout {}, in {} ms", id, epoch, (System.nanoTime() - t) / 1000000);
-                return u;
-            });
+        Key key = new Key(worldSeed, id, epoch);
+        Drawn known = DRAWN.get(key);
+        if (known == null) {
+            Drawn mine = new Drawn();
+            known = DRAWN.putIfAbsent(key, mine);
+            if (known == null) draw(key, known = mine);
+        }
+        known.asked = System.nanoTime();
+        return known.plan.join();
+    }
+
+    /** Has it drawn beside the game, so that nobody has to wait when it is needed. That takes a second or two. */
+    public static void ready(long worldSeed, int id, int epoch) {
+        Key key = new Key(worldSeed, id, epoch);
+        Drawn known = DRAWN.get(key), mine = new Drawn();
+        if (known != null) known.asked = System.nanoTime();
+        else if (DRAWN.putIfAbsent(key, mine) == null) { // not one of the game's own workers: those may all be waiting for it
+            Thread thread = new Thread(() -> draw(key, mine), "Halcyon floor plans");
+            thread.setDaemon(true);
+            thread.setPriority(Thread.NORM_PRIORITY - 1);
+            thread.start();
         }
     }
+
+    private static void draw(Key key, Drawn into) {
+        long t = System.nanoTime();
+        try {
+            into.plan.complete(new Underground(net.minecraft.util.Mth.getSeed(key.id, key.epoch, 77) ^ key.seed * 0x9E3779B97F4A7C15L));
+        } catch (Throwable e) {
+            DRAWN.remove(key, into);
+            into.plan.completeExceptionally(e);
+            Halcyon.LOGGER.error("Could not draw the underground of lift {}, layout {}", key.id, key.epoch, e);
+            return;
+        }
+        long now = System.nanoTime();
+        Halcyon.LOGGER.info("Drew the underground of lift {}, layout {}, in {} ms", key.id, key.epoch, (now - t) / 1000000);
+        if (DRAWN.size() <= KEPT) return;
+        DRAWN.entrySet().stream().filter(e -> e.getValue() != into && e.getValue().plan.isDone() && now - e.getValue().asked > RECENT)
+                .sorted(java.util.Comparator.comparingLong(e -> e.getValue().asked)).limit(DRAWN.size() - KEPT).toList().forEach(e -> DRAWN.remove(e.getKey(), e.getValue()));
+    }
+
+    /** Nothing of a world is kept once it is closed. */
+    public static void forget() { DRAWN.clear(); }
 }
