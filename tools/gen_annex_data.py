@@ -33,7 +33,7 @@ def tier(k):
     return T[lo] if k % 5 < 3 else T[hi]
 MEDS = pool(.14, MEDICINE); EATS = pool(.35, FOOD); TOOLS = pool(.06, BLUNT+LIGHT)
 for k, (name, more) in enumerate([("quarters", None), ("mess", EATS), ("gardens", None), ("stores", TOOLS), ("infirmary", MEDS), ("research", None), ("specimens", MEDS), ("archive", None), ("surgery", MEDS), ("containment", None),
-        ("intake", None), ("cells", None), ("solitary", None), ("morgue", MEDS), ("kennels", EATS), ("works", None), ("waterworks", None), ("turbines", TOOLS), ("foundry", TOOLS), ("coolant", None),
+        ("intake", None), ("cells", None), ("trials", None), ("morgue", MEDS), ("kennels", EATS), ("works", None), ("waterworks", None), ("turbines", TOOLS), ("foundry", TOOLS), ("coolant", None),
         ("excavation", TOOLS), ("webs", MEDS), ("nursery", MEDS), ("cavern", None), ("core", None)]):
     if name not in T: T[name] = tier(k) + ([more] if more else [])
     if "vault_"+name not in T: T["vault_"+name] = T["vault_works"] if k < 20 else T["vault_core"]

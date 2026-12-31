@@ -84,9 +84,9 @@ final class Themes {
             .open("store", Looks.PLANT, Quarters::store, r).hidden("burrow", Looks.CELL, Cells::burrow, r))
             .hide("warden_keys", 1, "visiting").hide("reactor_key", 1, null),
         // 13
-        new Theme("Solitary", "solitary", Looks.SOLITARY, 3, "guardroom", 5, CODE, "dial", 3, null, false, "power+task", "black_keycard", 2, who(Theme.INKHOUND, Theme.GUISE, Theme.ECHO), (p, r) -> p
-            .open(4, "padded", Looks.CELL, Jobs.clue(Cells::padded), r).open(2, "hole", Looks.SOLITARY, Jobs.clue(Depths::hole), r).open(2, "interrogation", Looks.CELL, p.task(Cells::interrogation), r)
-            .open("guardroom", Looks.HALL, p.task(Cells::guardroom), r).open("chapel", Looks.CELL, p.task(Cells::chapel), r).safe(r).hidden("burrow", Looks.CELL, Cells::burrow, r)),
+        new Theme("The trials", "trials", Looks.SOLITARY, 0, "", 0, TRIALS, "", Trials.STEPS, null, false, "power+task", "black_keycard", 2, who(), (p, r) -> p
+            .open("medbay", Looks.LAB, Research::medbay, r).open("washroom", Looks.WET, Quarters::washroom, r).open("interrogation", Looks.CELL, Cells::interrogation, r)
+            .open("guardroom", Looks.HALL, Cells::guardroom, r).open("store", Looks.PLANT, Quarters::store, r).safe(r).hidden("burrow", Looks.CELL, Cells::burrow, r)),
         // 14
         new Theme("Morgue", "morgue", Looks.MORGUE, 3, "switchroom", 5, FEED, "chute", 1, "fuel_can", false, "power+task", "black_keycard", 2, who(Theme.GLUTTON, Theme.NOCTURNAL, Theme.SEEPER), (p, r) -> p
             .open(2, "crematory", Looks.MORGUE, p.task(Depths::crematory), r).open(3, "morgue", Looks.LAB, Cells::morgue, r).open(2, "cold_room", Looks.COLD, Quarters::freezer, r)

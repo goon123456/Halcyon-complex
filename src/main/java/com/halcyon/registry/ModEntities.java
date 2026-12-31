@@ -44,6 +44,21 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.halcyon.entity.Hideout>of(com.halcyon.entity.Hideout::new, MobCategory.MISC)
                     .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(20).noSummon().noSave().build("hideout"));
 
+    /** Whoever is put to sleep on the floor of the trials rides on this until they wake up. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Taken>> TAKEN = ENTITIES.register("taken",
+            () -> EntityType.Builder.<com.halcyon.entity.Taken>of(com.halcyon.entity.Taken::new, MobCategory.MISC)
+                    .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(1).noSummon().noSave().build("taken"));
+
+    /** What people have to put their hands into there. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Fixture>> FIXTURE = ENTITIES.register("fixture",
+            () -> EntityType.Builder.<com.halcyon.entity.Fixture>of(com.halcyon.entity.Fixture::new, MobCategory.MISC)
+                    .sized(1.35f, 0.5f).clientTrackingRange(8).updateInterval(20).noSummon().noSave().fireImmune().build("fixture"));
+
+    /** Whoever runs the trials. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Proctor>> PROCTOR = ENTITIES.register("proctor",
+            () -> EntityType.Builder.of(com.halcyon.entity.Proctor::new, MobCategory.MONSTER)
+                    .sized(0.8f, 2.25f).eyeHeight(2.05f).clientTrackingRange(8).updateInterval(1).noSave().build("proctor"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Inkhound>> INKHOUND = ENTITIES.register("inkhound",
             () -> EntityType.Builder.of(Inkhound::new, MobCategory.MONSTER)
                     .sized(0.95f, 1.45f).eyeHeight(1.3f).clientTrackingRange(8).updateInterval(1).build("inkhound"));

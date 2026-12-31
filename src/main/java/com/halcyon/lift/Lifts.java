@@ -49,7 +49,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 public final class Lifts extends SavedData {
     /** Goes up when the undergrounds are drawn in another way, so that old worlds get a new one and not half of each. */
-    private static final int FORM = 8;
+    private static final int FORM = 9;
     /** The weeks of the real world begin here: Sunday, 0:00, in New York. With each one the way down leads to a new layout, once nobody is left in the old one. */
     private static final java.time.ZoneId ZONE = java.time.ZoneId.of("America/New_York");
     /** Only for trying it out: how far the clock is put forward, in milliseconds. */

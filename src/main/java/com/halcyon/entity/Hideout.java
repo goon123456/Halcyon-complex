@@ -434,7 +434,7 @@ public class Hideout extends Entity {
     private static boolean sniffs(Prowler m) {
         if (!m.isAlive() || m.isNoAi() || m.isNoGravity() || m.getTarget() != null || m.isVehicle() || m.isPassenger()) return false;
         return m instanceof Inkhound || m instanceof Seeper || m instanceof Moth || m instanceof Echo || m instanceof Rosemaw || m instanceof Viper || m instanceof Glutton
-                || m instanceof Butcher b && !b.hidden() && (m instanceof Nocturnal || m instanceof Reef || m instanceof Guise || m instanceof Outgrowth || m instanceof Likeness);
+                || m instanceof Butcher b && !b.hidden() && (m instanceof Nocturnal || m instanceof Reef || m instanceof Guise || m instanceof Outgrowth || m instanceof Likeness || m instanceof Proctor);
     }
 
     @Nullable

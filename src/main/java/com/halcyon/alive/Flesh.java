@@ -52,7 +52,7 @@ public final class Flesh {
         k(.34, .06, .04, -.10, 3.2, .86, .82, 1.02, 7, 1, 1),       // Containment: bruised
         k(.36, .02, -.04, .06, 2.0, .98, .84, .80, 6.5, .8, .5),    // Intake
         k(.40, .10, 0, -.08, 2.8, .78, .70, .72, 8, 1, .4),         // Cell block: dark, and slow
-        k(.44, -.04, .10, -.06, 1.8, 1.10, .86, .92, 5, 1.1, .7),   // Solitary: quick, as if afraid
+        k(.44, -.04, .10, -.06, 1.8, 1.10, .86, .92, 5, 1.1, .7),   // The trials: quick, as if afraid
         k(.46, .02, .02, .02, 3.4, .74, .80, .84, 14, .7, .9),      // Morgue: cold, and hardly breathing
         k(.50, -.10, 0, .12, 2.4, 1.02, .76, .58, 4.5, .9, .4),     // Kennels: panting
         k(.52, .04, .06, -.08, 2.2, .90, .90, .70, 6, 1.1, .8),     // Pump station

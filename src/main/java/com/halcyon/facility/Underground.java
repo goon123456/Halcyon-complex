@@ -96,7 +96,7 @@ public final class Underground {
         java.util.Map<String, Integer> found = new java.util.HashMap<>();
         for (Floor.Room room : floor.rooms) if (room.kind == Floor.Kind.OPEN && room.canvas != null) for (Canvas.Mark mark : room.canvas.marks) found.merge(mark.kind(), 1, Integer::sum);
         return switch (theme.mode) {
-            case NONE -> true;
+            case NONE, TRIALS -> true;
             case SAMPLE -> found.containsKey("tank") && found.containsKey("analyser");
             case KEYS -> found.containsKey("reactor");
             case CODE -> found.getOrDefault(theme.kind, 0) >= theme.many && found.getOrDefault("clue", 0) >= theme.many;

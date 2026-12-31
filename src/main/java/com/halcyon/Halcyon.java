@@ -187,6 +187,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogin);
         NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogout);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onTick);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, com.halcyon.facility.Trials::onUse);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Lodgings::onUse);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Tasks::onUse);
         NeoForge.EVENT_BUS.addListener(com.halcyon.repair.Repairs::onHurt);
@@ -230,6 +231,7 @@ public class Halcyon {
         event.put(ModEntities.FROST.get(), Frost.createAttributes().build());
         event.put(ModEntities.LIKENESS.get(), Likeness.createAttributes().build());
         event.put(ModEntities.OUTGROWTH.get(), Outgrowth.createAttributes().build());
+        event.put(ModEntities.PROCTOR.get(), com.halcyon.entity.Proctor.createAttributes().build());
         event.put(ModEntities.CALLUS.get(), com.halcyon.entity.Callus.createAttributes().build());
         event.put(ModEntities.CAST.get(), com.halcyon.entity.Cast.createAttributes().build());
         com.halcyon.mixin.RangedAttributeMixin most = (com.halcyon.mixin.RangedAttributeMixin) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value();

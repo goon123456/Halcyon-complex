@@ -22,6 +22,9 @@
     "halcyon:worn",
     "halcyon:quartered",
     "halcyon:annex_crushed",
-    "halcyon:bled_out"
+    "halcyon:bled_out",
+    "halcyon:unhinged",
+    "halcyon:injected",
+    "halcyon:tithed"
   ]
 }

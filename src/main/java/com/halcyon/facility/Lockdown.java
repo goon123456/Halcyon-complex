@@ -179,7 +179,7 @@ public final class Lockdown {
         net.minecraft.util.RandomSource random = server.overworld().random;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Annex.Place place = player.isSpectator() || !player.isAlive() || !Lift.below(player.level()) || player.level().getDifficulty() == Difficulty.PEACEFUL ? null : Annex.place(player.level(), player.blockPosition());
-            if (place != null && place.powered() && !Theme.of(place.floor()).maze()) floors.computeIfAbsent(place, k -> new ArrayList<>()).add(player);
+            if (place != null && place.powered() && !Theme.of(place.floor()).maze() && !Theme.of(place.floor()).trials()) floors.computeIfAbsent(place, k -> new ArrayList<>()).add(player);
         }
         Map<String, Annex.Place> most = new HashMap<>();
         floors.forEach((place, players) -> most.merge(place.key(), place, (a, b) -> floors.get(a).size() >= floors.get(b).size() ? a : b));

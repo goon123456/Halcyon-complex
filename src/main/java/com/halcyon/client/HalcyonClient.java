@@ -124,6 +124,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(PartingView::onStage);
         NeoForge.EVENT_BUS.addListener(PartingView::onGui);
         GraftRenderer.register(modBus);
+        TrialView.register(modBus);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));

@@ -71,7 +71,7 @@ public final class Alive {
         WAIT.keySet().removeIf(place -> server.getLevel(place.level().dimension()) != place.level());
         floors.forEach((place, players) -> {
             float amount = Flesh.kind(place.floor()).amount();
-            if (amount < HEALS || Theme.of(place.floor()).maze()) return; // it is hard enough to get about there
+            if (amount < HEALS || Theme.of(place.floor()).maze() || Theme.of(place.floor()).trials()) return; // it is hard enough to get about there
             Meltdown melt = Ruin.melt(place);
             com.halcyon.lift.Purge purge = com.halcyon.lift.Lifts.get(server).purge(place.id());
             if (melt != null && melt.running() || purge != null && purge.running()) { // it has other things to die of, and nobody is to be kept from the lift

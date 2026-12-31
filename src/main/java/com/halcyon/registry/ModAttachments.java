@@ -59,5 +59,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<com.halcyon.graft.Grafts.Use>> GRAFT_USE = ATTACHMENTS.register("graft_use",
             () -> AttachmentType.builder(() -> com.halcyon.graft.Grafts.Use.NEVER).sync(com.halcyon.graft.Grafts.Use.STREAM).build());
 
+    /** Ticks until what is locked round somebody's head springs open. 0 for nobody, and under 0 when it has. Everyone near is told. See facility/Trials.java. */
+    public static final Supplier<AttachmentType<Integer>> JAW_TRAP = ATTACHMENTS.register("jaw_trap",
+            () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
     private ModAttachments() {}
 }

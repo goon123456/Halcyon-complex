@@ -32,7 +32,9 @@ final class Theme {
         /** The reactor and its keys. */
         KEYS,
         /** Machines of several kinds that have to run before the floor's main switch takes, which is what brings the power: see Maze. */
-        POWER
+        POWER,
+        /** What the Proctor has made of the way in: see Trials. */
+        TRIALS
     }
 
     /** Something put into a box of the floor: in a room of that name, or anywhere people get without opening anything, or "shut" for behind a blast door. */
@@ -95,6 +97,9 @@ final class Theme {
 
     /** Whether its hallways are a maze, and one thing lives in it that nothing hurts. */
     boolean maze() { return mode == Mode.POWER; }
+
+    /** Whether whoever arrives there is put to sleep, and wakes up without their things. */
+    boolean trials() { return mode == Mode.TRIALS; }
 
     /** What all of the task done looks like in the floor's number, where that is known beforehand. */
     int bits() {

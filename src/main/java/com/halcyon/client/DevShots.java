@@ -460,6 +460,7 @@ final class DevShots {
                     || until.equals("EGG_OUT") && mc.player.getVehicle() instanceof com.halcyon.entity.Surgery s2 && s2.out(1)
                     || until.equals("EMPTY") && mc.player.getVehicle() instanceof com.halcyon.entity.Surgery s3 && s3.empty()
                     || until.startsWith("OPERATE") && mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(b -> b.state() == Butcher.State.OPERATE && b.clientStateAge >= Integer.parseInt("0" + until.substring(7)))
+                    || until.startsWith("TAKEN_") && com.halcyon.entity.Taken.of(mc.player) instanceof com.halcyon.entity.Taken t0 && until.startsWith("TAKEN_" + t0.state().name() + "_") && t0.age(0) >= Integer.parseInt(until.substring(until.lastIndexOf('_') + 1))
                     || until.equals("BURROWED") && com.halcyon.hunt.Burrow.has(mc.player)
                     || mc.level.getEntitiesOfClass(Swallower.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(w -> w.state().name().equals(until))) untilTicks = 0;
             return;

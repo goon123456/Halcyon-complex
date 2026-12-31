@@ -484,6 +484,23 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_KNOCK = register("airdrop.knock");
     public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_TAKE = register("airdrop.take");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_BREATH = register("proctor.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_STEP = register("proctor.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_STRIKE = register("proctor.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_SEES = register("proctor.sees");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_HURT = register("proctor.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PROCTOR_DEATH = register("proctor.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_GAS = register("trial.gas");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_NEEDLE = register("trial.needle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_DRAG = register("trial.drag");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_LOCK = register("trial.lock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_UNLOCK = register("trial.unlock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_TICK = register("trial.tick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_SNAP = register("trial.snap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_DIG = register("trial.dig");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_GRIND = register("trial.grind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRIAL_SPIKE = register("trial.spike");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));
     }

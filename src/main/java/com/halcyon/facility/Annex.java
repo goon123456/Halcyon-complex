@@ -209,6 +209,7 @@ public final class Annex extends SavedData {
         if (!powered(door.getLevel(), door.getBlockPos())) return Component.translatable(Lift.below(door.getLevel()) ? "halcyon.terminal.dead" : "halcyon.terminal.dead_site");
         for (String needs : door.needs().split("\\+")) {
             if (needs.equals("power")) continue;
+            if (needs.startsWith("trial")) return Component.empty(); // nobody opens those: Trials does
             if (needs.equals("task")) {
                 Place place = place(door.getLevel(), door.getBlockPos());
                 Component missing = place == null ? null : Tasks.missing(place);
@@ -357,6 +358,7 @@ public final class Annex extends SavedData {
         Ruin.tick();
         Klaxons.tick(event.getServer());
         Maze.tick(event.getServer());
+        Trials.tick(event.getServer());
     }
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
@@ -369,6 +371,7 @@ public final class Annex extends SavedData {
         Ruin.forget();
         Klaxons.forget();
         Maze.forget();
+        Trials.forget();
     }
 
     // ---- nobody digs their way round a lock

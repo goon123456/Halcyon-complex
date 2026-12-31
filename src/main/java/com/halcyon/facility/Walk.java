@@ -129,11 +129,12 @@ public final class Walk {
         blocks.long2ObjectEntrySet().fastForEach(e -> { if (e.getValue().getBlock() instanceof com.halcyon.deco.BoneDoor) grown.add(e.getLongKey()); }); // nobody may need what is behind them
         List<Furnishing.Task> jobs = things.jobs.stream().filter(t -> t.floor() == floor).toList();
         java.util.Set<BlockPos> taken = new java.util.HashSet<>();
+        if (theme.trials()) { have.add("power" + floor); have.add("task" + floor); } // what is asked there is asked by Trials, and only its doors stand in between
         for (boolean more = true; more; ) {
             shut.clear();
             doors.forEach((at, needs) -> {
                 boolean opens = have.contains("power" + floor);
-                for (String part : needs.split("\\+")) opens &= part.equals("power") || have.contains(part.equals("task") ? "task" + floor : part);
+                for (String part : needs.split("\\+")) opens &= part.equals("power") || part.startsWith("trial") || have.contains(part.equals("task") ? "task" + floor : part);
                 if (opens) return;
                 for (BlockPos c : BlockPos.betweenClosed(BlockPos.of(at).offset(-2, 0, -2), BlockPos.of(at).offset(2, 2, 2))) if (blocks.get(c.asLong()) != null && blocks.get(c.asLong()).getBlock() instanceof SlidingDoor) shut.add(c.asLong());
             });
