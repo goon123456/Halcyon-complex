@@ -42,6 +42,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
 
@@ -140,14 +141,34 @@ public final class Donors implements BlockEntityRenderer<DonorEntity> {
         if (mc.level != null && mc.level.getBlockState(event.getTarget().getBlockPos()).is(ModBlocks.DONOR_PANEL.get())) event.setCanceled(true);
     }
 
+    /** From the shoulder to where the hand goes. */
+    private static Vec3 reach(DonorEntity machine, LivingEntity who, float body, boolean right) {
+        double a = Math.toRadians(body), side = right ? -.31 : .31;
+        return machine.vein().subtract(Vec3.atLowerCornerOf(machine.facing().getNormal()).scale(.36)).subtract(who.position().add(Math.cos(a) * side, 1.33, Math.sin(a) * side));
+    }
+
+    /** An arm is short and people stand where they like: for others, whoever has theirs in one is drawn right up against it. */
+    static void onPlayer(RenderPlayerEvent.Pre event) {
+        var who = event.getEntity();
+        DonorEntity machine = NEAR.isEmpty() ? null : at(who);
+        event.getPoseStack().pushPose();
+        if (machine == null) return;
+        Vec3 to = reach(machine, who, Mth.rotLerp(event.getPartialTick(), who.yBodyRotO, who.yBodyRot), com.halcyon.limb.Arms.lost(who)).multiply(1, 0, 1);
+        double far = to.length(), step = Mth.clamp(far - .62, 0, 1.8) * CureRenderer.ramp((Util.getMillis() - machine.donorAt) / 50f, 0, 7);
+        if (step > 0) event.getPoseStack().translate(to.x / far * step, 0, to.z / far * step);
+    }
+
+    static void afterPlayer(RenderPlayerEvent.Post event) { event.getPoseStack().popPose(); }
+
     /** What others see: an arm held out straight, into it. */
     public static void pose(HumanoidModel<?> model, LivingEntity who) {
         if (NEAR.isEmpty()) return;
         DonorEntity machine = at(who);
         if (machine == null) return;
-        Vec3 to = machine.vein().subtract(who.position().add(0, 1.35, 0));
-        float yaw = (float) (Math.toDegrees(Math.atan2(-to.x, to.z)) - who.yBodyRot);
-        ModelPart arm = com.halcyon.limb.Arms.lost(who instanceof net.minecraft.world.entity.player.Player p ? p : null) ? model.rightArm : model.leftArm;
+        boolean lost = com.halcyon.limb.Arms.lost(who instanceof net.minecraft.world.entity.player.Player p ? p : null);
+        Vec3 to = reach(machine, who, who.yBodyRot, lost);
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)) - who.yBodyRot;
+        ModelPart arm = lost ? model.rightArm : model.leftArm;
         arm.xRot = -Mth.HALF_PI - (float) Math.atan2(to.y, to.horizontalDistance()) + .02f * Mth.sin(Util.getMillis() * .02f);
         arm.yRot = Mth.wrapDegrees(yaw) * Mth.DEG_TO_RAD;
         arm.zRot = 0;

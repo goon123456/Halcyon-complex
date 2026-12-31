@@ -63,10 +63,14 @@ item replace entity @s weapon.mainhand with air
 friend 0 0
 wait 5
 friend donor in
-tp @s ^-1.7 ^ ^-0.3
-turn 50 8
-wait 40
+tp @s ^-1.7 ^ ^-.9
+turn 62 12
+wait 70
 shot d_friend
+turn 25 12
+wait 5
+shot d_friend2
+wait 5
 friend donor out
 wait 15
 friend off

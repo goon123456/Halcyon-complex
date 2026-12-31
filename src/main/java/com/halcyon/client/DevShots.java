@@ -207,7 +207,7 @@ final class DevShots {
         }
         if (what.startsWith("donor ")) { // friend donor in|out: an arm into the nearest machine that wants blood
             for (var at : net.minecraft.core.BlockPos.betweenClosed(friend.blockPosition().offset(-3, -1, -3), friend.blockPosition().offset(3, 3, 3)))
-                if (friend.level().getBlockEntity(at) instanceof com.halcyon.donor.DonorEntity) { com.halcyon.donor.Donations.hold(friend, at.immutable(), what.endsWith("in")); return; }
+                if (friend.level().getBlockEntity(at) instanceof com.halcyon.donor.DonorEntity m) { friend.setYRot(m.facing().getOpposite().toYRot()); friend.setYHeadRot(friend.getYRot()); friend.setYBodyRot(friend.getYRot()); com.halcyon.donor.Donations.hold(friend, at.immutable(), what.endsWith("in")); return; }
             return;
         }
         if (what.startsWith("help ")) { // friend help N: works the nearest machine, every N ticks
