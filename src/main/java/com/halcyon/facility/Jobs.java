@@ -87,8 +87,8 @@ public final class Jobs {
         return c.at(x, y, z) instanceof BlockState s && s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() && s.getFluidState().isEmpty();
     }
 
-    /** On a wall at chest height, away from the doors, with room to stand in front, where people can walk to. */
-    private static void hang(Canvas c, String kind, RandomSource r) {
+    /** Every stretch of bare wall that people can walk up to: x, z, the way it looks, and the x and z of the wall itself. */
+    static List<int[]> walls(Canvas c) {
         List<int[]> all = new ArrayList<>();
         Set<Long> walked = walked(c);
         for (Direction side : Direction.Plane.HORIZONTAL) for (int along = 2; along < c.length(side) - 2; along++) {
@@ -99,6 +99,12 @@ public final class Jobs {
             if (!full(c, wall[0], 0, wall[1]) || !full(c, wall[0], 1, wall[1]) || !full(c, wall[0], 2, wall[1]) || !walked.contains(BlockPos.asLong(front[0], 0, front[1]))) continue;
             all.add(new int[] {p[0], p[1], side.getOpposite().get2DDataValue(), wall[0], wall[1]});
         }
+        return all;
+    }
+
+    /** On a wall at chest height, away from the doors, with room to stand in front, where people can walk to. */
+    private static void hang(Canvas c, String kind, RandomSource r) {
+        List<int[]> all = walls(c);
         if (all.isEmpty()) return;
         int[] p = all.get(r.nextInt(all.size()));
         Direction out = Direction.from2DDataValue(p[2]);
