@@ -198,7 +198,7 @@ public final class Lights {
         String name = block.getDescriptionId();
         if (name.contains("soul")) return SOUL;
         if (block instanceof RedstoneTorchBlock || shutter(state) || state.is(ModBlocks.ALARM_LIGHT.get())) return RED;
-        if (state.is(Blocks.LAVA) || state.is(Blocks.MAGMA_BLOCK)) return LAVA;
+        if (state.is(Blocks.LAVA) || state.is(Blocks.MAGMA_BLOCK) || state.is(ModBlocks.SLAG.get())) return LAVA;
         if (block instanceof Lamp || state.is(Blocks.SEA_LANTERN) || state.is(Blocks.END_ROD) || state.is(Blocks.BEACON) || state.is(Blocks.CONDUIT)) return WHITE;
         if (block instanceof SpecimenTank || block instanceof Terminal || state.is(Blocks.SEA_PICKLE) || state.is(Blocks.GLOW_LICHEN)) return TEAL;
         if (state.is(Blocks.VERDANT_FROGLIGHT)) return GREEN;
@@ -313,6 +313,14 @@ public final class Lights {
             if (e.isOnFire() && !e.isInvisible() && e.getType() != EntityType.BLAZE && !(e instanceof AbstractHurtingProjectile)) {
                 float t = now + e.getId() * 3.1f;
                 add(middle.add(0.05 * Mth.sin(t * 0.9f), 0.1 + 0.05 * Mth.sin(t * 1.6f), 0.05 * Mth.cos(t * 1.1f)), 8 + e.getBbWidth() * 2, 1.1f + 0.14f * Mth.sin(t * 1.3f) + 0.08f * Mth.sin(t * 2.7f), FIRE, 0.2f);
+            }
+            if (e instanceof com.halcyon.entity.Cast cast && cast.heat(partial) > 0.04f) { // out of its chest
+                float hot = cast.heat(partial), turn = -Mth.rotLerp(partial, cast.yBodyRotO, cast.yBodyRot) * Mth.DEG_TO_RAD;
+                add(feet.add(new Vec3(-0.08, 1.45, 0.75).yRot(turn)), 5 + 8 * hot, hot * (1.5f + 0.12f * Mth.sin(now * 0.9f) + 0.07f * Mth.sin(now * 2.3f)), LAVA, 0.25f);
+            }
+            if (e instanceof com.halcyon.entity.Ending ending && ending.kind() == com.halcyon.entity.Ending.Kind.POUR && ending.clock > com.halcyon.entity.Ending.POURS) {
+                float hot = Math.min(1, (ending.clock - com.halcyon.entity.Ending.POURS) / 14f) * Mth.clamp((com.halcyon.entity.Ending.STOPS + 70 - ending.clock) / 60f, 0, 1);
+                if (hot > 0.02f) add(feet.add(0, 1.5, 0), 9, 1.6f * hot, LAVA, 0.25f);
             }
             if (e instanceof ItemEntity item && FlashlightItem.lit(item.getItem())) { // lies where it fell, and goes on shining
                 float yaw = e.getId() * 2.4f;

@@ -1,0 +1,68 @@
+# The Cast: what it looks like, whole and with the iron off it, cold and hot, by day and in its own light.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+effect give @s resistance 1000 4 true
+effect give @s fire_resistance 1000 0 true
+summon halcyon:cast ~ ~ ~4.5 {NoAI:1b,Rotation:[160f,0f],Pose:"ROAM",Heat:0.7f}
+wait 30
+shot cl_front
+tp @e[type=halcyon:cast] ~ ~-90 ~
+wait 5
+summon halcyon:cast ~ ~ ~4.5 {NoAI:1b,Rotation:[90f,0f],Pose:"ROAM",Heat:0.7f}
+wait 30
+shot cl_side
+tp @e[type=halcyon:cast] ~ ~-90 ~
+wait 5
+summon halcyon:cast ~ ~ ~4.5 {NoAI:1b,Rotation:[20f,0f],Pose:"ROAM",Heat:0.7f}
+wait 30
+shot cl_back
+tp @e[type=halcyon:cast] ~ ~-90 ~
+wait 5
+summon halcyon:cast ~ ~ ~4.5 {NoAI:1b,Rotation:[160f,0f],Pose:"ROAM",Heat:0.9f,Shell:0b}
+wait 30
+shot cl_bare
+tp @e[type=halcyon:cast] ~ ~-90 ~
+wait 5
+summon halcyon:cast ~ ~ ~4.5 {NoAI:1b,Rotation:[150f,0f],Pose:"REST",Heat:0.05f}
+wait 30
+shot cl_asleep
+tp @e[type=halcyon:cast] ~ ~-90 ~
+wait 5
+time set 18000
+wait 20
+summon halcyon:cast ~ ~ ~4.5 {NoAI:1b,Rotation:[165f,0f],Pose:"ROAM",Heat:0.8f}
+wait 30
+shot cl_dark
+tp @e[type=halcyon:cast] ~ ~-90 ~
+wait 5
+summon halcyon:cast ~ ~ ~3.2 {NoAI:1b,Rotation:[170f,0f],Pose:"ROAM",Heat:1f,Shell:0b}
+wait 30
+shot cl_dark_bare
+tp @e[type=halcyon:cast] ~ ~-90 ~
+wait 5
+setblock ~2 ~ ~4 halcyon:slag[hot=false]
+setblock ~3 ~ ~4 halcyon:slag[hot=false]
+setblock ~2 ~ ~5 halcyon:slag[hot=false]
+setblock ~-1 ~ ~4 halcyon:slag[hot=true]
+setblock ~-2 ~ ~4 halcyon:slag[hot=true]
+setblock ~-1 ~ ~3 halcyon:slag[hot=true]
+time set 6000
+look 0 35
+wait 25
+shot cl_slag
+quit

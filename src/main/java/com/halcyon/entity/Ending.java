@@ -72,7 +72,9 @@ public class Ending extends Entity {
         /** The Weaver's eggs: on their back, and out through the middle of them, all at once. */
         HATCH(204, -0.10),
         /** The Brood Mother, or one of hers: laid down with care, filled, and opened again from the inside. */
-        BROOD(224, HELD);
+        BROOD(224, HELD),
+        /** The Cast: their head tipped back, and metal poured in until it runs over. They are left standing. */
+        POUR(210, UNDER_IT);
 
         public final int length;
         private final double far;
@@ -84,6 +86,7 @@ public class Ending extends Entity {
 
         private double far(int age) {
             if (this == SHATTER) return far + 0.62 * Tearing.ramp(age, FROZEN + 4, SWING + 4) - 0.72 * Tearing.ramp(age, SMASH + 12, PICK - 4);
+            if (this == POUR) return far + 0.42 * Tearing.ramp(age, LETS_GO + 6, LETS_GO + 34);
             if (this == BROOD) return far + 0.22 * Tearing.ramp(age, 60, LAID);
             if (this == BIRTH) return age < BURST + 6 ? 0.12 : 0.12 + (far - 0.12) * Math.min(1, (age - BURST - 6) / 60.0);
             return this == MELT ? age < 54 ? 0.95 : far : this != MAUL ? far : age < 52 ? far : age < 70 ? 1.2 : age < 112 ? 2.0 : 2.0 + 0.7 * Math.min(1, (age - 112) / 20.0);
@@ -131,6 +134,10 @@ public class Ending extends Entity {
     public static final int LAID = 84, STILL = 104, HATCHED = 150;
     /** When each of the small ones is on them, and when it is in. */
     public static final int[][] CLIMBS = {{16, 78}, {30, 92}, {44, 104}};
+
+    // POUR: how far they stand from it; their face is up, it opens, it pours, it stops, and it lets go of them. art/creatures/cast.py has the same
+    public static final double UNDER_IT = 1.02;
+    public static final int FACE_UP = 22, POURS = 44, STOPS = 104, LETS_GO = 128;
 
     private static final int LASTS = 20 * 60 * 5;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(Ending.class, EntityDataSerializers.INT);
@@ -264,6 +271,7 @@ public class Ending extends Entity {
             case FOLD -> fold(server);
             case HATCH -> hatch(server);
             case BROOD -> brood(server);
+            case POUR -> pour(server);
         }
         cover();
         if (age > LASTS && (corpse == null || Corpses.bones(corpse, this))) discard();
@@ -276,7 +284,7 @@ public class Ending extends Entity {
 
     /** Whether they lie still, and nothing is busy with them any more. */
     boolean done() {
-        return age > kind().length + 20 && kind() != Kind.MELT && kind() != Kind.SHATTER && kind() != Kind.DIGEST; // there has to be something left
+        return age > kind().length + 20 && kind() != Kind.MELT && kind() != Kind.SHATTER && kind() != Kind.DIGEST && kind() != Kind.POUR; // there has to be something left
     }
 
     /** How far from where they stood the middle of what is left of them lies. */
@@ -294,6 +302,7 @@ public class Ending extends Entity {
             case FOLD -> 0.05;
             case HATCH -> 0;
             case BROOD -> -0.25;
+            case POUR -> 0;
         };
     }
 
@@ -559,6 +568,20 @@ public class Ending extends Entity {
             sound(ModSounds.GORE_STRETCH.get(), 1.4f, 0.9f);
         }
         if (age == STUCK + 16) sound(ModSounds.FROST_FREEZE.get(), 1.3f, 1.3f);
+    }
+
+    private void pour(ServerLevel server) {
+        if (age == 1) sound(ModSounds.CAST_GROWL.get(), 1.8f, 0.75f);
+        if (age == 6) voice(this, ModSounds.ENDING_SCREAM.get(), 2.2f, 1);
+        if (age == FACE_UP + 6) voice(this, ModSounds.ENDING_CHOKE.get(), 1.8f, 1.1f); // with a hand under the jaw
+        if (age == POURS - 4) sound(ModSounds.CAST_FILL.get(), 2.8f, 1);
+        if (age == POURS + 3) voice(this, ModSounds.ENDING_DROWN.get(), 2.2f, 0.95f);
+        if (age > POURS && age < STOPS && age % 2 == 0) server.sendParticles(ModParticles.EMBER.get(), out(0, 1.72, 0.12).x, getY() + 1.72, out(0, 1.72, 0.12).z, 3, 0.10, 0.05, 0.10, 0.09);
+        if (age > POURS + 40 && age < STOPS + 14 && age % 9 == 0) com.halcyon.deco.Slag.spill(server, blockPosition().offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1));
+        if (age == STOPS + 6 || age == STOPS + 58) sound(ModSounds.CAST_SET.get(), 1.8f, age == STOPS + 6 ? 1 : 0.85f);
+        if (age == LETS_GO + 2) sound(ModSounds.CAST_CHIP.get(), 1.2f, 0.7f);
+        if (age == LETS_GO + 34) sound(ModSounds.CAST_GROWL.get(), 1.4f, 0.9f);
+        if (age > STOPS && age < STOPS + 60 && age % 7 == 0) server.sendParticles(ModParticles.STEAM.get(), getX(), getY() + 1.4, getZ(), 1, 0.2, 0.4, 0.2, 0.01);
     }
 
     private void fold(ServerLevel server) {

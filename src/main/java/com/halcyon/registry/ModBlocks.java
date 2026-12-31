@@ -75,6 +75,8 @@ public final class ModBlocks {
     /** What comes down in the hallways in a lockdown. Nobody carries one, so it has no item. */
     public static final DeferredBlock<com.halcyon.deco.Shutter> SHUTTER = BLOCKS.registerBlock("shutter", com.halcyon.deco.Shutter::new, metal().strength(-1, 3600000).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
             .lightLevel(s -> s.getValue(com.halcyon.deco.Shutter.HEAD) == com.halcyon.deco.Shutter.Head.LAMP ? 7 : 0));
+    /** What the Cast leaves on one. */
+    public static final DeferredBlock<com.halcyon.deco.Slag> SLAG = block("slag", com.halcyon.deco.Slag::new, Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.BASALT).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Slag.HOT) ? 11 : 0).pushReaction(PushReaction.DESTROY));
 
     // ---- terminals that are only there to be looked at
     public static final DeferredBlock<Prop> LAB_MONITOR = prop("lab_monitor", metal().lightLevel(s -> 6), Shapes.or(box(.12, 0, .04, .86, .05, .8), box(.14, .05, .32, .86, .7, .92)));

@@ -138,6 +138,8 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Stamina::onRespawn);
         NeoForge.EVENT_BUS.addListener(Chill::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Chill::onRespawn);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Heat::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Heat::onRespawn);
         NeoForge.EVENT_BUS.addListener(Voices::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(Prompts::onLogout);
@@ -203,6 +205,7 @@ public class Halcyon {
         event.put(ModEntities.FROST.get(), Frost.createAttributes().build());
         event.put(ModEntities.LIKENESS.get(), Likeness.createAttributes().build());
         event.put(ModEntities.OUTGROWTH.get(), Outgrowth.createAttributes().build());
+        event.put(ModEntities.CAST.get(), com.halcyon.entity.Cast.createAttributes().build());
         event.put(ModEntities.BROOD_MOTHER.get(), com.halcyon.entity.BroodMother.createAttributes().build());
         event.put(ModEntities.CRAWLER.get(), com.halcyon.entity.Crawler.createAttributes().build());
         event.put(ModEntities.BROOD_HOST.get(), com.halcyon.entity.Host.createAttributes().build());

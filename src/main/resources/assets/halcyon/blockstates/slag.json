@@ -1,0 +1,128 @@
+{
+  "variants": {
+    "hot=true": [
+      {
+        "model": "halcyon:block/slag_hot"
+      },
+      {
+        "model": "halcyon:block/slag_hot",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/slag_hot",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/slag_hot",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/slag_hot1"
+      },
+      {
+        "model": "halcyon:block/slag_hot1",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/slag_hot1",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/slag_hot1",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/slag_hot2"
+      },
+      {
+        "model": "halcyon:block/slag_hot2",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/slag_hot2",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/slag_hot2",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/slag_hot3"
+      },
+      {
+        "model": "halcyon:block/slag_hot3",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/slag_hot3",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/slag_hot3",
+        "y": 270
+      }
+    ],
+    "hot=false": [
+      {
+        "model": "halcyon:block/slag"
+      },
+      {
+        "model": "halcyon:block/slag",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/slag",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/slag",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/slag1"
+      },
+      {
+        "model": "halcyon:block/slag1",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/slag1",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/slag1",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/slag2"
+      },
+      {
+        "model": "halcyon:block/slag2",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/slag2",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/slag2",
+        "y": 270
+      },
+      {
+        "model": "halcyon:block/slag3"
+      },
+      {
+        "model": "halcyon:block/slag3",
+        "y": 90
+      },
+      {
+        "model": "halcyon:block/slag3",
+        "y": 180
+      },
+      {
+        "model": "halcyon:block/slag3",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -273,6 +273,24 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STRIKE = register("outgrowth.strike");
     public static final DeferredHolder<SoundEvent, SoundEvent> OUTGROWTH_STEP = register("outgrowth.step");
 
+    // ---- the Cast, by tools/gen_cast_sounds.py
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_WAKE = register("cast.wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_GROWL = register("cast.growl");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_SLEEP = register("cast.sleep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_STRIKE = register("cast.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_HURT = register("cast.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_CHIP = register("cast.chip");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_BREAK = register("cast.break");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_DEATH = register("cast.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_STEP = register("cast.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_SLAM = register("cast.slam");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_POUR = register("cast.pour");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_CHARGE = register("cast.charge");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_CRASH = register("cast.crash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_QUENCH = register("cast.quench");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_FILL = register("cast.fill");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAST_SET = register("cast.set");
+
     // ---- the Brood Mother and hers, by tools/gen_brood_sounds.py
     public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WAKE = register("brood.wake");
     public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_GROWL = register("brood.growl");

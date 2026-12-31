@@ -116,6 +116,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Clinger>> CLINGER = ENTITIES.register("clinger",
             () -> EntityType.Builder.of(com.halcyon.entity.Clinger::new, MobCategory.MONSTER)
                     .sized(0.5f, 0.4f).eyeHeight(0.2f).clientTrackingRange(6).updateInterval(1).build("clinger"));
+    /** The boss of the Foundry. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Cast>> CAST = ENTITIES.register("cast",
+            () -> EntityType.Builder.of(com.halcyon.entity.Cast::new, MobCategory.MONSTER)
+                    .sized(1.2f, 2.3f).eyeHeight(2.05f).fireImmune().clientTrackingRange(8).updateInterval(1).build("cast"));
+
     /** What she drags behind her is a part of its own. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.BroodMother>> BROOD_MOTHER = ENTITIES.register("brood_mother",
             () -> EntityType.Builder.of(com.halcyon.entity.BroodMother::new, MobCategory.MONSTER)

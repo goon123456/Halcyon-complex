@@ -367,7 +367,12 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             public int color(float x, float y, float z) {
                 float going = (look.color(x, y, z) >>> 24) / 255f;
                 double n = Math.sin(Math.floor(x * 30) * 12.99 + Math.floor(y * 30) * 78.23 + Math.floor(z * 30) * 37.72) * 43758.5;
-                int ice = look.mark(x, y, z) >>> 24 & 127; // the ordinary look can at least be the right colour
+                int mark = look.mark(x, y, z), ice = mark >>> 24 & 127;
+                if (mark < 0) { // iron, and while it runs it is at least orange
+                    float over = Math.min(1, ice / 63f), cold = Mth.clamp((ice - 63) / 64f, 0, 1);
+                    return 0xFF000000 | (int) (255 - over * 190 * cold) << 16 | (int) (255 - over * Mth.lerp(cold, 140, 198)) << 8 | (int) (255 - over * Mth.lerp(cold, 220, 200));
+                }
+                // the ordinary look can at least be the right colour
                 return going > 0.15 + 0.85 * (n - Math.floor(n)) ? 0 : 0xFF000000 | 255 - ice * 100 / 127 << 16 | 255 - ice * 60 / 127 << 8 | 255 - ice * 25 / 127;
             }
 

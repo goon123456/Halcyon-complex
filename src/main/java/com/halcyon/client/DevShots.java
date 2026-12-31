@@ -333,6 +333,7 @@ final class DevShots {
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Crawler.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(c -> until.equals("CRAWLER_" + c.state().name()))
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Host.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(h -> until.equals((h.prisoner() ? "HOST_" : "SAC_") + h.stage().name()))
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.BroodMother.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> until.equals("BROOD_BURST") && !m.full() || until.equals("BROOD_DEAD") && m.isDeadOrDying())
+                    || mc.level.getEntitiesOfClass(com.halcyon.entity.Cast.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(m -> until.equals("CAST_BARE") && !m.shelled() || until.equals("CAST_DEAD") && m.isDeadOrDying())
                     || until.equals("NO_LODGER") && mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).isEmpty()
                     || until.equals("EGGS") && com.halcyon.hunt.Clutch.has(mc.player)
                     || until.equals("NO_EGGS") && !com.halcyon.hunt.Clutch.has(mc.player)
@@ -508,6 +509,9 @@ final class DevShots {
                     Halcyon.LOGGER.info("CHECK burrowed {} left {}", com.halcyon.hunt.Burrow.has(mc.player), com.halcyon.hunt.Burrow.left(mc.player));
                     for (Butcher b : mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK {} {} hp {} dist {} at {}", b.getType().toShortString(), b.state(), b.getHealth(), String.format("%.1f", b.distanceTo(mc.player)), b.position());
+                    for (com.halcyon.entity.Cast f : mc.level.getEntitiesOfClass(com.halcyon.entity.Cast.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK cast shelled {} heat {} slag {} hot {} burning {}", f.shelled(), String.format("%.2f", f.heat(1)), net.minecraft.core.BlockPos.betweenClosedStream(f.blockPosition().offset(-10, -2, -10), f.blockPosition().offset(10, 2, 10)).filter(at -> mc.level.getBlockState(at).getBlock() instanceof com.halcyon.deco.Slag).count(),
+                                mc.getSingleplayerServer() == null ? 0 : mc.getSingleplayerServer().getPlayerList().getPlayers().stream().map(p -> String.format("%.2f", com.halcyon.hunt.Heat.get(p))).toList(), mc.player.isOnFire());
                     for (com.halcyon.entity.Frost f : mc.level.getEntitiesOfClass(com.halcyon.entity.Frost.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK frost crusted {} rime {} chill {} air {} moving {}", f.crusted(), net.minecraft.core.BlockPos.betweenClosedStream(f.blockPosition().offset(-10, -2, -10), f.blockPosition().offset(10, 2, 10)).filter(at -> mc.level.getBlockState(at).getBlock() instanceof com.halcyon.deco.Rime).count(),
                                 String.format("%.2f", (double) mc.player.getPercentFrozen()), mc.player.getAirSupply(), String.format("%.3f", mc.player.getDeltaMovement().horizontalDistance()));
