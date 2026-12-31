@@ -2,6 +2,7 @@ package com.halcyon.client;
 
 import com.halcyon.Halcyon;
 import com.halcyon.dive.Diving;
+import com.halcyon.hunt.Stamina;
 import com.halcyon.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -64,7 +65,7 @@ public final class Panting {
         // each wait is longer than the breath before it, at any pitch it is played at
         if (winded) {
             play(mc, ModSounds.RUN_SPENT.get(), 1, 1);
-            next = 38;
+            next = Stamina.GASP_EVERY;
         } else if (effort >= HEAVY) {
             play(mc, ModSounds.RUN_HEAVY.get(), 1 + 0.06f * (effort - HEAVY) / (1 - HEAVY), Mth.lerp((effort - HEAVY) / (1 - HEAVY), 0.7f, 1));
             next = 17;
