@@ -37,7 +37,7 @@ shot race_02_begun
 look 90 4
 wait 60
 shot race_03
-halcyon annex go halls 12
+halcyon annex go cavern 0
 wait 60
 halcyon annex power
 wait 90
@@ -47,11 +47,12 @@ wait 40
 shot race_05_hall
 wait 60
 shot race_06_hall
-tp @s 8.5 208 0.5 0 0
+wait 320
+tp @s 8.5 100 0.5 0 0
 wait 100
 shot race_07_lift
 gamemode survival @s
-tp @s 8.5 208 8.5 -140 2
+tp @s 8.5 100 8.5 -140 2
 wait 20
 shot race_08_car
 click
@@ -79,7 +80,7 @@ wait 520
 where again
 shot race_14_new
 gamemode creative @s
-execute in halcyon:annex run summon halcyon:inkhound 10.5 208 2057.5 {NoAI:1b}
+execute in halcyon:annex_0 run summon halcyon:inkhound 10.5 100 2057.5 {NoAI:1b}
 wait 20
 log
 halcyon annex go halls 3

@@ -117,7 +117,11 @@ public final class Annex extends SavedData {
 
         @Override public int atOnce() { return Residents.AT_ONCE[floor]; }
         @Override public List<Residents.Spot> spots() { return Residents.spots(this); }
-        @Override public boolean safe(BlockPos at) { return new BlockPos(Underground.middleX(id), at.getY(), Underground.middleZ(epoch)).closerThan(at, 26); } // by the lift
+        @Override public boolean safe(BlockPos at) { // round the lift, in the elevator down and in the safe rooms
+            if (new BlockPos(Underground.middleX(id), at.getY(), Underground.middleZ(epoch)).closerThan(at, 26)) return true;
+            String room = plan().room(plan(at));
+            return Bunks.safe(room) || "elevator".equals(room);
+        }
         @Override public net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> kind(Residents.Spot spot) { return Residents.kind(floor, spot.room(), level.random); }
     }
 
@@ -174,24 +178,20 @@ public final class Annex extends SavedData {
         Zone zone = zone(player.level(), pos);
         if (zone == null) return false;
         if (zone instanceof Place place && place.floor == Ruin.WORKS && zone.powered() && !place.finished()) { // it knows what order the pumps want
-            player.displayClientMessage(Tasks.order(place.plan()), true);
             return true;
         }
         if (zone.powered()) {
-            player.displayClientMessage(Component.translatable("halcyon.power.running"), true);
             return true;
         }
         int needed = zone.needed(), slot = -1;
         for (int i = 0; i < player.getInventory().getContainerSize() && slot < 0; i++) if (player.getInventory().getItem(i).is(ModItems.FUSE)) slot = i;
         if (slot < 0) {
-            player.displayClientMessage(Component.translatable(zone instanceof Site ? "halcyon.power.missing_site" : "halcyon.power.missing", needed - zone.have(), needed), true);
             return false;
         }
         if (!player.isCreative()) player.getInventory().getItem(slot).shrink(1);
         zone.give(zone.have() + 1);
         zone.level().playSound(null, pos, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 1.4f, 0.6f);
         if (!zone.powered()) {
-            player.displayClientMessage(Component.translatable("halcyon.power.fuse", zone.have(), needed), true);
             return true;
         }
         start(zone, pos);
@@ -230,7 +230,6 @@ public final class Annex extends SavedData {
         lamps.sort(Comparator.comparingDouble(at -> at.distSqr(from)));
         WAVES.add(new Wave(zone, lamps, from, new int[1], new int[1]));
         zone.level().playSound(null, from, ModSounds.LIFT_START.get(), SoundSource.BLOCKS, 3, 0.8f);
-        for (ServerPlayer player : zone.level().getPlayers(p -> zone.equals(zone(p.level(), p.blockPosition())))) player.displayClientMessage(Component.translatable(zone instanceof Site ? "halcyon.power.on_site" : "halcyon.power.on"), true);
     }
 
     private record Fresh(ServerLevel level, ChunkPos chunk) {}

@@ -290,7 +290,7 @@ final class Machines implements BlockEntityRenderer<RepairEntity> {
         switch (m.game()) {
             case PRESSURE -> { // looks a little ahead
                 look(point(m, WHEEL_U, WHEEL_V + .2f));
-                use.setDown(pressed = s[0] + (s[0] - m.was[0]) * 9 < (s[1] + s[2]) / 2f);
+                use.setDown(pressed = !wrong(m) && s[0] + (s[0] - m.was[0]) * 9 < (s[1] + s[2]) / 2f);
             }
             case PIPES -> { if (hint != null) press(point(m, tileU(s, hint[0] % s[0]), tileV(s, hint[0] / s[0])), use); }
             case BREAKERS -> { if (hint != null) press(point(m, breakerU(hint[0], s[0]), breakerV(hint[0], s[0])), use); }

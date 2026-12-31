@@ -367,11 +367,11 @@ final class Quarters {
         for (int i = -1; i <= 1; i++) for (int y = 0; y < 3; y++) c.put(4 + i, y, -1, i == 0 && y < 2 ? ModBlocks.ANNEX_DOOR.get().defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, SOUTH)
                 .setValue(net.minecraft.world.level.block.DoorBlock.HALF, y == 0 ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) : ModBlocks.PLATING.get().defaultBlockState());
         c.flat(ModBlocks.PRISON_BUNK, 0, 0, 5, WEST);
-        c.flat(ModBlocks.PRISON_BUNK, 0, 0, 3, WEST);
+        c.flat(ModBlocks.PRISON_BUNK, 0, 0, 1, WEST); // and the west wall's middle
         for (int x = 3; x <= 5; x++) c.tall(ModBlocks.LOCKER, x, 0, 6, NORTH);
         c.prop(ModBlocks.SUPPLY_CRATE, 7, 0, 6, NORTH);
-        c.prop(ModBlocks.STEEL_TABLE, 8, 0, 3, WEST);
-        c.prop(ModBlocks.LAB_MONITOR, 8, 1, 3, WEST);
+        c.prop(ModBlocks.STEEL_TABLE, 8, 0, 5, WEST); // the east wall's middle stays clear: a duct comes out there
+        c.prop(ModBlocks.LAB_MONITOR, 8, 1, 5, WEST);
         c.prop(ModBlocks.STEEL_TABLE, 8, 0, 4, WEST);
         c.prop(ModBlocks.CARDBOARD_BOXES, 8, 0, 1, WEST);
         for (int x : new int[] {2, 6}) for (int z : new int[] {1, 4}) c.on(ModBlocks.FLUORESCENT_LIGHT, x, 3, z, AttachFace.CEILING, EAST);

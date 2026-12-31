@@ -375,6 +375,10 @@ final class DevShots {
                     mc.player.setYRot(Float.parseFloat(w[1].split(" ")[0]));
                     mc.player.setXRot(Float.parseFloat(w[1].split(" ")[1]));
                 }
+                case "turn" -> { // turn RIGHT PITCH: so many degrees to the right of where they look now
+                    mc.player.setYRot(mc.player.getYRot() + Float.parseFloat(w[1].split(" ")[0]));
+                    mc.player.setXRot(Float.parseFloat(w[1].split(" ")[1]));
+                }
                 case "key" -> { // key sneak|sprint|forward|use on|off
                     boolean on = w[1].endsWith(" on");
                     if (w[1].startsWith("use")) {
