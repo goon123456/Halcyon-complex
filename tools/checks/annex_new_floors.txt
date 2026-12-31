@@ -100,7 +100,7 @@ wait 170
 tp @s ^ ^.6 ^1.5
 wait 10
 shot f_burrow
-halcyon annex go halls 3
+halcyon annex go halls 11
 wait 170
 shot f_cellblock_hall
 quit

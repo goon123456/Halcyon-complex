@@ -1,0 +1,49 @@
+# The hunter of the maze in a hallway there: how it looks, and what it does to somebody it catches.
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule naturalRegeneration false
+hud off
+halcyon lift
+wait 40
+halcyon annex go halls 3
+wait 260
+effect give @s minecraft:night_vision 900 0 true
+tp @s ~ ~ ~ 180 4
+wait 10
+summon halcyon:callus ^ ^ ^5 {NoAI:1b,Pose:"ROAM"}
+wait 2
+execute as @e[type=halcyon:callus] at @s run tp @s ~ ~ ~ facing entity @p
+wait 40
+mobs
+where me
+shot h_idle
+view front
+wait 5
+shot h_front
+view first
+kill @e[type=halcyon:callus]
+wait 170
+summon halcyon:callus ^ ^ ^14
+wait 5
+tp @s ~ ~ ~ 180 4
+gamemode survival
+until STRIKE 160
+wait 7
+shot h_strike
+effect give @s instant_damage 1 0
+until HOLD 200
+wait 12
+shot h_hold
+view back
+wait 14
+shot h_hold2
+until KILL 120
+wait 30
+shot h_kill1
+wait 24
+shot h_kill2
+wait 20
+shot h_kill3
+quit

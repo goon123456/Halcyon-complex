@@ -153,7 +153,7 @@ public class Callus extends Butcher {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide || isNoAi()) return;
+        if (level().isClientSide || isNoAi() || !isAlive()) return;
         if (rang > 0) rang--;
         if (tickCount % 20 == 0) {
             anger = Maze.anger(this);

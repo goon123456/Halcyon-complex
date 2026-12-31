@@ -1,0 +1,55 @@
+# The power of the maze: the switch is dead until all three machines run, then it takes the fuses, and then it is thrown.
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+hud off
+halcyon lift
+wait 40
+halcyon annex go task 5
+wait 260
+gamemode survival
+effect give @s resistance 600 4 true
+effect give @s minecraft:night_vision 900 0 true
+give @s halcyon:fuse 3
+wait 5
+halcyon maze
+solve 2
+until REPAIRED 500
+solve 0
+wait 50
+halcyon maze
+halcyon annex go breaker 3
+wait 40
+click
+wait 10
+click
+wait 10
+click
+wait 10
+click
+wait 10
+# three fuses are in, one machine runs: nothing
+halcyon maze
+shot p_breaker
+halcyon annex go task 6
+wait 60
+solve 2
+until REPAIRED 500
+solve 0
+wait 50
+halcyon annex go task 7
+wait 60
+solve 2
+until REPAIRED 500
+solve 0
+wait 50
+wait 5
+halcyon maze
+halcyon annex go breaker 3
+wait 40
+click
+wait 20
+halcyon maze
+shot p_on
+quit

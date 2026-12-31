@@ -1,4 +1,4 @@
-# Two in the maze: the elevator waits for the one who is still out there, and goes without them once the hunter is at its doors.
+# Two in the maze: the elevator waits for the one who is still out there. Once the hunter is at its doors it shuts them, and whoever is still alive is in it all the same.
 wait 60
 gamemode creative
 gamerule doMobSpawning false
@@ -28,7 +28,14 @@ execute at @s run tp @e[type=halcyon:callus,limit=1] ^-6 ^ ^
 wait 60
 halcyon maze
 where leaves
-wait 160
+wait 130
 where shut
 mobs
+execute as @a at @s run halcyon maze
+view front
+wait 10
+shot f_both
+wait 260
+mobs
+shot f_arrived
 quit

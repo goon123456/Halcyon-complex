@@ -31,7 +31,7 @@ until REPAIRED 1200
 solve 0
 wait 40
 shot t_gardens2_b
-halcyon annex go task 12
+halcyon annex go task 14
 wait 200
 halcyon annex power
 wait 60
@@ -41,7 +41,7 @@ until REPAIRED 1200
 solve 0
 wait 40
 shot t_archive0_b
-halcyon annex go task 15
+halcyon annex go task 17
 wait 200
 shot t_intake0_a
 solve 2
@@ -49,7 +49,7 @@ until REPAIRED 1200
 solve 0
 wait 40
 shot t_intake0_b
-halcyon annex go task 16
+halcyon annex go task 18
 wait 100
 shot t_intake1_a
 solve 2
@@ -57,7 +57,7 @@ until REPAIRED 1200
 solve 0
 wait 40
 shot t_intake1_b
-halcyon annex go task 27
+halcyon annex go task 29
 wait 200
 shot t_waterworks0_a
 solve 2
@@ -65,7 +65,7 @@ until REPAIRED 1200
 solve 0
 wait 40
 shot t_waterworks0_b
-halcyon annex go task 28
+halcyon annex go task 30
 wait 100
 shot t_waterworks1_a
 solve 2
@@ -73,7 +73,7 @@ until REPAIRED 1200
 solve 0
 wait 40
 shot t_waterworks1_b
-halcyon annex go task 32
+halcyon annex go task 34
 wait 200
 shot t_foundry0_a
 solve 2
@@ -81,7 +81,7 @@ until REPAIRED 1200
 solve 0
 wait 40
 shot t_foundry0_b
-halcyon annex go task 33
+halcyon annex go task 35
 wait 100
 shot t_foundry1_a
 solve 2

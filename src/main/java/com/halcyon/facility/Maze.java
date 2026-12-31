@@ -38,6 +38,8 @@ public final class Maze {
 
     private static final class Run {
         final long from;
+        /** The elevator has been, and has gone again. */
+        boolean gone;
         final Map<UUID, List<Floor.Horn>> ways = new HashMap<>();
         Run(long from) { this.from = from; }
     }
@@ -159,10 +161,16 @@ public final class Maze {
         return best == null ? null : Vec3.atBottomCenterOf(place.real(best));
     }
 
-    /** The lift is gone with whoever was in it. Nobody left: it is over. */
+    /** The lift is gone with whoever was in it. Whoever still turns out to be alive goes after it. */
     public static void left(ServerLevel level, BlockPos car) {
         Annex.Place place = Annex.place(level, car);
-        if (place != null && players(place).isEmpty()) RUNS.remove(place);
+        Run run = place == null ? null : RUNS.get(place);
+        if (run != null) run.gone = true;
+    }
+
+    public static List<ServerPlayer> players(ServerLevel level, BlockPos car) {
+        Annex.Place place = Annex.place(level, car);
+        return place == null ? List.of() : players(place);
     }
 
     /** Who is on the floor of that lift, but not in it. */
@@ -189,12 +197,16 @@ public final class Maze {
 
     static void tick(MinecraftServer server) {
         if (RUNS.isEmpty()) return;
-        RUNS.entrySet().removeIf(e -> server.getLevel(e.getKey().level().dimension()) != e.getKey().level() || e.getKey().level().getGameTime() - e.getValue().from > LASTS);
+        RUNS.entrySet().removeIf(e -> server.getLevel(e.getKey().level().dimension()) != e.getKey().level() || e.getKey().level().getGameTime() - e.getValue().from > LASTS || e.getValue().gone && players(e.getKey()).isEmpty());
         RUNS.forEach((place, run) -> {
             long now = place.level().getGameTime();
             Floor floor = place.plan().floors.get(place.floor());
             BlockPos way = floor.wayDown();
             if (way == null) return;
+            if (run.gone) {
+                if (now % 20 == 0) for (ServerPlayer player : players(place)) if (!(player.getVehicle() instanceof Callus)) Lifts.get(server).follow(server, place.id(), player);
+                return;
+            }
             if (now % 40 == 0) Lifts.get(server).summon(server, place.id(), place.floor());
             List<ServerPlayer> here = players(place);
             if (now % 20 == 0 && !here.isEmpty() && place.level().getDifficulty() != Difficulty.PEACEFUL && hunter(place) == null) come(place, floor, way, here.getFirst());
