@@ -213,8 +213,7 @@ public class HalcyonClient {
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(FLASHLIGHT));
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(RADIO));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.RADIO.get(), Halcyon.id("channel"), (stack, level, by, seed) -> RadioItem.on(stack) ? RadioItem.channel(stack) / 10f : 0)));
-        modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.HOTBAR, Halcyon.id("radio"), RadioHud::draw));
-        NeoForge.EVENT_BUS.addListener(RadioHud::onTick);
+        NeoForge.EVENT_BUS.addListener(RadioKey::onTick);
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.FLASHLIGHT.get(), Halcyon.id("lit"), (stack, level, by, seed) -> FlashlightItem.lit(stack) ? 1 : 0)));
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             while (FLASHLIGHT.consumeClick()) PacketDistributor.sendToServer(new FlashlightPayload());
