@@ -105,7 +105,7 @@ public final class TrialView {
 
     static void register(IEventBus modBus) {
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) resources -> {
-            for (String name : new String[] {"cadaver", "tithe", "scale", "jawtrap"}) PIECES.put(name, new Piece(resources, name));
+            for (String name : new String[] {"cadaver", "cadaver_sewn", "tithe", "scale", "jawtrap"}) PIECES.put(name, new Piece(resources, name));
         }));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModEntities.PROCTOR.get(), c -> new ButcherRenderer<>(c, "proctor", 0.6f));
@@ -460,7 +460,7 @@ public final class TrialView {
         @Override
         public void render(Fixture f, float yaw, float partial, PoseStack stack, MultiBufferSource buffers, int light) {
             Piece piece = PIECES.get(switch (f.kind()) {
-                case CADAVER -> "cadaver";
+                case CADAVER -> f.state() < 1 ? "cadaver_sewn" : "cadaver"; // it stays shut until somebody has been all the way through it
                 case TITHE -> "tithe";
                 case SCALE -> "scale";
             });
@@ -469,6 +469,7 @@ public final class TrialView {
             stack.pushPose();
             stack.mulPose(Axis.YP.rotationDegrees(-f.getYRot()));
             if (f.kind() == Fixture.Kind.CADAVER) {
+                if (f.state() > 0) HdTexture.ready(Halcyon.id("textures/entity/cadaver.png")); // what is seen when it comes open
                 float push = Math.abs(f.state() - f.shown) > 0.01f ? 0.012f * Mth.sin((f.tickCount + partial) * 1.1f) : 0; // it moves with whoever is in it
                 stack.translate(0, 0.135f + push, 0);
                 stack.mulPose(Axis.XP.rotationDegrees(-90));
