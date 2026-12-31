@@ -472,5 +472,9 @@
   "halcyon.task.done4": "Coolant pressure is back. The way to the Core is open",
   "block.halcyon.valve_wheel": "Drain Valve",
   "block.halcyon.lever_switch": "Lever Switch",
-  "block.halcyon.reactor_console": "Reactor Console"
+  "block.halcyon.reactor_console": "Reactor Console",
+  "halcyon.lift.surface": "the surface",
+  "halcyon.lift.floor": "floor %s, %s",
+  "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
+  "block.halcyon.lift_seat": "Fold-Down Seat"
 }

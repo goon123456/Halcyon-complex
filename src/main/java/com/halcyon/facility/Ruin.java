@@ -39,7 +39,7 @@ public final class Ruin {
     static final int WORKS = 4, CORE = 5;
     /** Blocks a second that people make on the way, counted along the corridors, and what they get on top of it. */
     private static final float PACE = 3.6f;
-    private static final int SPARE = 40;
+    private static final int SPARE = 75;
     /** The real way is longer than the straight lines it is taken for, most of all through the caves of the Core. */
     private static final float WINDING = 1.35f;
 
@@ -77,25 +77,14 @@ public final class Ruin {
         return seconds;
     }
 
-    /** Where the way up from a floor starts, in blocks from the middle of the lift. */
+    /** Where the way up from a floor starts, in the plan: its lift, in the middle of it. */
     private static BlockPos up(Underground u, int floor) {
-        if (floor == 0) return new BlockPos(0, Underground.HEIGHTS[0], 0);
-        Floor f = u.floors.get(floor);
-        Floor.Room foot = f.rooms.stream().filter(r -> r.kind == Floor.Kind.LANDING).findFirst().orElseThrow();
-        return new BlockPos(f.baseX + foot.x, f.y, f.baseZ + foot.z);
+        return new BlockPos(0, Underground.HEIGHTS[floor], 0);
     }
 
-    /** How far it is from the reactor to the lift, going round corners. */
+    /** How far it is from the reactor to the lift of its floor, going round corners. */
     static int way(Underground u) {
-        BlockPos at = u.things.reactor;
-        int all = 0;
-        for (int floor = CORE; floor >= 0; floor--) {
-            BlockPos to = up(u, floor);
-            all += Math.abs(to.getX() - at.getX()) + Math.abs(to.getZ() - at.getZ());
-            if (floor > 0) all += 2 * (Underground.HEIGHTS[floor - 1] - Underground.HEIGHTS[floor]);
-            at = to;
-        }
-        return all;
+        return Math.abs(u.things.reactor.getX()) + Math.abs(u.things.reactor.getZ());
     }
 
     static int seconds(Underground u) {
@@ -111,7 +100,7 @@ public final class Ruin {
 
     /** Whether they are down there, in this lift's underground. */
     public static boolean under(ServerPlayer player, int id, int epoch) {
-        return player.level().dimension() == Lift.ANNEX && Underground.id(player.getX()) == id && Underground.epoch(player.getZ()) == epoch;
+        return Lift.below(player.level()) && Underground.id(player.getX()) == id && Underground.epoch(player.getZ()) == epoch;
     }
 
     // ---- what comes down
@@ -119,7 +108,13 @@ public final class Ruin {
     private static final List<Piece> FALLING = new ArrayList<>();
 
     /** Between the shocks: dust out of the ceiling, and now and then a piece of it. */
-    public static void crumble(ServerLevel level, List<ServerPlayer> players, float how) {
+    public static void crumble(ServerLevel any, List<ServerPlayer> players, float how) {
+        java.util.Map<ServerLevel, List<ServerPlayer>> floors = new java.util.LinkedHashMap<>(); // every floor is a world of its own
+        for (ServerPlayer player : players) floors.computeIfAbsent(player.serverLevel(), l -> new ArrayList<>()).add(player);
+        floors.forEach((level, there) -> crumble0(level, there, how));
+    }
+
+    private static void crumble0(ServerLevel level, List<ServerPlayer> players, float how) {
         RandomSource r = level.random;
         for (ServerPlayer player : players) {
             BlockPos at = player.blockPosition();
@@ -135,7 +130,13 @@ public final class Ruin {
     }
 
     /** One shock round everybody who is down there. how: 0 at the start, 1 at the end. */
-    public static void quake(ServerLevel level, List<ServerPlayer> players, float how) {
+    public static void quake(ServerLevel any, List<ServerPlayer> players, float how) {
+        java.util.Map<ServerLevel, List<ServerPlayer>> floors = new java.util.LinkedHashMap<>(); // every floor is a world of its own
+        for (ServerPlayer player : players) floors.computeIfAbsent(player.serverLevel(), l -> new ArrayList<>()).add(player);
+        floors.forEach((level, there) -> quake0(level, there, how));
+    }
+
+    private static void quake0(ServerLevel level, List<ServerPlayer> players, float how) {
         RandomSource r = level.random;
         for (ServerPlayer player : players) {
             BlockPos at = player.blockPosition();

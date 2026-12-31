@@ -398,6 +398,31 @@ final class Quarters {
         return c;
     }
 
+    /** Where the car stands in {@link #elevator}. Its doors look north, to the way in. */
+    static final net.minecraft.core.BlockPos CAR = new net.minecraft.core.BlockPos(7, 0, 12);
+
+    /** The way down: a hall with the car that goes to the next floor. lift/Lifts.java builds the car itself, as it does where a lift arrives. */
+    static Canvas elevator(RandomSource r) {
+        Canvas c = room(Looks.PLANT, 15, 7, 17, 3, r, NORTH);
+        for (int x = 4; x <= 10; x++) for (int z = 9; z <= 15; z++) for (int y = -2; y < 7; y++) {
+            boolean shell = x == 4 || x == 10 || z == 9 || z == 15 || y >= 4;
+            c.put(x, y, z, shell ? y == 1 ? ModBlocks.HAZARD_CONCRETE.get().defaultBlockState() : ModBlocks.PLATING.get().defaultBlockState() : y == -2 ? ModBlocks.RUSTED_PLATING.get().defaultBlockState() : y == -1 ? ModBlocks.GRATE.get().defaultBlockState() : Canvas.AIR);
+        }
+        c.fill(6, 0, 9, 8, 2, 9, Canvas.AIR);
+        c.door(ModBlocks.BLAST_DOOR, 7, 0, 9, NORTH);
+        c.on(ModBlocks.LIFT_PANEL, 10, 1, 8, AttachFace.WALL, NORTH);
+        c.sign(5, 4, 1, 8, NORTH);
+        for (int x : new int[] {1, 13}) for (int z : new int[] {2, 6}) { for (int y = 0; y < 7; y++) c.put(x, y, z, y == 1 ? ModBlocks.HAZARD_CONCRETE : ModBlocks.STAINED_CONCRETE); }
+        for (int z : new int[] {2, 6}) { c.lamp(4, 6, z, EAST); c.lamp(10, 6, z, EAST); }
+        c.on(ModBlocks.ALARM_LIGHT, 7, 4, 8, AttachFace.WALL, NORTH);
+        c.pipe(ModBlocks.STEEL_PIPE, 0, 5, 16, 3, 5, 16);
+        c.pipe(ModBlocks.RUSTED_PIPE, 11, 5, 16, 14, 5, 16);
+        for (int z : new int[] {12, 13}) { c.prop(ModBlocks.WASTE_DRUM, 1, 0, z, EAST); c.prop(ModBlocks.CONCRETE_BARRIER, 13, 0, z, WEST); }
+        c.grow(ModBlocks.BLOOD_SPLATTER, 20, 7, 6, 2);
+        c.grow(ModBlocks.BLOODY_HANDPRINTS, 8, 7, 8, 1.5);
+        return c;
+    }
+
     /** The way down: a stair winding round a pillar, 12 blocks for every turn. */
     static Canvas stairwell(RandomSource r) {
         return stairwell(r, 12);
