@@ -1,0 +1,23 @@
+# A hallway heals by itself behind somebody who walks on. Wants healMinutes = 0.05 in run-shots/config/halcyon-common.toml. The log must say "hallway heals shut".
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+halcyon annex go halls 24
+wait 100
+key sprint on
+key forward on
+wait 70
+key forward off
+key sprint off
+wait 100
+look 90 0
+shot ab_1
+turn 180 0
+wait 5
+shot ab_2
+halcyon annex go safe_room 2
+wait 60
+halcyon annex heal 60
+wait 10
+shot ab_3
+quit

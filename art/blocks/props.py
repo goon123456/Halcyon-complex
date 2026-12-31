@@ -298,6 +298,14 @@ def alarm_light(p):
     p.lathe([(.07, .001), (.07, .20), (.05, .235), (0, .235)], "paint", n=14, col=(.16,.17,.17), rust=.35)
     for part, m, o in (("on", "glow", dict(col=(1,.10,.05), glow=1)), ("off", "deadglass", dict(col=(.22,.02,.018)))): p.lathe([(.33, .001), (.32, .07), (.27, .125), (.07, .14)], m, n=12, part=part, noshadow=1, **o)
     for i in range(3): t = i*np.pi/3; s, c = np.sin(t), np.cos(t); p.tube([(.5+r*s, y, .5+r*c) for y, r in ((.06, .19), (.28, .18), (.38, .08), (.38, -.08), (.28, -.18), (.06, -.19))], .011, "steel", n=5, cap=False, rust=.4)
+@prop(128)
+def klaxon(p):   # its mouth to the north, and a lamp on its back
+    k = dict(col=(.36,.055,.035), rust=.42); p.lathe([(.045, .001), (.045, .17), (.0, .18)], "paint", z=.60, n=14, col=(.16,.17,.17), rust=.4); p.box(.455, .03, .56, .545, .20, .64, "steel", rust=.4)
+    p.tube([(.5, .24, .90), (.5, .24, .885), (.5, .24, .62), (.5, .24, .60)], [.075, .125, .125, .10], "paint", n=16, **k); p.tube([(.5, .24, .66), (.5, .24, .69)], .134, "steel", n=16, rust=.35)
+    bell = [(.60, .045), (.48, .052), (.36, .072), (.26, .105), (.18, .150), (.12, .205), (.10, .215)]; turn = np.linspace(0, TAU, 21)
+    for rows, m, o in ((bell, "paint", k), ([(z+.006, r-.010) for z, r in bell[:0:-1]]+[(.47, .001)], "paint", dict(col=(.10,.05,.03), rust=.5))): p.grid(np.array([[(.5-r*np.sin(t), .24+r*np.cos(t), z) for t in turn] for z, r in rows]), m, wrap=True, **o)
+    p.lathe([(.395, .001), (.395, .085), (.355, .09)], "paint", z=.75, n=12, col=(.16,.17,.17), rust=.3)
+    for part, m, o in (("on", "glow", dict(col=(1,.46,.06), glow=1)), ("off", "deadglass", dict(col=(.26,.10,.02)))): p.lathe([(.50, .001), (.49, .035), (.455, .062), (.395, .066)], m, z=.75, n=12, part=part, noshadow=1, **o)
 
 # ======== lab gear
 @prop(512, True)
@@ -932,7 +940,7 @@ def build(n):
     if not os.environ.get("SHEET"): return None
     names = [t for t in count if t not in ("off", "idle", "open", "lacquer")]; long_ = n in ("gurney", "operating_table", "body_bag", "prison_bunk"); tall = n in ("reactor_console", "metal_shelf", "gas_cylinders", "cell_door", "server_rack", "locker", "specimen_tank", "iv_stand", "hanging_body_bag", "cocoon")
     c, s = ((1, 1, .5), 2.9) if n == "lab_door" else ((1.5, 1.5, .5), 4.2) if n == "blast_door" else ((.5, 1, .5), 2.4) if tall else ((.5, .4, 1), 2.4) if long_ else ((.5, .5, .5), 1.5)
-    top = n in ("wooden_pallet", "broken_vent_cover", "door_terminal", "vent_cover", "surgical_tray", "alarm_light", "fluorescent_light", "gurney", "operating_table", "body_bag", "prison_bunk", "gut_pile"); return preview(n, names, yaw=60 if long_ else 28, pitch=48 if top else 16, center=c, span=s)
+    top = n in ("wooden_pallet", "broken_vent_cover", "door_terminal", "vent_cover", "surgical_tray", "alarm_light", "klaxon", "fluorescent_light", "gurney", "operating_table", "body_bag", "prison_bunk", "gut_pile"); return preview(n, names, yaw=60 if long_ else 28, pitch=48 if top else 16, center=c, span=s)
 if __name__ == "__main__":
     from multiprocessing import Pool
     want = sys.argv[1:] or list(PROPS)

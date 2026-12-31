@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public enum Graft {
     NONE(0, null),
-    /** Of the Long Man: a third arm, folded on the chest. Takes hold of things a long way off. Their hands are not only theirs any more, so they shake. */
+    /** Of the Long Man: a third arm, folded on the back. Takes hold of things a long way off. Their hands are not only theirs any more, so they shake. */
     LONG_ARM(16, null),
     /** Of the Paunch: spits what it is full of. Everything can smell it. */
     BILE_SAC(46, ModEntities.PAUNCH),
@@ -27,7 +27,9 @@ public enum Graft {
     /** Of the Cast: some of every blow stops in it, and nearly all of it when they stand and take it. It weighs what it weighs. */
     LIVING_IRON(420, ModEntities.CAST),
     /** Of the Brood Mother: something small comes out of it that everything goes to look at. It grows out of whoever wears it. */
-    BROOD_POUCH(260, ModEntities.BROOD_MOTHER);
+    BROOD_POUCH(260, ModEntities.BROOD_MOTHER),
+    /** Of the Surgeon: four small hands that sew up whoever is in front of them, or the one they grow on. Nothing heals by itself around them. */
+    SEWING_HANDS(900, ModEntities.SURGEON);
 
     public static final Codec<Graft> CODEC = Codec.STRING.xmap(Graft::of, Graft::id);
     public static final StreamCodec<ByteBuf, Graft> STREAM = ByteBufCodecs.VAR_INT.map(i -> values()[Math.floorMod(i, values().length)], Graft::ordinal);

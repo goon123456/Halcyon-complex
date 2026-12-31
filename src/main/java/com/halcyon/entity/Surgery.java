@@ -82,8 +82,16 @@ public class Surgery extends Bound {
     public boolean out(int egg) { return (entityData.get(OUT) & 1 << egg) != 0; }
     public boolean closed(int staple) { return (entityData.get(CLOSED) & 1 << staple) != 0; }
     public boolean cutOpen() { return cut() > 0; }
-    /** Nothing is left to do in there. With a part, the first of the eggs stands for it. */
-    public boolean empty() { return entityData.get(OUT) == (part() == Graft.NONE ? (1 << EGGS) - 1 : 1); }
+    /** Nothing is left to do in there. With a part, the first of the eggs stands for it, and the others for the cords of one that goes in behind. */
+    public boolean empty() { return entityData.get(OUT) == (1 << steps()) - 1; }
+    private int steps() { return part() == Graft.NONE || behind() ? EGGS : 1; }
+    /** An arm does not come out of a belly. They lie on their face, and it is hung on the spine, and every cord of it on the right one of theirs. */
+    public boolean behind() { return part() == Graft.LONG_ARM; }
+    /** The arm goes in before its cords, and comes out after them. */
+    private boolean early(int i) {
+        if (!behind()) return false;
+        return putsIn() ? i > 0 && !out(0) : i == 0 && entityData.get(OUT) != (1 << EGGS) - 2;
+    }
     /** The piece of a boss that this is about, or NONE when it is about eggs. */
     public Graft part() { return Graft.values()[Math.abs(entityData.get(PART))]; }
     /** It goes in, and does not come out. */
@@ -200,7 +208,7 @@ public class Surgery extends Bound {
             else if (s.cut() < 1) s.act(friend, SurgeryPayload.Act.CUT, s.cut() + 0.03f);
             else if (!well) s.act(friend, SurgeryPayload.Act.SLIP, 0);
             else if (s.tickCount % 14 == 0) {
-                if (!s.empty()) for (int i = 0; i < EGGS; i++) { if (!s.out(i)) { s.act(friend, SurgeryPayload.Act.EGG, i); break; } }
+                if (!s.empty()) for (int i = 0; i < EGGS; i++) { if (!s.out(i) && !s.early(i)) { s.act(friend, SurgeryPayload.Act.EGG, i); break; } }
                 else for (int i = 0; i < STAPLES; i++) if (!s.closed(i)) { s.act(friend, SurgeryPayload.Act.STAPLE, i); break; }
             }
         }
@@ -238,7 +246,7 @@ public class Surgery extends Bound {
                 }
             }
             case EGG -> {
-                if (cut() < 1 || i < 0 || i >= (part() == Graft.NONE ? EGGS : 1) || out(i) || since < EGG_TICKS) return;
+                if (cut() < 1 || i < 0 || i >= steps() || out(i) || early(i) || since < EGG_TICKS) return;
                 handled = tickCount;
                 entityData.set(OUT, entityData.get(OUT) | 1 << i);
                 playSound(ModSounds.SURGERY_PULL.get(), 1.3f, 0.95f + random.nextFloat() * 0.1f);
@@ -336,7 +344,7 @@ public class Surgery extends Bound {
         int beat = 10 + (int) (18 * vitals());
         if (tickCount % beat == 0) playSound(ModSounds.SURGERY_BEEP.get(), 0.7f, vitals() < 0.35f ? 1.15f : 1);
         if (tickCount % 30 == 0) bleed(on, 2);
-        lose(on, 1f / (alone ? LASTS_ALONE : LASTS));
+        lose(on, (behind() ? 0.62f : 1) / (alone ? LASTS_ALONE : LASTS)); // there is more to do on a back
     }
 
     private static void give(ServerPlayer to, Graft part) {

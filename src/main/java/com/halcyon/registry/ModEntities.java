@@ -198,5 +198,10 @@ public final class ModEntities {
             () -> EntityType.Builder.of(com.halcyon.entity.Quartermaster::new, MobCategory.MISC)
                     .sized(1.3f, 2.1f).eyeHeight(1.8f).fireImmune().clientTrackingRange(6).updateInterval(20).build("quartermaster"));
 
+    /** Where a hallway has healed shut. It is never saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.alive.Scar>> SCAR = ENTITIES.register("scar",
+            () -> EntityType.Builder.<com.halcyon.alive.Scar>of(com.halcyon.alive.Scar::new, MobCategory.MISC)
+                    .sized(5, 4).noSave().noSummon().fireImmune().clientTrackingRange(6).updateInterval(2).build("scar"));
+
     private ModEntities() {}
 }

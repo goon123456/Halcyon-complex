@@ -254,6 +254,16 @@ public final class Lifts extends SavedData {
         return shaft == null ? null : shaft.melt;
     }
 
+    /** What is over the doors of the car on a floor, from outside. */
+    public record Doorway(BlockPos over, Direction facing) {}
+
+    @Nullable
+    public Doorway arrival(MinecraftServer server, int id, int floor) {
+        Shaft shaft = shaft(id);
+        Lift end = shaft == null ? null : shaft.end(server, floor);
+        return end == null ? null : new Doorway(end.at(0, 4, 4), end.facing());
+    }
+
     public void hitNext() {
         hitNext = true;
     }

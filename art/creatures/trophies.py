@@ -1,6 +1,6 @@
-"""What is left of the bosses, and what it looks like in somebody else: the hand of the Long Man, the Paunch's bile, the Frost's lungs, the Cast's iron
-and the Brood Mother's pouch. All but the hand are in the space of the skeleton in body.py, where the wound is that they come out of. seam: the lips of
-that wound, and what holds them. sleeve: the skin of the long arm, a texture that repeats both ways.
+"""What is left of the bosses, and what it looks like in somebody else: the hand of the Long Man, the Paunch's bile, the Frost's lungs, the Cast's iron,
+the Brood Mother's pouch and one of the four hands of the Surgeon that sew. All but the hand are in the space of the skeleton in body.py, where the wound is that they come out of. That is a
+picture, from art/surgery/surgery.py. sleeve: the skin of the long arm, a texture that repeats both ways.
 python trophies.py build|export|sheet|sleeve outdir [name] [--maps]. See brute.py for the shared parts. Drawn by client/GraftRenderer.java."""
 import sys, os, numpy as np
 from field import Field, fbm
@@ -14,17 +14,6 @@ ONE = Rig([("root",None,(0,0,0))]); BOX = ((-.33,-.16,.02), (.33,.52,.42)); IDLE
 rough_ = lambda f, a, s, k: [f.d.__setitem__(i, f.d[i]-a*fbm(p, s, k).astype(np.float32)) for i, p in [f.near(.02)]]
 def dark(col, ao, k=.3): return mix(col, col*k, np.clip(1.1-ao*1.3, 0, 1))
 def raw_(P): n, m = fbm(P,.05,3), fbm(P,.010,6); return mix(mix((.40,.050,.038), (.15,.010,.014), .45+n+.6*m), (.62,.42,.20), np.clip(fbm(P,.03,9)*2.6-.95, 0, .7))
-
-# ---------------------------------------------------------------- the wound
-def seam(h):
-    raw, steel = Field(*BOX, h), Field(*BOX, h); rng = np.random.default_rng(4)
-    for s in (1,-1):
-        y = np.linspace(.405,.015,24); P = [A(s*(.012+.072*np.sqrt(max(0,1-((v-.21)/.20)**2)))+rng.normal(0,.0035), v, .122+.006*rng.normal()) for v in y]; raw.chain(P, [.018+.007*np.sin(i*1.9+s)+rng.uniform(0,.004) for i in range(24)], .014)
-        for i in range(2,23,2): p = P[i]; L = rng.uniform(.012,.034); raw.chain([p, p+A(s*L*.8,-.3*L,.008), p+A(s*L*1.3,-L,-.004)], [.011,.008,.002], .010)     # rags of it
-        for v in (.36,.27,.17,.08):                                      # the staples have pulled, and hold
-            x = .012+.072*np.sqrt(1-((v-.21)/.20)**2); a, b = A(s*(x-.012),v+rng.normal(0,.006),.146), A(s*(x+.040),v+rng.normal(0,.010),.142); steel.chain([a-[0,0,.022],a,b,b-[0,0,.026]], [.0034]*4, .001)
-    rough_(raw, .005, .022, 5); return [raw, steel]
-def seam_paint(P, N, w, ao, s): c = w[:,:1]*raw_(P)+w[:,1:]*mix((.42,.42,.40), (.22,.09,.045), .35+1.6*fbm(P,.02,8)); return dark(c, ao), np.clip(.20+.12*fbm(P,.01,4)+.12*w[:,1], .06, 1), .8*w[:,0], 0*ao
 
 # ---------------------------------------------------------------- the Paunch
 SACS = [((.004,.115,.215),(.118,.128,.105)),((.082,.232,.190),(.070,.075,.066)),((-.086,.205,.178),(.058,.066,.056)),((-.062,.010,.205),(.066,.070,.062))]
@@ -100,6 +89,7 @@ def grab(t):
     p = Pose(HAND); k = ease(t)
     for i, n in enumerate(F): b = n != "th"; p.rot(n+"a", 52*k if b else 26*k, 0, 0 if b else -26*k).rot(n+"b", 66*k if b else 38*k).rot(n+"c", 48*k if b else 34*k)
     return p
+def rude(t): p = grab(1); [p.rot("f2"+c, -a*ease(1)+b) for c, a, b in (("a",52,-6),("b",66,0),("c",48,0))]; p.rot("tha", 14).rot("thb", 16); return p      # one of them stands
 def rest(t): p = grab(.30); [p.rot(n+"a", 5*S(t+i*.17)).rot(n+"b", 7*S(t+i*.17-.1)) for i, n in enumerate(F)]; return p
 def splay(t): p = Pose(HAND); [p.rot(n+"a", -16, 0, (i-1.5)*-7 if n != "th" else 16).rot(n+"b", 10) for i, n in enumerate(F)]; return p
 def sleeve(size=512):
@@ -107,17 +97,38 @@ def sleeve(size=512):
     H = (.45*cord+.30*k+.35*ve+.10*m).reshape(size,size); g = np.stack([np.roll(H,1,1)-np.roll(H,-1,1), np.roll(H,1,0)-np.roll(H,-1,0)], -1)*size/240; g /= np.maximum(1, np.linalg.norm(g,axis=-1,keepdims=True)/.9); c = pale(n, m, ve)*(.68+.32*cord)[:,None]; c = mix(c, (.36,.12,.11), .5*np.clip(k*2.4-.5, 0, 1))
     o = np.zeros((size,size,9), np.float32); o[...,:2] = g; o[...,2:5] = np.clip(c,0,1).reshape(size,size,3); o[...,5] = np.clip(.42+.1*m,.05,1).reshape(size,size); o[...,6] = (.6+.4*cord).reshape(size,size); o[...,7] = .7; textures("graft_sleeve", o)
 
+# ---------------------------------------------------------------- the Surgeon. One of four: its shoulder is at 0, its elbow is out in front, and it holds a needle over what it came out of
+SEW = ((-.09,-.06,-.12), (.09,.44,.17)); WR = A(0,.262,.098); PINCH = A(.002,.352,.030)
+def sewer(h):
+    f, glove, steel, yarn = (Field(*SEW, h) for _ in range(4)); rng = np.random.default_rng(6); f.ell((0,.005,.0), (.040,.036,.036), .01)
+    f.chain([(0,0,0),(.004,.06,.050),(.002,.120,.092)], [.027,.0215,.0170], .012); f.ell((0,.130,.104), (.0205,.022,.0215), .008); f.chain([(0,.130,.104),(-.004,.185,.112),WR], [.0175,.0200,.0140], .010); f.chain([(.007,.140,.118),(.004,.20,.124),WR+[.004,0,.008]], [.005,.0055,.0045], .006)
+    for a, r in ((.075,.0250),(.185,.0245)):                             # it is made of more than one person
+        c = A(0,a,.060 if a < .1 else .112)
+        for t in np.linspace(0, 2*np.pi, 9)[:-1]: q = c+A(np.cos(t)*r*.93, 0, np.sin(t)*r*.93); steel.chain([q+[0,-.010,0], q*1.0+A(np.cos(t),0,np.sin(t))*.0022, q+[0,.010,0]], [.0016]*3, .001)
+    glove.chain([WR-[0,.034,-.004],WR,WR+[0,.018,-.005]], [.0195,.0168,.0185], .010); glove.ell(WR+[0,.040,-.014], (.0300,.032,.0150), .012)
+    for i in range(11): t = i*2*np.pi/11; q = WR+A(np.cos(t)*.0190,-.034,.004+np.sin(t)*.0190); glove.chain([q, q+[0,-rng.uniform(.006,.022),0]], [.0040,.0010], .004)     # torn off at the wrist
+    for x, tip in ((-.020,(-.012,.002,.004)),(-.006,(.0,.004,.0)),(.008,(.016,-.018,.012)),(.021,(.030,-.034,.018))):
+        a = WR+A(x,.064,-.016); e = PINCH+A(*tip); m = (a+e)/2+A(x*.45,.030,.016); glove.chain([a,m,e], [.0088,.0080,.0064], .004); glove.ell(m, (.0092,.0092,.0092), .003)
+    a = WR+A(-.024,.026,-.018); m = A(-.036,.325,.050); glove.chain([a,m,PINCH+A(-.004,-.010,-.006)], [.0100,.0085,.0068], .004)
+    t = np.linspace(-.35,2.75,22); N_ = [PINCH+A(0,-.004,-.040)+A(0,np.cos(v)*.040,np.sin(v)*.040) for v in t]; steel.chain(N_, list(np.linspace(.0032,.0006,22)), .001); eye = N_[0]
+    yarn.chain([eye,eye+[.004,.010,.028],eye+[.012,-.045,.060],WR+[.022,-.05,.020],A(.024,.110,.090),A(.018,.03,.030)], [.0019]*6, .002)
+    rough_(f, .0022, .018, 5); rough_(glove, .0012, .012, 9); return [f, glove, steel, yarn]
+def sewer_paint(P, N, w, ao, s):
+    n, m = fbm(P,.05,3), fbm(P,.008,6); v = veins(P,.035,33,8); other = np.clip((P[:,1]-.073)*200+20*n, 0, 1); c = mix(pale(n, m, v), mix((.42,.25,.20), (.26,.12,.12), .4+n), other*np.clip((.186-P[:,1])*200-20*n, 0, 1)); c = mix(c, raw_(P), np.clip(1-np.linalg.norm(P, axis=1)/.080, 0, 1)**.6); cut = np.exp(-((P[:,1]-.075-.004*n)/.0035)**2)+np.exp(-((P[:,1]-.185-.004*n)/.0035)**2); c = mix(c, (.20,.018,.020), .9*np.clip(cut, 0, 1))
+    blood = np.clip(fbm(P,.030,12)*2.6-.15+(P[:,1]-.31)*9, 0, 1); g = mix(mix((.50,.60,.56), (.36,.46,.42), .5+n), (.23,.012,.014), .92*blood); st = mix((.58,.58,.57), (.24,.10,.06), np.clip(.1+fbm(P,.02,8)*1.6, 0, 1)); y = mix((.030,.026,.030), (.17,.012,.014), .5+n)
+    return dark(w[:,:1]*c+w[:,1:2]*g+w[:,2:3]*st+w[:,3:]*y, ao), np.clip(w@A(.38,.24,.16,.55)+.1*m, .05, 1), np.clip(w@A(.75,.35,.05,0), 0, 1), 0*n
+
 fine = lambda a, s: lambda i, q: a*fbm(q, s, 30)+a*.6*np.abs(fbm(q, s*2.4, 34))
-ALL = {"seam": (seam, seam_paint, .0024, 4200, 1024), "sac": (sac, sac_paint, .0030, 6500, 1024), "lungs": (lungs, lungs_paint, .0026, 9500, 1024), "iron": (iron, iron_paint, .0030, 7500, 1024), "pouch": (pouch, pouch_paint, .0030, 8000, 1024), "hand": (hand, hand_paint, .0020, 6500, 1024)}
+ALL = {"sac": (sac, sac_paint, .0030, 6500, 1024), "lungs": (lungs, lungs_paint, .0026, 9500, 1024), "iron": (iron, iron_paint, .0030, 7500, 1024), "pouch": (pouch, pouch_paint, .0030, 8000, 1024), "hand": (hand, hand_paint, .0020, 6500, 1024), "sewer": (sewer, sewer_paint, .0014, 4800, 1024)}
 if __name__ == "__main__":
     what, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True); names = [a for a in sys.argv[3:] if a in ALL] or list(ALL)
     if what == "sleeve": sleeve()
     for n in names:
-        make, paint, h, tris, size = ALL[n]; rig, clips = (HAND, {"rest": (rest, 4., 1, 0), "splay": (splay, 1., 1, 0), "grab": (grab, 1., 0, 0)}) if n == "hand" else (ONE, IDLE)
+        make, paint, h, tris, size = ALL[n]; rig, clips = (HAND, {"rest": (rest, 4., 1, 0), "splay": (splay, 1., 1, 0), "grab": (grab, 1., 0, 0), "rude": (rude, 1., 1, 0)}) if n == "hand" else (ONE, IDLE)
         if what == "build": build("graft_"+n, O, make(h), tris, paint, None, fine(.0006, .006), size, None, .0014)
         elif what == "export":
             d = dict(np.load(f"{O}/graft_{n}.npz")); w = np.ones((len(d["p"]),1))
             if n == "hand": w = weights(HAND, d["p"], d["t"], [("root",(0,-.05,0),(0,.085,0),.045)]+[(f+c, q[j], q[j+1]+(unit(q[3]-q[2])*.06 if j == 2 else 0), .014) for f, q in F.items() for j, c in enumerate("abc")], None, 2)
             export("graft_"+n, O, rig, d, w, {"body": np.ones(len(d["t"]), bool)}, clips)
             if n in ("sac","iron") and "--maps" in sys.argv: glow("graft_"+n, d["maps"])
-        elif what == "sheet": brute.VIEWS = {"q": ((.75,-1.35,.45),(0,-.13,.17),30), "f": ((0,-1.5,.2),(0,0,.17),30), "h": ((-.5,1.2,.45),(0,0,.17),32), "p": ((.4,-1.2,.3),(0,0,.17),32)}; sheet("graft_"+n, O, rig, clips, "rest:0:h,rest:0:p,splay:0:h,grab:1:p" if n == "hand" else "idle:0:q,idle:0:f", f"{O}/graft_{n}.jpg", 420)
+        elif what == "sheet": brute.VIEWS = {"q": ((.9,-.9,.5),(0,-.03,.19),22), "f": ((-1.2,-.1,.4),(0,-.03,.19),22)} if n == "sewer" else {"q": ((.75,-1.35,.45),(0,-.13,.17),30), "f": ((0,-1.5,.2),(0,0,.17),30), "h": ((-.5,1.2,.45),(0,0,.17),32), "p": ((.4,-1.2,.3),(0,0,.17),32)}; sheet("graft_"+n, O, rig, clips, "rest:0:h,rest:0:p,splay:0:h,grab:1:p,rude:0:h,rude:0:p" if n == "hand" else "idle:0:q,idle:0:f", f"{O}/graft_{n}.jpg", 420)
