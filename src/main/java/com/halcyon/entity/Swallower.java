@@ -359,7 +359,7 @@ public abstract class Swallower extends Monster {
             case 1 -> Prompts.timing(p, this, Prompts.Action.JUMP, Prompts.window(p, Math.round(32 * haste)), 0.52f, 0.78f, "brace", ok -> answer(p, ok));
             case 3 -> {
                 pushes = 0;
-                hauling = Prompts.window(p, Math.round(42 * haste));
+                hauling = Prompts.unhurried(p, Math.round(42 * haste));
                 Prompts.mash(p, this, Prompts.Action.JUMP, "haul", () -> pushes / (float) PUSHES, () -> pushes++);
             }
             default -> {

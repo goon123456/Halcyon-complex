@@ -127,7 +127,7 @@ public class Gullet extends Serpent {
         double speed = d > 7 ? 7.4 : Pursuit.HEAVY;
         if (d > 0.8) go(lost < 3 ? Pursuit.cutOff(this, target, speed) : trail, Pursuit.pace(this, target, speed));
         if (stateTicks % 34 == 6) playSound(ModSounds.GULLET_RUMBLE.get(), 1.2f, pitch());
-        if (cooldown > 0 || lost > 14 || flat(target) > 2.2 || Math.abs(target.getY() - getY()) > 2 || target.isPassenger()) return;
+        if (cooldown > 0 || lost > 14 || flat(target) > 2.2 || Math.abs(target.getY() - getY()) > 2 || target.isPassenger() || Prompts.frozen(target)) return;
         enter(State.WIND);
         leapt = false;
         playSound(ModSounds.GULLET_RUMBLE.get(), 2.2f, 1.25f);
