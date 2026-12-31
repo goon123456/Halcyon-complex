@@ -42,12 +42,22 @@ public final class Spatter {
         Vec3 mouth = p.mouthAt();
         if (p.isAlive() && RANDOM.nextInt(5) == 0) spew(mouth.add(p.toWorld(new Vec3(RANDOM.nextGaussian() * 0.35, -0.55, 0.15)).subtract(p.position())), Vec3.ZERO, 0.006, 1, 0.035f, Spit.BILE);
         if (p.isAlive() && p.state() == Paunch.State.SPEW && t >= Paunch.HEAVE && t < Paunch.HEAVE + p.lasts()) spew(mouth, p.jet().scale(0.85), 0.075, 7, 0.045f, p.bringing());
+        if (p.isAlive() && p.state() == Paunch.State.RAIN && t >= Paunch.HEAVE && t < Paunch.HEAVE + 26) spew(mouth.add(0, 0.6, 0), new Vec3(0, 1.0, 0), 0.10, 8, 0.05f, p.bringing());
         for (int i = 0; i < Paunch.SACS.length; i++) {
             float left = p.left(i);
             if (left >= 0.999f || RANDOM.nextFloat() > (left <= 0 ? 0.10f : 0.12f + 0.55f * (1 - left))) continue;
             Vec3 out = p.sacAt(i).subtract(p.position()).multiply(1, 0, 1).normalize();
             spew(p.sacAt(i).add(out.scale(Paunch.SIZE[i] * (left <= 0 ? 0.1 : 0.7))).add(0, -Paunch.SIZE[i] * 0.55, 0), out.scale(left <= 0 ? 0.01 : 0.05 * RANDOM.nextFloat()), 0.02, left <= 0 ? 1 : 2, 0.03f, Spit.values()[i + 1]);
         }
+    }
+
+    /** The floor gives: a little at first, and then all of what was under it. */
+    public static void root(com.halcyon.entity.Root r) {
+        if (far(r.position())) return;
+        int t = r.tickCount;
+        Vec3 at = r.position().add(RANDOM.nextGaussian() * 0.3, 0.08, RANDOM.nextGaussian() * 0.3);
+        if (t < com.halcyon.entity.Root.RISE - 2) spew(at, new Vec3(0, 0.10 + 0.006 * t, 0), 0.05, 2, 0.03f, t % 3 == 0 ? Spit.BLOOD : Spit.BILE);
+        else if (t < com.halcyon.entity.Root.RISE + 3) spew(at, new Vec3(0, 0.42, 0), 0.16, 14, 0.05f, t % 2 == 0 ? Spit.BLOOD : Spit.BILE);
     }
 
     public static void cud(Cud c) {
