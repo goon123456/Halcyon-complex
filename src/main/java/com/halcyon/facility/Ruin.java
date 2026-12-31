@@ -75,11 +75,6 @@ public final class Ruin {
         return seconds;
     }
 
-    /** Where the way up from a floor starts, in the plan: its lift, in the middle of it. */
-    private static BlockPos up(Underground u, int floor) {
-        return new BlockPos(0, Underground.HEIGHTS[floor], 0);
-    }
-
     /** How far it is from the reactor to the lift of its floor, going round corners. */
     static int way(Underground u) {
         return Math.abs(u.things.reactor.getX()) + Math.abs(u.things.reactor.getZ());
@@ -87,13 +82,6 @@ public final class Ruin {
 
     static int seconds(Underground u) {
         return Math.round((SPARE + way(u) * WINDING / PACE) / 5) * 5;
-    }
-
-    /** The foot of the stairs up from where someone is, or the lift. */
-    @Nullable
-    public static BlockPos way(ServerPlayer player) {
-        Annex.Place place = Annex.place(player.level(), player.blockPosition());
-        return place == null ? null : place.real(up(place.plan(), place.floor()));
     }
 
     /** Whether they are down there, in this lift's underground. */
