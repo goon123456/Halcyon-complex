@@ -121,7 +121,7 @@ public class Ending extends Entity {
     public static final int FROZEN = 60, SWING = 78, SMASH = 94, PICK = 126, STUCK = 158;
 
     // HATCH: on their back, it shows, a hand on it, they are out, and nothing moves but them
-    public static final int LAIN = 20, WRITHE = 58, HATCHED = 98, STILL = 134;
+    public static final int LAIN = 20, WRITHE = 58, EGGS_OUT = 98, EGGS_STILL = 134;
     private static final int[] YOUNG = {0, 3, 7, 12, 18, 25, 33, 42};
 
     private static final int LASTS = 20 * 60 * 5;
@@ -279,7 +279,7 @@ public class Ending extends Entity {
     private void keep() {
         if (by instanceof Lodger) return; // it is where its locker is
         if (kind() == Kind.HATCH) { // in there until it is time, and then it stays to eat
-            if (age < HATCHED) {
+            if (age < EGGS_OUT) {
                 Vec3 in = out(0, 0.12, -0.12);
                 by.setDeltaMovement(Vec3.ZERO);
                 by.setPos(in.x, in.y, in.z);
@@ -584,24 +584,24 @@ public class Ending extends Entity {
         if (age == WRITHE - 6 || age == WRITHE + 18) sound(ModSounds.GORE_STRETCH.get(), 1.8f, 1.1f);
         if (age == WRITHE) voice(this, ModSounds.FIT_SCREAM.get(), 2.8f, 1.06f);
         if (age == WRITHE + 20 || age == WRITHE + 31) sound(ModSounds.ENDING_SNAP.get(), 1.4f, 1.15f);
-        if (age > LAIN && age < HATCHED && age % 19 == 0) gore(0.2f);
-        if (age > WRITHE + 16 && age < HATCHED && age % 6 == 0) bleed(server, out(0, 0.32, -0.12), random.nextGaussian() * 0.2, 0.3, random.nextGaussian() * 0.2, 5);
-        if (age == HATCHED) {
+        if (age > LAIN && age < EGGS_OUT && age % 19 == 0) gore(0.2f);
+        if (age > WRITHE + 16 && age < EGGS_OUT && age % 6 == 0) bleed(server, out(0, 0.32, -0.12), random.nextGaussian() * 0.2, 0.3, random.nextGaussian() * 0.2, 5);
+        if (age == EGGS_OUT) {
             sound(ModSounds.EGGS_HATCH.get(), 3f, 1);
             sound(ModSounds.GORE_TEAR.get(), 2.2f, 1.05f);
             for (int s = -1; s <= 1; s++) bleed(server, out(s * 0.08, 0.34, -0.12), s * 0.5, 0.95, s * 0.2 - 0.1, 30);
             gore(0.8f);
             if (by instanceof Weaverling w) w.out();
         }
-        for (int i = 0; i < YOUNG.length; i++) if (age == HATCHED + YOUNG[i]) {
+        for (int i = 0; i < YOUNG.length; i++) if (age == EGGS_OUT + YOUNG[i]) {
             double a = i * 2.4 + 0.6, far = 0.10 + 0.05 * random.nextFloat();
             Vec3 at = out(Math.cos(a) * 0.06, 0.36, -0.12 + Math.sin(a) * 0.08), way = out(Math.cos(a) * far, 0.22 + 0.10 * random.nextFloat(), Math.sin(a) * far).subtract(position());
             Weaverling.spawn(server, at, way);
         }
-        if (age > HATCHED && age < HATCHED + 48 && age % 4 == 0) bleed(server, out(random.nextGaussian() * 0.06, 0.30, -0.12), random.nextGaussian() * 0.3, 0.3, random.nextGaussian() * 0.3, 7);
-        if (age == HATCHED + 8) voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1.05f);
-        if (age == HATCHED + 14 || age == HATCHED + 34 || age == HATCHED + 60) sound(ModSounds.ENDING_SLOUGH.get(), 1.5f, 1.1f);
-        if (age == STILL + 12) voice(this, ModSounds.ENDING_BREATH.get(), 1.5f, 0.9f);
+        if (age > EGGS_OUT && age < EGGS_OUT + 48 && age % 4 == 0) bleed(server, out(random.nextGaussian() * 0.06, 0.30, -0.12), random.nextGaussian() * 0.3, 0.3, random.nextGaussian() * 0.3, 7);
+        if (age == EGGS_OUT + 8) voice(this, ModSounds.ENDING_CHOKE.get(), 2.2f, 1.05f);
+        if (age == EGGS_OUT + 14 || age == EGGS_OUT + 34 || age == EGGS_OUT + 60) sound(ModSounds.ENDING_SLOUGH.get(), 1.5f, 1.1f);
+        if (age == EGGS_STILL + 12) voice(this, ModSounds.ENDING_BREATH.get(), 1.5f, 0.9f);
     }
 
     private void birth(ServerLevel server) {

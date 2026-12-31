@@ -108,7 +108,7 @@ public class EndingRenderer extends EntityRenderer<Ending> {
             return;
         }
         boolean smashed = scene.kind == Kind.SHATTER && t >= Ending.SMASH, hatching = scene.kind == Kind.HATCH, bearing = scene.kind == Kind.BIRTH || hatching, flaying = scene.kind == Kind.FLAY, faceless = scene.kind == Kind.FACE && t > Ending.CHEW;
-        int burst = hatching ? Ending.HATCHED : Ending.BURST;
+        int burst = hatching ? Ending.EGGS_OUT : Ending.BURST;
         if (flaying ? t < scene.kind.length : !melting || t < Ending.SKIN + 90) {
             robbed = bearing && !hatching && t >= Ending.TAKE;
             hide.pressed = scene.kind == Kind.CRUSH ? LastMoments.Scene.crush(t) : 0;
