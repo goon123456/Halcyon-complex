@@ -6,7 +6,8 @@
     "PlayerMixin",
     "LivingEntityMixin",
     "LevelMixin",
-    "RangedAttributeMixin"
+    "RangedAttributeMixin",
+    "ShotMixin"
   ],
   "client": [
     "LightTextureMixin",

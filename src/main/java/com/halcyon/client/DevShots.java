@@ -156,11 +156,12 @@ final class DevShots {
         me.setXRot(me.getXRot() - spinUp * ticks);
     }
 
-    /** How far a bullet of a player leaves from where that player looks, in degrees, and from their eyes, in blocks. */
+    /** How far a bullet of a player leaves from where the barrel points and from where that player looks, in degrees, and from their eyes, in blocks. */
     private static void fired(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide || !(event.getEntity() instanceof com.tacz.guns.entity.EntityKineticBullet b) || !(b.getOwner() instanceof net.minecraft.world.entity.player.Player p)) return;
         double off = Math.toDegrees(Math.acos(Math.min(1, b.getDeltaMovement().normalize().dot(p.getLookAngle()))));
-        Halcyon.LOGGER.info("CHECK bullet off {} from {} {}", String.format("%.3f", off), String.format("%.3f", b.position().distanceTo(p.getEyePosition())), GunWeight.report());
+        double wrong = Math.toDegrees(Math.acos(Math.min(1, b.getDeltaMovement().normalize().dot(com.halcyon.hunt.Barrel.turned(GunWeight.barrel(), p.getXRot(), p.getYRot())))));
+        Halcyon.LOGGER.info("CHECK bullet off barrel {} look {} from {} {}", String.format("%.3f", wrong), String.format("%.3f", off), String.format("%.3f", b.position().distanceTo(p.getEyePosition())), GunWeight.report());
     }
 
     /** Answers prompts through the real keyboard handler, so that the whole way there and back is checked. */
