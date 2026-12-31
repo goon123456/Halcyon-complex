@@ -29,6 +29,12 @@ public final class Underground {
     /** The car that goes down from each floor, in the plan: its middle and the way its doors look. Null for the lowest. */
     final BlockPos[] cars = new BlockPos[FLOORS];
     final Direction[] carFacing = new Direction[FLOORS];
+    /** Which way the car that arrives on a floor opens, where the floor's own room says so. Null where it opens as the lift above does. */
+    final Direction[] arrives = new Direction[FLOORS];
+    /** Which way a floor's car down opens if its room is the floor's own, cut out of solid wall. Null otherwise. */
+    final Direction[] carOuts = new Direction[FLOORS];
+    @javax.annotation.Nullable Direction carOut(int floor) { return carOuts[floor]; }
+    @javax.annotation.Nullable public Direction arrives(int floor) { return arrives[floor]; }
 
     @javax.annotation.Nullable public BlockPos car(int floor) { return cars[floor]; }
     public Direction carFacing(int floor) { return carFacing[floor]; }
@@ -57,10 +63,12 @@ public final class Underground {
             floors.add(floor);
             for (Floor.Piece p : floor.pieces()) {
                 pieces.add(p);
+                if (p.name().equals("arrival") && car(p.canvas()) != null) arrives[i] = p.turn().rotate(Direction.SOUTH);
                 if (p.name().equals("elevator")) {
                     BlockPos own = car(p.canvas());
                     cars[i] = p.at(own == null ? Quarters.CAR : own);
                     carFacing[i] = p.turn().rotate(own == null ? Direction.NORTH : Direction.SOUTH);
+                    if (own != null) carOuts[i] = carFacing[i];
                 }
             }
         }

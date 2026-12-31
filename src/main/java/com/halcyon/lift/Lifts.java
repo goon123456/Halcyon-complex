@@ -102,8 +102,8 @@ public final class Lifts extends SavedData {
             int floor = stop >= DOWN ? stop - DOWN : stop;
             ServerLevel level = floor < Underground.FLOORS ? server.getLevel(Lift.floor(floor)) : null;
             if (level == null) return null;
-            if (stop < DOWN) return new Lift(level, new BlockPos(Underground.middleX(id), Underground.LEVEL, Underground.middleZ(epoch)), facing);
             Underground plan = Underground.of(server.getWorldData().worldGenOptions().seed(), id, epoch);
+            if (stop < DOWN) return new Lift(level, new BlockPos(Underground.middleX(id), Underground.LEVEL, Underground.middleZ(epoch)), plan.arrives(floor) == null ? facing : plan.arrives(floor));
             BlockPos car = plan.car(floor);
             return car == null ? null : new Lift(level, new BlockPos(Underground.middleX(id) + car.getX(), Underground.LEVEL, Underground.middleZ(epoch) + car.getZ()), plan.carFacing(floor));
         }
