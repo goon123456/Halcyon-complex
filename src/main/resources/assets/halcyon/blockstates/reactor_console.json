@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,cell=0": {
+      "model": "halcyon:block/reactor_console_0_0_0"
+    },
+    "facing=east,cell=0": {
+      "model": "halcyon:block/reactor_console_0_0_0",
+      "y": 90
+    },
+    "facing=south,cell=0": {
+      "model": "halcyon:block/reactor_console_0_0_0",
+      "y": 180
+    },
+    "facing=west,cell=0": {
+      "model": "halcyon:block/reactor_console_0_0_0",
+      "y": 270
+    },
+    "facing=north,cell=1": {
+      "model": "halcyon:block/reactor_console_0_1_0"
+    },
+    "facing=east,cell=1": {
+      "model": "halcyon:block/reactor_console_0_1_0",
+      "y": 90
+    },
+    "facing=south,cell=1": {
+      "model": "halcyon:block/reactor_console_0_1_0",
+      "y": 180
+    },
+    "facing=west,cell=1": {
+      "model": "halcyon:block/reactor_console_0_1_0",
+      "y": 270
+    }
+  }
+}

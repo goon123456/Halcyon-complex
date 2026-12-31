@@ -1,12 +1,14 @@
 package com.halcyon.client;
 
 import com.halcyon.Halcyon;
+import com.halcyon.lift.Lift;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import javax.sound.sampled.AudioFormat;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -17,8 +19,8 @@ import net.minecraft.sounds.SoundSource;
 import org.lwjgl.BufferUtils;
 
 /**
- * The game's own background music, gone bad. None of it is in the mod: Curdle works on the player's copy while it plays, so it is still chosen and timed as
- * always, and music from other mods and resource packs is caught too. Discs are not touched. Put in by MusicManagerMixin.
+ * The game's own background music, gone bad, for as long as you are in the Annex. None of it is in the mod: Curdle works on the player's copy while it plays,
+ * so the game still chooses it, and music from other mods and resource packs is caught too. Discs are not touched. Put in by MusicManagerMixin.
  */
 public final class CurdledMusic extends SimpleSoundInstance {
     /** Where each tune is at home, in semitones above C, so that its happy notes can be found. Measured from the files; "m" is minor. */
@@ -45,7 +47,14 @@ public final class CurdledMusic extends SimpleSoundInstance {
     }
 
     public static SimpleSoundInstance of(SoundEvent sound) {
-        return ClientConfig.MUSIC.get() ? new CurdledMusic(sound) : SimpleSoundInstance.forMusic(sound);
+        boolean bad = here();
+        Halcyon.LOGGER.info("Music {}, {}", sound.getLocation(), bad ? "curdled" : "as it is");
+        return bad ? new CurdledMusic(sound) : SimpleSoundInstance.forMusic(sound);
+    }
+
+    /** Only in the Annex: above it, and in the menu, music is what it always was. The game itself stops a tune when the world changes, so none is carried in or out. */
+    public static boolean here() {
+        return ClientConfig.MUSIC.get() && Lift.below(Minecraft.getInstance().level);
     }
 
     @Override

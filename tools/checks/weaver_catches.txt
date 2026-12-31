@@ -1,0 +1,62 @@
+# Caught by the Weaver, wrapped, given eggs, and left in silk on the floor until they tear themselves loose. A friend helps the second time.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+summon halcyon:weaver 8.5 200 9.5 {NoAI:1b}
+summon halcyon:weaverling 6.5 200 9.5 {NoAI:1b}
+wait 40
+kill @e[type=halcyon:weaver]
+kill @e[type=halcyon:weaverling]
+wait 60
+kill @e[type=halcyon:guise]
+gamemode survival
+play off
+tp @s 8.5 200 2 0 5
+friend 8 0
+summon halcyon:weaver 8.5 200 8 {Rotation:[180f,0f]}
+track 40
+until HOLD 200
+wait 12
+shot wc_hold
+until KILL 200
+wait 24
+view back
+wait 6
+shot wc_wrap1
+wait 22
+shot wc_wrap2
+view first
+until EGGS 100
+log
+view front
+wait 12
+shot wc_laid
+view first
+until silk 100
+wait 25
+shot wc_floor
+view back
+wait 5
+shot wc_floor2
+view first
+friend 2.2 1.6
+friend pull 40
+until FREE 300
+log
+quit

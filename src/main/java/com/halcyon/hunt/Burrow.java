@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Burrow {
     /** How long it stays in. */
     public static final int LENGTH = 440;
-    private static final int DIG = 34;
+    private static final int DIG = 26;
     public static final ResourceKey<DamageType> BURROWED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("burrowed"));
     /** Whose digging has been asked for, and for which rat. */
     private static final Map<Player, Long> ASKED = new WeakHashMap<>();
@@ -82,7 +82,7 @@ public final class Burrow {
         long left = left(player);
         if (left > LENGTH) begin(player); // the clock was set back, or it is another world's
         RandomSource random = player.getRandom();
-        if (left % 22 == 0) sound(player, ModSounds.RAT_GNAW.get(), 0.55f, 0.85f + random.nextFloat() * 0.3f);
+        if (left % 66 == 0) sound(player, ModSounds.RAT_GNAW.get(), 0.35f, 0.85f + random.nextFloat() * 0.3f);
         if (left % 55 == 0 && left > 0) {
             harm(player, 1, false);
             Infection.add(player, 0.004f);
@@ -104,7 +104,7 @@ public final class Burrow {
         end(player);
         ServerLevel level = player.serverLevel();
         Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot()), at = player.position().add(0, player.getBbHeight() * 0.62, 0);
-        sound(player, dug ? ModSounds.ENDING_SQUELCH.get() : ModSounds.RAT_BURST.get(), dug ? 1.2f : 1.7f, 1f);
+        sound(player, dug ? ModSounds.ENDING_SQUELCH.get() : ModSounds.RAT_BURST.get(), dug ? 0.9f : 1.1f, 1f);
         Blood.hit(player, at.add(ahead.scale(0.2)), ahead.scale(-1), dug ? 8 : 20, dug ? Blood.Style.CUT : Blood.Style.BURST);
         if (!dug) Blood.burst(level, at.add(ahead.scale(0.25)), ahead.add(0, 0.35, 0), 18, Blood.Kind.MIXED);
         PacketDistributor.sendToPlayer(player, new GorePayload(dug ? 0.25f : 0.6f));
@@ -114,9 +114,10 @@ public final class Burrow {
             rat.moveTo(level.noCollision(rat, rat.getDimensions(rat.getPose()).makeBoundingBox(to)) ? to.x : player.getX(), player.getY() + (player.getBbHeight() > 1 ? 0.9 : 0.1), level.noCollision(rat, rat.getDimensions(rat.getPose()).makeBoundingBox(to)) ? to.z : player.getZ(), player.getYRot(), 0);
             level.addFreshEntity(rat);
             rat.thrown(ahead);
+            rat.leash.born(30);
             if (dug) rat.hurt(level.damageSources().playerAttack(player), 3);
         }
-        if (!dug) Infection.add(player, 0.05f);
+        if (!dug) Infection.add(player, 0.08f); // with the rest of it, enough to take hold. Dug out in time it is not
         harm(player, dug ? 2 : 7, !dug);
     }
 }

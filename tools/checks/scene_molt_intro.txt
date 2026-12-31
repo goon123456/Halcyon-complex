@@ -1,0 +1,53 @@
+# The Molt's skins turn round when somebody comes in for the first time, and not a second time.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~5 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+kill @e[type=!player]
+tp @s ~ ~ ~-6 0 0
+gamemode survival @s
+summon halcyon:molt ~ ~ ~12 {Rotation:[180f,0f]}
+wait 60
+# whichever of the skins it is in
+execute at @e[type=halcyon:molt,limit=1] run tp @s ~ ~ ~-10 0 0
+scene 5
+shot mi_005
+scene 14
+shot mi_014
+scene 27
+shot mi_027
+scene 36
+shot mi_036
+scene 44
+shot mi_044
+scene 48
+shot mi_048
+scene 54
+shot mi_054
+scene 62
+shot mi_062
+scene 72
+shot mi_072
+scene 82
+shot mi_082
+scene 90
+shot mi_090
+wait 30
+shot mi_after
+log
+wait 60
+log
+quit

@@ -54,6 +54,7 @@ public class MothRenderer extends EntityRenderer<Moth> {
         MothAnimator animator = MothAnimator.of(moth, mesh);
         animator.update(moth, partial);
         if (animator.there <= 0.01f) return;
+        mesh.detail(stack.last().pose());
         mesh.skin(animator.pose, HERE, UPRIGHT);
         float[] v = mesh.skinned();
         animator.deform(v, mesh.groups.get("wing"), new boolean[v.length / 6]);

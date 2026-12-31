@@ -1,0 +1,131 @@
+# It sleeps until it hears somebody; then everything it does to somebody who stands there, with one, two and four sacs gone.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~-3 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+play right
+attribute @s minecraft:generic.max_health base set 1000
+effect give @s instant_health 1 12
+effect give @s resistance 1000 3 true
+kill @e[type=!player]
+wait 2
+summon halcyon:paunch ~ ~ ~14 {Rotation:[180f,0f]}
+wait 80
+log
+shot ph_asleep
+gun tacz:ak47
+fire CHEST 40
+until PAUNCH_WAKE 100
+wait 30
+shot ph_wake
+until PAUNCH_SPEW 900
+wait 18
+shot ph_heave
+wait 14
+shot ph_spew
+wait 12
+shot ph_spew2
+log
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-12 0 -6
+until PAUNCH_LOB 900
+wait 26
+shot ph_lob
+log
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-12 0 -6
+until PAUNCH_COUGH 900
+wait 40
+shot ph_cough
+log
+until CUD_HUNT 200
+until CUD_SPIT 600
+wait 14
+shot ph_cud_spit
+effect give @s instant_health 1 12
+kill @e[type=halcyon:cud]
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-11 0 -6
+wait 6
+halcyon paunch tear
+wait 12
+shot ph_burst0
+log
+until PAUNCH_SPEW 900
+wait 24
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~4 ~ ~-11 20 -6
+wait 16
+shot ph_new0
+log
+effect give @s instant_health 1 12
+kill @e[type=halcyon:cud]
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-11 0 -6
+wait 6
+halcyon paunch tear
+wait 12
+shot ph_burst1
+log
+until PAUNCH_SPEW 900
+wait 24
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~4 ~ ~-11 20 -6
+wait 16
+shot ph_new1
+log
+effect give @s instant_health 1 12
+kill @e[type=halcyon:cud]
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-11 0 -6
+wait 6
+halcyon paunch tear
+wait 12
+shot ph_burst2
+log
+until PAUNCH_SPEW 900
+wait 24
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~4 ~ ~-11 20 -6
+wait 16
+shot ph_new2
+log
+effect give @s instant_health 1 12
+kill @e[type=halcyon:cud]
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-11 0 -6
+wait 6
+halcyon paunch tear
+wait 12
+shot ph_burst3
+log
+until PAUNCH_SPEW 900
+wait 24
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~4 ~ ~-11 20 -6
+wait 16
+shot ph_new3
+log
+effect give @s instant_health 1 12
+kill @e[type=halcyon:cud]
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-5.5 0 -6
+until PAUNCH_GRAB 900
+wait 16
+shot ph_grab
+until paunch 60
+wait 60
+log
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~0 ~ ~-12 0 -6
+play off
+kill @e[type=halcyon:paunch]
+wait 40
+shot ph_dying
+wait 50
+shot ph_dying2
+wait 60
+shot ph_dead
+log
+quit

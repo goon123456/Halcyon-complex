@@ -1,0 +1,41 @@
+# Two people: the first is in the car, so the doors stay open for as long as they are, and the second pushes the button and is walked in too. The one inside cannot send it off before that. A friend who sneaks only opens them.
+gamemode creative @s
+difficulty peaceful
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 13000
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 60
+hud off
+tp @s 0.5 200 17.5 180 4
+wait 120
+shot boardf_00_open
+friend 2.4 -6
+wait 20
+where alone
+friend press
+wait 10
+look -140 2
+wait 3
+click
+wait 20
+look 180 4
+shot boardf_01
+wait 15
+shot boardf_02
+wait 50
+shot boardf_03
+log
+look -140 2
+wait 40
+click
+wait 520
+where below
+log
+quit

@@ -1,0 +1,81 @@
+# The long hallway to the elevator of the flooded floor, broken open in the middle: seen as a diver with only the helmet lamp, then swum from end to end, through the skin, and down in the car.
+wait 60
+gamerule doMobSpawning false
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+halcyon annex go elevator 16
+wait 120
+gamemode survival @s
+clear @s
+item replace entity @s armor.chest with halcyon:diving_suit
+item replace entity @s hotbar.5 with halcyon:air_tank
+slot 4
+where way
+shot a_00_way
+key forward on
+key sprint on
+wait 40
+shot a_01_hall
+wait 40
+where a
+shot a_02_edge
+wait 30
+shot a_03_gap
+wait 30
+where b
+shot a_04_gap
+wait 40
+shot a_05_far_side
+wait 60
+where c
+shot a_06_skin
+wait 80
+key forward off
+key sprint off
+where lobby
+log
+shot a_07_lobby
+wait 1
+wait 10
+shot a_08_lobby_seen
+halcyon annex power
+halcyon annex go job 0
+wait 60
+solve 2
+until REPAIRED 1200
+solve 0
+halcyon annex go job 1
+wait 60
+solve 2
+until REPAIRED 1200
+solve 0
+wait 20
+halcyon annex go car 16
+wait 60
+where car
+shot a_09_car
+click
+wait 80
+shot a_10_open
+halcyon annex go incar 16
+wait 40
+click
+wait 560
+shot a_11_below
+log
+gamemode creative @s
+halcyon annex go elevator 16
+wait 60
+execute at @s rotated ~ 0 run tp @s ^ ^6 ^24
+turn 0 30
+wait 20
+shot a_12_cavern
+quit

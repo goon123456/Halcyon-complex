@@ -21,10 +21,16 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /** Solid rock, with an underground cut out of it wherever a lift may come down. */
 public final class AnnexGenerator extends FlatLevelSource {
-    public static final MapCodec<AnnexGenerator> CODEC = FlatLevelGeneratorSettings.CODEC.fieldOf("settings").xmap(AnnexGenerator::new, FlatLevelSource::settings);
+    public static final MapCodec<AnnexGenerator> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(
+            FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings),
+            com.mojang.serialization.Codec.INT.fieldOf("floor").forGetter(g -> g.floor)).apply(i, AnnexGenerator::new));
 
-    public AnnexGenerator(FlatLevelGeneratorSettings settings) {
+    /** Which floor of the undergrounds this dimension holds. */
+    private final int floor;
+
+    public AnnexGenerator(FlatLevelGeneratorSettings settings, int floor) {
         super(settings);
+        this.floor = floor;
     }
 
     @Override
@@ -48,8 +54,9 @@ public final class AnnexGenerator extends FlatLevelSource {
             Underground u = here(c);
             if (u == null) return c;
             int dx = c.getPos().getMinBlockX() - cornerX(c), dz = c.getPos().getMinBlockZ() - cornerZ(c);
-            u.paint(cornerX(c), cornerZ(c), (at, state) -> {
-                BlockPos pos = at.offset(dx, 0, dz);
+            int dy = Underground.LEVEL - Underground.HEIGHTS[floor];
+            u.paint(floor, cornerX(c), cornerZ(c), (at, state) -> {
+                BlockPos pos = at.offset(dx, dy, dz);
                 if (c.getBlockState(pos).hasBlockEntity()) c.removeBlockEntity(pos);
                 c.setBlockState(pos, state, false);
                 if (!(state.getBlock() instanceof EntityBlock block) || block.newBlockEntity(pos, state) == null) return;
@@ -70,13 +77,14 @@ public final class AnnexGenerator extends FlatLevelSource {
         Underground u = here(chunk);
         if (u == null) return;
         int dx = chunk.getPos().getMinBlockX() - cornerX(chunk), dz = chunk.getPos().getMinBlockZ() - cornerZ(chunk);
-        for (Floor.Piece p : u.pieces) if (p.name().equals("freezer")) {
-            BlockPos middle = new BlockPos(p.canvas().w / 2, 0, p.canvas().d / 2).rotate(p.turn()).offset(p.x() + dx, p.y(), p.z() + dz);
+        int dy = Underground.LEVEL - Underground.HEIGHTS[floor];
+        for (Floor.Piece p : u.floors.get(floor).pieces()) if (p.name().equals("freezer")) {
+            BlockPos middle = new BlockPos(p.canvas().w / 2, 0, p.canvas().d / 2).rotate(p.turn()).offset(p.x() + dx, p.y() + dy, p.z() + dz);
             if (new net.minecraft.world.level.ChunkPos(middle).equals(chunk.getPos())) Frost.sleepAt(level, middle, p.turn().ordinal() * 90);
         }
-        u.paint(cornerX(chunk), cornerZ(chunk), (at, painted) -> {
+        u.paint(floor, cornerX(chunk), cornerZ(chunk), (at, painted) -> {
             if (!Underground.joined(painted)) return;
-            BlockPos pos = at.offset(dx, 0, dz);
+            BlockPos pos = at.offset(dx, dy, dz);
             BlockState state = level.getBlockState(pos);
             if (Underground.joined(state)) level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         });

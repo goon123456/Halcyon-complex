@@ -1,0 +1,35 @@
+# The stop that is on no panel goes from the disk with its layout: "CHECK cleaned" must count files, and no r.2.* may be left in any annex_N but a newer one's.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+halcyon lift stray
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 500
+tp @s 1224.5 100 8.5 -140 2
+wait 10
+click
+wait 540
+tp @s 8.5 100 8.5 -140 2
+wait 10
+click
+wait 540
+where surface
+tp @s 0.5 200 17.5 -140 2
+wait 20
+halcyon annex new
+click
+wait 540
+where new_floor1
+wait 700
+halcyon annex clean
+wait 20
+quit

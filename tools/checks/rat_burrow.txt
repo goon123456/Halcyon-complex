@@ -20,6 +20,7 @@ setblock 0 202 7 halcyon:annex_concrete
 item replace entity @s hotbar.8 with halcyon:flashlight[halcyon:lit=true]
 tp @s 0.5 202.06 9.5 0 6
 wait 30
+kill @e[type=!player]
 gamemode survival @s
 where start
 summon halcyon:vent_rat 0.5 202.07 19.5

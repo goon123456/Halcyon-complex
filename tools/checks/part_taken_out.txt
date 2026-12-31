@@ -1,0 +1,60 @@
+# The doors of the lift with somebody on either side of them: "taken_surgeon", seen by the one who is out (first). "tick rate 5" so that each picture is of its own moment.
+gamemode creative @s
+difficulty peaceful
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+hud off
+tp @s 0.5 200 8.5 0 2
+wait 20
+friend 0 9
+wait 80
+halcyon lift part taken_surgeon
+view first
+tick rate 5
+wait 5
+friend press
+wait 3
+part 18
+wait 1
+shot part_taken_out_018
+part 30
+wait 1
+shot part_taken_out_030
+part 38
+wait 1
+shot part_taken_out_038
+part 42
+wait 1
+shot part_taken_out_042
+part 46
+wait 1
+shot part_taken_out_046
+part 50
+wait 1
+shot part_taken_out_050
+part 56
+wait 1
+shot part_taken_out_056
+part 64
+wait 1
+shot part_taken_out_064
+part 74
+wait 1
+shot part_taken_out_074
+part 84
+wait 1
+shot part_taken_out_084
+where end
+tick rate 20
+wait 60
+log
+quit

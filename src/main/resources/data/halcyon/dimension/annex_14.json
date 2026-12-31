@@ -1,0 +1,27 @@
+{
+  "type": "halcyon:annex",
+  "generator": {
+    "type": "halcyon:annex",
+    "floor": 14,
+    "settings": {
+      "biome": "halcyon:annex",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:deepslate",
+          "height": 254
+        },
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

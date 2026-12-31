@@ -1,0 +1,149 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "halcyon:locker",
+      "required": false
+    },
+    {
+      "id": "halcyon:supply_crate",
+      "required": false
+    },
+    {
+      "id": "halcyon:specimen_crate",
+      "required": false
+    },
+    {
+      "id": "halcyon:filing_cabinet",
+      "required": false
+    },
+    {
+      "id": "halcyon:door_terminal",
+      "required": false
+    },
+    {
+      "id": "halcyon:lift_panel",
+      "required": false
+    },
+    {
+      "id": "halcyon:lab_door",
+      "required": false
+    },
+    {
+      "id": "halcyon:cell_door",
+      "required": false
+    },
+    {
+      "id": "halcyon:blast_door",
+      "required": false
+    },
+    {
+      "id": "halcyon:specimen_tank",
+      "required": false
+    },
+    {
+      "id": "halcyon:lab_monitor",
+      "required": false
+    },
+    {
+      "id": "halcyon:valve_wheel",
+      "required": false
+    },
+    {
+      "id": "halcyon:lever_switch",
+      "required": false
+    },
+    {
+      "id": "halcyon:reactor_console",
+      "required": false
+    },
+    {
+      "id": "halcyon:control_console",
+      "required": false
+    },
+    {
+      "id": "halcyon:fuse_box",
+      "required": false
+    },
+    {
+      "id": "halcyon:vent_cover",
+      "required": false
+    },
+    {
+      "id": "halcyon:annex_sign",
+      "required": false
+    },
+    {
+      "id": "halcyon:lift_seat",
+      "required": false
+    },
+    {
+      "id": "halcyon:prison_bunk",
+      "required": false
+    },
+    {
+      "id": "halcyon:gurney",
+      "required": false
+    },
+    {
+      "id": "halcyon:operating_table",
+      "required": false
+    },
+    {
+      "id": "halcyon:main_sluice",
+      "required": false
+    },
+    {
+      "id": "halcyon:coolant_wheel",
+      "required": false
+    },
+    {
+      "id": "halcyon:note",
+      "required": false
+    },
+    {
+      "id": "halcyon:bone_door",
+      "required": false
+    },
+    {
+      "id": "halcyon:dive_locker",
+      "required": false
+    },
+    {
+      "id": "halcyon:dive_rack",
+      "required": false
+    },
+    {
+      "id": "halcyon:air_station",
+      "required": false
+    },
+    {
+      "id": "halcyon:cable_reel",
+      "required": false
+    },
+    {
+      "id": "halcyon:cable_socket",
+      "required": false
+    },
+    {
+      "id": "halcyon:fitting_console",
+      "required": false
+    },
+    {
+      "id": "halcyon:fitting_crank",
+      "required": false
+    },
+    {
+      "id": "halcyon:fitting_button",
+      "required": false
+    },
+    {
+      "id": "halcyon:choir_organ",
+      "required": false
+    },
+    {
+      "id": "halcyon:choir_head",
+      "required": false
+    }
+  ]
+}

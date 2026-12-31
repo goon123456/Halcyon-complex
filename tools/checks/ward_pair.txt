@@ -1,0 +1,68 @@
+# The Ward against two with a real gun who never stops shooting (and cannot die here). The log must show three stages, and says how long it took and what every blow did.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule naturalRegeneration false
+weather clear
+fill ~-15 199 ~-7 ~15 208 ~40 deepslate_tiles
+fill ~-14 200 ~-6 ~14 207 ~39 air
+fill ~-14 201 ~-6 ~14 207 ~39 light[level=15] replace air
+tp @s ~ 200 ~-3 0 -8
+wait 40
+kill @e[type=!player]
+hud off
+summon marker ~ ~ ~14 {Tags:['mid']}
+summon halcyon:ward ~ ~ ~20 {Rotation:[180f,0f]}
+effect give @s resistance 1000 2 true
+effect give @s regeneration 1000 4 true
+effect give @s instant_health 1 12
+friend 3 0
+wait 5
+friend mortal
+effect give @a resistance 1000 3 true
+effect give @a regeneration 1000 4 true
+play right
+wait 20
+gamemode survival @a
+track 20
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+shot wp_a
+log
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+gun tacz:ak47
+fire CHEST 60
+shot wp_b
+log
+quit

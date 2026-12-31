@@ -51,7 +51,7 @@ import org.joml.Vector3f;
  * a fight in its mouth, one thing asked after another, each hauling them out a little or losing them a little to the throat. Whoever
  * wins it gets out. Whoever loses is swallowed, and nothing gets them out after that: it digests them alive, and the rest is Ending.Kind.DIGEST.
  */
-public abstract class Swallower extends Monster {
+public abstract class Swallower extends Prowler {
     public enum State {
         /** Keeping still, or out of sight. */
         LURK,
@@ -89,6 +89,8 @@ public abstract class Swallower extends Monster {
     private static final EntityDataAccessor<Integer> PREY = SynchedEntityData.defineId(Swallower.class, EntityDataSerializers.INT);
 
     protected int stateTicks, cooldown, lost, sated;
+    /** For so long it has ears only for what is crying somewhere. */
+    private int lured;
     private int flinchCooldown, repath, round, rest, pushes, hauling;
     private boolean lettingGo, down, killed;
     @Nullable protected Vec3 trail;
@@ -212,7 +214,7 @@ public abstract class Swallower extends Monster {
     }
 
     protected boolean prey(@Nullable LivingEntity e) {
-        return e instanceof Player p && p.isAlive() && !Infection.immune(p) && Infection.get(p) < Infection.KIN
+        return lured <= 0 && e instanceof Player p && p.isAlive() && !Infection.spared(p) && Infection.get(p) < Infection.KIN
                 && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
@@ -230,6 +232,15 @@ public abstract class Swallower extends Monster {
         trail = pos;
         lost = 0;
         if (getTarget() == null) setTarget(p);
+    }
+
+    /** Something small cries there. It forgets whoever it was after, unless it has them already. */
+    public void lure(Vec3 at) {
+        if (!isAlive() || isNoAi() || state().holding()) return;
+        lured = 24;
+        trail = at;
+        lost = 0;
+        setTarget(null);
     }
 
     protected double flat(Entity e) {
@@ -256,7 +267,19 @@ public abstract class Swallower extends Monster {
         } else getNavigation().setSpeedModifier(speed);
     }
 
+    /** Somewhere to go and look, with nobody in mind. Those that lie in wait stay where they are. */
+    public void drift(Vec3 to) {
+        if (isAlive() && !isNoAi() && sated == 0 && getTarget() == null && (state() == State.LURK || state() == State.ROAM)) drift = to;
+    }
+
+    @Nullable private Vec3 drift;
+
     protected void wander(double speed) {
+        if (drift != null) {
+            Vec3 to = drift;
+            drift = null;
+            if (getNavigation().moveTo(to.x, to.y, to.z, speed)) return;
+        }
         if (!getNavigation().isDone() || random.nextInt(60) != 0) return;
         Vec3 to = DefaultRandomPos.getPos(this, 16, 6);
         if (to != null) getNavigation().moveTo(to.x, to.y, to.z, speed);
@@ -282,6 +305,7 @@ public abstract class Swallower extends Monster {
             if (busy()) return;
             if (cooldown > 0) cooldown--;
             if (sated > 0) sated--;
+            if (lured > 0) lured--;
             State s = state();
             if (victim() != null && !s.holding()) { // they left the game in there, and are back
                 if (down) {
@@ -359,7 +383,7 @@ public abstract class Swallower extends Monster {
             case 1 -> Prompts.timing(p, this, Prompts.Action.JUMP, Prompts.window(p, Math.round(32 * haste)), 0.52f, 0.78f, "brace", ok -> answer(p, ok));
             case 3 -> {
                 pushes = 0;
-                hauling = Prompts.window(p, Math.round(42 * haste));
+                hauling = Prompts.unhurried(p, Math.round(42 * haste));
                 Prompts.mash(p, this, Prompts.Action.JUMP, "haul", () -> pushes / (float) PUSHES, () -> pushes++);
             }
             default -> {

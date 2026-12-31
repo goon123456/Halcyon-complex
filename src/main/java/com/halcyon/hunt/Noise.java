@@ -27,6 +27,11 @@ public final class Noise {
 
     /** Every creature within reach of the sound turns towards it. */
     public static void emit(ServerLevel level, Vec3 pos, double radius, Entity source) {
+        com.halcyon.facility.Director.noise(source, radius);
+        if (com.halcyon.entity.Hideout.hides(source)) { // it comes from a locker, and that is all that they can tell
+            com.halcyon.entity.Hideout.of(source).noise(radius);
+            source = null;
+        }
         for (Inkhound hound : level.getEntitiesOfClass(Inkhound.class, AABB.ofSize(pos, radius * 2, radius * 2, radius * 2))) {
             double d = hound.position().distanceTo(pos);
             if (d <= radius) hound.hear(pos, (float) (1 - d / radius), source);
@@ -55,6 +60,8 @@ public final class Noise {
             double d = s.position().distanceTo(pos);
             if (d <= radius) s.hear(pos, (float) (1 - d / radius), source);
         }
+        for (com.halcyon.entity.Paunch p : level.getEntitiesOfClass(com.halcyon.entity.Paunch.class, AABB.ofSize(pos, 40, 40, 40))) p.hear(pos, radius, source);
+        for (com.halcyon.entity.Titan t : level.getEntitiesOfClass(com.halcyon.entity.Titan.class, AABB.ofSize(pos, 72, 40, 72))) t.hear(pos, radius, source);
         if (radius >= 64) for (VentRat rat : level.getEntitiesOfClass(VentRat.class, AABB.ofSize(pos, 52, 52, 52))) rat.hear(pos, radius);
         echoes(level, pos, radius, source);
     }
@@ -84,6 +91,11 @@ public final class Noise {
         }
     }
 
+    /** A flare hisses. Only an Echo cares, and it goes for the hiss. With a holder it finds them, without one it finds only the flare. */
+    public static void hiss(ServerLevel level, Vec3 pos, double radius, Entity holder) {
+        echoes(level, pos, radius, holder);
+    }
+
     public static void onGameEvent(VanillaGameEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         Holder<GameEvent> what = event.getVanillaEvent();
@@ -102,6 +114,7 @@ public final class Noise {
         else if (what.is(GameEvent.BLOCK_DESTROY) || what.is(GameEvent.BLOCK_PLACE)) radius = 16;
         else if (what.is(GameEvent.BLOCK_OPEN) || what.is(GameEvent.CONTAINER_OPEN)) radius = 10;
         else if (what.is(GameEvent.PROJECTILE_SHOOT) || what.is(GameEvent.EAT)) radius = player.isCrouching() && what.is(GameEvent.PROJECTILE_SHOOT) ? 0 : 9;
+        if (what.is(GameEvent.STEP) || what.is(GameEvent.HIT_GROUND)) radius = com.halcyon.graft.Grafts.step(player, radius);
         if (radius > 0) emit(level, event.getEventPosition(), radius, player);
     }
 

@@ -1,6 +1,6 @@
 package com.halcyon.mixin;
 
-import com.halcyon.client.RadioHud;
+import com.halcyon.client.RadioKey;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class PushToTalkMixin {
     @ModifyReturnValue(method = {"isPTTDown", "isAnyDown"}, require = 0, at = @At("RETURN"))
     private boolean halcyon$radio(boolean down) {
-        return down || RadioHud.talking();
+        return down || RadioKey.talking();
     }
 }

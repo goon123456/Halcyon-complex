@@ -5,30 +5,20 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FogRenderer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.material.FogType;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
-/** Darkness and fog. By day the world is nearly normal. At night, underground, or with a hound close, it closes in. */
+/** Darkness and fog. They are only in the Annex: above it the world is the normal game, by day and by night. */
 public final class Gloom {
-    private static float dread; // 0 by day in the open, 1 in the dark
-    private static float shown;
+    private static float dread; // 0 above, 1 in the Annex
 
     private Gloom() {}
 
-    static void tick(LocalPlayer player, ClientLevel level) {
-        float target = 0;
-        if (level.dimension() == com.halcyon.lift.Lift.ANNEX) target = 1;
-        else if (level.dimensionType().hasSkyLight()) {
-            float night = 1 - Mth.clamp((level.getSkyDarken(1f) - 0.22f) / 0.5f, 0, 1);
-            float cover = 1 - level.getBrightness(LightLayer.SKY, BlockPos.containing(player.getEyePosition())) / 15f;
-            target = Math.max(night, Mth.clamp(cover * 1.25f - 0.25f, 0, 1));
-        }
-        dread += (target - dread) * 0.04f;
-        shown = dread;
+    /** At once, since the world only changes while the lift is dark. */
+    static void tick(ClientLevel level) {
+        dread = com.halcyon.lift.Lift.below(level) ? 1 : 0;
     }
 
     static void reset() {
@@ -36,12 +26,12 @@ public final class Gloom {
     }
 
     public static float dread() {
-        return shown;
+        return dread;
     }
 
     /** One pixel of the light table. Bright light is untouched, dim light falls away to nothing. */
     public static int darken(int abgr) {
-        float k = ClientConfig.SPEC.isLoaded() ? ClientConfig.DARKNESS.get().floatValue() : 0;
+        float k = ClientConfig.SPEC.isLoaded() ? ClientConfig.DARKNESS.get().floatValue() * dread : 0;
         LocalPlayer player = Minecraft.getInstance().player;
         if (k <= 0 || player == null || player.isSpectator() || player.hasEffect(MobEffects.NIGHT_VISION)) return abgr;
         float b = (abgr >> 16 & 255) / 255f, g = (abgr >> 8 & 255) / 255f, r = (abgr & 255) / 255f;
@@ -69,7 +59,8 @@ public final class Gloom {
             event.setCanceled(true);
             return;
         }
-        float k = ClientConfig.FOG.get().floatValue() * Math.max(dread, 0.10f);
+        float k = ClientConfig.FOG.get().floatValue() * dread;
+        if (k <= 0) return;
         float hunted = Senses.threat() * ClientConfig.FOG.get().floatValue();
         float far = Mth.lerp(k, event.getFarPlaneDistance(), Math.min(event.getFarPlaneDistance(), 46));
         far = Mth.lerp(hunted * dread, far, Math.min(far, 27));
@@ -79,6 +70,12 @@ public final class Gloom {
     }
 
     static void onFogColor(ViewportEvent.ComputeFogColor event) {
+        if (event.getCamera().getFluidInCamera() == FogType.WATER) { // down here water is not blue: past the lamp it is black
+            LocalPlayer p = Minecraft.getInstance().player;
+            float deep = p != null && p.hasEffect(MobEffects.NIGHT_VISION) ? 0 : Mth.clamp(dread, 0, 1);
+            event.setRed(Mth.lerp(deep, event.getRed(), 0)); event.setGreen(Mth.lerp(deep, event.getGreen(), 0)); event.setBlue(Mth.lerp(deep, event.getBlue(), 0));
+            return;
+        }
         if (event.getCamera().getFluidInCamera() != FogType.NONE) return;
         float k = dread * ClientConfig.FOG.get().floatValue();
         event.setRed(Mth.lerp(k, event.getRed(), 0.013f));

@@ -1,0 +1,60 @@
+# Ducts full of rats thin out to two, one that is killed is not replaced at once, bites do not infect, and a small dose goes away by itself while a big one does not.
+wait 60
+difficulty hard
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative @s
+execute in halcyon:annex_0 run tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+fill -9 199 0 9 207 40 halcyon:annex_concrete
+fill -8 200 1 8 206 5 minecraft:air
+fill 0 202 10 0 202 38 halcyon:vent_duct
+tp @s 0.5 200 3.5 0 0
+effect give @s resistance 1000 4 true
+kill @e[type=!player]
+gamemode survival @s
+summon halcyon:vent_rat 0.5 202.07 20.5
+summon halcyon:vent_rat 0.5 202.07 23.5
+summon halcyon:vent_rat 0.5 202.07 26.5
+summon halcyon:vent_rat 0.5 202.07 29.5
+summon halcyon:vent_rat 0.5 202.07 32.5
+summon halcyon:vent_rat 0.5 202.07 35.5
+wait 20
+scoreboard objectives add rats dummy
+gamerule doMobSpawning true
+wait 220
+execute store result score rats rats if entity @e[type=halcyon:vent_rat]
+execute if score rats rats matches 2 run say PASS six are down to two
+kill @e[type=halcyon:vent_rat]
+wait 260
+execute store result score rats rats if entity @e[type=halcyon:vent_rat]
+execute if score rats rats matches 1 run say PASS one comes to an empty duct
+kill @e[type=halcyon:vent_rat]
+wait 130
+tick sprint 2400
+wait 60
+execute unless entity @e[type=halcyon:vent_rat,nbt={DeathTime:0s}] run say PASS nobody takes its place for minutes
+tick sprint 6000
+wait 100
+execute store result score rats rats if entity @e[type=halcyon:vent_rat]
+execute if score rats rats matches 1..2 run say PASS another one comes in the end
+gamerule doMobSpawning false
+kill @e[type=halcyon:vent_rat]
+halcyon infection 7
+wait 30
+log
+tick sprint 2400
+wait 60
+log
+halcyon infection 13
+wait 30
+log
+tick sprint 1200
+wait 60
+log
+quit

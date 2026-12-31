@@ -25,9 +25,7 @@ public class LiftPanel extends Fixture implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         MinecraftServer server = level.getServer();
         if (server != null && level.getBlockEntity(pos) instanceof LiftPanelEntity panel) {
-            boolean good = Lifts.get(server).press(panel);
-            if (!good && Lifts.get(server).unpowered(panel)) player.displayClientMessage(Component.translatable("halcyon.lift.unpowered"), true);
-            if (panel.id() < 0) player.displayClientMessage(Component.translatable("halcyon.lift.dead"), true);
+            boolean good = Lifts.get(server).press(panel, player);
             level.playSound(null, pos, (good ? ModSounds.TERMINAL_YES : ModSounds.TERMINAL_NO).get(), SoundSource.BLOCKS, 0.6f, 0.9f);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

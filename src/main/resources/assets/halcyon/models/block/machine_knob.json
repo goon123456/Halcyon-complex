@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_knob.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_knob",
+    "particle": "halcyon:block/machine_knob"
+  },
+  "render_type": "minecraft:cutout"
+}

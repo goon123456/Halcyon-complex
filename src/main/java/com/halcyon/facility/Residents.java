@@ -29,14 +29,6 @@ import net.minecraft.world.phys.Vec3;
  * and never near the lift or in a room with a door that is safe. The next one is never long in coming.
  */
 final class Residents {
-    static final int[] AT_ONCE = {4, 5, 5, 5, 5, 6};
-    private static final List<List<Supplier<? extends EntityType<? extends Mob>>>> FLOORS = List.of(
-            List.of(ModEntities.INKHOUND, ModEntities.GUISE, ModEntities.ROSEMAW),
-            List.of(ModEntities.ROSEMAW, ModEntities.VIPER, ModEntities.GUISE, ModEntities.ANACONDA, ModEntities.MOTH),
-            List.of(ModEntities.MOTH, ModEntities.VIPER, ModEntities.NOCTURNAL, ModEntities.GLUTTON),
-            List.of(ModEntities.INKHOUND, ModEntities.NOCTURNAL, ModEntities.REEF, ModEntities.GUISE, ModEntities.GLUTTON),
-            List.of(ModEntities.SEEPER, ModEntities.REEF, ModEntities.ECHO, ModEntities.ANACONDA),
-            List.of(ModEntities.GULLET, ModEntities.INKHOUND, ModEntities.NOCTURNAL, ModEntities.REEF, ModEntities.ECHO, ModEntities.GLUTTON));
     /** Some have a favourite room. */
     private static final Map<String, Supplier<? extends EntityType<? extends Mob>>> ROOMS = Map.ofEntries(
             Map.entry("dorms", ModEntities.ROSEMAW), Map.entry("kitchen", ModEntities.INKHOUND), Map.entry("atrium", ModEntities.GUISE), Map.entry("cafeteria", ModEntities.GUISE),
@@ -51,48 +43,93 @@ final class Residents {
 
     static void forget() {
         NEXT.clear();
+        Director.forget();
     }
 
     static void tick(MinecraftServer server) {
-        if (server.getTickCount() % 40 != 0 || !server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) return;
+        if (server.getTickCount() % 40 != 0) return;
+        boolean more = server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING);
+        Director.fade();
         Map<Annex.Zone, List<ServerPlayer>> zones = new HashMap<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Annex.Zone zone = player.isSpectator() || !player.isAlive() || player.level().getDifficulty() == Difficulty.PEACEFUL ? null : Annex.zone(player.level(), player.blockPosition());
             if (zone != null) zones.computeIfAbsent(zone, k -> new ArrayList<>()).add(player);
         }
         zones.forEach((zone, players) -> {
+            com.halcyon.lift.Meltdown melt = Ruin.melt(zone);
+            int times = melt == null ? 0 : melt.times();
+            if (melt != null && zone instanceof Site && melt.choked(server)) return; // nothing is left there for now
             ServerLevel level = zone.level();
             String key = zone.key() + "/" + zone.slot();
             long now = level.getGameTime();
             List<Mob> here = here(zone);
-            if (server.getTickCount() % 400 == 0) for (Mob mob : here) if (level.random.nextInt(3) > 0) lead(mob, players);
+            if (!alone(zone)) Director.tick(zone, players, here); // that one needs nobody to tell it
+            if (!more) return; // those that are there go on looking, but nobody new comes
+            if (empty(zone)) return;
+            if (zone instanceof Annex.Place place && Lockdown.dark(place)) return; // that brings its own
             Long next = NEXT.putIfAbsent(key, now + 500 + level.random.nextInt(500)); // a while to look round first
-            if (next == null || now < next || here.size() >= zone.atOnce() + players.size() / 3) return;
+            if (next == null || now < next || here.size() >= (alone(zone) ? Maze.PAIR : zone.atOnce() + players.size() / 3 + Ruin.more(times))) return;
             Mob mob = send(zone, players);
-            if (mob != null) NEXT.put(key, now + 500 + level.random.nextInt(700));
+            if (mob != null) NEXT.put(key, now + (long) ((500 + level.random.nextInt(700)) * Ruin.sooner(times)));
         });
+    }
+
+    /** The lights went out: whoever is about comes closer, and if nobody is, somebody turns up. */
+    static void stir(Annex.Zone zone, List<ServerPlayer> players) {
+        List<Mob> here = here(zone);
+        if (here.isEmpty()) send(zone, players);
+        else Director.push(zone, players, here);
+    }
+
+    /** Somebody bleeds: it draws whoever is about, and if nobody is, somebody comes. */
+    static void smell(Annex.Zone zone, ServerPlayer player) {
+        ServerLevel level = zone.level();
+        if (level.getDifficulty() == Difficulty.PEACEFUL || com.halcyon.infection.Infection.immune(player) || alone(zone) || empty(zone)) return;
+        List<Mob> here = here(zone);
+        if (!here.isEmpty()) Director.push(zone, List.of(player), here);
+        else if (level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) send(zone, List.of(player));
+    }
+
+    /** Whether one of them is already after somebody there. */
+    static boolean hunting(Annex.Zone zone) {
+        return here(zone).stream().anyMatch(mob -> mob.getTarget() instanceof ServerPlayer);
+    }
+
+    /** Those at the site over some lift. */
+    static List<Mob> above(MinecraftServer server, int id) {
+        List<Mob> all = new ArrayList<>();
+        for (ServerLevel level : server.getAllLevels()) com.halcyon.lift.Lifts.get(server).sites(level, (which, lift) -> {
+            if (which == id) here(new Site(level, id, lift.subtract(Surface.LIFT))).forEach(all::add);
+        });
+        return all;
     }
 
     private static List<Mob> here(Annex.Zone zone) {
         List<Mob> all = new ArrayList<>();
-        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof VentRat)
+        for (Mob mob : zone.level().getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && !(m instanceof Frost) && !(m instanceof com.halcyon.entity.Cast) && !(m instanceof com.halcyon.entity.Proctor) && !(m instanceof com.halcyon.entity.Paunch) && !(m instanceof com.halcyon.entity.Titan) && !(m instanceof com.halcyon.entity.Stray) && !(m instanceof com.halcyon.entity.Husk) && !(m instanceof com.halcyon.entity.Cud) && !(m instanceof com.halcyon.entity.BroodMother) && !(m instanceof com.halcyon.entity.Crawler) && !(m instanceof com.halcyon.entity.Host) && !(m instanceof VentRat) && !(m instanceof com.halcyon.entity.Lodger) && !(m instanceof com.halcyon.entity.Hollow)
                 && EntityType.getKey(m.getType()).getNamespace().equals(Halcyon.MODID))) if (zone.equals(Annex.zone(zone.level(), mob.blockPosition()))) all.add(mob);
         return all;
     }
 
-    /** One that has lost everybody gets an idea of where they are, so that nobody is left alone for good. Only roughly, and never when it is near enough to find them by itself. */
-    private static void lead(Mob mob, List<ServerPlayer> players) {
-        ServerPlayer near = players.stream().min(java.util.Comparator.comparingDouble(mob::distanceToSqr)).orElseThrow();
-        if (mob.getTarget() != null || mob.distanceTo(near) < 24 || mob.isVehicle()) return;
-        Vec3 about = near.position().add(mob.getRandom().nextGaussian() * 7, 0, mob.getRandom().nextGaussian() * 7);
-        com.halcyon.hunt.Noise.tell(mob, about, .35f, near);
+    /** Where nobody lives but the two of the maze. */
+    static boolean alone(Annex.Zone zone) {
+        return zone instanceof Annex.Place place && Theme.of(place.floor()).maze();
+    }
+
+    /** Where nobody lives but the one who keeps it. */
+    private static boolean empty(Annex.Zone zone) {
+        return zone instanceof Annex.Place place && Theme.of(place.floor()).trials();
+    }
+
+    static List<Mob> present(Annex.Zone zone) {
+        return here(zone);
     }
 
     static List<Spot> spots(Annex.Place place) {
         Floor floor = place.plan().floors.get(place.floor());
         List<Spot> spots = new ArrayList<>();
         for (BlockPos at : floor.crossings()) spots.add(new Spot(place.real(at), null));
-        for (Floor.Room room : floor.rooms) if (room.kind == Floor.Kind.OPEN && ROOMS.containsKey(room.name) && !room.used.isEmpty()) {
+        for (Floor.Room room : floor.rooms) if (room.kind == Floor.Kind.OPEN && ROOMS.containsKey(room.name) && !room.used.isEmpty() && !Grown.shut(place, room)) {
             Canvas.Way way = room.used.getFirst();
             int[] p = room.canvas.on(way.side(), way.along(), 2);
             BlockPos in = new BlockPos(p[0] - room.w / 2, 0, p[1] - room.d / 2).rotate(room.turn);
@@ -102,13 +139,16 @@ final class Residents {
     }
 
     static EntityType<? extends Mob> kind(int floor, @Nullable String room, net.minecraft.util.RandomSource random) {
-        List<Supplier<? extends EntityType<? extends Mob>>> all = FLOORS.get(floor);
-        return (room != null && random.nextInt(3) > 0 ? ROOMS.get(room) : all.get(random.nextInt(all.size()))).get();
+        List<Supplier<? extends EntityType<? extends Mob>>> all = Guests.residents(floor);
+        Supplier<? extends EntityType<? extends Mob>> liked = room == null ? null : ROOMS.get(room);
+        if (liked != null && all.contains(liked) && random.nextInt(3) == 0) return liked.get(); // some have a favourite room
+        return (random.nextInt(5) < 2 ? all.getFirst() : all.get(random.nextInt(all.size()))).get(); // the floor is known for the first of them
     }
 
     /** Tries to bring one more in. */
     @Nullable
     static Mob send(Annex.Zone zone, List<ServerPlayer> players) {
+        if (empty(zone)) return null;
         ServerLevel level = zone.level();
         List<Spot> spots = zone.spots();
         for (int i = 0; i < 60 && !spots.isEmpty(); i++) {
@@ -128,8 +168,9 @@ final class Residents {
             if (mob == null) return null;
             mob.moveTo(at.x, at.y, at.z, level.random.nextFloat() * 360, 0);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(spot.at), MobSpawnType.SPAWNER, null);
+            if (zone instanceof Site) Ruin.toughen(zone, mob); // for those below see Meltdown.onJoin
             level.addFreshEntityWithPassengers(mob);
-            Halcyon.LOGGER.info("{} comes to {} at {}, {} blocks away", EntityType.getKey(type), zone.key(), spot.at, Math.round(near));
+            if (Halcyon.CHECKING) Halcyon.LOGGER.info("{} comes to {} at {}, {} blocks away", EntityType.getKey(type), zone.key(), spot.at, Math.round(near));
             return mob;
         }
         return null;

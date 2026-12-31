@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_spike.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_spike",
+    "particle": "halcyon:block/machine_spike"
+  },
+  "render_type": "minecraft:cutout"
+}

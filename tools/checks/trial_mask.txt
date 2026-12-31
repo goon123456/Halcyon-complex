@@ -1,0 +1,46 @@
+# Fracture Point (needs -Pfracture): the gas does nothing to somebody with a good filter, so they are fetched.
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+hud off
+halcyon lift
+wait 40
+difficulty easy
+halcyon annex go arrival 12
+wait 260
+effect give @s minecraft:night_vision 1 0 true
+item replace entity @s armor.head with packengine:fracturepoint_ratnik_pmk-4[custom_data={FilterLeft:62}]
+item replace entity @s armor.chest with minecraft:iron_chestplate
+item replace entity @s armor.legs with minecraft:iron_leggings
+item replace entity @s armor.feet with minecraft:iron_boots
+item replace entity @s weapon.offhand with minecraft:torch 12
+give @s minecraft:diamond 5
+halcyon trial goto 24.5 18.5
+look 180 0
+wait 30
+shot trial_chamber
+look 90 0
+wait 5
+shot trial_pane
+halcyon trial goto 24.5 14.2
+look 0 0
+halcyon trial
+gamemode survival
+until TAKEN_GAS_70 600
+shot mask_1
+until TAKEN_GAS_100 600
+shot mask_2
+until TAKEN_GAS_110 600
+shot mask_3
+until TAKEN_GAS_116 600
+shot mask_4
+until TAKEN_GAS_128 600
+shot mask_5
+until TAKEN_GAS_150 600
+shot mask_6
+until TAKEN_GAS_172 600
+shot mask_7
+until TAKEN_WAKE_60 600
+halcyon trial
+quit

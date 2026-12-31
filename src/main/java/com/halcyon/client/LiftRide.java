@@ -72,11 +72,106 @@ public final class LiftRide {
                 age = 0;
             }
             case HIT -> jolt = 1.8f;
+            case CLOSE -> {
+                closing = 0;
+                relief = 1000;
+                slams = 0;
+                door = door();
+            }
+            case RELIEF -> {
+                closing = 1000;
+                relief = 0;
+                slams = 0;
+                slam = 1000;
+            }
+            case SLAM -> {
+                jolt = slams == 0 ? 3.0f : 1.7f;
+                slam = 0;
+                if (slams++ == 0 || door == null) door = door();
+            }
+            case POUND -> jolt = 0.45f;
+            case GUEST -> guest();
             case STOP -> {
                 if (riding) jolt = 0.6f;
                 riding = dark = false;
             }
         }
+    }
+
+    // ---- the end of the run through the maze: the doors are shut, they let themselves sink back, and then it is there
+    /** Ticks since they breathed out, and since the last blow, and how many there were. */
+    private static int closing = 1000, relief = 1000, slam = 1000, slams;
+    /** How much of where they look is taken over: to the doors, and back into the car. */
+    private static float toDoor, toDoorOld, toSeat, toSeatOld;
+    @Nullable private static com.halcyon.deco.SlidingDoorEntity door;
+
+    @Nullable
+    private static com.halcyon.deco.SlidingDoorEntity door() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return null;
+        net.minecraft.core.BlockPos at = mc.player.blockPosition();
+        for (net.minecraft.core.BlockPos p : net.minecraft.core.BlockPos.betweenClosed(at.offset(-6, -1, -6), at.offset(6, 3, 6)))
+            if (mc.level.getBlockEntity(p) instanceof com.halcyon.deco.SlidingDoorEntity d && d.lift()) return d;
+        return null;
+    }
+
+    private static float ease(float t) {
+        t = Mth.clamp(t, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    /** 0 to 1: how far they have let themselves sink back. The first blow ends it at once. */
+    static float slump(float partial) {
+        if (slams > 0) return Math.max(0, 1 - (slam + partial + (slams - 1) * 10) / 4) * ease((relief + partial - slam - partial) / 26);
+        return relief > 70 ? 0 : ease((relief + partial) / 26);
+    }
+
+    /** 0 to 1: how much they shrink away from the doors. */
+    static float cower(float partial) {
+        if (slams == 0 || relief > 260) return 0;
+        return ease((slam + partial + (slams - 1) * 10) / 5) * (1 - ease((relief + partial - 200) / 50));
+    }
+
+    // ---- the last way up: the lamps fail, and when they come back there is one more of them
+    /** Longer than the lamps are on for. */
+    private static final int STAYS = 35;
+    @Nullable private static GuiseRenderer.Borrowed guest;
+    private static int guestAge;
+
+    /** It stands by the doors with its back to them. Everybody sees somebody else there: themselves. */
+    private static void guest() {
+        Minecraft mc = Minecraft.getInstance();
+        com.halcyon.deco.SlidingDoorEntity by = door();
+        if (mc.level == null || mc.player == null || by == null) return;
+        net.minecraft.core.Direction in = by.getBlockState().getValue(com.halcyon.deco.Big.FACING);
+        guest = new GuiseRenderer.Borrowed(mc.level, mc.player.getGameProfile());
+        guest.nameless = true;
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) if (slot.isArmor()) guest.setItemSlot(slot, mc.player.getItemBySlot(slot).copy());
+        Vec3 at = by.middle().add(Vec3.atLowerCornerOf(in.getNormal()).scale(1.9));
+        float yaw = in.getOpposite().toYRot();
+        guest.moveTo(at.x, by.getBlockPos().getY(), at.z, yaw, 14);
+        guest.yBodyRot = guest.yBodyRotO = guest.yHeadRot = guest.yHeadRotO = yaw;
+        guest.setOldPosAndRot();
+        guestAge = 0;
+    }
+
+    /** For scripted checks. */
+    static int guests() { return guest != null ? guestAge : guestAge > 0 ? Integer.MAX_VALUE : -1; }
+
+    static void onStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (guest == null || event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES || guest.level() != mc.level) return;
+        Vec3 at = guest.position().subtract(event.getCamera().getPosition());
+        var buffers = mc.renderBuffers().bufferSource();
+        mc.getEntityRenderDispatcher().render(guest, at.x, at.y, at.z, guest.getYRot(), 0, event.getPoseStack(), buffers, net.minecraft.client.renderer.LevelRenderer.getLightColor(mc.level, guest.blockPosition().above()));
+        buffers.endBatch();
+    }
+
+    /** How far the leaves of the lift's doors are bent inwards, in blocks: each blow, and what stays of all of them. */
+    static float bent(com.halcyon.deco.SlidingDoorEntity which, float partial) {
+        if (which != door || slams == 0) return 0;
+        float t = slam + partial;
+        return Math.min(0.10f, 0.02f * slams) + (t < 12 ? 0.16f * (float) Math.exp(-t * 0.5f) * Mth.cos(t * 1.7f) : 0);
     }
 
     static boolean dark() {
@@ -86,12 +181,26 @@ public final class LiftRide {
     static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         riding = dark = false;
         shade = shadeOld = speed = jolt = 0;
+        closing = relief = slam = 1000;
+        toDoor = toSeat = 0;
+        slams = 0;
+        door = null;
         hum = null;
     }
 
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.isPaused()) return;
+        toDoorOld = toDoor;
+        toSeatOld = toSeat;
+        boolean blows = slams > 0 && relief < 190;
+        toDoor += ((closing > 14 && closing < 400 || blows ? 0.9f : 0) - toDoor) * (blows ? 0.4f : 0.13f);
+        toSeat += ((relief < 190 ? 0.9f : 0) - toSeat) * 0.12f;
+        if (closing < 1000) closing++;
+        if (relief < 1000) relief++;
+        if (slam < 1000) slam++;
+        if (guest != null && guestAge < 16 && mc.player != null) TurningView.look(mc.player, guest.getEyePosition(), 0.22f);
+        if (guest != null && (++guestAge > STAYS || dark)) guest = null;
         if (++age > 1500) riding = dark = false; // nothing was heard for over a minute
         shadeOld = shade;
         speedOld = speed;
@@ -108,12 +217,26 @@ public final class LiftRide {
 
     static void onCamera(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && toDoor + toSeat > 0.01f && mc.options.getCameraType().isFirstPerson() && com.halcyon.lift.Seat.of(mc.player) != null) relieved(event, mc.player, com.halcyon.lift.Seat.of(mc.player).getYRot(), (float) event.getPartialTick());
         if (!ClientConfig.SHAKE.get() || mc.player == null) return;
         float partial = (float) event.getPartialTick(), t = mc.player.tickCount + partial, run = Mth.lerp(partial, speedOld, speed), hit = Mth.lerp(partial, joltOld, jolt);
         if (run < 0.01f && hit < 0.01f) return;
         event.setRoll(event.getRoll() + (Mth.sin(t * 1.9f) + Mth.sin(t * 0.63f + 1)) * 0.10f * run + Mth.sin(t * 1.4f) * hit * 2.4f);
         event.setPitch(event.getPitch() + (Mth.sin(t * 2.6f + 2) + Mth.sin(t * 0.91f)) * 0.09f * run + Mth.cos(t * 1.7f) * hit * 2.8f);
         event.setYaw(event.getYaw() + Mth.sin(t * 2.2f + 4) * 0.05f * run + Mth.sin(t * 1.9f + 1) * hit * 1.1f);
+    }
+
+    /** Their head falls back against the wall, their chest goes up and down, and at the first blow they look round at the doors. */
+    private static void relieved(ViewportEvent.ComputeCameraAngles event, net.minecraft.world.entity.player.Player player, float seat, float partial) {
+        float t = relief + partial, back = slump(partial), away = cower(partial), look = Mth.lerp(partial, toDoorOld, toDoor), in = Mth.lerp(partial, toSeatOld, toSeat);
+        event.setYaw(event.getYaw() + in * Mth.wrapDegrees(seat - event.getYaw()));
+        event.setPitch(Mth.lerp(back, event.getPitch(), -24 + 2.2f * Mth.sin(t * 0.21f)));
+        event.setRoll(event.getRoll() + back * (3.5f + 0.8f * Mth.sin(t * 0.105f)) - 2.5f * away);
+        if (door == null) return;
+        Vec3 to = door.middle().subtract(player.getEyePosition(partial));
+        float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90;
+        event.setYaw(event.getYaw() + look * Mth.wrapDegrees(yaw - event.getYaw()));
+        event.setPitch(Mth.lerp(look, event.getPitch(), 3));
     }
 
     /** Before the hotbar is drawn over the world: this is the picture to keep. */
@@ -163,8 +286,10 @@ public final class LiftRide {
     }
 
     static void onScreens(RegisterDimensionTransitionScreenEvent event) {
-        event.registerIncomingEffect(Lift.ANNEX, LiftRide::screen);
-        event.registerOutgoingEffect(Lift.ANNEX, LiftRide::screen);
+        for (int floor = 0; floor < 64; floor++) { // more than there are, so that this need not know how many
+            event.registerIncomingEffect(Lift.floor(floor), LiftRide::screen);
+            event.registerOutgoingEffect(Lift.floor(floor), LiftRide::screen);
+        }
     }
 
     /** Any other way in or out, such as dying down there, has the ordinary one. */

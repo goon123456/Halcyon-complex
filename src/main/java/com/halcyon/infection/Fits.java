@@ -37,6 +37,7 @@ public final class Fits {
 
         public final int length;
         /** How ill they have to be. */
+        /** How ill somebody has to be. The first is Infection.HOLD. */
         public final float from;
 
         Fit(int length, float from) {
@@ -124,13 +125,18 @@ public final class Fits {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Fit now = fit(player);
         if (!player.isAlive()) return;
+        if (com.halcyon.lift.Escape.watching(player)) {
+            if (!com.halcyon.lift.Escape.coughs(player)) stop(player);
+            else if (now != Fit.NONE) act(player, now, (int) time(player, 0));
+            return;
+        }
         if (now != Fit.NONE) {
             if (now.heavy() && player.isPassenger()) player.setData(ModAttachments.FIT, 0L); // something has them now
             else act(player, now, (int) time(player, 0));
             return;
         }
         float level = Infection.get(player);
-        if (level <= 0 || Infection.immune(player)) {
+        if (level <= 0 || Infection.immune(player) || com.halcyon.hunt.Down.is(player)) {
             COURSES.remove(player);
             return;
         }

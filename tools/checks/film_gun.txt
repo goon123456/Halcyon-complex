@@ -1,0 +1,64 @@
+# A film of the gun: turning, walking into a wall and back, a creature, the sights.
+wait 40
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule announceAdvancements false
+gamerule doDaylightCycle false
+weather clear
+gamemode creative
+time set 6000
+tp @s 0.5 200 -8.5 0 0
+wait 40
+fill -12 199 -12 12 199 12 polished_deepslate
+fill -12 200 10 12 204 10 stone_bricks
+fill -12 200 -12 12 204 -12 stone_bricks
+fill -12 200 -12 -12 204 12 stone_bricks
+fill 12 200 -12 12 204 12 stone_bricks
+summon husk 4.5 200 0.5 {NoAI:1b,Health:300f,attributes:[{id:"minecraft:generic.max_health",base:300}],Rotation:[90f,0f]}
+gun tacz:ak47
+tp @s 0.5 200 7.6 0 0
+wait 50
+film gun_weight
+wait 5
+spin 9 0 8
+wait 11
+spin -10 0 14
+wait 18
+spin 9.7 0 7
+wait 12
+key forward on
+wait 14
+key forward off
+wait 14
+key back on
+wait 12
+key back off
+wait 8
+sights on
+wait 10
+spin 7 0 6
+wait 9
+spin -7 0 6
+wait 14
+sights off
+film off
+tp @s 0.5 200 0.5 -90 0
+wait 20
+film gun_creature
+wait 5
+key forward on
+wait 15
+key forward off
+wait 6
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 8
+key back on
+wait 12
+key back off
+wait 6
+film off
+quit

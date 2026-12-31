@@ -1,0 +1,33 @@
+# The bottom of the Core with its boss on the reactor. The console must answer nothing until it is dead, and the log must say 0 things wrong over 6 layouts.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+halcyon annex go reactor 0
+wait 260
+kill @e[type=!player,type=!halcyon:paunch]
+log
+shot pa_dark
+halcyon annex power
+wait 120
+halcyon annex go reactor 0
+wait 60
+look 0 -10
+wait 30
+shot pa_lit
+log
+click
+wait 20
+shot pa_shut
+kill @e[type=halcyon:paunch]
+wait 180
+shot pa_dead
+log
+halcyon annex go reactor 0
+wait 60
+click
+wait 10
+shot pa_open
+halcyon annex test 6
+wait 40
+quit

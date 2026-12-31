@@ -48,6 +48,7 @@ public class GluttonRenderer extends EntityRenderer<Glutton> {
         GluttonAnimator animator = GluttonAnimator.of(g, mesh);
         animator.update(g, partial);
         float turned = Mth.rotLerp(partial, g.yBodyRotO, g.yBodyRot);
+        mesh.detail(stack.last().pose());
         mesh.skin(animator.pose, HERE, UPRIGHT);
         animator.swell(mesh.skinned());
         stack.pushPose();
@@ -58,9 +59,34 @@ public class GluttonRenderer extends EntityRenderer<Glutton> {
         mesh.draw("body", out, light);
         mesh.draw("eyes", out, LightTexture.pack(Math.max(LightTexture.block(light), g.isAlive() ? 13 : 0), LightTexture.sky(light)));
         Wounds.render(g, partial, light, 3, bare -> mesh.draw("body", bare, light));
+        face(animator, stack.last(), buffers, light);
         tongue(g, animator, partial, turned, stack.last(), buffers.getBuffer(pack ? Gut.PACK : Gut.FLESH), light);
         stack.popPose();
         super.render(g, yaw, partial, stack, buffers, light);
+    }
+
+    private int navel = -1;
+
+    /** The last one it had, in its belly with the others, and coming through. */
+    private void face(GluttonAnimator animator, PoseStack.Pose at, MultiBufferSource buffers, int light) {
+        if (animator.worn == null || animator.kept <= 0.02f) return;
+        float[] rest = mesh.made(), v = mesh.skinned();
+        if (navel < 0) {
+            float best = 9;
+            for (int i = 0; i < rest.length / 8; i++) {
+                float d = Mth.square(rest[i * 8] - 0.06f) + Mth.square(rest[i * 8 + 1] - 0.98f) + (rest[i * 8 + 2] < 0.4f ? 9 : 0);
+                if (d < best) {
+                    best = d;
+                    navel = i;
+                }
+            }
+        }
+        int i = navel * 6; // already where it is in the world, so back out of that
+        Matrix4f back = new Matrix4f(at.pose()).invert();
+        Vector3f p = back.transformPosition(new Vector3f(v[i], v[i + 1], v[i + 2]));
+        float time = animator.time(), out = Mth.lerp(animator.kept, -0.30f, 0.0f) + 0.02f * Mth.sin(time * 0.31f);
+        org.joml.Quaternionf turn = new org.joml.Quaternionf().rotationYXZ(0.10f * Mth.sin(time * 0.17f), -0.10f + 0.12f * Mth.sin(time * 0.23f), 0.25f + 0.10f * Mth.sin(time * 0.11f));
+        EndingRenderer.wear(animator.worn, "head", p.add(new Vector3f(0, -0.26f, out - 0.21f).rotate(turn)), turn, 1.0f, at, buffers, light);
     }
 
     /** As long as it has to be. It is skinned like the inside of its stomach, which is where it begins. */

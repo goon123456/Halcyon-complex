@@ -18,6 +18,7 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -55,13 +56,18 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * It lives in the ducts and finds its way through them by itself, up shafts and out of open ends. One alone keeps away from
  * people on their feet and watches from the opening. Someone on their belly in there with it is another matter, and so are three of them.
+ * Its bite only hurts, and what it leaves behind under the skin is what makes people ill.
  * It bites, then it takes hold, and if nobody tears it off it goes in under the skin: see hunt/Burrow.java.
  */
 public class VentRat extends Monster {
     public enum State { ROAM, HUNT, BITE, FLEE, LATCH, DIG }
 
     public static final byte EVENT_FLINCH = 74;
-    private static final int BITE_TICKS = 14, BITE_LANDS = 5, DIG_TICKS = 26, MOST = 5;
+    private static final int BITE_TICKS = 14, BITE_LANDS = 5, DIG_TICKS = 26;
+    /** How many there are at most around somebody, how far around, and how long until the next one comes, at least and at most. */
+    private static final int MOST = 2, AROUND = 64, SOONEST = 3600, LATEST = 7200;
+    /** When the next one may come to somebody, in game time. */
+    private static final Map<Player, Long> NEXT = new WeakHashMap<>();
     private static final float GRIP = 16;
     /** From how far along the ducts it knows about someone. */
     private static final double SENSE = 22;
@@ -78,7 +84,7 @@ public class VentRat extends Monster {
 
     private final ArrayDeque<Vec3> way = new ArrayDeque<>();
     @Nullable private Mouth home;
-    private int stateTicks, biteCooldown, backOff, scared, rest, replan, look, holdFor, bites;
+    private int stateTicks, biteCooldown, backOff, scared, rest, replan, look, holdFor, bites, squeakAt;
     private float grip;
 
     /** Animation state, only used on the client. */
@@ -91,7 +97,7 @@ public class VentRat extends Monster {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 10).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 2)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 13).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 2)
                 .add(Attributes.FOLLOW_RANGE, 32).add(Attributes.STEP_HEIGHT, 0.6).add(Attributes.SAFE_FALL_DISTANCE, 12);
     }
 
@@ -139,7 +145,7 @@ public class VentRat extends Monster {
     }
 
     private boolean prey(@Nullable LivingEntity e) {
-        return e instanceof Player p && p.isAlive() && !Infection.immune(p) && Infection.get(p) < Infection.KIN && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
+        return e instanceof Player p && p.isAlive() && !Infection.spared(p) && Infection.get(p) < Infection.KIN && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Nullable
@@ -185,11 +191,16 @@ public class VentRat extends Monster {
         return BlockPos.containing(getX(), getY() + 0.12, getZ());
     }
 
+    /** Under water, where it would only drown. */
+    private static boolean flooded(LevelReader level, BlockPos at) {
+        return !level.getFluidState(at).isEmpty();
+    }
+
     private static boolean leads(LevelReader level, BlockPos from, Direction side) {
         return Duct.open(level.getBlockState(from), side) && Duct.open(level.getBlockState(from.relative(side)), side.getOpposite());
     }
 
-    /** Every duct that can be reached from this one, nearest first, and the one before it on the way there. */
+    /** Every dry duct that can be reached from this one, nearest first, and the one before it on the way there. */
     private static Map<BlockPos, BlockPos> network(LevelReader level, BlockPos from, int most) {
         Map<BlockPos, BlockPos> before = new LinkedHashMap<>();
         ArrayDeque<BlockPos> next = new ArrayDeque<>();
@@ -199,7 +210,7 @@ public class VentRat extends Monster {
             BlockPos at = next.poll();
             for (Direction d : Direction.values()) {
                 BlockPos to = at.relative(d);
-                if (before.containsKey(to) || !leads(level, at, d)) continue;
+                if (before.containsKey(to) || !leads(level, at, d) || flooded(level, to)) continue;
                 before.put(to, at);
                 next.add(to);
             }
@@ -220,7 +231,7 @@ public class VentRat extends Monster {
         BlockState state = level().getBlockState(cell);
         List<Mouth> all = new ArrayList<>();
         for (Direction d : Direction.values())
-            if ((Duct.open(state, d) || d == Direction.DOWN && Duct.hole(state)) && !Crawl.duct(level(), cell.relative(d)) && fits(floorOf(cell.relative(d)))) all.add(new Mouth(cell, d));
+            if ((Duct.open(state, d) || d == Direction.DOWN && Duct.hole(state)) && !Crawl.duct(level(), cell.relative(d)) && !flooded(level(), cell.relative(d)) && fits(floorOf(cell.relative(d)))) all.add(new Mouth(cell, d));
         return all;
     }
 
@@ -266,7 +277,7 @@ public class VentRat extends Monster {
         entityData.set(CLIMB, steep ? to.y > 0 ? 1 : -1 : 0);
         if (steep) turn(wall(), 60, to.y > 0);
         else if (to.horizontalDistanceSqr() > 0.001) turn(to, 45, true);
-        if (tickCount % 5 == 0) playSound(ModSounds.RAT_PATTER.get(), inDuct() ? 0.55f : 0.25f, 0.85f + random.nextFloat() * 0.35f);
+        if (tickCount % (state() == State.HUNT ? 10 : 24) == 0) playSound(ModSounds.RAT_PATTER.get(), state() == State.HUNT ? 0.22f : 0.08f, 0.85f + random.nextFloat() * 0.35f);
         return true;
     }
 
@@ -393,7 +404,7 @@ public class VentRat extends Monster {
             BlockPos at = Crawl.cell(p);
             if (Crawl.inside(p) && net.containsKey(at)) {
                 follow(net, at);
-                if (random.nextInt(5) == 0) playSound(ModSounds.RAT_SQUEAK.get(), 0.7f, 0.9f + random.nextFloat() * 0.3f);
+                squeak(0.3f, 0.9f + random.nextFloat() * 0.3f);
                 return;
             }
         }
@@ -412,7 +423,7 @@ public class VentRat extends Monster {
                 if (!hunt && d < 4.5) { // seen. Back into the dark
                     backOff = 60;
                     replan = 0;
-                    playSound(ModSounds.RAT_SQUEAK.get(), 0.8f, 1.15f);
+                    squeak(0.3f, 1.15f);
                     return;
                 }
                 if (!here.equals(out.duct)) follow(net, out.duct);
@@ -425,7 +436,6 @@ public class VentRat extends Monster {
             }
         }
         replan = 20 + random.nextInt(90);
-        if (random.nextInt(3) == 0) playSound(ModSounds.RAT_SQUEAK.get(), 0.5f, 0.9f + random.nextFloat() * 0.3f);
         List<BlockPos> all = new ArrayList<>(net.keySet());
         follow(net, all.get(random.nextInt(Math.min(all.size(), 40))));
     }
@@ -504,11 +514,9 @@ public class VentRat extends Monster {
         setDeltaMovement(isNoGravity() ? Vec3.ZERO : getDeltaMovement().multiply(0.4, 1, 0.4));
         if (p != null && climbing() == 0) turn(p.position().subtract(position()), 40, true);
         if (stateTicks == BITE_LANDS && p != null && reaches(p, 0.6)) {
-            float before = Infection.vigour(p);
             if (p.hurt(damageSources().mobAttack(this), (float) getAttributeValue(Attributes.ATTACK_DAMAGE))) {
-                playSound(ModSounds.RAT_BITE.get(), 0.9f, 0.9f + random.nextFloat() * 0.2f);
+                playSound(ModSounds.RAT_BITE.get(), 0.5f, 0.9f + random.nextFloat() * 0.2f);
                 if (p instanceof ServerPlayer player) {
-                    Infection.bite(player, 0.015f, before);
                     PacketDistributor.sendToPlayer(player, new GorePayload(0.12f));
                     if (++bites >= 2 && Prompts.free(p) && !Burrow.has(p) && level().getEntitiesOfClass(VentRat.class, p.getBoundingBox().inflate(3), r -> r.host() == p).isEmpty()) {
                         latch(p);
@@ -528,15 +536,15 @@ public class VentRat extends Monster {
 
     private void latch(Player p) {
         grip = GRIP;
-        holdFor = Prompts.window(p, 62);
+        holdFor = Prompts.unhurried(p, 62);
         way.clear();
         enter(State.LATCH);
         entityData.set(HOST, p.getId());
         entityData.set(CLIMB, 0);
         noPhysics = true;
         setNoGravity(true);
-        playSound(ModSounds.RAT_SQUEAK.get(), 1f, 0.8f);
-        Prompts.mash(p, this, Prompts.Action.JUMP, "rat", () -> 1 - grip / GRIP, () -> grip -= 2);
+        playSound(ModSounds.RAT_SQUEAK.get(), 0.5f, 0.8f);
+        Prompts.mashFrozen(p, this, Prompts.Action.JUMP, "rat", () -> 1 - grip / GRIP, () -> grip -= 2);
     }
 
     /** Where on them it hangs: on the chest, in front of the face. */
@@ -565,21 +573,21 @@ public class VentRat extends Monster {
         if (p == null) return;
         if (grip <= 0) {
             Prompts.cancel(this);
-            playSound(ModSounds.RAT_HURT.get(), 1f, 1f);
+            playSound(ModSounds.RAT_HURT.get(), 0.5f, 1f);
             thrown(p.getViewVector(1));
             hurt(damageSources().playerAttack(p), 4);
             return;
         }
         grip = Math.min(GRIP, grip + 0.05f);
         if (stateTicks % 9 == 0) {
-            playSound(ModSounds.RAT_GNAW.get(), 0.9f, 1f + random.nextFloat() * 0.2f);
+            if (stateTicks % 18 == 0) playSound(ModSounds.RAT_GNAW.get(), 0.45f, 1f + random.nextFloat() * 0.2f);
             Blood.hit(p, position().add(0, 0.1, 0), new Vec3(random.nextGaussian() * 0.2, -0.4, random.nextGaussian() * 0.2), 2, Blood.Style.CUT);
             if (p instanceof ServerPlayer player) PacketDistributor.sendToPlayer(player, new GorePayload(0.05f));
         }
         if (stateTicks < holdFor) return;
         Prompts.miss(this);
         enter(State.DIG);
-        playSound(ModSounds.RAT_ENTER.get(), 1.3f, 1f);
+        playSound(ModSounds.RAT_ENTER.get(), 0.8f, 1f);
     }
 
     /** Head first, until only the tail is left outside, and then not that either. */
@@ -636,9 +644,18 @@ public class VentRat extends Monster {
 
     // ------------------------------------------------------------------ the rest
 
+    /** Keeps it in the building above ground, if it is in there. */
+    public final com.halcyon.facility.Indoors.Leash leash = new com.halcyon.facility.Indoors.Leash(this);
+
+    @Override
+    public void move(net.minecraft.world.entity.MoverType type, Vec3 by) {
+        super.move(type, level().isClientSide ? by : leash.step(by));
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!level().isClientSide && isAlive()) leash.tick();
         if (level().isClientSide) {
             clientFlinchAge++;
             clientStateAge++;
@@ -656,11 +673,18 @@ public class VentRat extends Monster {
     @Override public AABB getBoundingBoxForCulling() { return getBoundingBox().inflate(0.8); }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return ModSounds.RAT_HURT.get(); }
     @Override protected SoundEvent getDeathSound() { return ModSounds.RAT_DEATH.get(); }
-    @Override protected float getSoundVolume() { return 0.8f; }
+    @Override protected float getSoundVolume() { return 0.4f; }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState block) {
-        playSound(ModSounds.RAT_PATTER.get(), 0.25f, 0.9f + random.nextFloat() * 0.3f);
+        playSound(ModSounds.RAT_PATTER.get(), 0.08f, 0.9f + random.nextFloat() * 0.3f);
+    }
+
+    /** Seldom: once in twenty seconds at most. */
+    private void squeak(float volume, float pitch) {
+        if (tickCount < squeakAt) return;
+        squeakAt = tickCount + 400 + random.nextInt(400);
+        playSound(ModSounds.RAT_SQUEAK.get(), volume, pitch);
     }
 
     // ------------------------------------------------------------------ where they come from
@@ -670,33 +694,48 @@ public class VentRat extends Monster {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 100 != 0 || !Config.VENT_RATS.get() || player.isSpectator()) return;
         ServerLevel level = player.serverLevel();
         if (level.getDifficulty() == Difficulty.PEACEFUL || !level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) return;
-        int room = MOST - level.getEntitiesOfClass(VentRat.class, player.getBoundingBox().inflate(40)).size();
-        if (room <= 0) return;
+        List<VentRat> about = level.getEntitiesOfClass(VentRat.class, player.getBoundingBox().inflate(AROUND), VentRat::isAlive);
+        if (about.size() >= MOST) {
+            if (!player.isCreative()) thin(level, about);
+            return;
+        }
+        long now = level.getGameTime();
+        Long next = NEXT.get(player);
+        if (next != null && now < next && next - now <= LATEST) return;
         RandomSource random = player.getRandom();
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int i = 0; i < 1500; i++) {
             at.set(player.getBlockX() + random.nextInt(49) - 24, player.getBlockY() + random.nextInt(17) - 8, player.getBlockZ() + random.nextInt(49) - 24);
             if (!level.isLoaded(at) || !Crawl.duct(level, at)) continue;
-            spawn(level, player, at.immutable(), random, room);
+            if (spawn(level, player, at.immutable(), random)) // whoever is with them does not bring another
+                for (ServerPlayer p : level.players()) if (p.distanceToSqr(player) < AROUND * AROUND) NEXT.put(p, now + SOONEST + random.nextInt(LATEST - SOONEST));
             return;
         }
     }
 
-    private static void spawn(ServerLevel level, ServerPlayer player, BlockPos found, RandomSource random, int room) {
+    /** There are more than there should be, such as when two people meet: those that nobody sees go. */
+    private static void thin(ServerLevel level, List<VentRat> about) {
+        int over = about.size() - MOST;
+        for (VentRat rat : about) {
+            if (over <= 0) return;
+            if (rat.state() != State.ROAM || rat.isPersistenceRequired() || rat.hasCustomName() || level.players().stream().anyMatch(p -> p.distanceToSqr(rat) < 9 * 9 || p.hasLineOfSight(rat))) continue;
+            rat.discard();
+            over--;
+        }
+    }
+
+    private static boolean spawn(ServerLevel level, ServerPlayer player, BlockPos found, RandomSource random) {
+        if (flooded(level, found)) return false;
         List<BlockPos> all = new ArrayList<>(network(level, found, 200).keySet());
-        if (all.size() < 8) return; // too short to live in
+        if (all.size() < 8) return false; // too short to live in
         all.removeIf(c -> {
             double d = c.getCenter().distanceTo(player.position());
-            return d < 9 || d > 40 || Duct.hole(level.getBlockState(c));
+            return d < 9 || d > 40 || Duct.hole(level.getBlockState(c)) || com.halcyon.facility.Indoors.outside(level, c.getCenter()); // none above ground but in the building
         });
-        if (all.isEmpty()) return;
-        for (int n = Math.min(room, 1 + random.nextInt(3)); n > 0; n--) {
-            VentRat rat = ModEntities.VENT_RAT.get().create(level);
-            BlockPos c = all.get(random.nextInt(all.size()));
-            if (rat == null) return;
-            Vec3 to = floorOf(c);
-            rat.moveTo(to.x, to.y, to.z, random.nextFloat() * 360, 0);
-            if (!player.hasLineOfSight(rat)) level.addFreshEntity(rat);
-        }
+        VentRat rat = all.isEmpty() ? null : ModEntities.VENT_RAT.get().create(level);
+        if (rat == null) return false;
+        Vec3 to = floorOf(all.get(random.nextInt(all.size())));
+        rat.moveTo(to.x, to.y, to.z, random.nextFloat() * 360, 0);
+        return !player.hasLineOfSight(rat) && level.addFreshEntity(rat);
     }
 }

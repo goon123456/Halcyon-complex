@@ -1,0 +1,50 @@
+# Two of the small ruins on a slab of grass, as if the facility lay to the south
+wait 60
+gamerule doMobSpawning false
+time set 6000
+weather clear
+gamemode spectator @s
+effect give @s night_vision 1000 0 true
+hud off
+tp @s 8.5 200.0 -20.5 0 0
+wait 20
+fill -24 200 -30 40 206 40 air
+fill -16 193 -18 30 198 18 dirt
+fill -24 199 -30 40 199 40 stone
+fill -24 199 -30 40 199 40 grass_block
+wait 5
+halcyon ruin truck
+tp @s 22.5 210.0 -17.5 41 28
+wait 70
+shot r_truck_high
+tp @s 14.5 203.0 8.5 153 13
+wait 30
+shot r_truck_back
+tp @s 3.5 203.0 -8.5 -68 21
+wait 30
+shot r_truck_cab
+tp @s 8.5 212.0 -3.5 -0 31
+wait 30
+shot r_truck_track
+tp @s 8.5 200.0 -20.5 0 0
+wait 20
+fill -24 200 -30 40 206 40 air
+fill -16 193 -18 30 198 18 dirt
+fill -24 199 -30 40 199 40 stone
+fill -24 199 -30 40 199 40 grass_block
+wait 5
+halcyon ruin roadblock
+tp @s 23.5 211.0 -17.5 47 29
+wait 70
+shot r_roadblock_high
+tp @s 7.5 201.0 -16.5 -0 5
+wait 30
+shot r_roadblock_front
+tp @s 8.5 201.5 5.5 -135 13
+wait 30
+shot r_roadblock_booth
+tp @s 8.5 212.0 -3.5 -0 31
+wait 30
+shot r_roadblock_track
+wait 10
+quit

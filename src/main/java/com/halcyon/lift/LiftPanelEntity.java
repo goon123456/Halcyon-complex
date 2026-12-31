@@ -33,7 +33,7 @@ public class LiftPanelEntity extends BlockEntity {
     }
 
     public String text() {
-        return id < 0 ? "" : (way < 0 ? "▼" : way > 0 ? "▲" : "") + (depth == 0 ? "0" : "-" + depth);
+        return id < 0 || depth < 0 ? "" : (way < 0 ? "▼" : way > 0 ? "▲" : "") + depth;
     }
 
     void wire(int id) {

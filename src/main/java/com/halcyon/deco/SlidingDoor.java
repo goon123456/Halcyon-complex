@@ -123,7 +123,7 @@ public class SlidingDoor extends Big implements EntityBlock {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (kind == Kind.BLAST && state.getValue(OPEN) && context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext c && c.getEntity() instanceof net.minecraft.world.entity.Mob mob
-                && net.minecraft.world.entity.EntityType.getKey(mob.getType()).getNamespace().equals(com.halcyon.Halcyon.MODID)) {
+                && net.minecraft.world.entity.EntityType.getKey(mob.getType()).getNamespace().equals(com.halcyon.Halcyon.MODID) && !(mob instanceof com.halcyon.entity.Outgrowth && !com.halcyon.lift.Lift.below(mob.level()))) { // that one came up in it
             SlidingDoorEntity door = entity(level, state, pos);
             if (door != null && door.lift()) return shut.get(state.getValue(FACING))[state.getValue(cell())];
         }
@@ -163,7 +163,6 @@ public class SlidingDoor extends Big implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            player.displayClientMessage(Component.translatable("halcyon.door.locked"), true);
             level.playSound(null, pos, ModSounds.TERMINAL_NO.get(), SoundSource.BLOCKS, 0.4f, 0.8f);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

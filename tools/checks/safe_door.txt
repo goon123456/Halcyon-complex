@@ -1,0 +1,62 @@
+# The door of a safe room while something is near. In the log, in this order: it opens; "bolted for halcyon:inkhound", "slammed"; "does not open" from the
+# inside and from the outside, the red lamp lit; "free again" once it is gone, and it opens. A rat and a sleeper leave it alone. One in the room
+# with them frees it. One that is shot at from far off bolts it.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+effect give @s minecraft:night_vision 900 0 true
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+halcyon annex go safe_room 0
+wait 100
+kill @e[type=!player,type=!halcyon:quartermaster]
+where in
+# turned round, at the door
+turn 180 10
+wait 10
+log quiet: it opens
+click
+wait 10
+shot sd_00_open
+log a rat outside: nothing
+execute at @s rotated ~ 0 run summon halcyon:vent_rat ^ ^ ^5
+wait 40
+kill @e[type=halcyon:vent_rat]
+log a hound outside
+execute at @s rotated ~ 0 run summon halcyon:inkhound ^ ^ ^7
+wait 8
+effect give @e[type=halcyon:inkhound] slowness 1000 200 true
+wait 42
+shot sd_01_slammed
+click
+wait 12
+shot sd_02_inside
+log outside
+execute at @s rotated ~ 0 run tp @s ^ ^ ^5
+wait 5
+turn 180 5
+wait 10
+click
+wait 14
+shot sd_03_outside
+log gone
+kill @e[type=halcyon:inkhound]
+wait 90
+click
+wait 10
+shot sd_04_free
+log one in the room
+execute at @s rotated ~ 0 run summon halcyon:inkhound ^ ^ ^7
+wait 8
+effect give @e[type=halcyon:inkhound] slowness 1000 200 true
+wait 40
+shot sd_05_in_the_room
+quit

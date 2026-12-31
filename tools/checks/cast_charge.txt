@@ -1,0 +1,49 @@
+# The Cast far from somebody: it runs at them in a straight line, and into the wall behind them.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+kill @e[type=!player]
+attribute @s minecraft:generic.max_health base set 400
+attribute @s minecraft:generic.knockback_resistance base set 1
+effect give @s instant_health 1 12
+effect give @s resistance 1000 3 true
+play off
+hud off
+wait 40
+# a Guise that came with the land would spoil it
+kill @e[type=!player]
+wait 2
+summon halcyon:cast ~ ~ ~4 {Rotation:[180f,0f],Pose:"CHASE"}
+play right
+track 10
+until STRIKE 900
+execute at @e[type=halcyon:cast] run tp @s ~ ~ ~9.5 180 5
+until CHARGE 900
+watch 14
+shot cc_starts
+watch 14
+shot cc_runs
+watch 30
+shot cc_wall
+log
+# a tank in the floor, as in the furnace hall: in it goes, it cracks, and it gets out again by itself
+fill ~-8 198 ~-12 ~-3 198 ~-9 deepslate_tiles
+fill ~-7 199 ~-11 ~-4 199 ~-10 water
+tp @e[type=halcyon:cast] ~-5 199 ~-10
+wait 30
+log
+wait 160
+log
+quit

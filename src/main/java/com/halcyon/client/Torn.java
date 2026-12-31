@@ -69,6 +69,8 @@ public final class Torn {
     private int tear = 34, missing;
     private boolean apart;
     @Nullable private Butcher by;
+    /** What they had on. */
+    @Nullable private Armor armor;
     private Vec3 look = new Vec3(0, 0, 1), lookOld = look, eyes = Vec3.ZERO;
     private float roll, rollOld;
 
@@ -119,6 +121,7 @@ public final class Torn {
 
     private void begin(Butcher b) {
         by = b;
+        armor = Minecraft.getInstance().level.getPlayerByUUID(b.victim()) instanceof Player p && p.isAlive() ? Armor.of(p) : null;
         tear = b.tearing().tear;
         now[0] = now[1] = null;
         apart = false;
@@ -231,6 +234,11 @@ public final class Torn {
     // ------------------------------------------------------------------ drawing
 
     private record Doll(ModelPart head, ModelPart chest, ModelPart armR, ModelPart armL, ModelPart hips, ModelPart legR, ModelPart legL) {
+        /** The same in Hide.PARTS. */
+        String name(ModelPart part) {
+            return part == head ? "head" : part == armR ? "arm_r" : part == armL ? "arm_l" : part == legR ? "leg_r" : part == legL ? "leg_l" : "torso";
+        }
+
         /** The game's player model, with its body cut in two and everything measured from the cut. layer: 0 skin, 1 clothes, 2 blood. */
         static Doll make(boolean slim, int layer) {
             MeshDefinition mesh = new MeshDefinition();
@@ -250,6 +258,19 @@ public final class Torn {
         }
     }
 
+    /** What came out of the middle of them is on what they had on as well. */
+    private static final Hide.Look SOAKED_THROUGH = new Hide.Look() {
+        @Override
+        public int color(float x, float y, float z) {
+            return 0;
+        }
+
+        @Override
+        public int mark(float x, float y, float z) {
+            return Math.abs(x) > 0.2355f && y > -0.24f || y > 0.4687f ? 0 : (int) (255 * Mth.clamp(1.15f - Math.abs(y) * 2.6f + 0.2f * Mth.sin(x * 37 + z * 29), 0, 1));
+        }
+    };
+
     private static final Doll[][] DOLLS = new Doll[2][3];
 
     /** Draws whichever halves this entity has hold of. */
@@ -261,6 +282,7 @@ public final class Torn {
         PlayerSkin skin = info != null ? info.getSkin() : DefaultPlayerSkin.get(who);
         int slim = skin.model() == PlayerSkin.Model.SLIM ? 1 : 0;
         if (gorePose == null) gorePose = new HoundPose(gore);
+        Armor armor = t.armor != null ? t.armor : holder instanceof Remains r ? Armor.dead(r, r.owner(), r.worn()) : Armor.NONE;
         for (int half = 0; half < 2; half++) {
             if (t.holder[half] != holder) continue;
             Frame f = t.frame(half, partial);
@@ -276,7 +298,14 @@ public final class Torn {
                 VertexConsumer out = buffers.getBuffer(layer == 2 ? RenderType.entityTranslucent(SOAKED) : RenderType.entityCutoutNoCull(skin.texture()));
                 boolean own = view() == t;
                 for (ModelPart part : half == 0 ? List.of(d.head, d.chest, d.armR, d.armL) : List.of(d.hips, d.legR, d.legL))
-                    if (!own || part != d.head) part.render(stack, out, light, OverlayTexture.NO_OVERLAY);
+                    if (!(own && part == d.head || part == d.head && armor.enclosed || layer == 1 && armor.bare.contains(d.name(part)))) part.render(stack, out, light, OverlayTexture.NO_OVERLAY);
+                if (layer == 0) for (ModelPart part : half == 0 ? List.of(d.head, d.chest, d.armR, d.armL) : List.of(d.hips, d.legR, d.legL)) {
+                    if (own && part == d.head) continue;
+                    stack.pushPose();
+                    part.translateAndRotate(stack);
+                    armor.limb(d.name(part), part == d.chest ? 1 : part == d.hips ? -1 : 0, stack.last(), t.apart ? SOAKED_THROUGH : null, buffers, light);
+                    stack.popPose();
+                }
             }
             stack.popPose();
             if (!t.apart) continue;

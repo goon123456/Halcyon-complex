@@ -1,0 +1,120 @@
+# Every other floor whose task is a machine: gets there, gives it power where it needs it, and works each with the real key. For each there has to be a "solved" and a "done" line in the log. The numbers are for the layout of the test world, where the laboratories have two tanks.
+wait 20
+difficulty peaceful
+wait 40
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode survival @s
+effect give @s minecraft:night_vision 900 0 true
+effect give @s minecraft:resistance 900 0 true
+halcyon annex go task 13
+wait 200
+halcyon annex power
+wait 60
+halcyon annex go task 11
+wait 100
+click
+wait 14
+halcyon annex go task 13
+wait 100
+shot t_laboratories_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_laboratories_b
+halcyon annex go task 15
+wait 200
+halcyon annex power
+wait 60
+shot t_containment0_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_containment0_b
+halcyon annex go task 16
+wait 100
+shot t_containment1_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_containment1_b
+halcyon annex go pump 2
+wait 200
+solve 4
+wait 40
+solve 0
+shot t_pumpstation_dead
+halcyon annex power
+wait 60
+solve 4
+wait 40
+solve 0
+shot t_pumpstation_wrong
+halcyon annex go pump 0
+wait 100
+shot t_pumpstation0_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_pumpstation0_b
+halcyon annex go pump 1
+wait 100
+shot t_pumpstation1_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_pumpstation1_b
+halcyon annex go pump 2
+wait 100
+shot t_pumpstation2_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_pumpstation2_b
+halcyon annex go task 31
+wait 200
+shot t_turbinehall0_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_turbinehall0_b
+halcyon annex go task 32
+wait 100
+shot t_turbinehall1_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_turbinehall1_b
+halcyon annex go task 33
+wait 100
+shot t_turbinehall2_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_turbinehall2_b
+halcyon annex go task 36
+wait 200
+shot t_coolantplant0_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_coolantplant0_b
+halcyon annex go task 37
+wait 100
+shot t_coolantplant1_a
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+shot t_coolantplant1_b
+quit

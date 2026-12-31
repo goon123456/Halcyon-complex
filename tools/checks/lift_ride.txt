@@ -50,11 +50,11 @@ look 180 4
 wait 10
 shot lift_15_below
 # out, and up again with something on the roof
-tp @s 8.5 208 0.5 0 6
+tp @s 8.5 100 0.5 0 6
 wait 20
 shot lift_16_from_below
 halcyon lift roof
-tp @s 8.5 208 8.5 -140 2
+tp @s 8.5 100 8.5 -140 2
 wait 10
 click
 wait 262
@@ -69,7 +69,7 @@ wait 200
 where up
 shot lift_20_up
 # step out, go down another way, and call it from below
-execute in halcyon:annex run tp @s 8.5 208 2.5 0 6
+execute in halcyon:annex_0 run tp @s 8.5 100 2.5 0 6
 wait 80
 shot lift_22_shut
 look -53 6

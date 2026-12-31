@@ -1,0 +1,64 @@
+# The flooded floor as it is generated: the arrival room stays dry behind its skins and has the lockers, the rest is under water.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+effect give @s minecraft:night_vision 900 0 true
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+item replace entity @s armor.chest with halcyon:diving_suit
+item replace entity @s hotbar.8 with halcyon:air_tank
+gamemode survival @s
+halcyon annex go task 27
+wait 120
+where valve27
+log
+shot w_10_valve_a
+click
+wait 20
+shot w_10_valve_b
+halcyon annex go task 28
+wait 120
+where valve28
+click
+wait 20
+log
+shot w_11_valve_b
+halcyon annex power
+wait 20
+halcyon annex go car 16
+wait 100
+where car
+shot w_12_car_a
+click
+wait 80
+shot w_12_car_b
+log
+halcyon annex go cistern 0
+wait 100
+where c0
+look 0 0
+key forward on
+key sprint on
+wait 40
+where c1
+look 90 0
+wait 40
+where c2
+look 180 0
+wait 40
+where c3
+look 270 0
+wait 40
+where c4
+key forward off
+key sprint off
+log
+quit

@@ -1,0 +1,41 @@
+# He comes past behind the glass, the first time somebody comes into his hall.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+halcyon annex go pipe_hall 0
+wait 240
+kill @e[type=!player,type=!halcyon:long_man]
+halcyon annex power
+halcyon annex go pipe_hall 0
+hud off
+wait 60
+gamemode survival @s
+play off
+sluice 1
+scene 14
+shot smi_014
+scene 24
+shot smi_024
+scene 34
+shot smi_034
+scene 42
+shot smi_042
+scene 50
+shot smi_050
+scene 58
+shot smi_058
+scene 62
+shot smi_062
+scene 64
+shot smi_064
+scene 70
+shot smi_070
+scene 78
+shot smi_078
+wait 40
+shot smi_after
+gamemode creative @s
+log
+wait 5
+quit

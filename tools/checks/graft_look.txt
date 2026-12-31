@@ -1,0 +1,103 @@
+# What each trophy looks like: in somebody, in a hand, on a floor and in the bag. Then the arm going for something, seen from outside and from inside.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+gamemode survival
+tp @s 8.5 200 8.5 180 8
+key forward on
+wait 6
+key forward off
+wait 5
+view front
+hud off
+halcyon graft long_arm
+view back
+wait 25
+shot gl_long_arm
+view front
+halcyon graft bile_sac
+wait 25
+shot gl_bile_sac
+halcyon graft frost_lungs
+wait 25
+shot gl_frost_lungs
+halcyon graft living_iron
+wait 25
+shot gl_living_iron
+halcyon graft brood_pouch
+wait 25
+shot gl_brood_pouch
+halcyon graft sewing_hands
+wait 25
+shot gl_sewing_hands
+halcyon graft sewn_patient
+wait 25
+shot gl_sewn_patient
+halcyon graft shed_skin
+wait 25
+shot gl_shed_skin
+halcyon graft hound_head
+wait 25
+shot gl_hound_head
+halcyon graft none
+view first
+item replace entity @s hotbar.0 with halcyon:long_arm
+item replace entity @s hotbar.1 with halcyon:bile_sac
+item replace entity @s hotbar.2 with halcyon:frost_lungs
+item replace entity @s hotbar.3 with halcyon:living_iron
+item replace entity @s hotbar.4 with halcyon:brood_pouch
+hud on
+slot 0
+wait 15
+shot gl_hand_arm
+slot 1
+wait 15
+shot gl_hand_sac
+clear @s
+summon item 5.9 200.1 5.6 {Item:{id:"halcyon:long_arm",count:1},PickupDelay:32767s}
+summon item 7.2 200.1 5.6 {Item:{id:"halcyon:bile_sac",count:1},PickupDelay:32767s}
+summon item 8.5 200.1 5.6 {Item:{id:"halcyon:frost_lungs",count:1},PickupDelay:32767s}
+summon item 9.8 200.1 5.6 {Item:{id:"halcyon:living_iron",count:1},PickupDelay:32767s}
+summon item 11.1 200.1 5.6 {Item:{id:"halcyon:brood_pouch",count:1},PickupDelay:32767s}
+look 180 22
+wait 25
+shot gl_floor
+kill @e[type=item]
+halcyon graft long_arm
+summon item 8.5 200.2 -1.5 {Item:{id:"minecraft:diamond",count:3}}
+wait 20
+look 180 12
+wait 2
+graft
+wait 5
+shot gl_reach_own
+wait 4
+shot gl_reach_own2
+wait 16
+log
+view front
+summon item 8.5 200.2 -1.5 {Item:{id:"minecraft:diamond",count:3}}
+wait 20
+look 180 12
+wait 2
+graft
+wait 8
+shot gl_reach_back
+wait 20
+quit

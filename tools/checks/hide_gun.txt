@@ -1,0 +1,71 @@
+# With a gun in hand a left click climbs in and fires nothing, just after a shot it fires, and a pickaxe still takes a locker down.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 6.5
+wait 60
+fill -4 199 -6 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.9 0 8
+time set 6000
+gamemode survival
+play off
+difficulty normal
+wait 60
+gun tacz:ak47
+wait 60
+hidden gun
+left on
+wait 1
+left off
+wait 32
+hidden gun_in
+shoot
+wait 5
+hidden gun_shoots_inside
+key sneak on
+wait 2
+key sneak off
+wait 30
+hidden gun_out
+shot hg_out
+tp @s 8.5 200 10.9 0 8
+wait 30
+shoot
+wait 5
+left on
+wait 1
+left off
+wait 30
+hidden gun_just_shot
+wait 30
+left on
+wait 1
+left off
+wait 32
+hidden gun_in_again
+setblock 8 200 13 air
+wait 5
+hidden locker_gone
+item replace entity @s weapon.mainhand with iron_pickaxe
+tp @s 9.5 200 10.9 0 8
+wait 30
+left on
+wait 1
+left off
+wait 5
+hidden pickaxe
+quit

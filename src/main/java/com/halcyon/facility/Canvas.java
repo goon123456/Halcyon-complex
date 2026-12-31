@@ -38,6 +38,9 @@ public final class Canvas {
 
     /** A doorway, 3 wide and 3 high, by the side it is in and how far along that side its middle is. This is where pieces are joined. */
     public record Way(Direction side, int along) {}
+    /** Somewhere that a floor's task may be, see Tasks. */
+    record Mark(String kind, BlockPos at) {}
+    final List<Mark> marks = new ArrayList<>();
 
     public final int w, h, d, deep;
     final RandomSource random;
@@ -102,6 +105,19 @@ public final class Canvas {
 
     int between(int a, int b) {
         return a + random.nextInt(b - a + 1);
+    }
+
+    /** The same room in the materials of another floor. */
+    Canvas reskin(Look from, Look to) {
+        java.util.Map<Block, Block> swap = new java.util.HashMap<>();
+        swap.putIfAbsent(from.wall.get(), to.wall.get());
+        swap.putIfAbsent(from.floor.get(), to.floor.get());
+        swap.putIfAbsent(from.ceiling.get(), to.ceiling.get());
+        swap.putIfAbsent(from.dirtyWall.get(), to.dirtyWall.get());
+        swap.putIfAbsent(from.dirtyFloor.get(), to.dirtyFloor.get());
+        if (from.band != null) swap.putIfAbsent(from.band.get(), (to.band != null ? to.band : to.wall).get());
+        for (int i = 0; i < cells.length; i++) if (cells[i] != null && swap.get(cells[i].getBlock()) instanceof Block other && cells[i] == cells[i].getBlock().defaultBlockState()) cells[i] = other.defaultBlockState();
+        return this;
     }
 
     // ---- walls, floor and ceiling

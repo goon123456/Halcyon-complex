@@ -118,6 +118,11 @@ public final class Senses {
         return pin >= 0 && creature.getId() == pin;
     }
 
+    /** Something has them down, or in its arms. */
+    static boolean held() {
+        return holder() != null;
+    }
+
     private static LivingEntity holder() {
         Minecraft mc = Minecraft.getInstance();
         return pin >= 0 && mc.level != null && mc.level.getEntity(pin) instanceof LivingEntity h && h.isAlive() && (h instanceof Inkhound || h instanceof Seeper || h instanceof Moth || h instanceof Viper || h instanceof Rosemaw) ? h : null;
@@ -139,7 +144,7 @@ public final class Senses {
             return;
         }
         if (mc.isPaused()) return;
-        Gloom.tick(player, mc.level);
+        Gloom.tick(mc.level);
         infectionOld = infectionShown;
         infectionShown += (infection - infectionShown) * 0.03f;
         goreOld = gore;

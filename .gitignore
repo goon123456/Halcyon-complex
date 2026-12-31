@@ -45,4 +45,13 @@ gametest.log
 run-shots/
 art/out/
 __pycache__/
+run-shots-*/
 run-radio/
+run-repair/
+run-down/
+run-scenes/
+run-hide/
+run-trials/
+run-puzzles/
+run-dive/
+run-paunch/

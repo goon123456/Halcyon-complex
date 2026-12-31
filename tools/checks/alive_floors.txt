@@ -1,0 +1,65 @@
+# No two floors have the same flesh. The first three have none.
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+hud off
+halcyon annex go halls 3
+wait 70
+halcyon annex power
+halcyon annex power
+wait 25
+shot af_04
+flesh
+halcyon annex go halls 4
+wait 70
+halcyon annex power
+halcyon annex power
+wait 25
+shot af_05
+flesh
+halcyon annex go halls 7
+wait 70
+halcyon annex power
+halcyon annex power
+wait 25
+shot af_08
+flesh
+halcyon annex go halls 11
+wait 70
+halcyon annex power
+halcyon annex power
+wait 25
+shot af_12
+flesh
+halcyon annex go halls 13
+wait 70
+halcyon annex power
+halcyon annex power
+wait 25
+shot af_14
+flesh
+halcyon annex go halls 18
+wait 70
+halcyon annex power
+halcyon annex power
+wait 25
+shot af_19
+flesh
+halcyon annex go halls 21
+wait 70
+halcyon annex power
+halcyon annex power
+wait 25
+shot af_22
+flesh
+halcyon annex go halls 22
+wait 70
+halcyon annex power
+halcyon annex power
+wait 25
+shot af_23
+flesh
+halcyon annex go safe_room 2
+wait 80
+shot af_safe_room
+quit

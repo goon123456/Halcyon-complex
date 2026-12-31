@@ -44,6 +44,21 @@
     "facing=west,screen=open": {
       "model": "halcyon:block/control_console_open",
       "y": 270
+    },
+    "facing=north,screen=dark": {
+      "model": "halcyon:block/control_console_dark"
+    },
+    "facing=east,screen=dark": {
+      "model": "halcyon:block/control_console_dark",
+      "y": 90
+    },
+    "facing=south,screen=dark": {
+      "model": "halcyon:block/control_console_dark",
+      "y": 180
+    },
+    "facing=west,screen=dark": {
+      "model": "halcyon:block/control_console_dark",
+      "y": 270
     }
   }
 }

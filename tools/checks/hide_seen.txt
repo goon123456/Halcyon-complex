@@ -1,0 +1,59 @@
+# Whatever sees them get in tears the door open. Whatever does not see it loses them.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 6.5
+wait 60
+fill -4 199 -6 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.0 0 8
+time set 6000
+gamemode survival
+play off
+difficulty normal
+wait 60
+effect give @s resistance 1000 4 true
+summon halcyon:inkhound 8.5 200 -1 {Rotation:[0f,0f]}
+wait 12
+hidden chased
+left on
+wait 1
+left off
+wait 40
+hidden seen
+look 180 6
+until TORN 160
+shot he_seen
+wait 20
+hidden seen2
+tp @e[type=halcyon:inkhound] 0.5 200 -4
+kill @e[type=halcyon:inkhound]
+wait 80
+# the Lodger is in this one already
+data merge block 8 200 13 {Lodger:1b}
+effect clear @s
+tp @s 8.5 200 10.0 0 8
+wait 40
+left on
+wait 1
+left off
+wait 60
+hidden company
+shot he_company
+wait 60
+hidden company2
+shot he_taken
+quit

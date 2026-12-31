@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/air_station"
+    },
+    "facing=east": {
+      "model": "halcyon:block/air_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/air_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/air_station",
+      "y": 270
+    }
+  }
+}

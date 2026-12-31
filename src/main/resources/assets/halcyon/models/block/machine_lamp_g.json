@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_lamp_g.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_lamp",
+    "particle": "halcyon:block/machine_lamp"
+  },
+  "render_type": "minecraft:cutout"
+}

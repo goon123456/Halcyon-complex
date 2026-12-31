@@ -1,0 +1,43 @@
+# The reactor goes with one in the car and one in the hallway: the lift leaves by itself at zero, the log says PARTING ARM, the friend is dead after it ("friend hp 0.0"), and the one inside comes up alive. With more than three seconds left the friend would be run in, see ending_run.txt.
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 13000
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+hud off
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+where below
+kill @e[type=!player]
+friend 2 -8
+wait 5
+friend mortal
+gamemode survival @s
+wait 10
+halcyon ending overload 2
+part 40
+wait 1
+shot part_reactor_1
+part 104
+wait 1
+shot part_reactor_2
+part 160
+wait 1
+shot part_reactor_3
+log
+wait 330
+where up
+shot part_reactor_4_up
+wait 200
+where home
+log
+quit

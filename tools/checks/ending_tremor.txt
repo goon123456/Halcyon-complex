@@ -1,0 +1,39 @@
+# What the tremors do to lit rooms: pieces of the ceiling, sparks, lamps that go out, fires, first at the reactor and then by the lift.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 10
+halcyon lift
+wait 10
+halcyon annex go breaker 0
+wait 160
+halcyon annex power
+halcyon annex go breaker 4
+wait 160
+halcyon annex power
+wait 100
+look 90 0
+halcyon ending overload 45
+wait 40
+shot tremor_1
+wait 47
+shot tremor_2
+wait 40
+shot tremor_3
+wait 40
+shot tremor_4
+execute in halcyon:annex run tp @s 8.5 208 -2.5 180 0
+wait 60
+shot tremor_5
+wait 40
+shot tremor_6
+wait 40
+shot tremor_7
+wait 40
+shot tremor_8
+wait 40
+shot tremor_9
+quit

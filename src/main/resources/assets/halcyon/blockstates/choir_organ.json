@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "halcyon:block/choir_organ"
+    },
+    "facing=east": {
+      "model": "halcyon:block/choir_organ",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "halcyon:block/choir_organ",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "halcyon:block/choir_organ",
+      "y": 270
+    }
+  }
+}

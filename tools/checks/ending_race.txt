@@ -1,0 +1,111 @@
+# The klaxons on the way back are KLAXON lines in the log. The whole end of an Annex: overload the reactor by hand, ride out clean, find the shaft choked, go down again to a new and harder layout, and be left behind in it.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+where down
+halcyon annex go reactor 0
+wait 200
+# nothing on the console answers while that lives
+click
+wait 10
+kill @e[type=halcyon:paunch]
+wait 10
+click
+wait 10
+shot race_00_cold
+halcyon annex power
+wait 80
+click
+wait 10
+shot race_00_keys
+halcyon annex power
+wait 10
+click
+wait 8
+shot race_01_sure
+click
+wait 30
+shot race_02_begun
+look 90 4
+wait 60
+shot race_03
+# the reactor was the power: every lamp has to be out by now (log: all dead, power false), also on a floor that nobody was on
+halcyon annex lamps
+halcyon annex go halls 3
+wait 100
+halcyon annex lamps
+shot race_04_hall
+look 90 0
+wait 40
+shot race_05_hall
+wait 60
+shot race_06_hall
+# back to the floor that the car has come to
+halcyon annex go reactor 0
+wait 320
+tp @s 8.5 100 0.5 0 0
+wait 100
+shot race_07_lift
+gamemode survival @s
+tp @s 8.5 100 8.5 -140 2
+wait 20
+shot race_08_car
+click
+wait 330
+where up
+shot race_09_up
+wait 160
+tp @s 0.5 200 0.5 180 10
+wait 30
+shot race_10_out
+wait 95
+shot race_11_free
+wait 80
+shot race_12_free
+wait 120
+tp @s 0.5 200 17.5 -140 2
+wait 30
+click
+wait 8
+shot race_13_choked
+halcyon ending open
+wait 10
+click
+wait 520
+where again
+shot race_14_new
+gamemode creative @s
+execute in halcyon:annex_0 run summon halcyon:inkhound 10.5 100 2057.5 {NoAI:1b}
+wait 20
+log
+halcyon annex go halls 3
+wait 100
+kill @e[type=!player]
+gamemode survival @s
+halcyon ending overload 12
+wait 200
+shot race_15_last
+wait 45
+shot race_16_blast
+wait 30
+shot race_17_white
+wait 40
+where dead
+shot race_18_dead
+respawn
+wait 60
+where awake
+quit

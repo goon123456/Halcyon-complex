@@ -1,0 +1,62 @@
+# Alone, and answering every prompt: they get out, it feels about for them, and is gone. Then the locker is only a locker.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -4 199 -2 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]{Lodger:1b}
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.7 0 5
+time set 6000
+gamemode survival
+play off
+wait 40
+log
+track 20
+play right
+use 5
+until LODGER_HOLD 60
+until LODGER_REEL 700
+log
+wait 12
+shot la_robbed
+until NO_LODGER 200
+log
+play off
+tp @s 8.5 200 10.7 0 5
+wait 25
+use 6
+wait 10
+log
+close
+wait 5
+# and it can be knocked out of there without being opened
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]{Lodger:1b}
+data merge block 7 200 13 {Lodger:1b}
+tp @s 7.5 200 8.7 0 0
+gun tacz:ak47
+wait 10
+fire CHEST 6
+until LODGER_REEL 60
+wait 6
+log
+shot la_flushed
+gun tacz:ak47
+wait 5
+fire CHEST 40
+log
+quit

@@ -1,0 +1,136 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "gui_light": "front",
+  "textures": {
+    "particle": "halcyon:block/bone_saw"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/bone_saw.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/bone_saw",
+        "particle": "halcyon:block/bone_saw"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        90,
+        -45
+      ],
+      "translation": [
+        -1.6,
+        1.6,
+        0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        0.92,
+        0.92,
+        0.92
+      ],
+      "translation": [
+        -1.6,
+        1.6,
+        0
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -24,
+        8,
+        0
+      ],
+      "translation": [
+        0,
+        5.4,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -24,
+        8,
+        0
+      ],
+      "translation": [
+        0,
+        5.4,
+        0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        -10,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        6.6,
+        1.5
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        -10,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        6.6,
+        1.5
+      ],
+      "scale": [
+        0.95,
+        0.95,
+        0.95
+      ]
+    }
+  }
+}

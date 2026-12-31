@@ -1,0 +1,49 @@
+# What the prompts look like: a press, a moment to hit, a struggle. Only the key, somewhere else every time.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-26 197 ~-26 ~26 199 ~26 deepslate_tiles
+tp @s ~ 200 ~ 0 5
+summon marker ~ ~ ~
+wait 40
+time set 18000
+effect give @s resistance 1000 4 true
+summon halcyon:viper ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+kill @e[type=halcyon:viper]
+summon halcyon:inkhound ~ ~ ~9 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+kill @e[type=halcyon:inkhound]
+wait 25
+play off
+summon halcyon:inkhound ~ ~ ~9 {Rotation:[180f,0f]}
+until dodge 400
+wait 5
+shot pl_dodge
+until jaws 60
+wait 4
+shot pl_jaws
+until jaws 200
+wait 14
+shot pl_late
+kill @e[type=halcyon:inkhound]
+wait 30
+effect give @s instant_health 1 5
+summon halcyon:viper ~ ~ ~6 {Rotation:[180f,0f]}
+look 180 0
+until DRAW 200
+look 0 0
+until knock 300
+wait 6
+shot pl_mark1
+wait 7
+shot pl_mark2
+until fangs 200
+wait 10
+shot pl_mash
+quit

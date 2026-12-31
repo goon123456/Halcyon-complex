@@ -1,0 +1,55 @@
+# A trauma kit on the floor in hands that slip, which kills. Then alone, which is an ordinary death.
+wait 60
+gamerule doMobSpawning false
+difficulty peaceful
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+setblock 8 200 8 halcyon:gurney[facing=north,cell=0]
+setblock 8 200 9 halcyon:gurney[facing=north,cell=1]
+setblock 6 200 8 halcyon:steel_table
+setblock 6 201 8 halcyon:surgical_tray
+difficulty normal
+gamemode survival
+tp @s 14.5 200 6.5 0 35
+friend 0 2.2
+friend mortal
+wait 20
+friend down
+wait 30
+item replace entity @s weapon.mainhand with halcyon:trauma_kit 2
+look 0 40
+wait 3
+operate wrong
+use 4
+until HANDS_OPEN 60
+wait 30
+log
+shot fl_floor
+until HANDS_DONE 900
+operate off
+wait 30
+log
+shot fl_dead
+friend off
+wait 20
+log
+damage @s 100 minecraft:generic
+wait 20
+log
+shot fl_alone
+quit

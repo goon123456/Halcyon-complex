@@ -1,0 +1,177 @@
+# The Quartermaster: trading by hand. Too poor, buying, slime, feeding it one piece and then everything, hitting it, dying with points.
+wait 20
+gamemode creative
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 6000
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill 2 199 2 15 199 14 halcyon:annex_floor
+fill 2 200 14 15 203 14 halcyon:annex_tiles
+fill 2 200 2 2 203 14 halcyon:annex_tiles
+fill 15 200 2 15 203 14 halcyon:annex_tiles
+fill 2 204 2 15 204 14 halcyon:annex_ceiling
+setblock 8 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling]
+setblock 12 203 10 halcyon:fluorescent_light[face=ceiling]
+tp @s 8.5 200 10.5 0 5
+kill @e[type=!player]
+tp @s 8.5 200 10.5 0 5
+gamemode survival
+clear @s
+gun tacz:ak47
+wait 10
+halcyon merchant 60
+wait 10
+tp @s 8.5 200 10.6 0 5
+wait 60
+shop
+shot m_open
+aim 0
+wait 12
+shot m_look
+mouse on
+wait 17
+mouse off
+wait 6
+shot m_poor
+shop
+give @s halcyon:gold_tooth 3
+give @s halcyon:jar_of_teeth 1
+give @s halcyon:beating_heart 1
+wait 10
+tp @s 8.5 200 11.7 0 5
+aim mouth
+wait 25
+shot m_mouth
+mouse on
+wait 3
+mouse off
+wait 22
+shot m_eat
+shop
+tp @s 8.5 200 10.9 0 5
+wait 25
+key sneak on
+mouse on
+wait 3
+mouse off
+key sneak off
+wait 30
+shop
+halcyon points 3000
+goopy 0
+wait 10
+aim 0
+wait 8
+mouse on
+wait 10
+shot m_pull
+wait 7
+mouse off
+shot m_fly
+wait 10
+shop
+log
+goopy 1
+aim 1
+wait 8
+mouse on
+wait 17
+mouse off
+aim off
+wait 13
+shot g_1hold
+wait 12
+shot g_2lift
+wait 8
+shot g_3wipe
+wait 5
+shot g_4wipe
+wait 5
+shot g_5wiped
+wait 9
+shot g_6shake
+wait 5
+shot g_7shake
+wait 6
+shot g_8shake
+wait 20
+shot g_9back
+wait 10
+shot g_9done
+wait 5
+aim 2
+wait 6
+mouse on
+wait 17
+mouse off
+aim off
+wait 18
+shot g_small2a
+wait 19
+shot g_small2b
+wait 22
+shot g_small2c
+wait 36
+aim 5
+wait 6
+mouse on
+wait 17
+mouse off
+aim off
+wait 18
+shot g_small5a
+wait 19
+shot g_small5b
+wait 22
+shot g_small5c
+wait 36
+aim 6
+wait 6
+mouse on
+wait 17
+mouse off
+aim off
+wait 18
+shot g_small6a
+wait 19
+shot g_small6b
+wait 22
+shot g_small6c
+wait 36
+aim 7
+wait 6
+mouse on
+wait 17
+mouse off
+aim off
+wait 18
+shot g_small7a
+wait 19
+shot g_small7b
+wait 22
+shot g_small7c
+wait 36
+shop
+hud off
+fire CHEST 6
+wait 14
+shot m_cower
+shop
+wait 210
+kill @s
+wait 30
+respawn
+wait 20
+gamemode creative
+tp @s 8.5 200 10.6 0 5
+wait 40
+shop
+log
+quit

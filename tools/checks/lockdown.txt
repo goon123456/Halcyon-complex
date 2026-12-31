@@ -1,0 +1,65 @@
+# A lockdown in a hallway of the Gardens: the lamps go out, the shutters come down, one is forced, something is let in, and the power console ends it.
+gamemode creative @s
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+give @s halcyon:flashlight
+halcyon annex go halls 1
+wait 200
+halcyon annex power
+wait 100
+shot k_1_before
+halcyon annex lockdown
+wait 30
+shot k_2_dying
+wait 40
+shot k_3_dark
+wait 36
+shot k_4_horn
+halcyon annex lockdown go 0
+wait 12
+shot k_5_coming_down
+wait 50
+shot k_6_down
+flashlight
+wait 20
+shot k_7_flashlight
+gamemode survival @s
+dig
+gamemode creative @s
+wait 10
+key use on
+wait 60
+shot k_8_forcing
+wait 260
+key use off
+wait 30
+shot k_9_forced
+halcyon annex lockdown go 1
+wait 40
+shot k_10_second
+execute at @s run tp @s ^ ^ ^-5
+wait 30
+shot k_10_second_seen
+look 0 0
+wait 180
+track 40
+wait 160
+track 0
+halcyon annex go lock 1
+wait 100
+click
+wait 10
+shot k_11_locked_door
+halcyon annex go breaker 1
+wait 100
+shot k_12_console
+click
+wait 20
+shot k_13_reset
+wait 100
+shot k_14_power_back
+halcyon annex go halls 1
+wait 100
+shot k_15_after
+quit

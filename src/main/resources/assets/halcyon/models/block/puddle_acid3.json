@@ -1,0 +1,37 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "all": "halcyon:block/puddle_acid3",
+    "particle": "halcyon:block/puddle_acid"
+  },
+  "elements": [
+    {
+      "from": [
+        -4,
+        0.61,
+        -4
+      ],
+      "to": [
+        20,
+        0.61,
+        20
+      ],
+      "neoforge_data": {
+        "block_light": 11,
+        "sky_light": 0
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

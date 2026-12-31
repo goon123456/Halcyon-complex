@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NYN",
+    "PGP"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "Y": {
+      "item": "minecraft:yellow_dye"
+    },
+    "P": {
+      "item": "halcyon:annex_plating"
+    },
+    "G": {
+      "item": "halcyon:gas_cylinders"
+    }
+  },
+  "result": {
+    "id": "halcyon:air_station",
+    "count": 1
+  }
+}

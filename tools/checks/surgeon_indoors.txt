@@ -1,0 +1,40 @@
+# The Surgeon in the building above ground: it comes from the loading bay to somebody by the lockers, carries them through the doors to a table in the records, and takes the arm away.
+# "OPERATE" has to come with the player on the table (about a block above the floor), and at the end there is a jar.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule naturalRegeneration false
+gamemode spectator @s
+time set 18000
+kill @e[type=!player]
+halcyon surface
+wait 300
+halcyon surface go records 0
+wait 60
+fill ~-1 ~ ~1 ~1 ~2 ~4 air
+setblock ~ ~ ~2 halcyon:operating_table[facing=north,cell=0]
+setblock ~ ~ ~3 halcyon:operating_table[facing=north,cell=1]
+log
+play off
+halcyon surface go lockers 0
+gamemode survival @s
+wait 20
+effect give @s instant_damage 1 0
+execute positioned ~-7 ~ ~-25 run summon halcyon:surgeon ~ ~ ~
+wait 10
+damage @e[type=halcyon:surgeon,limit=1] 1 minecraft:player_attack by @s
+track 20
+until HOLD 600
+log
+until DRAG 200
+log
+until OPERATE 700
+wait 30
+log
+shot si_table
+until STASH 500
+log
+until ROAM 1000
+log
+quit

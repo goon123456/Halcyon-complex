@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/glass_main"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/glass_main.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/glass_main",
+        "particle": "halcyon:block/glass_main"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "glass": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/glass_main_glass.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/glass_main",
+        "particle": "halcyon:block/glass_main"
+      },
+      "render_type": "minecraft:translucent"
+    }
+  }
+}

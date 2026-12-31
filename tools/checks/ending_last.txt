@@ -1,0 +1,54 @@
+# The two last scenes by themselves, without a word. First the sunrise: quiet, then the one player there is coughs, and it goes black. Then somebody turns where they stand: they look at their arm,
+# and are really dead after it (log: TURNING ... is dead: true), with something standing over them.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 23400
+gamemode survival @s
+look 30 40
+wait 40
+halcyon ending free
+wait 12
+shot free_012
+wait 60
+shot free_072
+wait 38
+shot free_110
+wait 16
+shot free_126
+wait 14
+shot free_140
+wait 20
+shot free_160
+wait 40
+shot free_after
+halcyon ending infected
+wait 12
+shot carrier_012
+wait 18
+shot carrier_030
+wait 20
+shot carrier_050
+wait 30
+shot carrier_080
+wait 30
+shot carrier_110
+wait 20
+shot carrier_130
+wait 16
+shot carrier_146
+wait 24
+shot carrier_170
+wait 80
+shot carrier_250
+wait 50
+shot carrier_300
+wait 120
+shot carrier_420
+log
+respawn
+wait 60
+where awake
+quit

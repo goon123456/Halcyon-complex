@@ -43,6 +43,7 @@ final class DecoRenderers {
             e.registerBlockEntityRenderer(ModBlocks.SLIDING_DOOR.get(), c -> new Doors());
             e.registerBlockEntityRenderer(ModBlocks.STORAGE.get(), c -> new Lids());
             e.registerBlockEntityRenderer(ModBlocks.FAN.get(), c -> new Blades());
+            e.registerBlockEntityRenderer(ModBlocks.NOTES.get(), c -> new Paper.OnWall());
             e.registerBlockEntityRenderer(ModBlocks.LIFT.get(), c -> new Depth(c.getFont()));
         });
     }
@@ -92,11 +93,16 @@ final class DecoRenderers {
                     for (int side = -1; side <= 1; side += 2) leaf(side < 0 ? "lab_door_l" : "lab_door_r", side * gone, state, pose, buffers, light, true);
                 }
                 case BLAST -> { // it lets go with a jolt, then grinds
-                    float s = Mth.clamp((t - 0.10f) / 0.90f, 0, 1), gone = s * s * (3 - 2 * s) * 1.53f;
+                    float s = Mth.clamp((PartingView.ajar(door, t, partial) - 0.10f) / 0.90f, 0, 1), gone = s * s * (3 - 2 * s) * 1.53f;
                     boolean moving = door.moving();
                     float shake = moving ? Mth.sin((door.getLevel().getGameTime() + partial) * 2.9f) * 0.004f : 0;
+                    float bent = LiftRide.bent(door, partial); // something is beating on it from outside
+                    pose.pushPose();
+                    pose.translate(0, 0, -bent);
                     leaf("blast_door_l", -gone + shake, state, pose, buffers, light, false);
+                    pose.translate(0, 0, bent * 0.35f);
                     leaf("blast_door_r", gone + shake, state, pose, buffers, light, false);
+                    pose.popPose();
                     boolean flash = moving && (door.getLevel().getGameTime() / 5 & 1) == 0;
                     draw("blast_door_lamp", state, pose, buffers, Sheets.cutoutBlockSheet(), flash ? LightTexture.FULL_BRIGHT : dim(light));
                 }
@@ -145,8 +151,14 @@ final class DecoRenderers {
                 case FILING_CABINET -> pose.translate(0, 0, -0.55f * t);
             }
             String name = block.kind().name().toLowerCase(java.util.Locale.ROOT) + "_" + block.kind().part;
-            draw(name, state, pose, buffers, Sheets.cutoutBlockSheet(), brightest(storage, at, at.above(), at.relative(facing)));
+            int light = brightest(storage, at, at.above(), at.relative(facing));
+            boolean within = HideView.within(storage);
+            if (within) HideView.door(pose, buffers, light);
+            else draw(name, state, pose, buffers, Sheets.cutoutBlockSheet(), light);
+            float seen = block.kind() == Storage.Kind.LOCKER && !within ? storage.seen(partial) : 0;
+            if (seen > 0) LodgerPeek.door(storage, seen, partial, pose, buffers, light);
             pose.popPose();
+            if (seen > 0) LodgerPeek.rest(storage, seen, partial, pose, buffers, light);
         }
 
         private static void hinge(PoseStack pose, Axis axis, float degrees, float x, float y, float z) {

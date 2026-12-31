@@ -2,10 +2,26 @@
   "values": [
     "halcyon:turned",
     "halcyon:torn",
+    "halcyon:bled_dry",
+    "halcyon:dissected",
     "halcyon:flayed",
     "halcyon:defaced",
     "halcyon:shattered",
+    "halcyon:hollowed",
     "halcyon:bitten",
-    "halcyon:digested"
+    "halcyon:digested",
+    "halcyon:annex_lost",
+    "halcyon:folded",
+    "halcyon:dressed",
+    "halcyon:hatched",
+    "halcyon:piped",
+    "halcyon:sewn",
+    "halcyon:worn",
+    "halcyon:quartered",
+    "halcyon:annex_crushed",
+    "halcyon:bled_out",
+    "halcyon:unhinged",
+    "halcyon:injected",
+    "halcyon:tithed"
   ]
 }

@@ -1,0 +1,70 @@
+# The scope on the Research floor and one of each level, worked with the real key: every one has to be solved.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode survival @s
+effect give @s minecraft:night_vision 900 0 true
+halcyon repair signal 0
+wait 30
+solve 2
+until REPAIRED 400
+solve 0
+wait 40
+halcyon repair signal 1
+wait 30
+solve 2
+until REPAIRED 400
+solve 0
+wait 40
+halcyon repair signal 2
+wait 30
+solve 2
+until REPAIRED 400
+solve 0
+wait 40
+halcyon repair signal 3
+wait 30
+solve 2
+until REPAIRED 400
+solve 0
+wait 40
+halcyon repair signal 0
+wait 30
+solve 2
+until REPAIRED 400
+solve 0
+wait 40
+halcyon repair signal 1
+wait 30
+solve 2
+until REPAIRED 400
+solve 0
+wait 40
+halcyon repair signal 2
+wait 30
+solve 2
+until REPAIRED 400
+solve 0
+wait 40
+halcyon repair signal 3
+wait 30
+solve 2
+until REPAIRED 400
+solve 0
+wait 40
+halcyon annex go task 11
+wait 160
+halcyon annex power
+wait 60
+halcyon annex go task 9
+wait 100
+click
+wait 14
+halcyon annex go task 11
+wait 100
+solve 2
+until REPAIRED 600
+solve 0
+wait 40
+shot s_analyser
+quit

@@ -28,7 +28,7 @@ final class Core {
     }
 
     /** A hollow with a wavering floor, roof and edge. Only the skin of the rock round it is kept. */
-    private static Canvas cave(int size, int high, int deep, double much, RandomSource r, Direction... ends) {
+    static Canvas cave(int size, int high, int deep, double much, RandomSource r, Direction... ends) {
         Canvas c = new Canvas(size, high, size, deep, r);
         double a = r.nextDouble() * 6, b = r.nextDouble() * 6, m = (size - 1) / 2.0;
         boolean[][][] open = new boolean[size][high + deep][size];
@@ -61,12 +61,12 @@ final class Core {
     }
 
     /** The first air above the ground. */
-    private static int ground(Canvas c, int x, int z) {
+    static int ground(Canvas c, int x, int z) {
         for (int y = 1 - c.deep; y < c.h; y++) if (c.free(x, y, z)) return y;
         return c.h;
     }
 
-    private static void glow(Canvas c, int count, int level) {
+    static void glow(Canvas c, int count, int level) {
         for (int i = 0; i < count; i++) {
             int x = c.random.nextInt(c.w), z = c.random.nextInt(c.d), y = ground(c, x, z) + 2 + c.random.nextInt(i % 3 == 0 ? c.h : 4);
             if (c.free(x, y, z)) c.put(x, y, z, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, level));
@@ -98,7 +98,7 @@ final class Core {
         }
         for (int i = 0; i < 26; i++) { // what they brought down here before it grew
             int x = 6 + r.nextInt(73), z = 6 + r.nextInt(73), y = ground(c, x, z);
-            if (Math.hypot(x - m, z - m) < 10 || Math.abs(x - m) < 4 || Math.abs(z - m) < 4) continue;
+            if (Math.hypot(x - m, z - m) < 10 || Math.abs(x - m) < 4 || Math.abs(z - m) < 4 || y > 2) continue; // not on top of a pillar that is there already
             Direction f = Direction.from2DDataValue(r.nextInt(4));
             switch (r.nextInt(6)) {
                 case 0 -> { for (int k = 0; k < 2; k++) if (c.free(x, y + k, z)) c.put(x, y + k, z, Canvas.facing(ModBlocks.SPECIMEN_TANK, f).setValue(Pair.CELL, k).setValue(SpecimenTank.CONTENT, 2)); }

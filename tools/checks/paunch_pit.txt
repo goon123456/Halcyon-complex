@@ -1,0 +1,28 @@
+# The small ones that come down in the pit round the reactor must be out of it again within a few seconds: "up" has to count nearly all of them.
+wait 60
+gamerule doMobSpawning false
+gamemode creative @s
+halcyon annex go reactor 0
+wait 260
+kill @e[type=!player,type=!halcyon:paunch]
+attribute @s minecraft:generic.max_health base set 1024
+effect give @s instant_health 1 12
+effect give @s resistance infinite 4 true
+effect give @s night_vision infinite 0 true
+hud off
+execute at @e[type=halcyon:paunch,limit=1] run tp @s ~11.5 ~ ~ 90 20
+gamemode survival @s
+hunt paunch
+gun tacz:ak47
+fire CHEST 20
+halcyon paunch pit
+wait 50
+shot pit_1
+wait 30
+shot pit_2
+wait 40
+log
+halcyon paunch pit
+wait 120
+log
+quit

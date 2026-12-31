@@ -1,0 +1,54 @@
+# How much of the strongest guns of Elite X Quality Guns and FreeZBe's Origins a boss feels (both packs in run-shots/tacz), against the AK everybody knows.
+# "hp" goes down by at most 0.35 of what each bullet of the ray gun says it does, and "ammo" says how many were fired. The Frost has 20000 health here, so that nothing ends early.
+# BURST is hits all at once: 1000 of them may take 1200 and a little, and a second (20 ticks) later 150 more. One hit never takes more than 0.4 of all the health there is.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+weather clear
+time set 6000
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 210 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+effect give @s resistance 1000 4 true
+gamemode survival @s
+wait 40
+summon halcyon:frost ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f],attributes:[{id:"minecraft:generic.max_health",base:20000.0d}],Health:20000f}
+wait 30
+log
+gun tacz:ak47
+wait 25
+fire CHEST 40
+log
+gun elitex:ray_gun_mk2
+wait 25
+fire CHEST 40
+log
+gun elitex:mustang_and_sally
+wait 25
+fire CHEST 40
+log
+gun fzbe:kord_unlim
+wait 25
+fire CHEST 40
+log
+gun tacz:rpg7
+wait 25
+fire CHEST 40
+log
+gun daffas_arsenal:welrod
+wait 25
+fire CHEST 40
+log
+gun tacz:ak47
+wait 160
+halcyon guns burst 1000 8
+wait 20
+halcyon guns burst 1000 8
+kill @e[type=!player]
+wait 30
+summon halcyon:frost ~ ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+wait 20
+halcyon guns burst 1 100000
+quit

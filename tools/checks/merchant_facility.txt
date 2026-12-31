@@ -1,0 +1,36 @@
+# The Quartermaster in a real safe room.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doImmediateRespawn true
+gamemode creative
+halcyon annex go safe_room 0
+wait 100
+shot a_room
+hud off
+wait 60
+shot a_merchant
+execute at @e[type=halcyon:quartermaster,limit=1,sort=nearest] run tp @s ^ ^ ^2.4 facing entity @e[type=halcyon:quartermaster,limit=1,sort=nearest]
+wait 40
+shot a_near
+shop
+clear @s
+loot give @s loot halcyon:annex/vault_core
+loot give @s loot halcyon:annex/vault_core
+loot give @s loot halcyon:annex/vault_core
+loot give @s loot halcyon:annex/surface
+wait 20
+log
+# leave the dimension long enough for the room to unload, then come back: same stock
+execute in minecraft:overworld run tp @s 0 200 0
+wait 200
+halcyon annex go safe_room 0
+wait 80
+execute at @e[type=halcyon:quartermaster,limit=1,sort=nearest] run tp @s ^ ^ ^2.4 facing entity @e[type=halcyon:quartermaster,limit=1,sort=nearest]
+wait 40
+shop
+# last, because it keeps the server busy
+halcyon annex test 2
+wait 40
+quit

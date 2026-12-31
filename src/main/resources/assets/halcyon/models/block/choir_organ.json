@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/choir_organ.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/choir_organ",
+    "particle": "halcyon:block/choir_organ"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -82,6 +82,7 @@ final class Works {
         c.fill(1, 5, 18, 6, 5, 20, ModBlocks.GRATE);
         c.fill(7, 6, 18, 7, 6, 20, Canvas.AIR);
         for (int x = 1; x < 7; x++) c.bars(x, 6, 18, x, 6, 18);
+        c.prop(ModBlocks.CONTROL_CONSOLE, 18, 0, 3, WEST);
         c.flat(ModBlocks.BODY_BAG, 9, 0, 12, NORTH);
         c.prop(ModBlocks.GUT_PILE, 12, 0, 10, NORTH);
         c.grow(ModBlocks.FLESH_GROWTH, 80, 14, 10, 2.4);
@@ -100,8 +101,8 @@ final class Works {
                 if (d <= 8.5) c.fill(x, -5, z, x, -1, z, Canvas.AIR);
                 if (d <= 8.5) c.put(x, -5, z, d > 4 && r.nextInt(5) > 0 ? Blocks.WATER.defaultBlockState() : ModBlocks.PLATING.get().defaultBlockState());
             } else if (Math.hypot(Math.max(0, Math.abs(x - 14) - 1), Math.max(0, Math.abs(z - 14) - 1)) < 9.5 && Math.abs(x - 14) > 1 && r.nextInt(14) > 0) c.bars(x, 0, z, x, 0, z);
-            if (d < 3.6) for (int y = -5; y < 11; y++) { // the core, cracked and still hot
-                boolean rim = d > 2.5, band = y % 4 == 0 || y == 10 || y == -5;
+            if (d < 3.6) for (int y = -5; y < 0; y++) { // the core, cracked and still hot
+                boolean rim = d > 2.5, band = y % 4 == 0 || y == -1 || y == -5;
                 BlockState hot = r.nextInt(3) == 0 ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.MAGMA_BLOCK.defaultBlockState();
                 c.put(x, y, z, !rim ? hot : band ? ModBlocks.HAZARD_CONCRETE.get().defaultBlockState() : r.nextInt(4) == 0 ? hot : (r.nextInt(3) == 0 ? ModBlocks.RUSTED_PLATING : r.nextInt(5) == 0 ? ModBlocks.DENTED_PLATING : ModBlocks.PLATING).get().defaultBlockState());
             }
@@ -115,7 +116,15 @@ final class Works {
         for (int i = 4; i < 26; i += 4) for (int[] at : new int[][] {{0, i}, {28, i}}) for (int y : new int[] {3, 8}) c.on(r.nextInt(6) == 0 ? ModBlocks.FLICKERING_LIGHT : ModBlocks.FLUORESCENT_LIGHT, at[0], y, at[1], AttachFace.WALL, at[0] == 0 ? EAST : WEST);
         for (int i = 6; i < 26; i += 8) { c.on(ModBlocks.FLUORESCENT_LIGHT, i, 5, 0, AttachFace.WALL, SOUTH); c.on(ModBlocks.FLUORESCENT_LIGHT, i, 5, 28, AttachFace.WALL, NORTH); }
         for (int x : new int[] {10, 18}) for (int z : new int[] {1, 27}) c.on(ModBlocks.ALARM_LIGHT, x, 3, z == 1 ? 0 : 28, AttachFace.WALL, z == 1 ? SOUTH : NORTH);
-        for (int x : new int[] {4, 5, 6}) c.prop(ModBlocks.CONTROL_CONSOLE, x, 0, 26, NORTH);
+        for (int x : new int[] {4, 6}) c.prop(ModBlocks.CONTROL_CONSOLE, x, 0, 26, NORTH);
+        c.tall(ModBlocks.REACTOR_CONSOLE, 5, 0, 26, NORTH);
+        c.marks.add(new Canvas.Mark("paunch", new net.minecraft.core.BlockPos(14, 0, 14))); // what sits where the rest of the reactor was
+        for (int x : new int[] {6, 22}) { // and a way out again for whoever falls in
+            for (int y = -4; y < 0; y++) c.put(x, y, 14, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, x < 14 ? EAST : WEST));
+            c.put(x < 14 ? 4 : 24, 0, 14, Canvas.AIR);
+        }
+        c.marks.add(new Canvas.Mark("reactor", new net.minecraft.core.BlockPos(5, 0, 26)));
+        for (int x = 3; x <= 7; x++) c.put(x, -1, 24, ModBlocks.HAZARD_CONCRETE);
         for (int x : new int[] {21, 22, 23}) c.prop(ModBlocks.WASTE_DRUM, x, 0, 27, NORTH);
         for (int z : new int[] {8, 9, 20}) c.tall(ModBlocks.GAS_CYLINDERS, 27, 0, z, WEST);
         c.grow(ModBlocks.FLESH_GROWTH, 160, 22, 8, 4);
@@ -163,6 +172,8 @@ final class Works {
     /** This floor's safe room. */
     static Canvas shelter(RandomSource r) {
         Canvas c = room(Looks.SAFE, 13, 4, 9, r, SOUTH);
+        for (int i = -1; i <= 1; i++) for (int y = 0; y < 3; y++) c.put(6 + i, y, 9, i == 0 && y < 2 ? ModBlocks.ANNEX_DOOR.get().defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.FACING, NORTH)
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF, y == 0 ? net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER : net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) : ModBlocks.PLATING.get().defaultBlockState());
         for (int x = 1; x < 12; x += 3) if (x != 7) c.flat(ModBlocks.PRISON_BUNK, x, 0, 0, NORTH);
         for (int x : new int[] {6, 7, 8}) c.tall(ModBlocks.LOCKER, x, 0, 0, SOUTH);
         for (int z = 2; z < 7; z++) c.tall(ModBlocks.METAL_SHELF, 12, 0, z, WEST);

@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "card": "halcyon:block/blood_card_4",
+    "particle": "halcyon:block/blood_card_4"
+  },
+  "elements": [
+    {
+      "from": [
+        4.4,
+        2.9,
+        15.8
+      ],
+      "to": [
+        11.6,
+        12.8,
+        15.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#card"
+        },
+        "south": {
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ],
+          "texture": "#card"
+        }
+      }
+    }
+  ]
+}

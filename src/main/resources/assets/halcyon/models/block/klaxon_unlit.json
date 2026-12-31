@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/klaxon"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/klaxon.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/klaxon",
+        "particle": "halcyon:block/klaxon"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "bulb": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/klaxon_off.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/klaxon",
+        "particle": "halcyon:block/klaxon"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

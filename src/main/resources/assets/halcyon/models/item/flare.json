@@ -1,0 +1,132 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "gui_light": "front",
+  "textures": {
+    "particle": "halcyon:block/flare"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/flare.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/flare",
+        "particle": "halcyon:block/flare"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "cap": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/flare_cap.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/flare",
+        "particle": "halcyon:block/flare"
+      },
+      "render_type": "minecraft:cutout"
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.35,
+        1.35,
+        1.35
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "scale": [
+        1.2,
+        1.2,
+        1.2
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        -14,
+        0,
+        10
+      ],
+      "translation": [
+        0.4,
+        6.6,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        -14,
+        0,
+        10
+      ],
+      "translation": [
+        0.4,
+        6.6,
+        0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        50,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        3.5,
+        3
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "halcyon:lit": 1
+      },
+      "model": "halcyon:item/flare_lit"
+    }
+  ]
+}

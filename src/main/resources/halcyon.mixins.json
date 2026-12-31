@@ -2,7 +2,44 @@
   "required": true,
   "package": "com.halcyon.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["PlayerMixin", "LivingEntityMixin", "LevelMixin"],
-  "client": ["LightTextureMixin", "GameRendererMixin", "CameraMixin", "LocalPlayerMixin", "EntityRenderDispatcherMixin", "HumanoidModelMixin", "LeftHandRenderMixin", "MapRadarMixin", "MusicManagerMixin", "ProgramMixin", "PushToTalkMixin", "SodiumShaderMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "mixins": [
+    "PlayerMixin",
+    "LivingEntityMixin",
+    "LevelMixin",
+    "RangedAttributeMixin",
+    "ShotMixin"
+  ],
+  "client": [
+    "LightTextureMixin",
+    "GameRendererMixin",
+    "CameraMixin",
+    "ClientChunkCacheMixin",
+    "ClientLevelMixin",
+    "ClientBlocksMixin",
+    "HiddenWaterMixin",
+    "HiddenWaterCameraMixin",
+    "HiddenWaterParticlesMixin",
+    "HiddenWaterSodiumMixin",
+    "LocalPlayerMixin",
+    "EntityRenderDispatcherMixin",
+    "HumanoidModelMixin",
+    "GunModelMixin",
+    "GunRendererMixin",
+    "ItemInHandRendererMixin",
+    "LeftHandRenderMixin",
+    "FtbMapMixin",
+    "JourneyMapMixin",
+    "MapRadarMixin",
+    "MapWaypointsMixin",
+    "VoxelMapMixin",
+    "XaeroMapMixin",
+    "MusicManagerMixin",
+    "ProgramMixin",
+    "PushToTalkMixin",
+    "SodiumShaderMixin",
+    "LayersAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
