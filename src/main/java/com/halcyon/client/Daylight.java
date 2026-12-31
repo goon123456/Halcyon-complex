@@ -94,6 +94,10 @@ public final class Daylight {
         LocalPlayer player = mc.player;
         if (player == null) return;
         switch (p.step()) {
+            case PRESS -> {
+                left = -1;
+                Pressed.begin();
+            }
             case COUNT -> {
                 if (left < 0) begun = 0;
                 left = p.value();
@@ -107,7 +111,10 @@ public final class Daylight {
                 reaches = p.value();
                 shock = 1.2f;
             }
-            case OVER -> left = -1;
+            case OVER -> {
+                left = -1;
+                Pressed.end();
+            }
             case FREE, CARRIER -> {
                 scene = p.step();
                 age = 0;
