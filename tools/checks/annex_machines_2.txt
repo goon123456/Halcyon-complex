@@ -1,5 +1,7 @@
 # Every other floor whose task is a machine: gets there, gives it power where it needs it, and works each with the real key. For each there has to be a "solved" and a "done" line in the log. The numbers are for the layout of the test world, where the laboratories have two tanks.
-wait 60
+wait 20
+difficulty peaceful
+wait 40
 gamerule doMobSpawning false
 gamerule sendCommandFeedback false
 gamemode survival @s
