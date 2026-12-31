@@ -44,12 +44,17 @@ public class ButcherRenderer<T extends Butcher> extends EntityRenderer<T> {
         stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, b.yBodyRotO, b.yBodyRot)));
         mesh.skin(animator.pose, stack.last().pose(), stack.last().normal());
         stack.popPose();
-        VertexConsumer out = buffers.getBuffer(ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? pack : flesh);
+        VertexConsumer out = buffers.getBuffer(type());
         mesh.draw("body", out, light);
         mesh.draw("eyes", out, LightTexture.pack(Math.max(LightTexture.block(light), b.isAlive() ? 14 : 0), LightTexture.sky(light)));
         Wounds.render(b, partial, light, 3, bare -> mesh.draw("body", bare, light));
         if (b.state() == Butcher.State.KILL && b.tearing() != null) Torn.draw(b.victim(), b, b.getPosition(partial), partial, stack, buffers);
         super.render(b, yaw, partial, stack, buffers, light);
+    }
+
+    /** What the body is drawn with. */
+    protected final RenderType type() {
+        return ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? pack : flesh;
     }
 
     @Override

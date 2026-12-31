@@ -1,0 +1,55 @@
+# A diver in a flooded hall with a Fathom: it lures, hunts with its lamp out, rushes, and swallows whoever does not kick clear.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative @s
+setblock 0 229 0 minecraft:stone
+tp @s 0.5 230 0.5 0 0
+wait 30
+fill -12 198 -6 12 211 30 halcyon:grimy_annex_tiles hollow
+fill -11 199 -5 11 210 29 minecraft:water
+fill -11 210 -5 11 210 29 minecraft:sea_lantern replace water
+fill -11 210 -5 11 210 29 minecraft:water replace sea_lantern
+setblock 0 199 10 minecraft:sea_lantern
+setblock 6 199 20 minecraft:sea_lantern
+setblock -6 199 2 minecraft:sea_lantern
+item replace entity @s armor.chest with halcyon:diving_suit
+item replace entity @s hotbar.0 with halcyon:dive_knife
+item replace entity @s hotbar.8 with halcyon:air_tank
+tp @s 0.5 203 0.5 0 0
+wait 30
+gamemode survival @s
+play off
+summon halcyon:fathom 0.5 203 16.5 {Rotation:[180f,0f],NoAI:1b}
+wait 40
+shot fathom_lure
+data merge entity @e[type=halcyon:fathom,limit=1] {NoAI:0b}
+track 10
+until HUNT 300
+wait 14
+shot fathom_dark
+until WIND 400
+wait 6
+shot fathom_wind
+until JAWS 400
+wait 8
+shot fathom_jaws
+log
+until DIGEST 400
+wait 30
+shot fathom_inside
+log
+until ENDING30 900
+shot fathom_end030
+until ENDING120 300
+shot fathom_end120
+until ENDING196 300
+shot fathom_end196
+wait 60
+log
+quit

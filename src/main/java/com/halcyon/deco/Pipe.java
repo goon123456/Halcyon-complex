@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /** Joins on to the pipes beside it. With one neighbour or none it carries straight on, so that a line of pipe has no stumps. */
-public class Pipe extends PipeBlock {
+public class Pipe extends PipeBlock implements net.minecraft.world.level.block.SimpleWaterloggedBlock {
     public enum Kind { SOUND, DRIPPING, BURST }
 
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
@@ -30,14 +30,14 @@ public class Pipe extends PipeBlock {
     public Pipe(Properties properties, Kind kind) {
         super(0.21f, properties);
         this.kind = kind;
-        BlockState state = defaultBlockState().setValue(AXIS, Direction.Axis.X);
+        BlockState state = defaultBlockState().setValue(AXIS, Direction.Axis.X).setValue(Wet.IN, false);
         for (BooleanProperty side : PROPERTY_BY_DIRECTION.values()) state = state.setValue(side, false);
         registerDefaultState(state);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, AXIS);
+        builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN, AXIS, Wet.IN);
     }
 
     protected boolean joins(BlockState other, Direction side) {
@@ -66,6 +66,7 @@ public class Pipe extends PipeBlock {
 
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        Wet.stir(state, level, pos);
         return joined(state, level, pos);
     }
 
@@ -85,5 +86,10 @@ public class Pipe extends PipeBlock {
     @Override
     protected MapCodec<? extends PipeBlock> codec() {
         return MapCodec.unit(this);
+    }
+
+    @Override
+    protected net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
+        return Wet.fluid(state);
     }
 }

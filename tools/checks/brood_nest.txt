@@ -1,0 +1,56 @@
+# Her whole nest, put there twice: there must be one mother and six prisoners. Then she is killed, and it is asked for again: nobody comes.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+attribute @s minecraft:generic.max_health base set 400
+effect give @s instant_health 1 12
+effect give @s resistance 1000 3 true
+play right
+hud off
+summon marker
+halcyon nest
+tp @s ~ ~ ~-11 0 8
+wait 40
+log
+shot bn_nest
+execute at @e[type=marker] run tp @s ~ ~ ~
+wait 2
+halcyon nest
+tp @s ~ ~ ~-11 0 8
+wait 10
+log
+time set 18000
+setblock ~-3 ~ ~5 lantern
+setblock ~5 ~ ~9 lantern
+wait 30
+shot bn_dark
+play off
+execute at @e[type=halcyon:brood_mother] run tp @s ~ ~ ~-7 0 8
+hunt brood_mother
+until INHALE 300
+key sneak on
+wait 33
+shot bn_crouched
+log
+key sneak off
+kill @e[type=halcyon:brood_mother]
+wait 130
+kill @e[type=halcyon:crawler]
+execute at @e[type=marker] run tp @s ~ ~ ~
+wait 5
+halcyon nest
+wait 20
+log
+quit

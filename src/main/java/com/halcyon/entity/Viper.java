@@ -57,7 +57,7 @@ import org.joml.Vector3f;
  * to look away. Its strike covers eight blocks, and then it goes back into the dark, follows, and lets the venom work.
  * Only when someone can hardly walk does it come to finish them, and it does that slowly.
  */
-public class Viper extends Monster {
+public class Viper extends Prowler {
     /** What it is doing, and how it holds itself meanwhile: the neck's height and distance ahead of where the body leaves the ground, the neck's tilt, the hood and the mouth. */
     public enum State {
         COIL(0.38f, 0.42f, 5, 0, 0), ROAM(0.30f, 0.62f, 8, 0, 0), STALK(0.62f, 0.55f, 25, 0.12f, 0), WAIT(0.95f, 0.26f, 45, 0.30f, 0),
@@ -131,7 +131,7 @@ public class Viper extends Monster {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 190).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 6)
+                .add(Attributes.MAX_HEALTH, 245).add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.ATTACK_DAMAGE, 6)
                 .add(Attributes.FOLLOW_RANGE, 40).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.KNOCKBACK_RESISTANCE, 0.8)
                 .add(Attributes.SAFE_FALL_DISTANCE, 24);
     }
@@ -394,7 +394,7 @@ public class Viper extends Monster {
                 if (stateTicks > 20) enter(State.STALK);
                 return;
             }
-            if (stateTicks < 16 || strikeCooldown > 0) return;
+            if (stateTicks < 16 || strikeCooldown > 0 || Prompts.frozen(target)) return;
             if (d < REACH && (unwatched > 7 || target.isSprinting() || d < 3.2 || --patience < 0)) wind(target);
         }
 

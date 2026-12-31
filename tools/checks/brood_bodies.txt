@@ -1,0 +1,53 @@
+# A body somebody left lying: a crawler goes in, it swells, and more come out. Fire stops the second one.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+attribute @s minecraft:generic.max_health base set 400
+effect give @s instant_health 1 12
+effect give @s resistance 1000 4 true
+play right
+hud off
+summon halcyon:crawler ~-2 ~ ~6 {PersistenceRequired:1b}
+summon zombie ~ ~ ~5 {NoAI:1b,Health:1f}
+gamemode creative @s
+wait 20
+kill @e[type=zombie]
+wait 25
+log
+shot bb_body
+until CRAWLER_BURROW 600
+wait 14
+shot bb_digging
+until SAC_SWELLING 200
+wait 150
+shot bb_swelling
+log
+until SAC_OPENING 300
+wait 30
+shot bb_opening
+until SAC_OPEN 100
+wait 12
+shot bb_open
+log
+summon pig ~2 ~ ~5 {NoAI:1b}
+wait 10
+kill @e[type=pig]
+until SAC_SWELLING 900
+wait 20
+summon small_fireball ~2 ~1.5 ~5 {Motion:[0.0,-1.0,0.0]}
+wait 110
+log
+shot bb_burnt
+quit

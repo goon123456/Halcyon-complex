@@ -39,6 +39,12 @@ public class Lamp extends Fixture {
         if (lamp.kind != Kind.STEADY) level.scheduleTick(pos, lamp, 10);
     }
 
+    /** And gone again. */
+    public static void kill(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof Lamp && !state.getValue(DEAD)) level.setBlock(pos, state.setValue(DEAD, true).setValue(LIT, false), 2);
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);

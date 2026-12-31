@@ -26,6 +26,10 @@ public final class ModParticles {
     /** What a flare throws off, and the smoke it lights from below. */
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLARE_SPARK = PARTICLES.register("flare_spark", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLARE_SMOKE = PARTICLES.register("flare_smoke", () -> new SimpleParticleType(false));
+    /** A drop of metal, still hot. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> EMBER = PARTICLES.register("ember", () -> new SimpleParticleType(false));
+    /** Water that touched it. */
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STEAM = PARTICLES.register("steam", () -> new SimpleParticleType(false));
 
     private ModParticles() {}
 }

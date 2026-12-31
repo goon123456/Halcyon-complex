@@ -1,0 +1,63 @@
+# The Cast awake: a noise wakes it, it walks, strikes, slams, pours and charges, and water puts it out.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+kill @e[type=!player]
+attribute @s minecraft:generic.max_health base set 400
+attribute @s minecraft:generic.knockback_resistance base set 1
+effect give @s instant_health 1 12
+effect give @s resistance 1000 3 true
+play off
+hud off
+wait 40
+# a Guise that came with the land would spoil it
+kill @e[type=!player]
+wait 2
+summon halcyon:cast ~ ~ ~10 {Rotation:[180f,0f]}
+wait 60
+log
+shot ch_asleep
+key forward on
+key sprint on
+until REVEAL 60
+key sprint off
+key forward off
+watch 44
+shot ch_wakes
+play right
+until STRIKE 400
+watch 10
+shot ch_strike
+until SLAM 900
+watch 16
+shot ch_slam
+watch 14
+shot ch_splash
+log
+tp @s ~ ~ ~-9 0 5
+until INHALE 900
+watch 40
+shot ch_pour
+watch 44
+shot ch_slag
+log
+execute at @e[type=halcyon:cast] run fill ~-2 ~ ~-2 ~2 ~ ~2 water
+watch 8
+shot ch_quench
+log
+watch 25
+shot ch_dazed
+log
+quit

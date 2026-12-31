@@ -26,14 +26,44 @@ final class LodgerView {
         return who != null && who.isAlive() && who.getVehicle() instanceof Lodger l ? l : null;
     }
 
-    /** They can look about, but most of what there is to look at is outside. */
+    /** What it does now, for whoever it has to read, beside the key that PromptHud shows. 1 when its hold on their left goes, -1 on their right. */
+    private static float side, sideBefore, gape, gapeBefore;
+
+    static float side(float partial) {
+        return Mth.lerp(partial, sideBefore, side);
+    }
+
+    /** How far its ribs are open, which is when to push. */
+    static float gape(float partial) {
+        return Mth.lerp(partial, gapeBefore, gape);
+    }
+
+    private static void read(boolean held) {
+        com.halcyon.network.PromptPayload p = held ? PromptHud.current() : null;
+        String what = p == null ? "" : p.look().caption();
+        float at = p == null ? 0 : PromptHud.age() / (float) p.ticks();
+        sideBefore = side;
+        gapeBefore = gape;
+        side += ((what.equals("frame") ? p.look().action() == com.halcyon.hunt.Prompts.Action.LEFT ? 1 : -1 : 0) - side) * 0.35f;
+        gape += ((what.equals("ribs") ? at > p.from() - 0.06f && at < p.to() ? 1 : -0.6f : 0) - gape) * 0.45f;
+    }
+
+    static void onCamera(net.neoforged.neoforge.client.event.ViewportEvent.ComputeCameraAngles event) {
+        if (holder(Minecraft.getInstance().player) == null) return;
+        float partial = (float) event.getPartialTick();
+        event.setRoll(event.getRoll() - 7 * side(partial));
+        event.setPitch(event.getPitch() - 5 * gape(partial));
+    }
+
     static void onTick(ClientTickEvent.Post event) {
         LocalPlayer player = Minecraft.getInstance().player;
         Lodger l = holder(player);
-        if (l == null || Minecraft.getInstance().isPaused()) return;
-        float rate = l.state() == State.GRAB ? 0.45f : 0.05f, off = Mth.wrapDegrees(l.yBodyRot - player.getYRot());
-        player.setYRot(player.getYRot() + off * rate);
-        player.setXRot(Mth.lerp(rate, player.getXRot(), 0));
+        if (Minecraft.getInstance().isPaused()) return;
+        read(l != null && l.state() == State.HOLD);
+        if (l == null) return;
+        if (l.state() != State.GRAB) return; // it turns them as it brings them in. After that they can look where they want, at it too
+        player.setYRot(player.getYRot() + Mth.wrapDegrees(l.yBodyRot - player.getYRot()) * 0.45f);
+        player.setXRot(Mth.lerp(0.45f, player.getXRot(), 0));
     }
 
     static void onHand(RenderHandEvent event) {
@@ -57,7 +87,7 @@ final class LodgerView {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), deep = l.deep(partial) * l.brought(partial);
         GuiGraphics g = event.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight(), bands = 14;
-        float in = 0.10f + 0.34f * deep + 0.012f * Mth.sin((l.tickCount + partial) * 0.33f);
+        float in = 0.10f + 0.34f * deep + 0.012f * Mth.sin((l.tickCount + partial) * 0.33f) - 0.09f * gape(partial);
         for (int i = 0; i < bands; i++) {
             int a = Math.round(w * in * i / bands), b = Math.round(w * in * (i + 1) / bands), dark = (int) (235 * deep * (1 - i / (float) bands)) << 24 | 0x120203;
             g.fill(a, 0, b, h, dark);

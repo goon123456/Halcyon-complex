@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "halcyon:spider_silk"
+    },
+    {
+      "item": "halcyon:flesh_block"
+    },
+    {
+      "item": "minecraft:slime_ball"
+    }
+  ],
+  "result": {
+    "id": "halcyon:egg_sac",
+    "count": 1
+  }
+}

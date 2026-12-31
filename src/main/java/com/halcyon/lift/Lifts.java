@@ -49,7 +49,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Lifts extends SavedData {
     private static final int DEPTH = 412;
     /** Goes up when the undergrounds are drawn in another way, so that old worlds get a new one and not half of each. */
-    private static final int FORM = 5;
+    private static final int FORM = 6;
     /** After this long the way down leads to a new layout, once nobody is left in the old one: ten days. */
     private static final long KEPT = 10 * 24000;
     private static final int LEG = 100, FADE = 18, LAST_LEG = 90, HIT_AT = 34, HIT_LASTS = 86, GIVE_UP = 700;
@@ -102,8 +102,8 @@ public final class Lifts extends SavedData {
             int floor = stop >= DOWN ? stop - DOWN : stop;
             ServerLevel level = floor < Underground.FLOORS ? server.getLevel(Lift.floor(floor)) : null;
             if (level == null) return null;
-            if (stop < DOWN) return new Lift(level, new BlockPos(Underground.middleX(id), Underground.LEVEL, Underground.middleZ(epoch)), facing);
             Underground plan = Underground.of(server.getWorldData().worldGenOptions().seed(), id, epoch);
+            if (stop < DOWN) return new Lift(level, new BlockPos(Underground.middleX(id), Underground.LEVEL, Underground.middleZ(epoch)), plan.arrives(floor) == null ? facing : plan.arrives(floor));
             BlockPos car = plan.car(floor);
             return car == null ? null : new Lift(level, new BlockPos(Underground.middleX(id) + car.getX(), Underground.LEVEL, Underground.middleZ(epoch) + car.getZ()), plan.carFacing(floor));
         }

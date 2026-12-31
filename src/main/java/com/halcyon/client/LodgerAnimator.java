@@ -72,6 +72,18 @@ final class LodgerAnimator {
                 pose.turn("jaw", 9 * Math.abs(Mth.sin(time * 0.5f)), 0, 0);
                 pose.turn("flap_l", 0, -6 * chew, 0);
                 pose.turn("flap_r", 0, 6 * chew, 0);
+                if (l.victim() == net.minecraft.client.Minecraft.getInstance().player) { // where it has no hold of them, they can get away
+                    float side = LodgerView.side(partial), gape = LodgerView.gape(partial);
+                    for (int s = 1; s >= -1; s -= 2) {
+                        String e = s > 0 ? "_l" : "_r";
+                        float off = Math.max(0, side * s);
+                        pose.turn("arm" + e, 0, 0, 38 * off * s);
+                        pose.turn("hand" + e, -30 * off, 0, 0);
+                        pose.turn("fing" + e, -35 * off - 25 * Math.max(0, gape), 0, 0);
+                        pose.turn("flap" + e, 0, 30 * gape * s, 0);
+                    }
+                    pose.turn("spine", -8 * gape, 0, 0);
+                }
             }
         }
         pose.solve();

@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_pipe_t_w.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_pipe_t",
+    "particle": "halcyon:block/machine_pipe_t"
+  },
+  "render_type": "minecraft:cutout"
+}

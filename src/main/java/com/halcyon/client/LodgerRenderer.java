@@ -29,6 +29,8 @@ public class LodgerRenderer extends EntityRenderer<Lodger> {
     private static final ResourceLocation TEXTURE = Halcyon.id("textures/entity/lodger.png");
     private static final RenderType FLESH = InkhoundRenderer.Types.flesh("lodger"), PACK = InkhoundRenderer.Types.pack("lodger", TEXTURE);
     private static final Vector3f MAW = Lodger.MAW.toVector3f(), OUT = Lodger.OUT.toVector3f().normalize();
+    /** For LodgerPeek too. */
+    @javax.annotation.Nullable static HoundMesh shape;
     private final HoundMesh mesh;
     private HoundPose body;
 
@@ -39,6 +41,7 @@ public class LodgerRenderer extends EntityRenderer<Lodger> {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        shape = mesh;
         for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/lodger" + map), Halcyon.id("textures/entity/lodger" + map + ".png"));
     }
 
@@ -55,7 +58,7 @@ public class LodgerRenderer extends EntityRenderer<Lodger> {
         stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, l.yBodyRotO, l.yBodyRot)));
         stack.translate(0, 0, -Lodger.AHEAD);
         mesh.skin(animator.pose, stack.last().pose(), stack.last().normal());
-        VertexConsumer out = buffers.getBuffer(ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? PACK : FLESH);
+        VertexConsumer out = skin(buffers);
         mesh.draw("body", out, light);
         mesh.draw("eyes", out, LightTexture.pack(Math.max(LightTexture.block(light), l.isAlive() ? 13 : 0), LightTexture.sky(light)));
         int lit = light;
@@ -63,6 +66,10 @@ public class LodgerRenderer extends EntityRenderer<Lodger> {
         stack.popPose();
         Wounds.render(l, partial, light, 3, bare -> mesh.draw("body", bare, lit));
         super.render(l, yaw, partial, stack, buffers, light);
+    }
+
+    static VertexConsumer skin(MultiBufferSource buffers) {
+        return buffers.getBuffer(ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? PACK : FLESH);
     }
 
     /** On their belly, head outwards, and as far as they are in it, in it. */
