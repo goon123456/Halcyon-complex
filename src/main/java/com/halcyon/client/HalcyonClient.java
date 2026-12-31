@@ -126,6 +126,7 @@ public class HalcyonClient {
         });
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Film::reload));
         BoneDoorRenderer.register(modBus);
+        AirdropRenderer.register(modBus);
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) CureRenderer::reload));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Gobbets::reload));
         modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get(), ModItems.ADRENALINE.get()));

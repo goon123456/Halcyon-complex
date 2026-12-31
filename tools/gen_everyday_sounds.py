@@ -69,7 +69,7 @@ def loop(x, seconds, f):
     return y
 
 
-LOOPS = {"annex_rumble", "annex_outside", "flare_burn"}
+LOOPS = {"annex_rumble", "annex_outside", "flare_burn", "airdrop_plane", "airdrop_flutter"}
 S = {}
 def make(name, loud):
     """loud: the loudest 50 ms, in dB below full scale."""
@@ -203,6 +203,18 @@ for i, n in enumerate(("slime2", "slime10", "slime1")):
 for i, q in enumerate((1, 1.15)):
     make(f"hollow_hurt{i + 1}", -13)(lambda i=i, q=q: room(mix(src("cloth-heavy", 1.35 * q), at(.03, src(("slime7", "slime2")[i], 1.2) * .5)), .15, .5))
 make("hollow_death1", -11)(lambda: room(mix(src("cloth-heavy", .75), at(.1, src("slime10", .55) * .8), at(.4, src("cloth", .5) * .8), at(.55, lp(src("slime4", .5), 1800) * .8), at(1.0, lp(ease(src("cloth", .28), .2, .6), 1200) * .7)), .25, .9))
+
+
+# ---- the airdrop: a small propeller plane slowed down until it is a big one, flags, wood and iron
+make("airdrop_plane", -11)(lambda: loop(mix(lp(src("big_0501", .60, b=9.5, fade=.01), 2600), lp(src("big_0501", .447, b=7.5, fade=.01), 900) * .8), 11, 2.5))
+make("airdrop_chute", -9)(lambda: mix(src("cloth-heavy", .8), at(.10, src("big_1787", .7)), at(.13, lp(src("wood_hit_04", .35), 260) * .9), at(.4, src("big_1789", .8, b=2.2) * .5)))
+make("airdrop_flutter", -20)(lambda: loop(lp(hp(src("big_1632", .8, a=20, b=34), 90), 3800), 8, 2))
+make("airdrop_land", -6)(lambda: mix(lp(src("wood_hit_04", .42), 1200), at(.004, lp(src("bfh1_rock_falling_03", .5), 700) * .9), at(.01, die(src("metal_slam_01", .55), .3) * .45), at(.07, src("wood_hit_07", .6) * .5), at(.16, src("rattle1", .7) * .2), at(.22, src("wood_hit_02", .7) * .3)))
+for i, (n, t) in enumerate((("wood_squeak_01", "big_1299"), ("wood_squeak_02", "big_1299"), ("wood_squeak_01", "big_1301"))):
+    make(f"airdrop_pry{i + 1}", -14)(lambda i=i, n=n, t=t: mix(src(n, .62 + .12 * i) * .9, at(.05, src("metal_interaction2", .6 + .06 * i) * .35), at(.22, src(t, .55 + .1 * i, a=.05 + .5 * i, b=.7 + .5 * i) * .4)))
+make("airdrop_lid", -8)(lambda: mix(src("big_1299", .5, b=.8), src("wood_hit_06", .55) * .8, at(.05, src("wood_squeak_02", .8) * .5), at(.55, mix(lp(src("wood_hit_08", .5), 1800), die(src("metal_slam_01", .7), .25) * .3)), at(.78, src("wood_hit_03", .7) * .4)))
+for i in range(3): make(f"airdrop_knock{i + 1}", -13)(lambda i=i: mix(lp(src(WOOD[i], .5 + .05 * i), 850), at(.02, lp(src(SLIME[i], .6), 1500) * .4), *([at(.24, lp(src(WOOD[i + 1], .52), 700) * .7)] if i else [])))
+for i in range(2): make(f"airdrop_take{i + 1}", -18)(lambda i=i: mix(src(("cloth", "armor-light")[i], .95), at(.05, src("wood_hit_03", .9) * .2)))
 
 
 def write(item):

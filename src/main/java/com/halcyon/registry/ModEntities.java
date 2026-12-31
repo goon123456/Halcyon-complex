@@ -34,6 +34,11 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.halcyon.lift.Seat>of(com.halcyon.lift.Seat::new, MobCategory.MISC)
                     .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(20).noSummon().build("seat"));
 
+    /** A crate on its way down, or lying where it came down. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Airdrop>> AIRDROP = ENTITIES.register("airdrop",
+            () -> EntityType.Builder.<com.halcyon.entity.Airdrop>of(com.halcyon.entity.Airdrop::new, MobCategory.MISC)
+                    .sized(1.45f, 0.98f).clientTrackingRange(20).updateInterval(20).fireImmune().build("airdrop"));
+
     /** Whoever hides in a locker rides on this. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Hideout>> HIDEOUT = ENTITIES.register("hideout",
             () -> EntityType.Builder.<com.halcyon.entity.Hideout>of(com.halcyon.entity.Hideout::new, MobCategory.MISC)

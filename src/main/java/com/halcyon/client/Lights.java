@@ -309,6 +309,7 @@ public final class Lights {
                     item(stack, e, at, wet, now);
                 }
             }
+            if (e instanceof com.halcyon.entity.Airdrop drop && AirdropRenderer.lamp(drop, partial) > 0) add(AirdropRenderer.lampAt(drop, partial).add(0, 0.2, 0), 13, 1.6f * AirdropRenderer.lamp(drop, partial), RED, 0.08f);
             if (e instanceof com.halcyon.entity.Fathom fathom && fathom.lamp() > 0) { // a diver's lamp, to all appearances
                 float t = now + e.getId() * 5.1f;
                 add(fathom.lampAt(partial), 11, fathom.lamp() * (0.95f + 0.05f * Mth.sin(t * 0.8f)), LAMP, 0.16f);

@@ -5,7 +5,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Settings that belong to the world and not to the screen. In multiplayer the server's copy counts. */
 public final class Config {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.DoubleValue REACTION_TIME, FLESH_MOVEMENT, LOCKDOWN_MINUTES, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE, HUNT_PRESSURE;
+    public static final ModConfigSpec.DoubleValue REACTION_TIME, FLESH_MOVEMENT, LOCKDOWN_MINUTES, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE, HUNT_PRESSURE, AIRDROP_DAYS;
     public static final ModConfigSpec.BooleanValue LIKENESS_TALKS, REVIVING;
     public static final ModConfigSpec.IntValue FLARE_SECONDS, BLEED_SECONDS;
     public static final ModConfigSpec.BooleanValue VENT_RATS, LODGERS, HOLLOWS, SURGEON, LIVING_WALLS;
@@ -29,6 +29,7 @@ public final class Config {
         SURGEON = b.comment("Whether the Surgeon lives in its operating theatre. It takes an arm, which has to be found and sewn on again.").define("surgeon", true);
         REVIVING = b.comment("Whether people go down instead of dying while a friend near them is still up, and can be carried off and patched up.").define("reviving", true);
         BLEED_SECONDS = b.comment("How many seconds somebody who is down has before they bleed out.").defineInRange("bleedSeconds", 180, 20, 1800);
+        AIRDROP_DAYS = b.comment("About how many days in the game pass between one airdrop and the next, counted while somebody is above ground. 0 turns them off.").defineInRange("airdropDays", 2.0, 0, 100);
         LIVING_WALLS = b.comment("Whether the walls of the facility turn to living flesh, more of them the deeper the floor.").define("livingWalls", true);
         FLESH_MOVEMENT = b.comment("How much the living walls move: 1 is all of it, 0 keeps them still. Only what this game shows, so everybody can set their own.").defineInRange("fleshMovement", 1.0, 0, 1);
         HEAL_MINUTES = b.comment("About how many minutes pass, on the deeper floors, before a hallway heals shut behind somebody. It always opens again. 0 turns it off.").defineInRange("healMinutes", 3.0, 0, 120);

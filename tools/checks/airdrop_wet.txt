@@ -1,0 +1,58 @@
+# An airdrop at night that something got into on the way: what it looks like coming down, its lamp, the knocking, and what comes out.
+wait 25
+gamemode creative @s
+gamerule doMobSpawning false
+kill @e[type=!minecraft:player]
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+gamerule fallDamage false
+weather clear
+time set 13600
+tp @s 0.5 230 0.5 0 0
+wait 40
+hud off
+fill -20 199 -12 20 199 36 minecraft:grass_block
+gamemode survival @s
+clear @s
+tp @s 0.5 200 0.5 0 -55
+wait 20
+halcyon airdrop here wet
+wait 128
+shot airdrop_wet_1_plane
+wait 330
+look 0 -40
+wait 5
+shot airdrop_wet_2_falling
+wait 170
+look 0 -5
+wait 8
+shot airdrop_wet_3_down0
+wait 4
+shot airdrop_wet_3_down1
+wait 4
+shot airdrop_wet_3_down2
+wait 4
+shot airdrop_wet_3_down3
+wait 4
+shot airdrop_wet_3_down4
+wait 4
+shot airdrop_wet_3_down5
+wait 4
+time set 6000
+tp @s 0.5 200 11.6 0 30
+wait 30
+shot airdrop_wet_4_blood
+effect give @s resistance 100 4 true
+use 66
+wait 1
+use 14
+shot airdrop_wet_5_burst
+wait 8
+shot airdrop_wet_6_burst
+kill @e[type=halcyon:crawler]
+tp @s 0.5 200 12.9 0 52
+wait 30
+shot airdrop_wet_7_inside
+mobs
+quit

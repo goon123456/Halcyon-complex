@@ -65,6 +65,38 @@ public final class HalcyonCommand {
         return graft;
     }
 
+    /** /halcyon airdrop [wet]: a plane, now, and the crate where it might come down by itself. /halcyon airdrop here [wet]: some way ahead. /halcyon airdrop loot N: what that many of them hold. */
+    private static LiteralArgumentBuilder<CommandSourceStack> airdrop() {
+        return Commands.literal("airdrop").executes(c -> airdrop(c.getSource(), false, false)).then(Commands.literal("wet").executes(c -> airdrop(c.getSource(), false, true)))
+                .then(Commands.literal("here").executes(c -> airdrop(c.getSource(), true, false)).then(Commands.literal("wet").executes(c -> airdrop(c.getSource(), true, true))))
+                .then(Commands.literal("loot").then(Commands.argument("many", IntegerArgumentType.integer(1, 10000)).executes(c -> {
+                    int many = IntegerArgumentType.getInteger(c, "many");
+                    java.util.Map<String, Integer> all = new java.util.TreeMap<>();
+                    int things = 0, most = 0;
+                    for (int i = 0; i < many; i++) {
+                        List<net.minecraft.world.item.ItemStack> in = com.halcyon.facility.Airdrops.loot(c.getSource().getLevel(), c.getSource().getPosition(), c.getSource().getPlayer());
+                        things += in.size();
+                        most = Math.max(most, in.size());
+                        for (var s : in) all.merge(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).toString(), s.getCount(), Integer::sum);
+                    }
+                    com.halcyon.Halcyon.LOGGER.info("AIRDROP loot of {}: {} things each, {} at most, {}", many, things / (float) many, most, all);
+                    return things / many;
+                })));
+    }
+
+    private static int airdrop(CommandSourceStack source, boolean here, boolean wet) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = source.getPlayerOrException();
+        net.minecraft.world.phys.Vec3 ahead = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(14));
+        BlockPos at = here ? p.serverLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(ahead)) : com.halcyon.facility.Airdrops.spot(p.serverLevel(), p.blockPosition(), 44, 92, false);
+        if (at == null) {
+            source.sendFailure(Component.translatable("commands.halcyon.airdrop.nowhere"));
+            return 0;
+        }
+        com.halcyon.facility.Airdrops.send(p.serverLevel(), at, wet);
+        source.sendSuccess(() -> Component.translatable("commands.halcyon.airdrop.sent", at.toShortString()), false);
+        return 1;
+    }
+
     /** /halcyon piece NAME [open] [SEED]: a room or hallway of the facility, its north west corner a little ahead. Open ones have no ceiling. */
     private static LiteralArgumentBuilder<CommandSourceStack> pieces() {
         LiteralArgumentBuilder<CommandSourceStack> piece = Commands.literal("piece");
@@ -143,6 +175,7 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("commands.halcyon.infection", percent), false);
                             return percent;
                         })))
+                .then(airdrop())
                 .then(Commands.literal("turn").executes(c -> turn(c.getSource(), List.of(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("players", EntityArgument.players()).executes(c -> turn(c.getSource(), EntityArgument.getPlayers(c, "players")))))
                 .then(Commands.literal("nest").executes(c -> { // the Brood Mother and her prisoners, round whoever asks

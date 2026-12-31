@@ -475,6 +475,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGERY_FLAT = register("surgery.flat");
     public static final DeferredHolder<SoundEvent, SoundEvent> SILK_TEAR = register("silk.tear");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_PLANE = register("airdrop.plane");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_CHUTE = register("airdrop.chute");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_FLUTTER = register("airdrop.flutter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_LAND = register("airdrop.land");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_PRY = register("airdrop.pry");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_LID = register("airdrop.lid");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_KNOCK = register("airdrop.knock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIRDROP_TAKE = register("airdrop.take");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(Halcyon.id(name)));
     }
