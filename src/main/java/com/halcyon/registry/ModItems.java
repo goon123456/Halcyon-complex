@@ -56,6 +56,7 @@ public final class ModItems {
     /** For the machines that run on blood, see com.halcyon.donor. */
     public static final DeferredItem<com.halcyon.donor.BloodBag> BLOOD_BAG = ITEMS.registerItem("blood_bag", com.halcyon.donor.BloodBag::new, new Item.Properties().stacksTo(4));
     /** To patch somebody up without a table, see entity/Fallen.java. */
+    public static final DeferredItem<com.halcyon.infection.AdrenalineItem> ADRENALINE = ITEMS.registerItem("adrenaline", com.halcyon.infection.AdrenalineItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<Item> TRAUMA_KIT = ITEMS.registerSimpleItem("trauma_kit", new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
     /** What the Surgeon took. Whose it is, is on it. */
@@ -193,6 +194,7 @@ public final class ModItems {
             event.accept(BANG_STICK);
             event.accept(POWERHEAD_ROUND);
             event.accept(CURE);
+            event.accept(ADRENALINE);
             event.accept(TRAUMA_KIT);
             GRAFTS.values().forEach(event::accept);
             event.accept(FUSE);
