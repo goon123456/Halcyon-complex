@@ -19,7 +19,7 @@ public final class ClientConfig {
         DEATH_VIEW = b.comment("See what the creatures do to you when they kill you. Off, the death screen comes at once.").define("deathView", true);
         LIGHTS = b.comment("Torches in a hand, gunfire, fire and alarms light up what is around them.").define("movingLights", true);
         LIGHT_SHADOWS = b.comment("Walls stop those lights. Off is faster.").define("movingLightShadows", true);
-        MUSIC = b.comment("Make the game's own background music creepy. Off, it is the normal music. Takes effect with the next tune.").define("creepyMusic", true);
+        MUSIC = b.comment("Make the game's own background music creepy in the Annex. Off, it is the normal music there too. Takes effect with the next tune.").define("creepyMusic", true);
         SPEC = b.build();
     }
 
