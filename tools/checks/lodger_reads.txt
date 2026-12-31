@@ -1,0 +1,85 @@
+# What its body shows of each thing to do, from within its hold, with nothing answered.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -4 199 -2 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]{Lodger:1b}
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.7 0 5
+time set 6000
+gamemode survival
+play off
+wait 40
+log
+use 5
+until LODGER_HOLD 60
+look 90 0
+wait 8
+shot lr_00
+look 180 0
+wait 8
+shot lr_back
+look 0 0
+wait 8
+shot lr_01
+wait 8
+shot lr_02
+wait 8
+shot lr_03
+wait 8
+shot lr_04
+wait 8
+shot lr_05
+wait 8
+shot lr_06
+wait 8
+shot lr_07
+wait 8
+shot lr_08
+wait 8
+shot lr_09
+wait 8
+shot lr_10
+wait 8
+shot lr_11
+wait 8
+shot lr_12
+wait 8
+shot lr_13
+wait 8
+shot lr_14
+wait 8
+shot lr_15
+wait 8
+shot lr_16
+wait 8
+shot lr_17
+wait 8
+shot lr_18
+wait 8
+shot lr_19
+wait 8
+shot lr_20
+wait 8
+shot lr_21
+wait 8
+shot lr_22
+wait 8
+shot lr_23
+log
+quit

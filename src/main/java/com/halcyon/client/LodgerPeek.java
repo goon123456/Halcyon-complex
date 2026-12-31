@@ -2,7 +2,6 @@ package com.halcyon.client;
 
 import com.halcyon.Halcyon;
 import com.halcyon.deco.Prop;
-import com.halcyon.deco.Storage;
 import com.halcyon.deco.StorageEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -14,11 +13,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /** What can be seen of a Lodger from outside of its locker: eyes in the slits, what it drools, and all of one side of it when it looks out. */
 final class LodgerPeek {
@@ -26,8 +22,6 @@ final class LodgerPeek {
     /** The slits at the top of the door, as art/blocks/props.py has them: the lowest, from one to the next, and how high each is. */
     private static final float SLIT = 1.62f, STEP = 0.045f, HIGH = 0.018f, FACE = 0.0285f;
     private static HoundPose pose;
-    private static int hints;
-    private static BlockPos hinted = BlockPos.ZERO;
 
     private LodgerPeek() {}
 
@@ -101,15 +95,5 @@ final class LodgerPeek {
             mesh.draw("eyes", skin, LightTexture.pack(Math.max(LightTexture.block(light), 11), LightTexture.sky(light)));
         }
         stack.popPose();
-    }
-
-    /** The first few lockers somebody looks at say that they can be knocked on. */
-    static void onTick(ClientTickEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        if (hints >= 4 || mc.player == null || mc.level == null || mc.screen != null || mc.player.isSpectator() || mc.player.tickCount % 10 != 0) return;
-        if (!(mc.hitResult instanceof BlockHitResult hit) || !(mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof Storage.Locker) || hit.getBlockPos().closerThan(hinted, 3)) return;
-        hinted = hit.getBlockPos();
-        hints++;
-        mc.player.displayClientMessage(Component.translatable("halcyon.locker.knock", Component.keybind("key.sneak"), Component.keybind(com.tacz.guns.api.item.IGun.mainHandHoldGun(mc.player) ? "key.tacz.interact.desc" : "key.use")), true);
     }
 }

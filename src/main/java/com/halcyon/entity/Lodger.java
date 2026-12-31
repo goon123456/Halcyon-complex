@@ -18,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -328,7 +327,7 @@ public class Lodger extends Monster {
             } else if (can && Prompts.free(friend)) {
                 pulling.add(friend);
                 Prompts.mash(friend, this, Prompts.Action.USE, "pull", () -> 1 - entityData.get(DEEP), () -> pull(friend));
-            } else if (stateTicks % 50 == 1) friend.displayClientMessage(Component.translatable("halcyon.lodger.help", p.getDisplayName()), true);
+            }
         }
         pulling.removeIf(f -> f.isRemoved() || !f.isAlive());
         if (stateTicks % 34 == 20) playSound(random.nextBoolean() ? ModSounds.LODGER_GROAN.get() : ModSounds.STOMACH_GULP.get(), 1.4f, pitch());
