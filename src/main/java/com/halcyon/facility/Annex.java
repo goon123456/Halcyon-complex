@@ -44,6 +44,19 @@ public final class Annex extends SavedData {
 
     private final Map<String, int[]> fuses = new HashMap<>(); // by lift and layout, how many each floor has
 
+    /** Drops what was kept about layouts that no lift leads to any more. */
+    public static void prune(MinecraftServer server, java.util.function.IntUnaryOperator epochOf) {
+        Annex annex = get(server);
+        if (annex.fuses.keySet().removeIf(key -> {
+            String[] parts = key.split("/");
+            try {
+                return parts.length == 2 && Integer.parseInt(parts[1]) < epochOf.applyAsInt(Integer.parseInt(parts[0]));
+            } catch (NumberFormatException e) {
+                return false;
+            }
+        })) annex.setDirty();
+    }
+
     static Annex get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(Annex::new, Annex::load), "halcyon_annex");
     }
