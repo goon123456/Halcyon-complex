@@ -5,8 +5,6 @@ import com.tacz.guns.api.TimelessAPI;
 import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.api.item.builder.AmmoItemBuilder;
 import com.tacz.guns.api.item.builder.AttachmentItemBuilder;
-import com.tacz.guns.api.item.builder.GunItemBuilder;
-import com.tacz.guns.api.item.gun.FireMode;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -89,7 +87,7 @@ public final class Goods {
             int at = Math.clamp(Math.round((ARMS.length - 1) * (depth * 0.8f + (random.nextFloat() - 0.3f) * 0.4f)), 0, ARMS.length - 1);
             if (at == last) at = at == 0 ? 1 : at - 1;
             last = at;
-            ItemStack gun = gun(ARMS[at].id, registries);
+            ItemStack gun = Gear.gun(tacz(ARMS[at].id), 0.5f, registries);
             if (gun.isEmpty()) continue;
             all.add(new Offer(gun, ARMS[at].price, 1));
             if (i == 0 && takes(gun) instanceof ResourceLocation takes) calibres.add(takes);
@@ -134,18 +132,9 @@ public final class Goods {
 
     /** What it is loaded with, or null if it is no gun. */
     @Nullable
-    private static ResourceLocation takes(ItemStack stack) {
+    static ResourceLocation takes(ItemStack stack) {
         IGun gun = IGun.getIGunOrNull(stack);
         return gun == null ? null : TimelessAPI.getCommonGunIndex(gun.getGunId(stack)).map(index -> index.getGunData().getAmmoId()).orElse(null);
-    }
-
-    /** With half a magazine in it. */
-    private static ItemStack gun(String name, HolderLookup.Provider registries) {
-        return TimelessAPI.getCommonGunIndex(tacz(name)).map(index -> {
-            List<FireMode> modes = index.getGunData().getFireModeSet();
-            return GunItemBuilder.create().setId(tacz(name)).setAmmoCount(Math.max(1, index.getGunData().getAmmoAmount() / 2)).setAmmoInBarrel(false)
-                    .setFireMode(modes.contains(FireMode.AUTO) ? FireMode.AUTO : modes.isEmpty() ? FireMode.SEMI : modes.getFirst()).build(registries);
-        }).orElse(ItemStack.EMPTY);
     }
 
     public static boolean isGun(ItemStack stack) {
