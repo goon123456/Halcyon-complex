@@ -109,6 +109,14 @@ public final class ModEntities {
             () -> EntityType.Builder.of(Frost::new, MobCategory.MONSTER)
                     .sized(0.95f, 2.1f).eyeHeight(1.95f).clientTrackingRange(8).updateInterval(1).build("frost"));
 
+    /** Its arms reach further than this, and fold when it goes through a doorway. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Fathom>> FATHOM = ENTITIES.register("fathom",
+            () -> EntityType.Builder.of(com.halcyon.entity.Fathom::new, MobCategory.MONSTER)
+                    .sized(1.9f, 1.9f).eyeHeight(1.4f).clientTrackingRange(8).updateInterval(1).build("fathom"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Clinger>> CLINGER = ENTITIES.register("clinger",
+            () -> EntityType.Builder.of(com.halcyon.entity.Clinger::new, MobCategory.MONSTER)
+                    .sized(0.5f, 0.4f).eyeHeight(0.2f).clientTrackingRange(6).updateInterval(1).build("clinger"));
+
     /** Small enough for a duct, with room to pass whoever is lying in it. */
     public static final DeferredHolder<EntityType<?>, EntityType<VentRat>> VENT_RAT = ENTITIES.register("vent_rat",
             () -> EntityType.Builder.of(VentRat::new, MobCategory.MONSTER)

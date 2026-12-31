@@ -1,0 +1,63 @@
+# The rooms of the flooded floor: the dry deck with its lockers, the kit from a locker, down through the pool, an air pocket, and a gun under water.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 6000
+gamemode creative @s
+setblock 0 199 0 minecraft:stone
+tp @s 0.5 200 0.5 0 0
+wait 30
+halcyon piece dive_station 1
+wait 30
+gamemode survival @s
+tp @s 9.5 206 18.5 100 8
+wait 50
+shot deep_deck_lockers
+tp @s 16.5 206 23.5 150 14
+wait 30
+shot deep_deck_pool
+tp @s 3.5 206 14.5 90 0
+wait 40
+click
+wait 20
+log
+execute if items entity @s armor.chest halcyon:diving_suit run say PASS the locker dressed them in the suit
+execute if items entity @s container.* halcyon:air_tank run say PASS and gave a tank
+execute if items entity @s container.* halcyon:dive_knife run say PASS and a knife
+hud on
+tp @s 12.5 202 17.5 180 0
+wait 200
+log
+shot deep_under_pool
+view back
+wait 10
+shot deep_diver
+view first
+gun tacz:ak47
+item replace entity @s hotbar.8 with halcyon:air_tank[halcyon:air=400]
+wait 10
+fire CHEST 30
+wait 5
+log
+shot deep_gun
+setblock 30 199 0 minecraft:stone
+tp @s 30.5 200 0.5 0 0
+gamemode creative @s
+wait 10
+halcyon piece cistern 3
+wait 30
+gamemode survival @s
+tp @s 44.5 203 12.5 -40 0
+wait 60
+shot deep_cistern
+tp @s 50.5 209 18.5 -139 0
+wait 60
+log
+shot deep_air_pocket
+click
+wait 20
+log
+execute if items entity @s hotbar.8 halcyon:air_tank[halcyon:air=9600] run say PASS the filling point filled the tank
+quit

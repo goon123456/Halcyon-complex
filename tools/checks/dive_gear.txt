@@ -1,0 +1,73 @@
+# The diving gear as it is worn and held, the rack, and the bang stick on a Clinger.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 6000
+gamemode creative @s
+fill -4 199 -4 4 199 6 halcyon:annex_tiles
+fill -4 200 6 4 203 6 halcyon:annex_plating
+tp @s 0.5 200 0.5 0 0
+wait 30
+setblock 0 200 5 halcyon:dive_rack[facing=north,cell=0]
+setblock 0 201 5 halcyon:dive_rack[facing=north,cell=1]
+setblock 1 200 5 halcyon:dive_locker[facing=north,cell=0]
+setblock 1 201 5 halcyon:dive_locker[facing=north,cell=1]
+item replace entity @s armor.chest with halcyon:diving_suit
+gamemode survival @s
+tp @s 0.5 200 2.5 0 5
+wait 20
+shot gear_rack
+hud off
+view front
+wait 10
+shot gear_worn_front
+view back
+wait 10
+shot gear_worn_back
+hud on
+view first
+click
+wait 10
+click
+wait 10
+click
+wait 10
+click
+wait 10
+click
+wait 10
+log
+item replace entity @s hotbar.0 with halcyon:dive_knife
+item replace entity @s hotbar.1 with halcyon:air_tank
+wait 10
+shot gear_hand_knife
+tp @s 0.5 200 0.5 90 8
+execute as @s run item replace entity @s weapon.mainhand with halcyon:pole_spear
+wait 10
+shot gear_hand_spear
+item replace entity @s weapon.mainhand with halcyon:pipe_wrench
+wait 10
+shot gear_hand_wrench
+item replace entity @s weapon.mainhand with halcyon:bang_stick[halcyon:loaded=true]
+wait 10
+shot gear_hand_bang
+view front
+wait 10
+shot gear_third_bang
+item replace entity @s weapon.mainhand with halcyon:pole_spear
+wait 10
+shot gear_third_spear
+view first
+item replace entity @s weapon.mainhand with halcyon:bang_stick[halcyon:loaded=true]
+tp @s 0.5 200 0.5 90 30
+summon halcyon:clinger -1.5 200.5 0.5 {NoAI:1b}
+wait 20
+hit
+wait 20
+log
+execute unless entity @e[type=halcyon:clinger] run say PASS the bang stick killed it
+execute if entity @s[nbt={SelectedItem:{components:{"halcyon:loaded":0b}}}] run say PASS the round is spent
+shot gear_inventory
+quit

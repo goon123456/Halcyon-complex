@@ -90,6 +90,11 @@ public final class ModBlocks {
     public static final DeferredBlock<Storage.Crate> SPECIMEN_CRATE = crate("specimen_crate", Shapes.block(), Storage.Kind.SPECIMEN_CRATE);
     public static final DeferredBlock<Storage.Crate> FILING_CABINET = crate("filing_cabinet", box(.12, 0, .1, .88, 1, .96), Storage.Kind.FILING_CABINET);
 
+    /** At the way into flooded parts: a set of suit, tank and knife for whoever opens it, and somewhere to fill the tank again. */
+    public static final DeferredBlock<com.halcyon.deco.DiveLocker> DIVE_LOCKER = block("dive_locker", p -> new com.halcyon.deco.DiveLocker(p, box(.04, 0, .1, .96, 1, .98), box(.04, 0, .1, .96, .98, .98)), metal().noOcclusion().lightLevel(s -> 3));
+    public static final DeferredBlock<com.halcyon.deco.DiveRack> DIVE_RACK = block("dive_rack", p -> new com.halcyon.deco.DiveRack(p, box(.04, .08, .8, .96, 1, 1), box(.04, 0, .8, .96, .94, 1)), metal().noOcclusion());
+    public static final DeferredBlock<com.halcyon.deco.AirStation> AIR_STATION = block("air_station", p -> new com.halcyon.deco.AirStation(p, box(.1, .05, .55, .9, .98, 1)), metal().noOcclusion().lightLevel(s -> 5));
+
     // ---- the cells
     public static final DeferredBlock<IronBarsBlock> CELL_BARS = block("cell_bars", IronBarsBlock::new, metal().noOcclusion());
     public static final DeferredBlock<Pair> PRISON_BUNK = flat("prison_bunk", metal(), Shapes.or(box(.06, 0, .04, .94, .55, 1), box(.06, .55, .04, .94, .67, .1)), box(.06, 0, 0, .94, .55, .96));

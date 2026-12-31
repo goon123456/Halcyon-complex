@@ -286,6 +286,7 @@ final class DevShots {
                     || mc.level.getEntitiesOfClass(Rosemaw.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(r -> r.state().name().equals(until))
                     || mc.level.getEntitiesOfClass(Butcher.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(b -> b.state().name().equals(until))
                     || mc.level.getEntitiesOfClass(VentRat.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(r -> r.state().name().equals(until))
+                    || mc.level.getEntitiesOfClass(com.halcyon.entity.Clinger.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(r -> r.state().name().equals(until))
                     || mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(l -> until.equals("LODGER_" + l.state().name()) || l.isDeadOrDying() && until.equals("LODGER_DEAD"))
                     || until.equals("NO_LODGER") && mc.level.getEntitiesOfClass(com.halcyon.entity.Lodger.class, mc.player.getBoundingBox().inflate(60)).isEmpty()
                     || until.equals("BURROWED") && com.halcyon.hunt.Burrow.has(mc.player)
@@ -388,6 +389,10 @@ final class DevShots {
                 });
                 case "friend" -> server.execute(() -> friend(server, w[1])); // friend DX DZ: a second player, that far from the first. "friend say TEXT", "friend off"
                 case "log" -> {
+                    for (com.halcyon.entity.Clinger c : mc.level.getEntitiesOfClass(com.halcyon.entity.Clinger.class, mc.player.getBoundingBox().inflate(128)))
+                        Halcyon.LOGGER.info("CHECK clinger {} hp {} dist {} wet {}", c.state(), c.getHealth(), String.format("%.1f", c.distanceTo(mc.player)), c.isInWater());
+                    server.getPlayerList().getPlayers().forEach(p -> Halcyon.LOGGER.info("CHECK diver hp {} air {} tank {} suit {} under {} at {}", p.getHealth(), p.getAirSupply(), com.halcyon.dive.AirTankItem.air(com.halcyon.dive.Diving.tank(p)),
+                            com.halcyon.dive.Diving.suited(p), com.halcyon.dive.Diving.under(p), String.format("%.1f %.1f %.1f", p.getX(), p.getY(), p.getZ())));
                     for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK hound {} hp {} dist {} legs lost {} y {}", h.state(), h.getHealth(),
                                 String.format("%.1f", h.distanceTo(mc.player)), h.legsLost(), String.format("%.1f", h.getY()));
@@ -446,6 +451,10 @@ final class DevShots {
                 case "radio" -> HalcyonClient.RADIO.setDown(w[1].equals("down")); // radio down|up: the key to talk on it
                 case "flashlight" -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.halcyon.network.FlashlightPayload());
                 case "click" -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, (net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false)); // what is looked at
+                case "hit" -> { // strikes what is looked at with what is in the hand
+                    if (mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit) mc.gameMode.attack(mc.player, hit.getEntity());
+                    else Halcyon.LOGGER.info("CHECK hit nothing: {}", mc.hitResult == null ? null : mc.hitResult.getType());
+                }
                 case "dig" -> { // tries to break what is looked at, the way a player who has dug long enough does
                     net.minecraft.core.BlockPos at = ((net.minecraft.world.phys.BlockHitResult) mc.player.pick(4.5, 1, false)).getBlockPos();
                     server.execute(() -> {

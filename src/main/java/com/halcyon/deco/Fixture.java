@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Something screwed to a floor, a wall or a ceiling. Its outline is written for the floor, facing north. */
-public class Fixture extends FaceAttachedHorizontalDirectionalBlock {
+public class Fixture extends FaceAttachedHorizontalDirectionalBlock implements net.minecraft.world.level.block.SimpleWaterloggedBlock {
     private final Map<Direction, VoxelShape> floor, wall, ceiling;
     private final boolean sparks;
 
@@ -30,12 +30,12 @@ public class Fixture extends FaceAttachedHorizontalDirectionalBlock {
         floor = Shapes3.all(onFloor);
         ceiling = Shapes3.all(Shapes.box(b.minX, 1 - b.maxY, b.minZ, b.maxX, 1 - b.minY, b.maxZ)); // all of them are even front to back, near enough
         wall = Shapes3.all(Shapes.box(b.minX, 1 - b.maxZ, 1 - b.maxY, b.maxX, 1 - b.minZ, 1 - b.minY));
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR).setValue(Wet.IN, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACE, FACING);
+        builder.add(FACE, FACING, Wet.IN);
     }
 
     @Override
@@ -59,5 +59,16 @@ public class Fixture extends FaceAttachedHorizontalDirectionalBlock {
     @Override
     protected MapCodec<? extends FaceAttachedHorizontalDirectionalBlock> codec() {
         return MapCodec.unit(this);
+    }
+
+    @Override
+    protected net.minecraft.world.level.material.FluidState getFluidState(BlockState state) {
+        return Wet.fluid(state);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction side, BlockState neighbor, net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        Wet.stir(state, level, pos);
+        return super.updateShape(state, side, neighbor, level, pos, neighborPos);
     }
 }

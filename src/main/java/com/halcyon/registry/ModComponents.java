@@ -25,6 +25,13 @@ public final class ModComponents {
     /** On a flare that has been struck: the game time at which it goes out. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> BURNS_UNTIL = COMPONENTS.registerComponentType("burns_until",
             b -> b.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
+    /** How many ticks of air an air tank still has. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> AIR = COMPONENTS.registerComponentType("air",
+            b -> b.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** Whether a bang stick has a round in its chamber. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> LOADED = COMPONENTS.registerComponentType("loaded",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
 
     private ModComponents() {}
 }
