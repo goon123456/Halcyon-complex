@@ -1,0 +1,136 @@
+# One prompt of each of these, answered and then not: the Reef, the Glutton and the Anaconda.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a deep floor in the open sky: the Gullet hangs down into it
+fill ~-26 197 ~-26 ~26 199 ~26 deepslate_tiles
+tp @s ~ 200 ~ 0 5
+summon marker ~ ~ ~
+wait 40
+hud off
+time set 18000
+# reef
+tp @s @e[type=marker,limit=1]
+wait 3
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+play off
+summon halcyon:reef ~ ~ ~7 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+kill @e[type=halcyon:reef]
+wait 25
+play right
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:reef ~ ~ ~5 {Rotation:[180f,0f]}
+until wave 500
+wait 32
+log
+kill @e[type=halcyon:reef]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+play off
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:reef ~ ~ ~5 {Rotation:[180f,0f]}
+until wave 500
+wait 32
+log
+kill @e[type=halcyon:reef]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+# glutton
+tp @s @e[type=marker,limit=1]
+wait 3
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+play off
+summon halcyon:glutton ~ ~ ~7 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+kill @e[type=halcyon:glutton]
+wait 25
+play right
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:glutton ~ ~ ~6 {Rotation:[180f,0f]}
+until under 500
+wait 32
+log
+kill @e[type=halcyon:glutton]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+play off
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:glutton ~ ~ ~6 {Rotation:[180f,0f]}
+until under 500
+wait 32
+log
+kill @e[type=halcyon:glutton]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+# anaconda
+tp @s @e[type=marker,limit=1]
+wait 3
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+play off
+summon halcyon:anaconda ~ ~ ~7 {NoAI:1b,Rotation:[180f,0f]}
+wait 30
+kill @e[type=halcyon:anaconda]
+wait 25
+play right
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:anaconda ~ ~ ~6 {Rotation:[180f,0f]}
+until aside 500
+wait 32
+log
+kill @e[type=halcyon:anaconda]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+play off
+tp @s @e[type=marker,limit=1]
+look 0 5
+wait 3
+summon halcyon:anaconda ~ ~ ~6 {Rotation:[180f,0f]}
+until aside 500
+wait 32
+log
+kill @e[type=halcyon:anaconda]
+kill @e[type=item]
+effect clear @s
+effect give @s resistance 1000 3 true
+effect give @s instant_health 1 5
+wait 30
+quit

@@ -84,6 +84,7 @@ public class Echo extends Monster {
     /** Whoever crouched under the swoop, and how long it climbs before it comes down. */
     @Nullable private Player ducked;
     private int climb;
+    private boolean warned; // about this swoop
     private enum Hang { NOT_YET, REACHING, ON, SLIPPED }
     private Hang hang = Hang.NOT_YET;
     /** The only thing it knows about anyone. */
@@ -498,7 +499,8 @@ public class Echo extends Monster {
         /** Off the ground and at the last sound, feet first. It does not steer by sight, so stepping aside quietly works. */
         private void swoop() {
             getNavigation().stop();
-            if (stateTicks == 1) warn();
+            if (stateTicks == 1) climb();
+            if (!warned) warn();
             if (stateTicks % 11 == 1) playSound(ModSounds.ECHO_WING.get(), 1.6f, 0.95f + random.nextFloat() * 0.1f);
             if (heard == null || !canFly() || isInWater()) {
                 land();
@@ -526,14 +528,23 @@ public class Echo extends Monster {
             if (stateTicks > climb + 3 && (to.lengthSqr() < 1.5 || horizontalCollision || onGround()) || stateTicks > climb + 51) land();
         }
 
+        private int flight() {
+            return heard == null ? 0 : (int) (position().distanceTo(heard) / 0.85);
+        }
+
+        private void climb() {
+            ducked = null;
+            warned = false;
+            climb = getTarget() instanceof Player p ? Math.max(9, Prompts.window(p, 16) - flight()) : 9;
+        }
+
         /** Whoever it is coming for hears it, and has until it gets there to be lower than its feet. */
         private void warn() {
-            ducked = null;
-            climb = 9;
             if (!(getTarget() instanceof Player p) || heard == null || p.position().distanceToSqr(heard) > 9 || !Prompts.free(p)) return;
-            int flight = (int) (position().distanceTo(heard) / 0.85), need = Prompts.window(p, 16);
-            climb = Math.max(9, need - flight);
-            Prompts.press(p, Echo.this, Prompts.Action.SNEAK, climb + flight, false, "duck", ok -> {
+            int need = Prompts.window(p, 16), left = Math.max(0, climb - stateTicks) + flight();
+            if (left > need) return; // not until it is nearly there
+            warned = true;
+            Prompts.press(p, Echo.this, Prompts.Action.SNEAK, Math.max(left, 6), false, "duck", ok -> {
                 if (!ok || state() != State.SWOOP) return;
                 ducked = p;
                 Vec3 on = p.position().subtract(position()).multiply(1, 0, 1).normalize();
@@ -577,7 +588,7 @@ public class Echo extends Monster {
             if (++quiet == 4) playSound(ModSounds.ECHO_CHITTER.get(), 1.3f, 0.8f);
             if (hang == Hang.NOT_YET) {
                 hang = Hang.REACHING;
-                Prompts.press(target, Echo.this, Prompts.Action.USE, Prompts.window(target, 16), false, "hang", ok -> {
+                Prompts.press(target, Echo.this, Prompts.Action.USE, Prompts.unhurried(target, 16), false, "hang", ok -> {
                     if (state() != State.CARRY) return;
                     hang = ok ? Hang.ON : Hang.SLIPPED;
                     quiet = ok ? 0 : quiet;

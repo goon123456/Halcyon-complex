@@ -106,7 +106,7 @@ public class Glutton extends Swallower {
         double d = distanceTo(target);
         double speed = d > 8 ? 7.4 : Pursuit.HEAVY;
         go(Pursuit.cutOff(this, target, speed), Pursuit.pace(this, target, speed));
-        if (!seen || cooldown > 0 || d > 7 || target.isPassenger()) return;
+        if (!seen || cooldown > 0 || d > 7 || target.isPassenger() || Prompts.frozen(target)) return;
         enter(State.WIND);
         ducked = false;
         playSound(ModSounds.GLUTTON_CROAK.get(), 1.6f, 1.2f);

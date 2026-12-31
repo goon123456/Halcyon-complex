@@ -374,22 +374,22 @@ public class Inkhound extends Monster {
             go(Pursuit.cutOff(Inkhound.this, target, 7.7), Pursuit.pace(Inkhound.this, target, 7.7) * (1 - 0.2 * legsLost()));
             if (stateTicks % 26 == 0) playSound(ModSounds.GROWL.get(), 1.3f, 1.1f + random.nextFloat() * 0.15f);
             if (d < 1.5 && biteCooldown == 0) enter(State.BITE);
-            else if (sees && onGround() && pounceCooldown == 0 && legsLost() < 2 && d > 2.6 && d < 6.5 && Math.abs(target.getY() - getY()) < 2.5) coil(target);
+            else if (sees && onGround() && pounceCooldown == 0 && legsLost() < 2 && d > 2.6 && d < 6.5 && Math.abs(target.getY() - getY()) < 2.5 && !Prompts.frozen(target)) coil(target);
         }
 
         private void coil(LivingEntity target) {
             int time = Prompts.window(target, 18);
-            coil = Math.max(1, time - 14); // the leap itself takes the rest
+            coil = Math.max(4, time - 10); // the leap itself takes the rest
             dodged = null;
             if (!Prompts.free(target)) return;
             Vec3 left = Vec3.directionFromRotation(0, target.getYRot() - 90);
             boolean roomLeft = room(target, left), roomRight = room(target, left.scale(-1));
             boolean goLeft = roomLeft == roomRight ? random.nextBoolean() : roomLeft;
+            Vec3 wish = goLeft ? left : left.scale(-1); // from how they stood when it began: they may turn round looking
             Prompts.press(target, Inkhound.this, goLeft ? Prompts.Action.LEFT : Prompts.Action.RIGHT, time, false, "dodge", ok -> {
                 if (!ok || state() != State.POUNCE && coil == 0) return;
                 dodged = target.position();
                 Vec3 line = target.position().subtract(position()).multiply(1, 0, 1).normalize(), side = new Vec3(-line.z, 0, line.x);
-                Vec3 wish = Vec3.directionFromRotation(0, target.getYRot() + (goLeft ? -90 : 90));
                 if (side.dot(wish) < 0) side = side.scale(-1);
                 target.setDeltaMovement(side.x * 0.8, 0.2, side.z * 0.8);
                 target.hurtMarked = true;

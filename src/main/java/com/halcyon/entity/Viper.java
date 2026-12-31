@@ -394,7 +394,7 @@ public class Viper extends Monster {
                 if (stateTicks > 20) enter(State.STALK);
                 return;
             }
-            if (stateTicks < 16 || strikeCooldown > 0) return;
+            if (stateTicks < 16 || strikeCooldown > 0 || Prompts.frozen(target)) return;
             if (d < REACH && (unwatched > 7 || target.isSprinting() || d < 3.2 || --patience < 0)) wind(target);
         }
 
