@@ -380,6 +380,27 @@ final class DevShots {
     private static int fight, fightRounds, fought, reloading;
     private static float lost, lastHealth;
 
+    private static net.minecraft.world.phys.Vec3 was = net.minecraft.world.phys.Vec3.ZERO;
+
+    /** On a real server: this game fights the Paunch by itself from when it wakes until it is dead, with whatever gun and ammunition it has been given. For tools/checks/paunch.sh. */
+    public static void fights() {
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.level == null || mc.getSingleplayerServer() != null) return;
+            mc.options.pauseOnLostFocus = false;
+            if (fight == 0 && (mc.player.isCreative() || mc.level.getEntitiesOfClass(com.halcyon.entity.Paunch.class, mc.player.getBoundingBox().inflate(40)).stream().noneMatch(p -> p.isAlive() && p.state() != com.halcyon.entity.Paunch.State.SLEEP))) return;
+            play = "right";
+            play(mc);
+            if (fight == 0) {
+                fight = 20 * 1500;
+                fought = 0;
+                lost = 0;
+                lastHealth = mc.player.getHealth();
+            }
+            fight(mc, null);
+        });
+    }
+
     /** Runs from what it brings up and from what comes out of the floor, and shoots it whenever it can be hurt; and the small ones, once they are near. */
     private static void fight(Minecraft mc, MinecraftServer server) {
         fight--;
@@ -397,30 +418,40 @@ final class DevShots {
             return;
         }
         var p = all.getFirst();
-        if (fought % 300 == 1) Halcyon.LOGGER.info("CHECK fight {} s: {} hp {} of {} sacs left {} lost {} dist {} cuds {}", fought / 20, p.state(), p.getHealth(), p.getMaxHealth(), 4 - p.broken(), lost, String.format("%.1f", p.distanceTo(me)),
-                mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, p.getBoundingBox().inflate(40), net.minecraft.world.entity.LivingEntity::isAlive).size());
+        if (fought % 300 == 1) Halcyon.LOGGER.info("CHECK fight {} s: {} hp {} of {} sacs left {} lost {} dist {} cuds {} infection {} fps {}", fought / 20, p.state(), p.getHealth(), p.getMaxHealth(), 4 - p.broken(), lost, String.format("%.1f", p.distanceTo(me)),
+                mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, p.getBoundingBox().inflate(40), net.minecraft.world.entity.LivingEntity::isAlive).size(), String.format("%.2f", com.halcyon.infection.Infection.get(me)), mc.getFps());
         var gun = com.tacz.guns.api.item.IGun.getIGunOrNull(me.getMainHandItem());
-        if (reloading > 0 && --reloading == 0) {
+        if (server == null) {
+            if (gun != null && gun.getCurrentAmmoCount(me.getMainHandItem()) == 0 && fought % 10 == 0) com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(me).reload();
+            if (me.getY() < p.getY() - 1.5 && fought % 100 == 0) { // five seconds for the way back to a ladder and up
+                Halcyon.LOGGER.info("CHECK fight fell in");
+                me.connection.sendUnsignedCommand(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f", p.getX() + 11.5, p.getY(), p.getZ()));
+            }
+            keys.keyJump.setDown(me.onGround() && fought % 8 == 0 && me.position().distanceTo(was) < 0.15);
+            if (fought % 8 == 0) was = me.position();
+        } else if (reloading > 0 && --reloading == 0) {
             String id = fightGun;
             int n = fightRounds;
             server.execute(() -> server.getPlayerList().getPlayers().get(0).setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, com.tacz.guns.api.item.builder.GunItemBuilder.create().setId(net.minecraft.resources.ResourceLocation.parse(id))
                     .setAmmoCount(n).setAmmoInBarrel(true).setFireMode(com.tacz.guns.api.item.gun.FireMode.AUTO).build(server.registryAccess())));
         } else if (reloading == 0 && (gun == null || gun.getCurrentAmmoCount(me.getMainHandItem()) == 0)) reloading = 70;
         net.minecraft.world.phys.Vec3 out = me.position().subtract(p.position()).multiply(1, 0, 1), round = new net.minecraft.world.phys.Vec3(-out.z, 0, out.x).normalize();
-        boolean run = p.state() == com.halcyon.entity.Paunch.State.SPEW && p.clientStateAge > 12 || p.state() == com.halcyon.entity.Paunch.State.RAIN && p.clientStateAge > 34
+        float aside = net.minecraft.util.Mth.degreesDifferenceAbs(p.yBodyRot, (float) (net.minecraft.util.Mth.atan2(out.z, out.x) * net.minecraft.util.Mth.RAD_TO_DEG) - 90);
+        boolean run = p.state() == com.halcyon.entity.Paunch.State.SPEW && p.clientStateAge > 12 && aside < 45 || p.state() == com.halcyon.entity.Paunch.State.RAIN && p.clientStateAge > 34
                 || !mc.level.getEntitiesOfClass(com.halcyon.entity.Root.class, me.getBoundingBox().inflate(1.6)).isEmpty() || mc.level.getBlockState(me.blockPosition()).is(com.halcyon.registry.ModBlocks.PUDDLE.get());
-        var near = mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, me.getBoundingBox().inflate(7), net.minecraft.world.entity.LivingEntity::isAlive).stream().min(java.util.Comparator.comparingDouble(c -> c.distanceTo(me)));
-        double off = out.length() < 9 ? 0.5 : out.length() > 12 ? -0.5 : 0;
+        var near = mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, me.getBoundingBox().inflate(server == null ? 4 : 7), c -> c.isAlive() && me.hasLineOfSight(c)).stream().min(java.util.Comparator.comparingDouble(c -> c.distanceTo(me)));
+        double inner = server == null ? 10.8 : 9, off = out.length() < inner ? 0.5 : out.length() > inner + (server == null ? 1.8 : 3) ? -0.5 : 0;
         net.minecraft.world.phys.Vec3 way = round.add(out.normalize().scale(off));
         keys.keyUp.setDown(run);
         keys.keySprint.setDown(run);
-        keys.keyLeft.setDown(!run && fought / 50 % 2 == 0);
-        keys.keyRight.setDown(!run && fought / 50 % 2 == 1);
-        keys.keyDown.setDown(!run && out.length() < 9);
+        boolean still = server == null && aside > 45 && near.isEmpty(); // a gun shoots straighter
+        keys.keyLeft.setDown(!run && !still && fought / 50 % 2 == 0);
+        keys.keyRight.setDown(!run && !still && fought / 50 % 2 == 1);
+        keys.keyDown.setDown(!run && out.length() < inner);
         var eye = net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES;
         if (run) me.lookAt(eye, me.getEyePosition().add(way));
         else {
-            me.lookAt(eye, near.isPresent() ? near.get().position().add(0, 0.9, 0) : aimAt(p, me.getEyePosition()));
+            me.lookAt(eye, near.isPresent() ? near.get().position().add(0, 0.9, 0).add(near.get().position().subtract(near.get().xo, near.get().yo, near.get().zo).scale(3)) : aimAt(p, me.getEyePosition()));
             if (reloading == 0 && (near.isPresent() || p.out(1) > 0.45f && p.state() != com.halcyon.entity.Paunch.State.BURST)) com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator.fromLocalPlayer(me).shoot();
         }
     }
@@ -802,8 +833,8 @@ final class DevShots {
                     for (com.halcyon.entity.Titan f : mc.level.getEntitiesOfClass(com.halcyon.entity.Titan.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK {} {} hp {} of {} dist {} at {} {}", f.getType().toShortString(), f.state(), f.getHealth(), f.getMaxHealth(), String.format("%.1f", f.distanceTo(mc.player)), f.position(), f.about());
                     for (com.halcyon.entity.Paunch f : mc.level.getEntitiesOfClass(com.halcyon.entity.Paunch.class, mc.player.getBoundingBox().inflate(128)))
-                        Halcyon.LOGGER.info("CHECK paunch {}{} hp {} of {} sacs {} {} {} {} brings {} dist {} cuds {} puddles {}", f.state(), f.out(1) > 0.45f ? "" : " (drawn in)", f.getHealth(), f.getMaxHealth(), String.format("%.2f", f.left(0)), String.format("%.2f", f.left(1)), String.format("%.2f", f.left(2)), String.format("%.2f", f.left(3)), f.bringing(), String.format("%.1f", f.distanceTo(mc.player)),
-                                mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, f.getBoundingBox().inflate(40), net.minecraft.world.entity.LivingEntity::isAlive).size(), net.minecraft.core.BlockPos.betweenClosedStream(f.blockPosition().offset(-16, -2, -16), f.blockPosition().offset(16, 2, 16)).filter(at -> mc.level.getBlockState(at).getBlock() instanceof com.halcyon.deco.Puddle).count());
+                        Halcyon.LOGGER.info("CHECK paunch {}{} hp {} of {} sacs {} {} {} {} brings {} dist {} cuds {} (up {}) puddles {}", f.state(), f.out(1) > 0.45f ? "" : " (drawn in)", f.getHealth(), f.getMaxHealth(), String.format("%.2f", f.left(0)), String.format("%.2f", f.left(1)), String.format("%.2f", f.left(2)), String.format("%.2f", f.left(3)), f.bringing(), String.format("%.1f", f.distanceTo(mc.player)),
+                                mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, f.getBoundingBox().inflate(40), net.minecraft.world.entity.LivingEntity::isAlive).size(), mc.level.getEntitiesOfClass(com.halcyon.entity.Cud.class, f.getBoundingBox().inflate(40), c -> c.isAlive() && c.getY() > f.getY() - 1).size(), net.minecraft.core.BlockPos.betweenClosedStream(f.blockPosition().offset(-16, -2, -16), f.blockPosition().offset(16, 2, 16)).filter(at -> mc.level.getBlockState(at).getBlock() instanceof com.halcyon.deco.Puddle).count());
                     for (com.halcyon.entity.Frost f : mc.level.getEntitiesOfClass(com.halcyon.entity.Frost.class, mc.player.getBoundingBox().inflate(128)))
                         Halcyon.LOGGER.info("CHECK frost crusted {} rime {} chill {} air {} moving {}", f.crusted(), net.minecraft.core.BlockPos.betweenClosedStream(f.blockPosition().offset(-10, -2, -10), f.blockPosition().offset(10, 2, 10)).filter(at -> mc.level.getBlockState(at).getBlock() instanceof com.halcyon.deco.Rime).count(),
                                 String.format("%.2f", (double) mc.player.getPercentFrozen()), mc.player.getAirSupply(), String.format("%.3f", mc.player.getDeltaMovement().horizontalDistance()));

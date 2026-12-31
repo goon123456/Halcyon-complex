@@ -53,6 +53,9 @@ public class Cud extends Prowler {
 
     private int stateTicks, spitIn = 30, biteIn, look, replan, orphaned = -1;
     private boolean popped;
+    /** Where the Paunch is that they came out of. There is a pit round it, and they go up the side of that as they would over a floor. */
+    @Nullable private Vec3 round;
+    private boolean climbs;
 
     /** Animation state, only used on the client. */
     public Object clientAnimation;
@@ -64,7 +67,7 @@ public class Cud extends Prowler {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 36).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 6)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 36).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.ATTACK_DAMAGE, 5)
                 .add(Attributes.FOLLOW_RANGE, 40).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.SAFE_FALL_DISTANCE, 16);
     }
 
@@ -87,6 +90,7 @@ public class Cud extends Prowler {
             if (!level.noCollision(c)) return;
         }
         c.setPersistenceRequired();
+        if (by instanceof Paunch) c.round = by.position();
         if (by instanceof Paunch && by.getTarget() != null) c.setTarget(by.getTarget());
         c.enter(State.HATCH);
         level.addFreshEntity(c);
@@ -144,7 +148,7 @@ public class Cud extends Prowler {
     private Player nearest() {
         Player best = null;
         for (Player p : level().players())
-            if (prey(p) && distanceToSqr(p) < SENSE * SENSE && (hasLineOfSight(p) || p == getTarget() || distanceToSqr(p) < 36 && !p.isCrouching()) && (best == null || distanceToSqr(p) < distanceToSqr(best))) best = p;
+            if (prey(p) && distanceToSqr(p) < SENSE * SENSE && (hasLineOfSight(p) || p == getTarget() || round != null && p.position().distanceTo(round) < 24 || distanceToSqr(p) < 36 && !p.isCrouching()) && (best == null || distanceToSqr(p) < distanceToSqr(best))) best = p;
         return best;
     }
 
@@ -211,6 +215,7 @@ public class Cud extends Prowler {
             playSound(ModSounds.CUD_SPIT.get(), 1.4f, 0.93f + random.nextFloat() * 0.14f);
             return;
         }
+        if (climb(p)) return;
         double speed = d < 4 && spitIn > 0 && biteIn > 0 ? 3.2 : 5.6;
         Vec3 to = Pursuit.cutOff(this, p, speed);
         if (d < 3.5 && biteIn > 0) to = p.position().add(position().subtract(p.position()).multiply(1, 0, 1).normalize().yRot((getId() & 1) == 0 ? 0.8f : -0.8f).scale(3));
@@ -218,6 +223,24 @@ public class Cud extends Prowler {
             replan = 5;
             getNavigation().moveTo(getNavigation().createPath(to.x, to.y, to.z, 0), Pursuit.pace(this, speed));
         }
+    }
+
+    /** Whether it is on its way out of the pit. */
+    private boolean climb(Player p) {
+        if (round == null) return false;
+        if (!climbs && getY() < round.y - 1.5 && p.getY() > getY() + 1.5) climbs = true;
+        if (climbs && (onGround() && getY() > round.y - 0.6 || p.getY() < getY() - 1.5)) climbs = false;
+        if (!climbs) return false;
+        getNavigation().stop();
+        // straight out from the middle, and a little to the side of that every few seconds, should there be something over it
+        Vec3 out = position().subtract(round).multiply(1, 0, 1).normalize().yRot(0.7f * Mth.sin(getId() * 2.1f + tickCount / 70 * 1.9f)), to = position().add(out.scale(3));
+        getMoveControl().setWantedPosition(to.x, getY(), to.z, Pursuit.pace(this, 4.5));
+        return true;
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return climbs && horizontalCollision || super.onClimbable();
     }
 
     private void spit() {

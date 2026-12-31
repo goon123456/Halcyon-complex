@@ -229,6 +229,9 @@ public final class HalcyonCommand {
                     for (var p : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Paunch.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(40), com.halcyon.entity.Paunch::isAlive))
                         for (int i = 0; i < com.halcyon.entity.Paunch.SACS.length; i++) if (!p.open(i)) { p.burst(i); return 1; }
                     return 0;
+                })).then(Commands.literal("pit").executes(c -> { // six of the small ones, down where they have to climb out of
+                    for (var p : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.Paunch.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(40), com.halcyon.entity.Paunch::isAlive)) p.pit();
+                    return 1;
                 })))
                 .then(Commands.literal("cast").executes(c -> { // the boss of the Foundry, in front of whoever asks
                     var p = c.getSource().getPlayerOrException();

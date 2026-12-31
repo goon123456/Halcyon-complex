@@ -26,13 +26,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** What the Paunch has to bring up. There is always bile. Each of the others is in one of its sacs, in this order, until that is open. */
 public enum Spit {
     /** What it is mostly full of. */
-    BILE(6, 0xC8AC3A),
+    BILE(5, 0xC8AC3A),
     /** Eats what they wear, and stays on the floor. */
-    ACID(7, 0x86D21C),
+    ACID(6, 0x86D21C),
     /** Hardly hurts, but nobody gets through it in a hurry. */
-    PHLEGM(4, 0xE4DCB0),
+    PHLEGM(3, 0xE4DCB0),
     /** Heavy, and in their eyes. */
-    BLOOD(8, 0x8A0C0E),
+    BLOOD(7, 0x8A0C0E),
     /** People, as far as it had got with them. */
     BROOD(4, 0xD08A72);
 
