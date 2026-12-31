@@ -1,0 +1,64 @@
+# The arm says what they think: seen by somebody else, from behind, and by themselves. Then it still grabs.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+gamemode survival
+tp @s 8.5 200 8.5 180 8
+key forward on
+wait 6
+key forward off
+wait 5
+view front
+hud off
+halcyon graft long_arm
+wait 25
+graft rude
+wait 8
+shot gr_rising
+wait 6
+shot gr_front
+wait 12
+shot gr_front2
+wait 40
+view back
+graft rude
+wait 18
+shot gr_back
+wait 40
+shot gr_folded
+view first
+hud on
+friend 0 -2.6
+wait 60
+look 180 0
+wait 3
+graft rude
+wait 18
+shot gr_own
+wait 40
+friend off
+summon item 8.5 200.2 0.5 {Item:{id:"minecraft:diamond",count:3}}
+wait 20
+look 180 12
+wait 2
+graft
+wait 30
+where after
+log
+quit
