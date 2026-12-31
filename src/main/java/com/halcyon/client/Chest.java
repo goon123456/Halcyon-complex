@@ -53,15 +53,19 @@ final class Chest {
         }
     }
 
-    private static RenderType type(String name) {
+    static RenderType type(String name) {
         return TYPES.computeIfAbsent(name, n -> Types.of(n.equals("white") ? WHITE : Halcyon.id("textures/surgery/" + n + ".png")));
     }
 
-    Chest(HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, float t) {
+    Chest(HoundPose pose, PoseStack.Pose at, MultiBufferSource buffers, int light, float t, boolean behind) {
         int b = EndingRenderer.bones.bone.get("chest");
         Vector3f rest = EndingRenderer.bones.rest[b];
         chest = new Matrix4f(at.pose()).translate(pose.globalPosition[b]).rotate(pose.globalRotation[b]).translate(-rest.x, -rest.y, -rest.z);
         turn = new Matrix3f(at.normal()).rotate(pose.globalRotation[b]);
+        if (behind) { // the same places, on the other side of them
+            chest.rotateY(Mth.PI);
+            turn.rotateY(Mth.PI);
+        }
         this.pose = pose;
         this.buffers = buffers;
         this.light = light;
@@ -155,13 +159,15 @@ final class Chest {
             if (cut > 0) sheet("cut", Mth.lerp(cut, A0, A1), WHOLE, 1, 0.0010f);
         } else if (empty && open < 0.12f) sheet("cut", 9, WHOLE, 1, 0);
         else {
-            sheet("open", 9, open, 1, 0);
-            for (float[] v : VESSELS) flat("vessel", v[0], Operating.middle(v[0]) + (v[1] - Operating.middle(v[0])) * open, 0.34f * open * (1 + 0.09f * Math.max(0, beat)), -DEEP * open + 0.034f, 0, 1);
+            sheet(s.behind() ? "spine" : "open", 9, open, 1, 0);
+            if (!s.behind()) for (float[] v : VESSELS) flat("vessel", v[0], Operating.middle(v[0]) + (v[1] - Operating.middle(v[0])) * open, 0.34f * open * (1 + 0.09f * Math.max(0, beat)), -DEEP * open + 0.034f, 0, 1);
         }
         int lies = 0;
         dish();
-        if (s.part() != com.halcyon.graft.Graft.NONE) part(s, hand, cut, open);
-        else for (int i = 0; i < EGGS.length; i++) {
+        if (s.part() != com.halcyon.graft.Graft.NONE) {
+            part(s, hand, cut, open);
+            if (s.behind() && cut >= 1 && open > 0.05f) cords(s, hand, open);
+        } else for (int i = 0; i < EGGS.length; i++) {
             boolean out = s.out(i) || hand != null && hand.gone == i, held = hand != null && hand.holding == i;
             if (!out && (cut < 1 || open < 0.05f)) continue;
             float x = EGGS[i][0], y = Operating.middle(x) + (EGGS[i][1] - Operating.middle(x)) * open, up = -DEEP * open + 0.024f, size = open;
@@ -194,6 +200,45 @@ final class Chest {
         float in = Operating.middle(PLACE);
         Vector3f middle = held ? at(hand.x, hand.y, 0.030f) : inside ? at(PLACE + 0.12f, in, -DEEP * open + 0.030f) : chest.transformPosition(new Vector3f(0, restY(1.44f), SKIN + 0.042f));
         GraftRenderer.small(s.part(), new Matrix4f().translation(middle).mul(new Matrix4f(turn)).rotateZ(held ? 0.2f * Mth.sin(t * 0.7f) : 0.4f).scale(1, 1, 0.75f), new Matrix3f(turn), held ? 0.085f : inside ? 0.10f * open : 0.095f, buffers, light);
+    }
+
+    private static final Tube CORD = new Tube(16, 7);
+
+    /** Where something in the hole is, for as far as that is held apart. */
+    private Vector3f within(float[] p, float open, float up) {
+        return at(p[0], Operating.middle(p[0]) + (p[1] - Operating.middle(p[0])) * open, -DEEP * open + up * open);
+    }
+
+    /** The cords of the arm, and the ones they are tied to. What belongs together swells together. */
+    private void cords(Surgery s, @Nullable Operating hand, float open) {
+        int[] to = Operating.match(s);
+        boolean in = s.putsIn() ? s.out(0) || hand != null && hand.gone == 0 : !s.out(0) && (hand == null || hand.holding != 0 && hand.gone != 0);
+        for (int i = 0; i < NERVES.length; i++) {
+            float beat = Operating.beat(i, t);
+            float[] nerve = NERVES[to[i]], root = {nerve[0] - 0.05f, nerve[1] * 0.42f};
+            boolean done = s.out(i + 1) || hand != null && hand.gone == i + 1, tied = done == s.putsIn(), held = hand != null && hand.holding == i + 1;
+            cord(within(root, open, 0.030f), within(new float[] {nerve[0] - 0.03f, nerve[1] * 0.8f}, open, 0.052f), within(nerve, open, 0.040f), open, beat, 1.25f, 0xFFF0D8A8);
+            if (!in) continue;
+            float y = (i - 1.5f) * -0.055f;
+            Vector3f from = within(new float[] {PLACE + 0.10f, Operating.middle(PLACE) + y}, open, 0.045f), end;
+            if (held) end = at(hand.x, hand.y, 0.012f);
+            else if (tied) end = within(nerve, open, 0.043f);
+            else end = within(new float[] {LOOSE[i][0] + 0.012f * Mth.sin(t * 0.13f + i * 2), LOOSE[i][1] + 0.014f * Mth.sin(t * 0.17f + i)}, open, 0.050f);
+            Vector3f half = new Vector3f(from).lerp(end, 0.55f).add(normal(0, 0, 1).mul(held || tied ? 0.012f : 0.022f));
+            cord(from, half, end, open, beat, 1, 0xFFE8A89A);
+        }
+    }
+
+    /** From here over there to there, with a beat that runs along it and ends in a knot. */
+    private void cord(Vector3f a, Vector3f b, Vector3f c, float open, float beat, float thick, int color) {
+        int n = CORD.rings;
+        for (int i = 0; i < n; i++) {
+            float k = i / (n - 1f);
+            CORD.line[i].set(new Vector3f(a).mul((1 - k) * (1 - k))).add(new Vector3f(b).mul(2 * k * (1 - k))).add(new Vector3f(c).mul(k * k));
+            CORD.thick[i] = 0.0046f * thick * open * (1 + 0.95f * beat * (0.35f + 0.65f * k) + (k > 0.86f ? 0.55f : 0)) * (i == n - 1 ? 0.35f : 1);
+            CORD.light[i] = light;
+        }
+        CORD.draw(n, 4, 0, color, new PoseStack().last(), buffers.getBuffer(GraftRenderer.sinew()));
     }
 
     /** Four dots of the same pen, two either side of where a staple goes. */
