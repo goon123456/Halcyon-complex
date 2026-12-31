@@ -43,6 +43,6 @@ shot pc_done
 halcyon puzzle at 0 0 17 9 .6 6
 wait 20
 shot pc_all
-halcyon puzzle rooms 100
+halcyon puzzle rooms 40
 wait 40
 quit
