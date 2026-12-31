@@ -21,14 +21,6 @@ import net.minecraft.world.entity.Mob;
 public final class Guests {
     private Guests() {}
 
-    static { // what has been joined on from elsewhere says so itself, if it is there
-        try {
-            Class.forName("com.halcyon.facility.Joined");
-        } catch (ClassNotFoundException e) {
-            // nothing has
-        }
-    }
-
     /** Now and then, for everybody who is down there: whoever is kept at a mark near them is seen to. */
     static void tick(net.minecraft.server.MinecraftServer server) {
         if (server.getTickCount() % 100 != 7 || KEEPERS.isEmpty()) return;
@@ -63,5 +55,13 @@ public final class Guests {
     static List<Supplier<? extends EntityType<? extends Mob>>> residents(int floor) {
         Theme theme = Theme.of(floor);
         return RESIDENTS.getOrDefault(theme.name, theme.residents);
+    }
+
+    static { // what has been joined on from elsewhere says so itself, if it is there
+        try {
+            Class.forName("com.halcyon.facility.Joined");
+        } catch (ClassNotFoundException e) {
+            // nothing has
+        }
     }
 }
