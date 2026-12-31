@@ -79,7 +79,7 @@ final class LongManScene extends BossScene {
         int light = ShowingView.light(at.x, at.y + 0.3, at.z + 0.2);
         boolean off = t >= Showing.OFF;
         LongManRenderer.skull(at, q, off ? 0.8f : 0.65f + 0.35f * Math.max(0, Mth.sin(t * 0.7f)), stack, buffers, light);
-        Vector3f nape = v(0, -0.03, -0.14).rotate(q).add(at), back = v(0, 0, -1).rotate(q);
+        Vector3f nape = v(0, -0.03, -0.05).rotate(q).add(at), back = v(0, 0, -1).rotate(q);
         if (!off) {
             float out = out(t), thin = 0.155f - 0.085f * out;
             LongManRenderer.neck(stub, nape, Mth.lerp(out, 0.16f, 0.12f), Mth.lerp(out, 0.15f, 0.11f), 0.16f - thin, stack, buffers, light);
@@ -127,6 +127,8 @@ final class LongManScene extends BossScene {
     }
 
     // ------------------------------------------------------------------ the pictures
+
+    @Override float inside() { return kind() == Kind.LONGMAN_WAKES ? 0.9f : 0; }
 
     @Override
     Vector3f[] shot(float t) {

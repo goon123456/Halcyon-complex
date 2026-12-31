@@ -254,7 +254,7 @@ public final class ShowingView {
     }
 
     private static Vector3f shoulder(float t, int way) {
-        return own(t) ? eye(t).add(0.40f * way, -0.50f, 0.16f) : eye(t).add(0.31f * way, -0.30f, 0.05f); // their own would fill everything they see
+        return own(t) ? eye(t).add(scene.apart() * way, -1.25f * scene.apart(), 0.16f) : eye(t).add(0.31f * way, -0.30f, 0.05f); // their own would fill everything they see
     }
 
     // ------------------------------------------------------------------ whoever does it
@@ -375,7 +375,7 @@ public final class ShowingView {
         if (falls > 0) nod += shake * 4 * hit(t, falls, 10) * Mth.sin(t * 1.7f);
         Vec3 at = world(from), way = world(to);
         if (!own) { // not from behind a wall
-            var hit = mc.level.clip(new ClipContext(way, at, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
+            var hit = mc.level.clip(new ClipContext(way.add(at.subtract(way).normalize().scale(scene.inside())), at, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, mc.player));
             if (hit.getType() != HitResult.Type.MISS) at = hit.getLocation().add(way.subtract(at).normalize().scale(0.3));
         }
         Vec3 d = way.subtract(at);

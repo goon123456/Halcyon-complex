@@ -25,7 +25,13 @@ abstract class BossScene {
     /** From where, and at what. */
     abstract Vector3f[] shot(float t);
 
+    /** How much there is round what is looked at that can be looked through. */
+    float inside() { return 0; }
+
     // ---- whoever does it
+
+    /** How far off their shoulders are when seen from in between: the more, the less there is in the way of what the hands do. */
+    float apart() { return 0.40f; }
 
     /** Whether they see this part of it from behind their own eyes. */
     boolean own(float t) { return true; }

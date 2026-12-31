@@ -136,6 +136,8 @@ final class WardScene extends BossScene {
 
     // ------------------------------------------------------------------ whoever does it
 
+    @Override float apart() { return 0.54f; }
+
     @Override
     float lean(float t) {
         return 0.7f * ramp(t, Showing.THREAD - 6, Showing.THREAD) * (1 - grip(Showing.HEAVES, t)) * (1 - ramp(t, Showing.HEAVES[2] - 5, Showing.HEAVES[2]));

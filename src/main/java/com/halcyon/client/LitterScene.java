@@ -51,6 +51,7 @@ final class LitterScene extends BossScene {
         }
         float broken = ramp(t, SNAP - 1, SNAP + 2);
         pose.turn("jaw0", gape(t) - 24 * ramp(t, SNAP + 2, SNAP + 12), 10 * broken, 24 * broken);
+        pose.turn("chest", 12 * ramp(t, 7, Showing.JAWS - 3), 0, 0);
         for (int i = 1; i < 4; i++) { // the others would like to help
             float k = ramp(t, 8, 20) * (1 - ramp(t, SNAP, SNAP + 20));
             pose.turn("head" + i, 10 * k * Mth.sin(t * 0.55f + i), 18 * k * Mth.sin(t * 0.4f + 2 * i), 0);
@@ -62,11 +63,13 @@ final class LitterScene extends BossScene {
     static void after(Litter e, HoundPose pose, float partial) {
         if (!(ShowingView.with(e) instanceof LitterScene) || kind() != Kind.LITTER_ENDS) return;
         float t = ShowingView.time(partial), k = ramp(t, 7, Showing.JAWS - 3) * (1 - ramp(t, kind().falls, kind().falls + 8)), fights = ramp(t, Showing.JAWS, Showing.JAWS + 5) * (1 - ramp(t, SNAP, SNAP + 5));
-        Vector3f to = v(0.05 * fights * Mth.sin(t * 1.3f), 1.40 + 0.04 * fights * Mth.sin(t * 1.9f) - 0.06 * ramp(t, SNAP, SNAP + 8), 2.10 + 0.12 * grip(Showing.ROPE, t));
-        LitterRenderer.hold(pose, 0, to, -20 + 5 * fights * Mth.sin(t * 1.6f) - 8 * ramp(t, SNAP, SNAP + 6), 6 * fights * Mth.sin(t * 0.9f), 8 * fights * Mth.sin(t * 1.2f), k);
+        Vector3f to = v(0.05 * fights * Mth.sin(t * 1.3f), 1.45 + 0.04 * fights * Mth.sin(t * 1.9f) - 0.06 * ramp(t, SNAP, SNAP + 8), 2.10 + 0.12 * grip(Showing.ROPE, t));
+        LitterRenderer.hold(pose, 0, to, -20 + 5 * fights * Mth.sin(t * 1.6f) - 4 * ramp(t, SNAP, SNAP + 6), 6 * fights * Mth.sin(t * 0.9f), 8 * fights * Mth.sin(t * 1.2f), k);
     }
 
     // ------------------------------------------------------------------ whoever does it
+
+    @Override float apart() { return 0.66f; }
 
     @Override
     float lean(float t) {
@@ -79,7 +82,7 @@ final class LitterScene extends BossScene {
         Vector3f rest = rest(t, way), mouth = mouth();
         if (kind() != Kind.LITTER_ENDS) return rest;
         Vec3 f = Showing.feet(kind(), t);
-        Vector3f upper = new Vector3f(mouth).add(0.15f, 0.07f, 0), lower = place("jaw0", 0, 2.84f, 2.32f, new Vector3f(mouth).add(0, -0.1f, 0)).add(-0.13f, -0.02f, 0);
+        Vector3f upper = new Vector3f(mouth).add(0.17f, 0.02f, 0), lower = place("jaw0", 0, 2.84f, 2.32f, new Vector3f(mouth).add(0, -0.1f, 0)).add(-0.13f, -0.02f, 0);
         Vector3f hand = new Vector3f(rest).lerp(v(f.x + 0.2 * way, 1.55, f.z - 0.4), ramp(t, 9, Showing.JAWS - 5)).lerp(way > 0 ? upper : lower, ramp(t, Showing.JAWS - 5, Showing.JAWS));
         Vector3f in = new Vector3f(mouth).add(0.02f, -0.06f, way > 0 ? -0.26f : 0.02f); // one goes in, and the other keeps it open
         hand.lerp(in, ramp(t, SNAP + 3, Showing.THROAT));
