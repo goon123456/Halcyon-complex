@@ -840,6 +840,20 @@ def knife(p):
     for y in np.linspace(.105, .40, 13): p.lathe([(y+.006, .0395), (y, .0395)], "rubber", .5, .465, 14, e=1.42, col=(.035,.035,.04))   # ribs
     p.lathe([(.075, .037), (.06, .042), (.035, .042), (.025, .034), (.025, .001)], "steel", .5, .465, 14, e=1.4, rust=.12)   # the butt, to hammer with
     p.tube([(.5, .03, .49), (.5, -.02, .52), (.5, -.085, .50), (.5, -.10, .455), (.5, -.06, .42), (.5, .0, .43), (.5, .03, .45)], .0075, "cloth", n=5, col=(.55,.20,.04))   # a lanyard
+def bonesaw(p):
+    """A surgeon's saw from another century, point up, its teeth to the north; the hand takes it about (.5, .22, .48)."""
+    y0, y1 = .40, 1.16; n = 58; Y = np.linspace(y0, y1, n); back = np.full(n, .478)+.012*np.sin(np.linspace(0, 3, n)); edge = np.full(n, .345)+.030*np.linspace(1, 0, n)**2
+    for i in range(n-1):                                                 # every tooth
+        a, b = Y[i], Y[i+1]; m = (a+b)/2; e, k = edge[i], back[i]; w = .0030*(1 if i % 2 else -1)
+        for s in (-1, 1): p.grid(np.array([[(.5+s*.0035, a, k), (.5+s*.0035, a, e+.016)], [(.5+s*.0035, b, k), (.5+s*.0035, b, e+.016)]]), "steel", both=True, rust=.30, col=(.46,.46,.45)); p.grid(np.array([[(.5+s*.0032, a, e+.016), (.5+w, m, e)], [(.5+s*.0032, b, e+.016), (.5+w, m, e)]]), "steel", both=True, rust=.12, col=(.60,.59,.56))
+    p.tube([(.5, y0-.03, .488), (.5, y0+.3, .492), (.5, y1, .484)], .0135, "steel", n=8, rust=.35)      # the rib that keeps it stiff
+    p.box(.4955, y1-.004, .345, .5045, y1+.004, .492, "steel", rust=.3)
+    p.box(.487, .345, .352, .513, .425, .515, "steel", rust=.30); [p.tube([(.482, y, z), (.518, y, z)], .0085, "steel", n=8, rust=.1, col=(.42,.30,.13)) for y, z in ((.365,.40),(.405,.47))]
+    k = dict(col=(.105,.045,.022)); G = [(.5, .37, .43), (.5, .33, .475), (.5, .27, .487), (.5, .20, .482), (.5, .13, .470), (.5, .085, .445)]
+    p.tube(G, [.030, .031, .036, .038, .035, .028], "wood", n=12, **k); p.tube([(.5, .085, .447), (.5, .055, .415), (.5, .050, .36), (.5, .085, .320), (.5, .16, .305), (.5, .25, .312), (.5, .33, .345), (.5, .372, .395)], [.027, .022, .018, .017, .016, .016, .019, .026], "wood", n=10, **k)      # round the fingers
+    p.tube([(.462, .20, .482), (.538, .20, .482)], .009, "steel", n=8, col=(.42,.30,.13), rust=.05)
+@prop(256)
+def bone_saw(p): bonesaw(p)
 def shaft(p, y0, y1, r=.014, grip=None, col=(.36,.38,.39)):
     p.tube([(.5, y0, .5), (.5, y1, .5)], r, "paint", n=10, col=col, rust=.12)
     if grip:

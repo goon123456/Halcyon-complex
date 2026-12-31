@@ -34,6 +34,8 @@ final class Floor {
         final List<Canvas.Way> ways;
         final int w, d;
         final List<Canvas.Way> used = new ArrayList<>();
+        /** Whether its doorways are grown shut, see Grown. */
+        boolean grown;
         /** Ways that are no door but the mouth of a duct. */
         final List<Canvas.Way> vents = new ArrayList<>();
         /** The middle, in blocks from the middle of the floor. */

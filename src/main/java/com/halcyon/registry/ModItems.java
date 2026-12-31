@@ -31,6 +31,8 @@ public final class ModItems {
     /** For the flooded floor: the suit and the tank are needed down there, and the knife is what still works. */
     public static final DeferredItem<com.halcyon.dive.DivingSuitItem> DIVING_SUIT = ITEMS.registerItem("diving_suit", com.halcyon.dive.DivingSuitItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<com.halcyon.dive.AirTankItem> AIR_TANK = ITEMS.registerItem("air_tank", com.halcyon.dive.AirTankItem::new, new Item.Properties().stacksTo(1));
+    /** For the doorways that have grown shut, see com.halcyon.deco.BoneDoor. */
+    public static final DeferredItem<com.halcyon.deco.BoneSawItem> BONE_SAW = ITEMS.registerItem("bone_saw", com.halcyon.deco.BoneSawItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<net.minecraft.world.item.SwordItem> DIVE_KNIFE = ITEMS.registerItem("dive_knife", p -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON, p),
             new Item.Properties().attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.0f)));
     /** Other things to hand down there. The spear reaches further, the wrench hits harder and slower, and the bang stick fires one round into what it touches. */
@@ -186,6 +188,7 @@ public final class ModItems {
             event.accept(RADIO);
             event.accept(DIVING_SUIT);
             event.accept(AIR_TANK);
+            event.accept(BONE_SAW);
             event.accept(DIVE_KNIFE);
             event.accept(POLE_SPEAR);
             event.accept(PIPE_WRENCH);

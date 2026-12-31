@@ -63,6 +63,9 @@ final class Furnishing {
     final List<BlockPos> notes = new ArrayList<>();
     final List<Find> finds = new ArrayList<>();
     final int[] boxes = new int[FUSES.length];
+    /** All the boxes of each floor, and the doorways that have grown shut. */
+    final List<List<Box>> kept = new ArrayList<>();
+    final List<BlockPos> grown = new ArrayList<>();
 
     Furnishing(Underground u, RandomSource random) {
         List<List<Box>> all = new ArrayList<>();
@@ -144,6 +147,7 @@ final class Furnishing {
         for (int i = 0; i < FUSES.length; i++) {
             List<Box> here = all.get(i);
             boxes[i] = here.size();
+            kept.add(here);
             for (Box box : here) {
                 CompoundTag t = new CompoundTag();
                 t.putString("id", "halcyon:storage");
@@ -173,7 +177,7 @@ final class Furnishing {
     }
 
     /** Puts something into as many boxes, each in another room for as long as there are any left. */
-    private void hide(String item, int count, int floor, Map<Floor.Piece, List<Box>> where, RandomSource random) {
+    void hide(String item, int count, int floor, Map<Floor.Piece, List<Box>> where, RandomSource random) {
         List<List<Box>> rooms = new ArrayList<>(where.values());
         Collections.shuffle(rooms, new java.util.Random(random.nextLong()));
         for (int i = 0, tries = 0; i < count && !rooms.isEmpty() && tries < 600; tries++) {

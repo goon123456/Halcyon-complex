@@ -1,0 +1,72 @@
+# A doorway grown shut: it cannot be walked through, a fist and a bullet only make it scream, the saw goes through one bone, that closes again
+# once nobody saws, and with all three through it tears open for good. The log says which bone is through and when it is open (CHECK bone door).
+wait 40
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamemode survival @s
+effect give @s minecraft:resistance infinite 4 true
+fill ~-3 ~-1 ~-4 ~3 ~4 ~7 halcyon:annex_tiles hollow
+fill ~-2 ~ ~2 ~2 ~3 ~2 halcyon:annex_tiles
+fill ~-1 ~ ~2 ~1 ~2 ~2 air
+setblock ~1 ~3 ~-1 halcyon:fluorescent_light[face=ceiling]
+setblock ~ ~3 ~5 halcyon:fluorescent_light[face=ceiling]
+tp @s ~ ~ ~ 0 0
+wait 10
+halcyon annex bone
+wait 40
+tp @s ~ ~ ~-1.6 0 2
+wait 40
+shot bd_shut
+key forward on
+wait 40
+key forward off
+where shut
+tp @s ~ ~ ~-0.9 0 0
+wait 10
+click
+wait 12
+shot bd_touch
+give @s halcyon:bone_saw
+wait 30
+shot bd_saw_in_hand
+look 0 14
+wait 5
+key use on
+wait 34
+shot bd_sawing
+wait 10
+view back
+wait 6
+shot bd_sawing_back
+view first
+wait 34
+key use off
+wait 5
+shot bd_one_through
+wait 90
+shot bd_closing
+wait 180
+shot bd_healed
+look 0 50
+wait 3
+key use on
+wait 80
+look 0 14
+wait 80
+look 0 -28
+wait 48
+shot bd_last
+wait 24
+shot bd_tearing
+key use off
+wait 40
+shot bd_open
+key forward on
+wait 30
+key forward off
+where open
+look 180 0
+wait 20
+shot bd_behind
+quit

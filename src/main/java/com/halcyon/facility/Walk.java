@@ -26,6 +26,8 @@ public final class Walk {
     final LongOpenHashSet reached = new LongOpenHashSet();
     /** The cells of doors that are locked. */
     private final LongOpenHashSet shut = new LongOpenHashSet();
+    /** The doorways that are grown shut, for as long as nobody saws them open. */
+    private final LongOpenHashSet grown = new LongOpenHashSet();
 
     private final Underground plan;
 
@@ -44,8 +46,8 @@ public final class Walk {
     /** 0 can be gone through, 1 can be stood in although there is something low in it, 2 cannot. */
     private int full(long at) {
         BlockState s = blocks.get(at);
-        if (s == null || shut.contains(at)) return 2;
-        if (s.is(BlockTags.CLIMBABLE) || s.getBlock() instanceof SlidingDoor || s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || s.is(ModBlocks.VENT_DUCT.get()) || s.is(ModBlocks.VENT_COVER.get())) return 0;
+        if (s == null || shut.contains(at) || grown.contains(at)) return 2;
+        if (s.is(BlockTags.CLIMBABLE) || s.getBlock() instanceof SlidingDoor || s.getBlock() instanceof com.halcyon.deco.BoneDoor || s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || s.is(ModBlocks.VENT_DUCT.get()) || s.is(ModBlocks.VENT_COVER.get())) return 0;
         VoxelShape shape = shape(s);
         return shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y) <= .5625 ? 1 : 2;
     }
@@ -124,6 +126,7 @@ public final class Walk {
         BlockPos start = new BlockPos(out.getStepX() * 4, Underground.HEIGHTS[floor], out.getStepZ() * 4);
         java.util.Map<Long, String> doors = new java.util.HashMap<>();
         things.data.long2ObjectEntrySet().forEach(e -> { if (e.getValue().contains("Needs") && Math.abs(BlockPos.getY(e.getLongKey()) - Underground.HEIGHTS[floor]) < 20) doors.put(e.getLongKey(), e.getValue().getString("Needs")); });
+        blocks.long2ObjectEntrySet().fastForEach(e -> { if (e.getValue().getBlock() instanceof com.halcyon.deco.BoneDoor) grown.add(e.getLongKey()); }); // nobody may need what is behind them
         List<Furnishing.Task> jobs = things.jobs.stream().filter(t -> t.floor() == floor).toList();
         java.util.Set<BlockPos> taken = new java.util.HashSet<>();
         for (boolean more = true; more; ) {
@@ -156,7 +159,11 @@ public final class Walk {
         for (Theme.Hide hide : theme.hides) if (!have.contains(hide.item())) wrong.add("no way to get " + hide.item() + " on floor " + floor + " (" + theme.name + ")");
         if (floor < Underground.FLOORS - 1 && (plan.cars[floor] == null || !reached.contains((plan.carFacing[floor] == plan.carOut(floor) ? plan.cars[floor].relative(plan.carFacing[floor], 4) : plan.cars[floor]).asLong()))) wrong.add("no way into the elevator of floor " + floor + " (" + theme.name + "), doors " + doors.values());
         if (!shut.isEmpty()) wrong.add("doors stay shut on floor " + floor + " (" + theme.name + "): " + doors.values());
+        if (!grown.isEmpty() && !have.contains("bone_saw")) wrong.add("no saw for the grown doors by floor " + floor);
+        if (!grown.isEmpty() && things.finds.stream().noneMatch(f -> f.item().equals("bone_saw") && f.floor() == floor && touched(f.at()))) wrong.add("no saw on floor " + floor + " (" + theme.name + ")");
+        for (BlockPos at : things.grown) if (floor(at.getY()) == floor && java.util.Arrays.stream(new int[] {-1, 0, 1}).noneMatch(dx -> java.util.stream.IntStream.rangeClosed(-1, 1).anyMatch(dz -> reached.contains(at.offset(dx, 0, dz).asLong())))) wrong.add("nobody gets to the grown door on floor " + floor);
         shut.clear();
+        grown.clear();
         return wrong;
     }
 
@@ -224,6 +231,7 @@ public final class Walk {
         }).toList();
         parts.forEach((name, n) -> Halcyon.LOGGER.info("WALK {}: {}% of the floor, at worst {}%", name, n[0] * 100 / Math.max(1, n[1]), n[2]));
         wrong.stream().limit(60).forEach(w -> Halcyon.LOGGER.info("WALK WRONG {}", w));
+        Halcyon.LOGGER.info("WALK {} grown doors in the first layout", new Underground(13).things.grown.size());
         int[] machines = {0, 0};
         for (int i = 0; i < layouts; i++) { // those that are only half as large, because something is beside them
             Underground u = new Underground(i * 7919L + 13);
@@ -343,7 +351,14 @@ public final class Walk {
             }
             return 0;
         }
-        if (name.equals("halls")) at = u.floors.get(which % Underground.HEIGHTS.length).view(which / Underground.HEIGHTS.length);
+        if (name.equals("bone")) { // before a doorway that has grown shut
+            if (which >= u.things.grown.size()) return 0;
+            BlockPos door = u.things.grown.get(which);
+            at = new int[] {door.getX(), door.getY(), door.getZ(), 0};
+            Direction out = u.at(door.getX(), door.getY(), door.getZ()).getValue(com.halcyon.deco.BoneDoor.FACING);
+            at = new int[] {door.getX() + out.getStepX() * 3, door.getY(), door.getZ() + out.getStepZ() * 3, out.getOpposite().get2DDataValue()};
+            Halcyon.LOGGER.info("CHECK bone door {} of {} is on floor {} at the {}", which, u.things.grown.size(), floor(door.getY()), u.room(door));
+        } else if (name.equals("halls")) at = u.floors.get(which % Underground.HEIGHTS.length).view(which / Underground.HEIGHTS.length);
         else {
             List<int[]> all = new ArrayList<>();
             boolean vent = name.equals("vent"); // inside a room, a little way from the mouth of one of its ducts

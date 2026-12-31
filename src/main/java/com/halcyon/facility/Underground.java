@@ -76,6 +76,7 @@ public final class Underground {
             if (dress != null) for (Floor.Piece p : floors.get(i).pieces()) dress.accept(p.name(), p.canvas());
         }
         Writings.put(this, seed);
+        Grown.put(this, seed);
         for (Floor floor : floors) floor.hang();
     }
 
