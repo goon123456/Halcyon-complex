@@ -461,6 +461,8 @@
   "halcyon.end.carrier": "So did it",
   "death.attack.halcyon.annex_lost": "%1$s was still down there",
   "death.attack.halcyon.annex_lost.player": "%1$s was still down there",
+  "death.attack.halcyon.annex_crushed": "%1$s was still inside when the walls closed",
+  "death.attack.halcyon.annex_crushed.player": "%1$s was still inside when the walls closed",
   "commands.halcyon.ending.below": "Only works down in the Annex",
   "commands.halcyon.ending.started": "The reactor goes in %s seconds",
   "commands.halcyon.ending.open": "The lifts go down again",
