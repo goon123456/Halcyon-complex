@@ -30,6 +30,10 @@ public class NoteItem extends MapItem {
     public static ItemStack of(String id) {
         ItemStack paper = new ItemStack(ModItems.NOTE.get());
         paper.set(ModComponents.NOTE.get(), id);
+        if (Notes.of(id) == Notes.ID_CARD) { // looks and is called what it is
+            paper.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(1));
+            paper.set(net.minecraft.core.component.DataComponents.ITEM_NAME, Component.translatable("item.halcyon.note.id_card"));
+        }
         return paper;
     }
 

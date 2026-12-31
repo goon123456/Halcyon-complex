@@ -27,7 +27,7 @@ final class Writings {
             Collections.shuffle(named, random);
             Collections.shuffle(others, random);
             named.addAll(others); // only where its own room has no place left for it
-            for (Floor.Piece p : named) if (note.lies && lay(u, p, note, random) || hang(u, p, note, random)) break;
+            for (Floor.Piece p : named) if (note.card() ? drop(u, p, note) : note.lies && lay(u, p, note, random) || hang(u, p, note, random)) break;
         }
     }
 
@@ -37,6 +37,22 @@ final class Writings {
         int[] at = walls.get(random.nextInt(walls.size()));
         set(u, p, note, new BlockPos(at[0], 1, at[1]), AttachFace.WALL, Direction.from2DDataValue(at[2]));
         return true;
+    }
+
+    /** On the floor, just inside a doorway that is open and to one side of it. */
+    private static boolean drop(Underground u, Floor.Piece p, Notes note) {
+        Canvas c = p.canvas();
+        for (Canvas.Way way : c.ways) {
+            int[] door = c.on(way.side(), way.along(), -1);
+            if (!(c.at(door[0], 0, door[1]) instanceof net.minecraft.world.level.block.state.BlockState s) || s.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) continue; // walled up
+            for (int off = 0; off < 2; off++) for (int beside : new int[] {-2, 2, -1, 1}) {
+                int[] at = c.on(way.side(), way.along() + beside, off);
+                if (!c.free(at[0], 0, at[1]) || !(c.at(at[0], -1, at[1]) instanceof net.minecraft.world.level.block.state.BlockState under) || !under.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) continue;
+                set(u, p, note, new BlockPos(at[0], 0, at[1]), AttachFace.FLOOR, way.side());
+                return true;
+            }
+        }
+        return false;
     }
 
     /** On a table that somebody can stand at, turned to be read from there. */

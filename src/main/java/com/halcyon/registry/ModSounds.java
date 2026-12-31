@@ -162,6 +162,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_BAD = register("prompt.bad");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_KICK = register("prompt.kick");
 
+    /** One breath each, of someone running, from hardly any effort to none left. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RUN_LIGHT = register("run.light"), RUN_HARD = register("run.hard"), RUN_HEAVY = register("run.heavy"), RUN_SPENT = register("run.spent");
+
     // everyday sounds, cut from public domain recordings: tools/everyday_sounds.md
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_HARD = register("step.hard");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEP_METAL = register("step.metal");
