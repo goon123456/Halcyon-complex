@@ -190,6 +190,14 @@ public final class Prompts {
         close(player, o, Outcome.GONE, 0);
     }
 
+    /** Out of whatever has hold of them, as if they had fought it long enough. False if it is not something that can be fought. */
+    public static boolean slip(ServerPlayer player) {
+        Open o = OPEN.get(player);
+        if (o == null || o.kind != Kind.MASH || o.loose == null) return false;
+        for (int i = 0; i < 60 && OPEN.get(player) == o && o.loose.get() < 1; i++) o.push.run();
+        return true;
+    }
+
     /** For checks: a second player who is not really there presses what they are asked to. */
     public static void push(ServerPlayer player) {
         Open o = OPEN.get(player);

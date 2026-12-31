@@ -33,7 +33,7 @@ log
 key sneak on
 wait 5
 key sneak off
-until UP 40
+until FREE 40
 wait 5
 log
 tp @s 9.6 200 8.9 90 40
@@ -48,7 +48,7 @@ view first
 look 0 50
 wait 10
 shot gs_open_own
-until UP 500
+until FREE 500
 friend operate off
 wait 10
 log

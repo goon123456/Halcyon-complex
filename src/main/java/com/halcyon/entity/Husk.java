@@ -24,9 +24,13 @@ import net.minecraft.world.level.Level;
 /** A skin the Molt has grown out of. It stands where it was left, and now and then there is somebody in it again. */
 public class Husk extends Mob {
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(Husk.class, EntityDataSerializers.FLOAT);
+    private static final int FOOLS = 200;
+    private static final double NOTICED = 26;
     /** The Molt is in here. Whoever looks closely can tell. */
     private static final EntityDataAccessor<Boolean> FULL = SynchedEntityData.defineId(Husk.class, EntityDataSerializers.BOOLEAN);
     @Nullable private UUID owner;
+    /** A person stepped out of this one: ticks for which it is still taken for them. */
+    private int fools;
     /** Only used on the client. */
     public Object clientAnimation;
     public int clientHit = 1000;
@@ -50,6 +54,34 @@ public class Husk extends Mob {
         h.setYHeadRot(yaw);
         level.addFreshEntity(h);
         return h;
+    }
+
+    /** They were in it until now. */
+    public static void shed(ServerLevel level, net.minecraft.world.entity.player.Player who) {
+        Husk h = new Husk(ModEntities.HUSK.get(), level);
+        h.fools = FOOLS;
+        h.moveTo(who.getX(), who.getY(), who.getZ(), who.yBodyRot, 0);
+        h.setYBodyRot(who.yBodyRot);
+        h.setYHeadRot(who.yBodyRot);
+        level.addFreshEntity(h);
+    }
+
+    /** Everything goes to it, and the first that gets there finds out. */
+    private void fool(ServerLevel level) {
+        if (--fools == 0) {
+            kill();
+            return;
+        }
+        if (fools % 10 != 0) return;
+        for (Mob m : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(NOTICED), m -> m != this && m.isAlive() && !(m instanceof Husk))) {
+            com.halcyon.graft.Grafts.lure(m, position());
+            if (fools < FOOLS - 30 && m instanceof net.minecraft.world.entity.monster.Enemy && m.distanceTo(this) < m.getBbWidth() / 2 + 1) {
+                Blood.burst(level, position().add(0, 1.1, 0), new net.minecraft.world.phys.Vec3(0, 0.25, 0), 16, Blood.Kind.RED);
+                fools = 0;
+                kill();
+                return;
+            }
+        }
     }
 
     public float size() { return entityData.get(SIZE); }
@@ -101,6 +133,7 @@ public class Husk extends Mob {
         super.tick();
         yBodyRot = yHeadRot = getYRot();
         if (level().isClientSide) clientHit++;
+        else if (fools > 0 && isAlive()) fool((ServerLevel) level());
         else if (tickCount % 100 == 50 && owner != null && !(((ServerLevel) level()).getEntity(owner) instanceof Molt m && m.isAlive()) && level().hasNearbyAlivePlayer(getX(), getY(), getZ(), 30) && random.nextInt(4) == 0) kill(); // there is nobody left to hold them up
     }
 
@@ -109,6 +142,7 @@ public class Husk extends Mob {
         super.addAdditionalSaveData(tag);
         tag.putFloat("Size", size());
         tag.putBoolean("Full", full());
+        tag.putInt("Fools", fools);
         if (owner != null) tag.putUUID("Owner", owner);
     }
 
@@ -117,6 +151,7 @@ public class Husk extends Mob {
         super.readAdditionalSaveData(tag);
         if (tag.contains("Size")) entityData.set(SIZE, tag.getFloat("Size"));
         full(tag.getBoolean("Full"));
+        fools = tag.getInt("Fools");
         if (tag.hasUUID("Owner")) owner = tag.getUUID("Owner");
         refreshDimensions();
     }

@@ -41,7 +41,7 @@ wait 16
 shot gs_alone_open
 until HANDS_HOLD 300
 shot gs_alone_hold
-until UP 900
+until FREE 900
 operate off
 wait 10
 log
@@ -59,7 +59,7 @@ key use off
 until HANDS_OPEN 400
 wait 30
 shot gs_alone_in
-until UP 900
+until FREE 900
 operate off
 wait 10
 log
@@ -75,7 +75,7 @@ wait 20
 key use on
 wait 2
 key use off
-until UP 1800
+until FREE 1800
 wait 20
 log
 shot gs_dead

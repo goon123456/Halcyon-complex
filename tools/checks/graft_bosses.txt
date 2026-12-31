@@ -1,0 +1,153 @@
+# The Ward's, the Molt's and the Litter's: what each looks like, what it does to a hunter, and that each boss leaves just one.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+gamemode survival
+tp @s 8.5 200 8.5 180 8
+key forward on
+wait 6
+key forward off
+view front
+hud off
+fill 6 200 5 11 204 5 halcyon:annex_tiles
+halcyon graft sewn_patient
+wait 25
+shot gn_sewn_patient
+halcyon graft shed_skin
+wait 25
+shot gn_shed_skin
+halcyon graft hound_head
+wait 25
+shot gn_hound_head
+halcyon graft none
+fill 6 200 5 11 204 5 air
+view first
+summon item 7.2 200.1 5.8 {Item:{id:"halcyon:sewn_patient",count:1},PickupDelay:32767s}
+summon item 8.5 200.1 5.8 {Item:{id:"halcyon:shed_skin",count:1},PickupDelay:32767s}
+summon item 9.8 200.1 5.8 {Item:{id:"halcyon:hound_head",count:1},PickupDelay:32767s}
+look 180 24
+wait 25
+shot gn_floor
+kill @e[type=item]
+hud on
+item replace entity @s hotbar.0 with halcyon:hound_head
+slot 0
+wait 10
+shot gn_hand
+clear @s
+halcyon graft hound_head
+summon husk 8.5 200 5.8 {NoAI:1b,Health:20f}
+wait 25
+look 180 10
+wait 2
+graft
+wait 5
+shot gn_bite
+wait 12
+mobs
+log
+kill @e[type=husk]
+view front
+wait 30
+graft
+wait 5
+shot gn_bite_front
+wait 12
+view first
+kill @e[type=husk]
+halcyon graft sewn_patient
+effect give @s instant_health 1 5
+summon halcyon:nocturnal 8.5 200 -4.5
+wait 20
+mobs
+look 180 10
+graft
+wait 8
+shot gn_out
+wait 40
+mobs
+shot gn_held
+wait 40
+mobs
+wait 60
+shot gn_held2
+mobs
+log
+kill @e[type=halcyon:nocturnal]
+kill @e[type=halcyon:patient]
+effect give @s instant_health 1 5
+halcyon graft shed_skin
+wait 20
+damage @s 5 minecraft:mob_attack
+log
+effect give @s instant_health 1 5
+tp @s 8.5 200 8.5 180 5
+summon halcyon:nocturnal 8.5 200 -4.5
+wait 30
+mobs
+graft
+wait 14
+shot gn_shed
+mobs
+key back on
+wait 25
+key back off
+mobs
+shot gn_fooled
+wait 40
+mobs
+log
+kill @e[type=halcyon:nocturnal]
+kill @e[type=halcyon:husk]
+gamemode creative
+kill @e[type=item]
+summon halcyon:ward 8.5 200 0.5
+wait 20
+kill @e[type=halcyon:ward]
+wait 30
+look 180 15
+execute as @e[type=item] run data get entity @s Item.id
+mobs
+shot gn_drop_ward
+kill @e[type=item]
+kill @e[type=!player]
+wait 5
+summon halcyon:molt 8.5 200 0.5
+wait 20
+kill @e[type=halcyon:molt]
+wait 30
+look 180 15
+execute as @e[type=item] run data get entity @s Item.id
+mobs
+shot gn_drop_molt
+kill @e[type=item]
+kill @e[type=!player]
+wait 5
+summon halcyon:litter 8.5 200 0.5
+wait 20
+kill @e[type=halcyon:litter]
+wait 30
+look 180 15
+execute as @e[type=item] run data get entity @s Item.id
+mobs
+shot gn_drop_litter
+kill @e[type=item]
+kill @e[type=!player]
+wait 5
+quit
