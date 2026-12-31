@@ -78,7 +78,7 @@ public final class AnnexGenerator extends FlatLevelSource {
         if (u == null) return;
         int dx = chunk.getPos().getMinBlockX() - cornerX(chunk), dz = chunk.getPos().getMinBlockZ() - cornerZ(chunk);
         int dy = Underground.LEVEL - Underground.HEIGHTS[floor];
-        for (Floor.Piece p : u.pieces) if (p.name().equals("freezer") && p.floor() == floor) {
+        for (Floor.Piece p : u.floors.get(floor).pieces()) if (p.name().equals("freezer")) {
             BlockPos middle = new BlockPos(p.canvas().w / 2, 0, p.canvas().d / 2).rotate(p.turn()).offset(p.x() + dx, p.y() + dy, p.z() + dz);
             if (new net.minecraft.world.level.ChunkPos(middle).equals(chunk.getPos())) Frost.sleepAt(level, middle, p.turn().ordinal() * 90);
         }

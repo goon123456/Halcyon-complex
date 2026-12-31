@@ -559,5 +559,11 @@
   "subtitles.halcyon.arm.knock": "Knuckles knock on glass",
   "subtitles.halcyon.arm.sew": "A needle goes through skin",
   "halcyon.configuration.surgeon": "The Surgeon",
-  "block.halcyon.operating_table": "Operating Table"
+  "block.halcyon.operating_table": "Operating Table",
+  "item.halcyon.forklift_battery": "Forklift Battery",
+  "item.halcyon.surgical_pass": "Surgical Pass",
+  "item.halcyon.warden_keys": "Warden's Keys",
+  "item.halcyon.fuel_can": "Fuel Can",
+  "item.halcyon.blast_charge": "Blasting Charge",
+  "halcyon.task.locked": "It stays shut"
 }

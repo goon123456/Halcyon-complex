@@ -29,14 +29,6 @@ import net.minecraft.world.phys.Vec3;
  * and never near the lift or in a room with a door that is safe. The next one is never long in coming.
  */
 final class Residents {
-    static final int[] AT_ONCE = {4, 5, 5, 5, 5, 6};
-    private static final List<List<Supplier<? extends EntityType<? extends Mob>>>> FLOORS = List.of(
-            List.of(ModEntities.INKHOUND, ModEntities.GUISE, ModEntities.ROSEMAW),
-            List.of(ModEntities.ROSEMAW, ModEntities.VIPER, ModEntities.GUISE, ModEntities.ANACONDA, ModEntities.MOTH),
-            List.of(ModEntities.MOTH, ModEntities.VIPER, ModEntities.NOCTURNAL, ModEntities.GLUTTON),
-            List.of(ModEntities.INKHOUND, ModEntities.NOCTURNAL, ModEntities.REEF, ModEntities.GUISE, ModEntities.GLUTTON),
-            List.of(ModEntities.SEEPER, ModEntities.REEF, ModEntities.ECHO, ModEntities.ANACONDA),
-            List.of(ModEntities.GULLET, ModEntities.INKHOUND, ModEntities.NOCTURNAL, ModEntities.REEF, ModEntities.ECHO, ModEntities.GLUTTON));
     /** Some have a favourite room. */
     private static final Map<String, Supplier<? extends EntityType<? extends Mob>>> ROOMS = Map.ofEntries(
             Map.entry("dorms", ModEntities.ROSEMAW), Map.entry("kitchen", ModEntities.INKHOUND), Map.entry("atrium", ModEntities.GUISE), Map.entry("cafeteria", ModEntities.GUISE),
@@ -114,8 +106,10 @@ final class Residents {
     }
 
     static EntityType<? extends Mob> kind(int floor, @Nullable String room, net.minecraft.util.RandomSource random) {
-        List<Supplier<? extends EntityType<? extends Mob>>> all = FLOORS.get(floor);
-        return (room != null && random.nextInt(3) > 0 ? ROOMS.get(room) : all.get(random.nextInt(all.size()))).get();
+        List<Supplier<? extends EntityType<? extends Mob>>> all = Guests.residents(floor);
+        Supplier<? extends EntityType<? extends Mob>> liked = room == null ? null : ROOMS.get(room);
+        if (liked != null && all.contains(liked) && random.nextInt(3) == 0) return liked.get(); // some have a favourite room
+        return (random.nextInt(5) < 2 ? all.getFirst() : all.get(random.nextInt(all.size()))).get(); // the floor is known for the first of them
     }
 
     /** Tries to bring one more in. */
