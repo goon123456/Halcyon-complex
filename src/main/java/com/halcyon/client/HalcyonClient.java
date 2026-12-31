@@ -100,6 +100,12 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Daylight::onGui);
         NeoForge.EVENT_BUS.addListener(Daylight::onScreen);
         NeoForge.EVENT_BUS.addListener(PromptHud::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, PromptHud::onInput);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, PromptHud::onUse);
+        NeoForge.EVENT_BUS.addListener(PromptHud::onShoot);
+        NeoForge.EVENT_BUS.addListener(PromptHud::onMelee);
+        NeoForge.EVENT_BUS.addListener(PromptHud::onScreen);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, PromptHud::onCamera);
         NeoForge.EVENT_BUS.addListener(SprintBar::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, PromptHud::onKey);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, true, PromptHud::onMouse);

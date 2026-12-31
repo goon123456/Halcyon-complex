@@ -1,0 +1,40 @@
+# Shooting is no way out of a prompt either, but it is once the Inkhound has hold of them. Then an Inkhound and a Seeper at once.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn true
+gamerule fallDamage false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-50 199 ~-10 ~50 199 ~10 deepslate_tiles
+tp @s ~ 200 ~ -90 5
+wait 40
+hud off
+time set 18000
+effect give @s resistance 1000 3 true
+# one that only stands there, because the first picture of a creature takes long
+summon halcyon:inkhound ~8 ~ ~ {NoAI:1b,Rotation:[90f,0f]}
+wait 40
+kill @e[type=halcyon:inkhound]
+wait 20
+play off
+gun tacz:ak47
+wait 20
+summon halcyon:inkhound ~9 ~ ~ {Rotation:[90f,0f]}
+until dodge 400
+fire CHEST 11
+log
+until MAUL 40
+fire CHEST 10
+log
+kill @e[type=halcyon:inkhound]
+effect give @s instant_health 1 5
+wait 40
+play right
+summon halcyon:inkhound ~9 ~ ~1 {Rotation:[90f,0f]}
+summon halcyon:seeper ~9 ~ ~-3 {Rotation:[90f,0f]}
+track 10
+wait 240
+log
+quit
