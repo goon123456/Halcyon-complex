@@ -1,3 +1,4 @@
+# OUT OF DATE since the 25 floors: its task numbers are those of the old six. For the machines use annex_machines_1.txt and annex_machines_2.txt.
 # What each floor wants before the way down opens: three pipe walls, a tissue sample in the scope, two breaker boxes, three pumps in order, and the reactor's two keys.
 # The log says which was used (CHECK task), the pictures what it told them.
 wait 60

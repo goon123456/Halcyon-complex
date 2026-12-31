@@ -25,6 +25,10 @@ public final class ModItems {
             BLUE_KEYCARD = ITEMS.registerSimpleItem("blue_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)), BLACK_KEYCARD = ITEMS.registerSimpleItem("black_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<Item> ID_TAG = ITEMS.registerSimpleItem("id_tag", new Item.Properties().stacksTo(1)), TISSUE_SAMPLE = ITEMS.registerSimpleItem("tissue_sample", new Item.Properties().stacksTo(1)),
             REACTOR_KEY = ITEMS.registerSimpleItem("reactor_key", new Item.Properties().stacksTo(2).rarity(Rarity.RARE));
+    /** What the deeper floors want found and brought somewhere, see facility/Jobs.java. */
+    public static final DeferredItem<Item> FORKLIFT_BATTERY = ITEMS.registerSimpleItem("forklift_battery", new Item.Properties().stacksTo(1)), SURGICAL_PASS = ITEMS.registerSimpleItem("surgical_pass", new Item.Properties().stacksTo(1)),
+            WARDEN_KEYS = ITEMS.registerSimpleItem("warden_keys", new Item.Properties().stacksTo(1)), FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(4)),
+            BLAST_CHARGE = ITEMS.registerSimpleItem("blast_charge", new Item.Properties().stacksTo(4));
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<DeferredSpawnEggItem> INKHOUND_EGG = ITEMS.register("inkhound_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.INKHOUND, 0x0B0B10, 0x7A1714, new Item.Properties()));
@@ -99,6 +103,11 @@ public final class ModItems {
             event.accept(ID_TAG);
             event.accept(TISSUE_SAMPLE);
             event.accept(REACTOR_KEY);
+            event.accept(FORKLIFT_BATTERY);
+            event.accept(SURGICAL_PASS);
+            event.accept(WARDEN_KEYS);
+            event.accept(FUEL_CAN);
+            event.accept(BLAST_CHARGE);
         }
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);
     }
