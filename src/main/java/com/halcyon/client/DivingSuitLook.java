@@ -29,6 +29,7 @@ public final class DivingSuitLook implements IClientItemExtensions {
         copy(original, model);
         model.setAllVisible(true);
         model.hat.visible = false;
+        model.head.visible = false; // the helmet is a shape of its own, and this box would stick out of it
         return model;
     }
 
