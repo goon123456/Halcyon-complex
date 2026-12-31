@@ -10,7 +10,9 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import javax.annotation.Nullable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * What everything that hunts on foot has in common: it finds its way with {@link Prowl}, makes itself small to get through
@@ -25,6 +27,10 @@ public abstract class Prowler extends Monster {
 
     private boolean squeezed;
     private int call;
+    /** Whom it was after, where it last saw them, how often it has looked since, and when it looks next. */
+    @Nullable private Player quarry;
+    @Nullable private Vec3 seen, listens;
+    private int looked, looks;
 
     protected Prowler(EntityType<? extends Prowler> type, Level level) {
         super(type, level);
@@ -85,6 +91,7 @@ public abstract class Prowler extends Monster {
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide || !isAlive() || isNoAi()) return;
+        search();
         if (call > 0) call--;
         else if ((tickCount + getId()) % 10 == 0 && getTarget() instanceof Player p && p.isAlive() && distanceToSqr(p) < Mth.square(24) && hasLineOfSight(p)) {
             call = CALL_AGAIN;
@@ -93,6 +100,46 @@ public abstract class Prowler extends Monster {
                 Noise.tell(other, p.position(), 0.5f, p);
             }
         }
+    }
+
+    // ------------------------------------------------------------------ having lost somebody
+
+    /** How often it looks again after losing somebody, and how long each look takes. */
+    private static final int LOOKS = 4, LOOK = 160;
+
+    /**
+     * It does not give up where it lost them. It goes to where it last saw them, then looks further and further out, and
+     * stops at lockers and the mouths of ducts to listen. Somebody moving in a duct close by gives themselves away.
+     */
+    private void search() {
+        if (getTarget() instanceof Player p) {
+            if (quarry != p || seen == null || (tickCount + getId()) % 5 == 0 && hasLineOfSight(p)) seen = p.position();
+            quarry = p;
+            looked = 0;
+            looks = 0;
+            listens = null;
+            return;
+        }
+        if (quarry == null) return;
+        if (getTarget() != null || seen == null || looked >= LOOKS || !quarry.isAlive() || quarry.isRemoved() || quarry.level() != level() || com.halcyon.infection.Infection.immune(quarry)) {
+            quarry = null; // it got them, they are gone, or it has looked long enough
+            listens = null;
+            return;
+        }
+        if (listens != null && tickCount % 10 == 0 && position().distanceToSqr(listens) < 16) {
+            Player heard = com.halcyon.facility.Director.rustle(this);
+            if (heard != null) {
+                Noise.tell(this, heard.position(), 0.9f, heard);
+                return;
+            }
+        }
+        if (tickCount < looks) return;
+        Vec3 to = com.halcyon.facility.Director.search(this, seen, looked++);
+        looks = tickCount + LOOK;
+        com.halcyon.Halcyon.LOGGER.info("SEARCH {} look {} at {} hide {}", getType().toShortString(), looked, to == null ? "-" : net.minecraft.core.BlockPos.containing(to).toShortString(), to != null && level() instanceof net.minecraft.server.level.ServerLevel sl && com.halcyon.facility.Director.byHide(sl, to));
+        if (to == null) return;
+        listens = level() instanceof net.minecraft.server.level.ServerLevel server && com.halcyon.facility.Director.byHide(server, to) ? to : null;
+        com.halcyon.facility.Director.tell(this, to);
     }
 
     /** Whether it is after the same person. */

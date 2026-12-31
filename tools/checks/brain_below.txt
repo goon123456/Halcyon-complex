@@ -1,0 +1,59 @@
+# The director below ground. On the first floor: after a while in the atrium "halcyon brain" names it as "worn" and "remembers" has that floor, the same
+# after being saved and read again. In the safe room it says "safe true" and "brain push" passes nothing on. A Rosemaw in the dorms comes nearer on an
+# area alone. Then a new layout: down again, "remembers" has only the new one.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+kill @e[type=!player]
+halcyon annex go atrium 0
+wait 40
+gamemode survival @s
+effect give @s resistance 1000 4 true
+tick rate 60
+wait 2400
+halcyon brain
+# safe
+halcyon annex go safe_room 0
+wait 100
+halcyon brain push
+# an area
+halcyon annex go dorms 0
+wait 40
+summon halcyon:rosemaw ~ ~ ~
+halcyon annex go atrium 0
+wait 40
+track 60
+halcyon brain push
+wait 600
+track 0
+kill @e[type=!player]
+# a new layout
+tick rate 20
+gamemode creative @s
+tp @s 8.5 100 8.5 -140 2
+wait 10
+click
+wait 520
+where up
+halcyon annex new
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+where down
+halcyon annex go atrium 0
+wait 40
+gamemode survival @s
+wait 200
+halcyon brain
+quit

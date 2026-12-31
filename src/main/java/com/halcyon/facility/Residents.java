@@ -43,10 +43,13 @@ final class Residents {
 
     static void forget() {
         NEXT.clear();
+        Director.forget();
     }
 
     static void tick(MinecraftServer server) {
-        if (server.getTickCount() % 40 != 0 || !server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) return;
+        if (server.getTickCount() % 40 != 0) return;
+        boolean more = server.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING);
+        Director.fade();
         Map<Annex.Zone, List<ServerPlayer>> zones = new HashMap<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             Annex.Zone zone = player.isSpectator() || !player.isAlive() || player.level().getDifficulty() == Difficulty.PEACEFUL ? null : Annex.zone(player.level(), player.blockPosition());
@@ -60,7 +63,8 @@ final class Residents {
             String key = zone.key() + "/" + zone.slot();
             long now = level.getGameTime();
             List<Mob> here = here(zone);
-            if (server.getTickCount() % 400 == 0) for (Mob mob : here) if (level.random.nextInt(3) > 0) lead(mob, players);
+            Director.tick(zone, players, here);
+            if (!more) return; // those that are there go on looking, but nobody new comes
             if (zone instanceof Annex.Place place && Lockdown.dark(place)) return; // that brings its own
             Long next = NEXT.putIfAbsent(key, now + 500 + level.random.nextInt(500)); // a while to look round first
             if (next == null || now < next || here.size() >= zone.atOnce() + players.size() / 3 + Ruin.more(times)) return;
@@ -73,7 +77,7 @@ final class Residents {
     static void stir(Annex.Zone zone, List<ServerPlayer> players) {
         List<Mob> here = here(zone);
         if (here.isEmpty()) send(zone, players);
-        else for (Mob mob : here) lead(mob, players);
+        else Director.push(zone, players, here);
     }
 
     /** Whether one of them is already after somebody there. */
@@ -97,12 +101,8 @@ final class Residents {
         return all;
     }
 
-    /** One that has lost everybody gets an idea of where they are, so that nobody is left alone for good. Only roughly, and never when it is near enough to find them by itself. */
-    private static void lead(Mob mob, List<ServerPlayer> players) {
-        ServerPlayer near = players.stream().min(java.util.Comparator.comparingDouble(mob::distanceToSqr)).orElseThrow();
-        if (mob.getTarget() != null || mob.distanceTo(near) < 24 || mob.isVehicle()) return;
-        Vec3 about = near.position().add(mob.getRandom().nextGaussian() * 7, 0, mob.getRandom().nextGaussian() * 7);
-        com.halcyon.hunt.Noise.tell(mob, about, .35f, near);
+    static List<Mob> present(Annex.Zone zone) {
+        return here(zone);
     }
 
     static List<Spot> spots(Annex.Place place) {
