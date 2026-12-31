@@ -463,6 +463,87 @@ final class Floor {
         return all.isEmpty() ? null : all.get(which % all.size());
     }
 
+    // ---- lockdowns
+    /** Where a shutter may come down: the middle of its lowest row, in one of a few places, and which way out it is. */
+    record Gate(List<BlockPos> middles, Direction out, int half, int high) {}
+    /** The part of a floor round some place, all the ways out of it, and where in it the hallways meet. */
+    record Section(List<Gate> gates, List<BlockPos> inside) {}
+
+    /** What lies within so many blocks on foot. Null if there is nothing to seal there: on the stairs, in a vault, or in a hole that is only crawled into. */
+    @Nullable
+    Section section(BlockPos from, int reach) {
+        int x = from.getX() - baseX, z = from.getZ() - baseZ, rock = SIZE * SIZE;
+        int[] cost = new int[rock + rooms.size()];
+        Arrays.fill(cost, Integer.MAX_VALUE);
+        record At(int node, int cost) {}
+        PriorityQueue<At> queue = new PriorityQueue<>((a, b) -> a.cost - b.cost);
+        for (int i = 0; i < rooms.size(); i++) {
+            Room room = rooms.get(i);
+            if (Math.abs(x - room.x) > room.halfX() + 2 || Math.abs(z - room.z) > room.halfZ() + 2) continue;
+            if (!walkIn(room)) return null;
+            queue.add(new At(rock + i, 0));
+        }
+        if (queue.isEmpty()) {
+            int i = Math.round(x / (float) STEP) + REACH, j = Math.round(z / (float) STEP) + REACH;
+            if (i < 0 || j < 0 || i >= SIZE || j >= SIZE || !net[i][j]) return null;
+            queue.add(new At(i * SIZE + j, 0));
+        }
+        cost[queue.peek().node] = 0;
+        while (!queue.isEmpty()) {
+            At at = queue.poll();
+            if (at.cost > cost[at.node]) continue;
+            for (int[] next : next(at.node)) {
+                int c = at.cost + next[1];
+                if (c > reach || c >= cost[next[0]]) continue;
+                cost[next[0]] = c;
+                queue.add(new At(next[0], c));
+            }
+        }
+        List<Gate> gates = new ArrayList<>();
+        List<BlockPos> inside = new ArrayList<>();
+        for (int i = 0; i < SIZE; i++) for (int j = 0; j < SIZE; j++) if (net[i][j] && cost[i * SIZE + j] < Integer.MAX_VALUE) {
+            BlockPos middle = new BlockPos(baseX + (i - REACH) * STEP, y, baseZ + (j - REACH) * STEP);
+            inside.add(middle);
+            for (Direction d : Direction.Plane.HORIZONTAL) if (leads(i, j, d) && cost[(i + d.getStepX()) * SIZE + j + d.getStepZ()] == Integer.MAX_VALUE)
+                gates.add(new Gate(List.of(middle.relative(d, 3), middle.relative(d, 5)), d, Halls.WIDE / 2, Halls.HIGH));
+        }
+        for (int i = 0; i < rooms.size(); i++) for (Canvas.Way way : ways(rooms.get(i))) {
+            Room room = rooms.get(i);
+            int[] p = room.door(way);
+            boolean in = cost[rock + i] < Integer.MAX_VALUE;
+            if (in == cost[cell(p[0]) * SIZE + cell(p[1])] < Integer.MAX_VALUE) continue;
+            Direction out = room.out(way);
+            BlockPos middle = new BlockPos(baseX + room.x, y, baseZ + room.z).relative(out, (out.getAxis() == Direction.Axis.X ? room.halfX() : room.halfZ()) + 2);
+            gates.add(new Gate(List.of(middle), in ? out : out.getOpposite(), 1, 3));
+        }
+        return new Section(gates, inside);
+    }
+
+    /** Not those with a blast door, nor those that are crawled into. */
+    private static boolean walkIn(Room room) {
+        return room.kind == Kind.OPEN || room.kind == Kind.LANDING || room.kind == Kind.GATE;
+    }
+
+    /** The doors of a room that lead into the hallways without anything in them. */
+    private List<Canvas.Way> ways(Room room) {
+        return walkIn(room) ? room.used.stream().filter(way -> room.kind != Kind.GATE || way != room.ways.getFirst()).toList() : List.of();
+    }
+
+    /** Where someone gets to from a crossing or a room, and how far it is. */
+    private List<int[]> next(int node) {
+        List<int[]> all = new ArrayList<>();
+        int rock = SIZE * SIZE;
+        if (node >= rock) {
+            Room room = rooms.get(node - rock);
+            for (Canvas.Way way : ways(room)) { int[] p = room.door(way); all.add(new int[] {cell(p[0]) * SIZE + cell(p[1]), Math.max(room.halfX(), room.halfZ()) + 4}); }
+            return all;
+        }
+        int i = node / SIZE, j = node % SIZE;
+        for (Direction d : Direction.Plane.HORIZONTAL) if (leads(i, j, d)) all.add(new int[] {(i + d.getStepX()) * SIZE + j + d.getStepZ(), STEP});
+        for (int r = 0; r < rooms.size(); r++) for (Canvas.Way way : ways(rooms.get(r))) { int[] p = rooms.get(r).door(way); if (cell(p[0]) == i && cell(p[1]) == j) all.add(new int[] {rock + r, Math.max(rooms.get(r).halfX(), rooms.get(r).halfZ()) + 4}); }
+        return all;
+    }
+
     /** Whether something in a hallway may lie behind where the roof came down. */
     boolean buried(BlockPos at) {
         for (int[] r : rubble) if (Math.max(Math.abs(baseX + (r[0] - REACH) * STEP - at.getX()), Math.abs(baseZ + (r[1] - REACH) * STEP - at.getZ())) < STEP) return true;

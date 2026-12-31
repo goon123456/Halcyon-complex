@@ -1,0 +1,55 @@
+# The Cast at somebody's throat until it has them: the whole of the death, and what is left standing.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a floor in the open sky, so that hills and caves cannot get in the way
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+fill ~-20 200 ~-14 ~20 204 ~-14 polished_andesite
+fill ~-20 200 ~-14 ~-20 204 ~20 polished_andesite
+fill ~20 200 ~-14 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+kill @e[type=!player]
+difficulty hard
+hud off
+play off
+damage @s 12
+wait 40
+# a Guise that came with the land would spoil it
+kill @e[type=!player]
+wait 2
+summon halcyon:cast ~ ~ ~4 {Rotation:[180f,0f],Pose:"CHASE"}
+until ENDING 1500
+log
+until ENDING14 260
+shot ec_014
+until ENDING34 260
+shot ec_034
+until ENDING48 260
+shot ec_048
+until ENDING59 260
+shot ec_059
+until ENDING66 260
+shot ec_066
+until ENDING88 260
+shot ec_088
+until ENDING100 260
+shot ec_100
+until ENDING112 260
+shot ec_112
+until ENDING146 260
+shot ec_146
+until ENDING170 260
+shot ec_170
+until ENDING196 260
+shot ec_196
+log
+respawn
+wait 20
+log
+quit

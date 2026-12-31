@@ -1,0 +1,85 @@
+# It hangs, waits and drops on whoever walks under it: dodged, and then not. A sac bursts. And shot at until it is dead while it has somebody.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+summon halcyon:weaver 8.5 200 9.5 {NoAI:1b}
+summon halcyon:weaverling 6.5 200 9.5 {NoAI:1b}
+wait 40
+kill @e[type=halcyon:weaver]
+kill @e[type=halcyon:weaverling]
+wait 60
+gamemode survival
+play right
+tp @s 8.5 200 -3 0 0
+summon halcyon:weaver 8.5 200 8.5 {Rotation:[0f,0f]}
+gamemode creative
+until REST 900
+wait 60
+shot wd_waits
+log
+gamemode survival
+execute at @e[type=halcyon:weaver,limit=1] run tp @s ~ 200 ~ 0 -60
+track 5
+until SLIP 60
+wait 4
+shot wd_drops
+until SLAM 60
+wait 10
+log
+until CHASE 60
+gamemode creative
+kill @e[type=halcyon:weaver]
+wait 20
+effect give @s instant_health 1 5
+play wrong
+gamemode creative
+tp @s 8.5 200 -3 0 0
+summon halcyon:weaver 8.5 200 8.5
+until REST 900
+wait 60
+gamemode survival
+execute at @e[type=halcyon:weaver,limit=1] run tp @s ~ 200 ~ 0 -60
+until SLAM 90
+until HELD 60
+log
+track 0
+until HOLD 200
+kill @e[type=halcyon:weaver]
+halcyon eggs 0
+wait 20
+summon halcyon:weaver 8.5 200 8.5
+gamemode creative
+tp @s 8.5 200 -3 0 0
+until REST 900
+wait 40
+kill @e[type=halcyon:weaver]
+wait 25
+log
+shot wd_dead
+effect give @s instant_health 1 5
+setblock 8 200 2 halcyon:egg_sac
+setblock 8 200 3 halcyon:egg_sac
+gamemode survival
+tp @s 8.5 200 0.5 0 20
+wait 80
+log
+shot wd_sac
+wait 60
+log
+quit

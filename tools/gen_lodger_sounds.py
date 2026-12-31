@@ -20,4 +20,11 @@ for i in range(3):                                                  # it strains
     s = 1.1+.15*i; save(f"lodger_groan{i+1}", room(mix(throat(s, 66+8*i, [-.1,.25,.35,-.2], 1.0, [(260,1),(560,.7),(1150,.3)], .35)*env(s,.12,.4), snaps(s, 34, 500, 3600, 120, 340, .9)*.55, wet(s, 620, 26)*.8), .25, .9), .85)
 for i in range(2): s = .5; save(f"lodger_hurt{i+1}", room(mix(throat(s, 300-60*i, [.2,.7,-.3], 1.0, [(820,1),(1600,.8),(2700,.4)], .5)*env(s,.01,.25), at(wet(.2)*.9, .03), snaps(.2, 14, 700, 5000)*.6), .22), .88)
 s = 2.6; save("lodger_death", room(mix(throat(1.5, 290, [.3,.7,.1,-.5,-1.2], 1.0, [(800,1),(1500,.7),(2500,.4)], .5)*env(1.5,.02,.7), at(throat(1.5, 70, [.1,0,-.3,-.7], 1.0, [(250,1),(520,.6)], .5)*env(1.5,.2,.9)*.9, 1.0), snaps(1.6, 90, 500, 4600, 110, 320)*.8, at(sheet(.8, 130, .6), .85), at(thud(62, .3, 16)*1.2, .85), at(wet(1.2, 700, 30)*env(1.2,.05,.8)*1.6, .9)), .28, 1.1), .92)
+for i in range(2):                                                  # a hinge that has not been moved for years, slowly
+    s = 1.3+.2*i; f = 420+90*i+160*smooth(s, 5); ph = 2*np.pi*np.cumsum(f)/len(T(s))*s; stick = np.clip(smooth(s, 40)*1.4, 0, 1)
+    save(f"lodger_creak{i+1}", box(mix((np.sin(ph)+.6*np.sin(2.76*ph)+.35*np.sin(5.1*ph))*stick*env(s,.15,.4)*.6, bp(noise(s), 900, 4200)*stick*env(s,.1,.4)*.25), .3), .6)
+for i in range(2): save(f"lodger_answer{i+1}", box(mix(thud(74+10*i, .3, 17)*1.6, sheet(.6, 135+18*i, .9), at(sheet(.3, 380, .25), .03)), .35), .85)   # the flat of a hand, from the inside
+for i in range(2):                                                  # two knuckles on a door with nothing behind it, and with something
+    save(f"locker_hollow{i+1}", room(mix(*[at(mix(sheet(1.0, 236+20*i, .8), sheet(.7, 520+30*i, .4), thud(170, .08, 60)*.5), t) for t in (0, .19+.02*i)]), .3, 1.0, 4200), .75)
+    save(f"locker_full{i+1}", lp(mix(*[at(mix(thud(96+8*i, .14, 38)*1.5, sheet(.14, 210, .35)*np.exp(-T(.14)*30), wet(.12, 300)*.25), t) for t in (0, .19+.02*i)]), 1500), .75)
 print("done")

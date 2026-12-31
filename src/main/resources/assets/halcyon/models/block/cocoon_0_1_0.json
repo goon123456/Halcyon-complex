@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/cocoon_0_1_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/cocoon",
+    "particle": "halcyon:block/cocoon"
+  },
+  "render_type": "minecraft:cutout"
+}

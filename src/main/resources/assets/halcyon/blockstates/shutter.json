@@ -1,0 +1,214 @@
+{
+  "variants": {
+    "axis=x,drop=0,edge=false,head=none": {
+      "model": "halcyon:block/shutter_0"
+    },
+    "axis=z,drop=0,edge=false,head=none": {
+      "model": "halcyon:block/shutter_0",
+      "y": 90
+    },
+    "axis=x,drop=0,edge=false,head=box": {
+      "model": "halcyon:block/shutter_0_box"
+    },
+    "axis=z,drop=0,edge=false,head=box": {
+      "model": "halcyon:block/shutter_0_box",
+      "y": 90
+    },
+    "axis=x,drop=0,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_0_lamp"
+    },
+    "axis=z,drop=0,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_0_lamp",
+      "y": 90
+    },
+    "axis=x,drop=0,edge=true,head=none": {
+      "model": "halcyon:block/shutter_0_edge"
+    },
+    "axis=z,drop=0,edge=true,head=none": {
+      "model": "halcyon:block/shutter_0_edge",
+      "y": 90
+    },
+    "axis=x,drop=0,edge=true,head=box": {
+      "model": "halcyon:block/shutter_0_edge_box"
+    },
+    "axis=z,drop=0,edge=true,head=box": {
+      "model": "halcyon:block/shutter_0_edge_box",
+      "y": 90
+    },
+    "axis=x,drop=0,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_0_edge_lamp"
+    },
+    "axis=z,drop=0,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_0_edge_lamp",
+      "y": 90
+    },
+    "axis=x,drop=1,edge=false,head=none": {
+      "model": "halcyon:block/shutter_1"
+    },
+    "axis=z,drop=1,edge=false,head=none": {
+      "model": "halcyon:block/shutter_1",
+      "y": 90
+    },
+    "axis=x,drop=1,edge=false,head=box": {
+      "model": "halcyon:block/shutter_1_box"
+    },
+    "axis=z,drop=1,edge=false,head=box": {
+      "model": "halcyon:block/shutter_1_box",
+      "y": 90
+    },
+    "axis=x,drop=1,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_1_lamp"
+    },
+    "axis=z,drop=1,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_1_lamp",
+      "y": 90
+    },
+    "axis=x,drop=1,edge=true,head=none": {
+      "model": "halcyon:block/shutter_1_edge"
+    },
+    "axis=z,drop=1,edge=true,head=none": {
+      "model": "halcyon:block/shutter_1_edge",
+      "y": 90
+    },
+    "axis=x,drop=1,edge=true,head=box": {
+      "model": "halcyon:block/shutter_1_edge_box"
+    },
+    "axis=z,drop=1,edge=true,head=box": {
+      "model": "halcyon:block/shutter_1_edge_box",
+      "y": 90
+    },
+    "axis=x,drop=1,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_1_edge_lamp"
+    },
+    "axis=z,drop=1,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_1_edge_lamp",
+      "y": 90
+    },
+    "axis=x,drop=2,edge=false,head=none": {
+      "model": "halcyon:block/shutter_2"
+    },
+    "axis=z,drop=2,edge=false,head=none": {
+      "model": "halcyon:block/shutter_2",
+      "y": 90
+    },
+    "axis=x,drop=2,edge=false,head=box": {
+      "model": "halcyon:block/shutter_2_box"
+    },
+    "axis=z,drop=2,edge=false,head=box": {
+      "model": "halcyon:block/shutter_2_box",
+      "y": 90
+    },
+    "axis=x,drop=2,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_2_lamp"
+    },
+    "axis=z,drop=2,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_2_lamp",
+      "y": 90
+    },
+    "axis=x,drop=2,edge=true,head=none": {
+      "model": "halcyon:block/shutter_2_edge"
+    },
+    "axis=z,drop=2,edge=true,head=none": {
+      "model": "halcyon:block/shutter_2_edge",
+      "y": 90
+    },
+    "axis=x,drop=2,edge=true,head=box": {
+      "model": "halcyon:block/shutter_2_edge_box"
+    },
+    "axis=z,drop=2,edge=true,head=box": {
+      "model": "halcyon:block/shutter_2_edge_box",
+      "y": 90
+    },
+    "axis=x,drop=2,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_2_edge_lamp"
+    },
+    "axis=z,drop=2,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_2_edge_lamp",
+      "y": 90
+    },
+    "axis=x,drop=3,edge=false,head=none": {
+      "model": "halcyon:block/shutter_3"
+    },
+    "axis=z,drop=3,edge=false,head=none": {
+      "model": "halcyon:block/shutter_3",
+      "y": 90
+    },
+    "axis=x,drop=3,edge=false,head=box": {
+      "model": "halcyon:block/shutter_3_box"
+    },
+    "axis=z,drop=3,edge=false,head=box": {
+      "model": "halcyon:block/shutter_3_box",
+      "y": 90
+    },
+    "axis=x,drop=3,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_3_lamp"
+    },
+    "axis=z,drop=3,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_3_lamp",
+      "y": 90
+    },
+    "axis=x,drop=3,edge=true,head=none": {
+      "model": "halcyon:block/shutter_3_edge"
+    },
+    "axis=z,drop=3,edge=true,head=none": {
+      "model": "halcyon:block/shutter_3_edge",
+      "y": 90
+    },
+    "axis=x,drop=3,edge=true,head=box": {
+      "model": "halcyon:block/shutter_3_edge_box"
+    },
+    "axis=z,drop=3,edge=true,head=box": {
+      "model": "halcyon:block/shutter_3_edge_box",
+      "y": 90
+    },
+    "axis=x,drop=3,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_3_edge_lamp"
+    },
+    "axis=z,drop=3,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_3_edge_lamp",
+      "y": 90
+    },
+    "axis=x,drop=4,edge=false,head=none": {
+      "model": "halcyon:block/shutter_4"
+    },
+    "axis=z,drop=4,edge=false,head=none": {
+      "model": "halcyon:block/shutter_4",
+      "y": 90
+    },
+    "axis=x,drop=4,edge=false,head=box": {
+      "model": "halcyon:block/shutter_4_box"
+    },
+    "axis=z,drop=4,edge=false,head=box": {
+      "model": "halcyon:block/shutter_4_box",
+      "y": 90
+    },
+    "axis=x,drop=4,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_4_lamp"
+    },
+    "axis=z,drop=4,edge=false,head=lamp": {
+      "model": "halcyon:block/shutter_4_lamp",
+      "y": 90
+    },
+    "axis=x,drop=4,edge=true,head=none": {
+      "model": "halcyon:block/shutter_4_edge"
+    },
+    "axis=z,drop=4,edge=true,head=none": {
+      "model": "halcyon:block/shutter_4_edge",
+      "y": 90
+    },
+    "axis=x,drop=4,edge=true,head=box": {
+      "model": "halcyon:block/shutter_4_edge_box"
+    },
+    "axis=z,drop=4,edge=true,head=box": {
+      "model": "halcyon:block/shutter_4_edge_box",
+      "y": 90
+    },
+    "axis=x,drop=4,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_4_edge_lamp"
+    },
+    "axis=z,drop=4,edge=true,head=lamp": {
+      "model": "halcyon:block/shutter_4_edge_lamp",
+      "y": 90
+    }
+  }
+}

@@ -5,13 +5,16 @@
     "halcyon:venom",
     "halcyon:swallowed",
     "halcyon:torn",
+    "halcyon:dissected",
     "halcyon:flayed",
     "halcyon:defaced",
     "halcyon:shattered",
+    "halcyon:hollowed",
     "halcyon:bitten",
     "halcyon:digested",
     "halcyon:burrowed",
     "halcyon:annex_lost",
-    "halcyon:folded"
+    "halcyon:folded",
+    "halcyon:hatched"
   ]
 }

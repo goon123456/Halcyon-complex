@@ -21,6 +21,7 @@ out vec3 at;
 out float gone;
 out vec2 mark;
 out float frost;
+out float iron;
 out vec3 light;
 out float blockLight;
 out vec2 uv;
@@ -34,6 +35,7 @@ void main() {
     gone = Color.a;
     mark = vec2(float(UV1.x & 255), float(UV1.y & 255)) / 255.0;
     frost = float((UV1.y >> 8) & 127) / 127.0;
+    iron = (UV1.y & 0x8000) != 0 ? 1.0 : 0.0; // and the bit above that says it is not ice but metal
     light = texelFetch(Sampler2, UV2 / 16, 0).rgb;
     blockLight = float(UV2.x) / 240.0;
     uv = UV0;

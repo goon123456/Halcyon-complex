@@ -1,0 +1,115 @@
+# Somebody else is on the table, seen from beside it. Then shot free the second time, on a floor with no table near.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative
+tp @s 8.5 202 9.5
+wait 60
+fill -12 199 -4 40 206 24 halcyon:annex_concrete hollow
+fill -12 199 -4 40 199 24 halcyon:annex_floor
+fill -11 200 -3 39 205 23 air
+fill 0 200 -3 0 205 23 halcyon:grimy_annex_tiles
+fill 0 200 7 0 202 9 air
+fill 17 200 -3 17 205 23 halcyon:grimy_annex_tiles
+fill 17 200 12 17 202 14 air
+fill 1 204 -3 16 204 23 halcyon:annex_ceiling
+setblock 8 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 13 203 3 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 25 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 32 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 200 8 halcyon:operating_table[facing=north,cell=0]
+setblock 8 200 9 halcyon:operating_table[facing=north,cell=1]
+setblock 6 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 10 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 5 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 11 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 12 203 12 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 5 203 17 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 202 8 light[level=15]
+setblock 6 202 11 light[level=15]
+setblock 10 202 11 light[level=15]
+setblock 10 202 6 light[level=15]
+setblock 7 202 14 light[level=15]
+setblock 6 200 5 halcyon:iv_stand[facing=north,cell=0]
+setblock 6 201 5 halcyon:iv_stand[facing=north,cell=1]
+setblock 11 200 6 halcyon:steel_table[facing=west]
+setblock 11 201 6 halcyon:surgical_tray[facing=west]
+setblock 11 200 7 halcyon:steel_table[facing=west]
+setblock 11 201 7 halcyon:lab_glassware[facing=west]
+summon halcyon:surgeon 8.5 200 12.5 {NoAI:1b,Rotation:[0f,0f]}
+tp @s 8.5 200 15.2 180 4
+wait 60
+hud off
+shot sf_front
+tp @s 6.2 200 14.4 -130 2
+wait 5
+shot sf_quarter
+kill @e[type=halcyon:surgeon]
+wait 165
+friend 0 0
+friend mortal
+effect give Marlow instant_damage 1 0
+wait 5
+tp @s 5.0 200 12.6 -138 14
+keep 8 200 8
+until HOLD 300
+wait 8
+shot sf_hold
+until DRAG 200
+wait 12
+shot sf_drag
+tp @s 10.4 200 6.9 54 18
+until OPERATE 400
+wait 40
+shot sf_lying
+until OPERATE130 300
+shot sf_bend
+until OPERATE225 300
+shot sf_saw
+until OPERATE268 300
+shot sf_off
+until OPERATE300 300
+shot sf_show
+until STASH 300
+wait 10
+shot sf_carry
+wait 40
+shot sf_woken
+log
+until ROAM 900
+kill @e[type=halcyon:surgeon]
+friend 1.8 -1.8
+wait 20
+tp @s 8.5 200 14.5 180 8
+friend 0.7 -2
+wait 15
+shot sf_armless
+wait 150
+setblock 8 200 8 air
+setblock 8 200 9 air
+friend 5 0
+effect give Marlow instant_damage 1 0
+summon halcyon:surgeon 12.5 200 14.5
+until OPERATE 900
+until OPERATE100 300
+tp @s @e[type=halcyon:surgeon,limit=1]
+tp @s ~ ~ ~
+execute at @e[type=halcyon:surgeon,limit=1] run tp @s ^2.2 ^ ^2.4 facing entity @e[type=halcyon:surgeon,limit=1]
+wait 5
+shot sf_floor
+friend shoot 20
+wait 20
+friend shoot 20
+wait 10
+log
+shot sf_freed
+quit

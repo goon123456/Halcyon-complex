@@ -189,7 +189,7 @@ public final class Tasks {
         int all = Furnishing.TASKS[task.floor()], done = place.done(), count = Integer.bitCount(done);
         com.halcyon.Halcyon.LOGGER.info("CHECK task {} {} on floor {} used, done before: {}", task.kind(), task.bit(), task.floor(), Integer.toBinaryString(done));
         if (wired(task.kind()) && !place.powered()) {
-            say(player, "halcyon.terminal.dead");
+            if (!Lockdown.dark(place)) say(player, "halcyon.terminal.dead");
             sound(place, at, ModSounds.LAMP_TICK.get(), .5f);
             return;
         }
@@ -204,7 +204,7 @@ public final class Tasks {
                 if (place.finished()) { Ruin.overload(player, place); return; }
                 if (!take(player, ModItems.REACTOR_KEY.get())) { say(player, "halcyon.task.keys", count, all); sound(place, at, ModSounds.LAMP_TICK.get(), .5f); return; }
                 place.mark(done | 1 << count);
-                sound(place, at, SoundEvents.IRON_TRAPDOOR_CLOSE, .6f);
+                sound(place, at, ModSounds.SWITCH.get(), .8f);
                 say(player, place.finished() ? "halcyon.task.armed" : "halcyon.task.key", count + 1, all);
             }
             default -> {}

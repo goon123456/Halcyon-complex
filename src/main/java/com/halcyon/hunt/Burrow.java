@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class Burrow {
     /** How long it stays in. */
     public static final int LENGTH = 440;
-    private static final int DIG = 34;
+    private static final int DIG = 26;
     public static final ResourceKey<DamageType> BURROWED = ResourceKey.create(Registries.DAMAGE_TYPE, Halcyon.id("burrowed"));
     /** Whose digging has been asked for, and for which rat. */
     private static final Map<Player, Long> ASKED = new WeakHashMap<>();

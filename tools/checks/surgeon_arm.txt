@@ -1,0 +1,114 @@
+# Without an arm: what cannot be fired, what can, the other hand, the jar, and sewing it on again.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative
+tp @s 8.5 202 9.5
+wait 60
+fill -12 199 -4 40 206 24 halcyon:annex_concrete hollow
+fill -12 199 -4 40 199 24 halcyon:annex_floor
+fill -11 200 -3 39 205 23 air
+fill 0 200 -3 0 205 23 halcyon:grimy_annex_tiles
+fill 0 200 7 0 202 9 air
+fill 17 200 -3 17 205 23 halcyon:grimy_annex_tiles
+fill 17 200 12 17 202 14 air
+fill 1 204 -3 16 204 23 halcyon:annex_ceiling
+setblock 8 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 13 203 3 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 25 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 32 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 200 8 halcyon:operating_table[facing=north,cell=0]
+setblock 8 200 9 halcyon:operating_table[facing=north,cell=1]
+setblock 6 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 10 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 5 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 11 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 12 203 12 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 5 203 17 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 202 8 light[level=15]
+setblock 6 202 11 light[level=15]
+setblock 10 202 11 light[level=15]
+setblock 10 202 6 light[level=15]
+setblock 7 202 14 light[level=15]
+setblock 6 200 5 halcyon:iv_stand[facing=north,cell=0]
+setblock 6 201 5 halcyon:iv_stand[facing=north,cell=1]
+setblock 11 200 6 halcyon:steel_table[facing=west]
+setblock 11 201 6 halcyon:surgical_tray[facing=west]
+setblock 11 200 7 halcyon:steel_table[facing=west]
+setblock 11 201 7 halcyon:lab_glassware[facing=west]
+gamemode survival
+tp @s 8.5 200 13.5 180 12
+item replace entity @s weapon.offhand with torch
+wait 20
+halcyon arm take
+wait 40
+shot ar_jar
+log
+summon halcyon:surgeon 8.5 200 5 {NoAI:1b,Rotation:[0f,0f]}
+gun tacz:ak47
+wait 25
+shot ar_rifle
+fire CHEST 12
+wait 4
+shot ar_refused
+log
+gun tacz:glock_17
+wait 25
+fire CHEST 12
+wait 4
+shot ar_pistol
+log
+item replace entity @s weapon.mainhand with bow
+give @s arrow 5
+wait 5
+key use on
+wait 20
+key use off
+wait 5
+log
+item replace entity @s weapon.mainhand with halcyon:cure
+halcyon infection 40
+wait 10
+key use on
+wait 12
+shot ar_cure
+wait 25
+shot ar_cure2
+wait 40
+key use off
+log
+clear @s
+kill @e[type=halcyon:surgeon]
+view front
+wait 10
+shot ar_body
+view first
+tp @s 8.5 200 13.5 180 25
+wait 10
+shot ar_jar2
+use 3
+wait 15
+log
+shot ar_arm
+view front
+wait 10
+shot ar_arm_front
+view first
+key use on
+wait 35
+shot ar_sewing
+wait 50
+key use off
+wait 5
+log
+shot ar_back
+quit
