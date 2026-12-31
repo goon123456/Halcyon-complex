@@ -102,6 +102,7 @@ public final class Goods {
 
         all.add(new Offer(new ItemStack(ModItems.SOLVENT.get()), 70, 1 + random.nextInt(2)));
         if (random.nextFloat() < 0.6f) all.add(new Offer(new ItemStack(ModItems.TRAUMA_KIT.get()), 85, 1 + random.nextInt(2)));
+        if (random.nextFloat() < 0.4f) all.add(new Offer(new ItemStack(ModItems.ADRENALINE.get()), 170, 1));
         if (random.nextFloat() < 0.35f + 0.25f * depth) all.add(new Offer(new ItemStack(ModItems.CURE.get()), 240, 1));
         if (random.nextFloat() < 0.35f) all.add(new Offer(new ItemStack(Items.MILK_BUCKET), 25, 1)); // for venom
         if (random.nextFloat() < 0.4f) other(all, "packengine:fracturepoint_gas_filter", 1, 80, 1);

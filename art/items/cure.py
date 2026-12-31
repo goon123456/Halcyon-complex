@@ -1,9 +1,10 @@
 """python art/items/cure.py : the Cure injector, its mesh and its three maps -> the files the mod loads. Needs numpy, scipy, Pillow.
 It stands on its needle end: the needle points down -Y, the blue safety cap is on top, and the window faces +Z. It is one unit long."""
-import os, struct, numpy as np
+import os, struct, sys, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import gaussian_filter as blur, distance_transform_edt as edt
 RES = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../src/main/resources/assets/halcyon")); FONT = f"{RES}/font/big_shoulders_bold.ttf"
+RED = "adrenaline" in sys.argv                                         # the same thing with something else in it: only its three maps, at half the size
 S = 2048; rng = np.random.default_rng(29); TAU = 2*np.pi
 BONES = [("body", 0), ("cap", .36), ("piston", 0), ("guard", -.36), ("needle", -.30), ("bead", 0)]
 # where each part lives in the texture: x, y, width, height in pixels
@@ -75,13 +76,14 @@ rib = step(.125,.135,Y)*step(.332,.322,Y); wave = np.cos((Y-.125)/.0165*TAU); H 
 base = np.array([.70,.68,.62])*np.ones(sh+(1,)); label = (Y > -.285)&(Y < .100); base = np.where(label[...,None], np.array([.80,.80,.77]), base); lab = Image.new("RGBA", (sh[1], sh[0]), (0,0,0,0)); d = ImageDraw.Draw(lab)
 col_y = lambda h: float(np.interp(-h, -Y[:,0], np.arange(sh[0]))); X = lambda ang: (ang+np.pi/2)*px+4
 ink, teal, orange, red = (22,26,30,255), (18,112,124,255), (206,88,22,255), (158,24,20,255)
+if RED: teal, orange = red, (24,24,26,255)
 def text(s, ang, h, size, fill, turn=0, anchor=(.5,.5)):
     f = ImageFont.truetype(FONT, size); b = f.getbbox(s); t = Image.new("RGBA", (b[2]-b[0]+8, b[3]-b[1]+8), (0,0,0,0)); ImageDraw.Draw(t).text((4-b[0],4-b[1]), s, font=f, fill=fill); t = t.rotate(turn, expand=True, resample=Image.BICUBIC); lab.alpha_composite(t, (int(X(ang)-t.width*anchor[0]), int(col_y(h)-t.height*anchor[1])))
 d.rectangle([0, col_y(.100), sh[1], col_y(.084)], fill=teal); d.rectangle([0, col_y(-.273), sh[1], col_y(-.285)], fill=orange)
 F = np.pi/2
-text("CURE", F, .036, 150, teal); text("AUTO-INJECTOR  0.3 mL", F, -.022, 34, ink)
-text("HALCYON", F+np.pi/2+.10, -.09, 190, ink, 90); text("SINGLE DOSE  /  LACQUER CONTAMINATION", F+np.pi/2+.62, -.09, 46, teal, 90)
-for i, s in enumerate(("1  PULL OFF BLUE CAP", "2  PUSH ORANGE END INTO SKIN", "3  HOLD UNTIL WINDOW IS DARK", "4  BREATHE")): text(s, F-np.pi/2-.62+i*.27, .070, 52, ink if i < 3 else teal, 90, (.5,0))
+text("CURE" if not RED else "ADRENALINE", F, .036, 150 if not RED else 84, teal); text("AUTO-INJECTOR  0.3 mL" if not RED else "EPINEPHRINE  1 mg", F, -.022, 34, ink)
+text("HALCYON", F+np.pi/2+.10, -.09, 190, ink, 90); text("SINGLE DOSE  /  LACQUER CONTAMINATION" if not RED else "SINGLE DOSE  /  CARDIAC ARREST", F+np.pi/2+.62, -.09, 46, teal, 90)
+for i, s in enumerate(("1  PULL OFF BLUE CAP", "2  PUSH ORANGE END INTO SKIN", "3  HOLD UNTIL WINDOW IS DARK", "4  BREATHE") if not RED else ("1  PULL OFF RED CAP", "2  BLACK END ON BREASTBONE", "3  PUSH THROUGH", "4  STAND CLEAR")): text(s, F-np.pi/2-.62+i*.27, .070, 52, ink if i < 3 else teal, 90, (.5,0))
 d.rectangle([X(F-1.0)-3, col_y(.06), X(F-1.0)+3, col_y(-.25)], fill=teal)
 hx = X(F-.70); d.polygon([(hx,col_y(-.262)),(hx-46,col_y(-.215)),(hx-18,col_y(-.215)),(hx-18,col_y(-.10)),(hx+18,col_y(-.10)),(hx+18,col_y(-.215)),(hx+46,col_y(-.215))], fill=orange)
 for k in range(34): bx = X(F+2.62)-60; v = col_y(.05)+k*9; d.rectangle([bx, v, bx+110, v+(2+int(rng.integers(0,6)))], fill=ink)
@@ -93,12 +95,12 @@ grime = np.clip(.75*creviced*(.6+.4*dirt)+.28*dirt+.6*step(.5,2.0,cloud(sh,22,8)
 smudge = step(.4,1.6,cloud(sh,14,9)); H = H+cloud(sh,2.2,10)*.10*(1-.7*label)+La[...,0]*.35*worn[...,0]-fine*1.4
 put("body", w, base, H, .60+.10*label-.16*smudge-.25*grime[...,0]-.15*fine, .05, 1-.55*creviced*rib-.25*step(.02,0,np.abs(Y+.294)))
 # cap: blue, with a grip pattern, and paler where thumbs have been
-w, a, y, r, sh = grid("cap", cap); Y = np.broadcast_to(y, sh); R = np.broadcast_to(r, sh); fl = np.cos(np.broadcast_to(a,sh)*26); side = step(.400,.408,Y)*step(.482,.474,Y); sc = blur(scratches(sh,260,16,11),.6); c = np.array([.035,.15,.42])*(1+.18*cloud(sh,18,12)[...,None]*.4); c = c+np.array([.10,.13,.16])*(np.clip(fl,0,1)*side*.6+sc*.7)[...,None]
+w, a, y, r, sh = grid("cap", cap); Y = np.broadcast_to(y, sh); R = np.broadcast_to(r, sh); fl = np.cos(np.broadcast_to(a,sh)*26); side = step(.400,.408,Y)*step(.482,.474,Y); sc = blur(scratches(sh,260,16,11),.6); c = np.array([.035,.15,.42] if not RED else [.46,.022,.016])*(1+.18*cloud(sh,18,12)[...,None]*.4); c = c+np.array([.10,.13,.16])*(np.clip(fl,0,1)*side*.6+sc*.7)[...,None]
 top = (Y > .4995); arrow = step(.030,.027,R)*top-step(.021,.018,R)*top; c = c+arrow[...,None]*np.array([.45,.45,.45]); pin_ = Y < .3595; c = np.where(pin_[...,None], np.array([.25,.26,.27]), c); g = step(-.3,-1,fl)*side; c *= (1-.5*g)[...,None]; put("cap", w, c, np.clip(fl*1.5,-1,1)*side*3.5+arrow*1.5-sc*1.0, .62-.2*sc-.15*step(.3,1.4,cloud(sh,12,13)), .05, 1-.5*g)
 # guard: orange, scuffed at the end that touches everything
-w, a, y, r, sh = grid("guard", guard); Y = np.broadcast_to(y, sh); sc = blur(scratches(sh,320,14,14),.6); tip = step(-.455,-.492,Y); c = np.array([.78,.20,.018])*(1+.10*cloud(sh,16,15)[...,None]); c = c*(1-(.45*tip*step(0,1.5,cloud(sh,7,16))+.35*sc)[...,None]); hole = np.broadcast_to(r,sh) < .0145; c = np.where(hole[...,None]&(Y < -.49)[...,None], .01, c); ringg = np.cos((Y+.44)/.02*TAU)*step(-.45,-.446,Y)*step(-.40,-.404,Y); put("guard", w, c, ringg*2.4-sc, .56-.2*tip, .05)
+w, a, y, r, sh = grid("guard", guard); Y = np.broadcast_to(y, sh); sc = blur(scratches(sh,320,14,14),.6); tip = step(-.455,-.492,Y); c = np.array([.78,.20,.018] if not RED else [.030,.030,.033])*(1+.10*cloud(sh,16,15)[...,None]); c = c*(1-(.45*tip*step(0,1.5,cloud(sh,7,16))+.35*sc)[...,None]); hole = np.broadcast_to(r,sh) < .0145; c = np.where(hole[...,None]&(Y < -.49)[...,None], .01, c); ringg = np.cos((Y+.44)/.02*TAU)*step(-.45,-.446,Y)*step(-.40,-.404,Y); put("guard", w, c, ringg*2.4-sc, .56-.2*tip, .05)
 # the dose: clear, cold, and faintly lit from inside, with bubbles that never move
-w, a, y, r, sh = grid("fluid", fluid); t = step(-.30,-.03,np.broadcast_to(y,sh)); c = np.array([.02,.42,.44])*(1-t)[...,None]+np.array([.10,.78,.70])*t[...,None]; bub = np.zeros(sh)
+w, a, y, r, sh = grid("fluid", fluid); t = step(-.30,-.03,np.broadcast_to(y,sh)); c = np.array([.02,.42,.44] if not RED else [.62,.16,.01])*(1-t)[...,None]+np.array([.10,.78,.70] if not RED else [.95,.42,.05])*t[...,None]; bub = np.zeros(sh)
 for _ in range(70): bx, by, br = rng.integers(0,sh[1]), rng.integers(0,sh[0]), rng.uniform(1.5,6.5); yy, xx = np.ogrid[:sh[0],:sh[1]]; q = np.hypot(yy-by,xx-bx)/br; bub += np.exp(-((q-1)/.22)**2)*.8+np.exp(-(((yy-by+br*.4)**2+(xx-bx+br*.4)**2)/(br*.3)**2))
 c = c*(1+.15*cloud(sh,30,17)[...,None])+np.clip(bub,0,1)[...,None]*.35; ticks = (np.mod((np.broadcast_to(y,sh)+.27)/.022,1) < .07)&(np.abs(np.broadcast_to(a,sh)-F-.27) < .10); c = np.where(ticks[...,None], .03, c); put("fluid", w, c, 0, .95, .06); glow[w] = ~ticks
 # piston: black rubber, then the red that says it has been used
@@ -106,6 +108,10 @@ w, a, y, r, sh = grid("piston", piston); Y = np.broadcast_to(y,sh); rub = Y < -.
 w, a, y, r, sh = grid("needle", needle); put("needle", w, np.array([.60,.62,.64])*np.ones(sh+(1,)), 0, .86, .62)
 w, a, y, r, sh = grid("bead", bead); put("bead", w, np.array([.20,.004,.006])*np.ones(sh+(1,)), 0, .95, .06)
 g = [np.gradient(hgt, axis=k) for k in (1,0)]; z = np.sqrt(1+g[0]**2*.5+g[1]**2*.5); nx, ny = -g[0]*.7/z, -g[1]*.7/z; u8 = lambda q: np.clip(np.round(q*255),0,255).astype(np.uint8); T = f"{RES}/textures/entity"; c = np.clip(col,0,1); c = np.where(c <= .0031308, c*12.92, 1.055*c**(1/2.4)-.055)
+if RED:
+    for name, im in (("", np.dstack([u8(c), np.full((S,S),255,np.uint8)])), ("_n", np.dstack([u8(.5+.5*nx), u8(.5+.5*ny), u8(ao), np.full((S,S),255,np.uint8)])), ("_s", np.dstack([u8(smooth), u8(metal), u8(soft), np.where(glow,26,255).astype(np.uint8)]))):
+        a = im.astype(float).reshape(S//2,2,S//2,2,4).mean((1,3)); Image.fromarray(np.round(a).astype(np.uint8)).save(f"{T}/adrenaline{name}.png", optimize=True)
+    sys.exit()
 Image.fromarray(u8(np.dstack([c, np.ones((S,S))]))).save(f"{T}/cure.png", optimize=True); Image.fromarray(np.dstack([u8(.5+.5*nx), u8(.5+.5*ny), u8(ao), np.full((S,S),255,np.uint8)])).save(f"{T}/cure_n.png", optimize=True)
 Image.fromarray(np.dstack([u8(smooth), u8(metal), u8(soft), np.where(glow,26,255).astype(np.uint8)])).save(f"{T}/cure_s.png", optimize=True)
 # ---- lacquer under the skin, laid out like the arms of a player's skin but 16 times as fine. Strength is in the alpha

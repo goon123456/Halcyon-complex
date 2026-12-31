@@ -1,4 +1,4 @@
-# A friend is down: whoever plays drags them by using them, and lets go by crouching.
+# A friend is down: whoever plays drags them, backwards and facing them, and cannot look behind. Then an injector gets them up.
 wait 60
 gamerule doMobSpawning false
 difficulty peaceful
@@ -36,25 +36,75 @@ log
 look 0 40
 wait 3
 use 4
-wait 6
+wait 14
 log
 shot fd_drag_first
-look 90 5
-key forward on
-wait 30
+key back on
+wait 25
+shot fd_drag_walk
+view front
+look 30 0
+wait 12
+shot fd_drag_front
+look -30 0
+wait 20
+shot fd_drag_side
 view back
 wait 3
-look 200 15
-wait 3
 shot fd_drag_back
-key forward off
-look 90 5
-wait 5
 view first
+look 180 10
+wait 3
+log
+shot fd_drag_behind
+wait 20
+key back off
+wait 5
+log
 key sneak on
 wait 5
 key sneak off
-wait 5
+wait 8
 log
-shot fd_dropped
+item replace entity @s weapon.mainhand with halcyon:adrenaline
+wait 12
+shot ad_held
+key use on
+wait 9
+shot ad_cap
+wait 13
+shot ad_high
+wait 12
+shot ad_in
+wait 12
+log
+wait 22
+key use off
+wait 10
+log
+shot ad_up
+friend down
+wait 20
+execute at Marlow run tp @s ~ 200 ~-1.8 0 40
+item replace entity @s weapon.mainhand with halcyon:adrenaline
+wait 15
+key use on
+wait 34
+shot ad_feet
+key use off
+wait 15
+view front
+look 60 0
+wait 10
+key use on
+wait 23
+shot ad_front_high
+wait 12
+shot ad_front_in
+view back
+wait 6
+shot ad_back_in
+wait 40
+key use off
+log
 quit

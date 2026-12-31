@@ -14,7 +14,7 @@ def pool(chance, entries, rolls=1): return {"rolls": rolls, "conditions": [{"con
 # guns, rounds, attachments and armour are not in here: trade/Gear.java adds them to every table whose name begins with "annex/", and trade/Scrap.java the scrap
 JUNK = [item("minecraft:"+n, w, 1, m) for n, w, m in (("paper", 5, 4), ("glass_bottle", 4, 2), ("string", 3, 3), ("iron_nugget", 4, 6), ("leather", 2, 2), ("bone", 3, 2), ("rotten_flesh", 3, 2), ("bucket", 1, 1), ("torch", 4, 5), ("iron_ingot", 1, 3), ("redstone", 1, 4), ("coal", 1, 3), ("lead", 1, 1), ("name_tag", 1, 1))]
 FOOD = [item("minecraft:"+n, w, 1, m) for n, w, m in (("bread", 5, 2), ("dried_kelp", 4, 4), ("cookie", 3, 4), ("baked_potato", 3, 2), ("apple", 3, 2), ("honey_bottle", 1, 1), ("cooked_beef", 2, 2), ("cooked_chicken", 2, 2), ("mushroom_stew", 1, 1), ("pumpkin_pie", 1, 2), ("golden_carrot", 1, 2), ("milk_bucket", 1, 1))]
-MEDICINE = [item("solvent", 5), item("trauma_kit", 3), item("cure", 1), item("minecraft:milk_bucket", 1), item("minecraft:golden_apple", 1)]
+MEDICINE = [item("solvent", 5), item("trauma_kit", 3), item("cure", 1), item("adrenaline", 1), item("minecraft:milk_bucket", 1), item("minecraft:golden_apple", 1)]
 # for whoever has no gun yet, or no rounds
 BLUNT = [item("pipe_wrench", 3), item("dive_knife", 2), item("minecraft:iron_axe", 3), item("minecraft:crossbow", 1), item("minecraft:iron_sword", 1), item("pole_spear", 1)]
 LIGHT = [item("flare", 6, 1, 3), item("flashlight", 2), item("radio", 1, 2, 2), item("minecraft:lantern", 1)] # one radio alone is no use

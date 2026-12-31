@@ -156,6 +156,10 @@ dependencies {
     // Curios, optional: the slots Fracture Point's masks and backpacks are worn in.
     compileOnly "maven.modrinth:curios:${curios_version}"
 
+    // Jade, optional: it shows no health in the Annex. Add -Pjade to a run to have it in the game.
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    if (project.hasProperty('jade')) localRuntime "maven.modrinth:jade:${jade_version}"
+
     // Fracture Point (armour, plates, goggles), only to test with. Add -Pfracture to a run to have it in the game.
     if (project.hasProperty('fracture')) {
         localRuntime "curse.maven:fracture-point-1207137:${fracture_file}"
