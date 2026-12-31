@@ -46,6 +46,8 @@
   "commands.halcyon.fit.cough_blood": "%s coughs blood",
   "commands.halcyon.fit.vomit": "%s throws up",
   "commands.halcyon.fit.vomit_blood": "%s throws up blood and organs",
+  "commands.halcyon.testkit": "Gave %s the test kit",
+  "commands.halcyon.testkit.missing": "Not installed, so left out: %s",
   "commands.halcyon.turn": "%s turns",
   "commands.halcyon.turn.lived": "%s did not turn: a totem, creative mode or something else saved them",
   "commands.halcyon.dead": "%s is dead",
