@@ -368,6 +368,24 @@ final class DevShots {
                 case "hold" -> Halcyon.LOGGER.info("CHECK hold {}", w[1]); // hold KEY down|up: voice.sh presses the real key, which some mods insist on
                 case "say" -> Halcyon.LOGGER.info("CHECK say {}", w[1]); // tools/checks/voice.sh plays that sound into the microphone
                 case "respawn" -> mc.player.respawn();
+                case "interact" -> { // what TaCZ's key does to a block with a gun in hand, which it does not do in a window without focus
+                    boolean may = mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit && com.tacz.guns.config.util.InteractKeyConfigRead.canInteractBlock(mc.level.getBlockState(hit.getBlockPos()));
+                    Halcyon.LOGGER.info("CHECK interact may {}", may);
+                    if (may) try {
+                        var use = Minecraft.class.getDeclaredMethod("startUseItem");
+                        use.setAccessible(true);
+                        com.tacz.guns.client.input.InteractKey.INTERACT_KEY.setDown(true);
+                        use.invoke(mc);
+                        com.tacz.guns.client.input.InteractKey.INTERACT_KEY.setDown(false);
+                    } catch (ReflectiveOperationException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
+                case "peek" -> server.execute(() -> { // the Lodgers nearby look out of their lockers
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    for (var at : net.minecraft.core.BlockPos.betweenClosed(me.blockPosition().offset(-16, -4, -16), me.blockPosition().offset(16, 4, 16)))
+                        if (me.level().getBlockEntity(at) instanceof com.halcyon.deco.StorageEntity box && box.lodged()) com.halcyon.facility.Lodgings.lookOut(me.serverLevel(), box);
+                });
                 case "friend" -> server.execute(() -> friend(server, w[1])); // friend DX DZ: a second player, that far from the first. "friend say TEXT", "friend off"
                 case "log" -> {
                     for (Inkhound h : mc.level.getEntitiesOfClass(Inkhound.class, mc.player.getBoundingBox().inflate(128)))

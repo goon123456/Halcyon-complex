@@ -132,9 +132,14 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Gut::onHand);
         NeoForge.EVENT_BUS.addListener(Gut::onGui);
         NeoForge.EVENT_BUS.addListener(Gut::onLayer);
+        // TaCZ's "[O] to interact": nothing tells people what to press
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderGuiLayerEvent.Pre e) -> {
+            if (e.getName().getNamespace().equals("tacz") && e.getName().getPath().equals("tac_interact_key_overlay")) e.setCanceled(true);
+        });
         NeoForge.EVENT_BUS.addListener(Gut::onPlayer);
         NeoForge.EVENT_BUS.addListener(Gut::onName);
         NeoForge.EVENT_BUS.addListener(LodgerView::onTick);
+        NeoForge.EVENT_BUS.addListener(LodgerView::onCamera);
         NeoForge.EVENT_BUS.addListener(LodgerView::onHand);
         NeoForge.EVENT_BUS.addListener(LodgerView::onPlayer);
         NeoForge.EVENT_BUS.addListener(LodgerView::onName);

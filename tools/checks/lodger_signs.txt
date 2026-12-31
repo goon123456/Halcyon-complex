@@ -1,0 +1,94 @@
+# What there is to see and hear of a Lodger before its door is opened: eyes, drool, breath, looking out, and an answer to a knock.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -4 199 -2 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]{Lodger:1b}
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.7 0 5
+time set 6000
+gamemode survival
+play off
+wait 40
+difficulty normal
+tp @s 7.6 200 10.6 0 12
+wait 90
+shot ls_near
+tp @s 8.5 200 11.5 0 -2
+wait 30
+shot ls_eyes1
+wait 25
+shot ls_eyes2
+time set 18000
+tp @s 7.9 200 10.9 -10 8
+wait 60
+shot ls_night
+time set 6000
+# it looks out while nobody looks straight at it, and shuts the door when somebody does
+tp @s 7.0 200 6.5 0 4
+wait 20
+peek
+wait 30
+shot ls_peek_far
+wait 60
+tp @s 6.4 200 9.2 0 4
+wait 10
+peek
+wait 25
+shot ls_peek_near
+look -26 6
+wait 45
+shot ls_peek_over
+# an empty one rings, and the other answers
+tp @s 6.5 200 11.0 0 5
+wait 30
+key sneak on
+wait 5
+use 2
+wait 4
+shot ls_knock_empty
+tp @s 8.5 200 11.0 0 5
+wait 30
+use 2
+wait 6
+shot ls_knock_full
+wait 17
+shot ls_answer1
+wait 5
+shot ls_answer2
+wait 4
+shot ls_answer3
+key sneak off
+wait 10
+log
+# with a gun in hand as well
+gun tacz:ak47
+wait 20
+key sneak on
+wait 5
+interact
+wait 6
+shot ls_knock_gun
+key sneak off
+wait 40
+interact
+until LODGER_HOLD 60
+wait 5
+shot ls_taken
+log
+quit

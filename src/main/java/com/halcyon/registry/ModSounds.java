@@ -38,6 +38,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_GROAN = register("lodger.groan");
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_HURT = register("lodger.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_DEATH = register("lodger.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_CREAK = register("lodger.creak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_ANSWER = register("lodger.answer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_HOLLOW = register("locker.hollow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_FULL = register("locker.full");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_UNCAP = register("cure.uncap");
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_STAB = register("cure.stab");

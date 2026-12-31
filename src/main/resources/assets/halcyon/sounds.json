@@ -1303,6 +1303,34 @@
       "halcyon:lodger_breath3"
     ]
   },
+  "lodger.creak": {
+    "subtitle": "subtitles.halcyon.lodger.creak",
+    "sounds": [
+      "halcyon:lodger_creak1",
+      "halcyon:lodger_creak2"
+    ]
+  },
+  "lodger.answer": {
+    "subtitle": "subtitles.halcyon.lodger.answer",
+    "sounds": [
+      "halcyon:lodger_answer1",
+      "halcyon:lodger_answer2"
+    ]
+  },
+  "locker.hollow": {
+    "subtitle": "subtitles.halcyon.locker.hollow",
+    "sounds": [
+      "halcyon:locker_hollow1",
+      "halcyon:locker_hollow2"
+    ]
+  },
+  "locker.full": {
+    "subtitle": "subtitles.halcyon.locker.full",
+    "sounds": [
+      "halcyon:locker_full1",
+      "halcyon:locker_full2"
+    ]
+  },
   "lodger.knock": {
     "subtitle": "subtitles.halcyon.lodger.knock",
     "sounds": [
