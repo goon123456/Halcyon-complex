@@ -1,0 +1,77 @@
+# Creatures further off with fewer triangles, and the same with all of them. Compare each pair.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+fill ~-20 199 ~-14 ~20 199 ~20 deepslate_tiles
+fill ~-20 200 ~20 ~20 204 ~20 polished_andesite
+tp @s ~ 200 ~ 0 5
+wait 40
+hud off
+effect give @s resistance 1000 4 true
+time set 6000
+fill ~-20 200 ~9 ~20 204 ~9 polished_andesite
+summon halcyon:inkhound ~-3.0 ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:surgeon ~-2.0 ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:frost ~-1.0 ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:weaver ~0.0 ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:anaconda ~1.0 ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:glutton ~2.0 ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:rosemaw ~3.0 ~ ~6 {NoAI:1b,Rotation:[180f,0f]}
+detail auto
+wait 60
+triangles
+fps few
+shot detail_6
+detail 0
+wait 40
+triangles
+fps all
+shot detail_6_all
+kill @e[type=!player]
+tp @e[type=!player] ~ 0 ~-60
+wait 8
+fill ~-20 200 ~13 ~20 204 ~13 polished_andesite
+summon halcyon:inkhound ~-5.0 ~ ~10 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:surgeon ~-3.3 ~ ~10 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:frost ~-1.7 ~ ~10 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:weaver ~0.0 ~ ~10 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:anaconda ~1.7 ~ ~10 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:glutton ~3.3 ~ ~10 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:rosemaw ~5.0 ~ ~10 {NoAI:1b,Rotation:[180f,0f]}
+detail auto
+wait 60
+triangles
+fps few
+shot detail_10
+detail 0
+wait 40
+triangles
+fps all
+shot detail_10_all
+kill @e[type=!player]
+tp @e[type=!player] ~ 0 ~-60
+wait 8
+fill ~-20 200 ~19 ~20 204 ~19 polished_andesite
+summon halcyon:inkhound ~-8.0 ~ ~16 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:surgeon ~-5.3 ~ ~16 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:frost ~-2.7 ~ ~16 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:weaver ~0.0 ~ ~16 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:anaconda ~2.7 ~ ~16 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:glutton ~5.3 ~ ~16 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:rosemaw ~8.0 ~ ~16 {NoAI:1b,Rotation:[180f,0f]}
+detail auto
+wait 60
+triangles
+fps few
+shot detail_16
+detail 0
+wait 40
+triangles
+fps all
+shot detail_16_all
+kill @e[type=!player]
+tp @e[type=!player] ~ 0 ~-60
+wait 8
+quit

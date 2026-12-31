@@ -12,6 +12,8 @@
     "LightTextureMixin",
     "GameRendererMixin",
     "CameraMixin",
+    "ClientChunkCacheMixin",
+    "ClientLevelMixin",
     "LocalPlayerMixin",
     "EntityRenderDispatcherMixin",
     "HumanoidModelMixin",

@@ -180,6 +180,14 @@ public final class HdTexture extends AbstractTexture {
         }
     }
 
+    /** For checks: where the untouched ones are, to look at them beside those of the build. */
+    @Nullable private static java.nio.file.Path originals;
+
+    static void originals(@Nullable String folder) {
+        originals = folder == null ? null : java.nio.file.Path.of(folder);
+        ALL.values().forEach(HdTexture::releaseId);
+    }
+
     /** For checks: how many are on the graphics card, and how many megabytes that is. */
     static String report() {
         List<String> on = new ArrayList<>();
@@ -209,6 +217,7 @@ public final class HdTexture extends AbstractTexture {
         /** The build puts most of them into the jar as a .jpg, with a .alpha.png beside it if they are not solid (buildSrc/ShrinkTextures). */
         static Picture read(ResourceManager resources, ResourceLocation file) {
             try {
+                if (originals != null) return decode(java.nio.file.Files.readAllBytes(originals.resolve(file.getPath())), 4);
                 Optional<Resource> small = resources.getResource(file.withPath(p -> p.replaceAll("\\.png$", ".jpg")));
                 if (small.isEmpty()) return decode(resources.getResourceOrThrow(file), 4);
                 Picture p = decode(small.get(), 4);
@@ -234,10 +243,12 @@ public final class HdTexture extends AbstractTexture {
         }
 
         private static Picture decode(Resource resource, int channels) throws IOException {
-            byte[] bytes;
             try (InputStream in = resource.open()) {
-                bytes = in.readAllBytes();
+                return decode(in.readAllBytes(), channels);
             }
+        }
+
+        private static Picture decode(byte[] bytes, int channels) throws IOException {
             ByteBuffer raw = MemoryUtil.memAlloc(bytes.length);
             try (MemoryStack stack = MemoryStack.stackPush()) {
                 raw.put(bytes).flip();

@@ -156,7 +156,7 @@ public final class Director {
             Vec3 by = mob == null ? null : unseen(zone, who, random);
             if (by != null) {
                 tell(mob, by);
-                Halcyon.LOGGER.info("DIRECTOR {} walks a {} past, {} blocks from them", key, mob.getType().toShortString(), Math.round(by.distanceTo(who.position())));
+                if (Halcyon.CHECKING) Halcyon.LOGGER.info("DIRECTOR {} walks a {} past, {} blocks from them", key, mob.getType().toShortString(), Math.round(by.distanceTo(who.position())));
                 return;
             }
         }
@@ -181,7 +181,7 @@ public final class Director {
             tell(mob, to);
             told++;
         }
-        Halcyon.LOGGER.info("DIRECTOR {} area {} wide, its middle {} from them, told {} of {}, trail {}", key, Math.round(radius * 2), String.format("%.1f", off), told, idle.size(), String.format("%.2f", trail));
+        if (Halcyon.CHECKING) Halcyon.LOGGER.info("DIRECTOR {} area {} wide, its middle {} from them, told {} of {}, trail {}", key, Math.round(radius * 2), String.format("%.1f", off), told, idle.size(), String.format("%.2f", trail));
     }
 
     /** Lets one of them know of a place to look, and of nobody. */

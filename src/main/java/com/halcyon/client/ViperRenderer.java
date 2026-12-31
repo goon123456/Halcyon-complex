@@ -41,6 +41,7 @@ public class ViperRenderer extends EntityRenderer<Viper> {
         int light = LastMoments.light(viper, dim);
         ViperAnimator animator = ViperAnimator.of(viper, mesh);
         animator.update(viper, partial);
+        mesh.detail(stack.last().pose());
         mesh.skin(animator.pose, HERE, UPRIGHT); // already turned: the body lies where it lies, whichever way the front looks
         SeeperRenderer.place(mesh.skinned(), stack.last().pose(), stack.last().normal());
         VertexConsumer out = buffers.getBuffer(ShaderPacks.plain() || InkhoundRenderer.fleshShader == null ? PACK : FLESH);

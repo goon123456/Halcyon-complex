@@ -76,6 +76,8 @@ import org.slf4j.Logger;
 public class Halcyon {
     public static final String MODID = "halcyon";
     public static final Logger LOGGER = LogUtils.getLogger();
+    /** Whether a check is being run: only then does everything that happens go into the log. */
+    public static final boolean CHECKING = System.getProperty("halcyon.shots") != null;
 
     public Halcyon(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);

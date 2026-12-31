@@ -509,6 +509,12 @@ final class DevShots {
                 case "textures" -> { // textures: which of the big ones are on the graphics card
                     Halcyon.LOGGER.info("CHECK textures {}", HdTexture.report());
                 }
+                case "originals" -> HdTexture.originals(w[1].equals("off") ? null : w[1]); // originals FOLDER|off: the textures as they were before the build shrank them
+                case "detail" -> { // detail N|auto: creatures with their triangles halved N times, or as many as the distance wants
+                    HoundMesh.forced = w[1].equals("auto") ? -1 : Integer.parseInt(w[1]);
+                    HoundMesh.fullTriangles = HoundMesh.drawnTriangles = 0;
+                }
+                case "triangles" -> Halcyon.LOGGER.info("CHECK triangles {} drawn of {}", HoundMesh.drawnTriangles, HoundMesh.fullTriangles);
                 case "hud" -> mc.options.hideGui = w[1].equals("off");
                 case "look" -> { // look YAW PITCH
                     mc.player.setYRot(Float.parseFloat(w[1].split(" ")[0]));

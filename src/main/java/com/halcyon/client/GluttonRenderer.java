@@ -48,6 +48,7 @@ public class GluttonRenderer extends EntityRenderer<Glutton> {
         GluttonAnimator animator = GluttonAnimator.of(g, mesh);
         animator.update(g, partial);
         float turned = Mth.rotLerp(partial, g.yBodyRotO, g.yBodyRot);
+        mesh.detail(stack.last().pose());
         mesh.skin(animator.pose, HERE, UPRIGHT);
         animator.swell(mesh.skinned());
         stack.pushPose();
