@@ -27,7 +27,7 @@ public class Patient extends Stray {
     private static final double REACH = 1.7;
     /** Ticks until one that was in somebody has nothing left, and how long it can hold on. */
     private static final int LASTS = 360, HOLDS = 110;
-    private int clutchIn = 30, dazed = 46;
+    private int clutchIn = 30, dazed = 46, hungry;
     /** It was not on the Ward but in one of them, and what it wants to hold is something else. */
     private boolean tame;
     @Nullable private Mob caught;
@@ -35,7 +35,7 @@ public class Patient extends Stray {
 
     public Patient(EntityType<? extends Patient> type, Level level) {
         super(type, level);
-        dazed = 34 + random.nextInt(34);
+        dazed = 20 + random.nextInt(24);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -43,7 +43,7 @@ public class Patient extends Stray {
                 .add(Attributes.FOLLOW_RANGE, 32).add(Attributes.STEP_HEIGHT, 1.1).add(Attributes.SAFE_FALL_DISTANCE, 16);
     }
 
-    static void off(ServerLevel level, Ward from, Vec3 at, Vec3 way) {
+    static Patient off(ServerLevel level, Ward from, Vec3 at, Vec3 way) {
         Patient p = new Patient(ModEntities.PATIENT.get(), level);
         float yaw = Walker.yaw(way) + 180;
         p.moveTo(at.x, Math.max(from.getY(), at.y - 0.4), at.z, yaw, 0);
@@ -53,6 +53,13 @@ public class Patient extends Stray {
         p.setDeltaMovement(way.scale(0.32).add(0, 0.12, 0));
         level.addFreshEntity(p);
         p.enter(State.THROWN);
+        return p;
+    }
+
+    /** It wants somebody else first. */
+    void hungry() {
+        hungry = 400;
+        dazed = 8 + random.nextInt(14);
     }
 
     /** Out of the front of them. */
@@ -139,6 +146,7 @@ public class Patient extends Stray {
             return;
         }
         if (clutchIn > 0) clutchIn--;
+        if (hungry > 0) hungry--;
         Ward ward = from() instanceof Ward w ? w : null;
         switch (state()) {
             case THROWN -> {
@@ -151,7 +159,7 @@ public class Patient extends Stray {
                 playSound(ModSounds.PATIENT_CALL.get(), 1.2f, 0.9f + random.nextFloat() * 0.25f);
             }
             case CRAWL -> {
-                Player near = level().getNearestPlayer(this, ward == null ? 12 : 2.4);
+                Player near = level().getNearestPlayer(this, ward == null ? 12 : hungry > 0 ? 26 : 2.4 + 3 * ward.stage());
                 if (near != null && (!Spit.prey(near) || !hasLineOfSight(near))) near = null;
                 if (near != null && clutchIn == 0 && near.distanceTo(this) < REACH && !com.halcyon.hunt.Prompts.frozen(near)) {
                     getNavigation().stop();
@@ -161,7 +169,10 @@ public class Patient extends Stray {
                     return;
                 }
                 if (random.nextInt(130) == 0) playSound(ModSounds.PATIENT_CALL.get(), 0.9f, 0.85f + random.nextFloat() * 0.3f);
-                if (ward != null) {
+                if (near != null && ward != null && clutchIn == 0) {
+                    if (stateTicks % 6 == 1) getNavigation().moveTo(near, Pursuit.pace(this, 4.2));
+                    if (near.distanceTo(this) < 2.5) getMoveControl().setWantedPosition(near.getX(), near.getY(), near.getZ(), Pursuit.pace(this, 4.2));
+                } else if (ward != null) {
                     if (ward.takes(this)) return;
                     if (stateTicks % 8 == 1) getNavigation().moveTo(getNavigation().createPath(ward.getX(), ward.getY(), ward.getZ(), 1), Pursuit.pace(this, ward.calls() ? 4.4 : 2.1));
                     if (ward.distanceTo(this) < 5) getMoveControl().setWantedPosition(ward.getX(), ward.getY(), ward.getZ(), Pursuit.pace(this, 2.1));
@@ -180,7 +191,7 @@ public class Patient extends Stray {
                 yBodyRot = yHeadRot = getYRot();
                 p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 8, 3, false, false, false));
                 if (stateTicks % 22 == 10) {
-                    p.hurt(damageSources().mobAttack(this), 3);
+                    p.hurt(damageSources().mobAttack(this), 6);
                     p.playSound(ModSounds.GORE_GRAB.get(), 0.9f, 1.2f);
                 }
             }

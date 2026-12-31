@@ -1,0 +1,53 @@
+# What the room shows: coolant that runs out of a gate left open, frost on the wheel of a stretch that is ready, his hand wrenched off a gate (it stays shut), and then a stretch frozen by nothing but clicks.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+halcyon annex go pipe_hall 0
+wait 240
+kill @e[type=!player,type=!halcyon:long_man]
+halcyon annex power
+hud off
+effect give @s resistance 1000 4 true
+effect give @s regeneration 1000 4 true
+effect give @s instant_health 1 12
+effect give @s night_vision 1000 0 true
+wait 20
+sluice 0 wheel
+wait 15
+touch
+wait 6
+sluice 0
+wait 14
+shot pw_leak
+wait 30
+sluice shut
+sluice 3
+wait 230
+sluice
+wait 25
+sluice
+wait 12
+sluice
+shot pw_hand
+touch
+wait 4
+sluice
+wait 30
+sluice
+shot pw_gone
+play right
+gamemode survival @s
+until TITAN_PROWL 200
+sluice shut
+sluice 3 wheel
+wait 30
+sluice
+shot pw_ready
+touch
+wait 45
+sluice
+sluice 3
+wait 12
+shot pw_cold
+quit
