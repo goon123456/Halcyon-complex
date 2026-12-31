@@ -37,6 +37,19 @@ final class DivingGear {
         for (PlayerSkin.Model kind : event.getSkins()) if (event.getSkin(kind) instanceof PlayerRenderer renderer) renderer.addLayer(new Layer(renderer));
     }
 
+    /** The wearer's own head would stick out of the helmet at its corners, so it is drawn at no size while the suit is on. */
+    static void onBefore(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) {
+        if (Diving.suited(event.getEntity())) size(event.getRenderer().getModel(), 0.001f);
+    }
+
+    static void onAfter(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post event) {
+        size(event.getRenderer().getModel(), 1);
+    }
+
+    private static void size(PlayerModel<?> model, float s) {
+        for (ModelPart part : new ModelPart[] {model.head, model.hat}) part.xScale = part.yScale = part.zScale = s;
+    }
+
     private static ModelResourceLocation model(String part) {
         return ModelResourceLocation.standalone(Halcyon.id("block/" + part));
     }
@@ -60,9 +73,12 @@ final class DivingGear {
         /** below: how far under its joint the limb's box ends, which is the models' ground. */
         private static void on(ModelPart limb, PoseStack stack, float below, Runnable what) {
             stack.pushPose();
+            float was = limb.xScale;
+            limb.xScale = limb.yScale = limb.zScale = 1;
             limb.translateAndRotate(stack);
+            limb.xScale = limb.yScale = limb.zScale = was;
             stack.mulPose(Axis.ZP.rotationDegrees(180));
-            stack.translate(-0.5f, -below - (limb.yScale - 1) * 0, -0.5f);
+            stack.translate(-0.5f, -below, -0.5f);
             if (below < 0.5f) stack.translate(0, 0.25f, 0); // the helmet is built about a head from 0 to a half, and the head's joint is its neck
             what.run();
             stack.popPose();
