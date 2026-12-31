@@ -52,11 +52,13 @@ public final class Tasks {
     /** On a wall at chest height, away from the doors, with room to stand in front. */
     private static void hang(Canvas c, String kind, Supplier<? extends Block> block, RandomSource r) {
         List<int[]> all = new ArrayList<>();
+        java.util.Set<Long> walked = Jobs.walked(c);
         for (Direction side : Direction.Plane.HORIZONTAL) for (int along = 1; along < c.length(side) - 1; along++) {
             boolean door = false;
             for (Canvas.Way way : c.ways) door |= way.side() == side && Math.abs(way.along() - along) < 4;
             int[] p = c.on(side, along, 0), front = c.on(side, along, 1), wall = c.on(side, along, -1);
             if (door || !c.free(p[0], 1, p[1]) || !c.free(p[0], 0, p[1]) || !c.free(p[0], 2, p[1]) || !stand(c, front[0], 0, front[1])) continue;
+            if (!walked.contains(BlockPos.asLong(front[0], 0, front[1]))) continue; // not behind bars or glass
             if (!(c.at(wall[0], 1, wall[1]) instanceof BlockState behind) || !behind.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) continue;
             all.add(new int[] {p[0], p[1], side.getOpposite().get2DDataValue()});
         }
@@ -89,7 +91,9 @@ public final class Tasks {
         place = new Annex.Place(level, place.id(), place.epoch(), task.floor());
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        if (event.getHand() == InteractionHand.MAIN_HAND) use(event.getEntity(), place, plan.things, task, event.getPos());
+        if (event.getHand() != InteractionHand.MAIN_HAND) return;
+        if (Jobs.mine(task.kind())) Jobs.use(event.getEntity(), place, plan.things, task, event.getPos()); // the deeper floors' own
+        else use(event.getEntity(), place, plan.things, task, event.getPos());
     }
 
     private static void say(Player player, String key, Object... with) {
@@ -164,13 +168,12 @@ public final class Tasks {
     /** Everybody on the floor hears that the way down is open. */
     private static void finish(Annex.Place place, BlockPos at) {
         sound(place, at, ModSounds.LIFT_START.get(), 1.1f);
-        if (place.floor() == 1) sound(place, at, SoundEvents.BUCKET_EMPTY, .5f);
-        for (net.minecraft.server.level.ServerPlayer p : place.level().getPlayers(p -> place.equals(Annex.place(p.level(), p.blockPosition())))) say(p, "halcyon.task.done" + place.floor());
-    }
+        if (Theme.of(place.floor()).kind.equals("valve")) sound(place, at, SoundEvents.BUCKET_EMPTY, .5f);
+            }
 
     /** What a locked door says of them, or null if this floor's are done. */
     static Component missing(Annex.Place place) {
-        return place.finished() ? null : Component.translatable("halcyon.task.locked" + place.floor(), Integer.bitCount(place.done()), Furnishing.TASKS[place.floor()]);
+        return place.finished() ? null : Component.translatable("halcyon.task.locked", Integer.bitCount(place.done()), Furnishing.TASKS[place.floor()]);
     }
 
     /** The order the pumps want, counted from 1. */

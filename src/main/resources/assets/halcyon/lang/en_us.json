@@ -503,5 +503,11 @@
   "halcyon.lift.surface": "the surface",
   "halcyon.lift.floor": "floor %s, %s",
   "halcyon.lift.to": "Going to %s. Sneak and press to choose another",
-  "block.halcyon.lift_seat": "Fold-Down Seat"
+  "block.halcyon.lift_seat": "Fold-Down Seat",
+  "item.halcyon.forklift_battery": "Forklift Battery",
+  "item.halcyon.surgical_pass": "Surgical Pass",
+  "item.halcyon.warden_keys": "Warden's Keys",
+  "item.halcyon.fuel_can": "Fuel Can",
+  "item.halcyon.blast_charge": "Blasting Charge",
+  "halcyon.task.locked": "It stays shut"
 }
