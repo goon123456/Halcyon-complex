@@ -30,7 +30,9 @@ final class Theme {
         /** Three dials that have to show what is written somewhere on the floor. */
         CODE,
         /** The reactor and its keys. */
-        KEYS
+        KEYS,
+        /** Machines of several kinds that have to run before the floor's main switch takes, which is what brings the power: see Maze. */
+        POWER
     }
 
     /** Something put into a box of the floor: in a room of that name, or anywhere people get without opening anything, or "shut" for behind a blast door. */
@@ -87,6 +89,12 @@ final class Theme {
     }
 
     Theme hide(String item, int count, @Nullable String room) { hides.add(new Hide(item, count, room)); return this; }
+
+    /** The kinds of places it asks for. Only POWER has more than one, one of each, with a plus between them. */
+    String[] kinds() { return kind.split("\\+"); }
+
+    /** Whether its hallways are a maze, and one thing lives in it that nothing hurts. */
+    boolean maze() { return mode == Mode.POWER; }
 
     /** What all of the task done looks like in the floor's number, where that is known beforehand. */
     int bits() {

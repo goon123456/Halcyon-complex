@@ -97,6 +97,8 @@ public final class ModItems {
             () -> new DeferredSpawnEggItem(ModEntities.PAUNCH, 0xA8806A, 0x86D21C, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> CUD_EGG = ITEMS.register("cud_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.CUD, 0xB08F70, 0xC8AC3A, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> CALLUS_EGG = ITEMS.register("callus_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.CALLUS, 0x8A5A4C, 0xC9A878, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> CAST_EGG = ITEMS.register("cast_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.CAST, 0x2B2A2C, 0xE8641A, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> BROOD_MOTHER_EGG = ITEMS.register("brood_mother_spawn_egg",
@@ -162,6 +164,7 @@ public final class ModItems {
             event.accept(VENT_RAT_EGG);
             event.accept(FROST_EGG);
             event.accept(CAST_EGG);
+            event.accept(CALLUS_EGG);
             event.accept(PAUNCH_EGG);
             event.accept(CUD_EGG);
             event.accept(BROOD_MOTHER_EGG);

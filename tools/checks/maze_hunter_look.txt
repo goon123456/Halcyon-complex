@@ -1,0 +1,35 @@
+# The hunter of the maze in the open: standing, roaring, beating on a door, and by flashlight.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamemode creative
+weather clear
+fill ~-12 199 ~-12 ~12 199 ~14 deepslate_tiles
+tp @s ~ 200 ~ 0 5
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+view first
+summon halcyon:callus ~ ~ ~5 {NoAI:1b,Pose:"ROAM",Rotation:[180f,0f]}
+wait 30
+shot k_idle
+where me
+mobs
+kill @e[type=halcyon:callus]
+wait 170
+summon halcyon:callus ~ ~ ~5 {NoAI:1b,Pose:"REVEAL",Rotation:[150f,0f]}
+wait 20
+shot k_roar
+kill @e[type=halcyon:callus]
+wait 170
+summon halcyon:callus ~ ~ ~4 {NoAI:1b,Pose:"SLAM",Rotation:[90f,0f]}
+wait 25
+shot k_slam
+time set 18000
+summon halcyon:callus ~4 ~ ~5 {NoAI:1b,Pose:"ROAM",Rotation:[140f,0f]}
+flashlight
+wait 20
+shot k_night
+quit

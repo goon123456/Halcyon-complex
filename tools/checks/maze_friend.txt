@@ -1,0 +1,41 @@
+# Two in the maze: the elevator waits for the one who is still out there. Once the hunter is at its doors it shuts them, and whoever is still alive is in it all the same.
+wait 60
+gamemode creative
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+hud off
+halcyon lift
+wait 40
+halcyon annex go halls 3
+wait 260
+friend 1 0
+wait 5
+gamemode survival
+effect give @a resistance 100 4 true
+halcyon annex power
+until REVEAL 160
+wait 330
+halcyon annex go incar 3
+wait 5
+halcyon maze
+wait 40
+# the button inside does nothing yet
+click
+wait 60
+where waits
+halcyon maze
+execute at @s run tp @e[type=halcyon:callus,limit=1] ^-6 ^ ^
+wait 60
+halcyon maze
+where leaves
+wait 130
+where shut
+mobs
+execute as @a at @s run halcyon maze
+view front
+wait 10
+shot f_both
+wait 260
+mobs
+shot f_arrived
+quit

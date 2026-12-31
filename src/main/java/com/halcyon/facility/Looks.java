@@ -30,6 +30,7 @@ final class Looks {
     private static Supplier<Block> v(Block block) { return () -> block; }
     /** The floors that came later, each with a face of its own. */
     static final Canvas.Look MESS_HALL = new Canvas.Look(ModBlocks.TILES, ModBlocks.GRIMY_TILES, v(Blocks.LIGHT_BLUE_TERRACOTTA), ModBlocks.FLOOR, ModBlocks.GRIMY_TILES, ModBlocks.CEILING, .2f),
+            MAZE = new Canvas.Look(ModBlocks.STAINED_CONCRETE, ModBlocks.CONCRETE, null, ModBlocks.CONCRETE, ModBlocks.STAINED_CONCRETE, ModBlocks.STAINED_CONCRETE, .5f),
             STORES_HALL = new Canvas.Look(ModBlocks.CONCRETE, ModBlocks.STAINED_CONCRETE, v(Blocks.YELLOW_TERRACOTTA), ModBlocks.CONCRETE, ModBlocks.STAINED_CONCRETE, ModBlocks.PLATING, .3f),
             WARD = new Canvas.Look(v(Blocks.WHITE_CONCRETE), ModBlocks.GRIMY_TILES, v(Blocks.LIME_TERRACOTTA), ModBlocks.TILES, ModBlocks.BLOODY_TILES, ModBlocks.CEILING, .2f),
             SPECIMEN_HALL = new Canvas.Look(v(Blocks.CYAN_TERRACOTTA), ModBlocks.GRIMY_TILES, ModBlocks.PLATING, v(Blocks.POLISHED_DEEPSLATE), ModBlocks.GRIMY_TILES, ModBlocks.PLATING, .25f),

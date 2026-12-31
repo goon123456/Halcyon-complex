@@ -182,6 +182,30 @@ final class Halls {
         }
     }
 
+    /** Round one point of a maze. Only what lies flat, for there is no room to go round anything. */
+    static void maze(Canvas c, int x, int z) {
+        RandomSource r = c.random;
+        switch (r.nextInt(12)) {
+            case 0, 1 -> c.grow(ModBlocks.BLOODY_HANDPRINTS, 26, x, z, 2.6);
+            case 2 -> c.grow(ModBlocks.SCRATCHED_TALLIES, 34, x, z, 2.2);
+            case 3 -> c.grow(ModBlocks.BLOOD_SPLATTER, 40, x, z, 3);
+            case 4 -> { for (int i = 0; i < 5; i++) c.put(x + r.nextInt(3) - 1, -1, z + r.nextInt(3) - 1, ModBlocks.BLOODY_FLOOR); c.grow(ModBlocks.BLOOD_SPLATTER, 24, x, z, 2.4); }
+            case 5 -> c.grow(ModBlocks.FLESH_GROWTH, 30, x, z, 2.4);
+            default -> {}
+        }
+    }
+
+    /** Where a way through a maze stops. back is the way out again. Somebody else got this far as well. */
+    static void end(Canvas c, int x, int z, Direction back) {
+        RandomSource r = c.random;
+        Direction side = back.getClockWise();
+        int ax = x - back.getStepX() + side.getStepX(), az = z - back.getStepZ() + side.getStepZ(), bx = x - back.getStepX() - side.getStepX(), bz = z - back.getStepZ() - side.getStepZ();
+        c.prop(ModBlocks.SUPPLY_CRATE, ax, 0, az, back);
+        if (r.nextBoolean()) c.prop(r.nextBoolean() ? ModBlocks.BONE_PILE : ModBlocks.GUT_PILE, bx, 0, bz, back);
+        c.grow(ModBlocks.BLOOD_SPLATTER, 26, x, z, 2);
+        c.grow(ModBlocks.SCRATCHED_TALLIES, 24, x, z, 1.8);
+    }
+
     private interface Spot { int[] of(int along, int across); }
 
     /** The end of a hallway that has come down. toward is where it went on. */

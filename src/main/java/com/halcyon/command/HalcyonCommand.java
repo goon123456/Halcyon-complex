@@ -201,6 +201,7 @@ public final class HalcyonCommand {
                     var p = c.getSource().getPlayerOrException();
                     return com.halcyon.entity.Cast.keep(c.getSource().getLevel(), p.blockPosition().relative(p.getDirection(), 8), p.getDirection().getOpposite().toYRot()) == null ? 0 : 1;
                 }))
+                .then(Commands.literal("maze").executes(c -> com.halcyon.facility.Maze.report(c.getSource().getPlayerOrException())))
                 .then(fits())
                 .then(Commands.literal("down").executes(c -> down(List.of(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("players", EntityArgument.players()).executes(c -> down(EntityArgument.getPlayers(c, "players")))))

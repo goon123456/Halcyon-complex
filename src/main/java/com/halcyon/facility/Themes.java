@@ -34,11 +34,10 @@ final class Themes {
             .open("switchroom", Looks.PLANT, Gardens::switchroom, r).open("pumps", Looks.PLANT, p.task(Quarters::pumps), r).open("store", Looks.PLANT, Quarters::store, r)
             .hidden("store", Looks.PLANT, Quarters::store, r).safe(r).hidden("bower", Looks.GARDEN, Gardens::bower, r)),
         // 4
-        new Theme("Stores", "stores", Looks.STORES_HALL, 3, "switchroom", 5, FEED, "battery", 1, "forklift_battery", true, "power+task", "black_keycard", 2, who(Theme.GUISE, Theme.INKHOUND, Theme.MOTH), (p, r) -> p
-            .open(2, "warehouse", Looks.PLANT, p.task(Depths::warehouse), r).open(3, "store", Looks.PLANT, Quarters::store, r).hidden("store", Looks.PLANT, Quarters::store, r)
-            .open("cellar", Looks.PLANT, Gardens::cellar, r).open("security", Looks.HALL, Research::security, r).open("switchroom", Looks.PLANT, Gardens::switchroom, r)
-            .open("washroom", Looks.WET, Quarters::washroom, r).open("generators", Looks.PLANT, Quarters::generators, r).hidden("hideout", Looks.PLANT, Quarters::hideout, r))
-            .hide("forklift_battery", 1, "store"),
+        new Theme("The maze", "stores", Looks.MAZE, 3, "switchroom", 1, POWER, "pipes+breakers+pressure", 3, null, false, "power", "black_keycard", 0, who(com.halcyon.registry.ModEntities.CALLUS), (p, r) -> p
+            .open("switchroom", Looks.PLANT, Gardens::switchroom, r).open("cellar", Looks.PLANT, Tasks.with("pipes", Gardens::cellar), r).open("pumps", Looks.PLANT, Tasks.with("pressure", Quarters::pumps), r)
+            .open("security", Looks.HALL, Tasks.with("breakers", Research::security), r).open(2, "store", Looks.PLANT, Quarters::store, r).open("washroom", Looks.WET, Quarters::washroom, r)
+            .hidden("hideout", Looks.PLANT, Quarters::hideout, r).hidden("hideout", Looks.PLANT, Quarters::hideout, r).hidden("store", Looks.PLANT, Quarters::store, r)),
         // 5
         new Theme("Infirmary", "infirmary", Looks.WARD, 3, "servers", 5, CODE, "dial", 3, null, true, "power+task", "black_keycard", 1, who(Theme.OUTGROWTH, Theme.ROSEMAW, Theme.NOCTURNAL), (p, r) -> p
             .open("long_ward", Looks.LAB, Ordeals::longWard, r).open(2, "ward", Looks.LAB, Jobs.clue(Depths::ward), r).open(3, "medbay", Looks.LAB, Jobs.clue(Research::medbay), r).open("pharmacy", Looks.LAB, p.task(skin(Quarters::store, Looks.PLANT, Looks.LAB)), r)

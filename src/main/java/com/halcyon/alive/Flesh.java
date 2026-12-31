@@ -43,7 +43,7 @@ public final class Flesh {
     /** From the top floor down. The first three have none. */
     private static final Kind[] KINDS = {
         PLAIN, PLAIN, PLAIN,
-        k(.10, .06, 0, -.10, 2.0, .95, .80, .78, 9, .5, .3),        // Stores: a stain or two under the ceiling
+        k(.10, .06, 0, -.10, 2.0, .95, .80, .78, 9, .5, .3),        // The maze: a stain or two under the ceiling
         k(.14, -.10, .08, -.04, 2.2, 1.05, 1.00, .95, 8, .6, .9),    // Infirmary: pale, and all veins
         k(.18, .12, -.02, -.12, 2.4, .92, .95, .85, 8, .6, .5),     // Laboratories: down out of the ceiling
         k(.22, -.12, .02, .10, 2.6, .80, 1.05, .90, 7.5, .7, .6),   // Specimen halls: up out of the drains

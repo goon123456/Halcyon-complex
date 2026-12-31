@@ -142,7 +142,7 @@ public final class Walk {
                 if (find.item().equals("fuse")) fuses++;
                 else if (taken.add(find.at())) { have.add(find.item()); have.add(find.item() + "#" + have.stream().filter(h -> h.startsWith(find.item() + "#")).count()); more = true; }
             }
-            if (fuses >= theme.fuses && things.breakers[floor] != null && touched(things.breakers[floor])) more |= have.add("power" + floor);
+            if (fuses >= theme.fuses && (theme.mode != Theme.Mode.POWER || jobs.size() == theme.many && jobs.stream().allMatch(t -> touched(t.at()))) && things.breakers[floor] != null && touched(things.breakers[floor])) more |= have.add("power" + floor);
             long got = jobs.stream().filter(t -> touched(t.at())).count();
             boolean ready = got == jobs.size() && (!theme.wired || have.contains("power" + floor));
             if (theme.wants != null) ready &= have.stream().filter(h -> h.startsWith(theme.wants + "#")).count() >= theme.many; // all of what they want put in has been found
