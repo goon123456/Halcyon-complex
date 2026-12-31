@@ -620,6 +620,7 @@ public final class PartingView {
                     for (String b : new String[] {"arm_", "fore_", "elbow_", "hand_", "fing_"}) if (mesh.bone.containsKey(b + s)) bones.add(mesh.bone.get(b + s));
                     for (int b = 0; b < mesh.boneCount; b++) if (mesh.parent[b] >= 0 && bones.contains(mesh.parent[b])) bones.add(b);
                     triangles[i] = mesh.of("body", bones);
+                    if (mesh.groups.containsKey("fore_" + s)) triangles[i] = java.util.stream.IntStream.concat(java.util.Arrays.stream(triangles[i]), java.util.Arrays.stream(mesh.groups.get("fore_" + s))).toArray(); // an Inkhound's come off, so they are apart
                     shoulder[i] = new Vector3f(mesh.rest[mesh.bone.get("arm_" + s)]);
                     reach[i] = new Vector3f(mesh.rest[mesh.bone.get("fing_" + s)]).sub(shoulder[i]);
                 }

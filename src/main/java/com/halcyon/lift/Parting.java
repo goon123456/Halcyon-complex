@@ -493,9 +493,22 @@ public final class Parting {
 
     private boolean claw(int t) {
         Vec3 gap = at(0, 1.3, 3), in = at(0, 1.3, 2.2);
-        if (t == REACHES_IN - 2 && !staged && (claw == null || !claw.isAlive() || claw.isRemoved() || claw.distanceToSqr(at(0, 0, 4)) > 6 * 6)) { // it did not get there
+        if (!staged && t < REACHES_IN + 4 && (claw == null || !claw.isAlive() || claw.isRemoved() || claw.distanceToSqr(at(0, 0, 4)) > 16 * 16)) { // it did not get there
             stop(null, null);
             return false;
+        }
+        if (claw != null && claw.isAlive() && t < CLAWED) { // creatures are kept out of the car, and left to themselves they would give up at the doors
+            Vec3 there = at(0, 0, 4.9);
+            if (t < REACHES_IN - 4) {
+                if (t % 5 == 1) claw.getNavigation().moveTo(there.x, there.y, there.z, 1.5);
+            } else {
+                claw.getNavigation().stop();
+                claw.setPos(claw.position().lerp(there, t < REACHES_IN ? 0.4 : 1));
+                claw.setDeltaMovement(Vec3.ZERO);
+                claw.setYRot(car.facing().getOpposite().toYRot());
+                claw.setYBodyRot(claw.getYRot());
+                claw.setYHeadRot(claw.getYRot());
+            }
         }
         if (t == REACHES_IN) sound(gap, ModSounds.GORE_GRAB.get(), 1.4f, 0.6f);
         if (t == JAM) {
