@@ -113,7 +113,7 @@ public final class Tasks {
         com.halcyon.Halcyon.LOGGER.info("CHECK task {} {} on floor {} used, done before: {}", task.kind(), task.bit(), task.floor(), Integer.toBinaryString(done));
         boolean wired = !task.kind().equals("valve") && !task.kind().equals("lever") && !task.kind().equals("tank");
         if (wired && !place.powered()) {
-            say(player, Lockdown.dark(place) ? "halcyon.lockdown.dead" : "halcyon.terminal.dead");
+            if (!Lockdown.dark(place)) say(player, "halcyon.terminal.dead");
             sound(place, at, ModSounds.LAMP_TICK.get(), .5f);
             return;
         }

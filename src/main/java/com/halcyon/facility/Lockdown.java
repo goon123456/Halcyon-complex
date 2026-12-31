@@ -23,7 +23,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,6 +48,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * shutters come down round the part where people are, and one of them goes up once more to let something in.
  * It ends when somebody resets the floor's power console, or by itself after a few minutes. Any shutter can be forced up by hand, slowly and not
  * quietly, so nobody is ever shut in for good. When the reactor goes, all of it is over at once.
+ * None of it is ever explained on the screen: people are to find out by themselves.
  * Nothing is saved: after a restart the lamps come on as their chunks load, and shutters that nobody knows of go away.
  */
 public final class Lockdown {
@@ -218,10 +218,6 @@ public final class Lockdown {
         for (ServerPlayer player : players()) player.playNotifySound(sound, SoundSource.AMBIENT, volume, 1);
     }
 
-    private void say(String key) {
-        for (ServerPlayer player : players()) player.displayClientMessage(Component.translatable(key), true);
-    }
-
     /** @return whether nothing is left of it */
     private boolean go() {
         ServerLevel level = place.level();
@@ -247,7 +243,6 @@ public final class Lockdown {
         }
         if (age == OUT) {
             shutDoors();
-            say("halcyon.lockdown.blackout");
             if (section == null) Residents.stir(place, players());
         }
         if (section == null) return false;
@@ -256,9 +251,7 @@ public final class Lockdown {
             for (Floor.Gate g : section.gates()) gates.add(new Gate(rows(plan, g).stream().map(row -> java.util.Arrays.stream(row).map(place::real).toArray(BlockPos[]::new)).toList(), place.real(middle(plan, g)), g.out(), g.half()));
             for (Gate gate : gates) sound(gate, ModSounds.SHUTTER_MOVE.get(), 2);
             hear(ModSounds.LOCKDOWN_HORN.get(), .8f);
-            say("halcyon.lockdown.start");
         }
-        if (age == SEAL + 80) say("halcyon.lockdown.how");
         if (age >= LET_IN && age % 40 == 0 && age < LET_IN + 1200) {
             List<ServerPlayer> players = players();
             if (!players.isEmpty() && brought < (players.size() > 2 ? 2 : 1) && gates.stream().noneMatch(gate -> gate.guest != null) && letIn(players)) brought++;
@@ -282,7 +275,7 @@ public final class Lockdown {
             gate.guest = null;
             if (gate.down > 0) sound(gate, ModSounds.SHUTTER_MOVE.get(), 1.5f);
         }
-        Annex.start(place, at);
+        Annex.start(place, at, false);
         Halcyon.LOGGER.info("CHECK power back on floor {} after {} ticks", place.floor(), age);
     }
 
@@ -385,9 +378,8 @@ public final class Lockdown {
         if (done >= .999f) {
             gate.open = true;
             level.playSound(null, pos, ModSounds.SHUTTER_MOVE.get(), SoundSource.BLOCKS, 2, 1);
-            player.displayClientMessage(Component.translatable("halcyon.lockdown.open"), true);
             Halcyon.LOGGER.info("CHECK shutter at {} forced", gate.middle);
-        } else player.displayClientMessage(Component.translatable("halcyon.lockdown.crank", (int) (done * 100)), true);
+        }
     }
 
     // ---- what is let in

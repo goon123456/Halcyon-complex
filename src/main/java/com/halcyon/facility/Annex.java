@@ -154,7 +154,7 @@ public final class Annex extends SavedData {
     /** What is missing to open a door, or null if nothing is. */
     @Nullable
     public static Component locked(Player player, SlidingDoorEntity door) {
-        if (Lockdown.dark(place(door.getLevel(), door.getBlockPos()))) return Component.translatable("halcyon.lockdown.dead");
+        if (Lockdown.dark(place(door.getLevel(), door.getBlockPos()))) return Component.empty(); // it only beeps
         if (!powered(door.getLevel(), door.getBlockPos())) return Component.translatable(Lift.below(door.getLevel()) ? "halcyon.terminal.dead" : "halcyon.terminal.dead_site");
         for (String needs : door.needs().split("\\+")) {
             if (needs.equals("power")) continue;
@@ -229,12 +229,16 @@ public final class Annex extends SavedData {
     private static final List<Wave> WAVES = new ArrayList<>();
     private static final ConcurrentLinkedQueue<Fresh> LOADED = new ConcurrentLinkedQueue<>();
 
-    static void start(Zone zone, BlockPos from) {
+    private static void start(Zone zone, BlockPos from) {
+        start(zone, from, true);
+    }
+
+    static void start(Zone zone, BlockPos from, boolean tell) {
         List<BlockPos> lamps = new ArrayList<>(zone.lamps());
         lamps.sort(Comparator.comparingDouble(at -> at.distSqr(from)));
         WAVES.add(new Wave(zone, lamps, from, new int[1], new int[1]));
         zone.level().playSound(null, from, ModSounds.LIFT_START.get(), SoundSource.BLOCKS, 3, 0.8f);
-        for (ServerPlayer player : zone.level().getPlayers(p -> zone.equals(zone(p.level(), p.blockPosition())))) player.displayClientMessage(Component.translatable(zone instanceof Site ? "halcyon.power.on_site" : "halcyon.power.on"), true);
+        if (tell) for (ServerPlayer player : zone.level().getPlayers(p -> zone.equals(zone(p.level(), p.blockPosition())))) player.displayClientMessage(Component.translatable(zone instanceof Site ? "halcyon.power.on_site" : "halcyon.power.on"), true);
     }
 
     private record Fresh(ServerLevel level, ChunkPos chunk) {}
