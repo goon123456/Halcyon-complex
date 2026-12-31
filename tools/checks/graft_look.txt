@@ -27,8 +27,10 @@ wait 5
 view front
 hud off
 halcyon graft long_arm
+view back
 wait 25
 shot gl_long_arm
+view front
 halcyon graft bile_sac
 wait 25
 shot gl_bile_sac
@@ -41,6 +43,9 @@ shot gl_living_iron
 halcyon graft brood_pouch
 wait 25
 shot gl_brood_pouch
+halcyon graft sewing_hands
+wait 25
+shot gl_sewing_hands
 halcyon graft none
 view first
 item replace entity @s hotbar.0 with halcyon:long_arm

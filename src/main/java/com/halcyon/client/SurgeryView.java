@@ -39,7 +39,7 @@ import org.lwjgl.glfw.GLFW;
 public final class SurgeryView {
     private static PostChain blur;
     private static int width, height;
-    private static boolean broken, held;
+    private static boolean broken, held, face;
     @Nullable private static Operating hand;
     @Nullable private static Bound on;
     /** From the camera to the chest, as it was last drawn. */
@@ -85,7 +85,7 @@ public final class SurgeryView {
 
     /** Where their eyes are, bent over it: from the side, or up on their elbows. */
     private static Vec3 eye(Operating h) {
-        return h.alone ? h.on.out(0, 0.62, -0.74) : h.on.out(0.25 * h.side, 0.72, -0.45);
+        return h.alone ? h.on.behind() ? h.on.out(0, 0.86, -0.66) : h.on.out(0, 0.62, -0.74) : h.on.out(0.25 * h.side, 0.72, -0.45);
     }
 
     private static void look(LocalPlayer me, Vec3 way) {
@@ -107,12 +107,14 @@ public final class SurgeryView {
         if (hand != null && (mc.player == null || !mc.player.isAlive() || hand.on.isRemoved() || hand.on.occupant() == null || LastMoments.dying())) hand = null;
         if (hand != null) hand.tick();
         Bound in = Bound.of(mc.player);
-        if (in != null && in.lying() && in != on) look(mc.player, Vec3.directionFromRotation(38, in.getYRot())); // down along themselves
+        boolean down = in instanceof Surgery x && x.behind();
+        if (in != null && in.lying() && (in != on || down != face)) look(mc.player, down ? Vec3.directionFromRotation(48, in.getYRot() + 180) : Vec3.directionFromRotation(38, in.getYRot())); // down along themselves, or at the floor
+        face = down;
         on = in != null && in.lying() ? in : null;
         Surgery s = lies();
-        boolean down = mc.options.keyUse.isDown() && mc.screen == null;
-        if (s != null && hand == null && down && !held && s.tickCount > 12) PacketDistributor.sendToServer(new SurgeryPayload(s.getId(), SurgeryPayload.Act.TAKE_UP, 0));
-        held = down;
+        boolean use = mc.options.keyUse.isDown() && mc.screen == null;
+        if (s != null && hand == null && use && !held && s.tickCount > 12) PacketDistributor.sendToServer(new SurgeryPayload(s.getId(), SurgeryPayload.Act.TAKE_UP, 0));
+        held = use;
     }
 
     /** Either button is the hand. Nothing else hears of it, guns included. */
@@ -158,7 +160,7 @@ public final class SurgeryView {
             Vector3f from = in.transformPosition(new Vector3f()), way = in.transformDirection(new Vector3f(camera.getLookVector()));
             float far = way.z > -0.01f ? 3 : (Operating.SKIN - from.z) / way.z;
             hand.toX = Mth.clamp(Chest.px(from.y + way.y * far), -1.6f, 1.6f);
-            hand.toY = Mth.clamp((from.x + way.x * far) / Operating.SIZE, -0.95f, 0.95f);
+            hand.toY = Mth.clamp((from.x + way.x * far) / Operating.SIZE, -0.95f, 0.95f) * (hand.alone && hand.on.behind() ? -1 : 1); // nobody has eyes there, and in a mirror every hand goes the other way
         }
         if (k > 0.6f) hand.frame(dt);
     }
@@ -172,6 +174,8 @@ public final class SurgeryView {
             case "CUT" -> hand.cut > 0.45f;
             case "OPEN" -> hand.cut >= 1;
             case "HOLD" -> hand.holding >= 0 && hand.x > 0.3f;
+            case "TIE" -> hand.tying() && (hand.on.putsIn() ? hand.holding > 0 && hand.x > 0 : true);
+            case "TIED" -> hand.on.behind() && hand.on.out(2) && hand.on.out(3);
             case "THREE" -> out >= 3 && hand.holding >= 0;
             case "EMPTY" -> hand.on.empty() && hand.on.closed(1);
             default -> false;
@@ -217,6 +221,7 @@ public final class SurgeryView {
         int w = g.guiWidth(), h = g.guiHeight();
         if (hand != null && hand.alone) soft = 2.4f + 1.3f * Mth.sin(t * 0.045f) + 3.5f * low + 4 * hand.jolt;
         else if (s.cutOpen()) soft = 2.5f + 6 * low + 2.5f * Math.max(0, Mth.sin(t * 0.09f));
+        if (hand != null && hand.alone && s.behind()) soft *= 0.55f; // enough to see what beats
         if (soft <= 0) return;
         float dt = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks() / 20f;
         if (hand != null) {
@@ -227,6 +232,7 @@ public final class SurgeryView {
             }
         }
         napping = Math.max(0, napping - dt * 1.25f);
+        if (hand != null && hand.alone && s.behind()) mirror(g, w, h, t);
         float dark = Math.min(1, Mth.sin(Mth.PI * napping) * 1.25f);
         blur(g, soft + 6 * dark, partial);
         int lid = Math.round(h * 0.45f * dark);
@@ -236,6 +242,19 @@ public final class SurgeryView {
             g.fill(0, h - e, w, h, a);
         }
         g.fill(0, 0, w, h, (int) (170 * low * low * (0.75f + 0.25f * Mth.sin(t * 0.2f))) << 24 | 0x080000);
+    }
+
+    /** Round, on an arm that does not hold quite still. Nothing but the glass shows anything. */
+    private static void mirror(GuiGraphics g, int w, int h, float t) {
+        float r = h * 0.50f, cx = w / 2f + 2 * Mth.sin(t * 0.03f), cy = h / 2f + 1.5f * Mth.sin(t * 0.041f);
+        for (int y = 0; y < h; y++) {
+            float d = Math.abs(y + 0.5f - cy), in = d < r ? Mth.sqrt(r * r - d * d) * 1.12f : 0, rim = d < r + 7 ? Mth.sqrt((r + 7) * (r + 7) - d * d) * 1.12f : 0;
+            int a = Math.round(cx - in), b = Math.round(cx + in), c = Math.round(cx - rim), e = Math.round(cx + rim), s = (int) (52 + 40 * Mth.sin(y * 0.021f + 0.8f));
+            g.fill(0, y, c, y + 1, 0xFF040405);
+            g.fill(e, y, w, y + 1, 0xFF040405);
+            g.fill(c, y, a, y + 1, 0xFF000000 | s << 16 | s << 8 | s + 3);
+            g.fill(b, y, e, y + 1, 0xFF000000 | s * 2 / 3 << 16 | s * 2 / 3 << 8 | s * 2 / 3 + 3);
+        }
     }
 
     /** Everything that has been drawn so far goes soft. radius in pixels of a screen 480 high. */

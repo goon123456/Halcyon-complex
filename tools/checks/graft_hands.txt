@@ -49,16 +49,13 @@ view first
 tp @s 8.5 200 8.5 180 8
 friend 0 -2.2
 wait 60
+friend mortal
 wait 40
 damage @a[name=!Dev,limit=1] 15 generic
 wait 15
 look 180 12
 wait 3
-graft
-wait 5
 log
-look 180 12
-wait 3
 halcyon graft sewing_hands
 wait 3
 graft

@@ -30,6 +30,27 @@ def opened():
             xc = -.735+.232*k+.03*(sd > 0)+.13*(np.abs(y)-.3); end = .092+.030*math.sin(k*2.7+sd)+.010*F(.02, 100+k); u = (X-xc)/.050; on = (np.abs(u) < 1) & (side == sd) & (d > .022) & (d < end) & (np.abs(X) < .82); rz = -.085+.055*np.sqrt(np.clip(1-u**2, 0, None))-.25*np.clip(.30-np.abs(y), 0, None)*0; up = on & (rz > z-.02); z = np.where(on, np.maximum(rz, z), z)
             bone = mix((.78,.66,.46), (.60,.40,.26), np.clip(.4+1.6*m+.8*np.abs(u)**4, 0, 1)); bone = mix(bone, (.40,.03,.03), np.clip(F(.06, 110+k)*3-.1+.5*(d < .036), 0, 1)*.8); bone = mix(bone, (.30,.015,.018), st(end-.022, end-.014, d)*(np.abs(u) < .62)); col = np.where(up[...,None], bone, col); rough = np.where(up, .28, rough)
     return z, col, rough, np.clip(st(-.046, -.016, d+.022*F(.035, 120)), 0, 1)
+def spine():
+    """The hole in their back, for what comes out of there: the long muscles pulled off to both sides, and the spine down the middle. Its edge is the same as in front."""
+    z, col, rough, a = opened(); w = wide(X)+.012*F(.05, 61); d = np.where(np.abs(X) < .95, w-CLOSE, -np.hypot(np.abs(X)-.95, CLOSE)); y = Y-PATH(X); n, m = F(.12, 173), F(.03, 175); s_ = np.abs(y); on = st(.052, .085, d)*(1-st(.72, .86, X))
+    grain = fbm(np.stack([X.ravel()*.16, Y.ravel(), 0*X.ravel()], 1), .022, 181, 3).reshape(H, W); belly = np.clip(1-((s_-.235)/.125)**2, 0, None); mz = -.40+.20*np.sqrt(belly)+.022*grain+.010*n; mc = mix((.43,.045,.036), (.20,.014,.016), np.clip(.45+1.5*grain+.5*n, 0, 1)); mc = mix(mc, (.78,.66,.52), np.clip(fbm(np.stack([X.ravel()*.10, Y.ravel(), 0*X.ravel()], 1), .035, 183, 3).reshape(H, W)*3.2-.75, 0, 1)*.7); mc = mix(mc, (.07,.004,.007), st(-.27, -.40, mz)*.9)
+    u = (X+.90) % .235-.1175; k = np.floor((X+.90)/.235); body = 1-(u/.098)**4-(s_/.105)**2.6; vz = -.33+.10*np.clip(body, 0, None)**.45; proc = 1-((u-.020)/.066)**2-(s_/.030)**2; vz = np.where(proc > 0, np.maximum(vz, -.245+.115*np.sqrt(np.clip(proc, 0, None))), vz); wing = 1-((u+.012)/.036)**2-((s_-.115)/.075)**2; vz = np.where(wing > 0, np.maximum(vz, -.32+.075*np.sqrt(np.clip(wing, 0, None))), vz); bone = (body > 0) | (proc > 0) | (wing > 0); vz = vz+.006*m
+    bc = mix((.70,.58,.41), (.46,.27,.18), np.clip(.35+1.4*n+1.2*m, 0, 1)); bc = mix(bc, (.36,.022,.024), np.clip(F(.05, 187)*3+.05+.9*st(-.24, -.32, vz), 0, 1)*.85); disc = (s_ < .080) & ~bone; dz = -.335+.05*np.sqrt(np.clip(1-(s_/.080)**2, 0, None)); inner = np.where(disc, dz, mz); ic = np.where(disc[...,None], mix((.56,.50,.44), (.36,.10,.09), np.clip(.5+2*n, 0, 1)), mc); up = bone & (vz > inner); inner = np.where(up, vz, inner); ic = np.where(up[...,None], bc, ic)
+    for side in (1, -1):                                                 # tendons torn off the bone
+        for j in range(9): x0 = -.78+.185*j; line_ = .070+.9*np.clip(X-x0, 0, None)+.012*F(.08, 200+j); t = np.exp(-((s_-line_)/.0085)**2)*(np.sign(y) == side)*st(x0, x0+.02, X)*(1-st(x0+.13, x0+.19, X)); inner = np.maximum(inner, inner*(1-t)+(-.215)*t); ic = mix(ic, (.80,.72,.60), .85*t)
+    pool = st(-.345, -.385, inner); ic = mix(ic, (.17,.006,.010), pool); return z*(1-on)+inner*on, mix(col, ic, on), np.where(on > .5, .17+.16*up, rough), a
+def torn():
+    """Where a piece of something else has grown in: it has never closed. Raw lips that the staples tear through, fat, wet dark behind it, and what has run down over the days. +X is down."""
+    n, m, f = F(.10, 301), F(.028, 303), F(.30, 305); y = Y+.05*np.sin(X*5)+.035*n; w = .23*np.sqrt(np.clip(1-((X+.22)/.56)**2, 0, 1))*(1+.55*F(.075, 307)+.35*F(.20, 309)); out = np.hypot(np.clip(np.abs(X+.22)-.50, 0, None), np.clip(np.abs(y)-w, 0, None)); d = np.where(w > .004, w-np.abs(y), -out-.02); d = np.where(d < 0, -np.maximum(out, .0), d)
+    strands = fbm(np.stack([X.ravel(), Y.ravel()*.22, 0*X.ravel()], 1), .026, 311, 3).reshape(H, W); deep = st(.045, .15, d); z = .040*np.exp(-((d+.016)/.022)**2)-.10*st(0, .05, d)-.20*deep+.030*strands*st(.0, .05, d)+.010*m
+    meat = mix((.44,.040,.032), (.17,.010,.014), np.clip(.5+1.6*strands+.7*m, 0, 1)); col = mix(meat, (.045,.003,.006), deep*np.clip(.75+1.2*n, 0, 1)); col = mix(col, (.66,.42,.16), np.exp(-((d-.022-.012*n)/.010)**2)*np.clip(.55+2*F(.06, 313), 0, 1)); col = mix(col, (.50,.13,.10), st(.006, -.010, d)); bridge = np.clip(1-np.abs(strands)*7, 0, 1)*st(.02, .05, d)*(F(.13, 315) > .06); z += .10*bridge*deep; col = mix(col, (.52,.16,.12), .8*bridge)
+    far = np.clip(-d, 0, None); sore = np.exp(-(far/.075)**1.3)*(.62+.5*n); black = np.clip(F(.05, 317)*2.4+.05, 0, 1)*np.exp(-(far/.045)**2); col = mix(col, mix((.30,.030,.045), (.055,.012,.022), black), st(.0, -.03, d))
+    runs = np.zeros_like(X); rng = np.random.default_rng(11)
+    for j in range(13): y0 = rng.uniform(-.24, .24); x0 = rng.uniform(-.35, .18); L = rng.uniform(.25, 1.05); r = rng.uniform(.006, .020); c = y0+.022*F((.13,.9,.1), 330+j); k = np.exp(-((Y-c)/(r*(1.25-.5*np.clip((X-x0)/L, 0, 1))))**2)*st(x0, x0+.05, X)*(1-st(x0+L-.02, x0+L, X)); drop = np.exp(-(((X-x0-L+.02)/(r*1.7))**2+((Y-c)/(r*1.35))**2)); runs = np.maximum(runs, np.maximum(k*.93, drop))
+    smear = np.clip(fbm(np.stack([X.ravel()*.35, Y.ravel(), 0*X.ravel()], 1), .06, 341, 4).reshape(H, W)*2.2-.10, 0, 1)*np.exp(-((X-.02)/.60)**2-(Y/.33)**2)*.75; wet = np.maximum(runs, smear)*st(.01, -.012, d); col = mix(col, mix((.21,.010,.010), (.070,.006,.006), np.clip(.5+1.6*F(.07, 343), 0, 1)), np.clip(wet*1.4, 0, 1)); z += .010*runs*st(.01, -.02, d); rough = np.where(d > 0, .13, np.where(runs > .4, .16, .5))
+    for x, sd, tilt in ((-.62,0,.10),(-.40,1,-.14),(-.17,0,.06),(.05,-1,.20),(.22,1,-.1)):                                                      # two hold, the others have come away on one side
+        lo, hi = (-.33 if sd <= 0 else .02), (.33 if sd >= 0 else -.02); c = x+tilt*Y; k = np.exp(-((X-c)/.0095)**4)*(Y > lo)*(Y < hi); z = np.where(k > .4, np.maximum(z, .050), z); rust = np.clip(F(.03, 351)*2+.35, 0, 1); col = np.where((k > .4)[...,None], mix((.50,.50,.49), (.17,.050,.030), rust), col); rough = np.where(k > .4, .25, rough); sore = np.maximum(sore, k)
+    return z, col, rough, np.clip(np.maximum.reduce([st(-.020, -.002, d), sore, wet*1.05]), 0, 1)
 def sliced():
     """One cut, not pulled apart yet, and what has run out of it."""
     d = CLOSE; on = (X > A0) & (X < A1); e = np.where(on, d, np.hypot(d, np.minimum(np.abs(X-A0), np.abs(X-A1)))); w = .0115*(1+.4*F(.05, 91)); run = st(.0, .4, F((.045,.6,.1), 93)+.25-(PATH(X)-Y)*1.6)*(Y < PATH(X))*on
@@ -78,6 +99,8 @@ def do(name):
     if name == "line": line()
     elif name == "cut": cutout(clear(), name, *sliced())
     elif name == "open": cutout(clear(), name, *opened())
+    elif name == "spine": cutout(clear(), name, *spine())
+    elif name == "torn": cutout(clear(), name, *torn())
     elif name.startswith("egg"): egg(name, int(name[-1]))
     elif name == "vessel":
         s = clear(); a = np.linspace(-1.5, 1.5, 26); m = mat("v", (.23,.016,.024), .16, sss=.25, coat=.55); rod(s, [(.115*t/1.5, .045*np.sin(t*2.6), .06+.055*np.cos(t)) for t in a], [.038+.007*np.sin(t*7) for t in a], m)
@@ -99,4 +122,4 @@ def do(name):
         for o in hold: o.rotation_euler = (0,0,math.radians(-38))
         shoot(s, name, .5, -.42, 1.10, 1.10, 660, 660, True)
     elif name == "staple": s = clear(); m = mat("st", (.75,.76,.78), .2, 1); rod(s, [(0,.075,-.02),(0,.070,.018),(0,.055,.026),(0,-.055,.026),(0,-.070,.018),(0,-.075,-.02)], .0085, m); shoot(s, name, 0, 0, .2, .2, 120, 120, True)
-for n in want or ["line","cut","open","egg0","egg1","egg2","egg3","egg4","vessel","scalpel","forceps_open","forceps_shut","stapler","staple"]: do(n)
+for n in want or ["line","cut","open","spine","torn","egg0","egg1","egg2","egg3","egg4","vessel","scalpel","forceps_open","forceps_shut","stapler","staple"]: do(n)

@@ -217,9 +217,9 @@ public final class Grafts {
         return Math.max(3, Mth.ceil(from.distanceTo(to) / FAST));
     }
 
-    /** Where it is sewn on. */
+    /** Where it comes over their shoulder. */
     public static Vec3 root(Player who, float partial) {
-        return who.getPosition(partial).add(0, who.isCrouching() ? 0.95 : 1.12, 0);
+        return who.getPosition(partial).add(0, who.isCrouching() ? 1.20 : 1.42, 0);
     }
 
     private static void reach(ServerLevel level, ServerPlayer who) {
