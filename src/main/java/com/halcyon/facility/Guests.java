@@ -46,6 +46,8 @@ public final class Guests {
     /** Done to every room of a floor once it is painted, by the floor's name: webs, water. The hallways come with the name "halls". */
     public static final Map<String, BiConsumer<String, Canvas>> DRESS = new ConcurrentHashMap<>();
     /** By the kind of mark: "merchant", "operating_table", "nest". */
+    /** By the floor's name: how far its rooms lie under its elevators. Such a floor brings rooms "arrival@NAME" and "elevator@NAME", each with a mark "elevator". */
+    public static final Map<String, Integer> SUNK = new ConcurrentHashMap<>();
     public static final Map<String, Keeper> KEEPERS = new ConcurrentHashMap<>();
     /** When a layout is given up for a new one, for those who remember where they were. */
     public static final List<java.util.function.Consumer<ServerLevel>> FORGET = new java.util.concurrent.CopyOnWriteArrayList<>();
