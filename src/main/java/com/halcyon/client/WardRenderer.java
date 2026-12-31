@@ -88,7 +88,11 @@ public class WardRenderer extends EntityRenderer<Ward> {
                 case SLAM -> x.play("slam", t);
                 case SNATCH -> x.play("snatch", t);
                 case SEW -> x.play("hold", t);
-                case GATHER -> x.play("gather", t);
+                case GATHER, ROUSE -> x.play("gather", t);
+                case CHARGE -> {
+                    if (t < Ward.RUNS) x.play("gather", t);
+                    else x.gait(0.10f, 0.26f);
+                }
                 case KNEEL -> x.play("kneel", t);
                 default -> x.gait(0.10f, 0.26f);
             }

@@ -1,0 +1,80 @@
+# The end of the Long Man's fight: broken four times by command, he comes out, and is shot on the floor. The log must end with TITAN_DEAD.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+halcyon annex go pipe_hall 0
+wait 240
+kill @e[type=!player,type=!halcyon:long_man]
+halcyon annex power
+halcyon annex go pipe_hall 0
+hud off
+wait 60
+effect give @s resistance 1000 4 true
+effect give @s instant_health 1 12
+gamemode survival @s
+play off
+shot lf_lit
+# into the hall: whoever is in the doorway is not in it, and he does not come out for them
+sluice 1
+until TITAN_PROWL 300
+halcyon long_man break
+wait 75
+sluice
+halcyon long_man break
+wait 75
+sluice
+halcyon long_man break
+wait 75
+sluice
+halcyon long_man break
+wait 75
+sluice
+until TITAN_CRAWL 900
+shot le_out
+log
+track 20
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+track 0
+until TITAN_DEAD 20
+log
+quit
