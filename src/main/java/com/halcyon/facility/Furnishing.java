@@ -26,19 +26,25 @@ import net.minecraft.world.level.block.state.BlockState;
  * Every place is counted from the middle of the lift's floor.
  */
 final class Furnishing {
-    /** How many fuses a floor needs, and the room its power comes from. */
-    static final int[] FUSES = {2, 3, 3, 3, 3, 2};
-    static final String[] SOURCES = {"generators", "switchroom", "servers", "guardroom", "turbines", "shelter"};
-    /** How many things a floor wants done besides, see Tasks. For the Core they are the reactor's two keys. */
-    static final int[] TASKS = {0, 3, 1, 2, 3, 2};
+    /** How many fuses a floor needs, the room its power comes from, and how many things it wants done besides: all from its Theme. */
+    static final int[] FUSES = new int[Underground.FLOORS], TASKS = new int[Underground.FLOORS];
+    static final String[] SOURCES = new String[Underground.FLOORS];
+    static { for (int i = 0; i < Underground.FLOORS; i++) { FUSES[i] = Theme.of(i).fuses; TASKS[i] = Theme.of(i).steps(); SOURCES[i] = Theme.of(i).source; } }
     record Task(String kind, BlockPos at, int floor, int bit) {}
     /** By every block that is one, and each of them once. */
     final Long2ObjectOpenHashMap<Task> tasks = new Long2ObjectOpenHashMap<>();
     final List<Task> jobs = new ArrayList<>();
-    /** Which pump of the Works has to be started first, second and third. */
-    final int[] order = {0, 1, 2};
+    /** Where what the dials have to show is written. */
+    final List<Task> clues = new ArrayList<>();
+    /** For the floors whose things want an order: which is first, second and so on. */
+    final int[][] orders = new int[Underground.FLOORS][];
+    /** For the floors with dials: what they have to show, four bits each. */
+    final int[] codes = new int[Underground.FLOORS];
+    /** The order the pumps want, for Tasks. */
+    int[] order = {0, 1, 2};
+    /** What all of a floor's task done looks like in its number. */
+    int goal(int floor) { return Theme.of(floor).mode == Theme.Mode.CODE ? codes[floor] : Theme.of(floor).bits(); }
     BlockPos reactor;
-    private static final String[] TABLES = {"quarters", "gardens", "research", "cells", "works", "core"};
     /** Lit whatever happens: they have a battery. */
     private static final Set<String> OWN_POWER = Set.of("safe_room", "shelter");
 
@@ -70,23 +76,49 @@ final class Furnishing {
                 if (state.is(ModBlocks.CONTROL_CONSOLE.get()) && breakers[p.floor()] == null && p.name().equals(SOURCES[p.floor()])) breaker(p, local);
             }
         }
-        for (String[] want : new String[][] {{"valve", "1", "3"}, {"tank", "2", "1"}, {"analyser", "2", "1"}, {"lever", "3", "2"}, {"pump", "4", "3"}, {"reactor", "5", "1"}}) {
-            int floor = Integer.parseInt(want[1]), many = Integer.parseInt(want[2]), got = 0;
-            List<Floor.Piece> rooms = new ArrayList<>(u.pieces);
-            Collections.shuffle(rooms, new java.util.Random(random.nextLong()));
-            for (Floor.Piece p : rooms) for (Canvas.Mark mark : p.canvas().marks) if (mark.kind().equals(want[0])) {
-                BlockPos local = mark.at(), at = p.at(local);
-                boolean tall = want[0].equals("tank") || want[0].equals("reactor");
-                if (p.floor() == floor && got < many && (p.room() == null || p.room().kind == Floor.Kind.OPEN)) {
-                    Task task = new Task(want[0], at, floor, want[0].equals("tank") ? -1 : got++);
-                    jobs.add(task);
-                    tasks.put(at.asLong(), task);
-                    if (tall) tasks.put(at.above().asLong(), task);
-                    if (want[0].equals("reactor")) reactor = at;
-                } else if (!tall && !want[0].equals("analyser")) p.canvas().put(local.getX(), local.getY(), local.getZ(), Canvas.AIR);
+        for (int f = 0; f < Underground.FLOORS; f++) {
+            Theme theme = Theme.of(f);
+            int floor = f;
+            String[][] wanted = switch (theme.mode) {
+                case NONE -> new String[0][];
+                case SAMPLE -> new String[][] {{"tank", "1"}, {"analyser", "1"}};
+                case KEYS -> new String[][] {{"reactor", "1"}};
+                case CODE -> new String[][] {{theme.kind, "" + theme.many}, {"clue", "" + theme.many}};
+                default -> new String[][] {{theme.kind, "" + theme.many}};
+            };
+            if (theme.mode == Theme.Mode.ORDER) {
+                int[] order = new int[theme.many];
+                for (int i = 0; i < order.length; i++) order[i] = i;
+                for (int i = order.length - 1; i > 0; i--) { int j = random.nextInt(i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
+                orders[f] = order;
+                if (theme.kind.equals("pump")) this.order = order;
+            }
+            if (theme.mode == Theme.Mode.CODE) for (int i = 0; i < theme.many; i++) codes[f] |= 1 + random.nextInt(9) << 4 * i;
+            for (String[] want : wanted) {
+                int many = Integer.parseInt(want[1]), got = 0;
+                List<Floor.Piece> rooms = new ArrayList<>(u.floors.get(f).pieces());
+                Collections.shuffle(rooms, new java.util.Random(random.nextLong()));
+                for (Floor.Piece p : rooms) for (Canvas.Mark mark : p.canvas().marks) if (mark.kind().equals(want[0])) {
+                    BlockPos local = mark.at(), at = p.at(local);
+                    boolean tall = want[0].equals("tank") || want[0].equals("reactor"), clue = want[0].equals("clue"), dial = want[0].equals("dial");
+                    if (got < many && (p.room() == null || p.room().kind == Floor.Kind.OPEN)) {
+                        int bit = want[0].equals("tank") ? -1 : got++;
+                        if (clue) { clues.add(new Task("clue", at, floor, bit)); data.put(at.asLong(), Jobs.sign(Jobs.letter(bit), Jobs.written(codes[floor] >> 4 * bit & 15, theme.name.equals("Solitary")))); continue; }
+                        Task task = new Task(want[0], at, floor, bit);
+                        jobs.add(task);
+                        tasks.put(at.asLong(), task);
+                        if (tall) tasks.put(at.above().asLong(), task);
+                        if (want[0].equals("web")) { tasks.put(at.above().asLong(), task); tasks.put(at.below().asLong(), task); }
+                        if (dial) data.put(at.above().asLong(), Jobs.sign(Jobs.letter(bit), "0"));
+                        if (want[0].equals("reactor")) reactor = at;
+                    } else if (!tall && !want[0].equals("analyser")) {
+                        p.canvas().put(local.getX(), local.getY(), local.getZ(), Canvas.AIR);
+                        if (dial) p.canvas().put(local.getX(), local.getY() + 1, local.getZ(), Canvas.AIR);
+                        if (want[0].equals("web")) for (int dy = -1; dy <= 1; dy += 2) p.canvas().put(local.getX(), local.getY() + dy, local.getZ(), Canvas.AIR);
+                    }
+                }
             }
         }
-        for (int i = 2; i > 0; i--) { int j = random.nextInt(i + 1), t = order[i]; order[i] = order[j]; order[j] = t; }
         for (Floor.Piece p : u.pieces) p.canvas().data.forEach((local, tag) -> {
             BlockState state = p.canvas().at(local.getX(), local.getY(), local.getZ());
             if (state == null) return;
@@ -100,30 +132,23 @@ final class Furnishing {
             for (Box box : here) {
                 CompoundTag t = new CompoundTag();
                 t.putString("id", "halcyon:storage");
-                t.putString("LootTable", "halcyon:annex/" + (box.piece().room() != null && (box.piece().room().kind == Floor.Kind.SHUT || box.piece().room().kind == Floor.Kind.HIDDEN) ? "vault_" : "") + TABLES[i]);
+                t.putString("LootTable", "halcyon:annex/" + (box.piece().room() != null && (box.piece().room().kind == Floor.Kind.SHUT || box.piece().room().kind == Floor.Kind.HIDDEN) ? "vault_" : "") + Theme.of(i).table);
                 t.putLong("LootTableSeed", random.nextLong() | 1);
                 data.put(box.at().asLong(), t);
             }
             Floor floor = u.floors.get(i);
             Map<Floor.Piece, List<Box>> near = new LinkedHashMap<>(); // where people get without opening anything
             for (Box box : here) if (box.piece().room() == null ? !floor.buried(box.at()) : box.piece().room().kind == Floor.Kind.OPEN) near.computeIfAbsent(box.piece(), k -> new ArrayList<>()).add(box);
-            if (i == 0) hide("flashlight", 1, i, only(here, "arrival"), random); // it is dark until they find the fuses
-            if (i == 0) hide("id_tag", 1, i, only(near.values().stream().flatMap(List::stream).toList(), "dorms"), random); // decontamination wants to know who it lets through
-            if (i == 3) hide("reactor_key", 1, i, near, random);
-            if (i == 4) hide("reactor_key", 1, i, only(here, "vault"), random);
-            if (i == 2) hide("red_keycard", 1, i, only(here, "security"), random);
-            if (i == 4) {
-                hide("blue_keycard", 1, i, near, random);
-                hide("black_keycard", 1, i, only(here, "vault"), random);
-            }
+            List<Box> shut = here.stream().filter(box -> box.piece().room() != null && box.piece().room().kind == Floor.Kind.SHUT).toList();
+            for (Theme.Hide hide : Theme.of(i).hides) hide(hide.item(), hide.count(), i, hide.room() == null ? near : hide.room().equals("shut") ? only(shut, null) : only(here, hide.room()), random);
             near.keySet().removeIf(p -> p.name().equals(SOURCES[p.floor()]));
             hide("fuse", FUSES[i], i, near, random);
         }
     }
 
-    private static Map<Floor.Piece, List<Box>> only(List<Box> all, String room) {
+    private static Map<Floor.Piece, List<Box>> only(List<Box> all, @javax.annotation.Nullable String room) {
         Map<Floor.Piece, List<Box>> found = new LinkedHashMap<>();
-        for (Box box : all) if (box.piece().name().equals(room)) found.computeIfAbsent(box.piece(), k -> new ArrayList<>()).add(box);
+        for (Box box : all) if (room == null || box.piece().name().equals(room)) found.computeIfAbsent(box.piece(), k -> new ArrayList<>()).add(box);
         return found;
     }
 

@@ -99,7 +99,7 @@ public final class Annex extends SavedData {
             annex.setDirty();
         }
         @Override public boolean powered() { return Zone.super.powered() && !Lockdown.dark(this); }
-        boolean finished() { return done() == (1 << Furnishing.TASKS[floor]) - 1; }
+        boolean finished() { return Theme.of(floor).mode == Theme.Mode.NONE || done() == plan().things.goal(floor); }
         /** From the plan to the world, and back. A place in the plan may be on any floor, and is then in that floor's dimension. */
         BlockPos real(BlockPos at) { return at.offset(Underground.middleX(id), Underground.LEVEL - Underground.HEIGHTS[floor], Underground.middleZ(epoch)); }
         BlockPos plan(BlockPos real) { return real.offset(-Underground.middleX(id), Underground.HEIGHTS[floor] - Underground.LEVEL, -Underground.middleZ(epoch)); }
@@ -116,7 +116,7 @@ public final class Annex extends SavedData {
             return plan().things.lamps.get(floor).getOrDefault(key, List.of()).stream().map(this::real).toList();
         }
 
-        @Override public int atOnce() { return Residents.AT_ONCE[floor]; }
+        @Override public int atOnce() { return Theme.of(floor).atOnce; }
         @Override public List<Residents.Spot> spots() { return Residents.spots(this); }
         @Override public boolean safe(BlockPos at) { // round the lift, in the elevator down and in the safe rooms
             if (new BlockPos(Underground.middleX(id), at.getY(), Underground.middleZ(epoch)).closerThan(at, 26)) return true;
@@ -180,7 +180,7 @@ public final class Annex extends SavedData {
         Zone zone = zone(player.level(), pos);
         if (zone == null) return false;
         if (zone instanceof Place place && Lockdown.reset(place, pos)) return true; // it only tripped
-        if (zone instanceof Place place && place.floor == Ruin.WORKS && zone.powered() && !place.finished()) { // it knows what order the pumps want
+        if (zone instanceof Place place && Theme.of(place.floor).mode == Theme.Mode.ORDER && zone.powered() && !place.finished()) { // it knows what order the pumps want
             return true;
         }
         if (zone.powered()) {
@@ -214,7 +214,7 @@ public final class Annex extends SavedData {
         Zone zone = zone(player.level(), player.blockPosition());
         if (zone instanceof Place place && Lockdown.reset(place, player.blockPosition())) return true;
         if (zone instanceof Place place && place.powered() && !place.finished()) { // asked twice: what else the floor wants is done as well
-            place.mark((1 << Furnishing.TASKS[place.floor]) - 1);
+            place.mark(place.plan().things.goal(place.floor));
             return true;
         }
         if (zone == null || zone.powered()) return false;
@@ -281,6 +281,7 @@ public final class Annex extends SavedData {
             else if (any instanceof Place place && Lockdown.dark(place)) place.lamps(fresh.chunk).forEach(at -> Lamp.kill(fresh.level, at));
         }
         Residents.tick(event.getServer());
+        Guests.tick(event.getServer());
         Ruin.tick();
     }
 

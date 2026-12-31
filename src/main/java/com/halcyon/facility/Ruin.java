@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Ruin {
     private static final TagKey<Block> WALLS = TagKey.create(net.minecraft.core.registries.Registries.BLOCK, com.halcyon.Halcyon.id("annex_walls"));
-    static final int WORKS = 4, CORE = 5;
+    static final int CORE = Underground.FLOORS - 1;
     /** Blocks a second that people make on the way, counted along the corridors, and what they get on top of it. */
     private static final float PACE = 3.6f;
     private static final int SPARE = 75;

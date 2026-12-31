@@ -107,6 +107,19 @@ public final class Canvas {
         return a + random.nextInt(b - a + 1);
     }
 
+    /** The same room in the materials of another floor. */
+    Canvas reskin(Look from, Look to) {
+        java.util.Map<Block, Block> swap = new java.util.HashMap<>();
+        swap.putIfAbsent(from.wall.get(), to.wall.get());
+        swap.putIfAbsent(from.floor.get(), to.floor.get());
+        swap.putIfAbsent(from.ceiling.get(), to.ceiling.get());
+        swap.putIfAbsent(from.dirtyWall.get(), to.dirtyWall.get());
+        swap.putIfAbsent(from.dirtyFloor.get(), to.dirtyFloor.get());
+        if (from.band != null) swap.putIfAbsent(from.band.get(), (to.band != null ? to.band : to.wall).get());
+        for (int i = 0; i < cells.length; i++) if (cells[i] != null && swap.get(cells[i].getBlock()) instanceof Block other && cells[i] == cells[i].getBlock().defaultBlockState()) cells[i] = other.defaultBlockState();
+        return this;
+    }
+
     // ---- walls, floor and ceiling
     private boolean dirty(int x, int y, int z, float dirt) { // in patches rather than here and there
         double v = Math.sin(x * .9 + y * .7 + z * .35) + Math.sin(z * .8 - x * .45 + 2) + Math.sin(y * 1.1 + z * .6 + x * .2);
