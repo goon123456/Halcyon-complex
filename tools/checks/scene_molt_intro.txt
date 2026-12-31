@@ -21,7 +21,8 @@ tp @s ~ ~ ~-6 0 0
 gamemode survival @s
 summon halcyon:molt ~ ~ ~12 {Rotation:[180f,0f]}
 wait 60
-tp @s ~ ~ ~2
+# whichever of the skins it is in
+execute at @e[type=halcyon:molt,limit=1] run tp @s ~ ~ ~-10 0 0
 scene 5
 shot mi_005
 scene 14

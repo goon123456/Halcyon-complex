@@ -178,6 +178,7 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
         stack.pushPose();
         stack.translate(where.x, where.y, where.z);
         stack.mulPose(root);
+        if (cut) head.detail(stack.last().pose()); // a part of it needs every vertex of it
         head.skin(skull, stack.last().pose(), stack.last().normal());
         if (cut) head.draw(part(false), buffers.getBuffer(plain() ? HEAD_PACK : HEAD), light);
         else head.draw("all", buffers.getBuffer(plain() ? HEAD_PACK : HEAD), light, colour);
@@ -204,6 +205,7 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
         stack.translate(at.x, at.y, at.z);
         stack.mulPose(turn);
         stack.translate(-mid.x, -mid.y, -mid.z);
+        head.detail(stack.last().pose());
         head.skin(skull, stack.last().pose(), stack.last().normal());
         head.draw(part(true), buffers.getBuffer(plain() ? HEAD_PACK : HEAD), light);
         stack.popPose();

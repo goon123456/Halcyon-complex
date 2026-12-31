@@ -43,7 +43,7 @@ for c in "gamerule doMobSpawning false" "gamerule naturalRegeneration false" "ga
 sleep 12
 tell "say 1 the intro, and Ben comes in halfway"
 tell "summon halcyon:litter 0 -60 10 {Rotation:[180f,0f]}"; sleep 2.5
-tell "tp Ada -2 -60 -3.5 0 0"; sleep 1.8; tell "tp Ben 2 -60 -4 0 0"; sleep 1; both intro1; sleep 1; both intro2; sleep 1.6
+tell "tp Ada -2 -60 -2 0 0"; sleep 1.8; tell "tp Ben 2 -60 -3 0 0"; sleep 1; both intro1; sleep 1; both intro2; sleep 1.6
 hp after_intro
 tell "gamemode creative Ada"; tell "gamemode creative Ben"; sleep 3
 tell "say 2 Ben finishes it, Ada watches"
