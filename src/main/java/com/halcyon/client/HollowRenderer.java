@@ -40,6 +40,11 @@ public class HollowRenderer extends EntityRenderer<Hollow> {
         super(context);
         near = new Sheet.Weave(Mover.load(context, "hollow"));
         far = new Sheet.Weave(Mover.load(context, "hollow_far"));
+        for (HoundMesh mesh : new HoundMesh[] {near.mesh, far.mesh}) { // what is in its eyes and its mouth, without what is in the slit: that has somebody in it once it is open
+            float[] made = mesh.made();
+            int[] all = mesh.groups.get("hole");
+            mesh.groups.put("face", java.util.stream.IntStream.range(0, all.length).filter(i -> made[all[i / 3 * 3] * 8 + 2] > 0).map(i -> all[i]).toArray());
+        }
     }
 
     @Override
@@ -98,7 +103,7 @@ public class HollowRenderer extends EntityRenderer<Hollow> {
         SeeperRenderer.place(v, stack.last().pose(), stack.last().normal());
         VertexConsumer out = buffers.getBuffer(skin.type());
         mesh.draw("skin", out, light);
-        if (!own && h.cut(partial) < 0.05f) mesh.draw("hole", out, light);
+        if (!own) mesh.draw(h.cut(partial) < 0.05f ? "hole" : "face", out, light);
         stack.popPose();
         stack.popPose();
         int lit = light;
