@@ -27,7 +27,9 @@ public enum Graft {
     /** Of the Cast: some of every blow stops in it, and nearly all of it when they stand and take it. It weighs what it weighs. */
     LIVING_IRON(420, ModEntities.CAST),
     /** Of the Brood Mother: something small comes out of it that everything goes to look at. It grows out of whoever wears it. */
-    BROOD_POUCH(260, ModEntities.BROOD_MOTHER);
+    BROOD_POUCH(260, ModEntities.BROOD_MOTHER),
+    /** Of the Surgeon: four small hands that sew up whoever is in front of them, or the one they grow on. Nothing heals by itself around them. */
+    SEWING_HANDS(900, ModEntities.SURGEON);
 
     public static final Codec<Graft> CODEC = Codec.STRING.xmap(Graft::of, Graft::id);
     public static final StreamCodec<ByteBuf, Graft> STREAM = ByteBufCodecs.VAR_INT.map(i -> values()[Math.floorMod(i, values().length)], Graft::ordinal);

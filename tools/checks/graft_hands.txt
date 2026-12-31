@@ -1,0 +1,84 @@
+# The Surgeon's hands: what they look like, that they sew up whoever has them and then a friend, that nothing else heals, and that the Surgeon leaves them.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration true
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+gamemode survival
+tp @s 8.5 200 12.5 180 5
+tp @s 8.5 200 8.5 180 8
+key forward on
+wait 6
+key forward off
+halcyon graft sewing_hands
+view front
+hud off
+wait 25
+shot gh_worn
+hud on
+damage @s 15 generic
+effect give @s regeneration 5 4 true
+wait 60
+log
+graft
+wait 24
+shot gh_sews
+view first
+look 180 35
+wait 4
+shot gh_own
+look 180 8
+view front
+wait 40
+log
+view first
+tp @s 8.5 200 8.5 180 8
+friend 0 -2.2
+wait 60
+wait 40
+damage @a[name=!Dev,limit=1] 15 generic
+wait 15
+look 180 12
+wait 3
+graft
+wait 5
+log
+look 180 12
+wait 3
+halcyon graft sewing_hands
+wait 3
+graft
+wait 24
+shot gh_friend
+wait 40
+view first
+log
+friend off
+halcyon graft none
+item replace entity @s weapon.mainhand with halcyon:sewing_hands
+wait 15
+shot gh_hand
+clear @s
+summon halcyon:surgeon 8.5 200 2.5 {NoAI:1b}
+wait 20
+kill @e[type=halcyon:surgeon]
+wait 60
+look 180 15
+mobs
+wait 4
+shot gh_drop
+quit

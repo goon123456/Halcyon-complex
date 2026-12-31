@@ -67,8 +67,8 @@ import org.lwjgl.glfw.GLFW;
 final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
     /** Works with a gun in the hands. The left thumb finds it, and neither TaCZ nor Fracture Point nor the game has it. */
     static final KeyMapping KEY = new KeyMapping("key.halcyon.graft", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.halcyon");
-    private static final String[] MESHES = {"seam", "hand", "sac", "lungs", "iron", "pouch"};
-    private static final Map<Graft, String> LOOKS = new EnumMap<>(Map.of(Graft.LONG_ARM, "hand", Graft.BILE_SAC, "sac", Graft.FROST_LUNGS, "lungs", Graft.LIVING_IRON, "iron", Graft.BROOD_POUCH, "pouch"));
+    private static final String[] MESHES = {"seam", "hand", "sac", "lungs", "iron", "pouch", "sewer"};
+    private static final Map<Graft, String> LOOKS = new EnumMap<>(Map.of(Graft.LONG_ARM, "hand", Graft.BILE_SAC, "sac", Graft.FROST_LUNGS, "lungs", Graft.LIVING_IRON, "iron", Graft.BROOD_POUCH, "pouch", Graft.SEWING_HANDS, "sewer"));
     private static final Map<String, Piece> PIECES = new java.util.HashMap<>();
     private static final RenderType SLEEVE = InkhoundRenderer.Types.flesh("graft_sleeve"), SLEEVE_PACK = InkhoundRenderer.Types.pack("graft_sleeve", texture("graft_sleeve"));
     private static final int RINGS = 40;
@@ -180,7 +180,22 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
                 float kick = Math.max(0, Mth.sin(t * 0.37f)) * Math.max(0, Mth.sin(t * 0.071f + 1));
                 swell("pouch", at, turn, 1 + 0.03f * Mth.sin(t * 0.09f) + 0.07f * kick - 0.30f * spent, 1 - 0.12f * spent, buffers, light, 0);
             }
+            case SEWING_HANDS -> {
+                float busy = since < Grafts.SEWS ? ramp(since, 0, 7) * (1 - ramp(since, Grafts.SEWS - 7, Grafts.SEWS)) : 0;
+                hands(new Matrix4f(at).translate(WOUND), turn, buffers, light, t, busy, Grafts.use(who).target() != 0 ? 1 : 0, 0.92f);
+            }
             default -> {}
+        }
+    }
+
+    /** All four of them, from one knot. They pick at the air, and when they are busy they go in and out in turn. ahead: at somebody in front of them. */
+    private static void hands(Matrix4f at, Matrix3f turn, MultiBufferSource buffers, int light, float t, float busy, float ahead, float size) {
+        for (int i = 0; i < 4; i++) {
+            float side = i % 2 == 0 ? 1 : -1, high = i < 2 ? 1 : -1, own = t + i * 17;
+            float round = side * (high > 0 ? 52 : 118) + 5 * Mth.sin(own * 0.043f) + busy * 9 * Mth.sin(own * 0.31f);
+            float stab = Mth.sin(own * 0.63f), tip = 4 * Mth.sin(own * 0.071f) + 3 * Mth.sin(own * 0.19f) + busy * (ahead > 0 ? 62 + 14 * stab : -9 + 15 * stab); // on its way out in front, or back into them
+            Matrix4f m = new Matrix4f().rotateZ(-round * Mth.DEG_TO_RAD).rotateX(tip * Mth.DEG_TO_RAD).rotateY(side * 14 * Mth.sin(own * 0.027f) * Mth.DEG_TO_RAD);
+            PIECES.get("sewer").draw(new Matrix4f(at).mul(m).scale(size * (high > 0 ? 1 : 0.88f)), new Matrix3f(turn).mul(new Matrix3f(m)), buffers, light, 0);
         }
     }
 
@@ -285,7 +300,9 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer me = mc.player;
-        if (me == null || !mc.options.getCameraType().isFirstPerson() || mc.getCameraEntity() != me || Grafts.of(me) != Graft.LONG_ARM || PIECES.isEmpty() || Bound.of(me) != null) return;
+        if (me == null || !mc.options.getCameraType().isFirstPerson() || mc.getCameraEntity() != me || PIECES.isEmpty() || Bound.of(me) != null) return;
+        if (Grafts.of(me) == Graft.SEWING_HANDS) sewing(event, me);
+        if (Grafts.of(me) != Graft.LONG_ARM) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), since = Grafts.since(me) + partial;
         if (since > Grafts.use(me).ticks() + 4) return;
         Vec3 camera = event.getCamera().getPosition(), from = Grafts.root(me, partial).subtract(camera);
@@ -295,6 +312,20 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
         arm(me, at, new Matrix3f(at), buffers, light, me.tickCount + partial, since, partial);
         buffers.endBatch(plain() ? SLEEVE_PACK : SLEEVE);
         Piece hand = PIECES.get("hand");
+        buffers.endBatch(plain() ? hand.pack : hand.wet);
+    }
+
+    /** And the four that sew, for as long as they are at it: from below, and into whoever stands there. */
+    private static void sewing(RenderLevelStageEvent event, LocalPlayer me) {
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), since = Grafts.since(me) + partial;
+        if (since >= Grafts.SEWS) return;
+        boolean ahead = Grafts.use(me).target() != 0;
+        float busy = ramp(since, 0, 7) * (1 - ramp(since, Grafts.SEWS - 7, Grafts.SEWS));
+        Vec3 from = me.getEyePosition(partial).subtract(event.getCamera().getPosition());
+        Matrix4f at = new Matrix4f().translate((float) from.x, (float) from.y - 0.42f - 0.35f * (1 - busy), (float) from.z).rotateY(-me.getViewYRot(partial) * Mth.DEG_TO_RAD).translate(0, 0, ahead ? 0.34f : 0.16f);
+        MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        hands(at, new Matrix3f(at), buffers, LevelRenderer.getLightColor(me.level(), BlockPos.containing(me.getEyePosition(partial))), me.tickCount + partial, busy, ahead ? 1 : 0, 0.95f);
+        Piece hand = PIECES.get("sewer");
         buffers.endBatch(plain() ? hand.pack : hand.wet);
     }
 
@@ -341,6 +372,10 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
         if (kind == Graft.LONG_ARM) { // folded up on itself, and it still opens and closes
             Vector3f[] line = {new Vector3f(0.10f, -0.36f, -0.03f), new Vector3f(-0.16f, -0.12f, 0.05f), new Vector3f(0.14f, 0.10f, 0.02f), new Vector3f(0.02f, -0.20f, 0.13f), new Vector3f(-0.06f, 0.06f, 0.15f)};
             limb(line, stack.last().pose(), stack.last().normal(), buffers, light, t, 0.4f * Math.max(0, Mth.sin(t * 0.06f)), 0, 0);
+            return;
+        }
+        if (kind == Graft.SEWING_HANDS) {
+            hands(new Matrix4f(stack.last().pose()).translate(0, 0, -0.06f), stack.last().normal(), buffers, light, t, 0, 0, 1.15f);
             return;
         }
         stack.pushPose();

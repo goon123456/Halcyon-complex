@@ -49,6 +49,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -68,6 +69,12 @@ public final class Grafts {
     public static final int CLOSES = 3;
     /** How long somebody breathes out, and how long they stand like iron. */
     public static final int BREATH = 14, BRACE = 90;
+    /** How long the hands sew, how often they pull the thread tight, and how much that closes. */
+    public static final int SEWS = 60;
+    private static final int PULLS = 10;
+    private static final float CLOSED = 2;
+    private static final double BESIDE = 3.2;
+    private static boolean sewing;
     private static final double SMELT = 28, COLD = 7.5;
     /** Nothing bigger than this comes along when it is pulled. */
     private static final float HEAVY = 1.05f, STURDY = 150;
@@ -182,6 +189,13 @@ public final class Grafts {
                 Foundling.bear(level, from, look.scale(0.72).add(0, 0.26, 0), who);
                 sound(who, ModSounds.BROOD_LAY.get(), 1.1f, 1.25f);
                 Blood.burst(level, from, look.scale(0.25), 12, Blood.Kind.RED);
+            }
+            case SEWING_HANDS -> {
+                LivingEntity body = patient(who);
+                if (body == null) return false;
+                begin(who, SEWS, body == who ? 0 : body.getId(), body.position());
+                sound(who, ModSounds.SURGEON_STRIKE.get(), 0.5f, 1.6f);
+                Noise.emit(level, who.position(), 8, who);
             }
             default -> {}
         }
@@ -307,6 +321,50 @@ public final class Grafts {
         }
     }
 
+    // ------------------------------------------------------------------ the hands
+
+    /** The one they look at, when that one is hurt and close enough. Otherwise themselves. Null when there is nothing to sew. */
+    @Nullable
+    private static Player patient(ServerPlayer who) {
+        Vec3 eye = who.getEyePosition(), look = who.getLookAngle();
+        Player best = null;
+        double nearest = 9e9;
+        for (Player p : who.level().getEntitiesOfClass(Player.class, who.getBoundingBox().inflate(BESIDE), p -> p != who && open(p) && who.distanceTo(p) < BESIDE && who.hasLineOfSight(p))) {
+            double d = eye.distanceTo(p.getEyePosition());
+            if (d < nearest && p.getBoundingBox().inflate(0.3).clip(eye, eye.add(look.scale(BESIDE + 1))).isPresent()) {
+                nearest = d;
+                best = p;
+            }
+        }
+        return best != null ? best : open(who) ? who : null;
+    }
+
+    private static boolean open(Player p) {
+        return p.isAlive() && !p.isSpectator() && p.getHealth() < p.getMaxHealth();
+    }
+
+    private static void sew(ServerLevel level, ServerPlayer who) {
+        Use use = use(who);
+        int t = (int) since(who);
+        if (t <= 0 || t > use.ticks || t % PULLS != 0) return;
+        Player body = use.target == 0 ? who : level.getEntity(use.target) instanceof Player p ? p : null;
+        if (body == null || !open(body) || body.distanceTo(who) > BESIDE + 1) return;
+        sewing = true;
+        try {
+            body.heal(CLOSED);
+        } finally {
+            sewing = false;
+        }
+        Vec3 at = body.position().add(0, 1.05, 0).add(Vec3.directionFromRotation(0, body.yBodyRot).scale(0.2));
+        Blood.burst(level, at, new Vec3(0, 0.08, 0), 3, Blood.Kind.RED);
+        level.playSound(null, at.x, at.y, at.z, ModSounds.GORE_STRETCH.get(), who.getSoundSource(), 0.5f, 1.5f + 0.2f * level.random.nextFloat());
+    }
+
+    /** They pick at whatever tries to close by itself: only a needle does it now, theirs or a friend's. */
+    public static void onHeal(LivingHealEvent event) {
+        if (!sewing && event.getEntity() instanceof Player p && of(p) == Graft.SEWING_HANDS) event.setCanceled(true);
+    }
+
     // ------------------------------------------------------------------ and all the time
 
     public static void onPlayerTick(PlayerTickEvent.Post event) {
@@ -317,6 +375,7 @@ public final class Grafts {
         ServerLevel level = who.serverLevel();
         switch (kind) {
             case LONG_ARM -> arm(level, who);
+            case SEWING_HANDS -> sew(level, who);
             case BILE_SAC -> { if (who.tickCount % 40 == 0 && !Infection.immune(who)) smell(level, who); }
             case FROST_LUNGS -> {
                 breathe(level, who);
