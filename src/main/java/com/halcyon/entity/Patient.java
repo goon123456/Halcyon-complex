@@ -4,13 +4,17 @@ import com.halcyon.blood.Blood;
 import com.halcyon.hunt.Pursuit;
 import com.halcyon.registry.ModEntities;
 import com.halcyon.registry.ModSounds;
+import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -21,7 +25,13 @@ public class Patient extends Stray {
     public enum State { THROWN, LIE, CRAWL, CLUTCH }
 
     private static final double REACH = 1.7;
+    /** Ticks until one that was in somebody has nothing left, and how long it can hold on. */
+    private static final int LASTS = 360, HOLDS = 110;
     private int clutchIn = 30, dazed = 46;
+    /** It was not on the Ward but in one of them, and what it wants to hold is something else. */
+    private boolean tame;
+    @Nullable private Mob caught;
+    private Vec3 at = Vec3.ZERO;
 
     public Patient(EntityType<? extends Patient> type, Level level) {
         super(type, level);
@@ -45,12 +55,89 @@ public class Patient extends Stray {
         p.enter(State.THROWN);
     }
 
+    /** Out of the front of them. */
+    public static void out(ServerLevel level, Player who, Vec3 way) {
+        Patient p = new Patient(ModEntities.PATIENT.get(), level);
+        float yaw = Walker.yaw(way);
+        p.tame = true;
+        p.moveTo(who.getX(), who.getY() + 0.5, who.getZ(), yaw, 0);
+        p.yBodyRot = p.yHeadRot = yaw;
+        p.setDeltaMovement(way.scale(0.34).add(0, 0.16, 0));
+        level.addFreshEntity(p);
+        p.enter(State.THROWN);
+    }
+
+    /** Whether it is worth holding, and can be. */
+    private boolean holds(Mob m) {
+        return m != this && m.isAlive() && m instanceof Enemy && !(m instanceof Stray) && !(m instanceof Titan) && m.getMaxHealth() < 500 && !m.isPassenger();
+    }
+
+    /** All it wants is somebody. It is not particular. */
+    private void serve() {
+        if (tickCount > LASTS) {
+            kill();
+            return;
+        }
+        switch (state()) {
+            case THROWN -> {
+                if (stateTicks > 9 && onGround()) enter(State.CRAWL);
+            }
+            case CLUTCH -> {
+                Mob m = caught;
+                if (m == null || !m.isAlive() || m.level() != level() || m.distanceTo(this) > 4 || stateTicks > HOLDS) {
+                    kill();
+                    return;
+                }
+                m.getNavigation().stop();
+                m.setDeltaMovement(0, Math.min(0, m.getDeltaMovement().y), 0);
+                if (m.position().subtract(at).horizontalDistanceSqr() > 0.01) m.setPos(at.x, m.getY(), at.z);
+                m.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 8, 6, false, false, false));
+                setYRot(Mth.approachDegrees(getYRot(), Walker.yaw(m.position().subtract(position())), 14));
+                yBodyRot = yHeadRot = getYRot();
+                if (stateTicks % 26 == 4) playSound(stateTicks % 52 == 4 ? ModSounds.PATIENT_CALL.get() : ModSounds.GORE_GRAB.get(), 1, 1.15f);
+            }
+            default -> {
+                if (caught == null || !holds(caught) || stateTicks % 20 == 0) {
+                    caught = null;
+                    for (Mob m : level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(14, 4, 14), this::holds)) if (caught == null || m.distanceToSqr(this) < caught.distanceToSqr(this)) caught = m;
+                }
+                if (caught == null) return;
+                double far = Math.sqrt(caught.getBoundingBox().distanceToSqr(position().add(0, 0.3, 0)));
+                if (far < 1.1) {
+                    getNavigation().stop();
+                    at = caught.position();
+                    enter(State.CLUTCH);
+                    playSound(ModSounds.PATIENT_CALL.get(), 1.3f, 1.2f);
+                    return;
+                }
+                if (stateTicks % 6 == 1) getNavigation().moveTo(caught, Pursuit.pace(this, 4));
+                if (far < 2.5) getMoveControl().setWantedPosition(caught.getX(), caught.getY(), caught.getZ(), Pursuit.pace(this, 4));
+            }
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Tame", tame);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        tame = tag.getBoolean("Tame");
+    }
+
     public State state() {
         return State.values()[stateIndex()];
     }
 
     @Override
     protected void mind() {
+        if (tame) {
+            serve();
+            return;
+        }
         if (clutchIn > 0) clutchIn--;
         Ward ward = from() instanceof Ward w ? w : null;
         switch (state()) {

@@ -1,0 +1,58 @@
+# Something has hold of them, and they step out of their skin: it is left with that.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 9.5
+wait 60
+fill -6 199 -6 24 199 18 halcyon:annex_floor
+fill -6 200 -6 24 206 18 air
+fill -6 207 -6 24 207 18 halcyon:annex_ceiling
+fill -6 200 14 24 206 14 halcyon:annex_tiles
+setblock 4 206 4 halcyon:fluorescent_light
+setblock 12 206 4 halcyon:fluorescent_light
+time set 18000
+effect give @s night_vision infinite 0 true
+effect give @s resistance 1000 4 true
+gamemode survival
+tp @s 8.5 200 8.5 180 8
+hud off
+halcyon graft hound_head
+view front
+wait 20
+graft
+wait 5
+shot gs_bite
+wait 10
+view first
+hud on
+gamemode creative
+summon halcyon:molt 8.5 200 0.5
+wait 30
+halcyon molt split
+wait 110
+gamemode survival
+halcyon graft shed_skin
+until molt 900
+wait 12
+log
+shot gs_held
+graft
+wait 6
+log
+shot gs_out
+wait 20
+mobs
+# and what the dog does when nobody feeds it
+kill @e[type=!player]
+effect give @s instant_health 1 5
+halcyon graft hound_head
+effect give @s hunger 12 255
+wait 330
+log
+quit

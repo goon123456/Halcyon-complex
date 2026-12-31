@@ -70,8 +70,9 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
     /** Works with a gun in the hands. The left thumb finds it, and neither TaCZ nor Fracture Point nor the game has it. */
     static final KeyMapping KEY = new KeyMapping("key.halcyon.graft", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "key.categories.halcyon");
     static final KeyMapping RUDE = new KeyMapping("key.halcyon.rude", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.halcyon");
-    private static final String[] MESHES = {"hand", "sac", "lungs", "iron", "pouch", "sewer"};
-    private static final Map<Graft, String> LOOKS = new EnumMap<>(Map.of(Graft.LONG_ARM, "hand", Graft.BILE_SAC, "sac", Graft.FROST_LUNGS, "lungs", Graft.LIVING_IRON, "iron", Graft.BROOD_POUCH, "pouch", Graft.SEWING_HANDS, "sewer"));
+    private static final String[] MESHES = {"hand", "sac", "lungs", "iron", "pouch", "sewer", "mate", "shed", "dog"};
+    private static final Map<Graft, String> LOOKS = new EnumMap<>(Map.of(Graft.LONG_ARM, "hand", Graft.BILE_SAC, "sac", Graft.FROST_LUNGS, "lungs", Graft.LIVING_IRON, "iron", Graft.BROOD_POUCH, "pouch", Graft.SEWING_HANDS, "sewer",
+            Graft.SEWN_PATIENT, "mate", Graft.SHED_SKIN, "shed", Graft.HOUND_HEAD, "dog"));
     private static final Map<String, Piece> PIECES = new java.util.HashMap<>();
     private static final RenderType SLEEVE = InkhoundRenderer.Types.flesh("graft_sleeve"), SLEEVE_PACK = InkhoundRenderer.Types.pack("graft_sleeve", texture("graft_sleeve"));
     private static final int RINGS = 40;
@@ -196,8 +197,42 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
                 float busy = since < Grafts.SEWS ? ramp(since, 0, 7) * (1 - ramp(since, Grafts.SEWS - 7, Grafts.SEWS)) : 0;
                 hands(new Matrix4f(at).translate(WOUND), turn, buffers, light, t, busy, Grafts.use(who).target() != 0 ? 1 : 0, Mth.lerp(busy, 0.50f, 0.80f));
             }
+            case SEWN_PATIENT -> { // the next one grows where the last one was
+                float tugs = Math.max(0, Mth.sin(t * 0.023f)) * Mth.sin(t * 0.41f);
+                swell("mate", new Matrix4f(deep).translate(WOUND).rotateZ(0.05f * Mth.sin(t * 0.037f) + 0.03f * tugs).rotateY(0.10f * Mth.sin(t * 0.021f)).translate(-WOUND.x, -WOUND.y, -WOUND.z), turn, (1 + 0.025f * Mth.sin(t * 0.11f)) * (1 - 0.72f * spent), 1, buffers, light, 0);
+            }
+            case SHED_SKIN -> swell("shed", new Matrix4f(deep).translate(WOUND).rotateZ(0.035f * Mth.sin(t * 0.05f)).translate(-WOUND.x, -WOUND.y, -WOUND.z), turn, 1 - 0.65f * spent, 1 + 0.03f * Mth.sin(t * 0.08f), buffers, light, 0);
+            case HOUND_HEAD -> hound(at, turn, buffers, light, t, since, who.getViewXRot(partial), who.getViewYRot(partial) - Mth.rotLerp(partial, who.yBodyRotO, who.yBodyRot), (float) Grafts.use(who).to().z);
             default -> {}
         }
+    }
+
+    /** Half in them, until it goes for something: then there is more neck than there should be. pitch and yaw: where they look, from where their front is. */
+    private static void hound(Matrix4f at, Matrix3f turn, MultiBufferSource buffers, int light, float t, float since, float pitch, float yaw, float far) {
+        float go = since < Grafts.SNAP ? ramp(since, 0, Grafts.BITES) * (1 - ramp(since, Grafts.BITES + 2, Grafts.SNAP)) : 0, size = Mth.lerp(go, SUNK, 0.92f), tilt = Mth.clamp(pitch, -50, 40) * Mth.DEG_TO_RAD * go, aside = -Mth.clamp(Mth.wrapDegrees(yaw), -80, 80) * Mth.DEG_TO_RAD * go;
+        Vector3f root = new Vector3f(WOUND.x, WOUND.y + 0.01f, WOUND.z), way = new Vector3f(0, -Mth.sin(tilt), Mth.cos(tilt)).rotateY(aside), head = new Vector3f(way).mul(far * go).add(root);
+        Piece dog = PIECES.get("dog");
+        dog.pose.clip("idle", (t * 0.011f) % 1, 1);
+        if (go > 0) {
+            float wide = ramp(since, 0, 3) * (1 - ramp(since, Grafts.BITES - 1, Grafts.BITES)), shut = ramp(since, Grafts.BITES - 1, Grafts.BITES) * (1 - ramp(since, Grafts.SNAP - 3, Grafts.SNAP));
+            dog.pose.clip("wide", 0, wide);
+            dog.pose.clip("shut", 0, shut);
+        }
+        dog.pose.solve();
+        Matrix4f m = new Matrix4f().rotateY(aside).rotateX(tilt).rotateZ((1 - go) * 7 * Mth.sin(t * 0.043f) * Mth.DEG_TO_RAD).rotateY((1 - go) * 9 * Mth.sin(t * 0.031f) * Mth.DEG_TO_RAD);
+        dog.draw(new Matrix4f(at).translate(head).mul(m).scale(size).translate(-WOUND.x, -WOUND.y, -WOUND.z + 0.05f), new Matrix3f(turn).mul(new Matrix3f(m)), buffers, light, 0);
+        if (go < 0.03f) return;
+        Vector3f to = new Vector3f(way).mul(0.02f).add(head);
+        for (int i = 0; i < RINGS; i++) {
+            float f = i / (RINGS - 1f);
+            TUBE.line[i].set(root).lerp(to, f).add(0.03f * go * Mth.sin(f * 9), -0.07f * go * Mth.sin(f * Mth.PI), 0);
+            TUBE.thick[i] = Mth.lerp(f, 0.050f, 0.062f) * (1 - 0.18f * Mth.sin(f * Mth.PI));
+            TUBE.light[i] = light;
+        }
+        PoseStack stack = new PoseStack();
+        stack.last().pose().set(at);
+        stack.last().normal().set(turn);
+        TUBE.draw(RINGS, 1.6f, 0, 0xFFC05A50, stack.last(), buffers.getBuffer(sinew()));
     }
 
     /** All four of them, from one knot. They pick at the air, and when they are busy they go in and out in turn. ahead: at somebody in front of them. */
@@ -352,6 +387,7 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
         LocalPlayer me = mc.player;
         if (me == null || !mc.options.getCameraType().isFirstPerson() || mc.getCameraEntity() != me || PIECES.isEmpty() || Bound.of(me) != null) return;
         if (Grafts.of(me) == Graft.SEWING_HANDS) sewing(event, me);
+        if (Grafts.of(me) == Graft.HOUND_HEAD) snap(event, me);
         if (Grafts.of(me) != Graft.LONG_ARM) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), since = Grafts.since(me) + partial;
         if (since > Grafts.use(me).ticks() + 4) return;
@@ -377,6 +413,19 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
         hands(at, new Matrix3f(at), buffers, LevelRenderer.getLightColor(me.level(), BlockPos.containing(me.getEyePosition(partial))), me.tickCount + partial, busy, ahead ? 1 : 0, 0.95f);
         Piece hand = PIECES.get("sewer");
         buffers.endBatch(plain() ? hand.pack : hand.wet);
+    }
+
+    /** Out from under them, and back. */
+    private static void snap(RenderLevelStageEvent event, LocalPlayer me) {
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), since = Grafts.since(me) + partial;
+        if (since >= Grafts.SNAP) return;
+        Vec3 from = me.getEyePosition(partial).subtract(event.getCamera().getPosition());
+        Matrix4f at = new Matrix4f().translate((float) from.x, (float) from.y, (float) from.z).rotateY(-me.getViewYRot(partial) * Mth.DEG_TO_RAD).translate(0, -0.72f, 0);
+        MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        hound(at, new Matrix3f(at), buffers, LevelRenderer.getLightColor(me.level(), BlockPos.containing(me.getEyePosition(partial))), me.tickCount + partial, since, me.getViewXRot(partial) - 8, 0, (float) Grafts.use(me).to().z);
+        buffers.endBatch(sinew());
+        Piece dog = PIECES.get("dog");
+        buffers.endBatch(plain() ? dog.pack : dog.wet);
     }
 
     // ------------------------------------------------------------------ what it does to their own hands
@@ -427,6 +476,11 @@ final class GraftRenderer extends BlockEntityWithoutLevelRenderer {
         if (kind == Graft.SEWING_HANDS) {
             hands(new Matrix4f(stack.last().pose()).translate(0, 0, -0.06f), stack.last().normal(), buffers, light, t, 0, 0, 1.15f);
             return;
+        }
+        if (kind == Graft.HOUND_HEAD) {
+            HoundPose dog = PIECES.get("dog").pose;
+            dog.clip("idle", (t * 0.011f) % 1, 1);
+            dog.solve();
         }
         stack.pushPose();
         stack.scale(1.25f, 1.25f, 1.25f);

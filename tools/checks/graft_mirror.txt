@@ -39,7 +39,7 @@ shot gm_cut
 until HANDS_TIE 600
 wait 3
 shot gm_tie
-until UP 1200
+until FREE 1200
 operate off
 wait 10
 log
@@ -55,7 +55,7 @@ key use off
 until HANDS_TIED 900
 wait 10
 shot gm_out
-until UP 1200
+until FREE 1200
 operate off
 wait 10
 log
