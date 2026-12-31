@@ -45,5 +45,13 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Integer>> POINTS = ATTACHMENTS.register("points",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
 
+
+    /** Which piece of a boss is sewn into somebody. Everyone near can see it. It stays with their body when they die. See graft/Grafts.java. */
+    public static final Supplier<AttachmentType<com.halcyon.graft.Graft>> GRAFT = ATTACHMENTS.register("graft",
+            () -> AttachmentType.builder(() -> com.halcyon.graft.Graft.NONE).serialize(com.halcyon.graft.Graft.CODEC).sync(com.halcyon.graft.Graft.STREAM).build());
+    /** The last thing it did. */
+    public static final Supplier<AttachmentType<com.halcyon.graft.Grafts.Use>> GRAFT_USE = ATTACHMENTS.register("graft_use",
+            () -> AttachmentType.builder(() -> com.halcyon.graft.Grafts.Use.NEVER).sync(com.halcyon.graft.Grafts.Use.STREAM).build());
+
     private ModAttachments() {}
 }

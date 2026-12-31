@@ -67,6 +67,8 @@ public abstract class Butcher extends Prowler {
     private static final EntityDataAccessor<Optional<UUID>> VICTIM = SynchedEntityData.defineId(Butcher.class, EntityDataSerializers.OPTIONAL_UUID);
 
     protected int stateTicks, strikeCooldown, snatchCooldown, lostSight, sated;
+    /** For so long it has ears only for what is crying somewhere. */
+    private int lured;
     private int flinchCooldown, holdFor;
     private float grip, pain;
     private boolean lettingGo;
@@ -219,7 +221,7 @@ public abstract class Butcher extends Prowler {
     }
 
     protected boolean prey(@Nullable LivingEntity e) {
-        return e instanceof Player p && p.isAlive() && !Infection.immune(p) && Infection.get(p) < Infection.KIN
+        return lured <= 0 && e instanceof Player p && p.isAlive() && !Infection.immune(p) && Infection.get(p) < Infection.KIN
                 && p.level() == level() && level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
@@ -244,6 +246,19 @@ public abstract class Butcher extends Prowler {
         if (s != State.ROAM && s != State.SEARCH) return;
         trail = pos;
         if (s == State.ROAM) enter(State.SEARCH);
+    }
+
+    /** Something small cries there. It forgets whoever it was after, unless it has them already. */
+    public void lure(Vec3 at) {
+        State s = state();
+        if (!isAlive() || isNoAi() || holding(s) || s == State.KILL || s == State.REST || s == State.OPERATE || s == State.STASH || s == State.DAZED) return;
+        lured = 24;
+        trail = at;
+        if (s != State.SEARCH) {
+            Prompts.cancel(this);
+            setTarget(null);
+            enter(State.SEARCH);
+        }
     }
 
     /** Empty space between it and someone. */
@@ -296,6 +311,7 @@ public abstract class Butcher extends Prowler {
             if (strikeCooldown > 0) strikeCooldown--;
             if (snatchCooldown > 0) snatchCooldown--;
             if (sated > 0) sated--;
+            if (lured > 0) lured--;
             State s = state();
             Player target = getTarget() instanceof Player p ? p : null;
             if (s != State.KILL && target != null && (!prey(target) || distanceToSqr(target) > 80 * 80)) {

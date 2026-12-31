@@ -164,6 +164,11 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Bound::onHurt);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, com.halcyon.entity.Bound::onLogout); // before how long the eggs have left is written down
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Surgery::onUse);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.halcyon.graft.Grafts::onDeath);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, com.halcyon.graft.Grafts::onDrops);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.graft.Grafts::onClone);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.graft.Grafts::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.graft.Grafts::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogin);
         NeoForge.EVENT_BUS.addListener(com.halcyon.hunt.Clutch::onLogout);
@@ -284,6 +289,7 @@ public class Halcyon {
         registrar.playToServer(com.halcyon.network.DealPayload.TYPE, com.halcyon.network.DealPayload.CODEC, com.halcyon.entity.Quartermaster::onDeal);
         registrar.playBidirectional(com.halcyon.network.SurgeryPayload.TYPE, com.halcyon.network.SurgeryPayload.CODEC, new net.neoforged.neoforge.network.handling.DirectionalPayloadHandler<>(
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.SurgeryView.on(p)), com.halcyon.entity.Surgery::onAct));
+        registrar.playToServer(com.halcyon.network.GraftPayload.TYPE, com.halcyon.network.GraftPayload.CODEC, com.halcyon.graft.Grafts::onKey);
         registrar.playToServer(PressPayload.TYPE, PressPayload.CODEC, Prompts::onPress);
         registrar.playToServer(CrawlPayload.TYPE, CrawlPayload.CODEC, Crawl::onPush);
         registrar.playToServer(FlashlightPayload.TYPE, FlashlightPayload.CODEC, FlashlightItem::onKey);

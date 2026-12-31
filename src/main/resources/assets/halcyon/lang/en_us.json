@@ -745,5 +745,14 @@
   "subtitles.halcyon.cud.bite": "Cud bites",
   "subtitles.halcyon.cud.hurt": "Cud shrieks",
   "subtitles.halcyon.cud.death": "A full belly bursts",
-  "subtitles.halcyon.cud.step": "Hands slap the floor"
+  "subtitles.halcyon.cud.step": "Hands slap the floor",
+  "item.halcyon.long_arm": "The Long Man's arm",
+  "item.halcyon.bile_sac": "The Paunch's bile sac",
+  "item.halcyon.frost_lungs": "The Frost's lungs",
+  "item.halcyon.living_iron": "The Cast's iron",
+  "item.halcyon.brood_pouch": "The Brood Mother's pouch",
+  "entity.halcyon.foundling": "Foundling",
+  "key.halcyon.graft": "Use what is sewn into you",
+  "death.attack.halcyon.bled_out": "%1$s bled out on the table",
+  "death.attack.halcyon.bled_out.player": "%1$s bled out on the table"
 }
