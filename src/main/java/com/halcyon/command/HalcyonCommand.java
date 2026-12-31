@@ -303,6 +303,10 @@ public final class HalcyonCommand {
                             Lifts.get(c.getSource().getServer()).hitNext();
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.lift.roof"), false);
                             return 1;
+                        })).then(Commands.literal("stray").executes(c -> { // the next ride stops where there is no stop
+                            Lifts.get(c.getSource().getServer()).strayNext();
+                            com.halcyon.Halcyon.LOGGER.info("CHECK the next ride strays");
+                            return 1;
                         }))));
     }
 
