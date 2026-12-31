@@ -27,6 +27,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
@@ -54,11 +55,14 @@ public final class ModBlocks {
     public static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Halcyon.MODID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Halcyon.MODID);
 
+    // ---- what they sound like underfoot
+    private static final SoundType ON_HARD = walk(SoundType.STONE, ModSounds.STEP_HARD), ON_METAL = walk(SoundType.METAL, ModSounds.STEP_METAL), ON_WOOD = walk(SoundType.WOOD, ModSounds.STEP_WOOD), ON_FLESH = walk(SoundType.HONEY_BLOCK, ModSounds.STEP_FLESH);
+
     // ---- doors, and what opens them
     public static final DeferredBlock<SlidingDoor> LAB_DOOR = block("lab_door", p -> SlidingDoor.of(p, SlidingDoor.Kind.LAB), metal().strength(6, 12).noOcclusion());
     public static final DeferredBlock<SlidingDoor> BLAST_DOOR = block("blast_door", p -> SlidingDoor.of(p, SlidingDoor.Kind.BLAST), metal().strength(25, 1200).noOcclusion());
     public static final DeferredBlock<SlidingDoor> CELL_DOOR = block("cell_door", p -> SlidingDoor.of(p, SlidingDoor.Kind.CELL), metal().strength(6, 12).noOcclusion());
-    public static final DeferredBlock<DoorBlock> ANNEX_DOOR = block("annex_door", p -> new DoorBlock(BlockSetType.COPPER, p), metal().strength(4, 8).noOcclusion().pushReaction(PushReaction.DESTROY));
+    public static final DeferredBlock<DoorBlock> ANNEX_DOOR = block("annex_door", p -> new DoorBlock(steelDoor(), p), metal().strength(4, 8).noOcclusion().pushReaction(PushReaction.DESTROY));
     public static final DeferredBlock<Terminal.Keypad> DOOR_TERMINAL = block("door_terminal", Terminal.Keypad::new, metal().noOcclusion().noCollission().lightLevel(s -> 4));
     public static final DeferredBlock<Terminal.Console> CONTROL_CONSOLE = block("control_console", p -> new Terminal.Console(p, Shapes.or(box(0, 0, .1, 1, .74, 1), box(0, .74, .45, 1, .98, 1))), metal().noOcclusion().lightLevel(s -> 6));
 
@@ -71,6 +75,9 @@ public final class ModBlocks {
     /** And what the Paunch does. */
     public static final DeferredBlock<com.halcyon.deco.Puddle> PUDDLE = block("puddle", com.halcyon.deco.Puddle::new, Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(0.4f).sound(SoundType.SLIME_BLOCK).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Puddle.ACID) ? 5 : 0).pushReaction(PushReaction.DESTROY));
 
+    /** What comes down in the hallways in a lockdown. Nobody carries one, so it has no item. */
+    public static final DeferredBlock<com.halcyon.deco.Shutter> SHUTTER = BLOCKS.registerBlock("shutter", com.halcyon.deco.Shutter::new, metal().strength(-1, 3600000).noOcclusion().noLootTable().pushReaction(PushReaction.BLOCK)
+            .lightLevel(s -> s.getValue(com.halcyon.deco.Shutter.HEAD) == com.halcyon.deco.Shutter.Head.LAMP ? 7 : 0));
     /** What the Cast leaves on one. */
     public static final DeferredBlock<com.halcyon.deco.Slag> SLAG = block("slag", com.halcyon.deco.Slag::new, Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.BASALT).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Slag.HOT) ? 11 : 0).pushReaction(PushReaction.DESTROY));
 
@@ -79,6 +86,8 @@ public final class ModBlocks {
     /** What the floors of the Annex want worked before the way down opens, and the reactor's own console. */
     public static final DeferredBlock<com.halcyon.deco.Control> VALVE_WHEEL = block("valve_wheel", p -> new com.halcyon.deco.Control(p, box(.2, .2, .46, .8, .9, 1)), metal().noOcclusion()),
             LEVER_SWITCH = block("lever_switch", p -> new com.halcyon.deco.Control(p, box(.24, .12, .56, .76, .92, 1)), metal().noOcclusion().lightLevel(s -> 2));
+    /** Something to put right, see com.halcyon.repair. */
+    public static final DeferredBlock<com.halcyon.repair.RepairPanel> REPAIR_PANEL = block("repair_panel", p -> new com.halcyon.repair.RepairPanel(p, box(0, 0, .86, 1, 1, 1)), metal().noOcclusion().lightLevel(s -> 3));
     public static final DeferredBlock<Pair> REACTOR_CONSOLE = tall("reactor_console", metal().lightLevel(s -> 9), Shapes.or(box(0, 0, .22, 1, .72, 1), box(0, .64, .04, 1, .72, 1), box(0, .72, .58, 1, 1, 1)), box(0, 0, .58, 1, .98, 1));
     public static final DeferredBlock<Pair> SERVER_RACK = tall("server_rack", metal().lightLevel(s -> 3), box(.04, 0, .02, .96, 1, .98), box(.04, 0, .02, .96, .98, .98));
 
@@ -87,6 +96,13 @@ public final class ModBlocks {
     public static final DeferredBlock<Storage.Crate> SUPPLY_CRATE = crate("supply_crate", box(.03, 0, .09, .97, .745, .91), Storage.Kind.SUPPLY_CRATE);
     public static final DeferredBlock<Storage.Crate> SPECIMEN_CRATE = crate("specimen_crate", Shapes.block(), Storage.Kind.SPECIMEN_CRATE);
     public static final DeferredBlock<Storage.Crate> FILING_CABINET = crate("filing_cabinet", box(.12, 0, .1, .88, 1, .96), Storage.Kind.FILING_CABINET);
+
+    /** At the way into flooded parts: a set of suit, tank and knife for whoever opens it, and somewhere to fill the tank again. */
+    public static final DeferredBlock<com.halcyon.deco.DiveLocker> DIVE_LOCKER = block("dive_locker", p -> new com.halcyon.deco.DiveLocker(p, box(.04, 0, .1, .96, 1, .98), box(.04, 0, .1, .96, .98, .98)), metal().noOcclusion().lightLevel(s -> 3));
+    public static final DeferredBlock<com.halcyon.deco.DiveRack> DIVE_RACK = block("dive_rack", p -> new com.halcyon.deco.DiveRack(p, box(.04, .08, .8, .96, 1, 1), box(.04, 0, .8, .96, .94, 1)), metal().noOcclusion());
+    public static final DeferredBlock<com.halcyon.deco.Caul> CAUL = block("caul", com.halcyon.deco.Caul::new, Properties.of().mapColor(MapColor.COLOR_PINK).noCollission().forceSolidOn().noOcclusion().strength(30, 1200)
+            .sound(SoundType.HONEY_BLOCK).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+    public static final DeferredBlock<com.halcyon.deco.AirStation> AIR_STATION = block("air_station", p -> new com.halcyon.deco.AirStation(p, box(.1, .05, .55, .9, .98, 1)), metal().noOcclusion().lightLevel(s -> 5));
 
     // ---- the cells
     public static final DeferredBlock<IronBarsBlock> CELL_BARS = block("cell_bars", IronBarsBlock::new, metal().noOcclusion());
@@ -101,7 +117,7 @@ public final class ModBlocks {
             FLOOR = cube("annex_floor", stone()), BLOODY_FLOOR = cube("bloody_annex_floor", stone()), DRAIN = cube("floor_drain", stone()), BLOODY_DRAIN = cube("bloody_floor_drain", stone()),
             CONCRETE = cube("annex_concrete", stone()), STAINED_CONCRETE = cube("stained_annex_concrete", stone()), HAZARD_CONCRETE = cube("hazard_concrete", stone()),
             PLATING = cube("annex_plating", metal()), RUSTED_PLATING = cube("rusted_annex_plating", metal()), DENTED_PLATING = cube("dented_annex_plating", metal()), CEILING = cube("annex_ceiling", stone().strength(1));
-    public static final DeferredBlock<Shaped> GRATE = block("annex_grate", p -> new Shaped(p, box(0, .875, 0, 1, 1, 1)), metal().noOcclusion());
+    public static final DeferredBlock<Shaped> GRATE = block("annex_grate", p -> new Shaped(p, box(0, .875, 0, 1, 1, 1)), metal().sound(walk(SoundType.METAL, ModSounds.STEP_GRATE)).noOcclusion());
 
     static {
         for (DeferredBlock<Block> of : java.util.List.of(TILES, GRIMY_TILES, CONCRETE, STAINED_CONCRETE, PLATING, RUSTED_PLATING)) {
@@ -163,23 +179,37 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageEntity>> STORAGE = ENTITIES.register("storage", () -> BlockEntityType.Builder.of(StorageEntity::new, LOCKER.get(), SUPPLY_CRATE.get(), SPECIMEN_CRATE.get(), FILING_CABINET.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LiftPanelEntity>> LIFT = ENTITIES.register("lift_panel", () -> BlockEntityType.Builder.of(LiftPanelEntity::new, LIFT_PANEL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.repair.RepairEntity>> REPAIR = ENTITIES.register("repair_panel", () -> BlockEntityType.Builder.of(com.halcyon.repair.RepairEntity::new, REPAIR_PANEL.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FanEntity>> FAN = ENTITIES.register("fan", () -> BlockEntityType.Builder.of(FanEntity::new, VENT_FAN.get()).build(null));
 
     /** Every block has an item, and they all stand in one tab in the order above. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("annex", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.halcyon.annex")).icon(() -> BLAST_DOOR.toStack())
-            .displayItems((parameters, out) -> BLOCKS.getEntries().forEach(b -> out.accept(b.get()))).build());
+            .displayItems((parameters, out) -> BLOCKS.getEntries().forEach(b -> { if (b.get().asItem() != net.minecraft.world.item.Items.AIR) out.accept(b.get()); })).build());
+
+    /** Opens by hand like the copper one. The sounds are named here, because blocks can be made before sounds are. */
+    private static BlockSetType steelDoor() {
+        BlockSetType like = BlockSetType.COPPER;
+        return BlockSetType.register(new BlockSetType("halcyon_annex", like.canOpenByHand(), like.canOpenByWindCharge(), like.canButtonBeActivatedByArrows(), like.pressurePlateSensitivity(), ON_METAL,
+                SoundEvent.createVariableRangeEvent(ModSounds.ANNEX_DOOR_CLOSE.getId()), SoundEvent.createVariableRangeEvent(ModSounds.ANNEX_DOOR_OPEN.getId()),
+                like.trapdoorClose(), like.trapdoorOpen(), like.pressurePlateClickOff(), like.pressurePlateClickOn(), like.buttonClickOff(), like.buttonClickOn()));
+    }
+
+    /** Sounds like that Minecraft one, but with footsteps of its own. */
+    private static SoundType walk(SoundType like, Supplier<SoundEvent> step) {
+        return new net.neoforged.neoforge.common.util.DeferredSoundType(1, 1, like::getBreakSound, step, like::getPlaceSound, like::getHitSound, step);
+    }
 
     /** Thin sheet that booms when somebody moves about in it. */
     private static Properties sheet() {
-        return metal().sound(new net.neoforged.neoforge.common.util.DeferredSoundType(1, 1, () -> net.minecraft.sounds.SoundEvents.METAL_BREAK, ModSounds.VENT_CRAWL, () -> net.minecraft.sounds.SoundEvents.METAL_PLACE, () -> net.minecraft.sounds.SoundEvents.METAL_HIT, ModSounds.VENT_CRAWL));
+        return metal().sound(walk(SoundType.METAL, ModSounds.VENT_CRAWL));
     }
 
     private static Properties metal() {
-        return Properties.of().mapColor(MapColor.METAL).strength(3, 6).sound(SoundType.METAL).requiresCorrectToolForDrops();
+        return Properties.of().mapColor(MapColor.METAL).strength(3, 6).sound(ON_METAL).requiresCorrectToolForDrops();
     }
 
     private static Properties stone() {
-        return Properties.of().mapColor(MapColor.STONE).strength(1.8f, 6).sound(SoundType.STONE).requiresCorrectToolForDrops();
+        return Properties.of().mapColor(MapColor.STONE).strength(1.8f, 6).sound(ON_HARD).requiresCorrectToolForDrops();
     }
 
     private static Properties cloth() {
@@ -187,7 +217,7 @@ public final class ModBlocks {
     }
 
     private static Properties wood() {
-        return Properties.of().mapColor(MapColor.WOOD).strength(1.5f, 3).sound(SoundType.WOOD);
+        return Properties.of().mapColor(MapColor.WOOD).strength(1.5f, 3).sound(ON_WOOD);
     }
 
     private static Properties card() {
@@ -195,7 +225,7 @@ public final class ModBlocks {
     }
 
     private static Properties soft() {
-        return Properties.of().mapColor(MapColor.COLOR_RED).strength(.8f).sound(SoundType.HONEY_BLOCK);
+        return Properties.of().mapColor(MapColor.COLOR_RED).strength(.8f).sound(ON_FLESH);
     }
 
     private static VoxelShape box(double x0, double y0, double z0, double x1, double y1, double z1) {

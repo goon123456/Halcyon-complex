@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/dive_locker_0_1_0.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/dive_locker",
+    "particle": "halcyon:block/dive_locker"
+  },
+  "render_type": "minecraft:cutout"
+}

@@ -85,6 +85,11 @@ public final class Noise {
         }
     }
 
+    /** A flare hisses. Only an Echo cares, and it goes for the hiss. With a holder it finds them, without one it finds only the flare. */
+    public static void hiss(ServerLevel level, Vec3 pos, double radius, Entity holder) {
+        echoes(level, pos, radius, holder);
+    }
+
     public static void onGameEvent(VanillaGameEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         Holder<GameEvent> what = event.getVanillaEvent();

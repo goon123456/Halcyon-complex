@@ -1,0 +1,21 @@
+# /testkit. Best with -Pfracture and Superb Warfare in run-shots/mods: without them, what they add is left out.
+wait 60
+gamerule doMobSpawning false
+gamemode survival @s
+clear @s
+testkit
+wait 20
+bag fresh
+inventory
+wait 20
+shot testkit
+close
+# again with things in the way: a diamond in a slot of the kit must move, steak must be filled up, plates must stay in the vest
+item replace entity @s hotbar.7 with cooked_beef 3
+item replace entity @s hotbar.8 with diamond 5
+item replace entity @s hotbar.0 with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:ak47",GunFireMode:"AUTO",GunCurrentAmmoCount:3}]
+wait 10
+halcyon testkit @s
+wait 20
+bag again
+quit

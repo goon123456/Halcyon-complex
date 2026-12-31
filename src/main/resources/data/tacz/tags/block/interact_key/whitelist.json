@@ -74,6 +74,14 @@
       "required": false
     },
     {
+      "id": "halcyon:lift_seat",
+      "required": false
+    },
+    {
+      "id": "halcyon:prison_bunk",
+      "required": false
+    },
+    {
       "id": "halcyon:gurney",
       "required": false
     },

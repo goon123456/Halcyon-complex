@@ -4,6 +4,8 @@ import com.halcyon.deco.Lamp;
 import com.halcyon.deco.SlidingDoor;
 import com.halcyon.deco.SpecimenTank;
 import com.halcyon.deco.Terminal;
+import com.halcyon.entity.Flare;
+import com.halcyon.item.FlareItem;
 import com.halcyon.item.FlashlightItem;
 import com.halcyon.registry.ModAttachments;
 import com.halcyon.registry.ModBlocks;
@@ -66,7 +68,7 @@ import org.lwjgl.system.MemoryUtil;
  */
 public final class Lights {
     private static final int MOST = 16, W = 48, H = 40, HEAD = 64 + 16 + 16 + MOST * 48, SIZE = HEAD + W * H * W / 8;
-    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, VIOLET = {0.75f, 0.35f, 1}, BILE = {0.55f, 1, 0.12f}, SAC = {1, 0.72f, 0.34f}, GUN = {1, 0.74f, 0.42f}, LAMP = {1, 0.93f, 0.78f};
+    private static final float[] FIRE = {1, 0.62f, 0.30f}, SOUL = {0.30f, 0.82f, 1}, FLARE = {1, 0.065f, 0.03f}, RED = {1, 0.07f, 0.04f}, GREEN = {0.25f, 1, 0.40f}, WHITE = {0.84f, 0.95f, 1}, LAVA = {1, 0.42f, 0.12f}, TEAL = {0.22f, 0.95f, 0.85f}, VIOLET = {0.75f, 0.35f, 1}, BILE = {0.55f, 1, 0.12f}, SAC = {1, 0.72f, 0.34f}, GUN = {1, 0.74f, 0.42f}, LAMP = {1, 0.93f, 0.78f};
 
     private record Light(Vec3 at, float reach, float r, float g, float b, float size, Vec3 beam, float width, float score) {}
     /** A light that is over at once. It is always drawn once, however slow the game runs. */
@@ -122,7 +124,12 @@ public final class Lights {
     }
 
     private static boolean glowing(BlockState state) {
-        return state.getBlock() instanceof Terminal || state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get()) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED);
+        return state.getBlock() instanceof Terminal || state.getBlock() instanceof SpecimenTank || state.is(ModBlocks.LAB_MONITOR.get()) || shutter(state) || state.is(ModBlocks.ALARM_LIGHT.get()) && !state.getValue(Lamp.POWERED);
+    }
+
+    /** The red lamp over one that has come down. */
+    private static boolean shutter(BlockState state) {
+        return state.is(ModBlocks.SHUTTER.get()) && state.getValue(com.halcyon.deco.Shutter.HEAD) == com.halcyon.deco.Shutter.Head.LAMP;
     }
 
     private static void map(ClientLevel level, Vec3 eye) {
@@ -190,7 +197,7 @@ public final class Lights {
         Block block = state.getBlock();
         String name = block.getDescriptionId();
         if (name.contains("soul")) return SOUL;
-        if (block instanceof RedstoneTorchBlock || state.is(ModBlocks.ALARM_LIGHT.get())) return RED;
+        if (block instanceof RedstoneTorchBlock || shutter(state) || state.is(ModBlocks.ALARM_LIGHT.get())) return RED;
         if (state.is(Blocks.LAVA) || state.is(Blocks.MAGMA_BLOCK) || state.is(ModBlocks.SLAG.get())) return LAVA;
         if (block instanceof Lamp || state.is(Blocks.SEA_LANTERN) || state.is(Blocks.END_ROD) || state.is(Blocks.BEACON) || state.is(Blocks.CONDUIT)) return WHITE;
         if (block instanceof SpecimenTank || block instanceof Terminal || state.is(Blocks.SEA_PICKLE) || state.is(Blocks.GLOW_LICHEN)) return TEAL;
@@ -241,6 +248,12 @@ public final class Lights {
         found.add(new Light(at, reach, colour[0] * power * edge, colour[1] * power * edge, colour[2] * power * edge, size, beam, width, power * reach / (4 + Math.max(0, (float) away - reach * 0.5f))));
     }
 
+    /** Burning metal: strong, red and never still. The shadows it throws jump with it. */
+    private static void flare(Vec3 at, long end, int seed, float now, float partial) {
+        float strength = Flares.strength(end, seed, partial), t = now + seed * 7.3f;
+        add(at.add(0.035 * Mth.sin(t * 1.3f), 0.025 * Mth.sin(t * 2.3f), 0.035 * Mth.sin(t * 1.7f + 2)), 44, 7.5f * strength, FLARE, 0.09f);
+    }
+
     /** From the hand that holds it, or from the chest if it is only carried. It is aimed at what they look at, some way ahead. */
     private static void flashlight(Player who, boolean own, Vec3 camera, float partial) {
         Vec3 eye = own ? camera : who.getEyePosition(partial), look = own ? new Vec3(Minecraft.getInstance().gameRenderer.getMainCamera().getLookVector()) : who.getViewVector(partial);
@@ -275,10 +288,26 @@ public final class Lights {
                 for (int i = 0; i < 2; i++) {
                     ItemStack stack = i == 0 ? body.getMainHandItem() : body.getOffhandItem();
                     if (stack.isEmpty()) continue;
+                    if (FlareItem.lit(stack)) {
+                        Vec3 at = Flares.held(body, i == 0, own, eye, partial);
+                        flare(wall(at) ? eye : at, FlareItem.end(stack), 0, now, partial);
+                        continue;
+                    }
                     Vec3 at = eye.add(ahead.scale(0.45)).add(right.scale(i == 0 ? hand : -hand)).add(0, low, 0);
                     if (wall(at)) at = eye;
                     item(stack, e, at, wet, now);
                 }
+            }
+            if (e instanceof com.halcyon.entity.Fathom fathom && fathom.lamp() > 0) { // a diver's lamp, to all appearances
+                float t = now + e.getId() * 5.1f;
+                add(fathom.lampAt(partial), 11, fathom.lamp() * (0.95f + 0.05f * Mth.sin(t * 0.8f)), LAMP, 0.16f);
+            }
+            if (e instanceof Player diver && diver.isEyeInFluid(FluidTags.WATER) && com.halcyon.dive.Diving.suited(diver)) { // the lamp on the helmet comes on under water
+                boolean own = e == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
+                Vec3 way = diver.getViewVector(partial);
+                int air = own ? com.halcyon.dive.AirTankItem.air(com.halcyon.dive.Diving.tank(diver)) : com.halcyon.dive.AirTankItem.FULL; // nothing on the screen says how much air is left: the lamp does
+                boolean last = air < 30 * 20, blink = last && (int) now / 5 % 2 == 0;
+                add((own ? camera : diver.getEyePosition(partial)).add(0, 0.22, 0).add(way.scale(own ? 0.1 : 0.3)), 22, air == 0 ? 0.7f : blink ? 0.9f : 2.6f, last ? RED : air <= com.halcyon.dive.AirTankItem.LOW ? FIRE : WHITE, 0.03f, way, 0.86f);
             }
             if (e instanceof Player p && p.getData(ModAttachments.SHINING)) flashlight(p, e == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson(), camera, partial);
             if (e.isOnFire() && !e.isInvisible() && e.getType() != EntityType.BLAZE && !(e instanceof AbstractHurtingProjectile)) {
@@ -302,7 +331,10 @@ public final class Lights {
                 float yaw = e.getId() * 2.4f;
                 beam(feet.add(0, 0.12, 0), new Vec3(Mth.cos(yaw), 0.06, Mth.sin(yaw)).normalize());
             } else if (e instanceof ItemEntity item) item(item.getItem(), e, feet.add(0, 0.35, 0), e.isInWater(), now);
-            else if (e instanceof Creeper creeper && creeper.getSwelling(partial) > 0) add(middle, 7, creeper.getSwelling(partial) * 1.2f * (0.6f + 0.4f * Mth.sin(now * 2.2f)), WHITE, 0.2f);
+            else if (e instanceof Flare f) {
+                Vec3 at = f.tip(partial).add(0, 0.3, 0); // clear of the floor it lies on
+                flare(wall(at) ? middle : at, f.end(), f.getId(), now, partial);
+            } else if (e instanceof Creeper creeper && creeper.getSwelling(partial) > 0) add(middle, 7, creeper.getSwelling(partial) * 1.2f * (0.6f + 0.4f * Mth.sin(now * 2.2f)), WHITE, 0.2f);
             else if (e instanceof PrimedTnt tnt) add(middle.add(0, 0.6, 0), 6, tnt.getFuse() / 5 % 2 == 0 ? 1.1f : 0.35f, FIRE, 0.1f);
             else if (e instanceof AbstractHurtingProjectile) add(middle, 11, 1.2f, FIRE, 0.15f);
             else if (e instanceof LightningBolt) add(feet.add(0, 6, 0), 46, 3.2f, WHITE, 0.5f);
@@ -332,6 +364,7 @@ public final class Lights {
                 Direction out = state.getBlock() instanceof Terminal.Keypad ? switch (state.getValue(Lamp.FACE)) { case FLOOR -> Direction.UP; case CEILING -> Direction.DOWN; case WALL -> state.getValue(Lamp.FACING); } : Direction.UP;
                 add(middle.add(Vec3.atLowerCornerOf(out.getNormal()).scale(out == Direction.UP ? 0.6 : 0.1)), 4.5f, 0.75f * near, colour, 0.12f);
             } else if (state.getBlock() instanceof SpecimenTank) add(middle, 5, 0.5f * near, TEAL, 0.25f);
+            else if (shutter(state)) add(middle.add(0, -0.1, 0), 8, (0.9f + 0.35f * Mth.sin(now * 0.25f)) * near, RED, 0.3f);
             else add(middle.add(0, 0.1, 0), 3.6f, 0.5f * near, WHITE, 0.15f);
         }
 

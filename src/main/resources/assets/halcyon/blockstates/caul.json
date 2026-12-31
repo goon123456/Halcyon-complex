@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "halcyon:block/caul"
+    },
+    "axis=z": {
+      "model": "halcyon:block/caul",
+      "y": 90
+    }
+  }
+}

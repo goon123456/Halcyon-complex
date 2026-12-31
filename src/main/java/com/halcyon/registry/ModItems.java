@@ -3,8 +3,10 @@ package com.halcyon.registry;
 import com.halcyon.Halcyon;
 import com.halcyon.infection.CureItem;
 import com.halcyon.infection.SolventItem;
+import com.halcyon.item.FlareItem;
 import com.halcyon.item.FlashlightItem;
 import com.halcyon.item.RadioItem;
+import com.halcyon.trade.Scrap;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -25,6 +27,28 @@ public final class ModItems {
             BLUE_KEYCARD = ITEMS.registerSimpleItem("blue_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)), BLACK_KEYCARD = ITEMS.registerSimpleItem("black_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
     public static final DeferredItem<Item> ID_TAG = ITEMS.registerSimpleItem("id_tag", new Item.Properties().stacksTo(1)), TISSUE_SAMPLE = ITEMS.registerSimpleItem("tissue_sample", new Item.Properties().stacksTo(1)),
             REACTOR_KEY = ITEMS.registerSimpleItem("reactor_key", new Item.Properties().stacksTo(2).rarity(Rarity.RARE));
+    public static final DeferredItem<FlareItem> FLARE = ITEMS.registerItem("flare", FlareItem::new, new Item.Properties().stacksTo(16));
+    /** For the flooded floor: the suit and the tank are needed down there, and the knife is what still works. */
+    public static final DeferredItem<com.halcyon.dive.DivingSuitItem> DIVING_SUIT = ITEMS.registerItem("diving_suit", com.halcyon.dive.DivingSuitItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<com.halcyon.dive.AirTankItem> AIR_TANK = ITEMS.registerItem("air_tank", com.halcyon.dive.AirTankItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<net.minecraft.world.item.SwordItem> DIVE_KNIFE = ITEMS.registerItem("dive_knife", p -> new net.minecraft.world.item.SwordItem(net.minecraft.world.item.Tiers.IRON, p),
+            new Item.Properties().attributes(net.minecraft.world.item.SwordItem.createAttributes(net.minecraft.world.item.Tiers.IRON, 4, -2.0f)));
+    /** Other things to hand down there. The spear reaches further, the wrench hits harder and slower, and the bang stick fires one round into what it touches. */
+    public static final DeferredItem<Item> POLE_SPEAR = ITEMS.registerSimpleItem("pole_spear", new Item.Properties().stacksTo(1).attributes(melee(7, -2.7f, 1.5, 0))),
+            PIPE_WRENCH = ITEMS.registerSimpleItem("pipe_wrench", new Item.Properties().stacksTo(1).attributes(melee(10, -3.1f, 0, 1.2))), POWERHEAD_ROUND = ITEMS.registerSimpleItem("powerhead_round", new Item.Properties().stacksTo(8));
+    public static final DeferredItem<com.halcyon.dive.BangStickItem> BANG_STICK = ITEMS.registerItem("bang_stick", com.halcyon.dive.BangStickItem::new, new Item.Properties().stacksTo(1).attributes(melee(4, -2.8f, 0.75, 0)));
+
+    /** What something does in the hand: damage in all, the usual slowness, and how much further it reaches and throws back. */
+    private static net.minecraft.world.item.component.ItemAttributeModifiers melee(double damage, float speed, double reach, double knock) {
+        var slot = net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND;
+        var add = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
+        var b = net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, new net.minecraft.world.entity.ai.attributes.AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, damage - 1, add), slot)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, new net.minecraft.world.entity.ai.attributes.AttributeModifier(Item.BASE_ATTACK_SPEED_ID, speed, add), slot);
+        if (reach != 0) b.add(net.minecraft.world.entity.ai.attributes.Attributes.ENTITY_INTERACTION_RANGE, new net.minecraft.world.entity.ai.attributes.AttributeModifier(com.halcyon.Halcyon.id("reach"), reach, add), slot);
+        if (knock != 0) b.add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK, new net.minecraft.world.entity.ai.attributes.AttributeModifier(com.halcyon.Halcyon.id("knock"), knock, add), slot);
+        return b.build();
+    }
     /** What the deeper floors want found and brought somewhere, see facility/Jobs.java. */
     public static final DeferredItem<Item> FORKLIFT_BATTERY = ITEMS.registerSimpleItem("forklift_battery", new Item.Properties().stacksTo(1)), SURGICAL_PASS = ITEMS.registerSimpleItem("surgical_pass", new Item.Properties().stacksTo(1)),
             WARDEN_KEYS = ITEMS.registerSimpleItem("warden_keys", new Item.Properties().stacksTo(1)), FUEL_CAN = ITEMS.registerSimpleItem("fuel_can", new Item.Properties().stacksTo(4)),
@@ -92,8 +116,20 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> LODGER_EGG = ITEMS.register("lodger_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.LODGER, 0xB59F90, 0x6B1513, new Item.Properties()));
 
+    public static final DeferredItem<DeferredSpawnEggItem> FATHOM_EGG = ITEMS.register("fathom_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.FATHOM, 0x8E8F86, 0xE9D27A, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> CLINGER_EGG = ITEMS.register("clinger_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.CLINGER, 0xB98D84, 0x5B1A1A, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SURGEON_EGG = ITEMS.register("surgeon_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.SURGEON, 0xA88A72, 0x6E8E86, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> QUARTERMASTER_EGG = ITEMS.register("quartermaster_spawn_egg",
+            () -> new DeferredSpawnEggItem(ModEntities.QUARTERMASTER, 0xC9A27C, 0x4A5648, new Item.Properties()));
+
+    /** Good for points, see trade/Scrap.java. */
+    public static final java.util.Map<Scrap, DeferredItem<Scrap.Thing>> SCRAP = new java.util.EnumMap<>(Scrap.class);
+    static {
+        for (Scrap s : Scrap.values()) SCRAP.put(s, ITEMS.register(s.id(), () -> new Scrap.Thing(s)));
+    }
 
     public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
@@ -120,14 +156,25 @@ public final class ModItems {
             event.accept(CRAWLER_EGG);
             event.accept(BROOD_HOST_EGG);
             event.accept(LODGER_EGG);
+            event.accept(FATHOM_EGG);
+            event.accept(CLINGER_EGG);
             event.accept(WEAVER_EGG);
             event.accept(WEAVERLING_EGG);
             event.accept(SURGEON_EGG);
+            event.accept(QUARTERMASTER_EGG);
         }
         if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(FLASHLIGHT);
+            event.accept(FLARE);
             event.accept(RADIO);
+            event.accept(DIVING_SUIT);
+            event.accept(AIR_TANK);
+            event.accept(DIVE_KNIFE);
+            event.accept(POLE_SPEAR);
+            event.accept(PIPE_WRENCH);
+            event.accept(BANG_STICK);
+            event.accept(POWERHEAD_ROUND);
             event.accept(CURE);
             event.accept(FUSE);
             event.accept(RED_KEYCARD);
@@ -142,7 +189,10 @@ public final class ModItems {
             event.accept(FUEL_CAN);
             event.accept(BLAST_CHARGE);
         }
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(LACQUER_SAMPLE);
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
+            event.accept(LACQUER_SAMPLE);
+            SCRAP.values().forEach(event::accept);
+        }
     }
 
     private ModItems() {}

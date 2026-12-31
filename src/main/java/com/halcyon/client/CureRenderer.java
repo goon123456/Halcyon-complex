@@ -365,6 +365,13 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             if (blood > 0.01f) arm(false, wrist, new Vector3f(wrist).sub(elbow).normalize(), up, FOREARM, 1.45f, -blood);
         }
 
+        /** For client/Goop.java: either arm, with something on its skin. */
+        void smeared(boolean main, Vector3f wrist, Vector3f elbow, Vector3f up, ResourceLocation with, float much) {
+            Vector3f along = new Vector3f(wrist).sub(elbow).normalize();
+            arm(main, wrist, along, up, 0.74f, 1.7f, 0);
+            if (much > 0.01f) arm(main, wrist, along, up, 0.74f, 1.7f, -much, with);
+        }
+
         /** For client/Daylight.java: the same arm with one or two more pictures on its skin. */
         void turning(Vector3f wrist, Vector3f elbow, Vector3f up, @Nullable ResourceLocation under, @Nullable ResourceLocation over, float much) {
             Vector3f along = new Vector3f(wrist).sub(elbow).normalize();

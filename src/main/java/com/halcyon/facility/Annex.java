@@ -98,6 +98,7 @@ public final class Annex extends SavedData {
             annex.fuses.put("t" + key(), all);
             annex.setDirty();
         }
+        @Override public boolean powered() { return Zone.super.powered() && !Lockdown.dark(this); }
         boolean finished() { return Theme.of(floor).mode == Theme.Mode.NONE || done() == plan().things.goal(floor); }
         /** From the plan to the world, and back. A place in the plan may be on any floor, and is then in that floor's dimension. */
         BlockPos real(BlockPos at) { return at.offset(Underground.middleX(id), Underground.LEVEL - Underground.HEIGHTS[floor], Underground.middleZ(epoch)); }
@@ -153,6 +154,12 @@ public final class Annex extends SavedData {
         return zone(level, pos) instanceof Site;
     }
 
+    /** How far down somewhere is: 0 on the top floor, 1 on the bottom one, and 0 anywhere else. */
+    public static float depth(Level level, BlockPos pos) {
+        Place place = place(level, pos);
+        return place == null ? 0 : place.floor() / (float) (Underground.HEIGHTS.length - 1);
+    }
+
     public static boolean powered(Level level, BlockPos pos) {
         Zone zone = zone(level, pos);
         return zone == null || zone.powered();
@@ -162,6 +169,7 @@ public final class Annex extends SavedData {
     /** What is missing to open a door, or null if nothing is. */
     @Nullable
     public static Component locked(Player player, SlidingDoorEntity door) {
+        if (Lockdown.dark(place(door.getLevel(), door.getBlockPos()))) return Component.empty(); // it only beeps
         if (!powered(door.getLevel(), door.getBlockPos())) return Component.translatable(Lift.below(door.getLevel()) ? "halcyon.terminal.dead" : "halcyon.terminal.dead_site");
         for (String needs : door.needs().split("\\+")) {
             if (needs.equals("power")) continue;
@@ -182,6 +190,7 @@ public final class Annex extends SavedData {
     public static boolean fuse(Player player, BlockPos pos) {
         Zone zone = zone(player.level(), pos);
         if (zone == null) return false;
+        if (zone instanceof Place place && Lockdown.reset(place, pos)) return true; // it only tripped
         if (zone instanceof Place place && Theme.of(place.floor).mode == Theme.Mode.ORDER && zone.powered() && !place.finished()) { // it knows what order the pumps want
             return true;
         }
@@ -214,6 +223,7 @@ public final class Annex extends SavedData {
     /** For commands: gives the floor or the site someone is on its power back. */
     public static boolean restore(ServerPlayer player) {
         Zone zone = zone(player.level(), player.blockPosition());
+        if (zone instanceof Place place && Lockdown.reset(place, player.blockPosition())) return true;
         if (zone instanceof Place place && place.powered() && !place.finished()) { // asked twice: what else the floor wants is done as well
             place.mark(place.plan().things.goal(place.floor));
             return true;
@@ -230,7 +240,7 @@ public final class Annex extends SavedData {
     private static final List<Wave> WAVES = new ArrayList<>();
     private static final ConcurrentLinkedQueue<Fresh> LOADED = new ConcurrentLinkedQueue<>();
 
-    private static void start(Zone zone, BlockPos from) {
+    static void start(Zone zone, BlockPos from) {
         List<BlockPos> lamps = new ArrayList<>(zone.lamps());
         lamps.sort(Comparator.comparingDouble(at -> at.distSqr(from)));
         WAVES.add(new Wave(zone, lamps, from, new int[1], new int[1]));
@@ -238,6 +248,13 @@ public final class Annex extends SavedData {
     }
 
     private record Fresh(ServerLevel level, ChunkPos chunk) {}
+
+    /** Chunks that were out of reach when their lamps should have changed. They can come back without being loaded anew, and then no event tells. */
+    private static final java.util.Set<Fresh> AWAY = new java.util.HashSet<>();
+
+    static void away(ServerLevel level, BlockPos lamp) {
+        AWAY.add(new Fresh(level, new ChunkPos(lamp)));
+    }
 
     public static void onChunk(ChunkEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) LOADED.add(new Fresh(level, event.getChunk().getPos()));
@@ -250,19 +267,29 @@ public final class Annex extends SavedData {
             double reach = Math.pow(++wave.time[0] * 1.6, 2);
             for (; wave.next[0] < wave.lamps.size() && wave.lamps.get(wave.next[0]).distSqr(wave.from) < reach; wave.next[0]++) {
                 BlockPos at = wave.lamps.get(wave.next[0]);
-                if (!level.isLoaded(at)) continue;
+                if (!level.isLoaded(at)) {
+                    away(level, at);
+                    continue;
+                }
                 Lamp.revive(level, at);
                 if (wave.next[0] % 5 == 0) level.playSound(null, at, ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 0.7f, 0.8f + level.random.nextFloat() * 0.3f);
             }
             return wave.next[0] >= wave.lamps.size();
         });
+        Lockdown.tick(event.getServer());
+        if (event.getServer().getTickCount() % 5 == 0) AWAY.removeIf(away -> away.level.hasChunk(away.chunk.x, away.chunk.z) && LOADED.add(away));
         for (int i = LOADED.size(); i > 0; i--) { // those that were not there when the power came back
             Fresh fresh = LOADED.poll();
             if (fresh == null) break;
-            if (event.getServer().getLevel(fresh.level.dimension()) != fresh.level || !fresh.level.hasChunk(fresh.chunk.x, fresh.chunk.z)) continue;
+            if (event.getServer().getLevel(fresh.level.dimension()) != fresh.level) continue;
+            if (!fresh.level.hasChunk(fresh.chunk.x, fresh.chunk.z)) {
+                if (Lift.below(fresh.level)) AWAY.add(fresh);
+                continue;
+            }
             Zone any = zone(fresh.level, fresh.chunk.getMiddleBlockPosition(Lift.below(fresh.level) ? Underground.LEVEL : Site.ANY));
             if (any instanceof Site && any.powered()) any.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
             else if (any instanceof Place place && place.powered()) place.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
+            else if (any instanceof Place place && Lockdown.dark(place)) place.lamps(fresh.chunk).forEach(at -> Lamp.kill(fresh.level, at));
         }
         Residents.tick(event.getServer());
         Guests.tick(event.getServer());
@@ -272,7 +299,9 @@ public final class Annex extends SavedData {
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         WAVES.clear();
         LOADED.clear();
+        AWAY.clear();
         Residents.forget();
+        Lockdown.forget();
         Ruin.forget();
     }
 

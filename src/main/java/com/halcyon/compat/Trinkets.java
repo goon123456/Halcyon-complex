@@ -1,0 +1,27 @@
+package com.halcyon.compat;
+
+import java.util.List;
+import java.util.stream.IntStream;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import top.theillusivec4.curios.api.CuriosApi;
+
+/** The slots that Curios adds for masks, backpacks and the like. Only touch this class if Curios is installed. */
+public final class Trinkets {
+    private Trinkets() {}
+
+    /** Puts it on, if nothing is worn there. False if something is, or if there is no such slot. */
+    public static boolean wear(Player player, String slot, ItemStack stack) {
+        return CuriosApi.getCuriosInventory(player).flatMap(all -> all.getStacksHandler(slot)).map(kind -> {
+            if (kind.getSlots() == 0 || !kind.getStacks().getStackInSlot(0).isEmpty()) return false;
+            kind.getStacks().setStackInSlot(0, stack);
+            return true;
+        }).orElse(false);
+    }
+
+    /** Everything worn in them. */
+    public static List<String> worn(Player player) {
+        return CuriosApi.getCuriosInventory(player).stream().flatMap(all -> all.getCurios().entrySet().stream())
+                .flatMap(e -> IntStream.range(0, e.getValue().getSlots()).mapToObj(i -> e.getValue().getStacks().getStackInSlot(i)).filter(s -> !s.isEmpty()).map(s -> e.getKey() + " " + s + " " + s.getComponentsPatch())).toList();
+    }
+}

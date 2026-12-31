@@ -111,7 +111,7 @@ final class Furnishing {
                         if (want[0].equals("web")) { tasks.put(at.above().asLong(), task); tasks.put(at.below().asLong(), task); }
                         if (dial) data.put(at.above().asLong(), Jobs.sign(Jobs.letter(bit), "0"));
                         if (want[0].equals("reactor")) reactor = at;
-                    } else if (!tall && !want[0].equals("analyser")) {
+                    } else if (!tall) {
                         p.canvas().put(local.getX(), local.getY(), local.getZ(), Canvas.AIR);
                         if (dial) p.canvas().put(local.getX(), local.getY() + 1, local.getZ(), Canvas.AIR);
                         if (want[0].equals("web")) for (int dy = -1; dy <= 1; dy += 2) p.canvas().put(local.getX(), local.getY() + dy, local.getZ(), Canvas.AIR);

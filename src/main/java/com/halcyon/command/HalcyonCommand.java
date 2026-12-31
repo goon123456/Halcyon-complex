@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
-/** /halcyon infection 0..100, /halcyon fit, /halcyon turn, /halcyon lift and /halcyon lift roof, for testing. */
+/** /halcyon infection 0..100, /halcyon fit, /halcyon turn, /halcyon lift and /halcyon lift roof, for testing. /testkit is the same as /halcyon testkit. */
 public final class HalcyonCommand {
     private HalcyonCommand() {}
 
@@ -100,8 +100,32 @@ public final class HalcyonCommand {
         return real;
     }
 
+    /** /halcyon repair GAME [0 to 3]: that machine, on the wall they look at or on one of its own. /halcyon repair test N: whether that many of each can be done. */
+    private static LiteralArgumentBuilder<CommandSourceStack> repairs() {
+        LiteralArgumentBuilder<CommandSourceStack> repair = Commands.literal("repair").then(Commands.literal("test").then(Commands.argument("many", IntegerArgumentType.integer(1, 100000)).executes(c -> com.halcyon.repair.Repairs.test(IntegerArgumentType.getInteger(c, "many")))));
+        for (com.halcyon.repair.Repairs.Game game : com.halcyon.repair.Repairs.Game.values()) repair.then(Commands.literal(game.name().toLowerCase(Locale.ROOT)).executes(c -> repair(c.getSource(), game, 1))
+                .then(Commands.argument("level", IntegerArgumentType.integer(0, 3)).executes(c -> repair(c.getSource(), game, IntegerArgumentType.getInteger(c, "level")))));
+        return repair;
+    }
+
+    private static int repair(CommandSourceStack source, com.halcyon.repair.Repairs.Game game, int level) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        net.minecraft.core.Direction facing = player.getDirection().getOpposite();
+        net.minecraft.core.BlockPos at = player.blockPosition().above().relative(facing.getOpposite(), 2);
+        for (int i = 1; i <= 4; i++) if (!player.serverLevel().getBlockState(player.blockPosition().above().relative(facing.getOpposite(), i)).canBeReplaced()) { // in front of the wall, or in place of the one that hangs there
+            boolean hangs = player.serverLevel().getBlockState(player.blockPosition().above().relative(facing.getOpposite(), i)).getBlock() instanceof com.halcyon.repair.RepairPanel;
+            at = player.blockPosition().above().relative(facing.getOpposite(), hangs ? i : i - 1);
+            break;
+        }
+        player.serverLevel().setBlock(at, com.halcyon.registry.ModBlocks.REPAIR_PANEL.get().defaultBlockState().setValue(com.halcyon.deco.Prop.FACING, facing), 3);
+        com.halcyon.repair.Repairs.start(player.serverLevel(), at, game, level, com.halcyon.repair.Repairs.own(player.serverLevel(), at));
+        return 1;
+    }
+
     public static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(testkit().requires(s -> s.hasPermission(2)));
         event.getDispatcher().register(Commands.literal("halcyon").requires(s -> s.hasPermission(2))
+                .then(testkit())
                 .then(Commands.literal("infection").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
                         .executes(c -> {
                             int percent = IntegerArgumentType.getInteger(c, "percent");
@@ -142,6 +166,7 @@ public final class HalcyonCommand {
                 }))))
                 .then(arm())
                 .then(pieces())
+                .then(repairs())
                 .then(Commands.literal("annex") // checks for the layouts: walks through many of them, or writes one down to draw a map of
                         .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.test(IntegerArgumentType.getInteger(c, "layouts")))))
                         .then(Commands.literal("race").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.race(IntegerArgumentType.getInteger(c, "layouts")))))
@@ -149,12 +174,25 @@ public final class HalcyonCommand {
                                 .then(Commands.argument("which", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Walk.visit(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "room"), IntegerArgumentType.getInteger(c, "which"))))))
                         .then(Commands.literal("send").executes(c -> com.halcyon.facility.Annex.send(c.getSource().getPlayerOrException())))
                         .then(Commands.literal("power").executes(c -> com.halcyon.facility.Annex.restore(c.getSource().getPlayerOrException()) ? 1 : 0))
+                        .then(Commands.literal("lamps").executes(c -> com.halcyon.facility.Lockdown.lamps(c.getSource().getPlayerOrException())))
+                        .then(Commands.literal("blackout").executes(c -> com.halcyon.facility.Lockdown.force(c.getSource().getPlayerOrException(), false)))
+                        .then(Commands.literal("lockdown").executes(c -> com.halcyon.facility.Lockdown.force(c.getSource().getPlayerOrException(), true))
+                                .then(Commands.literal("go").then(Commands.argument("shutter", IntegerArgumentType.integer(0)).executes(c -> com.halcyon.facility.Lockdown.go(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "shutter"), false))
+                                        .then(Commands.literal("outside").executes(c -> com.halcyon.facility.Lockdown.go(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "shutter"), true)))))
+                                .then(Commands.literal("test").then(Commands.argument("layouts", IntegerArgumentType.integer(1)).executes(c -> com.halcyon.facility.Walk.seals(IntegerArgumentType.getInteger(c, "layouts"))))))
                         .then(Commands.literal("new").executes(c -> {
                             Lifts.get(c.getSource().getServer()).renew();
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.annex.new"), false);
                             return 1;
                         }))
                         .then(Commands.literal("map").executes(c -> com.halcyon.facility.Walk.map(c.getSource()))))
+                .then(Commands.literal("points").then(Commands.argument("points", IntegerArgumentType.integer(0)).executes(c -> { // for the Quartermaster
+                    int points = IntegerArgumentType.getInteger(c, "points");
+                    c.getSource().getPlayerOrException().setData(com.halcyon.registry.ModAttachments.POINTS, points);
+                    c.getSource().sendSuccess(() -> Component.translatable("commands.halcyon.points", points), false);
+                    return points;
+                })))
+                .then(Commands.literal("merchant").executes(c -> merchant(c.getSource(), 50)).then(Commands.argument("depth", IntegerArgumentType.integer(0, 100)).executes(c -> merchant(c.getSource(), IntegerArgumentType.getInteger(c, "depth")))))
                 .then(ending())
                 .then(Commands.literal("surface").executes(c -> { // the whole site, its gate a little ahead to the south
                     ServerPlayer player = c.getSource().getPlayerOrException();
@@ -181,6 +219,34 @@ public final class HalcyonCommand {
                             c.getSource().sendSuccess(() -> Component.translatable("halcyon.lift.roof"), false);
                             return 1;
                         }))));
+    }
+
+    /** testkit, and then who, if it is not whoever asks. */
+    private static LiteralArgumentBuilder<CommandSourceStack> testkit() {
+        return Commands.literal("testkit").executes(c -> testkit(c.getSource(), List.of(c.getSource().getPlayerOrException())))
+                .then(Commands.argument("players", EntityArgument.players()).executes(c -> testkit(c.getSource(), EntityArgument.getPlayers(c, "players"))));
+    }
+
+    private static int testkit(CommandSourceStack source, Collection<ServerPlayer> players) {
+        int done = 0;
+        for (ServerPlayer player : players) {
+            if (!player.isAlive()) {
+                source.sendFailure(Component.translatable("commands.halcyon.dead", player.getDisplayName()));
+                continue;
+            }
+            List<String> missing = TestKit.give(player);
+            source.sendSuccess(() -> Component.translatable("commands.halcyon.testkit", player.getDisplayName()), true);
+            if (!missing.isEmpty()) source.sendSuccess(() -> Component.translatable("commands.halcyon.testkit.missing", String.join(", ", missing)), false);
+            done++;
+        }
+        return done;
+    }
+
+    /** /halcyon merchant [DEPTH]: three blocks ahead, looking back at whoever asks. The depth is in percent, 0 for the top floor. */
+    private static int merchant(CommandSourceStack source, int depth) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        com.halcyon.entity.Quartermaster.keep(player.serverLevel(), player.blockPosition().relative(player.getDirection(), 3), player.getDirection().getOpposite(), depth / 100f);
+        return 1;
     }
 
     private static int fit(CommandSourceStack source, Collection<ServerPlayer> players, Fits.Fit kind) {

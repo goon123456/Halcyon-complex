@@ -1,10 +1,11 @@
 package com.halcyon.deco;
 
 import com.halcyon.registry.ModBlocks;
+import com.halcyon.registry.ModSounds;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -21,20 +22,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Things with 27 slots and a part that opens: see {@link StorageEntity} and the client's StorageRenderer. */
 public interface Storage extends EntityBlock {
     enum Kind {
-        LOCKER("door", SoundEvents.IRON_TRAPDOOR_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE, 0.7f),
-        SUPPLY_CRATE("lid", SoundEvents.IRON_TRAPDOOR_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE, 0.55f),
-        SPECIMEN_CRATE("lid", SoundEvents.IRON_DOOR_OPEN, SoundEvents.IRON_DOOR_CLOSE, 0.55f),
-        FILING_CABINET("drawer", SoundEvents.BARREL_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE, 1.2f);
+        LOCKER("door", ModSounds.LOCKER_OPEN, ModSounds.LOCKER_CLOSE),
+        SUPPLY_CRATE("lid", ModSounds.CRATE_OPEN, ModSounds.CRATE_CLOSE),
+        SPECIMEN_CRATE("lid", ModSounds.CASE_OPEN, ModSounds.CASE_CLOSE),
+        FILING_CABINET("drawer", ModSounds.DRAWER_OPEN, ModSounds.DRAWER_CLOSE);
 
         public final String part;
-        final SoundEvent open, close;
-        final float pitch;
+        final Supplier<SoundEvent> open, close;
 
-        Kind(String part, SoundEvent open, SoundEvent close, float pitch) {
+        Kind(String part, Supplier<SoundEvent> open, Supplier<SoundEvent> close) {
             this.part = part;
             this.open = open;
             this.close = close;
-            this.pitch = pitch;
         }
     }
 

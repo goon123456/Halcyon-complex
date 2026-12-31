@@ -202,6 +202,8 @@ public class Moth extends Prowler {
         for (InteractionHand hand : InteractionHand.values())
             if (p.getItemInHand(hand).getItem() instanceof BlockItem item) light = Math.max(light, item.getBlock().defaultBlockState().getLightEmission());
         if (p.getData(com.halcyon.registry.ModAttachments.SHINING)) light = Math.max(light, 14);
+        if (com.halcyon.item.FlareItem.burns(p.getMainHandItem(), level()) || com.halcyon.item.FlareItem.burns(p.getOffhandItem(), level())) light = 15;
+        else if (light < 13 && Flare.lights(level(), p.position(), 7)) light = 13;
         return Math.min(light, 15) / 15f;
     }
 
@@ -219,6 +221,13 @@ public class Moth extends Prowler {
             }
         }
         return best;
+    }
+
+    /** A flare on the ground is brighter than anyone, unless they are almost within reach. */
+    @Nullable
+    private Flare lure(@Nullable LivingEntity instead, double range) {
+        if (instead != null && gap(instead) < 5) return null;
+        return Flare.nearest(this, range);
     }
 
     private boolean watchedBy(LivingEntity e) {
@@ -329,6 +338,12 @@ public class Moth extends Prowler {
                 return;
             }
             Player p = drawnTo(4, 9);
+            Flare fire = lure(p, 12);
+            if (fire != null) {
+                heard = fire.position();
+                enter(State.DROP);
+                return;
+            }
             if (p == null || p.position().subtract(position()).horizontalDistance() > 6) return;
             if (watchedBy(p)) return; // it waits until they look down again
             setTarget(p);
@@ -338,6 +353,13 @@ public class Moth extends Prowler {
         private boolean notice() {
             if (stateTicks % 8 != 0) return false;
             Player p = drawnTo(7, 30);
+            Flare fire = lure(p, 30);
+            if (fire != null) {
+                heard = fire.position();
+                if (state() == State.SEARCH) return false;
+                enter(State.SEARCH);
+                return true;
+            }
             if (p == null) return false;
             setTarget(p);
             lostSight = 0;
@@ -348,6 +370,13 @@ public class Moth extends Prowler {
         private void stalk(LivingEntity target) {
             getLookControl().setLookAt(target, 20, 30);
             boolean sees = hasLineOfSight(target);
+            Flare fire = stateTicks % 10 == 5 ? lure(target, 24) : null;
+            if (fire != null) {
+                heard = fire.position();
+                setTarget(null);
+                enter(State.SEARCH);
+                return;
+            }
             lostSight = sees ? 0 : lostSight + 1;
             if (lostSight > 300) {
                 heard = target.position();

@@ -1,0 +1,11 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "slats": "halcyon:block/shutter",
+    "bar": "halcyon:block/shutter_bar",
+    "box": "halcyon:block/shutter_box",
+    "lamp": "halcyon:block/shutter_lamp",
+    "particle": "halcyon:block/shutter"
+  },
+  "elements": []
+}

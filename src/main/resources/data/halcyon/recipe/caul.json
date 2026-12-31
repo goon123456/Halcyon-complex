@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "halcyon:flesh_block"
+    }
+  },
+  "result": {
+    "id": "halcyon:caul",
+    "count": 3
+  }
+}

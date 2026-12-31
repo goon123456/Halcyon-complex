@@ -6,7 +6,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_lodger_sounds.py, tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_lodger_sounds.py, tools/gen_deco_sounds.py, tools/gen_everyday_sounds.py and tools/gen_prompt_sounds.py. */
+/** Sounds are made by tools/gen_sounds.py, tools/gen_seeper_sounds.py, tools/gen_moth_sounds.py, tools/gen_echo_sounds.py, tools/gen_viper_sounds.py, tools/gen_rosemaw_sounds.py, tools/gen_gore_sounds.py, tools/gen_guise_sounds.py, tools/gen_likeness_sounds.py, tools/gen_rat_sounds.py, tools/gen_lodger_sounds.py, tools/gen_quartermaster_sounds.py, tools/gen_deco_sounds.py and tools/gen_prompt_sounds.py. */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Halcyon.MODID);
 
@@ -38,6 +39,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_GROAN = register("lodger.groan");
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_HURT = register("lodger.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_DEATH = register("lodger.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_CREAK = register("lodger.creak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_ANSWER = register("lodger.answer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_HOLLOW = register("locker.hollow");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_FULL = register("locker.full");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_BREATH = register("surgeon.breath");
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_HUM = register("surgeon.hum");
@@ -49,6 +54,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_SAW = register("surgeon.saw");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARM_KNOCK = register("arm.knock");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARM_SEW = register("arm.sew");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOOP_WIPE = register("goop.wipe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOOP_FLICK = register("goop.flick");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_BREATH = register("quartermaster.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_GREET = register("quartermaster.greet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_GIVE = register("quartermaster.give");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_EAT = register("quartermaster.eat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_NO = register("quartermaster.no");
+    public static final DeferredHolder<SoundEvent, SoundEvent> QUARTERMASTER_HURT = register("quartermaster.hurt");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_UNCAP = register("cure.uncap");
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_STAB = register("cure.stab");
@@ -148,12 +162,33 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_BAD = register("prompt.bad");
     public static final DeferredHolder<SoundEvent, SoundEvent> PROMPT_KICK = register("prompt.kick");
 
+    // everyday sounds, cut from public domain recordings: tools/everyday_sounds.md
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_HARD = register("step.hard");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_METAL = register("step.metal");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_GRATE = register("step.grate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_FLESH = register("step.flesh");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEP_WOOD = register("step.wood");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_OPEN = register("locker.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_CLOSE = register("locker.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRATE_OPEN = register("crate.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRATE_CLOSE = register("crate.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CASE_OPEN = register("case.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CASE_CLOSE = register("case.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRAWER_OPEN = register("drawer.open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRAWER_CLOSE = register("drawer.close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_DOOR_OPEN = register("door.annex_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_DOOR_CLOSE = register("door.annex_close");
+    public static final DeferredHolder<SoundEvent, SoundEvent> VALVE = register("valve");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SWITCH = register("switch");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> LAB_DOOR = register("door.lab");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR = register("door.blast");
     public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_DOOR_STOP = register("door.blast_stop");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_ALARM = register("annex.alarm");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_RUMBLE = register("annex.rumble");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_QUAKE = register("annex.quake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BLACKOUT = register("blackout"), LOCKDOWN_HORN = register("lockdown.horn"),
+            SHUTTER_MOVE = register("shutter.move"), SHUTTER_SLAM = register("shutter.slam"), SHUTTER_CRANK = register("shutter.crank");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_BLAST = register("annex.blast");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_OUTSIDE = register("annex.outside");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANNEX_TURNING = register("annex.turning");
@@ -318,6 +353,18 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> FROST_FREEZE = register("frost.freeze");
     public static final DeferredHolder<SoundEvent, SoundEvent> FROST_SHATTER = register("frost.shatter");
 
+    // ---- the flare, by tools/gen_flare_sounds.py
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_STRIKE = register("flare.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_BURN = register("flare.burn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_THROW = register("flare.throw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_LAND = register("flare.land");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLARE_OUT = register("flare.out");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DIVE_BREATH = register("dive.breath"), DIVE_LOW = register("dive.low"), DIVE_EMPTY = register("dive.empty"), DIVE_FILL = register("dive.fill"),
+            DIVE_LOCKER = register("dive.locker"), DIVE_GUN = register("dive.gun"), DIVE_BANG = register("dive.bang"), DIVE_LOAD = register("dive.load");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FATHOM_CALL = register("fathom.call"), FATHOM_LURE = register("fathom.lure"), FATHOM_STRIKE = register("fathom.strike"), FATHOM_HURT = register("fathom.hurt"),
+            FATHOM_DEATH = register("fathom.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CLINGER_CHITTER = register("clinger.chitter"), CLINGER_BITE = register("clinger.bite"), CLINGER_SUCK = register("clinger.suck"), CLINGER_HURT = register("clinger.hurt"),
+            CLINGER_DEATH = register("clinger.death");
     // ---- the Weaver, what it leaves in people and how that comes out again, by tools/gen_weaver_sounds.py
     public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_GROWL = register("weaver.growl");
     public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_STEP = register("weaver.step");

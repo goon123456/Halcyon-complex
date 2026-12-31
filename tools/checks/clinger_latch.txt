@@ -1,0 +1,65 @@
+# Clingers and a diver: one bites, takes hold of the hose and drinks the tank, and is torn off. Then a Fathom is dodged and looked at.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative @s
+setblock 0 229 0 minecraft:stone
+tp @s 0.5 230 0.5 0 0
+wait 30
+fill -12 198 -6 12 211 30 halcyon:grimy_annex_tiles hollow
+fill -11 199 -5 11 210 29 minecraft:water
+setblock 0 199 10 minecraft:sea_lantern
+setblock 0 199 3 minecraft:sea_lantern
+setblock 6 199 20 minecraft:sea_lantern
+item replace entity @s armor.chest with halcyon:diving_suit
+item replace entity @s hotbar.0 with halcyon:dive_knife
+item replace entity @s hotbar.8 with halcyon:air_tank
+tp @s 0.5 203 0.5 0 0
+wait 30
+gamemode survival @s
+summon halcyon:clinger 0.5 203.5 3.5 {NoAI:1b,Rotation:[180f,0f]}
+summon halcyon:clinger 1.4 204.0 3.0 {NoAI:1b,Rotation:[140f,0f]}
+wait 30
+shot clinger_look
+kill @e[type=halcyon:clinger]
+wait 5
+play off
+log
+summon halcyon:clinger 0.5 203 9.5
+track 10
+until LATCH 400
+wait 30
+shot clinger_latch
+view front
+wait 10
+shot clinger_latch_front
+view first
+wait 100
+log
+execute if entity @e[type=halcyon:clinger] run say PASS it has hold of them
+play right
+wait 120
+log
+shot clinger_off
+kill @e[type=halcyon:clinger]
+effect give @s instant_health 1 5
+wait 20
+tp @s 0.5 203 0.5 0 0
+summon halcyon:fathom 0.5 203 13.5 {Rotation:[180f,0f]}
+until WIND 500
+wait 4
+shot fathom_wind_right
+until RECOVER 200
+log
+execute if entity @s[nbt=!{RootVehicle:{}}] run say PASS kicked clear of it
+wait 10
+shot fathom_missed
+damage @e[type=halcyon:fathom,limit=1] 500 minecraft:generic
+wait 50
+shot fathom_dead
+log
+quit

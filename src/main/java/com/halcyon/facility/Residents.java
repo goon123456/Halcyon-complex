@@ -61,11 +61,24 @@ final class Residents {
             long now = level.getGameTime();
             List<Mob> here = here(zone);
             if (server.getTickCount() % 400 == 0) for (Mob mob : here) if (level.random.nextInt(3) > 0) lead(mob, players);
+            if (zone instanceof Annex.Place place && Lockdown.dark(place)) return; // that brings its own
             Long next = NEXT.putIfAbsent(key, now + 500 + level.random.nextInt(500)); // a while to look round first
             if (next == null || now < next || here.size() >= zone.atOnce() + players.size() / 3 + Ruin.more(times)) return;
             Mob mob = send(zone, players);
             if (mob != null) NEXT.put(key, now + (long) ((500 + level.random.nextInt(700)) * Ruin.sooner(times)));
         });
+    }
+
+    /** The lights went out: whoever is about comes closer, and if nobody is, somebody turns up. */
+    static void stir(Annex.Zone zone, List<ServerPlayer> players) {
+        List<Mob> here = here(zone);
+        if (here.isEmpty()) send(zone, players);
+        else for (Mob mob : here) lead(mob, players);
+    }
+
+    /** Whether one of them is already after somebody there. */
+    static boolean hunting(Annex.Zone zone) {
+        return here(zone).stream().anyMatch(mob -> mob.getTarget() instanceof ServerPlayer);
     }
 
     /** Those at the site over some lift. */

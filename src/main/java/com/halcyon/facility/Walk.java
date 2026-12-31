@@ -224,6 +224,18 @@ public final class Walk {
         }).toList();
         parts.forEach((name, n) -> Halcyon.LOGGER.info("WALK {}: {}% of the floor, at worst {}%", name, n[0] * 100 / Math.max(1, n[1]), n[2]));
         wrong.stream().limit(60).forEach(w -> Halcyon.LOGGER.info("WALK WRONG {}", w));
+        int[] machines = {0, 0};
+        for (int i = 0; i < layouts; i++) { // those that are only half as large, because something is beside them
+            Underground u = new Underground(i * 7919L + 13);
+            for (Furnishing.Task t : u.things.jobs) if (u.at(t.at().getX(), t.at().getY(), t.at().getZ()) instanceof BlockState s && s.is(ModBlocks.REPAIR_PANEL.get())) {
+                Direction side = s.getValue(com.halcyon.deco.Prop.FACING).getClockWise();
+                boolean wide = true;
+                for (int k = -1; k <= 1; k++) for (int y = 0; y < 2; y++) if (k != 0 || y != 0) wide &= u.at(t.at().getX() + side.getStepX() * k, t.at().getY() + y, t.at().getZ() + side.getStepZ() * k) instanceof BlockState b && b.isAir();
+                machines[0]++;
+                if (!wide) machines[1]++;
+            }
+        }
+        Halcyon.LOGGER.info("WALK {} machines, {} of them small", machines[0], machines[1]);
         int ducts = 0, safe = 0, safes = 0;
         for (int i = 0; i < Math.min(layouts, 20); i++) for (Floor floor : new Underground(i * 7919L + 13).floors) for (Floor.Room room : floor.rooms) {
             ducts += room.vents.size();
@@ -234,7 +246,50 @@ public final class Walk {
         return layouts;
     }
 
+    /** For lockdowns: seals off a part round many places of many layouts, and looks whether anyone gets out of it on foot. */
+    public static int seals(int layouts) {
+        int[] sum = new int[5]; // tries, shutters, crossings inside, wrong, the most shutters
+        java.util.TreeMap<Integer, int[]> floors = new java.util.TreeMap<>(); // tries and wrong
+        IntStream.range(0, layouts * Underground.FLOORS).parallel().forEach(n -> {
+            int i = n / Underground.FLOORS, index = n % Underground.FLOORS;
+            Underground u = new Underground(i * 7919L + 13);
+            Floor floor = u.floors.get(index);
+            Walk walk = new Walk(u, index);
+            walk.blocks.long2ObjectEntrySet().fastForEach(e -> { if (e.getValue().is(ModBlocks.VENT_DUCT.get()) || e.getValue().is(ModBlocks.VENT_COVER.get())) walk.ducts.add(e.getLongKey()); });
+            List<BlockPos> all = floor.crossings();
+            for (int k = 0; k < 4; k++) {
+                BlockPos from = all.get((k * 37 + i) % all.size());
+                Floor.Section section = floor.section(from, Lockdown.REACH);
+                if (section == null || Lockdown.flooded(u, section)) continue;
+                walk.shut.clear();
+                walk.shut.addAll(walk.ducts);
+                for (Floor.Gate gate : section.gates()) for (BlockPos[] row : Lockdown.rows(u, gate)) for (BlockPos p : row) walk.shut.add(p.asLong());
+                walk.reached.clear();
+                walk.go(from);
+                java.util.Set<BlockPos> inside = new java.util.HashSet<>(section.inside());
+                List<BlockPos> out = all.stream().filter(p -> !inside.contains(p) && walk.reached.contains(p.asLong())).toList();
+                boolean wrong = !out.isEmpty() || section.gates().isEmpty();
+                synchronized (sum) {
+                    sum[0]++; sum[1] += section.gates().size(); sum[2] += inside.size();
+                    sum[4] = Math.max(sum[4], section.gates().size());
+                    int[] here = floors.computeIfAbsent(index, x -> new int[2]);
+                    here[0]++;
+                    if (wrong) { sum[3]++; here[1]++; }
+                }
+                if (wrong) Halcyon.LOGGER.info("SEAL WRONG layout {} floor {} from {}: out at {}", i, index, from, out.isEmpty() ? "no shutters" : out.getFirst());
+            }
+        });
+        floors.forEach((index, n) -> Halcyon.LOGGER.info("SEAL floor {} ({}): {} places, {} wrong", index, Theme.of(index).name, n[0], n[1]));
+        Halcyon.LOGGER.info("SEAL {} places, {} shutters and {} crossings each, at most {} shutters, {} wrong", sum[0], sum[1] / Math.max(1, sum[0]), sum[2] / Math.max(1, sum[0]), sum[4], sum[3]);
+        return layouts;
+    }
+
+    private final LongOpenHashSet ducts = new LongOpenHashSet();
+
     /** Puts someone just inside a room, or into a hallway, looking down it. Which one, if there are several. */
+    /** Somewhere to stand or to float: on the flooded floor it is water. */
+    private static boolean room(BlockState state) { return state.isAir() || state.is(net.minecraft.world.level.block.Blocks.WATER); }
+
     public static int visit(net.minecraft.server.level.ServerPlayer player, String name, int which) {
         boolean there = com.halcyon.lift.Lift.below(player.level());
         int id = there ? Underground.id(player.getX()) : 0, epoch = there ? Underground.epoch(player.getZ()) : 0;
@@ -276,7 +331,7 @@ public final class Walk {
             }
             for (Direction side : sides) for (int r = 1; r < 4; r++) for (int y = -1; y <= 0; y++) {
                 BlockPos stand = to.relative(side, r).above(y);
-                if (u.at(stand.getX(), stand.getY() - 1, stand.getZ()) instanceof BlockState floor && floor.isAir() || !(u.at(stand.getX(), stand.getY(), stand.getZ()) instanceof BlockState a && a.isAir() && u.at(stand.getX(), stand.getY() + 1, stand.getZ()) instanceof BlockState b && b.isAir())) continue;
+                if (u.at(stand.getX(), stand.getY() - 1, stand.getZ()) instanceof BlockState floor && floor.isAir() || !(u.at(stand.getX(), stand.getY(), stand.getZ()) instanceof BlockState a && room(a) && u.at(stand.getX(), stand.getY() + 1, stand.getZ()) instanceof BlockState b && room(b))) continue;
                 net.minecraft.world.phys.Vec3 feet = net.minecraft.world.phys.Vec3.atBottomCenterOf(stand), look = net.minecraft.world.phys.Vec3.atCenterOf(to).subtract(feet.add(0, 1.62, 0));
                 int floor = floor(stand.getY());
                 net.minecraft.server.level.ServerLevel level = player.server.getLevel(com.halcyon.lift.Lift.floor(floor));
