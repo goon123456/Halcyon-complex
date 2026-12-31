@@ -53,6 +53,8 @@ wait 40
 shot race_05_hall
 wait 60
 shot race_06_hall
+# back to the floor that the car has come to
+halcyon annex go reactor 0
 wait 320
 tp @s 8.5 100 0.5 0 0
 wait 100

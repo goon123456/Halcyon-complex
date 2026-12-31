@@ -213,6 +213,7 @@ public final class Ruin {
         while (high < 16 && level.getBlockState(p).isAir()) { p.move(Direction.UP); high++; }
         BlockState roof = level.getBlockState(p);
         if (high < 2 || high == 16 || !roof.is(WALLS) || !roof.isCollisionShapeFullBlock(level, p) || roof.hasBlockEntity()) return false;
+        if (roof.is(ModBlocks.PLATING.get()) || roof.is(ModBlocks.DENTED_PLATING.get())) return false; // the car of a lift: it is the way out, and nobody in it is to be knocked off its panel
         BlockPos above = p.above();
         if (level.getBlockState(above).is(Blocks.DEEPSLATE) && r.nextBoolean()) level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         FallingBlockEntity piece = FallingBlockEntity.fall(level, p.below(), roof);
