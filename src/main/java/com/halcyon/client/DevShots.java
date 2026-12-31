@@ -409,7 +409,7 @@ final class DevShots {
                     if (Machines.nearest() != null) Machines.poke(Machines.nearest(), Integer.parseInt(w[1]));
                 }
                 case "type" -> mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), Integer.parseInt(w[1]), 0, org.lwjgl.glfw.GLFW.GLFW_PRESS, 0); // type N: that key, by its GLFW number
-                case "graft" -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.halcyon.network.GraftPayload()); // graft: what the key for it does
+                case "graft" -> net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.halcyon.network.GraftPayload(w.length > 1)); // graft: what the key for it does. "graft rude": the other key
                 case "mobs" -> server.execute(() -> { // mobs: where everything alive or lying about near the player is, and how it is
                     var me = server.getPlayerList().getPlayers().get(0);
                     for (var e : me.serverLevel().getEntities(me, me.getBoundingBox().inflate(40)))

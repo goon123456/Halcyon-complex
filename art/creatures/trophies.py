@@ -89,6 +89,7 @@ def grab(t):
     p = Pose(HAND); k = ease(t)
     for i, n in enumerate(F): b = n != "th"; p.rot(n+"a", 52*k if b else 26*k, 0, 0 if b else -26*k).rot(n+"b", 66*k if b else 38*k).rot(n+"c", 48*k if b else 34*k)
     return p
+def rude(t): p = grab(1); [p.rot("f2"+c, -a*ease(1)+b) for c, a, b in (("a",52,-6),("b",66,0),("c",48,0))]; p.rot("tha", 14).rot("thb", 16); return p      # one of them stands
 def rest(t): p = grab(.30); [p.rot(n+"a", 5*S(t+i*.17)).rot(n+"b", 7*S(t+i*.17-.1)) for i, n in enumerate(F)]; return p
 def splay(t): p = Pose(HAND); [p.rot(n+"a", -16, 0, (i-1.5)*-7 if n != "th" else 16).rot(n+"b", 10) for i, n in enumerate(F)]; return p
 def sleeve(size=512):
@@ -123,11 +124,11 @@ if __name__ == "__main__":
     what, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True); names = [a for a in sys.argv[3:] if a in ALL] or list(ALL)
     if what == "sleeve": sleeve()
     for n in names:
-        make, paint, h, tris, size = ALL[n]; rig, clips = (HAND, {"rest": (rest, 4., 1, 0), "splay": (splay, 1., 1, 0), "grab": (grab, 1., 0, 0)}) if n == "hand" else (ONE, IDLE)
+        make, paint, h, tris, size = ALL[n]; rig, clips = (HAND, {"rest": (rest, 4., 1, 0), "splay": (splay, 1., 1, 0), "grab": (grab, 1., 0, 0), "rude": (rude, 1., 1, 0)}) if n == "hand" else (ONE, IDLE)
         if what == "build": build("graft_"+n, O, make(h), tris, paint, None, fine(.0006, .006), size, None, .0014)
         elif what == "export":
             d = dict(np.load(f"{O}/graft_{n}.npz")); w = np.ones((len(d["p"]),1))
             if n == "hand": w = weights(HAND, d["p"], d["t"], [("root",(0,-.05,0),(0,.085,0),.045)]+[(f+c, q[j], q[j+1]+(unit(q[3]-q[2])*.06 if j == 2 else 0), .014) for f, q in F.items() for j, c in enumerate("abc")], None, 2)
             export("graft_"+n, O, rig, d, w, {"body": np.ones(len(d["t"]), bool)}, clips)
             if n in ("sac","iron") and "--maps" in sys.argv: glow("graft_"+n, d["maps"])
-        elif what == "sheet": brute.VIEWS = {"q": ((.9,-.9,.5),(0,-.03,.19),22), "f": ((-1.2,-.1,.4),(0,-.03,.19),22)} if n == "sewer" else {"q": ((.75,-1.35,.45),(0,-.13,.17),30), "f": ((0,-1.5,.2),(0,0,.17),30), "h": ((-.5,1.2,.45),(0,0,.17),32), "p": ((.4,-1.2,.3),(0,0,.17),32)}; sheet("graft_"+n, O, rig, clips, "rest:0:h,rest:0:p,splay:0:h,grab:1:p" if n == "hand" else "idle:0:q,idle:0:f", f"{O}/graft_{n}.jpg", 420)
+        elif what == "sheet": brute.VIEWS = {"q": ((.9,-.9,.5),(0,-.03,.19),22), "f": ((-1.2,-.1,.4),(0,-.03,.19),22)} if n == "sewer" else {"q": ((.75,-1.35,.45),(0,-.13,.17),30), "f": ((0,-1.5,.2),(0,0,.17),30), "h": ((-.5,1.2,.45),(0,0,.17),32), "p": ((.4,-1.2,.3),(0,0,.17),32)}; sheet("graft_"+n, O, rig, clips, "rest:0:h,rest:0:p,splay:0:h,grab:1:p,rude:0:h,rude:0:p" if n == "hand" else "idle:0:q,idle:0:f", f"{O}/graft_{n}.jpg", 420)
