@@ -15,61 +15,67 @@ summon halcyon:inkhound ~ ~ ~2.2 {NoAI:1b,Rotation:[180f,0f]}
 originals off
 wait 40
 shot small_inkhound
-originals /home/user/Halcyon-complex/src/main/resources/assets/halcyon
+originals ../src/main/resources/assets/halcyon
 wait 25
 shot small_inkhound_original
-kill @e[type=halcyon:inkhound]
-tp @e[type=halcyon:inkhound] ~ 0 ~-60
+tp @e[type=halcyon:inkhound] ~ 0 ~-300
+wait 3
+kill @e[type=!player]
 wait 8
 summon halcyon:surgeon ~ ~ ~1.6 {NoAI:1b,Rotation:[180f,0f]}
 originals off
 wait 40
 shot small_surgeon
-originals /home/user/Halcyon-complex/src/main/resources/assets/halcyon
+originals ../src/main/resources/assets/halcyon
 wait 25
 shot small_surgeon_original
-kill @e[type=halcyon:surgeon]
-tp @e[type=halcyon:surgeon] ~ 0 ~-60
+tp @e[type=halcyon:surgeon] ~ 0 ~-300
+wait 3
+kill @e[type=!player]
 wait 8
 summon halcyon:frost ~ ~ ~2.6 {NoAI:1b,Rotation:[180f,0f]}
 originals off
 wait 40
 shot small_frost
-originals /home/user/Halcyon-complex/src/main/resources/assets/halcyon
+originals ../src/main/resources/assets/halcyon
 wait 25
 shot small_frost_original
-kill @e[type=halcyon:frost]
-tp @e[type=halcyon:frost] ~ 0 ~-60
+tp @e[type=halcyon:frost] ~ 0 ~-300
+wait 3
+kill @e[type=!player]
 wait 8
 summon halcyon:nocturnal ~ ~ ~1.6 {NoAI:1b,Rotation:[180f,0f]}
 originals off
 wait 40
 shot small_nocturnal
-originals /home/user/Halcyon-complex/src/main/resources/assets/halcyon
+originals ../src/main/resources/assets/halcyon
 wait 25
 shot small_nocturnal_original
-kill @e[type=halcyon:nocturnal]
-tp @e[type=halcyon:nocturnal] ~ 0 ~-60
+tp @e[type=halcyon:nocturnal] ~ 0 ~-300
+wait 3
+kill @e[type=!player]
 wait 8
 summon halcyon:weaver ~ ~ ~2.6 {NoAI:1b,Rotation:[180f,0f]}
 originals off
 wait 40
 shot small_weaver
-originals /home/user/Halcyon-complex/src/main/resources/assets/halcyon
+originals ../src/main/resources/assets/halcyon
 wait 25
 shot small_weaver_original
-kill @e[type=halcyon:weaver]
-tp @e[type=halcyon:weaver] ~ 0 ~-60
+tp @e[type=halcyon:weaver] ~ 0 ~-300
+wait 3
+kill @e[type=!player]
 wait 8
 summon halcyon:callus ~ ~ ~2.2 {NoAI:1b,Rotation:[180f,0f]}
 originals off
 wait 40
 shot small_callus
-originals /home/user/Halcyon-complex/src/main/resources/assets/halcyon
+originals ../src/main/resources/assets/halcyon
 wait 25
 shot small_callus_original
-kill @e[type=halcyon:callus]
-tp @e[type=halcyon:callus] ~ 0 ~-60
+tp @e[type=halcyon:callus] ~ 0 ~-300
+wait 3
+kill @e[type=!player]
 wait 8
 originals off
 textures

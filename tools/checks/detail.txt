@@ -29,8 +29,9 @@ wait 40
 triangles
 fps all
 shot detail_6_all
+tp @e[type=!player] ~ 0 ~-300
+wait 3
 kill @e[type=!player]
-tp @e[type=!player] ~ 0 ~-60
 wait 8
 fill ~-20 200 ~13 ~20 204 ~13 polished_andesite
 summon halcyon:inkhound ~-5.0 ~ ~10 {NoAI:1b,Rotation:[180f,0f]}
@@ -50,8 +51,9 @@ wait 40
 triangles
 fps all
 shot detail_10_all
+tp @e[type=!player] ~ 0 ~-300
+wait 3
 kill @e[type=!player]
-tp @e[type=!player] ~ 0 ~-60
 wait 8
 fill ~-20 200 ~19 ~20 204 ~19 polished_andesite
 summon halcyon:inkhound ~-8.0 ~ ~16 {NoAI:1b,Rotation:[180f,0f]}
@@ -71,7 +73,8 @@ wait 40
 triangles
 fps all
 shot detail_16_all
+tp @e[type=!player] ~ 0 ~-300
+wait 3
 kill @e[type=!player]
-tp @e[type=!player] ~ 0 ~-60
 wait 8
 quit
