@@ -26,5 +26,33 @@ final class Joined {
             if (name.equals("medbay") || name.equals("safe_room") || name.equals("arrival") || name.equals("elevator")) return;
             Webs.dress(c, net.minecraft.util.RandomSource.create(name.hashCode() * 31L + c.marks.size()), name.equals("halls") ? 0.35f : 0.6f);
         });
+        // the flooded floor: its rooms lie six under the decks where its two elevators stop
+        Guests.SUNK.put("Waterworks", 6);
+        Guests.ROOMS.put("arrival@Waterworks", Deep::diveStation);
+        Guests.ROOMS.put("elevator@Waterworks", Deep::surfaceLock);
+        Guests.ROOMS.put("flooded_dorms", r -> drained(Deep.dorms(r))); // what gets something to do hung in it is flooded afterwards
+        Guests.ROOMS.put("flooded_lab", r -> drained(Deep.lab(r)));
+        Guests.ROOMS.put("cistern", r -> drained(Deep.cistern(r)));
+        Guests.ROOMS.put("sump", r -> drained(Deep.sump(r)));
+        Guests.ROOMS.put("flooded_store", Deep::store);
+        Guests.ROOMS.put("air_bell", Deep::airBell);
+        Guests.RESIDENTS.put("Waterworks", java.util.List.of(com.halcyon.registry.ModEntities.FATHOM, com.halcyon.registry.ModEntities.CLINGER));
+        Guests.DRESS.put("Waterworks", (name, c) -> {
+            switch (name) {
+                case "arrival", "elevator", "air_bell", "flooded_store" -> {}
+                case "cistern" -> Deep.flood(c, 8);
+                default -> Deep.flood(c);
+            }
+        });
+    }
+
+    private static Canvas drained(Canvas c) {
+        for (int y = -c.deep; y < c.h; y++) for (int z = -1; z <= c.d; z++) for (int x = -1; x <= c.w; x++) {
+            net.minecraft.world.level.block.state.BlockState state = c.at(x, y, z);
+            if (state == null) continue;
+            if (state.is(net.minecraft.world.level.block.Blocks.WATER)) c.put(x, y, z, Canvas.AIR);
+            else if (state.hasProperty(com.halcyon.deco.Wet.IN) && state.getValue(com.halcyon.deco.Wet.IN)) c.put(x, y, z, state.setValue(com.halcyon.deco.Wet.IN, false));
+        }
+        return c;
     }
 }
