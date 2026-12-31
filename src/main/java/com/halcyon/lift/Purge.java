@@ -1,6 +1,7 @@
 package com.halcyon.lift;
 
 import com.halcyon.Halcyon;
+import com.halcyon.facility.Klaxons;
 import com.halcyon.facility.Ruin;
 import com.halcyon.network.AnnexEndPayload;
 import com.halcyon.network.AnnexEndPayload.Step;
@@ -80,6 +81,9 @@ public final class Purge {
             }
             int left = (int) Math.max(0, (ends - now) / 50);
             if (server.getTickCount() % 20 == 0) for (ServerPlayer player : below) PacketDistributor.sendToPlayer(player, new AnnexEndPayload(Step.COUNT, left));
+            // the klaxons lead them out: for a minute at first, then half a minute in every three, and without a break for the last five
+            int gone = (int) (WARNING / 50) - left;
+            if (left < 6000 || gone < 1200 || gone % 3600 < 600) Klaxons.ring(server, shaft.id, shaft.epoch, 2, left < 1200);
             if (--quake <= 0) { // it stirs more often as the time runs out
                 float how = 1 - Math.min(1, left / (float) (WARNING / 50));
                 quake = (int) (900 - 700 * how) + server.overworld().random.nextInt(200);
