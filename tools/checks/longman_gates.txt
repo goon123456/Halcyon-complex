@@ -1,0 +1,257 @@
+# The gates of the coolant plant: an arm that comes to open one goes away again, and whoever clicks on the wheel turns it, also with the arm on it.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+halcyon annex go pipe_hall 0
+wait 240
+kill @e[type=!player,type=!halcyon:long_man]
+halcyon annex power
+halcyon annex go pipe_hall 0
+hud off
+wait 60
+effect give @s resistance 1000 4 true
+effect give @s regeneration 1000 4 true
+gamemode survival @s
+play right
+until TITAN_PROWL 300
+sluice shut
+wait 40
+sluice
+wait 40
+sluice
+wait 40
+sluice
+wait 40
+sluice
+wait 40
+sluice
+wait 40
+sluice
+wait 40
+sluice
+wait 40
+sluice
+wait 40
+sluice
+wait 40
+sluice
+wait 40
+sluice
+shot pg_after
+sluice shut
+sluice 0
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+shot pg_gate0
+sluice shut
+sluice 1
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+shot pg_gate1
+sluice shut
+sluice 2
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+shot pg_gate2
+sluice shut
+sluice 3
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+shot pg_gate3
+sluice shut
+sluice 4
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+wait 12
+touch
+wait 3
+sluice
+shot pg_gate4
+quit

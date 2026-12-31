@@ -37,13 +37,42 @@ final class DivingGear {
         for (PlayerSkin.Model kind : event.getSkins()) if (event.getSkin(kind) instanceof PlayerRenderer renderer) renderer.addLayer(new Layer(renderer));
     }
 
-    /** The wearer's own head would stick out of the helmet at its corners, so it is drawn at no size while the suit is on. */
+    /** What each renderer of players draws besides the suit, kept here while a diver is drawn without it. */
+    private static final java.util.Map<Object, java.util.List<RenderLayer<?, ?>>> COVERED = new java.util.IdentityHashMap<>();
+
+    /**
+     * The suit is one piece over the whole body, so nothing else that is worn shows while it is on: no helmet, boots or leggings, and nothing
+     * from the slots other mods add (masks, headsets, backpacks), all of which stuck out through the helmet and the set on the back. The
+     * wearer's own head would stick out of the helmet at its corners as well, so it is drawn at no size.
+     */
     static void onBefore(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) {
-        if (Diving.suited(event.getEntity())) size(event.getRenderer().getModel(), 0.001f);
+        uncover(event.getRenderer());
+        if (!Diving.suited(event.getEntity())) return;
+        size(event.getRenderer().getModel(), 0.001f);
+        java.util.List<RenderLayer<?, ?>> layers = ((com.halcyon.mixin.LayersAccessor) event.getRenderer()).halcyon$layers(), off = new java.util.ArrayList<>();
+        for (RenderLayer<?, ?> layer : layers) if (covered(layer)) off.add(layer);
+        if (off.isEmpty()) return;
+        COVERED.put(event.getRenderer(), new java.util.ArrayList<>(layers));
+        layers.removeAll(off);
     }
 
     static void onAfter(net.neoforged.neoforge.client.event.RenderPlayerEvent.Post event) {
         size(event.getRenderer().getModel(), 1);
+        uncover(event.getRenderer());
+    }
+
+    private static void uncover(PlayerRenderer renderer) {
+        java.util.List<RenderLayer<?, ?>> all = COVERED.remove(renderer);
+        if (all == null) return;
+        java.util.List<RenderLayer<?, ?>> layers = ((com.halcyon.mixin.LayersAccessor) renderer).halcyon$layers();
+        layers.clear();
+        layers.addAll(all);
+    }
+
+    private static boolean covered(RenderLayer<?, ?> layer) {
+        return layer instanceof net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer || layer instanceof net.minecraft.client.renderer.entity.layers.CustomHeadLayer
+                || layer instanceof net.minecraft.client.renderer.entity.layers.CapeLayer || layer instanceof net.minecraft.client.renderer.entity.layers.ElytraLayer
+                || layer.getClass().getName().startsWith("top.theillusivec4.curios.");
     }
 
     private static void size(PlayerModel<?> model, float s) {
@@ -55,13 +84,22 @@ final class DivingGear {
     }
 
     static final class Layer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+        private static final net.minecraft.resources.ResourceLocation SUIT = Halcyon.id("textures/models/armor/diving_layer_1.png");
+        private final net.minecraft.client.model.HumanoidModel<AbstractClientPlayer> suit;
+
         Layer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
             super(parent);
+            suit = new net.minecraft.client.model.HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(DivingSuitLook.LAYER));
         }
 
         @Override
         public void render(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, float swing, float amount, float partial, float age, float yaw, float pitch) {
             if (!Diving.suited(player) || player.isInvisible()) return;
+            // the suit itself, which the armor layer would draw if it were not put away with everything else that is worn
+            getParentModel().copyPropertiesTo(suit);
+            suit.setAllVisible(true);
+            suit.head.visible = suit.hat.visible = false;
+            suit.renderToBuffer(stack, buffers.getBuffer(net.minecraft.client.renderer.RenderType.armorCutoutNoCull(SUIT)), light, OverlayTexture.NO_OVERLAY);
             // the models are in blocks with y up and look north; a limb of the player is in blocks too, with y down, and its joint at nothing
             on(getParentModel().head, stack, 0.25f, () -> {
                 draw("dive_helmet", stack, buffers, light);

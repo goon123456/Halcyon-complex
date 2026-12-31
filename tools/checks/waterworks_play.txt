@@ -1,0 +1,128 @@
+# The flooded floor played from the elevator in to the elevator out, by someone in the usual gear (run with -Pfracture): lockers with a gun
+# in hand, the skin from the side, out through it, a fuse box, the breaker, both valves, the car down. No night vision: as a player sees it.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+halcyon annex go arrival 16
+wait 120
+gamemode survival @s
+clear @s
+testkit
+wait 20
+where arrival
+shot p_00_arrival
+effect give @s minecraft:night_vision 20 0 true
+execute at @s rotated ~ 0 run tp @s ^3 ^ ^
+turn 90 0
+wait 20
+shot p_01_skin_side
+halcyon annex go arrival 16
+wait 20
+execute at @s rotated ~ 0 run tp @s ^-3 ^ ^
+turn -90 0
+wait 20
+shot p_01_skin_other_side
+halcyon annex go arrival 16
+wait 20
+execute at @s rotated ~ 0 run tp @s ^ ^ ^5
+turn 180 0
+wait 20
+shot p_02_skin_front
+wait 420
+halcyon annex go arrival 16
+wait 20
+execute at @s rotated ~ 0 run tp @s ^ ^ ^3
+wait 5
+execute at @s run setblock ^ ^ ^2 halcyon:dive_locker[cell=0]
+execute at @s run setblock ^ ^1 ^2 halcyon:dive_locker[cell=1]
+wait 20
+shot p_03_locker
+interact
+wait 20
+bag lockers
+item replace entity @s armor.chest with halcyon:diving_suit
+wait 10
+shot p_04_suited_gun
+slot 4
+wait 10
+shot p_05_suited_empty
+halcyon annex go arrival 16
+wait 20
+execute at @s rotated ~ 0 run tp @s ^ ^ ^4
+turn 180 0
+wait 20
+key forward on
+wait 140
+key forward off
+wait 10
+log
+where swum
+shot p_06_hall
+mobs
+halcyon annex go fuse 0
+wait 100
+where fuse0
+shot p_07_fuse_box
+click
+wait 20
+shot p_08_fuse_open
+close
+give @s halcyon:fuse 3
+halcyon annex go breaker 16
+wait 100
+where breaker
+shot p_09_breaker
+click
+wait 20
+click
+wait 20
+click
+wait 20
+click
+wait 20
+log
+shot p_10_power
+halcyon annex go job 0
+wait 100
+where job0
+shot p_11_valve0
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+log
+halcyon annex go job 1
+wait 100
+where job1
+solve 2
+until REPAIRED 1200
+solve 0
+wait 40
+log
+shot p_12_valve1
+mobs
+halcyon annex go car 16
+wait 100
+where car
+shot p_13_car
+click
+wait 80
+shot p_14_car_open
+halcyon annex go incar 16
+wait 60
+click
+wait 560
+where down
+log
+shot p_15_next_floor
+quit
