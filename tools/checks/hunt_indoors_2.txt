@@ -50,42 +50,6 @@ wait 240
 track 0
 kill @e[type=!player]
 wait 10
-# anaconda
-halcyon surface go offices 0
-effect give @s instant_health 1 10
-halcyon infection 0
-summon halcyon:anaconda ~7 ~ ~25
-wait 20
-damage @e[type=halcyon:anaconda,limit=1] 1 minecraft:player_attack by @s
-track 40
-wait 240
-track 0
-kill @e[type=!player]
-wait 10
-# gullet
-halcyon surface go offices 0
-effect give @s instant_health 1 10
-halcyon infection 0
-summon halcyon:gullet ~7 ~ ~25
-wait 20
-damage @e[type=halcyon:gullet,limit=1] 1 minecraft:player_attack by @s
-track 40
-wait 240
-track 0
-kill @e[type=!player]
-wait 10
-# glutton
-halcyon surface go offices 0
-effect give @s instant_health 1 10
-halcyon infection 0
-summon halcyon:glutton ~7 ~ ~25
-wait 20
-damage @e[type=halcyon:glutton,limit=1] 1 minecraft:player_attack by @s
-track 40
-wait 240
-track 0
-kill @e[type=!player]
-wait 10
 # the pack
 halcyon surface go offices 0
 summon halcyon:inkhound ~7 ~ ~25
