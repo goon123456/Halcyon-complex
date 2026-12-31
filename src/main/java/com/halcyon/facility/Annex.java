@@ -334,6 +334,7 @@ public final class Annex extends SavedData {
             return wave.next[0] >= wave.lamps.size();
         });
         Lockdown.tick(event.getServer());
+        Refuge.tick(event.getServer());
         Alive.tick(event.getServer());
         if (event.getServer().getTickCount() % 5 == 0) AWAY.removeIf(away -> away.level.hasChunk(away.chunk.x, away.chunk.z) && LOADED.add(away));
         for (int i = LOADED.size(); i > 0; i--) { // those that were not there when the power came back
@@ -367,6 +368,7 @@ public final class Annex extends SavedData {
         AWAY.clear();
         Residents.forget();
         Lockdown.forget();
+        Refuge.forget();
         Alive.forget();
         Ruin.forget();
         Klaxons.forget();

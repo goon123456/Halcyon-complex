@@ -1,0 +1,63 @@
+# When a safe room's door has to open whatever is about, and the door of the shelters on the last two floors. In the log: after "far off", and not before, "bolted" and "slammed" at the
+# shelter with somebody standing in its doorway, who ends up on one side of it and not in it ("where pushed"); then the reactor goes, and it is
+# "free again" with the hound still there, and opens.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+effect give @s minecraft:night_vision 900 0 true
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+halcyon annex go shelter 0
+wait 100
+kill @e[type=!player]
+where in
+turn 180 10
+wait 10
+click
+wait 10
+shot sf_00_open
+# a straight way of 40 blocks out of the door: one 28 blocks off is no reason, until somebody shoots it
+execute at @s rotated ~ 0 run fill ^-1 ^ ^3 ^1 ^2 ^40 air
+execute at @s rotated ~ 0 run fill ^-1 ^-1 ^3 ^1 ^-1 ^40 halcyon:annex_concrete
+execute at @s rotated ~ 0 run summon halcyon:inkhound ^ ^ ^28
+wait 8
+effect give @e[type=halcyon:inkhound] slowness 1000 200 true
+wait 40
+log far off
+damage @e[type=halcyon:inkhound,limit=1] 5 minecraft:player_attack by @s
+wait 50
+shot sf_01_far
+kill @e[type=halcyon:inkhound]
+wait 90
+click
+wait 12
+execute at @s rotated ~ 0 run summon halcyon:inkhound ^ ^ ^7
+wait 8
+effect give @e[type=halcyon:inkhound] slowness 1000 200 true
+execute at @s rotated ~ 0 run tp @s ^ ^ ^3
+wait 40
+where pushed
+shot sf_01_pushed
+halcyon annex go shelter 0
+wait 20
+turn 180 10
+wait 10
+click
+wait 12
+shot sf_02_shut
+halcyon ending overload 300
+wait 30
+click
+wait 12
+shot sf_03_evacuation
+halcyon annex test 3
+wait 100
+quit
