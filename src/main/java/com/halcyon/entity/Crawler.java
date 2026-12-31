@@ -244,7 +244,7 @@ public class Crawler extends Monster {
         getLookControl().setLookAt(p, 40, 30);
         double d = p.position().subtract(position()).horizontalDistance();
         boolean taken = !p.getPassengers().isEmpty() || p.isPassenger() || held(p);
-        if (leapIn == 0 && onGround() && d < 3.4 && Math.abs(p.getY() - getY()) < 1.8 && hasLineOfSight(p) && !taken) {
+        if (leapIn == 0 && !Prompts.frozen(p) && onGround() && d < 3.4 && Math.abs(p.getY() - getY()) < 1.8 && hasLineOfSight(p) && !taken) {
             enter(State.LEAP);
             playSound(ModSounds.CRAWLER_LEAP.get(), 1, 0.9f + random.nextFloat() * 0.25f);
             return;
@@ -345,12 +345,12 @@ public class Crawler extends Monster {
         grip = GRIP;
         facing = p.getYRot();
         entityData.set(SLIP, 0f);
-        holdFor = Prompts.window(p, 56);
+        holdFor = Prompts.unhurried(p, 56);
         enter(State.LATCH);
         entityData.set(HOST, p.getId());
         noPhysics = true;
         setNoGravity(true);
-        Prompts.mash(p, this, Prompts.Action.JUMP, "crawler", () -> 1 - grip / GRIP, () -> grip -= 2);
+        Prompts.mashFrozen(p, this, Prompts.Action.JUMP, "crawler", () -> 1 - grip / GRIP, () -> grip -= 2);
     }
 
     /** Where on them it hangs: on the shoulder, beside the face. */

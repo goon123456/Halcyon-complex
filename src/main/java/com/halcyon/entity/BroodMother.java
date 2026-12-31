@@ -59,7 +59,7 @@ public class BroodMother extends Butcher {
     /** It bursts when she has less than this much of her health. */
     private static final float BURSTS = 0.5f;
     // the same as in art/creatures/brood.py
-    private static final int RISE_TICKS = 56, CALL_TICKS = 70, CALL_FROM = 14, CALL_TO = 56, LAY_TICKS = 60;
+    private static final int RISE_TICKS = 56, CALL_TICKS = 70, CALL_FROM = 14, CALL_TO = 56, HURTS = 28, LAY_TICKS = 60;
     private static final int[] BIRTHS = {21, 31, 41};
     private static final double CALL_REACH = 9;
     /** This much hurt before the first of them has heard her stops the call. */
@@ -233,6 +233,7 @@ public class BroodMother extends Butcher {
     @Override
     protected void enter(State state) {
         if (state() == State.REST && (state == State.CHASE || state == State.SEARCH)) state = State.REVEAL;
+        if (state == State.STRIKE && state() == State.CHASE && more(70) instanceof State more) state = more; // with somebody right against her she would only ever claw
         if (state == State.REVEAL) playSound(ModSounds.BROOD_WAKE.get(), 2.8f, 0.97f + random.nextFloat() * 0.06f);
         choked = 0;
         covered.clear();
@@ -310,6 +311,17 @@ public class BroodMother extends Butcher {
         return full() ? Pursuit.HEAVY : 6.6;
     }
 
+    /** How she would get more of them, if it is this many ticks past the time for it, or null if she would not. */
+    @Nullable
+    private State more(int late) {
+        if (callIn > -late || !onGround() || getTarget() == null || Prompts.frozen(getTarget())) return null;
+        int about = Crawler.about(level(), position());
+        if (about < 7 && !asleep().isEmpty()) return State.INHALE;
+        if (full() && about < 5) return State.SLAM;
+        callIn = 40 - late; // or looks again
+        return null;
+    }
+
     /** The ones who could still hatch, nearest to whoever she is after first. */
     private List<Host> asleep() {
         List<Host> all = new ArrayList<>(level().getEntitiesOfClass(Host.class, getBoundingBox().inflate(20, 6, 20), h -> h.isAlive() && h.waiting()));
@@ -326,16 +338,10 @@ public class BroodMother extends Butcher {
             enter(State.ROAM);
             return;
         }
-        if (callIn == 0 && seen && onGround() && (gap > 1.8 || random.nextInt(40) == 0)) { // up against her there is mostly no time for it
-            callIn = 40; // or looks again
-            if (Crawler.about(level(), position()) < 7 && !asleep().isEmpty()) {
-                enter(State.INHALE);
-                return;
-            }
-            if (full() && Crawler.about(level(), position()) < 5) {
-                enter(State.SLAM);
-                return;
-            }
+        State more = seen && gap > 1.8 ? more(0) : null;
+        if (more != null) {
+            enter(more);
+            return;
         }
         go(Pursuit.cutOff(this, target, speed()), Pursuit.pace(this, target, speed()));
     }
@@ -346,11 +352,11 @@ public class BroodMother extends Butcher {
         int t = stateTicks;
         if (target != null) face(target.position(), t < CALL_FROM ? 10 : 1.5f);
         if (t == 4) playSound(ModSounds.BROOD_CALL.get(), 3.4f, 1);
-        if (t == 5) for (Player p : level().players())
-            if (prey(p) && distanceTo(p) < CALL_REACH && Prompts.free(p)) Prompts.press(p, this, Prompts.Action.SNEAK, Prompts.window(p, 22), false, "ears", ok -> {
+        for (Player p : level().players()) // as late as is fair, so that it ends when it starts to hurt
+            if (t == Math.max(2, HURTS - 1 - Prompts.window(p, 20)) && prey(p) && distanceTo(p) < CALL_REACH && Prompts.free(p)) Prompts.press(p, this, Prompts.Action.SNEAK, HURTS - 1 - t, false, "ears", ok -> {
                 if (ok) covered.add(p.getUUID());
             });
-        if (t == CALL_FROM + 14) for (Player p : level().players()) {
+        if (t == HURTS) for (Player p : level().players()) {
             if (!prey(p) || distanceTo(p) > CALL_REACH || covered.contains(p.getUUID()) || p.isCrouching()) continue;
             p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 110, 0, false, false), this);
             p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 1, false, false), this);
@@ -402,7 +408,7 @@ public class BroodMother extends Butcher {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (callIn > 0) callIn--;
+        callIn--;
         if (angry > 0) angry--;
     }
 
