@@ -143,6 +143,13 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(Echo::onMount);
         NeoForge.EVENT_BUS.addListener(Butcher::onMount);
         NeoForge.EVENT_BUS.addListener(Butcher::onHurt);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Surgeon::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onShoot);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onReload);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onUse);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onSwap);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onDig);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onTick);
         NeoForge.EVENT_BUS.addListener(Swallower::onMount);
         NeoForge.EVENT_BUS.addListener(Swallower::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Lodger::onMount);
@@ -193,6 +200,7 @@ public class Halcyon {
         event.put(ModEntities.VENT_RAT.get(), VentRat.createAttributes().build());
         event.put(ModEntities.WEAVER.get(), com.halcyon.entity.Weaver.createAttributes().build());
         event.put(ModEntities.WEAVERLING.get(), com.halcyon.entity.Weaverling.createAttributes().build());
+        event.put(ModEntities.SURGEON.get(), com.halcyon.entity.Surgeon.createAttributes().build());
         event.put(ModEntities.LODGER.get(), com.halcyon.entity.Lodger.createAttributes().build());
     }
 

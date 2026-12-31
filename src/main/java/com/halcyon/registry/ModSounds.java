@@ -39,6 +39,17 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_HURT = register("lodger.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_DEATH = register("lodger.death");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_BREATH = register("surgeon.breath");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_HUM = register("surgeon.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_STRIKE = register("surgeon.strike");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_STEP = register("surgeon.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_HURT = register("surgeon.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_DEATH = register("surgeon.death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_STRAP = register("surgeon.strap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_SAW = register("surgeon.saw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARM_KNOCK = register("arm.knock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ARM_SEW = register("arm.sew");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_UNCAP = register("cure.uncap");
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_STAB = register("cure.stab");
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE_FLOW = register("cure.flow");

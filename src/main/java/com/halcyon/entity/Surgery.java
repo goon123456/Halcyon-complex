@@ -1,6 +1,5 @@
 package com.halcyon.entity;
 
-import com.halcyon.Halcyon;
 import com.halcyon.blood.Blood;
 import com.halcyon.deco.Big;
 import com.halcyon.hunt.Clutch;
@@ -13,11 +12,9 @@ import com.halcyon.registry.ModSounds;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -46,7 +43,6 @@ public class Surgery extends Bound {
     /** Nobody is quicker than this. */
     private static final int CUT_TICKS = 30, EGG_TICKS = 8, STAPLE_TICKS = 4;
     private static final double REACH = 4.5;
-    private static final ResourceLocation THEATRE = Halcyon.id("operating_table");
     private static final EntityDataAccessor<Float> CUT = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT), VITALS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> OUT = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), CLOSED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT),
             HANDS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT);
@@ -88,7 +84,7 @@ public class Surgery extends Bound {
     // ------------------------------------------------------------------ the table
 
     private static boolean table(BlockState state) {
-        return state.is(ModBlocks.GURNEY.get()) || BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(THEATRE);
+        return state.is(ModBlocks.GURNEY.get()) || state.is(ModBlocks.OPERATING_TABLE.get());
     }
 
     private static boolean tray(Level level, BlockPos at) {
@@ -108,6 +104,7 @@ public class Surgery extends Bound {
         Vec3 middle = Vec3.atBottomCenterOf(at).add(-0.5 * head.getStepX(), top, -0.5 * head.getStepZ());
         Surgery there = level.getEntitiesOfClass(Surgery.class, new net.minecraft.world.phys.AABB(middle, middle).inflate(0.8), s -> s.occupant() != null).stream().findFirst().orElse(null);
         if (there == null && !Clutch.has(player)) return;
+        if (there == null && !level.getEntitiesOfClass(Player.class, new net.minecraft.world.phys.AABB(middle, middle).inflate(0.6), Player::isPassenger).isEmpty()) return; // the Surgeon has somebody on it
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
         if (event.getHand() != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer who)) return;

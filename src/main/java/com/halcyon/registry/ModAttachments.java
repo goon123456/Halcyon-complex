@@ -38,5 +38,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Integer>> RADIO = ATTACHMENTS.register("radio",
             () -> AttachmentType.builder(() -> 0).sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** Whether the Surgeon has their other arm. Everyone near is told. Saved with the player, and not kept when they die. See limb/Arms.java. */
+    public static final Supplier<AttachmentType<Boolean>> ARM_LOST = ATTACHMENTS.register("arm_lost",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).sync(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
+
     private ModAttachments() {}
 }

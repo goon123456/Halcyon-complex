@@ -110,8 +110,8 @@ public class Weaver extends Butcher {
 
     /** Whoever is stuck does not have to be weak first. */
     @Override
-    protected float spent(Player p) {
-        return webbed(p) ? 2 : 0.75f;
+    protected boolean spent(Player p) {
+        return webbed(p) || p.getHealth() <= p.getMaxHealth() * 0.75f;
     }
 
     @Override

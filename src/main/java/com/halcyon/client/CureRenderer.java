@@ -282,10 +282,12 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             now = back < 9 && last >= 0 ? place(last).towards(IDLE, ramp(back, 0, 9)) : IDLE;
             now = new Place(new Vector3f(now.at).add(-0.10f * swing, 0.03f * swing, -0.10f * swing), now.turn);
         }
+        boolean one = com.halcyon.limb.Arms.lost(player); // then it goes in further down, where it cannot be seen, and the cap comes off between their teeth
+        if (one && t >= 0) now = new Place(new Vector3f(now.at).add(-0.10f * ramp(t, 18, 26), -0.34f * ramp(t, 18, 26) * (1 - ramp(t, CureItem.PULL, CureItem.LENGTH)), 0), now.turn);
         Hands hands = new Hands(player, poses, event.getMultiBufferSource(), event.getPackedLight(), right);
         hands.injector(now, t, spent, !spent && t < CureItem.UNCAP);
         hands.fist(true, now, 0.235f, new Vector3f(now.at).add(0.62f, -0.42f, 0.34f));
-        if (t >= 3) free(hands, now, t, partial);
+        if (t >= 3 && !one) free(hands, now, t, partial);
         poses.popPose();
     }
 

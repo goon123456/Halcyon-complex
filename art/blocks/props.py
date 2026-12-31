@@ -351,6 +351,32 @@ def gurney(p):   # along z, head to the north
     G = np.array([[(.16+.68*a, .63+(.115-.02*np.exp(-((a-.5)/.25)**2-((b-.52)/.25)**2))*min(soft(a), soft(b)), .12+1.76*b) for a in np.linspace(0, 1, n+1)] for b in np.linspace(0, 1, m+1)]); p.grid(G, "cloth", col=(.50,.51,.46), bl=bl, fold=.006)
     p.blob((.5, .775, .30), (.27, .06, .15), "cloth", n=12, m=6, bump=lambda D: .2*(np.abs(D[..., 0])**3+np.abs(D[..., 2])**3), col=(.56,.55,.49))
     for z in (.72, 1.45): p.box(.13, .735, z, .87, .752, z+.07, "rubber", col=(.17,.085,.045))
+@prop(512, True)
+def operating_table(p):   # along z, head to the north: steel on one foot, a split black pad, and straps, undone. entity/Surgeon.java knows how high the pad is
+    k = dict(col=(.30,.32,.31), rust=.3); run = lambda P: .55-np.hypot((P[..., 0]-.80)*2.2, (P[..., 2]-.62)*1.2)*1.5-.35*(P[..., 1] < .5)
+    p.box(.16, 0, .42, .84, .07, 1.58, "paint", **k); p.box(.24, .07, .52, .76, .12, 1.48, "steel", skip="d"); p.box(.34, .12, .72, .66, .50, 1.28, "paint", skip="du", **k); p.box(.31, .46, .66, .69, .62, 1.34, "steel", skip="d", bl=run)
+    for i in range(4): p.box(.333-.004*i, .16+i*.075, .715-.004*i, .667+.004*i, .185+i*.075, 1.285+.004*i, "rubber", skip="ud")
+    p.box(.12, .62, .06, .88, .68, 1.94, "steel", bl=run)
+    for x in (.085, .915):                                                # the rail down each side, and the gutter that never drained fast enough
+        p.box(x-.012, .60, .20, x+.012, .645, 1.80, "steel")
+        for z in (.28, 1.0, 1.72): p.box(min(x, .12) if x < .5 else .88, .61, z-.02, .12 if x < .5 else max(x, .88), .635, z+.02, "steel", skip="ew")
+    n, m = 12, 14; soft = lambda t: np.clip(np.sin(np.pi*t)*9, 0, 1)**.5; bl = lambda P: 1.05-np.hypot((P[..., 0]-.66)*1.7, (P[..., 2]-.62)*1.05)*1.7
+    for z0, z1 in ((.09, .44), (.46, 1.22), (1.24, 1.91)): p.grid([[(.145+.71*a, .68+(.205-.022*np.exp(-((a-.5)/.24)**2))*min(soft(a), soft(b)), z0+(z1-z0)*b) for a in np.linspace(0, 1, n+1)] for b in np.linspace(0, 1, m+1)], "vinyl", bl=bl, fold=.004)
+    for z, c in ((.60, -.10), (1.02, .08), (1.44, -.05)):                  # each strap: up over the edge, and down the side, with its buckle
+        for s, l in ((-1, .30), (1, .42)):
+            x = .5+s*.36; path_ = [(.5+s*.17, .884, z+c*.6), (.5+s*.26, .895, z+c*.3), (x, .872, z), (x+s*.045, .80, z), (x+s*.05, .66, z), (x+s*.03, .66-l*.6, z+c*.4), (x+s*.045, .66-l, z+c*.7)]; q = np.array(path_)
+            for off in (1, -1): p.grid([[a+[0, 0, -.034*off], a+[0, 0, .034*off]] for a in q+[s*.004*off, .004*off, 0]], "rubber", col=(.19,.095,.05), gloss=.35, bl=lambda P: .15+.0*P[..., 0]-np.abs(P[..., 0]-.86)*2)
+            if s > 0:
+                e = q[-1]
+                for a, b in (((0,0,-.045),(0,0,.045)), ((0,-.07,-.045),(0,-.07,.045)), ((0,0,-.045),(0,-.07,-.045)), ((0,0,.045),(0,-.07,.045))): p.tube([e+a, e+b], .007, "steel", n=4)
+    p.lathe([(.26, .115), (.0, .09), (0, .001)], "steel", .80, .30, 12, both=True, bl=lambda P: .5*(P[..., 1] > .14)); p.lathe([(.19, .001), (.19, .110)], "pool", .80, .30, 12, at=(.80, .30), r=.6)
+    for i, a in enumerate((20, 140, 250)): t = np.radians(a); p.tube([(.80+.03*np.sin(t), .17, .30+.03*np.cos(t)), (.80+.06*np.sin(t), .30+.04*i, .30+.06*np.cos(t))], [.026, .020], "pale", n=6); p.blob((.80+.06*np.sin(t), .305+.04*i, .30+.06*np.cos(t)), (.024,.02,.024), "meat", n=6, m=4)
+@prop(256)
+def arm_jar(p):   # the arm stands in it: client/JarRenderer
+    k = dict(col=(.16,.17,.165), rust=.35); p.lathe([(.075, .20), (.075, .245), (.055, .255), (.015, .255), (0, .24)], "paint", n=16, **k); p.lathe([(1.06, .001), (1.06, .17), (1.045, .20), (1.0, .235), (.955, .245), (.955, .20)], "paint", n=16, **k); p.tube([(.5, 1.06, .5), (.5, 1.10, .5)], .035, "steel", n=8)
+    for s in (-1, 1): p.tube([(.5+.25*s, .93, .5), (.5+.285*s, .965, .5), (.5+.25*s, 1.05, .5), (.5+.10*s, 1.085, .5), (.5, 1.085, .5)], .009, "steel", n=5, cap=False)
+    p.quad((.60, .62, .266), (.40, .62, .266), (.40, .44, .266), (.60, .44, .266), "picture", im=drawn(120, 100, lambda d: (d.rectangle([0,0,120,100], fill=(206,196,164)), d.line([8,60,112,60], fill=(60,50,40), width=2), tx(d, (60,30), "ARM, L/R", 28, (40,30,26)), tx(d, (60,80), "GOOD ONE", 26, (130,20,16)))), both=True, noshadow=1)
+    p.lathe([(.95, .235), (.075, .235)], "glass", n=16, part="glass", both=False, noshadow=1); p.lathe([(.90, .001), (.90, .224), (.08, .224)], "fluid", n=16, part="fluid", col=(.72,.66,.30), a=.24, glow=1, noshadow=1)
 @prop(256, True)
 def iv_stand(p):
     p.tube([(.5, .10, .5), (.5, 1.82, .5)], .014, "steel", n=6)
@@ -715,9 +741,9 @@ def cocoon(p):   # somebody, head down, from the ceiling. One hand has come thro
 def build(n):
     f, size, cells, k = PROPS[n]; p = Prop(); f(p); count = bake(n, p, size, cells=cells, **k)
     if not os.environ.get("SHEET"): return None
-    names = [t for t in count if t not in ("off", "idle", "open", "lacquer")]; long_ = n in ("gurney", "body_bag", "prison_bunk"); tall = n in ("reactor_console", "metal_shelf", "gas_cylinders", "cell_door", "server_rack", "locker", "specimen_tank", "iv_stand", "hanging_body_bag", "cocoon")
+    names = [t for t in count if t not in ("off", "idle", "open", "lacquer")]; long_ = n in ("gurney", "operating_table", "body_bag", "prison_bunk"); tall = n in ("reactor_console", "metal_shelf", "gas_cylinders", "cell_door", "server_rack", "locker", "specimen_tank", "iv_stand", "hanging_body_bag", "cocoon")
     c, s = ((1, 1, .5), 2.9) if n == "lab_door" else ((1.5, 1.5, .5), 4.2) if n == "blast_door" else ((.5, 1, .5), 2.4) if tall else ((.5, .4, 1), 2.4) if long_ else ((.5, .5, .5), 1.5)
-    top = n in ("wooden_pallet", "broken_vent_cover", "door_terminal", "vent_cover", "surgical_tray", "alarm_light", "fluorescent_light", "gurney", "body_bag", "prison_bunk", "gut_pile"); return preview(n, names, yaw=60 if long_ else 28, pitch=48 if top else 16, center=c, span=s)
+    top = n in ("wooden_pallet", "broken_vent_cover", "door_terminal", "vent_cover", "surgical_tray", "alarm_light", "fluorescent_light", "gurney", "operating_table", "body_bag", "prison_bunk", "gut_pile"); return preview(n, names, yaw=60 if long_ else 28, pitch=48 if top else 16, center=c, span=s)
 if __name__ == "__main__":
     from multiprocessing import Pool
     want = sys.argv[1:] or list(PROPS)

@@ -7,7 +7,7 @@ public final class Config {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue REACTION_TIME, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE;
     public static final ModConfigSpec.BooleanValue LIKENESS_TALKS;
-    public static final ModConfigSpec.BooleanValue VENT_RATS, LODGERS;
+    public static final ModConfigSpec.BooleanValue VENT_RATS, LODGERS, SURGEON;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -19,6 +19,7 @@ public final class Config {
         LIKENESS_TALKS = b.comment("Whether a Likeness repeats, to whoever it is following, things that the player it looks like has said in the chat.").define("likenessTalks", true);
         VENT_RATS = b.comment("Whether rats turn up by themselves in vent ducts of eight blocks or more.").define("ventRats", true);
         LODGERS = b.comment("Whether Lodgers move into the lockers of the facility by themselves.").define("lodgers", true);
+        SURGEON = b.comment("Whether the Surgeon lives in its operating theatre. It takes an arm, which has to be found and sewn on again.").define("surgeon", true);
         SPEC = b.build();
     }
 

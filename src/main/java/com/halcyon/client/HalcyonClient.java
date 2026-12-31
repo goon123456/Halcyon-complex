@@ -78,6 +78,7 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.CRAWLER.get(), CrawlerRenderer::new));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.BROOD_HOST.get(), HostRenderer::new));
         modBus.addListener(Lump::onLayers);
+        ArmRenderer.register(modBus);
         DecoRenderers.register(modBus);
         modBus.addListener((RegisterParticleProvidersEvent e) -> {
             e.registerSpriteSet(ModParticles.MOTE.get(), sprites -> new DustParticle.Provider(sprites, false));
@@ -148,6 +149,12 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(SurgeryView::onPlayer);
         NeoForge.EVENT_BUS.addListener(SurgeryView::onName);
         NeoForge.EVENT_BUS.addListener(SurgeryView::onGui);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onTick);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onCamera);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, SurgeonView::onHand);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onPlayer);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onName);
+        NeoForge.EVENT_BUS.addListener(SurgeonView::onGui);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onTick);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onHand);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onCamera);
