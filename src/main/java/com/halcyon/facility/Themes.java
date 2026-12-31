@@ -64,7 +64,7 @@ final class Themes {
             .hidden("store", Looks.PLANT, Quarters::store, r).safe(r)),
         // 9
         new Theme("Surgery", "surgery", Looks.SURGERY, 3, "generators", 5, NONE, "", 0, null, false, "surgical_pass", "black_keycard", 1, who(Theme.NOCTURNAL, Theme.OUTGROWTH, Theme.GLUTTON), (p, r) -> p
-            .open(2, "theatre", Looks.LAB, Research::theatre, r).open(2, "medbay", Looks.LAB, Research::medbay, r).open(2, "scrub_room", Looks.WET, Depths::scrubRoom, r)
+            .open("theatre", Looks.LAB, guest("surgeon_theatre", Research::theatre), r).open("theatre", Looks.LAB, Research::theatre, r).open(2, "medbay", Looks.LAB, Research::medbay, r).open(2, "scrub_room", Looks.WET, Depths::scrubRoom, r)
             .open("morgue", Looks.LAB, Cells::morgue, r).open("showers", Looks.WET, Cells::showers, r).open("ward", Looks.LAB, Depths::ward, r)
             .open("generators", Looks.PLANT, Quarters::generators, r).open("store", Looks.PLANT, Quarters::store, r))
             .hide("surgical_pass", 1, "scrub_room"),

@@ -21,6 +21,29 @@ import net.minecraft.world.entity.Mob;
 public final class Guests {
     private Guests() {}
 
+    static { // what has been joined on from elsewhere says so itself, if it is there
+        try {
+            Class.forName("com.halcyon.facility.Joined");
+        } catch (ClassNotFoundException e) {
+            // nothing has
+        }
+    }
+
+    /** Now and then, for everybody who is down there: whoever is kept at a mark near them is seen to. */
+    static void tick(net.minecraft.server.MinecraftServer server) {
+        if (server.getTickCount() % 100 != 7 || KEEPERS.isEmpty()) return;
+        for (net.minecraft.server.level.ServerPlayer player : server.getPlayerList().getPlayers()) {
+            Annex.Place place = Annex.place(player.level(), player.blockPosition());
+            if (place == null) continue;
+            for (Floor.Piece p : place.plan().floors.get(place.floor()).pieces()) for (Canvas.Mark mark : p.canvas().marks) {
+                Keeper keeper = KEEPERS.get(mark.kind());
+                if (keeper == null) continue;
+                BlockPos at = place.real(p.at(mark.at()));
+                if (at.closerThan(player.blockPosition(), 64) && place.level().isLoaded(at)) keeper.keep(place.level(), at, p.turn().rotate(Direction.NORTH), place.depth());
+            }
+        }
+    }
+
     /** Keeps someone at a place: called whenever the chunk with the mark is made or loaded, and may be called as often as it likes. */
     public interface Keeper { void keep(ServerLevel level, BlockPos at, Direction facing, float depth); }
 

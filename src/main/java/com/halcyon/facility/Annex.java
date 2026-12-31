@@ -260,6 +260,7 @@ public final class Annex extends SavedData {
             else if (any instanceof Place place && place.powered()) place.lamps(fresh.chunk).forEach(at -> Lamp.revive(fresh.level, at));
         }
         Residents.tick(event.getServer());
+        Guests.tick(event.getServer());
         Ruin.tick();
     }
 
