@@ -318,15 +318,22 @@ public final class Donors implements BlockEntityRenderer<DonorEntity> {
 
     /** Their own arm in the trough, palm up, its hand gone into the hole. */
     private static void arm(LocalPlayer player, PoseStack pose, MultiBufferSource buffers, int light, float in, float twitch) {
-        PlayerSkin skin = player.getSkin();
-        PlayerModel<?> model = ((PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap().get(skin.model())).getModel();
-        boolean right = com.halcyon.limb.Arms.lost(player);
-        ModelPart arm = right ? model.rightArm : model.leftArm, sleeve = right ? model.rightSleeve : model.leftSleeve;
         pose.pushPose();
         pose.translate(.5 - (1 - in) * .15, .5 + ARM_V + twitch - (1 - in) * .22, .99 - (1 - in) * .62);
         pose.mulPose(Axis.XP.rotationDegrees(90 - 4)); // the model's arm hangs down, this one lies
         pose.mulPose(Axis.YP.rotationDegrees(180));
         pose.scale(.84f, 1.16f, .84f);
+        limb(player, pose, buffers, light);
+        pose.popPose();
+    }
+
+    /** The left arm of whoever plays, or the other one if that is gone, with its hand up at 10 sixteenths. */
+    static void limb(LocalPlayer player, PoseStack pose, MultiBufferSource buffers, int light) {
+        PlayerSkin skin = player.getSkin();
+        PlayerModel<?> model = ((PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap().get(skin.model())).getModel();
+        boolean right = com.halcyon.limb.Arms.lost(player);
+        ModelPart arm = right ? model.rightArm : model.leftArm, sleeve = right ? model.rightSleeve : model.leftSleeve;
+        pose.pushPose();
         pose.translate((right ? 1 : -1) * (skin.model() == PlayerSkin.Model.SLIM ? .5f : 1) / 16f, -10 / 16f, 0);
         VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(skin.texture()));
         for (ModelPart part : new ModelPart[] {arm, sleeve}) {

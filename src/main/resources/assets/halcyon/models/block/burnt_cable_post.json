@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/burnt_cable_post.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/burnt_cable_post",
+    "particle": "halcyon:block/burnt_cable_post"
+  },
+  "render_type": "minecraft:cutout"
+}

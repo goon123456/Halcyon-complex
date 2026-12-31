@@ -116,6 +116,34 @@
     {
       "id": "halcyon:air_station",
       "required": false
+    },
+    {
+      "id": "halcyon:cable_reel",
+      "required": false
+    },
+    {
+      "id": "halcyon:cable_socket",
+      "required": false
+    },
+    {
+      "id": "halcyon:fitting_console",
+      "required": false
+    },
+    {
+      "id": "halcyon:fitting_crank",
+      "required": false
+    },
+    {
+      "id": "halcyon:fitting_button",
+      "required": false
+    },
+    {
+      "id": "halcyon:choir_organ",
+      "required": false
+    },
+    {
+      "id": "halcyon:choir_head",
+      "required": false
     }
   ]
 }

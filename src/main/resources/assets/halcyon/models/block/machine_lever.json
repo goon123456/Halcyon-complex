@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_lever.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_lever",
+    "particle": "halcyon:block/machine_lever"
+  },
+  "render_type": "minecraft:cutout"
+}

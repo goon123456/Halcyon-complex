@@ -99,6 +99,9 @@ for n, name in (("valve_wheel", "Drain Valve"), ("lever_switch", "Lever Switch")
     v = {}
     for s, b in (("off", "false"), ("on", "true")): gather(f"{n}_{s}", {"main": raw(n, "", kind="cutout"), "handle": raw(n, s, kind="cutout")}); v.update(facing(n, f"{n}_{s}", f",on={b}"))
     state(n, {"variants": v}); shown(n, ["", "off"], 1, (.5, .5, .75)); NAMES[n] = name
+# the puzzles as big as a room: art/blocks/puzzles.py, and client/Puzzles.java for what moves
+for n, name, size, mid in (("cable_reel", "Cable Reel", 1, (.5, .5, .5)), ("cable_post", "Cable Post", 1.2, (.5, .6, .5)), ("burnt_cable_post", "Burnt Cable Post", 1.2, (.5, .55, .5)), ("cable_socket", "Cable Socket", .9, (.5, .5, .85)), ("fitting_console", "Fitting Console", 1, (.5, .45, .5)), ("fitting_crank", "Fitting Crank", 1, (.5, .5, .5)),
+                           ("fitting_button", "Fitting Button", 1, (.5, .45, .5)), ("fitting_belt", "Fitting Belt", 1, (.5, .35, .5)), ("choir_organ", "Choir Organ", 1.3, (.5, .65, .5)), ("choir_head", "Choir Collar", 1, (.5, .5, .7))): single(n, name, size, mid)
 # the machines of the repair minigames are drawn piece by piece (client/Machines.java), the pieces come from art/blocks/machines.py
 model("repair_panel", {"textures": {"particle": H("annex_plating")}}); state("repair_panel", {"variants": {"": rot(H("repair_panel"))}}); shown("repair_panel", ["", "off"], 1, (.5, .5, .75)); NAMES["repair_panel"] = "Repair Panel"
 # the one that runs on blood, its cards and bags: client/Donors.java and art/blocks/donor.py
@@ -240,6 +243,8 @@ shaped("fuse_box", 1, ["PPP", "RLR", "PPP"], P=PLATE, R="redstone", L="lever"); 
 put(D, "recipe/flashlight", {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["G", "L", "P"], "key": {"G": IT("glass_pane"), "L": IT("redstone_lamp"), "P": IT(h("steel_pipe"))}, "result": {"id": "halcyon:flashlight", "count": 1}})
 put(D, "recipe/radio", {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["R  ", "IAI", "INI"], "key": {"R": IT("lightning_rod"), "I": IT("iron_ingot"), "A": IT("amethyst_shard"), "N": IT("note_block")}, "result": {"id": "halcyon:radio", "count": 1}})
 put(D, "recipe/flare", {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["R", "G", "P"], "key": {"R": IT("redstone"), "G": IT("gunpowder"), "P": IT("paper")}, "result": {"id": "halcyon:flare", "count": 3}})
+shaped("cable_reel", 1, ["PIP", "KRK", "PIP"], P=PLATE, I=IRON, K="black_wool", R="redstone"); shaped("cable_post", 2, ["Q", "P", "P"], Q="quartz_block", P=h("steel_pipe")); loose("burnt_cable_post", 1, h("cable_post"), "charcoal"); shaped("cable_socket", 1, ["PKP", "KRK", "PKP"], P=PLATE, K="copper_ingot", R="redstone_block"); shaped("fitting_console", 1, ["RLR", "PTP", "PPP"], P=PLATE, L="lever", R="redstone", T=h("control_console"))
+shaped("fitting_crank", 1, ["NNN", "PRP", "PPP"], P=PLATE, N=NUG, R="redstone"); shaped("fitting_button", 1, ["B", "R", "P"], P=PLATE, B="stone_button", R="redstone"); shaped("fitting_belt", 3, ["KKK", "PRP"], P=PLATE, K="black_wool", R="redstone"); shaped("choir_organ", 1, ["SSS", "WNW", "WWW"], S=h("steel_pipe"), W="dark_oak_planks", N="note_block"); shaped("choir_head", 1, ["PCP", "NNN"], P=PLATE, C="chain", N=NUG)
 missing = [n for n in NAMES if not any(json.load(open(f))["result"]["id"] == "halcyon:"+n for f in glob.glob(os.path.join(D, "recipe/*.json")))]; assert not missing, missing
 
 # ---- names, and what the sounds are called

@@ -23,10 +23,11 @@ final class Themes {
             .safe(r).hidden("nursery", Looks.PADDED, Quarters::nursery, r).hidden("hideout", Looks.PLANT, Quarters::hideout, r))
             .hide("flashlight", 1, "arrival").hide("id_tag", 1, "dorms"),
         // 2
-        new Theme("Mess", "mess", Looks.MESS_HALL, 2, "generators", 4, COUNT, "heater", 2, null, true, "power+task", "black_keycard", 0, who(Theme.INKHOUND, Theme.GUISE, Theme.MOTH), (p, r) -> p
-            .open(2, "cafeteria", Looks.LIVING, p.task(Quarters::cafeteria), r).open(2, "kitchen", Looks.WET, p.task(Quarters::kitchen), r).open("freezer", Looks.COLD, Quarters::freezer, r)
-            .open(2, "coldstore", Looks.COLD, p.task(Depths::coldstore), r).open("generators", Looks.PLANT, Quarters::generators, r).open("washroom", Looks.WET, Quarters::washroom, r)
-            .open("pantry", Looks.COLD, skin(Quarters::store, Looks.PLANT, Looks.COLD), r).hidden("store", Looks.PLANT, Quarters::store, r).open("pumps", Looks.PLANT, p.task(Quarters::pumps), r)),
+        new Theme("Mess", "mess", Looks.MESS_HALL, 2, "generators", 4, COUNT, "cable", 1, null, true, "power+task", "black_keycard", 0, who(Theme.INKHOUND, Theme.GUISE, Theme.MOTH), (p, r) -> p
+            .open("cable_room", Looks.PLANT, PuzzleRooms::cable, r)
+            .open(2, "cafeteria", Looks.LIVING, Quarters::cafeteria, r).open(2, "kitchen", Looks.WET, Quarters::kitchen, r).open("freezer", Looks.COLD, Quarters::freezer, r)
+            .open(2, "coldstore", Looks.COLD, Depths::coldstore, r).open("generators", Looks.PLANT, Quarters::generators, r).open("washroom", Looks.WET, Quarters::washroom, r)
+            .open("pantry", Looks.COLD, skin(Quarters::store, Looks.PLANT, Looks.COLD), r).hidden("store", Looks.PLANT, Quarters::store, r).open("pumps", Looks.PLANT, Quarters::pumps, r)),
         // 3
         new Theme("Gardens", "gardens", Looks.GARDEN_HALL, 3, "switchroom", 5, COUNT, "valve", 3, null, false, "power+task", "black_keycard", 0, who(Theme.ROSEMAW, Theme.VIPER, Theme.MOTH, Theme.ANACONDA), (p, r) -> p
             .open("greenhouse", Looks.GARDEN, p.task(Gardens::greenhouse), r).open("orchard", Looks.GARDEN, p.task(Gardens::orchard), r).open(2, "racks", Looks.GARDEN, p.task(Gardens::racks), r)
@@ -62,7 +63,8 @@ final class Themes {
             .open(2, "servers", Looks.COLD, Research::servers, r).open("listening", Looks.PADDED, Research::listening, r).open("washroom", Looks.WET, Quarters::washroom, r)
             .hidden("store", Looks.PLANT, Quarters::store, r).safe(r)),
         // 9
-        new Theme("Surgery", "surgery", Looks.SURGERY, 3, "generators", 5, NONE, "", 0, null, false, "surgical_pass", "black_keycard", 1, who(Theme.NOCTURNAL, Theme.OUTGROWTH, Theme.GLUTTON), (p, r) -> p
+        new Theme("Surgery", "surgery", Looks.SURGERY, 3, "generators", 5, COUNT, "fitting", 1, null, true, "surgical_pass+task", "black_keycard", 1, who(Theme.NOCTURNAL, Theme.OUTGROWTH, Theme.GLUTTON), (p, r) -> p
+            .open("fitting_room", Looks.LAB, PuzzleRooms::fitting, r)
             .open("theatre", Looks.LAB, guest("surgeon_theatre", Research::theatre), r).open("theatre", Looks.LAB, Research::theatre, r).open(2, "medbay", Looks.LAB, Research::medbay, r).open(2, "scrub_room", Looks.WET, Depths::scrubRoom, r)
             .open("morgue", Looks.LAB, Cells::morgue, r).open("showers", Looks.WET, Cells::showers, r).open("ward", Looks.LAB, Depths::ward, r)
             .open("generators", Looks.PLANT, Quarters::generators, r).open("store", Looks.PLANT, Quarters::store, r))
@@ -78,7 +80,8 @@ final class Themes {
             .open("washroom", Looks.WET, Jobs.card(Quarters::washroom), r).open("guardroom", Looks.HALL, Jobs.card(Cells::guardroom), r).open("store", Looks.PLANT, Jobs.card(Quarters::store), r)
             .open("dorms", Looks.CELL, Jobs.card(skin(Quarters::dorms, Looks.LIVING, Looks.CELL)), r).safe(r).hidden("burrow", Looks.CELL, Cells::burrow, r)),
         // 12
-        new Theme("Cell block", "cells", Looks.CELL_HALL, 3, "guardroom", 5, NONE, "", 0, null, false, "warden_keys", "black_keycard", 2, who(Theme.NOCTURNAL, Theme.INKHOUND, Theme.REEF), (p, r) -> p
+        new Theme("Cell block", "cells", Looks.CELL_HALL, 3, "guardroom", 5, COUNT, "choir", 1, null, true, "warden_keys+task", "black_keycard", 2, who(Theme.NOCTURNAL, Theme.INKHOUND, Theme.REEF), (p, r) -> p
+            .open("choir_room", Looks.CELL, PuzzleRooms::choir, r)
             .open(3, "cellblock", Looks.CELL, Cells::cellblock, r).open("exercise", Looks.CELL, Cells::exercise, r).open("chapel", Looks.CELL, Cells::chapel, r)
             .open(2, "visiting", Looks.CELL, Depths::visiting, r).open("showers", Looks.WET, Cells::showers, r).open("guardroom", Looks.HALL, Cells::guardroom, r)
             .open("store", Looks.PLANT, Quarters::store, r).hidden("burrow", Looks.CELL, Cells::burrow, r))

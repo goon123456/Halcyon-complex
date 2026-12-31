@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "halcyon:models/block/machine_slat.obj",
+  "ambientocclusion": false,
+  "textures": {
+    "skin": "halcyon:block/machine_slat",
+    "particle": "halcyon:block/machine_slat"
+  },
+  "render_type": "minecraft:cutout"
+}

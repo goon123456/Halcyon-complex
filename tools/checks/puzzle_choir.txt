@@ -1,0 +1,44 @@
+# The choir of floor 12: three wrong notes and the grate, then all four rounds.
+wait 40
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode survival @s
+effect give @s minecraft:night_vision 900 0 true
+halcyon annex go choir_room 0
+wait 100
+halcyon annex power
+wait 100
+halcyon puzzle at 0 0 5 0 2 -6
+wait 20
+shot ph_idle
+halcyon puzzle at .6 0 -3.4 0 1.6 -6
+wait 10
+shot ph_close
+halcyon puzzle at 0 0 2.5 0 2 -6
+halcyon puzzle auto wrong
+halcyon puzzle at .2 0 -4.2 0 1.5 -6
+until SINGS2 200
+shot ph_sings
+until SCREAMS 200
+shot ph_howl
+halcyon puzzle at 0 0 2.5 0 2 -6
+wait 90
+shot ph_scream
+wait 70
+shot ph_low
+until GRATE 600
+halcyon puzzle auto off
+shot ph_fallen
+wait 140
+effect give @s minecraft:instant_health 1 5 true
+halcyon puzzle auto right
+wait 60
+shot ph_right
+wait 460
+halcyon puzzle at 0 0 -1.5 0 1.6 -6
+until AMEN 300
+wait 20
+shot ph_amen
+wait 100
+shot ph_done
+quit
