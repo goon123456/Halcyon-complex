@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NNN",
+    "PRP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "halcyon:annex_plating"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "halcyon:fitting_crank",
+    "count": 1
+  }
+}

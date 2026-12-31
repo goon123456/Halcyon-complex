@@ -505,6 +505,7 @@ final class DevShots {
             if (com.halcyon.entity.Hideout.of(mc.player) != null && com.halcyon.entity.Hideout.of(mc.player).state().name().equals(until)
                     || mc.level.getEntitiesOfClass(Seeper.class, mc.player.getBoundingBox().inflate(60)).stream().anyMatch(s -> s.state().name().equals(until))
                     || Machines.nearest() instanceof com.halcyon.repair.RepairEntity r3 && (until.equals("REPAIRED") && r3.finished() || until.equals("BLOWN") && Machines.wrong(r3))
+                    || Puzzles.sees(until)
                     || until.startsWith("ENDING") && LastMoments.clock() >= Integer.parseInt("0" + until.substring(6))
                     || until.equals("ROOT") && !mc.level.getEntitiesOfClass(com.halcyon.entity.Root.class, mc.player.getBoundingBox().inflate(40)).isEmpty()
                     || PromptHud.current() != null && PromptHud.current().look().caption().equals(until)
@@ -643,6 +644,13 @@ final class DevShots {
                         line--;
                         return;
                     }
+                }
+                case "scene" -> { // scene N: until the scene of a boss is N ticks old, or for 30 seconds if there is none
+                    if (ShowingView.age() < Integer.parseInt(w[1]) && ++parted < 600) {
+                        line--;
+                        return;
+                    }
+                    parted = 0;
                 }
                 case "mash" -> {
                     mashTicks = Integer.parseInt(w[1]);

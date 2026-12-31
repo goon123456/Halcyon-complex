@@ -18,10 +18,12 @@ public abstract class HumanoidModelMixin {
         com.halcyon.client.HideView.pose((HumanoidModel<?>) (Object) this, who);
         com.halcyon.client.Holding.pose((HumanoidModel<?>) (Object) this, who);
         com.halcyon.client.PartingView.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
+        com.halcyon.client.ShowingView.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
         com.halcyon.client.TurningView.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
         com.halcyon.client.ArmRenderer.pose((HumanoidModel<?>) (Object) this, who);
         com.halcyon.client.BoneDoorRenderer.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
         com.halcyon.client.Donors.pose((HumanoidModel<?>) (Object) this, who);
+        com.halcyon.client.Puzzles.pose((HumanoidModel<?>) (Object) this, who);
         com.halcyon.client.TrialView.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
         CureRenderer.pose((HumanoidModel<?>) (Object) this, who, age - who.tickCount);
     }

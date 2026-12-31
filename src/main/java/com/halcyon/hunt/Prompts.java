@@ -101,7 +101,7 @@ public final class Prompts {
 
     /** Whether someone can be asked something without taking another prompt away from them. */
     public static boolean free(LivingEntity who) {
-        return who instanceof ServerPlayer player && !OPEN.containsKey(player);
+        return who instanceof ServerPlayer player && !OPEN.containsKey(player) && !com.halcyon.entity.Showing.has(player);
     }
 
     /** Whether someone is being kept still by a prompt. Leave them alone until they are not. */

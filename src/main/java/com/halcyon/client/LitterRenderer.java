@@ -54,6 +54,20 @@ public class LitterRenderer extends EntityRenderer<Litter> {
         return new Vector3f(MOUTH[head]).rotate(pose.globalRotation[b]).add(pose.globalPosition[b]);
     }
 
+    /** The same, with the face of it turned that far up or down and to the side, whatever its neck does. */
+    static void hold(HoundPose pose, int head, Vector3f to, float pitch, float yaw, float roll, float k) {
+        if (k <= 0) return;
+        int b = body.bone.get("head" + head);
+        Quaternionf made = new Quaternionf().rotationY(YAW[head] * Mth.DEG_TO_RAD).rotateX(PITCH[head] * Mth.DEG_TO_RAD);
+        Quaternionf want = new Quaternionf().rotationYXZ(yaw * Mth.DEG_TO_RAD, pitch * Mth.DEG_TO_RAD, roll * Mth.DEG_TO_RAD).mul(made.conjugate());
+        Quaternionf goal = new Quaternionf(pose.globalRotation[b]).slerp(want, k);
+        for (int round = 0; round < 3; round++) {
+            pose.rotation[b].set(new Quaternionf(pose.globalRotation[body.parent[b]]).conjugate().mul(goal).normalize());
+            pose.solve();
+            if (round < 2) reach(pose, head, to, k);
+        }
+    }
+
     /** Bends a neck until the teeth of that head are there, or as near as it gets. */
     static void reach(HoundPose pose, int head, Vector3f to, float k) {
         if (k <= 0) return;
@@ -77,8 +91,10 @@ public class LitterRenderer extends EntityRenderer<Litter> {
         e.clientAnimation = m;
         boolean dead = e.deathTime > 0;
         Vec3 here = e.getPosition(partial);
-        m.move(time, here, dead ? 100 : scene != null ? 101 : state.ordinal(), state == State.WAKE ? 2 : 5, x -> {
-            if (dead) x.play("death", e.deathTime - 1 + partial);
+        float falls = ShowingView.falls(e, partial);
+        m.move(time, here, dead ? falls < 0 ? 103 : 100 : scene != null ? 101 : state.ordinal(), state == State.WAKE ? 2 : 5, x -> {
+            if (dead && falls < 0) x.play("idle", time);
+            else if (dead) x.play("death", falls);
             else if (scene != null) x.play("pull", time);
             else switch (state) {
                 case ASLEEP -> x.play("death", 72);
@@ -105,7 +121,9 @@ public class LitterRenderer extends EntityRenderer<Litter> {
             m.pose.turn("man_chest", 30 * k, 0, 12 * k);
             m.pose.turn("man_head", 38 * k, 0, 24 * k);
         } else if (state == State.CALL) m.pose.turn("man_head", -8, 0, 0);
+        LitterScene.before(e, m.pose, partial);
         m.pose.solve();
+        LitterScene.after(e, m.pose, partial);
         if (scene != null) for (int i = 0; i < 4; i++) { // every one of them has something in its teeth
             Vector3f to = scene.held(i, partial);
             if (to != null) reach(m.pose, i, new Vector3f(-to.x, to.y, 2.35f - to.z), 1);
@@ -124,7 +142,7 @@ public class LitterRenderer extends EntityRenderer<Litter> {
             stack.scale(1.12f, 1.12f, 1.12f);
             stack.translate(0, -0.52f, 0.05f);
             String clip = "cling" + i % 2;
-            boolean still = dead && e.deathTime > 30 || state == State.ASLEEP;
+            boolean still = dead && falls > 30 || state == State.ASLEEP;
             lying.clip(clip, ((still ? i * 9 : time * (e.manned() ? 1 : 1.9f)) / 20 / dog.clips.get(clip).seconds() + i * 0.29f) % 1, 1);
             lying.solve();
             draw(away || Mover.beyond(here, 10) ? dogFar : dog, lying, dogs, stack, buffers, light);
