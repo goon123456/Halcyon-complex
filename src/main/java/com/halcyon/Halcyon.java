@@ -166,6 +166,9 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onMount);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onLogout);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Indoors::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Indoors::onJoin);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Indoors::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Airdrops::onTick);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Airdrops::onStop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Skins::onTick);
@@ -314,6 +317,8 @@ public class Halcyon {
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.LiftRide.on(p)));
         registrar.playToClient(com.halcyon.network.BoardingPayload.TYPE, com.halcyon.network.BoardingPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.BoardingView.on(p)));
+        registrar.playToClient(com.halcyon.network.RushPayload.TYPE, com.halcyon.network.RushPayload.CODEC,
+                (p, c) -> c.enqueueWork(() -> com.halcyon.client.RushView.on(p)));
         registrar.playToClient(com.halcyon.network.PartingPayload.TYPE, com.halcyon.network.PartingPayload.CODEC,
                 (p, c) -> c.enqueueWork(() -> com.halcyon.client.PartingView.on(p)));
         registrar.playToClient(com.halcyon.network.ShowingPayload.TYPE, com.halcyon.network.ShowingPayload.CODEC,

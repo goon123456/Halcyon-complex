@@ -1,4 +1,4 @@
-# An airdrop on open ground by day: the plane, the fall, the crate, prying it open, taking things out. Then one that something got into.
+# An airdrop on open ground by day: the plane, the fall, the crate, prying it open, taking things out.
 wait 25
 gamemode creative @s
 gamerule doMobSpawning false

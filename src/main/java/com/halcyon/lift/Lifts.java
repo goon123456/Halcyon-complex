@@ -122,6 +122,9 @@ public final class Lifts extends SavedData {
         final Set<UUID> waiting = new HashSet<>();
         /** What goes on at its doors as they shut. Null for nothing. */
         @Nullable Parting parting;
+        /** And in it, on the last way up. */
+        @Nullable Turning turning;
+        boolean turned;
         /** How much longer its doors stand open with nobody in there, in ticks. They are shut while it waits. */
         int open;
         /** Those who step in, and whoever called it and gets in once it is there. */
@@ -254,6 +257,8 @@ public final class Lifts extends SavedData {
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
         FOUND.clear();
         Underground.forget();
+        Rush.forget();
+        Turning.forget();
     }
 
     /** Whether the lift would run, if only what is left of the Annex had come to rest. */
@@ -410,7 +415,8 @@ public final class Lifts extends SavedData {
         if (Stray.is(shaft.to)) strayNext = false;
         shaft.hit = !anyone || Stray.is(shaft.to) || shaft.melt.running() ? 0 : hitNext ? 2 : level.random.nextInt(3) == 0 ? 1 + level.random.nextInt(2) : 0;
         if (hitNext && anyone) hitNext = false;
-        shaft.ready = shaft.dark = false;
+        shaft.ready = shaft.dark = shaft.turned = false;
+        shaft.turning = null;
         shaft.aboard = 0;
         Lift car = shaft.end(server, shaft.at);
         shaft.chase = anyone && shaft.at >= DOWN && Maze.raging(car.level(), car.middle()) && !Maze.hunters(car.level(), car.middle()).isEmpty();
@@ -489,6 +495,7 @@ public final class Lifts extends SavedData {
             Found f = FOUND.poll();
             if (f != null && !lifts.settle(server, f)) FOUND.add(f);
         }
+        Turning.tickLoose();
         for (Shaft shaft : lifts.shafts) {
             shaft.melt.tick(server, lifts);
             shaft.purge.tick(server, lifts);
@@ -581,6 +588,20 @@ public final class Lifts extends SavedData {
             }
             case RIDING -> {
                 hit(shaft, from, 1);
+                if (shaft.turning != null) {
+                    if (shaft.turning.tick()) {
+                        shaft.time--;
+                        return;
+                    }
+                    shaft.turning = null;
+                    seat(from);
+                } else if (shaft.melt.running() && shaft.to == TOP && shaft.parting == null) {
+                    guest(from, t);
+                    if (t >= TURNS_AT && !shaft.turned) {
+                        shaft.turned = true;
+                        shaft.turning = Turning.begin(from);
+                    }
+                }
                 if (shaft.chase) slam(shaft, from, SLAMS_FOR + t);
                 if (t >= (shaft.hit == 1 ? HIT_AT + HIT_LASTS : LEG) && shaft.ready || t > GIVE_UP * 2) {
                     if (!shaft.ready) { // the far end will not load
@@ -592,6 +613,7 @@ public final class Lifts extends SavedData {
                 }
             }
             case DARK -> {
+                if (t == 1) Turning.hold(from, true);
                 if (t == 3) from.lamps(false, false);
                 if (t < FADE) return;
                 Halcyon.LOGGER.info("Lift {} goes from stop {} to stop {} with {} aboard", shaft.id, shaft.at, shaft.to, players(from).size());
@@ -610,6 +632,7 @@ public final class Lifts extends SavedData {
                 shaft.waiting.removeIf(id -> server.getPlayerList().getPlayer(id) == null);
                 if (t < 8 || !shaft.waiting.isEmpty() && t < GIVE_UP) return;
                 tell(players(from), LiftPayload.Step.LIGHT);
+                Turning.hold(from, false);
                 shaft.go(Phase.ARRIVING);
             }
             case ARRIVING -> {
@@ -635,6 +658,16 @@ public final class Lifts extends SavedData {
             default -> {}
         }
         if (t % 3 == 0) show(server, shaft);
+    }
+
+    /** The last way up: when those who have it stand up, and before that, when the lamps come back and there is somebody they had not counted, and for how long. */
+    private static final int TURNS_AT = 84, GUEST = 30, GUEST_GONE = 62;
+
+    private static void guest(Lift car, int t) {
+        if (t < 20 || t > GUEST_GONE + 8) return;
+        car.lamps(t > 21 && t < 26 || t >= GUEST && t < GUEST_GONE || t == GUEST_GONE + 3 || t > GUEST_GONE + 5, true);
+        if (t == GUEST) tell(players(car), LiftPayload.Step.GUEST);
+        if (t == 20 || t == GUEST_GONE) car.level().playSound(null, car.at(0, 3, 0), ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 1.4f, 0.6f);
     }
 
     private static void off(Shaft shaft, Lift from) {
@@ -912,7 +945,7 @@ public final class Lifts extends SavedData {
     /** The doors stop creatures, see {@link com.halcyon.deco.SlidingDoor}. This is for those that got in some other way. */
     private static void putOut(Lift car) {
         for (LivingEntity one : car.level().getEntitiesOfClass(LivingEntity.class, car.inside().deflate(0.2), Lifts::creature)) {
-            if (!car.inside().contains(one.position())) continue;
+            if (!car.inside().contains(one.position()) || one instanceof com.halcyon.entity.Outgrowth && !Lift.below(car.level())) continue;
             Vec3 out = Vec3.atBottomCenterOf(car.at(0, 0, 6));
             one.teleportTo(out.x, out.y, out.z);
         }

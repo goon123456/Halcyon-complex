@@ -19,6 +19,8 @@ public abstract class CameraMixin {
 
     @Shadow protected abstract void setPosition(Vec3 pos);
 
+    @Shadow private boolean detached;
+
     @Inject(method = "setup", at = @At("TAIL"))
     private void halcyon$torn(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partial, CallbackInfo ci) {
         Vec3 vent = detached ? null : com.halcyon.client.Vents.view(entity, ((Camera) (Object) this).getPosition(), partial);
@@ -62,6 +64,11 @@ public abstract class CameraMixin {
         com.halcyon.client.ShowingView.camera(entity, partial, (Camera) (Object) this, (at, yaw, pitch, roll) -> {
             setRotation(yaw, pitch, roll);
             setPosition(at);
+        });
+        com.halcyon.client.RushView.camera(entity, partial, (Camera) (Object) this, (at, yaw, pitch, roll) -> {
+            setRotation(yaw, pitch, roll);
+            setPosition(at);
+            this.detached = com.halcyon.client.RushView.outside(); // so that they are drawn themselves
         });
         LastMoments.camera(entity, partial, (Camera) (Object) this, (at, yaw, pitch, roll) -> {
             setRotation(yaw, pitch, roll);

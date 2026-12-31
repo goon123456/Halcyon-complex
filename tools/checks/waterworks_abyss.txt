@@ -43,7 +43,7 @@ key sprint off
 where lobby
 log
 shot a_07_lobby
-effect give @s minecraft:night_vision 600 0 true
+wait 1
 wait 10
 shot a_08_lobby_seen
 halcyon annex power
