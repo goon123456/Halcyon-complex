@@ -79,6 +79,9 @@ public final class Lifts extends SavedData {
     private static final int LEG = 100, FADE = 18, LAST_LEG = 90, HIT_AT = 34, HIT_LASTS = 86, GIVE_UP = 700;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("halcyon_lift", Comparator.comparingLong(ChunkPos::toLong));
 
+    /** How long the doors stand open after somebody has opened them, and after the last one has stepped out. */
+    private static final int OPEN = 200, LINGERS = 70;
+
     static final int TOP = -1, DOWN = 100, NONE = -99;
 
     enum Phase { IDLE, CLOSING, SHUT, RIDING, DARK, WAITING, ARRIVING, OPENING }
@@ -119,6 +122,11 @@ public final class Lifts extends SavedData {
         final Set<UUID> waiting = new HashSet<>();
         /** What goes on at its doors as they shut. Null for nothing. */
         @Nullable Parting parting;
+        /** How much longer its doors stand open with nobody in there, in ticks. They are shut while it waits. */
+        int open;
+        /** Those who step in, and whoever called it and gets in once it is there. */
+        final List<Boarding> boarding = new ArrayList<>();
+        @Nullable UUID caller;
 
         Shaft(int id, ResourceKey<Level> world, BlockPos top, Direction facing) {
             this.id = id; this.world = world; this.top = top; this.facing = facing;
@@ -331,15 +339,16 @@ public final class Lifts extends SavedData {
         boolean inside = here.panel(true).equals(panel.getBlockPos());
         if (!inside) {
             if (shaft.at == stop) {
-                if (here.door() != null) here.door().hold(true);
+                board(server, shaft, here, player instanceof ServerPlayer p ? p : null, true);
                 return true;
             }
             if (Stray.is(stop)) return false; // it was never there
             shaft.want = NONE;
             send(server, shaft, stop); // called
+            shaft.caller = player == null || player.isSecondaryUseActive() ? null : player.getUUID();
             return true;
         }
-        if (shaft.at != stop || waits(shaft, here)) return false;
+        if (shaft.at != stop || waits(shaft, here) || !shaft.boarding.isEmpty()) return false; // somebody is on their way in
         List<Integer> ways = ways(shaft, stop);
         if (player != null && player.isSecondaryUseActive()) {
             shaft.want = ways.get((ways.indexOf(shaft.want) + 1) % ways.size());
@@ -365,6 +374,21 @@ public final class Lifts extends SavedData {
         return true;
     }
 
+    /** The doors are opened from outside, and whoever did it steps in. */
+    private static void board(MinecraftServer server, Shaft shaft, Lift here, @Nullable ServerPlayer player, boolean push) {
+        if (here.door() == null) return;
+        shaft.open = OPEN;
+        int opens = here.door().passable();
+        here.door().hold(true);
+        if (player == null || hurried(shaft, here) || !Boarding.can(player, here) || shaft.boarding.stream().anyMatch(b -> b.is(player))) return;
+        shaft.boarding.add(Boarding.begin(player, here, opens, push, shaft.boarding));
+    }
+
+    /** When there is something to run from, the doors stand open and nobody is walked anywhere. */
+    private static boolean hurried(Shaft shaft, Lift here) {
+        return shaft.melt.running() || shaft.purge.running() || shaft.at >= DOWN && Maze.raging(here.level(), here.middle());
+    }
+
     /** Off it goes, from the end it is at. */
     void send(MinecraftServer server, Shaft shaft, int to) {
         ServerLevel level = shaft.end(server, shaft.at).level();
@@ -372,6 +396,9 @@ public final class Lifts extends SavedData {
         boolean hunted = shaft.at >= DOWN && Maze.raging(level, shaft.end(server, shaft.at).middle());
         shaft.to = hunted ? to : shaft.stray.turn(server, to, anyone, strayNext);
         shaft.left = shaft.at;
+        shaft.caller = null;
+        shaft.boarding.forEach(Boarding::stop);
+        shaft.boarding.clear();
         if (Stray.is(shaft.to)) strayNext = false;
         shaft.hit = !anyone || Stray.is(shaft.to) || shaft.melt.running() ? 0 : hitNext ? 2 : level.random.nextInt(3) == 0 ? 1 + level.random.nextInt(2) : 0;
         if (hitNext && anyone) hitNext = false;
@@ -475,6 +502,7 @@ public final class Lifts extends SavedData {
     private void tick(MinecraftServer server, Shaft shaft) {
         if ((server.getTickCount() + shaft.id) % 100 == 0) fetch(server, shaft);
         if ((server.getTickCount() + shaft.id) % 20 == 0) plan(server, shaft);
+        shaft.boarding.removeIf(b -> !b.tick());
         if (shaft.parting != null && !shaft.parting.tick()) {
             shaft.parting = null;
             Lift car = shaft.end(server, shaft.at);
@@ -588,7 +616,11 @@ public final class Lifts extends SavedData {
             }
             case OPENING -> {
                 if (t == 26) sound(from, ModSounds.LIFT_DING.get(), 1, Stray.is(shaft.at) ? 0.7f : 1);
-                if (t == 32 && door != null) door.hold(true);
+                if (t == 32 && door != null) {
+                    UUID who = shaft.caller;
+                    shaft.caller = null;
+                    board(server, shaft, from, who == null || !players(from).isEmpty() ? null : server.getPlayerList().getPlayer(who), false);
+                }
                 if (t == 32 && shaft.at == TOP) shaft.melt.out(server, players(from));
                 if (t > 32 && (door == null || !door.moving())) stop(server, shaft);
             }
@@ -738,11 +770,13 @@ public final class Lifts extends SavedData {
         }
     }
 
-    /** Nothing is moving: the doors stand open where the car is, whatever went on before. */
+    /** Nothing is moving: the doors are shut until somebody pushes the button, and stand open as long as anybody is in there or has to get in. */
     private void rest(MinecraftServer server, Shaft shaft, Lift here) {
         if (here.loaded()) {
             boolean on = shaft.below() || on(shaft, server) || (shaft.melt.choked(server) || shaft.purge.running()) && !players(here).isEmpty(); // nobody is shut in
-            if (here.door() != null) here.door().hold(on);
+            boolean kept = !players(here).isEmpty() || !shaft.boarding.isEmpty();
+            shaft.open = kept ? Math.max(shaft.open, LINGERS) : Math.max(0, shaft.open - 10);
+            if (here.door() != null) here.door().hold(on && (kept || shaft.open > 0 || hurried(shaft, here)));
             here.lamps(on, false);
             putOut(here);
         }

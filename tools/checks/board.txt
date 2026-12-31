@@ -1,0 +1,68 @@
+# The doors of a lift that waits are shut. The button opens them and walks whoever pushed it in, round to the panel, so that the next click sends it off ("goes from" in the log). After they have walked out below, the doors shut behind them.
+gamemode creative @s
+difficulty peaceful
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+time set 13000
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 60
+hud off
+shot board_00_shut
+tp @s 2.9 200 11.3 -14 3
+wait 20
+tick rate 5
+click
+board 4
+wait 1
+shot board_004
+board 9
+wait 1
+shot board_009
+board 13
+wait 1
+shot board_013
+board 22
+wait 1
+shot board_022
+board 34
+wait 1
+shot board_034
+board 48
+wait 1
+shot board_048
+board 56
+wait 1
+shot board_056
+board 64
+wait 1
+shot board_064
+board 74
+wait 1
+shot board_074
+board 84
+wait 1
+shot board_084
+board 94
+wait 1
+shot board_094
+board 100
+tick rate 20
+wait 10
+where in
+click
+wait 520
+where below
+tp @s 8.5 100 1.5 0 4
+wait 60
+shot board_200_open
+wait 220
+shot board_210_shut
+halcyon annex go halls 3
+wait 20
+quit

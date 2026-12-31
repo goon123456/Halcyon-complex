@@ -553,7 +553,7 @@ public final class PartingView {
     }
 
     /** An arm or a leg of somebody from one place to another. short: how much of it, 0 for as long as it has to be. */
-    private static void limb(AbstractClientPlayer who, boolean right, boolean leg, Vector3f end, Vector3f from, Vector3f front, float size, float stretch, PoseStack stack, MultiBufferSource buffers, int light) {
+    static void limb(AbstractClientPlayer who, boolean right, boolean leg, Vector3f end, Vector3f from, Vector3f front, float size, float stretch, PoseStack stack, MultiBufferSource buffers, int light) {
         PlayerSkin skin = who.getSkin();
         Armor armor = Armor.of(who);
         String name = (leg ? "leg" : "arm") + (right ? "_r" : "_l");

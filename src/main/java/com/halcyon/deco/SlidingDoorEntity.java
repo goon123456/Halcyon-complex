@@ -38,6 +38,11 @@ public class SlidingDoorEntity extends BlockEntity {
         return opening ? moved < door().kind.time : moved > 0;
     }
 
+    /** Ticks until somebody can walk through, if they open. */
+    public int passable() {
+        return Math.max(0, (int) (door().kind.time * 0.6f) + 1 - moved);
+    }
+
     public boolean opening() {
         return opening;
     }

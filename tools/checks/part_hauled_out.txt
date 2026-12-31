@@ -16,7 +16,7 @@ hud off
 tp @s 0.5 200 8.5 0 2
 wait 20
 friend 0 9
-wait 20
+wait 80
 halcyon lift part hauled
 view first
 tick rate 5
