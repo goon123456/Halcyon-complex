@@ -1,0 +1,87 @@
+# The barrel goes up at a wall and at a creature, for long and short guns, behind the sights too, and swings as the head turns.
+wait 40
+gamerule doMobSpawning false
+gamerule announceAdvancements false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+weather clear
+gamemode creative
+time set 6000
+tp @s 0.5 200 -8.5 0 0
+wait 40
+fill -9 199 -10 9 199 12 deepslate_tiles
+fill -9 200 10 9 204 10 polished_andesite
+gun tacz:ak47
+wait 60
+gunweight far
+shot gw_far
+tp @s 0.5 200 9.15 0 0
+wait 25
+gunweight near
+shot gw_wall_near
+tp @s 0.5 200 9.65 0 0
+wait 25
+gunweight pressed
+shot gw_wall_pressed
+sights on
+wait 25
+gunweight pressed_sights
+shot gw_wall_sights
+tp @s 0.5 200 0.5 0 0
+wait 25
+gunweight sights
+shot gw_sights
+spin 14 0 14
+wait 10
+gunweight sights_turning
+shot gw_sights_turn
+wait 10
+sights off
+wait 20
+look 0 0
+wait 20
+spin 14 0 14
+wait 10
+gunweight turning_right
+shot gw_turn_right
+wait 25
+spin -14 0 14
+wait 10
+gunweight turning_left
+shot gw_turn_left
+wait 25
+look 0 60
+wait 20
+spin 0 9 10
+wait 7
+gunweight turning_up
+shot gw_turn_up
+wait 20
+gunweight still
+look 0 0
+summon husk 0.5 200 1.4 {NoAI:1b,Rotation:[180f,0f]}
+wait 25
+gunweight creature
+shot gw_creature
+kill @e[type=husk]
+wait 25
+gunweight creature_gone
+gun tacz:glock_17
+tp @s 0.5 200 9.4 0 0
+wait 40
+gunweight pistol_near
+shot gw_pistol_near
+tp @s 0.5 200 9.65 0 0
+wait 25
+gunweight pistol
+shot gw_pistol
+gun tacz:ai_awp
+wait 50
+gunweight rifle
+shot gw_awp
+gun tacz:ak47
+wait 40
+shoot
+wait 1
+shot gw_firing
+quit

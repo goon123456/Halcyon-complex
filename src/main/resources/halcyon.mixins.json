@@ -18,6 +18,7 @@
     "EntityRenderDispatcherMixin",
     "HumanoidModelMixin",
     "GunModelMixin",
+    "GunRendererMixin",
     "ItemInHandRendererMixin",
     "LeftHandRenderMixin",
     "FtbMapMixin",
