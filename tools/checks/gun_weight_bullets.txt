@@ -1,0 +1,135 @@
+# Bullets go where the barrel points. "off barrel" is how far they miss that by, only the spread the gun has anyway. "off look" is how far from where the player looks.
+# Pressed to a creature they go over its head and it lives. Down the sights, turning, they go straight. A step back, it is hit.
+wait 40
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule announceAdvancements false
+weather clear
+gamemode creative
+tp @s 0.5 200 -8.5 0 0
+wait 40
+fill -9 199 -10 9 199 12 deepslate_tiles
+fill -9 200 10 9 212 10 polished_andesite
+summon husk 0.5 200 1.4 {NoAI:1b,Tags:["t"],Health:300f,attributes:[{id:"minecraft:generic.max_health",base:300}],Rotation:[180f,0f]}
+tp @s 0.5 200 0.5 0 0
+gun tacz:ak47
+wait 40
+shot gwb_mob
+say mob
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+wait 5
+execute as @e[tag=t] run say mob_health_after_pressed
+mobs
+shot gwb_mob_after
+tp @s 0.5 200 -2.5 0 0
+wait 20
+say mob_far
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+wait 5
+mobs
+kill @e[tag=t]
+tp @s 0.5 200 9.65 0 0
+gun tacz:ak47
+wait 30
+say wall
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+tp @s 0.5 200 0.5 0 0
+gun tacz:ak47
+wait 30
+spin 10 0 40
+wait 5
+shot gwb_turn
+say turning
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+wait 15
+sights on
+gun tacz:ak47
+wait 35
+spin 10 0 40
+wait 5
+say sights_turning
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+wait 10
+sights off
+wait 15
+view back
+look 0 0
+tp @s 0.5 200 9.65 0 0
+wait 20
+say outside
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+shoot
+wait 3
+quit

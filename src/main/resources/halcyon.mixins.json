@@ -6,7 +6,8 @@
     "PlayerMixin",
     "LivingEntityMixin",
     "LevelMixin",
-    "RangedAttributeMixin"
+    "RangedAttributeMixin",
+    "ShotMixin"
   ],
   "client": [
     "LightTextureMixin",
@@ -23,6 +24,7 @@
     "EntityRenderDispatcherMixin",
     "HumanoidModelMixin",
     "GunModelMixin",
+    "GunRendererMixin",
     "ItemInHandRendererMixin",
     "LeftHandRenderMixin",
     "FtbMapMixin",

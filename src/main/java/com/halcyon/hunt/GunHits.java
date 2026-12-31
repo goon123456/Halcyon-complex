@@ -14,10 +14,20 @@ import com.halcyon.entity.Swallower;
 import com.halcyon.entity.SwallowerPart;
 import com.halcyon.entity.Viper;
 import com.halcyon.entity.ViperPart;
+import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.entity.IGunOperator;
 import com.tacz.guns.api.event.common.EntityHurtByGunEvent;
 import com.tacz.guns.api.event.common.GunFireEvent;
+import com.tacz.guns.api.item.IGun;
+import com.tacz.guns.api.item.attachment.AttachmentType;
+import com.tacz.guns.resource.modifier.custom.SilenceModifier;
+import it.unimi.dsi.fastutil.Pair;
+import java.util.regex.Pattern;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.LogicalSide;
 
@@ -30,25 +40,41 @@ public final class GunHits {
 
     public static void onFire(GunFireEvent event) {
         if (event.getLogicalSide() == LogicalSide.SERVER && event.getShooter().level() instanceof ServerLevel level)
-            Noise.emit(level, event.getShooter().position(), silenced(event) ? QUIET : LOUD, event.getShooter());
+            Noise.emit(level, event.getShooter().position(), silenced(event.getShooter(), event.getGunItemStack()) ? QUIET : LOUD, event.getShooter());
     }
 
     /** Whether what they fire has a silencer on it, or is silent as it comes. A quiet shot does not carry, and does not deafen an Echo either. */
-    private static boolean silenced(GunFireEvent event) {
-        try { // what Timeless and Classics itself goes by, which also knows the attachments of gun packs
-            var cache = com.tacz.guns.api.entity.IGunOperator.fromLivingEntity(event.getShooter()).getCacheProperty();
-            it.unimi.dsi.fastutil.Pair<Integer, Boolean> silence = cache == null ? null : cache.getCache(com.tacz.guns.resource.modifier.custom.SilenceModifier.ID);
-            if (silence != null) return silence.right();
+    public static boolean silenced(LivingEntity shooter, ItemStack stack) {
+        IGun gun = IGun.getIGunOrNull(stack);
+        if (gun == null) return false;
+        try { // what Timeless and Classics itself goes by
+            var cache = IGunOperator.fromLivingEntity(shooter).getCacheProperty();
+            Pair<Integer, Boolean> silence = cache == null ? null : cache.getCache(SilenceModifier.ID);
+            if (silence != null && silence.right()) return true;
         } catch (RuntimeException | LinkageError ignored) {}
-        var stack = event.getGunItemStack();
-        var gun = com.tacz.guns.api.item.IGun.getIGunOrNull(stack);
-        return gun != null && (gun.getAttachmentId(stack, com.tacz.guns.api.item.attachment.AttachmentType.MUZZLE).getPath().contains("silencer")
-                || gun.getBuiltInAttachmentId(stack, com.tacz.guns.api.item.attachment.AttachmentType.MUZZLE).getPath().contains("silencer"));
+        return silences(gun.getAttachmentId(stack, AttachmentType.MUZZLE)) || silences(gun.getBuiltInAttachmentId(stack, AttachmentType.MUZZLE))
+                || SILENT.matcher(gun.getGunId(stack).getPath()).find();
+    }
+
+    /** Guns with a silencer for a barrel. Nothing in a pack says so but their names. */
+    private static final Pattern SILENT = Pattern.compile("silence|suppress|_sup(_|$)|welrod");
+
+    /** Whatever it is called, its pack says what it does. */
+    private static boolean silences(ResourceLocation part) {
+        if (part == null) return false;
+        if (part.getPath().contains("silencer")) return true;
+        return TimelessAPI.getCommonAttachmentIndex(part).map(index -> index.getData()).map(data -> data.getModifier().get(SilenceModifier.ID))
+                .map(does -> does.getValue() instanceof Pair<?, ?> pair && Boolean.TRUE.equals(pair.right())).orElse(false);
     }
 
     public static void onHit(EntityHurtByGunEvent.Pre event) {
         if (event.getLogicalSide() != LogicalSide.SERVER) return;
         Entity hurt = event.getHurtEntity();
+        if (hurt == null) return;
+        if (Firepower.ours(hurt)) { // guns of other packs can be anything
+            event.setBaseAmount(event.getBaseAmount() * Firepower.share(event.getGunId()));
+            event.setHeadshotMultiplier(Math.min(event.getHeadshotMultiplier(), Firepower.HEAD));
+        }
         Inkhound hound = hurt instanceof Inkhound h ? h : hurt instanceof HoundPart p ? p.getParent() : null;
         Seeper seeper = hurt instanceof Seeper s ? s : hurt instanceof SeeperPart p ? p.getParent() : null;
         Moth moth = hurt instanceof Moth m ? m : hurt instanceof MothPart p ? p.getParent() : null;

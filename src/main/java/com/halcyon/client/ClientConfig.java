@@ -5,8 +5,8 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** Mods > Halcyon Annex > Config. */
 public final class ClientConfig {
     public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.DoubleValue DARKNESS, FOG, FILM, PROMPT_SIZE;
-    public static final ModConfigSpec.BooleanValue SHAKE, HOLD_TO_STRUGGLE, DEATH_VIEW, LIGHTS, LIGHT_SHADOWS, MUSIC;
+    public static final ModConfigSpec.DoubleValue DARKNESS, FOG, FILM, PROMPT_SIZE, GUN_SWING;
+    public static final ModConfigSpec.BooleanValue SHAKE, HOLD_TO_STRUGGLE, DEATH_VIEW, LIGHTS, LIGHT_SHADOWS, MUSIC, GUN_LIFT;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -20,6 +20,8 @@ public final class ClientConfig {
         LIGHTS = b.comment("Torches in a hand, gunfire, fire and alarms light up what is around them.").define("movingLights", true);
         LIGHT_SHADOWS = b.comment("Walls stop those lights. Off is faster.").define("movingLightShadows", true);
         MUSIC = b.comment("Make the game's own background music creepy in the Annex. Off, it is the normal music there too. Takes effect with the next tune.").define("creepyMusic", true);
+        GUN_LIFT = b.comment("The barrel of a gun goes up when it is pressed against a wall or a creature, and so do its bullets.").define("gunLift", true);
+        GUN_SWING = b.comment("How much a gun swings with the camera as you turn. 0 turns it off, below 0 it trails behind. Bullets go where it points.").defineInRange("gunSwing", 1.0, -2, 2);
         SPEC = b.build();
     }
 
