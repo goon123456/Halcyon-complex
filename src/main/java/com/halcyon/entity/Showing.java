@@ -64,7 +64,11 @@ public final class Showing {
         /** He stops behind the glass, and looks who that is. */
         LONGMAN_WAKES(92, 0, 0),
         /** As long as he is, his neck gets longer still. */
-        LONGMAN_ENDS(126, 58, 3.4);
+        LONGMAN_ENDS(126, 58, 3.4),
+        /** It has an eye. */
+        PAUNCH_WAKES(124, 0, 0),
+        /** The belly is torn open, and whoever does that gets all that was in it. */
+        PAUNCH_ENDS(160, 58, 6.2);
 
         /** How long, and when the boss itself falls down dead (0 if it does not), and how much room there has to be in front of it. */
         public final int length, falls;
@@ -75,6 +79,9 @@ public final class Showing {
             this.falls = falls;
             this.room = room;
         }
+
+        /** How far in front of the middle of it there is nothing of what it sits on any more. */
+        double near() { return this == PAUNCH_ENDS ? 2.9 : 0; }
 
         public boolean ends() { return falls > 0; }
 
@@ -106,6 +113,9 @@ public final class Showing {
     public static final int[] HEAVES = {31, 43, 56};
     /** The Long Man: he has got there, he looks round, and puts a hand on it. Then he is taken by the head, and it comes off. */
     public static final int THERE = 40, SLAPS = 62, HEAD = 20, OFF = 56, DROPS = 86;
+    /** The Paunch: the lids come apart, it finds them, and then the rest of it wakes. The hands go in, it is torn, and it all comes out. */
+    public static final int OPENS = 22, FINDS = 40, HEAVES_UP = 50, DIGS = 20;
+    public static final int[] RIPS = {32, 44, 56};
     public static final int[] TUGS = {30, 40, 50};
 
     private static final double SEEN = 42;
@@ -150,6 +160,7 @@ public final class Showing {
             case LITTER_ENDS -> new Vec3(0, 0, 3.02 + 0.22 * steps(ROPE, t) + 1.5 * ramp(t, kind.falls + 5, kind.falls + 22));
             case WARD_ENDS -> new Vec3(0, 0, 1.62 + 0.42 * steps(HEAVES, t) + 2.4 * ramp(t, kind.falls + 4, kind.falls + 22));
             case LONGMAN_ENDS -> new Vec3(0, 0, 1.06 + 0.16 * steps(TUGS, t) + 0.35 * ramp(t, OFF - 1, OFF + 5));
+            case PAUNCH_ENDS -> new Vec3(0, 0, 3.52 - 0.10 * ramp(t, DIGS - 6, DIGS) + 1.5 * ramp(t, RIPS[2] + 1, RIPS[2] + 14) + 0.9 * ramp(t, 112, 130));
             default -> Vec3.ZERO;
         };
     }
@@ -178,7 +189,7 @@ public final class Showing {
         if (!(boss.level() instanceof ServerLevel level) || busy(boss) || Lifts.hurried(level, boss.blockPosition())) return false;
         ServerPlayer lead = lead(boss, source);
         if (lead == null) return false;
-        Vec3 floor = floor(level, boss.position());
+        Vec3 floor = kind == Kind.PAUNCH_ENDS ? boss.position() : floor(level, boss.position()); // that one sits on something
         if (floor == null) return false;
         Vec3 to = lead.position().subtract(floor);
         float want = kind == Kind.LONGMAN_ENDS ? boss.getYRot() : (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90, yaw = Float.NaN; // there is too much of him to turn round
@@ -208,7 +219,7 @@ public final class Showing {
 
     private static boolean room(ServerLevel level, Vec3 base, float yaw, Kind kind) {
         for (double up : new double[] {0.7, 1.7}) for (double side : new double[] {-0.5, 0.5})
-            if (level.clip(new ClipContext(world(base, yaw, new Vec3(side, up, 0)), world(base, yaw, new Vec3(side, up, kind.room)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() != HitResult.Type.MISS) return false;
+            if (level.clip(new ClipContext(world(base, yaw, new Vec3(side, up, kind.near())), world(base, yaw, new Vec3(side, up, kind.room)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty())).getType() != HitResult.Type.MISS) return false;
         for (int t = 0; t <= kind.length; t += 6) {
             Vec3 at = world(base, yaw, feet(kind, t)), on = floor(level, at);
             if (on == null || Math.abs(on.y - at.y) > 0.1 || !level.noCollision(new AABB(at.x - 0.3, at.y + 0.1, at.z - 0.3, at.x + 0.3, at.y + 1.8, at.z + 0.3))) return false;

@@ -111,6 +111,7 @@ public final class ShowingView {
             case MOLT_WAKES, MOLT_ENDS -> new MoltScene();
             case LITTER_WAKES, LITTER_ENDS -> new LitterScene();
             case WARD_WAKES, WARD_ENDS -> new WardScene();
+            case PAUNCH_WAKES, PAUNCH_ENDS -> new PaunchScene();
             case LONGMAN_WAKES, LONGMAN_ENDS -> new LongManScene();
         };
         scene.begins(mc);

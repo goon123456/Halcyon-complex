@@ -1,0 +1,63 @@
+# Somebody finishes the paunch: what they see themselves.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+# a closed hall in the open sky: what holds it needs walls all round
+fill ~-15 199 ~-7 ~15 212 ~23 deepslate_tiles
+fill ~-14 200 ~-6 ~14 211 ~22 air
+fill ~-14 200 ~-7 ~14 211 ~-7 polished_andesite
+fill ~-14 200 ~23 ~14 211 ~23 polished_andesite
+fill ~-14 201 ~-6 ~14 211 ~22 light[level=15] replace air
+tp @s ~ 200 ~5 0 -8
+wait 40
+time set 6000
+kill @e[type=!player]
+hud off
+kill @e[type=!player]
+item replace entity @s armor.chest with iron_chestplate
+gamemode creative @s
+summon halcyon:paunch ~ ~ ~7 {Rotation:[180f,0f],NoAI:1b,Shown:1b}
+wait 40
+log
+damage @e[type=halcyon:paunch,limit=1] 1 minecraft:player_attack by @s
+kill @e[type=halcyon:paunch,limit=1]
+scene 14
+shot spe_014
+scene 20
+shot spe_020
+scene 28
+shot spe_028
+scene 33
+shot spe_033
+scene 40
+shot spe_040
+scene 45
+shot spe_045
+scene 52
+shot spe_052
+scene 56
+shot spe_056
+scene 59
+shot spe_059
+scene 64
+shot spe_064
+scene 72
+shot spe_072
+scene 84
+shot spe_084
+scene 100
+shot spe_100
+scene 114
+shot spe_114
+scene 130
+shot spe_130
+scene 156
+shot spe_156
+wait 40
+shot spe_after
+log
+wait 5
+quit
