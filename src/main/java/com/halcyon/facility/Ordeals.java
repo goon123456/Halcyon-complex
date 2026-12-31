@@ -1,0 +1,139 @@
+package com.halcyon.facility;
+
+import static net.minecraft.core.Direction.EAST;
+import static net.minecraft.core.Direction.NORTH;
+import static net.minecraft.core.Direction.SOUTH;
+import static net.minecraft.core.Direction.WEST;
+
+import com.halcyon.deco.Mains;
+import com.halcyon.deco.Prop;
+import com.halcyon.registry.ModBlocks;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** The rooms of those who wait on every fifth floor, and who is kept in them. */
+final class Ordeals {
+    private Ordeals() {}
+
+    static void join() {
+        Guests.KEEPERS.put("long_man", (level, at, facing, depth) -> com.halcyon.entity.LongMan.keep(level, at));
+        Guests.KEEPERS.put("main", (level, at, facing, depth) -> com.halcyon.entity.Passing.keep(level, at));
+        Guests.DRESS.put("Coolant plant", Ordeals::mains);
+    }
+
+    private static BlockState b(net.minecraft.world.level.block.Block block) { return block.defaultBlockState(); }
+
+    // ------------------------------------------------------------------ the coolant plant
+
+    /** Where the main comes together: once round the walls and over the doors, with a gate every so often and a wheel for what is between two of them. */
+    static Canvas pipeHall(RandomSource r) {
+        Canvas c = Quarters.room(Looks.COOLANT, 31, 9, 23, r, NORTH, SOUTH, WEST);
+        List<BlockPos> ring = new ArrayList<>();
+        for (Direction side : new Direction[] {NORTH, EAST, SOUTH, WEST}) { // clockwise, each wall up to its next corner
+            int n = c.length(side) - 1;
+            boolean door = side != EAST;
+            for (int i = 0; i < n; i++) {
+                int along = side == NORTH || side == EAST ? i : n - i, mid = c.length(side) / 2, off = along - mid;
+                int[] p = c.on(side, along, 0);
+                boolean up = door && Math.abs(off) <= 4;
+                boolean first = up && (side == NORTH || side == EAST ? off == -4 : off == 4), last = up && !first && Math.abs(off) == 4;
+                if (first) for (int y = 1; y <= 4; y++) ring.add(new BlockPos(p[0], y, p[1]));
+                else if (last) for (int y = 4; y >= 1; y--) ring.add(new BlockPos(p[0], y, p[1]));
+                else ring.add(new BlockPos(p[0], up ? 4 : 1, p[1]));
+            }
+        }
+        int n = ring.size();
+        List<Integer> low = new ArrayList<>(); // where a gate can go
+        for (int i = 0; i < n; i++) {
+            BlockPos at = ring.get(i), before = ring.get((i + n - 1) % n), after = ring.get((i + 1) % n);
+            BlockPos a = at.subtract(before), z = after.subtract(at);
+            Direction way = Direction.fromDelta(z.getX(), z.getY(), z.getZ());
+            if (!a.equals(z)) c.put(at.getX(), at.getY(), at.getZ(), ModBlocks.MAIN_JOINT);
+            else {
+                c.put(at.getX(), at.getY(), at.getZ(), ModBlocks.GLASS_MAIN.get().defaultBlockState().setValue(Mains.Length.AXIS, way.getAxis()));
+                if (at.getY() == 1) low.add(i);
+            }
+        }
+        List<Integer> gates = new ArrayList<>();
+        for (int k = 0; k < 5; k++) {
+            int want = 3 + k * n / 5, best = -1;
+            for (int i : low) if (low.contains((i + 1) % n) && low.contains((i + n - 1) % n) && (best < 0 || Math.abs(i - want) < Math.abs(best - want))) best = i;
+            gates.add(best);
+            BlockPos at = ring.get(best);
+            c.put(at.getX(), 1, at.getZ(), ModBlocks.MAIN_SLUICE.get().defaultBlockState().setValue(Mains.Sluice.FACING, inward(c, at)));
+        }
+        for (int k = 0; k < 5; k++) { // a post with the wheel for that stretch, out in the room, and the feed over everybody's head
+            int from = gates.get(k), to = gates.get((k + 1) % 5) + (k == 4 ? n : 0), want = (from + to) / 2, best = -1;
+            for (int i : low) {
+                int j = i < from ? i + n : i;
+                BlockPos at = ring.get(i);
+                if (j > from + 3 && j < to - 3 && Math.min(at.getX(), 30 - at.getX()) + Math.min(at.getZ(), 22 - at.getZ()) > 4 && (best < 0 || Math.abs(j - want) < Math.abs((best < from ? best + n : best) - want))) best = i;
+            }
+            BlockPos at = ring.get(best);
+            Direction in = inward(c, at);
+            BlockPos post = at.relative(in, 4);
+            for (int y = 0; y < 3; y++) c.put(post.getX(), y, post.getZ(), y == 1 ? ModBlocks.HAZARD_CONCRETE : ModBlocks.PLATING);
+            BlockPos wheel = post.relative(in);
+            c.put(wheel.getX(), 1, wheel.getZ(), ModBlocks.COOLANT_WHEEL.get().defaultBlockState().setValue(Prop.FACING, in));
+            for (int i = 0; i <= 4; i++) c.put(at.relative(in, i).getX(), 3, at.relative(in, i).getZ(), ModBlocks.STEEL_PIPE);
+            c.pipe(ModBlocks.STEEL_PIPE, at.getX(), 2, at.getZ(), at.getX(), 2, at.getZ());
+        }
+        for (int i = 0; i < n; i++) { // what it stands on
+            BlockPos at = ring.get(i);
+            if (at.getY() == 1 && i % 6 == 0) c.put(at.getX(), 0, at.getZ(), ModBlocks.GRATE);
+        }
+        for (int mx : new int[] {10, 20}) for (int x = mx - 2; x <= mx + 2; x++) for (int z = 9; z <= 13; z++) for (int y = 0; y < 5; y++) { // two tanks to stand behind
+            double d = Math.hypot(x - mx, z - 11);
+            if (d < 2.4) c.put(x, y, z, y == 0 || y == 4 ? ModBlocks.PLATING.get().defaultBlockState() : d > 1.4 ? b(Blocks.LIGHT_BLUE_STAINED_GLASS) : b(Blocks.BLUE_ICE));
+        }
+        for (int mx : new int[] {10, 20}) c.pipe(ModBlocks.STEEL_PIPE, mx, 5, 11, mx, 8, 11);
+        for (int x = 8; x < 23; x++) if (c.at(x, 0, 11).isAir()) c.put(x, -1, 11, ModBlocks.GRATE);
+        c.prop(ModBlocks.SUPPLY_CRATE, 15, 0, 10, NORTH);
+        c.prop(ModBlocks.SUPPLY_CRATE, 28, 0, 11, WEST);
+        c.lamps(8, 7, 7, EAST);
+        BlockPos home = ring.get(low.get(0));
+        c.marks.add(new Canvas.Mark("long_man", home));
+        return c;
+    }
+
+    private static Direction inward(Canvas c, BlockPos at) {
+        return at.getZ() == 0 ? SOUTH : at.getZ() == c.d - 1 ? NORTH : at.getX() == 0 ? EAST : WEST;
+    }
+
+    /** Lengths of the main right across under the ceilings of the rest of the floor. */
+    private static void mains(String name, Canvas c) {
+        if (Set.of("pipe_hall", "safe_room", "arrival", "elevator").contains(name)) return;
+        record Run(int x, int z, boolean east, int long_) {}
+        int y = c.h - 1;
+        List<Run> all = new ArrayList<>();
+        for (boolean east : new boolean[] {true, false}) for (int z = 0; z < (east ? c.d : c.w); z++) for (int x = 0; x < (east ? c.w : c.d); x++) {
+            int from = x;
+            while (x < (east ? c.w : c.d) && c.free(east ? x : z, y, east ? z : x) && c.free(east ? x : z, y - 1, east ? z : x)) x++;
+            if (x - from < 8 || x - from > 60 || !wall(c, east ? from - 1 : z, y, east ? z : from - 1) || !wall(c, east ? x : z, y, east ? z : x)) continue;
+            all.add(new Run(east ? from : z, east ? z : from, east, x - from));
+        }
+        java.util.Collections.shuffle(all, new java.util.Random(c.random.nextLong()));
+        all.sort(java.util.Comparator.comparingInt(run -> -Math.min(run.long_, 26)));
+        int most = name.equals("halls") ? 4 : 1;
+        for (Run run : all) {
+            if (most == 0) return;
+            boolean free = true;
+            for (int i = 0; i < run.long_; i++) free &= c.free(run.east ? run.x + i : run.x, y, run.east ? run.z : run.z + i);
+            if (!free) continue;
+            for (int i = 0; i < run.long_; i++) c.put(run.east ? run.x + i : run.x, y, run.east ? run.z : run.z + i, ModBlocks.GLASS_MAIN.get().defaultBlockState().setValue(Mains.Length.AXIS, run.east ? Direction.Axis.X : Direction.Axis.Z));
+            c.marks.add(new Canvas.Mark("main", new BlockPos(run.x, y, run.z)));
+            most--;
+        }
+    }
+
+    private static boolean wall(Canvas c, int x, int y, int z) {
+        BlockState s = c.at(x, y, z);
+        return s != null && s.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+    }
+}

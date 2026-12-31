@@ -144,7 +144,10 @@ public final class HalcyonCommand {
                     var level = c.getSource().getLevel();
                     var main = net.minecraft.core.BlockPos.findClosestMatch(p.blockPosition(), 24, 10, b -> level.getBlockState(b).getBlock() instanceof com.halcyon.deco.Mains.Length);
                     return main.isEmpty() || com.halcyon.entity.LongMan.keep(level, main.get()) == null ? 0 : 1;
-                }).then(Commands.literal("break").executes(c -> { // the next stretch of him
+                }).then(Commands.literal("flood").executes(c -> { // everything somebody would have to do, but not the shot
+                    for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.LongMan.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.drown(c.getSource().getPlayerOrException())) return 1;
+                    return 0;
+                })).then(Commands.literal("break").executes(c -> { // the next stretch of him
                     for (var m : c.getSource().getLevel().getEntitiesOfClass(com.halcyon.entity.LongMan.class, c.getSource().getPlayerOrException().getBoundingBox().inflate(64))) if (m.snap()) return 1;
                     return 0;
                 })))

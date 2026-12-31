@@ -311,7 +311,10 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
             rear = ramp(t, 0, LongMan.REAR - 2) * (1 - ramp(t, LongMan.REAR - 1, LongMan.REAR + 2));
             jaw = 0.4f + 0.6f * ramp(t, 3, LongMan.REAR);
         }
-        if (state == State.MAUL) jaw = 0.75f + 0.25f * Mth.sin(time * 1.1f);
+        if (state == State.MAUL) {
+            jaw = 0.75f + 0.25f * Mth.sin(time * 1.1f);
+            rear = 0.95f;
+        }
         if (state == State.STUN) {
             pitch = 14;
             roll = 16 * Mth.sin(time * 0.4f);
@@ -322,7 +325,7 @@ public class LongManRenderer extends EntityRenderer<LongMan> {
         q.jaw += (Mth.lerp(limp, jaw, 0.9f) - q.jaw) * k;
         q.rear += (rear - q.rear) * (1 - (float) Math.exp(-dt * 0.5f));
         Vector3f shoulders = new Vector3f();
-        Vec3 up = here.add(0, 0.13 * limp - 0.42 * q.rear - (loose ? 0.12 * (1 - limp) : 0), 0);
+        Vec3 up = here.add(0, 0.13 * limp - (state == State.MAUL ? -0.35 : 0.42) * q.rear - (loose ? 0.12 * (1 - limp) : 0), 0);
         Quaternionf root = head(level, line, s, q.jaw, q.up - 34 * q.rear, q.look, roll * (1 - limp) + 30 * limp + 9 * hit, pinned ? 0xFFA9CBE8 : -1, up, stack, buffers, shoulders);
         if (loose) crawl(m, q, shoulders, root, state, t, dt, limp, here, partial, light, stack, buffers);
         else for (LongMan.Arm a : m.arms()) if (a.kind != 0) {

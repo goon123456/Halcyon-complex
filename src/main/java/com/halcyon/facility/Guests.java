@@ -67,6 +67,10 @@ public final class Guests {
         KEEPERS.put("cast", (level, at, facing, depth) -> com.halcyon.entity.Cast.keep(level, at, facing.getOpposite().toYRot()));
     }
 
+    static { // those on every fifth floor above it
+        Ordeals.join();
+    }
+
     static { // what has been joined on from elsewhere says so itself, if it is there
         try {
             Class.forName("com.halcyon.facility.Joined");

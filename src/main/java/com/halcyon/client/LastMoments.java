@@ -1573,7 +1573,7 @@ public final class LastMoments {
         if (letThrough || event.isCanceled() || !(event.getNewScreen() instanceof DeathScreen screen) || !ClientConfig.DEATH_VIEW.get()) return;
         Minecraft mc = Minecraft.getInstance();
         Scene s = mine();
-        if (s != null ? s.over() : mc.player == null || kept == null && mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(14), e -> (e instanceof Paunch || e.distanceToSqr(mc.player) < 64) && (e instanceof com.halcyon.entity.Cast || e instanceof Paunch || e instanceof com.halcyon.entity.Cud || e instanceof com.halcyon.entity.Weaverling || e instanceof BroodMother || e instanceof Crawler || e instanceof Lodger || e instanceof Guise || e instanceof Frost || e instanceof Outgrowth || e instanceof Likeness || e instanceof Seeper || e instanceof Viper || e instanceof Echo || e instanceof Inkhound || e instanceof Swallower)).isEmpty()) return;
+        if (s != null ? s.over() : mc.player == null || kept == null && mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(14), e -> e instanceof com.halcyon.entity.Titan || (e instanceof Paunch || e.distanceToSqr(mc.player) < 64) && (e instanceof com.halcyon.entity.Cast || e instanceof Paunch || e instanceof com.halcyon.entity.Cud || e instanceof com.halcyon.entity.Weaverling || e instanceof BroodMother || e instanceof Crawler || e instanceof Lodger || e instanceof Guise || e instanceof Frost || e instanceof Outgrowth || e instanceof Likeness || e instanceof Seeper || e instanceof Viper || e instanceof Echo || e instanceof Inkhound || e instanceof Swallower)).isEmpty()) return;
         if (kept == null) {
             kept = screen;
             waited = 0;

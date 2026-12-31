@@ -121,7 +121,7 @@ final class Themes {
             .hide("blue_keycard", 1, null),
         // 20
         new Theme("Coolant plant", "coolant", Looks.COOLANT, 3, "switchroom", 5, COUNT, "pipes", 2, null, false, "power+task", "blue_keycard", 2, who(Theme.ANACONDA, Theme.SEEPER, Theme.GULLET), (p, r) -> p
-            .open(2, "tank_farm", Looks.COOLANT, p.task(Depths::tankFarm), r).open(3, "valves", Looks.PLANT, p.task(Works::valves), r).open(2, "pumps", Looks.PLANT, p.task(Quarters::pumps), r)
+            .open("pipe_hall", Looks.COOLANT, Ordeals::pipeHall, r).open(2, "tank_farm", Looks.COOLANT, p.task(Depths::tankFarm), r).open(3, "valves", Looks.PLANT, p.task(Works::valves), r).open(2, "pumps", Looks.PLANT, p.task(Quarters::pumps), r)
             .open(2, "maze", Looks.WORKS, p.task(Works::maze), r).open("switchroom", Looks.PLANT, Gardens::switchroom, r).open("store", Looks.PLANT, Quarters::store, r).safe(r)),
         // 21
         new Theme("Excavation", "excavation", Looks.EXCAVATION, 3, "generators", 6, FEED, "charge", 2, "blast_charge", false, "power+task", "black_keycard", 3, who(Theme.ECHO, Theme.REEF, Theme.VIPER, Theme.INKHOUND), (p, r) -> p

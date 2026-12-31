@@ -87,7 +87,7 @@ public final class ModBlocks {
     public static final DeferredBlock<com.halcyon.deco.Control> VALVE_WHEEL = block("valve_wheel", p -> new com.halcyon.deco.Control(p, box(.2, .2, .46, .8, .9, 1)), metal().noOcclusion()),
             LEVER_SWITCH = block("lever_switch", p -> new com.halcyon.deco.Control(p, box(.24, .12, .56, .76, .92, 1)), metal().noOcclusion().lightLevel(s -> 2));
     /** The coolant main, and what is worked on it, see com.halcyon.deco.Mains. The last is only a hole. */
-    public static final DeferredBlock<com.halcyon.deco.Mains.Length> GLASS_MAIN = block("glass_main", com.halcyon.deco.Mains.Length::new, metal().sound(SoundType.GLASS).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false));
+    public static final DeferredBlock<com.halcyon.deco.Mains.Length> GLASS_MAIN = block("glass_main", com.halcyon.deco.Mains.Length::new, metal().sound(SoundType.GLASS).lightLevel(s -> s.getValue(com.halcyon.deco.Mains.Length.GLASS) == com.halcyon.deco.Mains.Glass.BROKEN ? 0 : 6).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false));
     public static final DeferredBlock<com.halcyon.deco.Mains.Joint> MAIN_JOINT = block("main_joint", com.halcyon.deco.Mains.Joint::new, metal().noOcclusion());
     public static final DeferredBlock<com.halcyon.deco.Mains.Sluice> MAIN_SLUICE = block("main_sluice", com.halcyon.deco.Mains.Sluice::new, metal().noOcclusion().lightLevel(s -> 3));
     public static final DeferredBlock<com.halcyon.deco.Mains.Wheel> COOLANT_WHEEL = block("coolant_wheel", p -> new com.halcyon.deco.Mains.Wheel(p, box(.12, .05, .4, .88, .98, 1)), metal().noOcclusion());

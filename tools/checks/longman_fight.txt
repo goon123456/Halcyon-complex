@@ -1,0 +1,100 @@
+# The Long Man's fight the way it is meant to go: shut in, flooded, shot while he is frozen, four times over, and then his head on the floor. The log must say frozen and broken in turn, and end with TITAN_DEAD.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamemode creative @s
+halcyon annex go pipe_hall 0
+wait 240
+kill @e[type=!player,type=!halcyon:long_man]
+halcyon annex power
+halcyon annex go pipe_hall 0
+hud off
+wait 60
+effect give @s resistance 1000 4 true
+effect give @s instant_health 1 12
+gamemode survival @s
+play off
+shot lf_lit
+until TITAN_PROWL 300
+wait 60
+wait 1
+wait 1
+halcyon long_man flood
+wait 44
+watch 3
+shot lf_cold0
+gun tacz:ak47
+fire CHEST 30
+shot lf_broke0
+log
+wait 70
+until long_man 300
+shot lf_arm
+halcyon long_man flood
+wait 44
+watch 3
+shot lf_cold1
+gun tacz:ak47
+fire CHEST 30
+shot lf_broke1
+log
+wait 70
+wait 1
+wait 1
+halcyon long_man flood
+wait 44
+watch 3
+shot lf_cold2
+gun tacz:ak47
+fire CHEST 30
+shot lf_broke2
+log
+wait 70
+wait 1
+wait 1
+halcyon long_man flood
+wait 44
+watch 3
+shot lf_cold3
+gun tacz:ak47
+fire CHEST 30
+shot lf_broke3
+log
+until TITAN_CRAWL 900
+shot lf_out
+track 20
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+gun tacz:ak47
+fire CHEST 40
+track 0
+until TITAN_DEAD 20
+wait 50
+watch 3
+shot lf_dead
+log
+quit

@@ -711,14 +711,41 @@ public class LongMan extends Titan {
         Halcyon.LOGGER.info("CHECK longman broken {}: {} gone, {} left, health {}", breaks, lost, length, getHealth());
     }
 
+    /** For the command: shuts him in and lets it in. */
+    public boolean drown(Player by) {
+        if (run == null || loose()) return false;
+        int best = -1;
+        double least = 1e9;
+        for (int i = 0; i < run.gates.length; i++) if (overlap(i) >= 5) for (BlockPos c : run.within(i)) if (c.distToCenterSqr(by.position()) < least && glazed(level(), c, by.getEyePosition())) {
+            least = c.distToCenterSqr(by.position());
+            best = i;
+        }
+        if (best < 0) best = fullest();
+        for (int g : new int[] {run.gates[best], run.gateAfter(best)}) Mains.Sluice.set((ServerLevel) level(), run.cells.get(g), true);
+        List<BlockPos> cells = run.within(best);
+        flood((ServerLevel) level(), cells.get(cells.size() / 2), by);
+        return true;
+    }
+
     /** For the command: as if somebody had done everything right. */
     public boolean snap() {
         if (run == null || loose()) return false;
-        int best = 0;
-        for (int i = 0; i < run.gates.length; i++) if (overlap(i) > overlap(best) && run.within(i).stream().anyMatch(c -> level().getBlockState(c).getBlock() instanceof Mains.Length && level().getBlockState(c).getValue(Mains.Length.GLASS) != Mains.Glass.BROKEN)) best = i;
-        frozen = best;
+        frozen = fullest();
         shatter((ServerLevel) level());
         return true;
+    }
+
+    /** Whole glass that can be shot at from there. */
+    private static boolean glazed(Level level, BlockPos c, Vec3 from) {
+        BlockState state = level.getBlockState(c);
+        return state.getBlock() instanceof Mains.Length && state.getValue(Mains.Length.GLASS) != Mains.Glass.BROKEN
+                && c.equals(level.clip(new net.minecraft.world.level.ClipContext(from, Vec3.atCenterOf(c), net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty())).getBlockPos());
+    }
+
+    private int fullest() {
+        int best = -1;
+        for (int i = 0; i < run.gates.length; i++) if ((best < 0 || overlap(i) > overlap(best)) && run.within(i).stream().anyMatch(c -> level().getBlockState(c).getBlock() instanceof Mains.Length && level().getBlockState(c).getValue(Mains.Length.GLASS) != Mains.Glass.BROKEN)) best = i;
+        return Math.max(0, best);
     }
 
     /** The nearest of him that can be seen: an arm, or what is behind the nearest glass. */
@@ -727,6 +754,13 @@ public class LongMan extends Titan {
         Vec3 best = position().add(0, 0.45, 0);
         if (loose() || run == null) return best;
         double least = 1e9;
+        if (frozen >= 0) { // what there is to shoot at now
+            for (BlockPos c : run.within(frozen)) {
+                Vec3 at = Vec3.atCenterOf(c);
+                if (at.distanceTo(from) < least && glazed(level(), c, from)) least = (best = at).distanceTo(from);
+            }
+            return best;
+        }
         for (double x = 0; x < length; x += 1) {
             Vec3 at = run.at(s - x);
             if (at.distanceTo(from) < least && level().getBlockState(BlockPos.containing(at)).getBlock() instanceof Mains.Length) least = (best = at).distanceTo(from);
