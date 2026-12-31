@@ -34,6 +34,11 @@ public final class ModEntities {
             () -> EntityType.Builder.<com.halcyon.lift.Seat>of(com.halcyon.lift.Seat::new, MobCategory.MISC)
                     .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(20).noSummon().build("seat"));
 
+    /** Whoever hides in a locker rides on this. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Hideout>> HIDEOUT = ENTITIES.register("hideout",
+            () -> EntityType.Builder.<com.halcyon.entity.Hideout>of(com.halcyon.entity.Hideout::new, MobCategory.MISC)
+                    .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(20).noSummon().noSave().build("hideout"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<Inkhound>> INKHOUND = ENTITIES.register("inkhound",
             () -> EntityType.Builder.of(Inkhound::new, MobCategory.MONSTER)
                     .sized(0.95f, 1.45f).eyeHeight(1.3f).clientTrackingRange(8).updateInterval(1).build("inkhound"));

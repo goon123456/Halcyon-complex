@@ -112,6 +112,7 @@ public final class Down {
     /** Down they go. by: whatever did it, which has to let go of them itself. */
     private static void go(ServerPlayer who, @Nullable Entity by) {
         if (is(who)) return;
+        com.halcyon.entity.Hideout.leave(who);
         CompoundTag kept = who.getPersistentData();
         long now = who.level().getGameTime(), since = now - kept.getLong(FELL);
         int falls = kept.contains(FELL) && since >= 0 && since < FORGOTTEN ? kept.getInt(FALLS) + 1 : 0;

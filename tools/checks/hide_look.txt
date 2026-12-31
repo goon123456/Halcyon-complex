@@ -1,0 +1,98 @@
+# A left click on a locker climbs into it: the way in, what is to be seen from in there, holding a breath, and the way out.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+tp @s 8.5 201 6.5
+wait 60
+fill -4 199 -6 20 199 14 deepslate_tiles
+fill -4 200 14 20 204 14 polished_andesite
+setblock 6 200 13 halcyon:locker[facing=north,cell=0]
+setblock 6 201 13 halcyon:locker[facing=north,cell=1]
+setblock 7 200 13 halcyon:locker[facing=north,cell=0]
+setblock 7 201 13 halcyon:locker[facing=north,cell=1]
+setblock 8 200 13 halcyon:locker[facing=north,cell=0]
+setblock 8 201 13 halcyon:locker[facing=north,cell=1]
+setblock 9 200 13 halcyon:locker[facing=north,cell=0]
+setblock 9 201 13 halcyon:locker[facing=north,cell=1]
+tp @s 8.5 200 10.9 0 8
+time set 6000
+gamemode survival
+play off
+difficulty normal
+wait 60
+summon armor_stand 8.9 200 9.2 {Rotation:[0f,0f]}
+shot hl_00
+left on
+wait 1
+left off
+wait 3
+shot hl_in04
+wait 3
+shot hl_in07
+wait 3
+shot hl_in10
+wait 3
+shot hl_in13
+wait 3
+shot hl_in16
+wait 3
+shot hl_in19
+wait 3
+shot hl_in22
+wait 3
+shot hl_in25
+wait 15
+hidden shut
+shot hl_slits
+look 215 0
+wait 8
+shot hl_slits_left
+look 145 10
+wait 8
+shot hl_slits_down
+look 180 0
+key jump on
+wait 14
+shot hl_hold1
+hidden holding
+wait 90
+shot hl_hold2
+wait 50
+shot hl_hold3
+wait 50
+shot hl_gasp
+hidden gasped
+key jump off
+wait 40
+left on
+wait 1
+left off
+wait 5
+shot hl_knock
+wait 40
+mouse on
+wait 1
+mouse off
+wait 4
+shot hl_out04
+wait 4
+shot hl_out08
+wait 4
+shot hl_out12
+wait 10
+shot hl_out
+hidden out
+# the ordinary click still only opens it
+tp @s 8.5 200 10.9 0 8
+wait 30
+use 2
+wait 12
+shot hl_open
+hidden opened
+closescreen
+quit

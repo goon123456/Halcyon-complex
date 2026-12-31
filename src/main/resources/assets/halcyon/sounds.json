@@ -1430,6 +1430,27 @@
       "halcyon:locker_hollow2"
     ]
   },
+  "locker.breath": {
+    "subtitle": "subtitles.halcyon.locker.breath",
+    "sounds": [
+      "halcyon:run_light1",
+      "halcyon:run_light2",
+      "halcyon:run_light3"
+    ]
+  },
+  "locker.gasp": {
+    "subtitle": "subtitles.halcyon.locker.gasp",
+    "sounds": [
+      "halcyon:ending_gasp1",
+      "halcyon:ending_gasp2"
+    ]
+  },
+  "locker.sniff": {
+    "subtitle": "subtitles.halcyon.locker.sniff",
+    "sounds": [
+      "halcyon:reef_sniff"
+    ]
+  },
   "locker.full": {
     "subtitle": "subtitles.halcyon.locker.full",
     "sounds": [

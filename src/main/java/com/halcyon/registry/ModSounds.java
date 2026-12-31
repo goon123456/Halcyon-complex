@@ -43,6 +43,8 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LODGER_ANSWER = register("lodger.answer");
     public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_HOLLOW = register("locker.hollow");
     public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_FULL = register("locker.full");
+    /** Somebody who hides in one, and what stops before it. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> LOCKER_BREATH = register("locker.breath"), LOCKER_GASP = register("locker.gasp"), LOCKER_SNIFF = register("locker.sniff");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_BREATH = register("surgeon.breath");
     public static final DeferredHolder<SoundEvent, SoundEvent> SURGEON_HUM = register("surgeon.hum");

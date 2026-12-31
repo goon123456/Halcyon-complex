@@ -193,6 +193,18 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Goop::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Stall::onButton);
         NeoForge.EVENT_BUS.addListener(Stall::onTick);
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.HIDEOUT.get(), HideView.Arms::new));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, HideView::onMouse);
+        NeoForge.EVENT_BUS.addListener(HideView::onKey);
+        NeoForge.EVENT_BUS.addListener(HideView::onShoot);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, HideView::onInput);
+        NeoForge.EVENT_BUS.addListener(HideView::onTick);
+        NeoForge.EVENT_BUS.addListener(HideView::onFrame);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, HideView::onHand);
+        NeoForge.EVENT_BUS.addListener(HideView::onPlayer);
+        NeoForge.EVENT_BUS.addListener(HideView::onName);
+        NeoForge.EVENT_BUS.addListener(HideView::onLayer);
+        NeoForge.EVENT_BUS.addListener(HideView::onGui);
         NeoForge.EVENT_BUS.addListener(LodgerView::onTick);
         NeoForge.EVENT_BUS.addListener(LodgerView::onCamera);
         NeoForge.EVENT_BUS.addListener(LodgerView::onHand);

@@ -37,8 +37,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * straight afterwards gets its prompt but not the freeze, so that a crowd cannot hold anyone still for good.
  */
 public final class Prompts {
-    /** PRESS: before the time runs out. TIMING: when the hand is in the marked part. MASH: over and over. */
-    public enum Kind { PRESS, TIMING, MASH }
+    /** PRESS: before the time runs out. TIMING: when the hand is in the marked part. MASH: over and over. HOLD: keep it down; whoever asks sees to that by themselves. */
+    public enum Kind { PRESS, TIMING, MASH, HOLD }
 
     public enum Action { LEFT, RIGHT, FORWARD, BACK, JUMP, SNEAK, ATTACK, USE }
 
@@ -156,6 +156,15 @@ public final class Prompts {
         open(player, owner, o, action, 0, caption);
     }
 
+    /** Keep the key down until the owner calls it off. through says how much of that is over. It keeps nobody still. */
+    public static void hold(LivingEntity who, Entity owner, Action action, String caption, Supplier<Float> through) {
+        if (!(who instanceof ServerPlayer player)) return;
+        Open o = new Open();
+        o.kind = Kind.HOLD;
+        o.loose = through;
+        open(player, owner, o, action, 0, caption);
+    }
+
     /** For something that clings to them without holding them: they stand still for it. The owner has to end it, and soon. */
     public static void mashFrozen(LivingEntity who, Entity owner, Action action, String caption, Supplier<Float> loose, Runnable push) {
         if (!(who instanceof ServerPlayer player)) return;
@@ -174,7 +183,7 @@ public final class Prompts {
         o.asked = player.tickCount;
         Open before = OPEN.put(player, o);
         if (before != null) thaw(player, before, 0);
-        if (o.kind != Kind.MASH || o.freeze) freeze(player, o);
+        if (o.kind != Kind.MASH && o.kind != Kind.HOLD || o.freeze) freeze(player, o);
         PacketDistributor.sendToPlayer(player, new PromptPayload(o.id, new PromptPayload.Look(o.kind, action, caption), ticks, o.from, o.to, o.freeze));
     }
 
@@ -239,7 +248,7 @@ public final class Prompts {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player) || !player.isAlive()) return;
             Open o = OPEN.get(player);
-            if (o == null || o.id != press.id() || !Float.isFinite(press.age())) return;
+            if (o == null || o.id != press.id() || !Float.isFinite(press.age()) || o.kind == Kind.HOLD) return;
             if (o.kind == Kind.MASH) {
                 if (press.action() != o.action || o.lastPush + 2 > player.tickCount) return;
                 o.lastPush = Math.max(o.lastPush + 2, player.tickCount - 8); // a few late ones may arrive together

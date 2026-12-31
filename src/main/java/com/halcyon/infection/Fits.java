@@ -134,7 +134,7 @@ public final class Fits {
             return;
         }
         float level = Infection.get(player);
-        if (level <= 0 || Infection.spared(player)) {
+        if (level <= 0 || Infection.immune(player) || com.halcyon.hunt.Down.is(player)) {
             COURSES.remove(player);
             return;
         }

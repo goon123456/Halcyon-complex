@@ -107,7 +107,7 @@ public final class Director {
             Habits.get(level.getServer()).fresh(zone); // somebody is here for the first time since it started: what belongs to an older layout goes
         }
         List<ServerPlayer> open = new ArrayList<>();
-        for (ServerPlayer p : players) if (!Infection.immune(p) && !p.isPassenger() && !zone.safe(p.blockPosition())) open.add(p);
+        for (ServerPlayer p : players) if (!Infection.immune(p) && (!p.isPassenger() || com.halcyon.entity.Hideout.hides(p)) && !zone.safe(p.blockPosition())) open.add(p);
         Habits habits = Habits.get(level.getServer());
         for (ServerPlayer p : open) habits.tread(zone, key, p);
         double pressure = Config.HUNT_PRESSURE.get();
@@ -127,7 +127,7 @@ public final class Director {
 
     /** The lights went out, or the like: an area is passed on at once, whatever else is going on. */
     static void push(Annex.Zone zone, List<ServerPlayer> players, List<Mob> here) {
-        List<ServerPlayer> open = players.stream().filter(p -> !Infection.spared(p) && !zone.safe(p.blockPosition())).toList();
+        List<ServerPlayer> open = players.stream().filter(p -> (!Infection.spared(p) || com.halcyon.entity.Hideout.hides(p)) && !zone.safe(p.blockPosition())).toList();
         if (!open.isEmpty()) hint(zone, zone.key() + "/" + zone.slot(), pick(open, zone.level().random), here, 1, false);
     }
 
@@ -190,6 +190,19 @@ public final class Director {
             case Viper viper -> viper.drift(to);
             case Swallower swallower -> swallower.drift(to);
             default -> Noise.tell(mob, to, 0.4f, null);
+        }
+    }
+
+    /** It has had enough of that place, and goes to look somewhere else. */
+    public static void away(Mob mob, Vec3 from) {
+        if (!(mob.level() instanceof ServerLevel level)) return;
+        Annex.Zone zone = Annex.zone(level, mob.blockPosition());
+        for (int tries = 0; tries < 16; tries++) {
+            double angle = mob.getRandom().nextDouble() * Mth.TWO_PI, far = 10 + mob.getRandom().nextDouble() * 6;
+            Vec3 to = stand(zone, level, from.add(Math.cos(angle) * far, 0, Math.sin(angle) * far));
+            if (to == null) continue;
+            tell(mob, to);
+            return;
         }
     }
 
@@ -329,7 +342,7 @@ public final class Director {
         void tread(Annex.Zone zone, String key, ServerPlayer player) {
             Map<Long, Integer> cells = floors.get(key);
             if (cells == null) floors.put(key, cells = new HashMap<>());
-            boolean hid = Crawl.inside(player) || player.isCrouching() && tucked(player);
+            boolean hid = Crawl.inside(player) || com.halcyon.entity.Hideout.hides(player) || player.isCrouching() && tucked(player);
             cells.merge(cell(player.blockPosition()), hid ? 3 : 1, (a, b) -> Math.min(1_000_000, a + b));
             setDirty();
         }

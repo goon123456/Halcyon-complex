@@ -80,7 +80,10 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
         boolean forced = held > 0;
         if (forced) held--;
         if (twitch > 0) twitch--;
-        if (peeks && !forced && !wide && open <= 0.246f) open = Math.min(0.246f, open + 0.02f);
+        if (eased > 0) {
+            eased--;
+            open = Math.min(1, open + speed);
+        } else if (peeks && !forced && !wide && open <= 0.246f) open = Math.min(0.246f, open + 0.02f);
         else open = Mth.clamp(open + (forced ? 0.34f : wide ? 0.12f : kind() == Storage.Kind.LOCKER && slams ? -0.28f : -0.12f), 0, 1);
         if (forced) slams = true;
         else if (open == 0) slams = false;
@@ -95,6 +98,37 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     }
 
     private boolean slams;
+
+    /** Whoever hides in here. Both sides know. */
+    @javax.annotation.Nullable private com.halcyon.entity.Hideout hider;
+
+    @javax.annotation.Nullable
+    public com.halcyon.entity.Hideout hider() {
+        return hider != null && !hider.isRemoved() ? hider : null;
+    }
+
+    public void hider(@javax.annotation.Nullable com.halcyon.entity.Hideout who) {
+        hider = who;
+    }
+
+    /** Somebody has it open and looks into it. */
+    public boolean standsOpen() {
+        return level != null && level.isClientSide ? open > 0.02f : openers.getOpenerCount() > 0;
+    }
+
+    /** On the client: somebody opens the door for the next tick, no faster than that. */
+    public void ease(float by) {
+        eased = 2;
+        speed = by;
+    }
+
+    private int eased;
+    private float speed;
+
+    /** Somebody in here breathes out. */
+    public void puffs() {
+        level.blockEvent(worldPosition, getBlockState().getBlock(), 6, 0);
+    }
 
     /** On the client: something keeps the door open for the next tick. */
     public void hold() {
@@ -160,6 +194,10 @@ public class StorageEntity extends RandomizableContainerBlockEntity {
     public boolean triggerEvent(int id, int value) {
         if (id == 2) {
             twitch = 9;
+            return true;
+        }
+        if (id == 6) {
+            puffs = 15;
             return true;
         }
         if (id >= 3 && id <= 5) {

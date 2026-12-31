@@ -168,10 +168,10 @@ public final class Lodgings {
     private static final List<Answer> ANSWERS = new ArrayList<>();
 
     /** An empty one rings. One that is not does not, and then there is an answer. */
-    private static void rap(ServerLevel level, StorageEntity s) {
+    public static void rap(ServerLevel level, StorageEntity s) {
         Vec3 at = Vec3.atCenterOf(s.getBlockPos().above());
         boolean full = s.lodged() && !s.busy();
-        level.playSound(null, at.x, at.y, at.z, full ? ModSounds.LOCKER_FULL.get() : ModSounds.LOCKER_HOLLOW.get(), SoundSource.BLOCKS, 0.9f, 0.95f + level.random.nextFloat() * 0.1f);
+        level.playSound(null, at.x, at.y, at.z, full || s.hider() != null ? ModSounds.LOCKER_FULL.get() : ModSounds.LOCKER_HOLLOW.get(), SoundSource.BLOCKS, 0.9f, 0.95f + level.random.nextFloat() * 0.1f);
         if (full && ANSWERS.stream().noneMatch(a -> a.locker == s)) ANSWERS.add(new Answer(s, level, level.getGameTime() + 22 + level.random.nextInt(14), 3));
     }
 
@@ -198,7 +198,7 @@ public final class Lodgings {
         List<StorageEntity> all = near(level, player.blockPosition(), RANGE), free = new ArrayList<>(), lodged = new ArrayList<>();
         for (StorageEntity s : all) {
             if (s.lodged()) lodged.add(s);
-            else if (!zone.safe(s.getBlockPos()) && zone.equals(Annex.zone(level, s.getBlockPos())) && unseen(level, s)) free.add(s);
+            else if (s.hider() == null && !zone.safe(s.getBlockPos()) && zone.equals(Annex.zone(level, s.getBlockPos())) && unseen(level, s)) free.add(s);
         }
         if (free.isEmpty()) return;
         int want = Math.min(3, 1 + all.size() / 12);
