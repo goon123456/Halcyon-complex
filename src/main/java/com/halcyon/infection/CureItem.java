@@ -71,10 +71,14 @@ public class CureItem extends Item {
     }
 
     /** The same item stays in the hand, only empty, so nothing interrupts the rest of the movement. */
-    private static void inject(ServerPlayer player, ItemStack stack) {
+    protected void inject(ServerPlayer player, ItemStack stack) {
         Infection.set(player, 0f);
         com.halcyon.hunt.Burrow.poison(player);
         player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, 0, false, false, true));
+        empty(player, stack);
+    }
+
+    protected static void empty(ServerPlayer player, ItemStack stack) {
         if (!player.isCreative()) stack.set(ModComponents.SPENT, true);
     }
 
@@ -95,7 +99,7 @@ public class CureItem extends Item {
 
     @Override
     public String getDescriptionId(ItemStack stack) {
-        return spent(stack) ? "item.halcyon.cure.spent" : super.getDescriptionId(stack);
+        return super.getDescriptionId(stack) + (spent(stack) ? ".spent" : "");
     }
 
     @Override
