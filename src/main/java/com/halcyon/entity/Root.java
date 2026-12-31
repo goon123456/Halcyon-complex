@@ -62,7 +62,7 @@ public class Root extends Entity {
         for (ServerPlayer p : ((ServerLevel) level()).getEntitiesOfClass(ServerPlayer.class, new AABB(position(), position()).inflate(1.2, 0, 1.2).expandTowards(0, TALL, 0), Spit::prey)) {
             if (p.position().subtract(position()).horizontalDistance() > (up ? 1.25 : 1.1) || by.held() == p || p.invulnerableTime > 12 && !up) continue;
             if (p.getHealth() + p.getAbsorptionAmount() <= 2 && Spit.drown(by, p)) continue;
-            if (!Spit.hurt(by, p, up ? 9 : 5, 0.35f)) continue;
+            if (!Spit.hurt(by, p, up ? 8 : 4, 0.3f)) continue;
             Vec3 out = p.position().subtract(position()).multiply(1, 0, 1).normalize();
             p.setDeltaMovement(out.x * 0.28, up ? 0.78 : 0.2, out.z * 0.28);
             p.hurtMarked = true;

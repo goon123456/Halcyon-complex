@@ -327,6 +327,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(HdTexture::onTick);
         String shots = System.getProperty("halcyon.shots");
         if (shots != null) DevShots.start(shots);
+        if (Boolean.getBoolean("halcyon.fights")) DevShots.fights();
     }
 
     private static void onShaders(RegisterShadersEvent event) {

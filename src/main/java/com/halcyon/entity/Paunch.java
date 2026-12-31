@@ -90,7 +90,7 @@ public class Paunch extends Monster implements Showing.Staged {
     /** In how many pieces a sac goes, and for how long all of them are drawn in after each. */
     private static final int PIECES = 3, SHY = 95;
     /** How much of what hits the fat gets through, for as long as there is a sac left. */
-    private static final float FAT = 0.25f, TIGHT = 0.10f, OPEN = 1.5f;
+    private static final float FAT = 0.25f, TIGHT = 0.10f, OPEN = 1.2f;
     /** How far it sees, how near somebody has to be for the short ones, and from where on it sends the long ones. */
     private static final double SIGHT = 36, NEAR = 7.2, FAR = 13;
 
@@ -634,7 +634,7 @@ public class Paunch extends Monster implements Showing.Staged {
         } else if (!behind || stateTicks > wait + 60) {
             volleys = 0;
             Spit kind = next();
-            if (kind == Spit.BROOD && few >= 4) kind = Spit.BILE;
+            if (kind == Spit.BROOD && few >= (n == SACS.length ? 2 : 4)) kind = Spit.BILE;
             entityData.set(KIND, kind.ordinal());
             entityData.set(LONG, 44 + 11 * n);
             enter(State.SPEW);
@@ -644,7 +644,7 @@ public class Paunch extends Monster implements Showing.Staged {
 
     /** How long it rests between two of them. */
     private int pause() {
-        return broken() == SACS.length ? 20 + random.nextInt(10) : 30 - 6 * broken() + random.nextInt(12);
+        return broken() == SACS.length ? 26 + random.nextInt(10) : 30 - 6 * broken() + random.nextInt(12);
     }
 
     /** It can be seen coming, and then it can just be outrun, but only at a run. After the second sac it goes from one of them to another halfway. */
@@ -665,7 +665,7 @@ public class Paunch extends Monster implements Showing.Staged {
                 double far = target == null ? 10 : Math.max(3, target.position().subtract(position()).horizontalDistance());
                 turn(target, (float) Mth.clamp((4.5 + 0.22 * broken()) / 20 / far * Mth.RAD_TO_DEG, 0.9, 4));
                 aim(target, 0.40f);
-                int every = 16 - 2 * broken();
+                int every = Math.max(10, 16 - 2 * broken());
                 if (broken() > 1 && t % every == 0) {
                     List<ServerPlayer> all = about(SIGHT, true);
                     if (all.size() > 1) all.remove(target);
@@ -725,7 +725,7 @@ public class Paunch extends Monster implements Showing.Staged {
         if (++volleysOfRoots <= 1 + n / 2) rootsIn = 15 - n;
         else {
             volleysOfRoots = 0;
-            rootsIn = n == SACS.length ? 90 : 200 - 26 * n + random.nextInt(50);
+            rootsIn = n == SACS.length ? 130 : 200 - 26 * n + random.nextInt(50);
         }
     }
 
@@ -758,6 +758,11 @@ public class Paunch extends Monster implements Showing.Staged {
         if (t <= n * 7 + 14) return;
         coughIn = 420 - 45 * broken() + random.nextInt(120);
         watch(pause());
+    }
+
+    /** For checks. */
+    public void pit() {
+        for (int i = 0; i < 6; i++) Cud.hatch((ServerLevel) level(), this, position().add(new Vec3(0, -3.9, 6).yRot(i * Mth.TWO_PI / 6 + 0.3f)));
     }
 
     /** Somewhere on the way round it, not on top of whoever it is after. */
@@ -916,7 +921,7 @@ public class Paunch extends Monster implements Showing.Staged {
         turnTo(getYRot() + 6 * Mth.sin(t * 0.33f), 5);
         if (t == 14) playSound(ModSounds.PAUNCH_DEATH.get(), 2.6f, 1.3f);
         Spit kind = bringing();
-        if (t > 18 && t < 58) for (int i = t % 3 == 0 ? broken() / 2 : 0; i >= 0 && t % 3 == 0; i--) {
+        if (t > 18 && t < 58) for (int i = t % 3 == 0 ? Math.min(1, broken() / 2) : 0; i >= 0 && t % 3 == 0; i--) {
             double a = getYRot() * Mth.DEG_TO_RAD + random.nextDouble() * Mth.TWO_PI, d = 5 + random.nextDouble() * 11;
             throwOne(position().add(-Math.sin(a) * d, 0.2, Math.cos(a) * d), 18 + random.nextInt(8), kind == Spit.BROOD ? Spit.BILE : kind, 0.4f + random.nextFloat() * 0.25f);
         }
