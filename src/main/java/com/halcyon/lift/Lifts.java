@@ -47,7 +47,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * the lamps fail, and while nobody can see, everyone is put into the other car. The ride only goes on once all of their games have loaded it.
  */
 public final class Lifts extends SavedData {
-    private static final int DEPTH = 412;
     /** Goes up when the undergrounds are drawn in another way, so that old worlds get a new one and not half of each. */
     private static final int FORM = 6;
     /** After this long the way down leads to a new layout, once nobody is left in the old one: ten days. */
@@ -579,9 +578,9 @@ public final class Lifts extends SavedData {
         }
     }
 
-    /** How far down a stop is, in metres on the panels. */
+    /** Which floor a stop is on, as the panels count them: 0 at the surface, 1 for the first floor below. Both cars of a floor say its number. */
     private static float depth(int stop) {
-        return stop == TOP ? 0 : DEPTH + 40 * (stop >= DOWN ? stop - DOWN : stop);
+        return stop == TOP ? 0 : 1 + (stop >= DOWN ? stop - DOWN : stop);
     }
 
     // ---- kept with the world
