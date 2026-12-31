@@ -197,6 +197,10 @@ public class Halcyon {
         event.put(ModEntities.LIKENESS.get(), Likeness.createAttributes().build());
         event.put(ModEntities.OUTGROWTH.get(), Outgrowth.createAttributes().build());
         event.put(ModEntities.CAST.get(), com.halcyon.entity.Cast.createAttributes().build());
+        com.halcyon.mixin.RangedAttributeMixin most = (com.halcyon.mixin.RangedAttributeMixin) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value();
+        if (((net.minecraft.world.entity.ai.attributes.RangedAttribute) net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH.value()).getMaxValue() < 20000) most.halcyon$setMaxValue(20000); // it stops at 1024
+        event.put(ModEntities.PAUNCH.get(), com.halcyon.entity.Paunch.createAttributes().build());
+        event.put(ModEntities.CUD.get(), com.halcyon.entity.Cud.createAttributes().build());
         event.put(ModEntities.BROOD_MOTHER.get(), com.halcyon.entity.BroodMother.createAttributes().build());
         event.put(ModEntities.CRAWLER.get(), com.halcyon.entity.Crawler.createAttributes().build());
         event.put(ModEntities.BROOD_HOST.get(), com.halcyon.entity.Host.createAttributes().build());

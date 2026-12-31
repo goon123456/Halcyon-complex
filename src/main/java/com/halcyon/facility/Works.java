@@ -101,8 +101,8 @@ final class Works {
                 if (d <= 8.5) c.fill(x, -5, z, x, -1, z, Canvas.AIR);
                 if (d <= 8.5) c.put(x, -5, z, d > 4 && r.nextInt(5) > 0 ? Blocks.WATER.defaultBlockState() : ModBlocks.PLATING.get().defaultBlockState());
             } else if (Math.hypot(Math.max(0, Math.abs(x - 14) - 1), Math.max(0, Math.abs(z - 14) - 1)) < 9.5 && Math.abs(x - 14) > 1 && r.nextInt(14) > 0) c.bars(x, 0, z, x, 0, z);
-            if (d < 3.6) for (int y = -5; y < 11; y++) { // the core, cracked and still hot
-                boolean rim = d > 2.5, band = y % 4 == 0 || y == 10 || y == -5;
+            if (d < 3.6) for (int y = -5; y < 0; y++) { // the core, cracked and still hot
+                boolean rim = d > 2.5, band = y % 4 == 0 || y == -1 || y == -5;
                 BlockState hot = r.nextInt(3) == 0 ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.MAGMA_BLOCK.defaultBlockState();
                 c.put(x, y, z, !rim ? hot : band ? ModBlocks.HAZARD_CONCRETE.get().defaultBlockState() : r.nextInt(4) == 0 ? hot : (r.nextInt(3) == 0 ? ModBlocks.RUSTED_PLATING : r.nextInt(5) == 0 ? ModBlocks.DENTED_PLATING : ModBlocks.PLATING).get().defaultBlockState());
             }
@@ -118,6 +118,11 @@ final class Works {
         for (int x : new int[] {10, 18}) for (int z : new int[] {1, 27}) c.on(ModBlocks.ALARM_LIGHT, x, 3, z == 1 ? 0 : 28, AttachFace.WALL, z == 1 ? SOUTH : NORTH);
         for (int x : new int[] {4, 6}) c.prop(ModBlocks.CONTROL_CONSOLE, x, 0, 26, NORTH);
         c.tall(ModBlocks.REACTOR_CONSOLE, 5, 0, 26, NORTH);
+        c.marks.add(new Canvas.Mark("paunch", new net.minecraft.core.BlockPos(14, 0, 14))); // what sits where the rest of the reactor was
+        for (int x : new int[] {6, 22}) { // and a way out again for whoever falls in
+            for (int y = -4; y < 0; y++) c.put(x, y, 14, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, x < 14 ? EAST : WEST));
+            c.put(x < 14 ? 4 : 24, 0, 14, Canvas.AIR);
+        }
         c.marks.add(new Canvas.Mark("reactor", new net.minecraft.core.BlockPos(5, 0, 26)));
         for (int x = 3; x <= 7; x++) c.put(x, -1, 24, ModBlocks.HAZARD_CONCRETE);
         for (int x : new int[] {21, 22, 23}) c.prop(ModBlocks.WASTE_DRUM, x, 0, 27, NORTH);

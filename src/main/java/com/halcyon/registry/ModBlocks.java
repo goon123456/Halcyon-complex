@@ -68,6 +68,9 @@ public final class ModBlocks {
     /** What the Frost leaves on a floor. */
     public static final DeferredBlock<Rime> RIME = block("rime", Rime::new, Properties.of().mapColor(MapColor.ICE).strength(.1f).sound(SoundType.GLASS).noCollission().replaceable().noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY));
 
+    /** And what the Paunch does. */
+    public static final DeferredBlock<com.halcyon.deco.Puddle> PUDDLE = block("puddle", com.halcyon.deco.Puddle::new, Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(0.4f).sound(SoundType.SLIME_BLOCK).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Puddle.ACID) ? 5 : 0).pushReaction(PushReaction.DESTROY));
+
     /** What the Cast leaves on one. */
     public static final DeferredBlock<com.halcyon.deco.Slag> SLAG = block("slag", com.halcyon.deco.Slag::new, Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.BASALT).noCollission().replaceable().noOcclusion().noLootTable().lightLevel(s -> s.getValue(com.halcyon.deco.Slag.HOT) ? 11 : 0).pushReaction(PushReaction.DESTROY));
 
