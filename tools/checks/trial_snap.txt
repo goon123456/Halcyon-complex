@@ -19,8 +19,8 @@ halcyon trial goto 24.5 14.2
 gamemode survival
 until TAKEN_WAKE_70 700
 effect give @s minecraft:night_vision 60 0 true
-halcyon trial goto 8.5 31
-look 30 0
+halcyon trial goto 7 31.5
+look -90 0
 wait 20
 view front
 wait 4
