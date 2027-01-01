@@ -373,6 +373,8 @@
   "subtitles.halcyon.lift.scrape": "Claws drag over the roof",
   "entity.halcyon.vent_rat": "Vent Rat",
   "item.halcyon.vent_rat_spawn_egg": "Vent Rat Spawn Egg",
+  "halcyon.configuration.infectionDose": "Infection from each hit",
+  "halcyon.configuration.infectionMinutes": "Minutes for infection to climb",
   "halcyon.configuration.ventRats": "Rats in vents",
   "death.attack.halcyon.burrowed": "A rat came out of %1$s",
   "death.attack.halcyon.burrowed.player": "A rat came out of %1$s",

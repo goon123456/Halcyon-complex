@@ -117,7 +117,7 @@ public final class Burrow {
             rat.leash.born(30);
             if (dug) rat.hurt(level.damageSources().playerAttack(player), 3);
         }
-        if (!dug) Infection.add(player, 0.08f); // with the rest of it, enough to take hold. Dug out in time it is not
+        if (!dug) Infection.add(player, 0.08f); // not enough to take hold by itself, but together with something else it is
         harm(player, dug ? 2 : 7, !dug);
     }
 }

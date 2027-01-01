@@ -1,0 +1,23 @@
+# How fast it climbs: a minute at 13% adds about 3.3%. And 7% goes away.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+kill @e[type=!player]
+gamemode creative @s
+tp @s 0.5 230 0.5 0 0
+fill -3 199 -3 3 199 3 smooth_stone
+tp @s 0.5 200 0.5 0 0
+difficulty hard
+gamemode survival @s
+effect give @s resistance 1000 4 true
+halcyon infection 13
+wait 20
+log
+tick sprint 1200
+wait 60
+log
+halcyon infection 7
+tick sprint 2400
+wait 60
+log
+quit
