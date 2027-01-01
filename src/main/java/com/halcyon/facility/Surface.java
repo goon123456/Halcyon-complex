@@ -918,6 +918,33 @@ public final class Surface {
         return n;
     }
 
+    /** For commands: how many of them ("annex" or "ruin") the world will have within a border this many blocks across, and how far each is from the next. */
+    public static int count(net.minecraft.server.level.ServerLevel level, String name, int across) {
+        var sets = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET);
+        var set = sets.get(com.halcyon.Halcyon.id(name));
+        if (set == null || !(set.placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread)) return 0;
+        var structure = set.structures().getFirst().structure().value();
+        var source = level.getChunkSource();
+        int reach = across / 32, cells = Math.floorDiv(reach, spread.spacing()) + 1;
+        java.util.List<BlockPos> all = new java.util.ArrayList<>();
+        long start = System.nanoTime();
+        for (int i = -cells; i <= cells; i++) for (int k = -cells; k <= cells; k++) {
+            var chunk = spread.getPotentialStructureChunk(level.getSeed(), i * spread.spacing(), k * spread.spacing());
+            if (Math.abs(chunk.x) > reach || Math.abs(chunk.z) > reach) continue;
+            var context = new net.minecraft.world.level.levelgen.structure.Structure.GenerationContext(level.registryAccess(), source.getGenerator(), source.getGenerator().getBiomeSource(), source.randomState(), level.getStructureManager(), level.getSeed(), chunk, level, structure.biomes()::contains);
+            structure.findValidGenerationPoint(context).ifPresent(stub -> all.add(stub.position()));
+        }
+        double sum = 0, least = Double.MAX_VALUE;
+        for (BlockPos one : all) {
+            double next = Double.MAX_VALUE;
+            for (BlockPos other : all) if (other != one) next = Math.min(next, Math.sqrt(other.atY(0).distSqr(one.atY(0))));
+            if (all.size() > 1) { sum += next; least = Math.min(least, next); }
+        }
+        com.halcyon.Halcyon.LOGGER.info("SURFACE count {}: {} within {} across, spacing {} separation {}, next one {} away on average, at least {}, in {} ms: {}", name, all.size(), across, spread.spacing(), spread.separation(),
+            all.size() > 1 ? Math.round(sum / all.size()) : -1, all.size() > 1 ? Math.round(least) : -1, (System.nanoTime() - start) / 1000000, all.stream().map(BlockPos::toShortString).toList());
+        return all.size();
+    }
+
     /** For commands: takes someone high above the nearest one the world has. */
     public static int to(net.minecraft.server.level.ServerPlayer player) {
         var level = player.serverLevel();
