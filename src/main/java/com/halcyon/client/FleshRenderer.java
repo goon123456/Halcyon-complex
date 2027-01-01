@@ -456,13 +456,19 @@ public final class FleshRenderer {
             shader.apply();
             holes();
             shader.clear();
-            if (!PIECES.isEmpty() && !forced.equals("off")) draw(mc, event, camera);
+            if (!late() && !PIECES.isEmpty() && !forced.equals("off")) draw(mc, event, camera);
             return;
         }
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS && shader != null && !pack && late() && !PIECES.isEmpty() && !forced.equals("off")) draw(mc, event, camera);
         if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES && pack && !PIECES.isEmpty() && !forced.equals("off")) plain(mc, event, camera);
     }
 
-    /** Before the blocks, and the near ones first: what lies under it is then never drawn at all, which pays for most of it. */
+    private static final boolean FAR_TERRAIN = net.neoforged.fml.ModList.get().isLoaded("distanthorizons");
+
+    /** Distant Horizons paints its land over all that is there before the first blocks, so beside it the skin has to wait for them. It keeps out of the Annex. */
+    private static boolean late() { return FAR_TERRAIN && !com.halcyon.compat.FarTerrain.annex(world.dimension().location().toString()); }
+
+    /** Before the blocks where it can be, see {@link #late}, and the near ones first: what lies under it is then never drawn at all, which pays for most of it. */
     private static void draw(Minecraft mc, RenderLevelStageEvent event, Vec3 camera) {
         FogRenderer.setupFog(event.getCamera(), FogRenderer.FogMode.FOG_TERRAIN, Math.max(mc.gameRenderer.getRenderDistance(), 32), false, event.getPartialTick().getGameTimeDeltaPartialTick(false));
         if (world.effects().constantAmbientLight()) Lighting.setupNetherLevel(); else Lighting.setupLevel();

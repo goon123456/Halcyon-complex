@@ -25,6 +25,7 @@
     "ClientChunkCacheMixin",
     "ClientLevelMixin",
     "ClientBlocksMixin",
+    "HiddenSidesMixin",
     "HiddenWaterMixin",
     "HiddenWaterCameraMixin",
     "HiddenWaterParticlesMixin",
