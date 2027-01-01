@@ -217,7 +217,7 @@ public final class Annex extends SavedData {
                 continue;
             }
             Item card = BuiltInRegistries.ITEM.get(Halcyon.id(needs));
-            if (!player.isCreative() && !player.getInventory().contains(new ItemStack(card))) return Component.translatable("halcyon.terminal.card", card.getDescription());
+            if (!player.isCreative() && !player.getInventory().hasAnyMatching(s -> s.is(card))) return Component.translatable("halcyon.terminal.card", card.getDescription());
         }
         return null;
     }
@@ -360,6 +360,8 @@ public final class Annex extends SavedData {
         Klaxons.tick(event.getServer());
         Maze.tick(event.getServer());
         Trials.tick(event.getServer());
+        Keys.tick(event.getServer());
+        Ruin.votes(event.getServer());
     }
 
     public static void onStop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
@@ -374,6 +376,7 @@ public final class Annex extends SavedData {
         Klaxons.forget();
         Maze.forget();
         Trials.forget();
+        Keys.forget();
     }
 
     // ---- nobody digs their way round a lock

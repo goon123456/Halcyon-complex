@@ -166,6 +166,8 @@ public final class HalcyonCommand {
     }
 
     public static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("reactor").then(Commands.literal("yes").executes(c -> com.halcyon.facility.Ruin.answer(c.getSource().getPlayerOrException(), true) ? 1 : 0)) // for everybody
+                .then(Commands.literal("no").executes(c -> com.halcyon.facility.Ruin.answer(c.getSource().getPlayerOrException(), false) ? 1 : 0)));
         event.getDispatcher().register(testkit().requires(s -> s.hasPermission(2)));
         event.getDispatcher().register(Commands.literal("halcyon").requires(s -> s.hasPermission(2))
                 .then(testkit())

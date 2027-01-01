@@ -65,6 +65,7 @@ public final class AnnexGenerator extends FlatLevelSource {
                 tag.putInt("y", pos.getY());
                 tag.putInt("z", pos.getZ());
                 if (known == null) tag.putString("id", "DUMMY");
+                Keys.mark(tag, Underground.id(pos.getX()), Underground.epoch(pos.getZ()), floor);
                 c.setBlockEntityNbt(tag);
             });
             return c;

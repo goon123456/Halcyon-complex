@@ -85,6 +85,19 @@ final class Belongings extends SavedData {
         Halcyon.LOGGER.info("Took {} stacks off {} on the floor of the trials", things.size(), who.getGameProfile().getName());
     }
 
+    /** What somebody does to every stack that is kept for a player: what comes back is kept instead. */
+    void each(ServerPlayer who, java.util.function.UnaryOperator<ItemStack> with) {
+        List<Bundle> mine = all.get(who.getUUID());
+        if (mine == null) return;
+        for (Bundle bundle : mine) bundle.things.replaceAll(kept -> {
+            ItemStack now = with.apply(kept.stack);
+            if (now == kept.stack) return kept;
+            setDirty();
+            return new Kept(kept.where, kept.slot, now);
+        });
+        if (mine.stream().anyMatch(b -> b.things.removeIf(k -> k.stack.isEmpty()))) setDirty();
+    }
+
     /** Gives them back all there is, each thing to where it was if that is free. True if there was anything. */
     boolean give(ServerPlayer who) {
         return give(who, all.remove(who.getUUID()));
