@@ -42,11 +42,20 @@ class Share {
     static Lift car(MinecraftServer s, int stop) { var d = Lifts.get(s).arrival(s, 0, stop); return new Lift(s.getLevel(d == null ? null : stop < 0 ? s.overworld().dimension() : Lift.floor(stop)), d.over().relative(d.facing(), -4).below(4), d.facing()); }
     static boolean press(MinecraftServer s, int stop, ServerPlayer who) { Lift c = car(s, stop); BlockPos at = (BlockPos) call(c, "panel", false); BlockEntity be = c.level().getBlockEntity(at); return (boolean) call(Lifts.get(s), "press", be, who); }
 
+    /** The first door of a floor that wants a thing, whether its floor has power or not. */
+    static com.halcyon.deco.SlidingDoorEntity door(MinecraftServer s, int floor, String wants) {
+        Underground u = Underground.of(s.getWorldData().worldGenOptions().seed(), 0, 0); Map<?, ?> doors = (Map<?, ?>) ((List<?>) get(get(u, "things"), "doors")).get(floor);
+        for (Object l : doors.values()) for (Object o : (List<?>) l) { BlockPos at = (BlockPos) o; BlockPos r = new BlockPos(at.getX() + Underground.middleX(0), Underground.realY(at.getY(), floor), at.getZ() + Underground.middleZ(0));
+            if (level(s, floor).getBlockEntity(r) instanceof com.halcyon.deco.SlidingDoorEntity d && d.needs().contains(wants)) return d; }
+        throw new RuntimeException("no door wants " + wants);
+    }
+    static boolean opens(MinecraftServer s, ServerPlayer who, com.halcyon.deco.SlidingDoorEntity d) { return com.halcyon.facility.Annex.locked(who, d) == null; }
+
     static void begin(MinecraftServer s) {
         Crowd.hold = true; Item card = ModItems.RED_KEYCARD.get(), fuse = ModItems.FUSE.get(); int f = 6; int[] fuses = new int[1];
         for (int i = 0; i < 6; i++) p(i).setInvulnerable(true);
         STEPS.add(() -> { fuses[0] = count(s, f, fuse, false); is("one keycard in its box", 1, count(s, f, card, true)); p(0).getInventory().add(take(s, f, card)); is("taken", 1, has(p(0), card)); is("box is empty", 0, count(s, f, card, true)); });
-        STEPS.add(() -> { is("keeps it on its floor", 1, has(p(0), card)); to(p(0), level(s, 7), p(0).getX(), 102, p(0).getZ()); });
+        STEPS.add(() -> { is("keeps it on its floor", 1, has(p(0), card)); com.halcyon.facility.Annex.restore(p(0)); com.halcyon.facility.Annex.restore(p(0)); var d = door(s, f, "red_keycard"); is("it opens its door", true, opens(s, p(0), d)); is("nobody else's does", false, opens(s, p(1), d)); to(p(0), level(s, 7), p(0).getX(), 102, p(0).getZ()); });
         STEPS.add(() -> { is("keeps it on another floor", 1, has(p(0), card)); to(p(0), s.overworld(), 0, 200, 0); });
         STEPS.add(() -> { is("gone at the surface", 0, has(p(0), card)); is("back in the box", 1, count(s, f, card, true));
             p(1).getInventory().add(take(s, f, card)); p(1).setInvulnerable(false); p(1).kill(); });
