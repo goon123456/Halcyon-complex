@@ -1,6 +1,7 @@
 package com.halcyon.client;
 
 import com.halcyon.Halcyon;
+import com.halcyon.compat.GunMotion;
 import com.halcyon.hunt.Barrel;
 import com.halcyon.network.BarrelPayload;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -65,7 +66,7 @@ public final class GunWeight {
         float free = 1 - RefitTransform.getOpeningProgress();
         points.set(0, 0, -1);
         if (free <= 0) return;
-        float up = lift.at * free, swing = (float) (ClientConfig.GUN_SWING.get() * free), hip = 1 - aimed;
+        float up = lift.at * free, swing = GunMotion.turns() ? 0 : (float) (ClientConfig.GUN_SWING.get() * free), hip = 1 - aimed;
         float share = up / STEEPEST, size = Mth.clamp(reach(model) / 1.06f, 0.4f, 1.2f);
 
         // Pressed against something it also comes back to the chest, and to the right, so that what is aimed at stays in sight.
@@ -158,7 +159,7 @@ public final class GunWeight {
         aimed = Mth.clamp(IClientPlayerGunOperator.fromLocalPlayer(player).getClientAimingProgress(partial), 0, 1);
         float reach = reach(model);
         boolean still = Goop.playing(); // the hand that wipes it looks for it where it always is
-        float up = ClientConfig.GUN_LIFT.get() && !still ? angle(room(player, reach + ROOM, partial), reach) : 0;
+        float up = ClientConfig.GUN_LIFT.get() && !still && !GunMotion.lifts() ? angle(room(player, reach + ROOM, partial), reach) : 0;
         if (fresh) {
             lift.at = up;
             return;

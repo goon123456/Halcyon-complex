@@ -840,6 +840,7 @@ public final class Surface {
     /** Stands one in the world as it is. The corner is the north west one, one above the ground. The lift puts itself in, see {@link com.halcyon.lift.LiftPanelEntity}. */
     public static void stand(net.minecraft.server.level.ServerLevel level, BlockPos corner) {
         Canvas c = plan(level.getSeed(), corner).canvas;
+        ready(level, corner, c);
         c.place(level, corner, net.minecraft.world.level.block.Rotation.NONE, true);
         c.data.forEach((at, tag) -> {
             net.minecraft.world.level.block.entity.BlockEntity e = level.getBlockEntity(corner.offset(at));
@@ -848,6 +849,21 @@ public final class Surface {
             e.setChanged();
             if (tag.contains("Site")) e.onLoad();
         });
+    }
+
+    /** On land that is there already, such as a map somebody built: what grew or rose in it goes, and it does not stand on nothing. */
+    private static void ready(net.minecraft.server.level.ServerLevel level, BlockPos corner, Canvas c) {
+        int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = 0; x < W; x++) for (int z = 0; z < D; z++) {
+            int top = Math.max(H, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, corner.getX() + x, corner.getZ() + z) - corner.getY());
+            for (int y = -c.deep; y <= top; y++) if (c.at(x, y, z) == null && !level.isEmptyBlock(pos.setWithOffset(corner, x, y, z))) level.setBlock(pos, Canvas.AIR, quiet);
+            for (int y = -c.deep - 1; y > -48; y--) {
+                BlockState under = level.getBlockState(pos.setWithOffset(corner, x, y, z));
+                if (level.isOutsideBuildHeight(pos) || !under.isAir() && under.getFluidState().isEmpty() && under.isFaceSturdy(level, pos, Direction.UP)) break;
+                level.setBlock(pos, Blocks.STONE.defaultBlockState(), quiet);
+            }
+        }
     }
 
     /** For commands: puts someone in front of one of the boxes that hold what is needed, or of the console, or into one of the rooms. */

@@ -58,7 +58,9 @@ public final class HdTexture extends AbstractTexture {
     public static void register(ResourceLocation name, ResourceLocation file) {
         HdTexture texture = new HdTexture(file);
         ALL.put(file, texture);
+        texture.busy = true; // Veil, which comes with Create Aeronautics, asks for the number of each right here to write a name on it: that is not drawing it
         Minecraft.getInstance().getTextureManager().register(name, texture);
+        texture.busy = false;
     }
 
     // ------------------------------------------------------------------ when it is there

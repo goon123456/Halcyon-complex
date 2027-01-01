@@ -14,6 +14,7 @@ public final class LightShaders {
     private static final Pattern VERSION = Pattern.compile("#version[^\\n]*\\n");
     private static final String FOGGED = "fragColor = linear_fog(color,", SODIUM_LIT = "v_Color = _vert_color * texture(u_LightTex, _vert_tex_light_coord);";
     private static final Pattern SODIUM_READ = Pattern.compile("vec4 (\\w+) = texture\\(u_BlockTex, [^;]+;");
+    private static final String IMPORT = "#moj_import <halcyon:lights.glsl>";
     private static boolean sodiumReady;
     /** What stands in the world and has a texture of its own. Text, shadows, clouds and beams are left alone. */
     private static final Set<String> LIT = Set.of("rendertype_solid", "rendertype_cutout", "rendertype_cutout_mipped", "rendertype_translucent", "rendertype_tripwire",
@@ -34,8 +35,28 @@ public final class LightShaders {
         if (!LIT.contains(name.startsWith("minecraft:") ? name.substring(10) : name) || !source.contains(FOGGED) || !source.contains("texture(Sampler0, texCoord0)")) return source;
         String colour = "texture(Sampler0, texCoord0).rgb * halcyonTint.rgb * ColorModulator.rgb";
         if (source.contains("in vec4 overlayColor;")) colour = "mix(overlayColor.rgb, " + colour + ", overlayColor.a)";
-        return declare(source, "#moj_import <halcyon:lights.glsl>\nin vec4 halcyonTint;\nin vec3 halcyonNormal;\n")
+        return declare(source, IMPORT + "\nin vec4 halcyonTint;\nin vec3 halcyonNormal;\n")
                 .replace(FOGGED, "color.rgb = halcyon_lit(color.rgb, " + colour + ", halcyonNormal);\n    " + FOGGED);
+    }
+
+    /** One of the game's shaders, read from its file with everything it imports already in it. */
+    public static String again(@javax.annotation.Nullable net.minecraft.resources.ResourceLocation file, @javax.annotation.Nullable String source) {
+        if (source == null || file == null || source.contains("halcyonTint")) return source;
+        String path = file.getPath();
+        if (path.endsWith(".vsh")) return vertex(source);
+        String lit = fragment(path.substring(path.lastIndexOf('/') + 1).replace(".fsh", ""), source);
+        try {
+            return lit.contains(IMPORT) ? lit.replace(IMPORT, lights()) : lit;
+        } catch (IOException e) {
+            return source;
+        }
+    }
+
+    private static String lights() throws IOException {
+        try (InputStream in = LightShaders.class.getResourceAsStream("/assets/" + Halcyon.MODID + "/shaders/include/lights.glsl")) {
+            if (in == null) throw new IOException("no lights.glsl");
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     /** Works on Sodium 0.6 and 0.8, which name things differently. The two halves are only changed together, or they would not fit. */
@@ -48,12 +69,12 @@ public final class LightShaders {
         Matcher read = SODIUM_READ.matcher(source);
         if (!read.find() || !source.contains("fragColor = _linearFog(" + read.group(1) + ",")) return source;
         String colour = read.group(1), fogged = "fragColor = _linearFog(" + colour + ",";
-        try (InputStream in = LightShaders.class.getResourceAsStream("/assets/" + Halcyon.MODID + "/shaders/include/lights.glsl")) {
+        try {
             // It does not say which way a block faces, but the shape of the surface on the screen does.
-            return declare(source, new String(in.readAllBytes(), StandardCharsets.UTF_8) + "in vec4 halcyonTint;\nvec3 halcyon_facing() {\n    vec4 p = halcyonBack * vec4(vec3(gl_FragCoord.xy / halcyonView.xy, gl_FragCoord.z) * 2.0 - 1.0, 1.0);\n    vec3 pos = p.xyz / p.w;\n    return normalize(cross(dFdx(pos), dFdy(pos)));\n}\n")
+            return declare(source, lights() + "in vec4 halcyonTint;\nvec3 halcyon_facing() {\n    vec4 p = halcyonBack * vec4(vec3(gl_FragCoord.xy / halcyonView.xy, gl_FragCoord.z) * 2.0 - 1.0, 1.0);\n    vec3 pos = p.xyz / p.w;\n    return normalize(cross(dFdx(pos), dFdy(pos)));\n}\n")
                     .replace(read.group(), read.group() + "\n    vec3 halcyonColour = " + colour + ".rgb * halcyonTint.rgb, halcyonNormal = halcyon_facing();")
                     .replace(fogged, colour + ".rgb = halcyon_lit(" + colour + ".rgb, halcyonColour, halcyonNormal);\n    " + fogged);
-        } catch (IOException | NullPointerException e) {
+        } catch (IOException e) {
             return source;
         }
     }
