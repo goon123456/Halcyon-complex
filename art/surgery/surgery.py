@@ -68,9 +68,9 @@ def cutout(s, name, z, c, r, a):
     ground(s, z, c, r); shoot(s, name, 0, 0, 3.2, 1.8, 1280, 720, False); f = f"{DST}/{name}.png"; Image.fromarray(np.dstack([np.asarray(Image.open(f).convert("RGB")), small(a)])).save(f, optimize=True)
 def line():
     """The pen. It has to be seen on any skin and any shirt, so it is dark with something pale round it."""
-    e = np.hypot(CLOSE, np.clip(np.abs(X)-A1, 0, None)); wob = .003*F(.03, 130); dash = st(-.55, -.25, np.sin(X*62)); ink = np.exp(-((e+wob)/.0095)**4)*dash; pale = np.exp(-((e+wob)/.020)**4)*st(-.80, -.5, np.sin(X*62))
-    for x in (A0, A1): ink = np.maximum(ink, np.exp(-((X-x)/.009)**4)*(CLOSE < .055)); pale = np.maximum(pale, np.exp(-((X-x)/.020)**4)*(CLOSE < .066))
-    c = mix((.86,.84,.90), (.17,.07,.40), ink); Image.fromarray(np.dstack([small(c[...,i]) for i in range(3)]+[small(np.maximum(ink*.95, pale*.62))])).save(f"{DST}/line.png", optimize=True)
+    e = np.hypot(CLOSE, np.clip(np.abs(X)-A1, 0, None)); wob = .003*F(.03, 130); dash = st(-.55, -.25, np.sin(X*62)); ink = np.exp(-((e+wob)/.0125)**4)*dash; pale = np.exp(-((e+wob)/.030)**4)*st(-.80, -.5, np.sin(X*62))
+    for x in (A0, A1): ink = np.maximum(ink, np.exp(-((X-x)/.012)**4)*(CLOSE < .055)); pale = np.maximum(pale, np.exp(-((X-x)/.030)**4)*(CLOSE < .073))
+    c = mix((.86,.84,.90), (.17,.07,.40), ink); Image.fromarray(np.dstack([small(c[...,i]) for i in range(3)]+[small(np.maximum(ink*.95, pale*.85))])).save(f"{DST}/line.png", optimize=True)
 
 # ---------------------------------------------------------------- the studio
 def clear():

@@ -100,6 +100,10 @@ final class Chest {
 
     /** One of the big pictures over the chest, as far as the place to, with its wound held apart this far. */
     private void sheet(String name, float to, float open, float alpha, float over) {
+        sheet(name, -1.5f, to, open, alpha, over);
+    }
+
+    private void sheet(String name, float from, float to, float open, float alpha, float over) {
         VertexConsumer out = buffers.getBuffer(type(name));
         float apart = open < 0 ? 1 : open;
         int color = (int) (255 * alpha) << 24 | 0xFFFFFF;
@@ -107,7 +111,7 @@ final class Chest {
         Vector3f[] last = null;
         float[][] lastUv = null;
         for (int i = 0; i <= LONG; i++) {
-            float x = Math.min(to, Mth.lerp(i / (float) LONG, -1.5f, 1.32f)), m = Operating.middle(x), w = Math.max(0.012f, Operating.wide(x)), edge = 0.86f;
+            float x = Mth.clamp(Mth.lerp(i / (float) LONG, -1.5f, 1.32f), from, Math.max(from, to)), m = Operating.middle(x), w = Math.max(0.012f, Operating.wide(x)), edge = 0.86f;
             Vector3f[] now = new Vector3f[ROWS + 1];
             float[][] uv = new float[ROWS + 1][];
             for (int j = 0; j <= ROWS; j++) {
@@ -153,13 +157,34 @@ final class Chest {
         for (float[] a : at) vertex(out, at(x + a[0] * c - a[1] * s, y + a[0] * s + a[1] * c, up), a[2], a[3], (int) (255 * alpha) << 24 | 0xFFFFFF, light, n);
     }
 
+    /** Where the blade went that it should not have. */
+    private void scratches(Operating hand) {
+        VertexConsumer out = buffers.getBuffer(type("white"));
+        Vector3f n = normal(0, 0, 1);
+        for (float[] a : hand.scratches) {
+            float fx = Float.isNaN(a[2]) ? a[0] - 0.012f : a[2], fy = Float.isNaN(a[2]) ? a[1] : a[3], dx = a[0] - fx, dy = a[1] - fy, l = Math.max(0.001f, Mth.sqrt(dx * dx + dy * dy));
+            for (int i = 0; i < 2; i++) { // raw, and darker in the middle
+                float w = i == 0 ? 0.013f : 0.005f, sx = -dy / l * w, sy = dx / l * w, up = 0.0012f + 0.0004f * i;
+                int c = i == 0 ? 0xFF9C1A16 : 0xFF3A0606;
+                vertex(out, at(fx + sx, fy + sy, up), 0, 0, c, light, n);
+                vertex(out, at(a[0] + sx, a[1] + sy, up), 0, 1, c, light, n);
+                vertex(out, at(a[0] - sx, a[1] - sy, up), 1, 1, c, light, n);
+                vertex(out, at(fx - sx, fy - sy, up), 1, 0, c, light, n);
+            }
+        }
+    }
+
     void draw(Surgery s, @Nullable Operating hand, float partial, HoundMesh clutch, RenderType wet) {
         float cut = Math.max(s.cut(), hand == null ? 0 : hand.cut), open = cut < 1 ? 0 : s.open(partial), beat = Mth.sin(t * 0.26f);
         boolean empty = s.ready();
         if (s.wound()) gashes(open);
         if (cut < 1) {
             sheet("line", 9, WHOLE, 1, 0);
-            if (cut > 0) sheet("cut", Mth.lerp(cut, A0, A1), WHOLE, 1, 0.0010f);
+            if (cut > 0) {
+                float from = Mth.lerp(hand == null ? s.from() : hand.from(), A0, A1), to = from + cut * (A1 - A0);
+                sheet("cut", from < A0 + 0.01f ? -1.5f : from, to, WHOLE, 1, 0.0010f);
+            }
+            if (hand != null) scratches(hand);
         } else if (empty && open < 0.12f) sheet("cut", 9, WHOLE, 1, 0);
         else {
             sheet(s.behind() ? "spine" : "open", 9, open, 1, 0);
@@ -305,7 +330,7 @@ final class Chest {
     /** On an arm at the edge of the table that is away from whoever has the scalpel: the heart, the blood that is left, and how long the eggs need. */
     static void monitor(Surgery s, PoseStack stack, MultiBufferSource buffers, int light, float t, int side, boolean own) {
         stack.pushPose();
-        Vector3f at = own ? new Vector3f(-0.42f, 0.42f, 0.10f) : new Vector3f(-0.50f * side, 0.42f, -0.12f), eye = own ? new Vector3f(0, 0.66f, -0.62f) : new Vector3f(0.45f * side, 0.95f, -0.32f);
+        Vector3f at = own ? new Vector3f(-0.40f, 0.36f, 0.02f) : new Vector3f(-0.50f * side, 0.42f, -0.12f), eye = own ? new Vector3f(0, 0.81f, -0.26f) : new Vector3f(0.45f * side, 0.95f, -0.32f);
         VertexConsumer out = buffers.getBuffer(type("white"));
         box(stack.last(), out, at.x - 0.008f, -0.02f, at.z - 0.008f, at.x + 0.008f, at.y, at.z + 0.008f, 0xFF8A8C8E, light);
         stack.translate(at.x, at.y, at.z);

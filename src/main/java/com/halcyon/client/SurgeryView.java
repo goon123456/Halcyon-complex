@@ -77,7 +77,10 @@ public final class SurgeryView {
             body = null;
             fromYaw = mc.player.getYRot();
             fromPitch = mc.player.getXRot();
-            look(mc.player, eye(hand).vectorTo(s.out(hand.y * Operating.SIZE, 0.28, -0.24 - Chest.restY(hand.x))));
+            if (own) {
+                over = 0.2f;
+                steer(mc.player, false);
+            } else look(mc.player, eye(hand).vectorTo(s.out(hand.y * Operating.SIZE, 0.28, -Chest.restY(hand.x))));
         }
     }
 
@@ -90,9 +93,30 @@ public final class SurgeryView {
         if (at(s) != null) body = chest;
     }
 
-    /** Where their eyes are, bent over it: from the side, or up on their elbows. */
+    /** By themselves they look straight down on it, from this far and with this lens, a little from above their head. Their feet are at the top. */
+    private static final float NEAR = 0.54f, LENS = 57, TILT = 8;
+    /** What they look at then, along the line. It goes along with the hand, so that the whole line is there, and the dish when they need it. */
+    private static float over = 0.2f;
+    /** How far the hand goes for each degree of the mouse. */
+    private static final float PER = 0.04f;
+
+    /** Where their eyes are, bent over it: from the side, or right over it. */
     private static Vec3 eye(Operating h) {
-        return h.alone ? h.on.behind() ? h.on.out(0, 0.86, -0.66) : h.on.out(0, 0.62, -0.74) : h.on.out(0.25 * h.side, 0.72, -0.45);
+        if (!h.alone) return h.on.out(0.25 * h.side, 0.72, -0.45);
+        float tilt = TILT * Mth.DEG_TO_RAD;
+        return h.on.out(0, 0.28 + NEAR * Mth.cos(tilt), -Chest.restY(over) - NEAR * Mth.sin(tilt));
+    }
+
+    /** They hold still, and the mouse moves only the hand. */
+    private static void steer(LocalPlayer me, boolean listens) {
+        float rest = hand.on.getYRot(), right = Mth.wrapDegrees(me.getYRot() - rest), down = me.getXRot() - 45;
+        me.setYRot(me.getYRot() - right);
+        me.setXRot(45);
+        me.yRotO = me.getYRot();
+        me.xRotO = 45;
+        if (!listens) return;
+        hand.toX = Mth.clamp(hand.toX - down * PER, -1.1f, 1.6f);
+        hand.toY = Mth.clamp(hand.toY + right * PER * (hand.on.behind() ? 1 : -1), -0.95f, 0.95f);
     }
 
     private static void look(LocalPlayer me, Vec3 way) {
@@ -186,21 +210,24 @@ public final class SurgeryView {
         if (hand == null || mc.player == null) return;
         bent = Math.min(1, bent + dt * 2.2f);
         float k = bent * bent * (3 - 2 * bent), t = hand.clock;
-        if (!Operating.auto.equals("off") && body != null) { // for checks: they look where it goes
+        if (hand.alone) {
+            if (!mc.isPaused()) steer(mc.player, k > 0.6f && Operating.auto.equals("off"));
+            over += (Mth.clamp(0.2f + 0.55f * Math.max(0, hand.x - 0.5f), 0.2f, 0.65f) - over) * (1 - (float) Math.exp(-dt * 4));
+        } else if (!Operating.auto.equals("off") && body != null) { // for checks: they look where it goes
             Vector3f to = body.transformPosition(new Vector3f(hand.y * Operating.SIZE, Chest.restY(hand.x), Operating.SKIN));
             look(mc.player, new Vec3(to));
         }
-        float yaw = mc.player.getViewYRot(partial), pitch = mc.player.getViewXRot(partial), shake = hand.jolt * hand.jolt;
+        float yaw = hand.alone ? hand.on.getYRot() : mc.player.getViewYRot(partial), pitch = hand.alone ? 90 - TILT : mc.player.getViewXRot(partial), shake = hand.jolt * hand.jolt;
         float weak = hand.alone ? 1 - 0.7f * hand.on.vitals() : 0;
         Vec3 at = camera.getPosition().lerp(eye(hand), k).add(0, 0.006 * Mth.sin(t * 1.7f), 0);
         view.to(at, fromYaw + Mth.wrapDegrees(yaw - fromYaw) * k + 2.5f * shake * Mth.sin(t * 47), Mth.lerp(k, fromPitch, pitch) + 2.5f * shake * Mth.sin(t * 39), 5 * weak * Mth.sin(t * 0.7f));
         if (mc.isPaused()) return;
-        if (body != null && k > 0.6f && Operating.auto.equals("off")) {
+        if (!hand.alone && body != null && k > 0.6f && Operating.auto.equals("off")) {
             Matrix4f in = new Matrix4f(body).invert();
             Vector3f from = in.transformPosition(new Vector3f()), way = in.transformDirection(new Vector3f(camera.getLookVector()));
             float far = way.z > -0.01f ? 3 : (Operating.SKIN - from.z) / way.z;
             hand.toX = Mth.clamp(Chest.px(from.y + way.y * far), -1.6f, 1.6f);
-            hand.toY = Mth.clamp((from.x + way.x * far) / Operating.SIZE, -0.95f, 0.95f) * (hand.alone && hand.on.behind() ? -1 : 1); // nobody has eyes there, and in a mirror every hand goes the other way
+            hand.toY = Mth.clamp((from.x + way.x * far) / Operating.SIZE, -0.95f, 0.95f);
         }
         if (k > 0.6f) hand.frame(dt);
     }
@@ -223,7 +250,7 @@ public final class SurgeryView {
     }
 
     static void onFov(ViewportEvent.ComputeFov event) {
-        if (hand != null && event.usedConfiguredFov()) event.setFOV(event.getFOV() * (1 - 0.18 * bent));
+        if (hand != null && event.usedConfiguredFov()) event.setFOV(hand.alone ? Mth.lerp(bent, event.getFOV(), LENS) : event.getFOV() * (1 - 0.18 * bent));
     }
 
     // ------------------------------------------------------------------ what is not drawn meanwhile
@@ -260,7 +287,7 @@ public final class SurgeryView {
         GuiGraphics g = event.getGuiGraphics();
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false), t = s.tickCount + partial, low = 1 - s.vitals(), soft = 0;
         int w = g.guiWidth(), h = g.guiHeight();
-        if (hand != null && hand.alone) soft = 2.4f + 1.3f * Mth.sin(t * 0.045f) + 3.5f * low + 4 * hand.jolt;
+        if (hand != null && hand.alone) soft = 1.5f + 0.7f * Mth.sin(t * 0.045f) + 1.8f * low + 2 * hand.jolt;
         else if (s.cutOpen()) soft = 2.5f + 6 * low + 2.5f * Math.max(0, Mth.sin(t * 0.09f));
         if (hand != null && hand.alone && s.behind()) soft *= 0.55f; // enough to see what beats
         if (soft <= 0) return;
@@ -274,8 +301,8 @@ public final class SurgeryView {
         }
         napping = Math.max(0, napping - dt * 1.25f);
         if (hand != null && hand.alone && s.behind()) mirror(g, w, h, t);
-        float dark = Math.min(1, Mth.sin(Mth.PI * napping) * 1.25f);
-        blur(g, soft + 6 * dark, partial);
+        float dark = Math.min(1, Mth.sin(Mth.PI * napping) * 0.8f);
+        blur(g, soft + 5 * dark, partial);
         int lid = Math.round(h * 0.45f * dark);
         if (dark > 0.02f) for (int i = 0; i < 6; i++) {
             int e = lid + i * h / 40, a = (int) (230 * dark * (1 - i / 6f)) << 24;
