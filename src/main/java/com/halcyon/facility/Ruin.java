@@ -54,8 +54,83 @@ public final class Ruin {
         if (melt.arm(place.level().getGameTime())) {
             return true;
         }
-        begin(place);
+        if (com.halcyon.Config.SHARED_ANNEX.get() && player instanceof ServerPlayer who) ask(who, place);
+        else begin(place);
         return true;
+    }
+
+    // ---- whoever is below has a say in it
+    /** Who has said what about one reactor, and until when they can. */
+    private static final class Vote {
+        final Annex.Place place;
+        final long until;
+        final java.util.Set<java.util.UUID> yes = new java.util.HashSet<>(), no = new java.util.HashSet<>();
+        Vote(Annex.Place place, long until) { this.place = place; this.until = until; }
+    }
+    private static final java.util.Map<Integer, Vote> VOTES = new java.util.HashMap<>();
+    /** How long they have to answer and how long nobody is asked again, in ticks, and how long somebody has to have done nothing not to be counted, in milliseconds. */
+    private static final int ANSWERS = 1200, RESTS = 1200, IDLE = 300_000;
+
+    private static List<ServerPlayer> voters(net.minecraft.server.MinecraftServer server, Annex.Place place) {
+        return server.getPlayerList().getPlayers().stream().filter(p -> p.isAlive() && !p.isSpectator() && under(p, place.id(), place.epoch()) && net.minecraft.Util.getMillis() - p.getLastActionTime() < IDLE).toList();
+    }
+
+    /** Somebody at the console wants it. Whoever works it has said yes by that, and everybody else below is asked. */
+    private static void ask(ServerPlayer who, Annex.Place place) {
+        long now = who.server.overworld().getGameTime();
+        Vote vote = VOTES.get(place.id());
+        if (vote != null && (vote.place.epoch() != place.epoch() || now > vote.until + RESTS || now < vote.until - ANSWERS)) vote = null;
+        if (vote != null && now > vote.until) { // they said no just now
+            place.level().playSound(null, who.blockPosition(), ModSounds.LAMP_TICK.get(), SoundSource.BLOCKS, 1.6f, 0.5f);
+            return;
+        }
+        boolean first = vote == null;
+        if (first) VOTES.put(place.id(), vote = new Vote(place, now + ANSWERS));
+        vote.no.remove(who.getUUID());
+        vote.yes.add(who.getUUID());
+        if (settle(who.server, vote) || !first) return;
+        for (ServerPlayer other : voters(who.server, place)) if (other != who) {
+            other.sendSystemMessage(Component.translatableWithFallback("halcyon.end.vote", "%s is about to overload the reactor. Everyone still below will die. %s %s", who.getDisplayName(), choice("yes", "Let it blow"), choice("no", "Stop it")));
+            other.playNotifySound(ModSounds.SWITCH.get(), SoundSource.AMBIENT, 0.8f, 0.6f);
+        }
+    }
+
+    private static Component choice(String what, String text) {
+        return net.minecraft.network.chat.ComponentUtils.wrapInSquareBrackets(Component.translatableWithFallback("halcyon.end.vote." + what, text)).withStyle(s -> s.withColor(what.equals("yes") ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GREEN)
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/reactor " + what)));
+    }
+
+    /** /reactor yes, or no. False if nobody has asked them. */
+    public static boolean answer(ServerPlayer who, boolean yes) {
+        for (Vote vote : VOTES.values()) if (under(who, vote.place.id(), vote.place.epoch()) && who.isAlive() && !who.isSpectator() && who.server.overworld().getGameTime() <= vote.until) {
+            (yes ? vote.no : vote.yes).remove(who.getUUID());
+            (yes ? vote.yes : vote.no).add(who.getUUID());
+            settle(who.server, vote);
+            return true;
+        }
+        return false;
+    }
+
+    /** Sets it off if more than half of those who are below by now want it. */
+    private static boolean settle(net.minecraft.server.MinecraftServer server, Vote vote) {
+        Meltdown melt = Lifts.get(server).melt(vote.place.id());
+        List<ServerPlayer> all = voters(server, vote.place);
+        long yes = all.stream().filter(p -> vote.yes.contains(p.getUUID())).count();
+        if (melt == null || melt.running() || melt.epoch() != vote.place.epoch() || yes == 0 || yes * 2 <= all.size()) return false;
+        VOTES.remove(vote.place.id());
+        com.halcyon.Halcyon.LOGGER.info("{} of {} below want the reactor of lift {} to go", yes, all.size(), vote.place.id());
+        begin(vote.place);
+        return true;
+    }
+
+    /** People leave and die while the others make up their minds. */
+    static void votes(net.minecraft.server.MinecraftServer server) {
+        if (VOTES.isEmpty() || server.getTickCount() % 20 != 0) return;
+        long now = server.overworld().getGameTime();
+        for (Vote vote : List.copyOf(VOTES.values())) {
+            if (now > vote.until + RESTS) VOTES.remove(vote.place.id());
+            else if (now <= vote.until) settle(server, vote);
+        }
     }
 
     private static int begin(Annex.Place place) {
@@ -255,6 +330,7 @@ public final class Ruin {
     }
 
     public static void forget() {
+        VOTES.clear();
         FALLING.clear();
         GOING.clear();
     }

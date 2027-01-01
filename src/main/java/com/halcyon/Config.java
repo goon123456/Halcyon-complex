@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class Config {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue REACTION_TIME, FLESH_MOVEMENT, LOCKDOWN_MINUTES, SPRINT_SECONDS, VOICE_REACH, CREATURE_SPEED, RADIO_RANGE, HUNT_PRESSURE, AIRDROP_DAYS;
-    public static final ModConfigSpec.BooleanValue LIKENESS_TALKS, REVIVING;
+    public static final ModConfigSpec.BooleanValue LIKENESS_TALKS, REVIVING, SHARED_ANNEX;
     public static final ModConfigSpec.IntValue FLARE_SECONDS, BLEED_SECONDS;
     public static final ModConfigSpec.BooleanValue VENT_RATS, LODGERS, HOLLOWS, SURGEON, LIVING_WALLS;
     public static final ModConfigSpec.DoubleValue HEAL_MINUTES;
@@ -33,6 +33,7 @@ public final class Config {
         LIVING_WALLS = b.comment("Whether the walls of the facility turn to living flesh, more of them the deeper the floor.").define("livingWalls", true);
         FLESH_MOVEMENT = b.comment("How much the living walls move: 1 is all of it, 0 keeps them still. Only what this game shows, so everybody can set their own.").defineInRange("fleshMovement", 1.0, 0, 1);
         HEAL_MINUTES = b.comment("About how many minutes pass, on the deeper floors, before a hallway heals shut behind somebody. It always opens again. 0 turns it off.").defineInRange("healMinutes", 3.0, 0, 120);
+        SHARED_ANNEX = b.comment("Protects the facility when strangers share it. Keycards, fuses and keys go back to their floor when whoever has them leaves the facility, dies or logs off, the reactor only overloads once most of the people below have agreed, and nobody can call the elevator away from people who are in it.").define("sharedAnnex", true);
         SPEC = b.build();
     }
 

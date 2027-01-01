@@ -119,6 +119,8 @@ public final class Lifts extends SavedData {
         boolean chase, fled, both;
         /** How long somebody has been in the car that is to leave by itself. */
         int aboard;
+        /** For how long somebody has been in it while it stood still. */
+        int sat;
         final Set<UUID> waiting = new HashSet<>();
         /** What goes on at its doors as they shut. Null for nothing. */
         @Nullable Parting parting;
@@ -333,6 +335,9 @@ public final class Lifts extends SavedData {
         return stop == TOP ? net.minecraft.network.chat.Component.translatable("halcyon.lift.surface") : net.minecraft.network.chat.Component.translatable("halcyon.lift.floor", stop + 1, Underground.name(stop));
     }
 
+    /** As long as this nobody can call the car away from people in it, in ticks. After that they only keep it from the others. */
+    private static final int SITS = 1200;
+
     /** Someone pushed a button. Inside it sends the lift off, outside it calls it. Pushed while sneaking, the one inside chooses where to. */
     boolean press(LiftPanelEntity panel, @Nullable net.minecraft.world.entity.player.Player player) {
         Shaft shaft = shaft(panel.id());
@@ -348,6 +353,7 @@ public final class Lifts extends SavedData {
                 return true;
             }
             if (Stray.is(stop)) return false; // it was never there
+            if (shaft.sat > 0 && shaft.sat < SITS && com.halcyon.Config.SHARED_ANNEX.get()) return false; // not from under those who are in it
             shaft.want = NONE;
             send(server, shaft, stop); // called
             shaft.caller = player == null || player.isSecondaryUseActive() ? null : player.getUUID();
@@ -535,6 +541,7 @@ public final class Lifts extends SavedData {
             shaft.stray.stand(server, this, from);
             return;
         }
+        shaft.sat = shaft.phase == Phase.IDLE && players(from).stream().anyMatch(p -> p.isAlive() && !p.isSpectator()) ? shaft.sat + 1 : 0;
         if (shaft.phase == Phase.IDLE) {
             if ((server.getTickCount() + shaft.id) % 5 == 0 && shaft.at >= DOWN && flee(server, shaft, from)) return;
             if ((server.getTickCount() + shaft.id) % 10 == 0) rest(server, shaft, from);
