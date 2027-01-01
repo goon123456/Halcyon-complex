@@ -37,10 +37,17 @@ final class Operating {
     private final RandomSource random = RandomSource.create();
     /** Where the point of the tool is, where the hand wants it, and how fast it goes. */
     float x, y, toX, toY;
-    private float vx, vy, speed;
+    private float vx, vy;
     boolean down;
     private boolean must;
-    /** How far it is cut, and which egg is held or on its way. */
+    /** From where to where it is open, along the line. */
+    private float lo, hi;
+    /** The blade is in the line, and not only on them. */
+    private boolean biting;
+    /** What the blade has done beside the line: x, y, and the same of the point before, or NaN. Only skin. */
+    final java.util.ArrayDeque<float[]> scratches = new java.util.ArrayDeque<>();
+    private float stung = 9;
+    /** How much of it is cut, and which egg is held or on its way. */
     float cut, jolt, clock, slipped = 9;
     int holding = -1, gone = -1;
     private float jerkX, jerkY, jerkFor = 2, waited;
@@ -56,7 +63,9 @@ final class Operating {
         this.alone = alone;
         this.side = side;
         cut = on.cut();
-        x = toX = Mth.lerp(cut, A0, A1);
+        lo = Mth.lerp(on.from(), A0, A1);
+        hi = lo + cut * (A1 - A0);
+        x = toX = cut > 0 ? hi : 0;
         y = toY = path(x) - 0.2f * side;
     }
 
@@ -65,8 +74,13 @@ final class Operating {
     }
 
     void tick() {
-        if (Minecraft.getInstance().player.tickCount % 3 == 0 && cut > on.cut() + 0.001f) tell(Act.CUT, cut);
+        if (Minecraft.getInstance().player.tickCount % 3 != 0 || cut <= on.cut() + 0.001f) return;
+        if (cut < 1 && (on.cut() <= 0 || from() < on.from() - 0.001f)) tell(Act.NICK, from());
+        tell(Act.CUT, cut);
     }
+
+    /** Where it begins, 0 to 1. */
+    float from() { return cut >= 1 ? 0 : Mth.clamp((lo - A0) / (A1 - A0), 0, 1); }
 
     static float path(float x) {
         return 0.07f * Mth.sin(2.3f * x + 0.4f);
@@ -129,7 +143,7 @@ final class Operating {
         if (now == down) return;
         down = now;
         if (!now) {
-            must = false;
+            must = biting = false;
             if (holding > 0 && on.behind()) for (int i = 0; i < NERVES.length; i++) if (near(x, y, NERVES[i], TIED)) {
                 if (i == match(on)[holding - 1]) {
                     tell(Act.EGG, gone = holding);
@@ -185,6 +199,7 @@ final class Operating {
         slipped = 0;
         jolt = 1;
         must = true;
+        biting = false;
         holding = -1;
         pinching = -1;
         if (cut > 0) tell(Act.SLIP, 0);
@@ -194,6 +209,7 @@ final class Operating {
     void frame(float dt) {
         clock += dt;
         slipped += dt;
+        stung += dt;
         jolt = Math.max(0, jolt - dt * 3);
         for (float left = dt; left > 0; left -= 0.01f) {
             if (!auto.equals("off")) steer(Math.min(left, 0.01f));
@@ -202,7 +218,6 @@ final class Operating {
     }
 
     private void move(float dt) {
-        float wasX = x, wasY = y;
         if (alone) { // it comes after them, and it shakes, and now and then all of them does
             jerkFor -= dt;
             if (jerkFor < 0) {
@@ -225,20 +240,9 @@ final class Operating {
         }
         x = Mth.clamp(x, -1.7f, 1.7f);
         y = Mth.clamp(y, -1, 1);
-        speed += (Mth.sqrt(Mth.square(x - wasX) + Mth.square(y - wasY)) / Math.max(dt, 0.001f) - speed) * (1 - (float) Math.exp(-dt * 14));
         if (!down || must) return;
         if (cutting()) {
-            float front = Mth.lerp(cut, A0, A1), off = Math.abs(y - path(Mth.clamp(x, A0, A1)));
-            if (x < front - 0.12f && off > 0.1f || x > front + 0.16f) { // not on the line yet, or ahead of where it is cut
-                if (cut > 0 && x > front + 0.16f && off < 0.3f) slip();
-                return;
-            }
-            if (off > (alone ? 0.05f : 0.06f) || speed > (alone ? 1.0f : 1.35f) && x > front) {
-                if (Math.abs(x - front) < 0.25f) slip();
-                return;
-            }
-            if (x > front) cut = Math.min(1, (Math.min(x, A1) - A0) / (A1 - A0) + 0.002f);
-            if (cut > 0.985f) cut = 1;
+            slice(dt);
         } else if (pinching >= 0) { // it has to be held still
             if (running() != pinching) slip();
             else if ((pinched += dt) > PINCH) {
@@ -263,6 +267,45 @@ final class Operating {
         }
     }
 
+    /** It opens from wherever the blade goes in, both ways, as fast as skin lets it. Beside the line it only scratches, until they are open: then it tears. */
+    private void slice(float dt) {
+        float on = Mth.clamp(x, A0, A1), off = Math.abs(y - path(on)), past = Math.abs(x - on);
+        if (!biting) {
+            boolean begun = cut > 0;
+            if (off > (begun ? 0.13f : 0.15f) || past > 0.3f || begun && (on < lo - 0.3f || on > hi + 0.3f)) {
+                scratch();
+                return;
+            }
+            if (!begun) lo = hi = on;
+            biting = true;
+        }
+        if (off > (cut < 0.2f ? 0.15f : alone ? 0.125f : 0.11f) || on > hi + 0.45f || on < lo - 0.45f) {
+            slip();
+            return;
+        }
+        float most = (alone ? 1.3f : 1.7f) * dt;
+        if (on > hi) hi = Math.min(on, hi + most);
+        else if (on < lo) lo = Math.max(on, lo - most);
+        cut = Mth.clamp((hi - lo) / (A1 - A0), 0.01f, 1);
+        if (cut > 0.985f) cut = 1;
+    }
+
+    /** A thin red line where they went wrong, and it stings. */
+    private void scratch() {
+        float[] last = scratches.peekLast();
+        boolean goes = last != null && stung < 0.1f;
+        if (!goes || Mth.square(x - last[0]) + Mth.square(y - last[1]) > 0.0004f) {
+            scratches.add(new float[] {x, y, goes ? last[0] : Float.NaN, goes ? last[1] : 0});
+            if (scratches.size() > 400) scratches.removeFirst();
+        }
+        if (!goes) {
+            jolt = Math.max(jolt, 0.45f);
+            net.minecraft.world.phys.Vec3 at = this.on.belly();
+            this.on.level().playLocalSound(at.x, at.y, at.z, com.halcyon.registry.ModSounds.SURGERY_CUT.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.55f, 1.45f, false);
+        }
+        stung = 0;
+    }
+
     // ------------------------------------------------------------------ for checks
 
     /** Plays it by itself, through the same hand. */
@@ -275,9 +318,9 @@ final class Operating {
             return;
         }
         if (cutting()) {
-            float front = Mth.lerp(cut, A0, A1);
+            float front = cut > 0 ? hi : A0;
             if (!down) {
-                toX = front - 0.01f;
+                toX = front;
                 toY = path(front);
                 if (Mth.square(x - toX) + Mth.square(y - toY) < 0.0006f && slipped > 0.8f) press(true);
             } else {
