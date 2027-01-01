@@ -1,5 +1,6 @@
 package com.halcyon.infection;
 
+import com.halcyon.Config;
 import com.halcyon.Halcyon;
 import com.halcyon.entity.Outgrowth;
 import com.halcyon.network.InfectionPayload;
@@ -22,8 +23,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** The slow way to lose: lacquer in the blood, growing until there is no room left for you. */
 public final class Infection {
-    /** Minutes it would take from nothing to the end, with no more bites. */
-    private static final float MINUTES = 12f;
+    /** What is left of every dose that a creature gives: as written there they made people ill too fast. */
+    private static final float DOSE = 0.5f;
     /** From here on it has taken hold and grows by itself. Less than this the body gets rid of. The first cough comes at the same point, so nobody has it for long without knowing. */
     public static final float HOLD = 0.12f;
     /** Minutes for the body to get rid of just under that much. */
@@ -49,7 +50,7 @@ public final class Infection {
     public static void add(ServerPlayer player, float amount) {
         if (immune(player)) return;
         float before = get(player);
-        set(player, before + amount);
+        set(player, before + amount * DOSE * Config.INFECTION_DOSE.get().floatValue());
         if (before < HOLD && taken(player)) Halcyon.LOGGER.info("INFECTED {} by {}", player.getScoreboardName(), StackWalker.getInstance().walk(all -> all.map(StackWalker.StackFrame::getClassName)
                 .filter(name -> !name.equals(Infection.class.getName())).findFirst().map(name -> name.substring(name.lastIndexOf('.') + 1)).orElse("?")));
     }
@@ -87,7 +88,7 @@ public final class Infection {
         float level = get(player);
         if (level <= 0f || player.tickCount % 20 != 0) return;
         if (!immune(player) && !com.halcyon.lift.Escape.watching(player)) {
-            level = level < HOLD ? Math.max(0f, level - HOLD / (CLEARS * 60f)) : Math.min(1f, level + 1f / (MINUTES * 60f));
+            level = level < HOLD ? Math.max(0f, level - HOLD / (CLEARS * 60f)) : Math.min(1f, level + 1f / (Config.INFECTION_MINUTES.get().floatValue() * 60f));
             set(player, level);
             if (level >= 1f) {
                 turn(player);

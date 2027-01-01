@@ -53,7 +53,7 @@ final class Stray {
     private static final int SWALLOWED = 24, INSIDE = 90;
     /** A scripted check gets no stop it did not ask for. */
     private static final boolean CHANCE = System.getProperty("halcyon.shots") == null;
-    private static final float COSTS = 0.2f, AT_MOST = 0.9f;
+    private static final float COSTS = 0.24f, AT_MOST = 0.9f;
     static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Halcyon.id("annex/vault_wrong_stop"));
 
     private final Shaft shaft;
@@ -277,7 +277,7 @@ final class Stray {
         if (t == 14) for (ServerPlayer p : riders) p.playNotifySound(ModSounds.STOMACH_GULP.get(), SoundSource.HOSTILE, 1.2f, 0.7f);
         if (t == SWALLOWED) for (ServerPlayer p : riders) {
             p.playNotifySound(ModSounds.STOMACH_INSIDE.get(), SoundSource.HOSTILE, 1.1f, 0.8f);
-            if (!Infection.immune(p)) Infection.set(p, Math.max(Infection.get(p), Math.min(AT_MOST, Infection.get(p) + COSTS)));
+            if (Infection.get(p) < AT_MOST) Infection.add(p, COSTS);
         }
         if (t < INSIDE) return true;
         if (t == INSIDE) {
