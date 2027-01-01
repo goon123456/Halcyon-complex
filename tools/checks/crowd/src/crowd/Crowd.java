@@ -102,6 +102,7 @@ public class Crowd {
                 Connection.configureSerialization(ch.pipeline(), PacketFlow.SERVERBOUND, false, null);
                 conn.configurePacketHandler(ch.pipeline());
                 ch.pipeline().replace("decoder", "inbound_config", new UnconfiguredPipelineHandler.Inbound());
+                ch.pipeline().addAfter("inbound_config", "decoder", new ChannelInboundHandlerAdapter()); // some mods put their compression before it
                 ch.eventLoop().schedule(() -> OPEN.add(conn), 20, TimeUnit.MILLISECONDS);
             }
         }).bind("127.0.0.1", 0).sync().channel();
@@ -119,9 +120,10 @@ public class Crowd {
         GameProfile who = new GameProfile(net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(name), name);
         ServerPlayer p = new ServerPlayer(s, s.overworld(), who, ClientInformation.createDefault());
         try { Class<?> ca = Class.forName("net.neoforged.neoforge.network.registration.ChannelAttributes"); var m = ca.getDeclaredMethod("setConnectionType", Connection.class, net.neoforged.neoforge.network.connection.ConnectionType.class); m.setAccessible(true); m.invoke(null, conn, net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE); } catch (ReflectiveOperationException x) { throw new RuntimeException(x); }
-        conn.setupCompression(256, false);
         var type = net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE;
         conn.setupOutboundProtocol(GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(s.registryAccess(), type)));
+        conn.setupCompression(256, false);
+        conn.channel().pipeline().remove("decoder");
         net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(conn);
         s.getPlayerList().placeNewPlayer(conn, p, new CommonListenerCookie(who, 0, view(s), false, type));
         s.getConnection().getConnections().add(conn);
@@ -134,11 +136,14 @@ public class Crowd {
         return new ClientInformation(d.language(), s.getPlayerList().getViewDistance(), d.chatVisibility(), d.chatColors(), d.modelCustomisation(), d.mainHand(), d.textFilteringEnabled(), d.allowsListing());
     }
 
+    static boolean up(Bot b) { return b.place.equals("top") || b.place.equals("wide"); }
     static void settle(Bot b) {
         ServerPlayer p = b.p();
         b.to = null;
-        if (b.place.equals("top")) {
-            int x = R.nextInt(60) - 30, z = R.nextInt(60) - 30; BlockPos sp = p.server.overworld().getSharedSpawnPos();
+        if (up(b)) {
+            int x = R.nextInt(60) - 30, z = R.nextInt(60) - 30;
+            if (b.place.equals("wide")) { x += b.home % 6 * 400 - 1000; z += b.home / 6 * 400 - 1000; } // each of them somewhere else
+            BlockPos sp = p.server.overworld().getSharedSpawnPos();
             p.server.overworld().getChunk((sp.getX() + x) >> 4, (sp.getZ() + z) >> 4);
             p.teleportTo(p.server.overworld(), sp.getX() + x + .5, p.server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, sp.getX() + x, sp.getZ() + z), sp.getZ() + z + .5, 0, 0);
         } else if (HALCYON) Below.settle(b);
@@ -166,9 +171,9 @@ public class Crowd {
             return;
         }
         if (p.isPassenger() || p.isSleeping() || hold) return;
-        if (!b.place.equals("top") && HALCYON && !Below.home(b)) { settle(b); return; }
+        if (!up(b) && HALCYON && !Below.home(b)) { settle(b); return; }
         if (b.to == null || b.stuck > 25 || b.to.distanceToSqr(p.position()) < 2) {
-            b.to = b.place.equals("top") || !HALCYON ? p.position().add(R.nextInt(40) - 20, 0, R.nextInt(40) - 20) : Below.next(b);
+            b.to = up(b) || !HALCYON ? p.position().add(R.nextInt(40) - 20, 0, R.nextInt(40) - 20) : Below.next(b);
             b.stuck = 0; b.run = R.nextInt(3) == 0;
             b.net.handlePlayerCommand(new ServerboundPlayerCommandPacket(p, b.run ? ServerboundPlayerCommandPacket.Action.START_SPRINTING : ServerboundPlayerCommandPacket.Action.STOP_SPRINTING));
         }

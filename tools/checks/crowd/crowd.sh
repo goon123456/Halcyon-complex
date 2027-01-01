@@ -1,7 +1,7 @@
 #!/bin/bash
 # How a real dedicated server holds up with a crowd on it. Stand-in players (real connections, no game) walk, fight, die and come back.
 #   crowd.sh NAME JAR|none PLACE STEP,STEP.. [WARM] [MEASURE] [jfr]
-# JAR: a halcyon server jar by full path, or none for plain Minecraft with TaCZ. PLACE: top, floorN (0 to 24) or allN (spread over the first N floors).
+# JAR: a halcyon server jar by full path, or none for plain Minecraft with TaCZ. PLACE: top (all near the spawn), wide (400 blocks apart), floorN (0 to 24) or allN (spread over the first N floors).
 # STEPS: how many players in all at each step. Example: crowd.sh after $PWD/build/libs/halcyon-0.1.0-server.jar all25 10,33 25 20 jfr
 # A step that repeats the last number measures again once things have settled. HEAP, PORT, VD, SD (view and simulation distance), PRE and POST from outside.
 # Needs /tmp/crowd/srv, a NeoForge 21.1.268 server (installer --installServer), and gradlew serverJar run once. Results: /tmp/crowd/runs/NAME.
