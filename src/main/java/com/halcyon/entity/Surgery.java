@@ -68,7 +68,7 @@ public class Surgery extends Bound {
     /** Nobody is quicker than this. */
     private static final int CUT_TICKS = 30, EGG_TICKS = 8, STAPLE_TICKS = 4;
     private static final double REACH = 4.5;
-    private static final EntityDataAccessor<Float> CUT = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT), VITALS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> CUT = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT), FROM = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT), VITALS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> OUT = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), CLOSED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT),
             HANDS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), KIND = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), PART = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), CLAMPED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT);
     public static final ResourceKey<DamageType> BLED = ResourceKey.create(Registries.DAMAGE_TYPE, com.halcyon.Halcyon.id("bled_out"));
@@ -85,6 +85,7 @@ public class Surgery extends Bound {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(CUT, 0f);
+        builder.define(FROM, 0f);
         builder.define(VITALS, 1f);
         builder.define(OUT, 0);
         builder.define(CLOSED, 0);
@@ -96,6 +97,8 @@ public class Surgery extends Bound {
 
     /** 0 to 1: how far along the line they are open. */
     public float cut() { return entityData.get(CUT); }
+    /** Where what is cut begins, from 0 at the head of the line to 1. */
+    public float from() { return cut() >= 1 ? 0 : entityData.get(FROM); }
     public float vitals() { return entityData.get(VITALS); }
     public boolean out(int egg) { return (entityData.get(OUT) & 1 << egg) != 0; }
     public boolean closed(int staple) { return (entityData.get(CLOSED) & 1 << staple) != 0; }
@@ -325,6 +328,9 @@ public class Surgery extends Bound {
                     Ending.voice(on, ModSounds.ENDING_SQUEEZED.get(), 1.8f, 1);
                 }
             }
+            case NICK -> {
+                if (cut() < 1 && value >= 0 && value <= 1 && (!cutOpen() || value < from())) entityData.set(FROM, value);
+            }
             case EGG -> {
                 if (cut() < 1 || i < 0 || i >= steps() || out(i) || early(i) || since < EGG_TICKS) return;
                 handled = tickCount;
@@ -417,6 +423,7 @@ public class Surgery extends Bound {
         on.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 12, 0, false, false));
         Ending.voice(on, ModSounds.ENDING_GASP.get(), 1.8f, 1);
         entityData.set(CUT, 0f);
+        entityData.set(FROM, 0f);
         letGo();
         discard();
     }
