@@ -136,6 +136,11 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onPiston);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onBreak);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onExplosion);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Keys::onDrop);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Keys::onClose);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.halcyon.facility.Keys::onDeath); // once it is sure
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Keys::onLeave);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Keys::onStopping);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.halcyon.entity.Worn::onDeath); // once it is sure
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.halcyon.entity.Host::onDeath);
         NeoForge.EVENT_BUS.addListener(VentRat::onPlayerTick);

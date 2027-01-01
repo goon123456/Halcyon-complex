@@ -64,6 +64,7 @@ public class Crowd {
             .then(Commands.literal("ride").executes(c -> { hold = true; Below.ride(c.getSource().getServer()); return 1; }))
             .then(Commands.literal("push").executes(c -> { Below.push(c.getSource().getServer()); return 1; }))
             .then(Commands.literal("loose").executes(c -> { hold = false; return 1; }))
+            .then(Commands.literal("share").executes(c -> { Share.begin(c.getSource().getServer()); return 1; }))
             .then(Commands.literal("where").executes(c -> { where(c.getSource().getServer()); return 1; }))
             .then(Commands.literal("reset").executes(c -> { reset(); return 1; }))
             .then(Commands.literal("report").then(Commands.argument("name", StringArgumentType.word()).executes(c -> { report(c.getSource().getServer(), StringArgumentType.getString(c, "name")); return 1; })))
@@ -145,6 +146,7 @@ public class Crowd {
 
     static final ArrayDeque<String> COMING = new ArrayDeque<>();
     static void drive(MinecraftServer s) {
+        if (HALCYON) Share.tick(s);
         if (s.getTickCount() % 8 == 0 && !COMING.isEmpty()) try { add(s, COMING.poll()); } catch (Exception x) { LOG.error("CROWD could not add", x); COMING.clear(); }
         for (Iterator<Bot> it = BOTS.iterator(); it.hasNext();) {
             Bot b = it.next();
