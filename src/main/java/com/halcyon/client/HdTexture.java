@@ -100,7 +100,13 @@ public final class HdTexture extends AbstractTexture {
         if (there || reading != null || resources == null) return;
         ResourceManager from = resources;
         used = Util.getMillis();
-        reading = CompletableFuture.supplyAsync(() -> Picture.read(from, file), Util.backgroundExecutor());
+        long asked = Util.getMillis();
+        reading = CompletableFuture.supplyAsync(() -> {
+            long begun = Util.getMillis();
+            Picture p = Picture.read(from, file);
+            if (Halcyon.CHECKING) Halcyon.LOGGER.info("CHECK texture {} {}x{} read in {} ms, there after {}", file.getPath(), p.width, p.height, Util.getMillis() - begun, Util.getMillis() - asked);
+            return p;
+        }, Util.backgroundExecutor());
     }
 
     /** The colour, the relief and the shine are always wanted together, so they are read at the same time. */
@@ -154,7 +160,10 @@ public final class HdTexture extends AbstractTexture {
         Minecraft mc = Minecraft.getInstance();
         Entity entity = event.getEntity();
         mc.execute(() -> {
-            if (!entity.isRemoved() && !ShaderPacks.active()) expect(mc.getEntityRenderDispatcher().getRenderer(entity).getTextureLocation(entity));
+            if (entity.isRemoved()) return;
+            ResourceLocation texture = mc.getEntityRenderDispatcher().getRenderer(entity).getTextureLocation(entity);
+            if (ShaderPacks.active()) ahead(mc, texture);
+            else expect(texture);
         });
     }
 
@@ -165,6 +174,20 @@ public final class HdTexture extends AbstractTexture {
         ALL.forEach((file, t) -> {
             if (file.getNamespace().equals(texture.getNamespace()) && (file.getPath().equals(name + ".png") || file.getPath().startsWith(name + "_") || file.getPath().endsWith("/blood.png"))) t.read();
         });
+    }
+
+    /** With a shader pack the game asks for the .png files in the middle of drawing, once. Unpacked by then, they do not stop it. */
+    private static final Map<ResourceLocation, CompletableFuture<byte[]>> AHEAD = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Set<ResourceLocation> ASKED = new java.util.HashSet<>();
+
+    private static void ahead(Minecraft mc, @Nullable ResourceLocation texture) {
+        if (texture == null || !texture.getNamespace().equals(Halcyon.MODID) || !ASKED.add(texture)) return;
+        for (String map : new String[] {"", "_n", "_s"}) {
+            ResourceLocation file = texture.withPath(p -> p.replaceAll("\\.png$", map + ".png"));
+            if (mc.getResourceManager().getResource(file.withPath(p -> p.replaceAll("\\.png$", ".hpx"))).isEmpty()) continue;
+            AHEAD.put(file, CompletableFuture.supplyAsync(() -> unpacked(mc.getResourceManager(), file), Util.backgroundExecutor()));
+            CompletableFuture.delayedExecutor(KEEP, java.util.concurrent.TimeUnit.MILLISECONDS).execute(() -> AHEAD.remove(file)); // nobody came for it
+        }
     }
 
     /** For blocks, which nobody announces: whether its colour, relief and shine are there. If not they are fetched, and it is drawn a moment later. */
@@ -228,13 +251,13 @@ public final class HdTexture extends AbstractTexture {
             return new Picture(1, 1, MemoryUtil.memAlloc(4).putInt(0, 0xFF808080), false);
         }
 
-        /** The build puts most of them into the jar as a .jpg, with a .alpha.png beside it if they are not solid (buildSrc/ShrinkTextures). */
+        /** The build puts most of them into the jar as an .hpx, with a .alpha.png beside it if they are not solid (buildSrc/ShrinkTextures). */
         static Picture read(ResourceManager resources, ResourceLocation file) {
             try {
                 if (originals != null) return decode(java.nio.file.Files.readAllBytes(originals.resolve(file.getPath())), 4);
-                Optional<Resource> small = resources.getResource(file.withPath(p -> p.replaceAll("\\.png$", ".jpg")));
+                Optional<Resource> small = resources.getResource(file.withPath(p -> p.replaceAll("\\.png$", ".hpx")));
                 if (small.isEmpty()) return decode(resources.getResourceOrThrow(file), 4);
-                Picture p = decode(small.get(), 4);
+                Picture p = packed(small.get());
                 Optional<Resource> alpha = resources.getResource(file.withPath(n -> n.replaceAll("\\.png$", ".alpha.png")));
                 if (alpha.isPresent()) {
                     Picture a = null;
@@ -253,6 +276,16 @@ public final class HdTexture extends AbstractTexture {
                 return p;
             } catch (IOException e) {
                 throw new CompletionException(e);
+            }
+        }
+
+        private static Picture packed(Resource resource) throws IOException {
+            try (InputStream in = resource.open()) {
+                Packed.Size size = new Packed.Size();
+                byte[] rgba = Packed.unpack(in.readAllBytes(), size);
+                return new Picture(size.width, size.height, MemoryUtil.memAlloc(rgba.length).put(rgba).flip(), false);
+            } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
+                throw new IOException(e);
             }
         }
 
@@ -284,6 +317,11 @@ public final class HdTexture extends AbstractTexture {
 
     /** One of them as the .png it was made from, for those who ask for it by that name: the game's own drawing, and shader packs. */
     static byte[] png(ResourceManager resources, ResourceLocation file) {
+        CompletableFuture<byte[]> ready = AHEAD.remove(file);
+        return ready != null ? ready.join() : unpacked(resources, file);
+    }
+
+    private static byte[] unpacked(ResourceManager resources, ResourceLocation file) {
         Picture p = Picture.read(resources, file);
         try {
             byte[] rows = new byte[p.height * (p.width * 4 + 1)];

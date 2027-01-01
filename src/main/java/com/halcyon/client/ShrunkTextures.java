@@ -31,7 +31,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
 /**
- * Most creature textures are in the jar as .jpg, a third of the size. {@link HdTexture} reads those itself. The game's own
+ * Most creature textures are in the jar as .hpx, a fifth of the size (see {@link Packed}). {@link HdTexture} reads those itself. The game's own
  * drawing and shader packs ask for the .png, and this hidden pack makes it for them when they do.
  */
 final class ShrunkTextures extends AbstractPackResources {
@@ -57,7 +57,7 @@ final class ShrunkTextures extends AbstractPackResources {
     public IoSupplier<InputStream> getResource(PackType type, ResourceLocation at) {
         String path = at.getPath();
         if (type != PackType.CLIENT_RESOURCES || !at.getNamespace().equals(Halcyon.MODID) || !path.startsWith(FOLDER) || !path.endsWith(".png") || path.endsWith(".alpha.png")) return null;
-        if (!Files.exists(ModList.get().getModFileById(Halcyon.MODID).getFile().findResource("assets", Halcyon.MODID, path.substring(0, path.length() - 4) + ".jpg"))) return null;
+        if (!Files.exists(ModList.get().getModFileById(Halcyon.MODID).getFile().findResource("assets", Halcyon.MODID, path.substring(0, path.length() - 4) + ".hpx"))) return null;
         return () -> {
             try {
                 return new ByteArrayInputStream(HdTexture.png(Minecraft.getInstance().getResourceManager(), at));
