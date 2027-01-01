@@ -6,6 +6,8 @@
     "PlayerMixin",
     "LivingEntityMixin",
     "LevelMixin",
+    "BlockStateMixin",
+    "CraterMixin",
     "RangedAttributeMixin",
     "ShotMixin",
     "ServerChunkCacheMixin",
