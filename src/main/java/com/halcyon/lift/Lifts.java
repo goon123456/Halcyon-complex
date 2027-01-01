@@ -442,6 +442,10 @@ public final class Lifts extends SavedData {
      */
     public static void onStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
         clean(event.getServer());
+        for (ServerLevel level : event.getServer().getAllLevels()) if (Lift.below(level)) { // the floors take less than they are given, see ServerChunkCacheMixin
+            level.getChunkSource().setViewDistance(event.getServer().getPlayerList().getViewDistance());
+            level.getChunkSource().setSimulationDistance(event.getServer().getPlayerList().getSimulationDistance());
+        }
         long seed = event.getServer().getWorldData().worldGenOptions().seed();
         get(event.getServer()).shafts.stream().filter(s -> s.built).limit(3).forEach(s -> Underground.ready(seed, s.id, s.epoch));
     }

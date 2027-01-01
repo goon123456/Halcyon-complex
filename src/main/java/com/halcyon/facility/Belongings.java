@@ -43,9 +43,9 @@ final class Belongings extends SavedData {
     }
 
     /** Both at once, or a server that falls over in between would have it twice or not at all. */
-    private static void write(MinecraftServer server) {
-        server.getPlayerList().saveAll();
-        server.overworld().getDataStorage().save();
+    private static void write(ServerPlayer who) {
+        ((com.halcyon.mixin.PlayerListAccessor) who.server.getPlayerList()).halcyon$save(who);
+        who.server.overworld().getDataStorage().save();
     }
 
     boolean has(ServerPlayer who) {
@@ -81,7 +81,7 @@ final class Belongings extends SavedData {
         if (things.isEmpty()) return;
         all.computeIfAbsent(who.getUUID(), k -> new ArrayList<>()).add(new Bundle(place.id(), place.epoch(), things));
         setDirty();
-        write(who.server);
+        write(who);
         Halcyon.LOGGER.info("Took {} stacks off {} on the floor of the trials", things.size(), who.getGameProfile().getName());
     }
 
@@ -116,7 +116,7 @@ final class Belongings extends SavedData {
         }
         who.inventoryMenu.broadcastChanges();
         setDirty();
-        write(who.server);
+        write(who);
         Halcyon.LOGGER.info("Gave {} stacks back to {}", count, who.getGameProfile().getName());
         return true;
     }
