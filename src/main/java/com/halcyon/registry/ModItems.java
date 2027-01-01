@@ -7,11 +7,10 @@ import com.halcyon.item.FlareItem;
 import com.halcyon.item.FlashlightItem;
 import com.halcyon.item.RadioItem;
 import com.halcyon.trade.Scrap;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -158,80 +157,75 @@ public final class ModItems {
             GRAFTS.put(g, ITEMS.register(g.id(), () -> new com.halcyon.graft.GraftItem(g, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC))));
     }
 
-    public static void onCreativeTabs(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
-            event.accept(INKHOUND_EGG);
-            event.accept(SEEPER_EGG);
-            event.accept(MOTH_EGG);
-            event.accept(ECHO_EGG);
-            event.accept(VIPER_EGG);
-            event.accept(ROSEMAW_EGG);
-            event.accept(NOCTURNAL_EGG);
-            event.accept(REEF_EGG);
-            event.accept(ANACONDA_EGG);
-            event.accept(GULLET_EGG);
-            event.accept(GLUTTON_EGG);
-            event.accept(GUISE_EGG);
-            event.accept(LIKENESS_EGG);
-            event.accept(OUTGROWTH_EGG);
-            event.accept(VENT_RAT_EGG);
-            event.accept(FROST_EGG);
-            event.accept(CAST_EGG);
-            event.accept(CALLUS_EGG);
-            event.accept(PROCTOR_EGG);
-            event.accept(PAUNCH_EGG);
-            event.accept(CUD_EGG);
-            event.accept(BROOD_MOTHER_EGG);
-            event.accept(CRAWLER_EGG);
-            event.accept(BROOD_HOST_EGG);
-            event.accept(LODGER_EGG);
-            event.accept(HOLLOW_EGG);
-            event.accept(FATHOM_EGG);
-            event.accept(CLINGER_EGG);
-            event.accept(WEAVER_EGG);
-            event.accept(WEAVERLING_EGG);
-            event.accept(SURGEON_EGG);
-            event.accept(QUARTERMASTER_EGG);
-        }
-        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) event.accept(SOLVENT);
-        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(FLASHLIGHT);
-            event.accept(FLARE);
-            event.accept(RADIO);
-            event.accept(DIVING_SUIT);
-            event.accept(AIR_TANK);
-            event.accept(BONE_SAW);
-            event.accept(DIVE_KNIFE);
-            event.accept(POLE_SPEAR);
-            event.accept(PIPE_WRENCH);
-            event.accept(BANG_STICK);
-            event.accept(POWERHEAD_ROUND);
-            event.accept(CURE);
-            event.accept(ADRENALINE);
-            event.accept(TRAUMA_KIT);
-            GRAFTS.values().forEach(event::accept);
-            event.accept(FUSE);
-            event.accept(RED_KEYCARD);
-            event.accept(BLUE_KEYCARD);
-            event.accept(BLACK_KEYCARD);
-            event.accept(ID_TAG);
-            event.accept(TISSUE_SAMPLE);
-            event.accept(REACTOR_KEY);
-            event.accept(FORKLIFT_BATTERY);
-            event.accept(SURGICAL_PASS);
-            event.accept(WARDEN_KEYS);
-            event.accept(FUEL_CAN);
-            event.accept(BLAST_CHARGE);
-            event.accept(TRAP_KEY);
-            event.accept(TRIAL_HEART);
-            event.accept(TRIAL_EYE);
-            event.accept(TRIAL_HAND);
-            for (com.halcyon.lore.Notes note : com.halcyon.lore.Notes.values()) if (note.written() && !note.scratched()) event.accept(com.halcyon.lore.NoteItem.of(note.id()));
-        }
-        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            event.accept(LACQUER_SAMPLE);
-            SCRAP.values().forEach(event::accept);
-        }
+    /** Everything that is not a block, for the one tab in ModBlocks. Nothing of ours goes into Minecraft's own tabs. */
+    public static void showAll(CreativeModeTab.Output out) {
+        out.accept(FLASHLIGHT);
+        out.accept(FLARE);
+        out.accept(RADIO);
+        out.accept(DIVING_SUIT);
+        out.accept(AIR_TANK);
+        out.accept(BONE_SAW);
+        out.accept(DIVE_KNIFE);
+        out.accept(POLE_SPEAR);
+        out.accept(PIPE_WRENCH);
+        out.accept(BANG_STICK);
+        out.accept(POWERHEAD_ROUND);
+        out.accept(CURE);
+        out.accept(SOLVENT);
+        out.accept(ADRENALINE);
+        out.accept(TRAUMA_KIT);
+        GRAFTS.values().forEach(out::accept);
+        out.accept(FUSE);
+        out.accept(RED_KEYCARD);
+        out.accept(BLUE_KEYCARD);
+        out.accept(BLACK_KEYCARD);
+        out.accept(ID_TAG);
+        out.accept(TISSUE_SAMPLE);
+        out.accept(REACTOR_KEY);
+        out.accept(FORKLIFT_BATTERY);
+        out.accept(SURGICAL_PASS);
+        out.accept(WARDEN_KEYS);
+        out.accept(FUEL_CAN);
+        out.accept(BLAST_CHARGE);
+        out.accept(TRAP_KEY);
+        out.accept(TRIAL_HEART);
+        out.accept(TRIAL_EYE);
+        out.accept(TRIAL_HAND);
+        for (com.halcyon.lore.Notes note : com.halcyon.lore.Notes.values()) if (note.written() && !note.scratched()) out.accept(com.halcyon.lore.NoteItem.of(note.id()));
+        out.accept(LACQUER_SAMPLE);
+        SCRAP.values().forEach(out::accept);
+        out.accept(INKHOUND_EGG);
+        out.accept(SEEPER_EGG);
+        out.accept(MOTH_EGG);
+        out.accept(ECHO_EGG);
+        out.accept(VIPER_EGG);
+        out.accept(ROSEMAW_EGG);
+        out.accept(NOCTURNAL_EGG);
+        out.accept(REEF_EGG);
+        out.accept(ANACONDA_EGG);
+        out.accept(GULLET_EGG);
+        out.accept(GLUTTON_EGG);
+        out.accept(GUISE_EGG);
+        out.accept(LIKENESS_EGG);
+        out.accept(OUTGROWTH_EGG);
+        out.accept(VENT_RAT_EGG);
+        out.accept(FROST_EGG);
+        out.accept(CAST_EGG);
+        out.accept(CALLUS_EGG);
+        out.accept(PROCTOR_EGG);
+        out.accept(PAUNCH_EGG);
+        out.accept(CUD_EGG);
+        out.accept(BROOD_MOTHER_EGG);
+        out.accept(CRAWLER_EGG);
+        out.accept(BROOD_HOST_EGG);
+        out.accept(LODGER_EGG);
+        out.accept(HOLLOW_EGG);
+        out.accept(FATHOM_EGG);
+        out.accept(CLINGER_EGG);
+        out.accept(WEAVER_EGG);
+        out.accept(WEAVERLING_EGG);
+        out.accept(SURGEON_EGG);
+        out.accept(QUARTERMASTER_EGG);
     }
 
     private ModItems() {}

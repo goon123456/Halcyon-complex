@@ -99,7 +99,6 @@ public class Halcyon {
         ModItems.ITEMS.register(modBus);
         ModComponents.COMPONENTS.register(modBus);
         com.halcyon.dive.DivingSuitItem.MATERIALS.register(modBus);
-        modBus.addListener(ModItems::onCreativeTabs);
         modBus.addListener(ModBlocks::onCapabilities);
         modBus.addListener(Halcyon::onAttributes);
         modBus.addListener(Halcyon::onSpawnPlacements);

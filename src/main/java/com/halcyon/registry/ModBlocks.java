@@ -216,9 +216,12 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.halcyon.lore.NoteEntity>> NOTES = ENTITIES.register("note", () -> BlockEntityType.Builder.of(com.halcyon.lore.NoteEntity::new, NOTE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FanEntity>> FAN = ENTITIES.register("fan", () -> BlockEntityType.Builder.of(FanEntity::new, VENT_FAN.get()).build(null));
 
-    /** Every block has an item, and they all stand in one tab in the order above. */
+    /** Everything of ours stands in this one tab: first the things and spawn eggs, then every block that has an item, in the order above. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("annex", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.halcyon.annex")).icon(() -> BLAST_DOOR.toStack())
-            .displayItems((parameters, out) -> BLOCKS.getEntries().forEach(b -> { if (b.get().asItem() != net.minecraft.world.item.Items.AIR) out.accept(b.get()); })).build());
+            .displayItems((parameters, out) -> {
+                ModItems.showAll(out);
+                BLOCKS.getEntries().forEach(b -> { if (b.get().asItem() != net.minecraft.world.item.Items.AIR) out.accept(b.get()); });
+            }).build());
 
     /** Opens by hand like the copper one. The sounds are named here, because blocks can be made before sounds are. */
     private static BlockSetType steelDoor() {
