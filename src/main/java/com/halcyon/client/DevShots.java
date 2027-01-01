@@ -938,6 +938,13 @@ final class DevShots {
                 case "creative" -> { // creative: builds every creative tab and opens the creative inventory
                     net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.player.connection.enabledFeatures(), true, mc.level.registryAccess());
                     Halcyon.LOGGER.info("CHECK creative tab holds {} things", com.halcyon.registry.ModBlocks.TAB.get().getDisplayItems().size());
+                    for (var tab : net.minecraft.world.item.CreativeModeTabs.allTabs()) { // ours must be in no other tab, search aside
+                        long ours = tab.getDisplayItems().stream().filter(i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i.getItem()).getNamespace().equals(Halcyon.MODID)).count();
+                        if (ours > 0) Halcyon.LOGGER.info("CHECK creative {} holds {} of ours", tab.getDisplayName().getString(), ours);
+                    }
+                    for (var item : com.halcyon.registry.ModItems.ITEMS.getEntries()) if (com.halcyon.registry.ModBlocks.TAB.get().getDisplayItems().stream().noneMatch(i -> i.is(item.get()))) Halcyon.LOGGER.info("CHECK creative misses {}", item.getId());
+                    if (w.length > 1) // creative ours: on our own tab
+                        net.neoforged.fml.util.ObfuscationReflectionHelper.setPrivateValue(net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class, null, com.halcyon.registry.ModBlocks.TAB.get(), "selectedTab");
                     mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player, mc.player.connection.enabledFeatures(), true));
                 }
                 case "inventory" -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
