@@ -1,3 +1,5 @@
 plugins { id 'java' }
 java { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }
 dependencies { implementation gradleApi() }
+// The packers are the same classes that the game unpacks with.
+sourceSets.main.java { srcDir '../src/main/java'; include '*.java', 'com/halcyon/client/Packed.java', 'com/halcyon/client/PackedMesh.java' }

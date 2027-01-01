@@ -1,5 +1,6 @@
 package com.halcyon.client;
 
+import com.halcyon.Halcyon;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,10 +10,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiPredicate;
+import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -87,10 +93,38 @@ public final class HoundMesh {
         }
     }
 
+    /** The models of the jar, unpacked while the loading screen is up and on several threads, until somebody takes them. */
+    private static final Map<ResourceLocation, byte[]> UNPACKED = new ConcurrentHashMap<>();
+
+    static void onReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((PreparableReloadListener) (barrier, resources, prepareProfiler, applyProfiler, background, game) -> {
+            UNPACKED.clear();
+            long begun = Util.getMillis();
+            return CompletableFuture.allOf(resources.listResources("creature", at -> at.getNamespace().equals(Halcyon.MODID) && at.getPath().endsWith(".hpm")).entrySet().stream().map(e -> CompletableFuture.runAsync(() -> {
+                try (InputStream in = e.getValue().open()) {
+                    UNPACKED.put(e.getKey(), PackedMesh.unpack(in.readAllBytes()));
+                } catch (IOException x) {
+                    Halcyon.LOGGER.error("Could not read {}", e.getKey(), x);
+                }
+            }, background)).toArray(CompletableFuture[]::new)).thenCompose(x -> {
+                if (Halcyon.CHECKING) Halcyon.LOGGER.info("CHECK {} models unpacked in {} ms", UNPACKED.size(), Util.getMillis() - begun);
+                return barrier.wait(x);
+            });
+        });
+    }
+
+    /** The build packs them as .hpm files (buildSrc/ShrinkModels). */
     public static HoundMesh load(ResourceManager resources, ResourceLocation file) throws IOException {
-        try (InputStream in = resources.open(file)) {
-            return new HoundMesh(ByteBuffer.wrap(in.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN));
+        ResourceLocation packed = file.withPath(p -> p.replaceAll("hmdl$", "hpm"));
+        byte[] bytes = UNPACKED.remove(packed);
+        if (bytes == null) {
+            boolean small = resources.getResource(packed).isPresent();
+            try (InputStream in = resources.open(small ? packed : file)) {
+                bytes = in.readAllBytes();
+            }
+            if (small) bytes = PackedMesh.unpack(bytes);
         }
+        return new HoundMesh(ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN));
     }
 
     /** Takes out every triangle with a side whose two ends, as they were made, should not be joined. */

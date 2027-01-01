@@ -1,9 +1,9 @@
+import com.halcyon.client.Packed;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferByte;
-import java.awt.image.DataBufferInt;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -22,13 +23,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
-import javax.imageio.ImageTypeSpecifier;
-import javax.imageio.ImageWriteParam;
-import javax.imageio.ImageWriter;
-import javax.imageio.metadata.IIOMetadata;
-import javax.imageio.metadata.IIOMetadataNode;
 import org.gradle.api.DefaultTask;
 import org.gradle.api.file.DirectoryProperty;
 import org.gradle.api.tasks.CacheableTask;
@@ -37,22 +32,22 @@ import org.gradle.api.tasks.OutputDirectory;
 import org.gradle.api.tasks.PathSensitive;
 import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
-import org.w3c.dom.NodeList;
 
 /**
- * Creature textures for the jar, a third of their size and with all their pixels. The .png files in the repository stay as
+ * Creature textures for the jar, a fifth of their size and with all their pixels. The .png files in the repository stay as
  * they are, and nobody has to do anything for a new one.
  *
  * <p>Two things make them smaller. What no triangle of the creature's own mesh touches is filled with a smooth blend of what
- * is round it: it is never seen, and took up half of the file. The rest becomes a .jpg of high quality with full colour
- * resolution, and what is see-through or glows goes beside it unchanged, as a grey .alpha.png.
+ * is round it: it is never seen, and took up half of the file. The rest is packed by
+ * com.halcyon.client.Packed into an .hpx, and what is see-through or glows goes beside it unchanged, as a grey .alpha.png.
  * com.halcyon.client.HdTexture and ShrunkTextures read them.
  */
 @CacheableTask
 public abstract class ShrinkTextures extends DefaultTask {
     /** Change this when the result changes, so that it is all made again. */
-    private static final String VERSION = "1";
-    private static final float COLOUR = 0.90f, MAPS = 0.85f;
+    private static final String VERSION = "2";
+    /** How coarsely each channel is rounded: brightness and the two differences of colour; the two slopes of the relief and its hollows; smoothness, reflectance and softness. */
+    private static final float[] COLOUR = {16, 21, 21}, RELIEF = {20, 20, 32}, SHINE = {24, 50, 36};
     private static final int SMALLEST = 512, MARGIN = 4;
 
     @InputDirectory @PathSensitive(PathSensitivity.RELATIVE) public abstract DirectoryProperty getTextures();
@@ -79,15 +74,15 @@ public abstract class ShrinkTextures extends DefaultTask {
                 if (mesh.exists()) meshes.add(mesh);
             }
             MessageDigest sum = MessageDigest.getInstance("SHA-256");
-            sum.update((VERSION + COLOUR + MAPS + MARGIN).getBytes(StandardCharsets.UTF_8));
+            sum.update((VERSION + Arrays.toString(COLOUR) + Arrays.toString(RELIEF) + Arrays.toString(SHINE) + MARGIN).getBytes(StandardCharsets.UTF_8));
             sum.update(Files.readAllBytes(file.toPath()));
             for (File mesh : meshes) sum.update(Files.readAllBytes(mesh.toPath()));
             String key = HexFormat.of().formatHex(sum.digest()), name = file.getName().replaceAll("\\.png$", "");
-            File small = new File(to, name + ".jpg"), alpha = new File(to, name + ".alpha.png"), same = new File(to, file.getName());
+            File small = new File(to, name + ".hpx"), alpha = new File(to, name + ".alpha.png"), same = new File(to, file.getName());
             after.put(file.getName(), key);
             if (!key.equals(before.get(file.getName())) || !small.exists() && !same.exists()) {
                 for (File old : new File[] {small, alpha, same}) Files.deleteIfExists(old.toPath());
-                if (!file.getName().endsWith(".png") || !one(file, meshes, name.endsWith("_n") || name.endsWith("_s") ? MAPS : COLOUR, small, alpha)) Files.copy(file.toPath(), same.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                if (!file.getName().endsWith(".png") || !one(file, meshes, name.endsWith("_n") ? RELIEF : name.endsWith("_s") ? SHINE : COLOUR, small, alpha)) Files.copy(file.toPath(), same.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
             for (File is : new File[] {small, alpha, same}) if (is.exists()) made.add(is.getName());
             return null;
@@ -105,7 +100,7 @@ public abstract class ShrinkTextures extends DefaultTask {
     }
 
     /** Whether it was worth it. */
-    private static boolean one(File file, List<File> meshes, float quality, File small, File alpha) throws IOException {
+    private static boolean one(File file, List<File> meshes, float[] steps, File small, File alpha) throws IOException {
         BufferedImage read = ImageIO.read(file);
         int w = read.getWidth(), h = read.getHeight(), n = w * h;
         if (w < SMALLEST) return false;
@@ -113,10 +108,7 @@ public abstract class ShrinkTextures extends DefaultTask {
         boolean solid = true;
         for (int i = 0; i < n && solid; i++) solid = argb[i] >>> 24 == 255;
         if (!meshes.isEmpty() && w == h && Integer.bitCount(w / 3 * 3 == w ? w / 3 : w) == 1) smooth(argb, w, touched(meshes, w));
-        BufferedImage rgb = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
-        int[] out = ((DataBufferInt) rgb.getRaster().getDataBuffer()).getData();
-        for (int i = 0; i < n; i++) out[i] = argb[i] & 0xFFFFFF;
-        byte[] jpg = jpg(rgb, quality), png = new byte[0];
+        byte[] packed = Packed.pack(argb, w, h, steps == COLOUR, steps), png = new byte[0];
         if (!solid) {
             BufferedImage grey = new BufferedImage(w, h, BufferedImage.TYPE_BYTE_GRAY);
             byte[] a = ((DataBufferByte) grey.getRaster().getDataBuffer()).getData();
@@ -125,38 +117,10 @@ public abstract class ShrinkTextures extends DefaultTask {
             ImageIO.write(grey, "png", o);
             png = o.toByteArray();
         }
-        if (jpg.length + png.length > file.length() * 0.85) return false;
-        Files.write(small.toPath(), jpg);
+        if (packed.length + png.length > file.length() * 0.85) return false;
+        Files.write(small.toPath(), packed);
         if (!solid) Files.write(alpha.toPath(), png);
         return true;
-    }
-
-    /** With as many pixels for the colours as for the brightness, which the writer does not do unless it is told. */
-    private static byte[] jpg(BufferedImage image, float quality) throws IOException {
-        ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
-        try {
-            ImageWriteParam param = writer.getDefaultWriteParam();
-            param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-            param.setCompressionQuality(quality);
-            param.setProgressiveMode(ImageWriteParam.MODE_DEFAULT);
-            IIOMetadata meta = writer.getDefaultImageMetadata(ImageTypeSpecifier.createFromRenderedImage(image), param);
-            String format = meta.getNativeMetadataFormatName();
-            IIOMetadataNode tree = (IIOMetadataNode) meta.getAsTree(format);
-            NodeList parts = tree.getElementsByTagName("componentSpec");
-            for (int i = 0; i < parts.getLength(); i++) {
-                ((IIOMetadataNode) parts.item(i)).setAttribute("HsamplingFactor", "1");
-                ((IIOMetadataNode) parts.item(i)).setAttribute("VsamplingFactor", "1");
-            }
-            meta.setFromTree(format, tree);
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            try (var stream = ImageIO.createImageOutputStream(out)) {
-                writer.setOutput(stream);
-                writer.write(null, new IIOImage(image, null, meta), param);
-            }
-            return out.toByteArray();
-        } finally {
-            writer.dispose();
-        }
     }
 
     // ------------------------------------------------------------------ what is never seen
