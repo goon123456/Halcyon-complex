@@ -27,8 +27,12 @@ public final class LightShaders {
     public static String vertex(String source) {
         Matcher main = MAIN.matcher(source);
         if (!main.find()) return source;
-        return source.substring(0, main.start()) + "out vec4 halcyonTint;\nout vec3 halcyonNormal;\n" + main.group()
-                + "\n    halcyonTint = " + (source.contains("in vec4 Color;") ? "Color" : "vec4(1.0)") + ";\n    halcyonNormal = " + (source.contains("in vec3 Normal;") ? "Normal" : "vec3(0.0)") + ";\n" + source.substring(main.end());
+        // At the end of it: Sable, for its flying ships, puts something of its own after the first line and needs what that line says.
+        int end = main.end();
+        for (int open = 1; end < source.length() && (open += switch (source.charAt(end)) { case '{' -> 1; case '}' -> -1; default -> 0; }) > 0; ) end++;
+        if (end == source.length()) return source;
+        return source.substring(0, main.start()) + "out vec4 halcyonTint;\nout vec3 halcyonNormal;\n" + source.substring(main.start(), end)
+                + "\n    halcyonTint = " + (source.contains("in vec4 Color;") ? "Color" : "vec4(1.0)") + ";\n    halcyonNormal = " + (source.contains("in vec3 Normal;") ? "Normal" : "vec3(0.0)") + ";\n" + source.substring(end);
     }
 
     public static String fragment(String name, String source) {
