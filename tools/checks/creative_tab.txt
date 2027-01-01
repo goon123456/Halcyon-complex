@@ -7,5 +7,11 @@ wait 40
 shot tab_00_open
 closescreen
 wait 10
+# ours: everything of ours is in this tab, and the log names any other tab that holds some
+creative ours
+wait 40
+shot tab_01_ours
+closescreen
+wait 10
 where after
 quit
