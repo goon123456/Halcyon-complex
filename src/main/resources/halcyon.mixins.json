@@ -10,7 +10,11 @@
     "ShotMixin",
     "ServerChunkCacheMixin",
     "ChunkMapMixin",
-    "PlayerListAccessor"
+    "PlayerListAccessor",
+    "LodServerMixin",
+    "DistantHorizonsMixin",
+    "DistantGenerationMixin",
+    "OppenBloodMixin"
   ],
   "client": [
     "LightTextureMixin",
@@ -40,6 +44,7 @@
     "ProgramMixin",
     "PushToTalkMixin",
     "SodiumShaderMixin",
+    "VeilShaderMixin",
     "LayersAccessor"
   ],
   "injectors": {
