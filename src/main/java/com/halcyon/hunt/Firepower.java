@@ -105,13 +105,19 @@ public final class Firepower {
         long since;
     }
 
+    /** Superb Warfare's guns, rockets and vehicles are not TaCZ's, and its rockets do several times what TaCZ's does. */
+    private static boolean warfare(net.minecraft.world.damagesource.DamageSource source) {
+        return source.typeHolder().unwrapKey().filter(type -> type.location().getNamespace().equals("superbwarfare")).isPresent();
+    }
+
     /** Bullets have had their share taken in GunHits, where it is still known what they hit. Here are the explosions of those that explode, and the limit for the large ones. */
     @SubscribeEvent
     static void onHurt(LivingIncomingDamageEvent event) {
         LivingEntity hurt = event.getEntity();
-        if (hurt.level().isClientSide || !(event.getSource().getDirectEntity() instanceof EntityKineticBullet bullet) || !ours(hurt)) return;
+        EntityKineticBullet bullet = event.getSource().getDirectEntity() instanceof EntityKineticBullet b ? b : null;
+        if (hurt.level().isClientSide || bullet == null && !warfare(event.getSource()) || !ours(hurt)) return;
         float amount = event.getAmount();
-        if (event.getSource().is(DamageTypeTags.IS_EXPLOSION)) amount *= share(bullet.getGunId());
+        if (bullet != null && event.getSource().is(DamageTypeTags.IS_EXPLOSION)) amount *= share(bullet.getGunId());
         if (hurt.getMaxHealth() >= LARGE && event.getSource().getEntity() instanceof Player by) {
             Left left = LEFT.computeIfAbsent(hurt, h -> new HashMap<>()).computeIfAbsent(by.getUUID(), u -> new Left());
             long now = hurt.level().getGameTime();
