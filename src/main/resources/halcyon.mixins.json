@@ -7,7 +7,10 @@
     "LivingEntityMixin",
     "LevelMixin",
     "RangedAttributeMixin",
-    "ShotMixin"
+    "ShotMixin",
+    "ServerChunkCacheMixin",
+    "ChunkMapMixin",
+    "PlayerListAccessor"
   ],
   "client": [
     "LightTextureMixin",

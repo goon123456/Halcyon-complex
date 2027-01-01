@@ -1,0 +1,13 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="test only"
+[[mods]]
+modId="crowd"
+version="1"
+displayName="Crowd"
+[[dependencies.crowd]]
+modId="halcyon"
+type="optional"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
