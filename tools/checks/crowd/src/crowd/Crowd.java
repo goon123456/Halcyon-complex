@@ -65,6 +65,7 @@ public class Crowd {
             .then(Commands.literal("push").executes(c -> { Below.push(c.getSource().getServer()); return 1; }))
             .then(Commands.literal("loose").executes(c -> { hold = false; return 1; }))
             .then(Commands.literal("share").executes(c -> { Share.begin(c.getSource().getServer()); return 1; }))
+            .then(Commands.literal("breaks").then(Commands.argument("which", StringArgumentType.word()).executes(c -> { Breaks.begin(StringArgumentType.getString(c, "which")); return 1; })))
             .then(Commands.literal("where").executes(c -> { where(c.getSource().getServer()); return 1; }))
             .then(Commands.literal("reset").executes(c -> { reset(); return 1; }))
             .then(Commands.literal("report").then(Commands.argument("name", StringArgumentType.word()).executes(c -> { report(c.getSource().getServer(), StringArgumentType.getString(c, "name")); return 1; })))
@@ -110,13 +111,14 @@ public class Crowd {
     }
 
     static int made;
-    static void add(MinecraftServer s, String where) throws Exception {
+    static void add(MinecraftServer s, String where) throws Exception { join(s, "Bot" + ++made, where); }
+    /** where: "stay" for wherever they left the game. */
+    static void join(MinecraftServer s, String name, String where) throws Exception {
         if (port < 0) listen();
         new Bootstrap().group(clients).channel(NioSocketChannel.class).handler(new SimpleChannelInboundHandler<ByteBuf>() {
             protected void channelRead0(ChannelHandlerContext x, ByteBuf b) { BYTES.addAndGet(b.readableBytes()); }
         }).connect("127.0.0.1", port).sync();
         Connection conn = OPEN.poll(5, TimeUnit.SECONDS);
-        String name = "Bot" + ++made;
         GameProfile who = new GameProfile(net.minecraft.core.UUIDUtil.createOfflinePlayerUUID(name), name);
         ServerPlayer p = new ServerPlayer(s, s.overworld(), who, ClientInformation.createDefault());
         try { Class<?> ca = Class.forName("net.neoforged.neoforge.network.registration.ChannelAttributes"); var m = ca.getDeclaredMethod("setConnectionType", Connection.class, net.neoforged.neoforge.network.connection.ConnectionType.class); m.setAccessible(true); m.invoke(null, conn, net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE); } catch (ReflectiveOperationException x) { throw new RuntimeException(x); }
@@ -129,7 +131,7 @@ public class Crowd {
         s.getConnection().getConnections().add(conn);
         Bot b = new Bot(); b.net = p.connection; b.wire = conn; b.place = where; b.home = BOTS.size();
         BOTS.add(b);
-        settle(b);
+        if (!where.equals("stay")) settle(b);
     }
     static ClientInformation view(MinecraftServer s) {
         ClientInformation d = ClientInformation.createDefault();
@@ -151,7 +153,7 @@ public class Crowd {
 
     static final ArrayDeque<String> COMING = new ArrayDeque<>();
     static void drive(MinecraftServer s) {
-        if (HALCYON) Share.tick(s);
+        if (HALCYON) { Share.tick(s); Breaks.tick(s); }
         if (s.getTickCount() % 8 == 0 && !COMING.isEmpty()) try { add(s, COMING.poll()); } catch (Exception x) { LOG.error("CROWD could not add", x); COMING.clear(); }
         for (Iterator<Bot> it = BOTS.iterator(); it.hasNext();) {
             Bot b = it.next();

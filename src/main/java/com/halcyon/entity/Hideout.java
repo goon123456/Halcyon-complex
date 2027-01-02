@@ -602,6 +602,8 @@ public class Hideout extends Entity {
     static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         Player p = event.getEntity();
         StorageEntity box = Lodgings.at(p.level(), BlockPos.containing(p.getX(), p.getY() + 0.1, p.getZ()));
+        if (box == null) for (BlockPos in : BlockPos.betweenClosed(BlockPos.containing(p.getX() - 0.3, p.getY() + 0.6, p.getZ() - 0.3), BlockPos.containing(p.getX() + 0.3, p.getY() + 0.6, p.getZ() + 0.3)))
+            if (box == null && !p.level().noCollision(p)) box = Lodgings.at(p.level(), in); // half out of it, or held off the ground by what was in there with them
         if (box == null || p.isPassenger()) return;
         Direction out = box.getBlockState().getValue(Prop.FACING);
         Vec3 at = Vec3.atBottomCenterOf(box.getBlockPos().relative(out));

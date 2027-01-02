@@ -465,8 +465,10 @@ public abstract class Butcher extends Prowler {
     protected void throwOff(Player p) {
         letGo();
         Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
-        p.push(ahead.x * 0.55, 0.2, ahead.z * 0.55);
-        p.hurtMarked = true;
+        if (p.level() == level() && distanceToSqr(p) < 25) { // not if somebody took them far away
+            p.push(ahead.x * 0.55, 0.2, ahead.z * 0.55);
+            p.hurtMarked = true;
+        }
         snatchCooldown = 130;
         strikeCooldown = 45;
         playSound(getHurtSound(damageSources().generic()), 1.4f, 0.9f);
@@ -595,7 +597,7 @@ public abstract class Butcher extends Prowler {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        return passenger.position();
+        return com.halcyon.hunt.Away.down(this, passenger);
     }
 
     @Override
