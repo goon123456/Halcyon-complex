@@ -32,7 +32,7 @@ public final class ModEntities {
     /** Where someone sits: in the lift, and wherever a scene wants them sat. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.lift.Seat>> SEAT = ENTITIES.register("seat",
             () -> EntityType.Builder.<com.halcyon.lift.Seat>of(com.halcyon.lift.Seat::new, MobCategory.MISC)
-                    .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(20).noSummon().build("seat"));
+                    .sized(0.2f, 0.2f).clientTrackingRange(8).updateInterval(20).noSummon().noSave().build("seat"));
 
     /** A crate on its way down, or lying where it came down. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.halcyon.entity.Airdrop>> AIRDROP = ENTITIES.register("airdrop",

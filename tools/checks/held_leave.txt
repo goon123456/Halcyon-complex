@@ -1,0 +1,40 @@
+# Somebody the Hollow has on is teleported away, and then into another world: "where" has to say the same for the game and for the server, and what held them has to let go and go on living.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+weather clear
+gamemode creative
+fill -4 199 -2 20 199 14 deepslate_tiles
+fill -4 205 -2 20 205 14 deepslate_tiles
+fill 56 199 56 64 199 64 deepslate_tiles
+time set 6000
+play off
+gamemode survival
+effect give @s resistance 1000 4 true
+tp @s 2.5 200 8.2 180 50
+summon halcyon:hollow 2.5 200 6.5
+wait 12
+tp @s 2.5 200 7.0 180 50
+until HOLLOW_WEAR 120
+wait 20
+where worn
+tp @s 60.5 200 60.5 0 0
+wait 40
+where away
+log
+kill @e[type=halcyon:hollow]
+tp @s 2.5 200 8.2 180 50
+summon halcyon:hollow 2.5 200 6.5
+wait 12
+tp @s 2.5 200 7.0 180 50
+until HOLLOW_WEAR 120
+wait 20
+execute in the_nether run tp @s 60.5 130 60.5 0 0
+wait 60
+where nether
+data get entity @s RootVehicle
+log
+quit

@@ -71,6 +71,8 @@ damage @s 4900 minecraft:generic
 wait 15
 where took_4900
 damage @s 200 minecraft:generic
+wait 3
+execute in halcyon:annex_31 if entity @e[distance=0..,type=!player,type=!item] run say SOMETHING ELSE LIES THERE
 wait 120
 where killed_again
 friend off

@@ -17,13 +17,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityMountEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.joml.Vector3f;
 
 /**
  * Somewhere a player sits, and the short clip of them sitting down: they are walked the last step to it, turned, and lowered. It is not
  * drawn; the bench is a block of its own. While it is locked they stay put whatever they press, which is what a ride in the lift wants
- * and what a cutscene will want: {@link #sit} puts anyone anywhere, {@link #stand} lets them up again.
+ * and what a cutscene will want: {@link #sit} puts anyone anywhere, {@link #stand} lets them up again. Whoever locks it has to go on saying so, see {@link #lock}.
  */
 @EventBusSubscriber(modid = Halcyon.MODID)
 public class Seat extends Entity {
@@ -38,7 +38,10 @@ public class Seat extends Entity {
     /** While the lift carries them to its other car they are let off for a moment. */
     public static boolean moving;
 
-    private int time, left, empty;
+    /** For how long it stays locked when nobody says so again, in ticks: nobody is kept by a ride that is no more. */
+    private static final int LEASE = 100;
+
+    private int time, left, empty, kept;
 
     public Seat(EntityType<? extends Seat> type, Level level) {
         super(type, level);
@@ -75,7 +78,10 @@ public class Seat extends Entity {
 
     public boolean locked() { return entityData.get(LOCKED); }
 
-    public void lock(boolean locked) { entityData.set(LOCKED, locked); }
+    public void lock(boolean locked) {
+        entityData.set(LOCKED, locked);
+        kept = 0;
+    }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -92,6 +98,11 @@ public class Seat extends Entity {
         if (entityData.get(LEAVING)) left++;
         if (level().isClientSide) return;
         if (time > STEP + LOWER && !entityData.get(SAT)) entityData.set(SAT, true);
+        if (locked() && ++kept > LEASE) {
+            Halcyon.LOGGER.info("SEAT at {} was forgotten and lets go", position());
+            lock(false);
+            entityData.set(LEAVING, true);
+        }
         empty = getPassengers().isEmpty() ? empty + 1 : 0;
         if (empty > 5 || left > RISE) {
             lock(false);
@@ -167,19 +178,34 @@ public class Seat extends Entity {
         tag.putFloat("FromZ", entityData.get(FROM).z);
     }
 
-    @SubscribeEvent
-    static void onMount(EntityMountEvent event) {
-        if (!event.isDismounting() || moving || !(event.getEntityBeingMounted() instanceof Seat seat) || seat.isRemoved() || event.getLevel().isClientSide) return;
-        if (!(event.getEntityMounting() instanceof ServerPlayer player) || !player.isAlive() || player.hasDisconnected()) return;
-        if (seat.locked()) event.setCanceled(true);
-        else if (!seat.entityData.get(LEAVING)) { // getting up is a clip as well
-            seat.entityData.set(LEAVING, true);
-            event.setCanceled(true);
-        }
+    /** The one sitting here presses what gets people off things. See mixin/PlayerMixin.java: only that can be refused, so that a /tp, another world or a creature still gets them off. */
+    public void asked() {
+        if (!locked()) entityData.set(LEAVING, true); // getting up is a clip as well
     }
 
-    /** The seats in a box, for the lift to lock and unlock. */
-    static java.util.List<Seat> in(ServerLevel level, net.minecraft.world.phys.AABB box) {
-        return level.getEntitiesOfClass(Seat.class, box.inflate(1));
+    /** They leave the game: on their feet, so that the seat is not saved with them. */
+    @SubscribeEvent
+    static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        Seat seat = of(event.getEntity());
+        if (seat == null) return;
+        event.getEntity().stopRiding();
+        seat.discard();
+    }
+
+    /**
+     * Seats used to be saved with people, and one that was teleported off a ride was still tied to it in another world: the game then had them where the seat was,
+     * however often they came back. Whoever still has one is let off. If it was on no bench, nobody knows any more where they were, and they wake up where they would after a death.
+     */
+    @SubscribeEvent
+    static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        Seat seat = of(event.getEntity());
+        if (seat == null || !(event.getEntity() instanceof ServerPlayer player)) return;
+        boolean bench = seat.level().getBlockState(net.minecraft.core.BlockPos.containing(seat.position().add(0, .1, 0))).getBlock() instanceof LiftSeat;
+        player.stopRiding();
+        seat.discard();
+        Halcyon.LOGGER.info("SEAT {} came back tied to one at {}, {}", player.getScoreboardName(), seat.position(), bench ? "and gets up" : "which is nowhere: they go to where they sleep");
+        if (bench) return;
+        var home = player.findRespawnPositionAndUseSpawnBlock(true, net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);
+        player.teleportTo(home.newLevel(), home.pos().x, home.pos().y, home.pos().z, home.yRot(), home.xRot());
     }
 }

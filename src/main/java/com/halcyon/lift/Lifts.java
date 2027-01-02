@@ -77,6 +77,10 @@ public final class Lifts extends SavedData {
     /** When the layout a lift goes to now was first come to, by {@link #now()}. 0 if nobody has been down yet. */
     public long since(int id) { return id >= 0 && id < shafts.size() && shafts.get(id).built ? shafts.get(id).born : 0; }
     private static final int LEG = 100, FADE = 18, LAST_LEG = 90, HIT_AT = 34, HIT_LASTS = 86, GIVE_UP = 700;
+    /** How long those whose games are ready sit in the dark for somebody whose game is not, in ticks. */
+    private static final int PATIENCE = 160;
+    /** However its doors get on, the ride is over this long after it has arrived. */
+    private static final int OPENS = 200;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("halcyon_lift", Comparator.comparingLong(ChunkPos::toLong));
 
     /** How long the doors stand open after somebody has opened them, and after the last one has stepped out. */
@@ -124,6 +128,10 @@ public final class Lifts extends SavedData {
         /** For how long somebody has been in it while it stood still. */
         int sat;
         final Set<UUID> waiting = new HashSet<>();
+        /** For how long some have been ready while others were not. */
+        int patience;
+        /** Who has been told of the ride, and has to be told that it is over for them if they are suddenly somewhere else. */
+        final Set<UUID> riders = new HashSet<>();
         /** What goes on at its doors as they shut. Null for nothing. */
         @Nullable Parting parting;
         /** And in it, on the last way up. */
@@ -352,7 +360,7 @@ public final class Lifts extends SavedData {
         Lift here = stop == NONE ? null : shaft.end(server, stop);
         if (here == null || stop == TOP && !on(shaft, server)) return false; // moved by some other mod, or no power
         boolean inside = here.panel(true).equals(panel.getBlockPos());
-        if (!inside) {
+        if (!inside || shaft.at != stop && !Stray.is(stop)) { // whoever came back into the game in a car that has left calls it from in there
             if (stop == Practice.STOP && !shaft.practice.open()) return false;
             if (shaft.at == stop) {
                 board(server, shaft, here, player instanceof ServerPlayer p ? p : null, true);
@@ -363,11 +371,11 @@ public final class Lifts extends SavedData {
             if (shaft.sat > 0 && shaft.sat < SITS && com.halcyon.Config.SHARED_ANNEX.get()) return false; // not from under those who are in it
             shaft.want = NONE;
             send(server, shaft, stop); // called
-            shaft.caller = player == null || player.isSecondaryUseActive() ? null : player.getUUID();
+            shaft.caller = inside || player == null || player.isSecondaryUseActive() ? null : player.getUUID();
             return true;
         }
         if (stop == Practice.STOP && (shaft.practice.clearing() || !shaft.practice.leaves(player))) return false;
-        if (shaft.at != stop || waits(shaft, here) || !shaft.boarding.isEmpty()) return false; // somebody is on their way in
+        if (Stray.is(stop) && shaft.at != stop || waits(shaft, here) || !shaft.boarding.isEmpty()) return false; // somebody is on their way in
         List<Integer> ways = ways(shaft, stop);
         if (player != null && player.isSecondaryUseActive()) {
             shaft.want = ways.get((ways.indexOf(shaft.want) + 1) % ways.size());
@@ -561,6 +569,7 @@ public final class Lifts extends SavedData {
         }
         Lift to = shaft.end(server, shaft.to);
         if (to == null) { stop(server, shaft); return; }
+        keep(server, shaft, from);
         int t = ++shaft.time;
         from.level().resetEmptyTime(); // a world with nobody in it stops, doors and all
         to.level().resetEmptyTime();
@@ -649,6 +658,7 @@ public final class Lifts extends SavedData {
                 if (Stray.is(shaft.at)) shaft.stray.arrived();
                 if (shaft.at >= 0 && shaft.at < DOWN) shaft.deepest = Math.max(shaft.deepest, shaft.at);
                 setDirty();
+                shaft.patience = 0;
                 shaft.go(Phase.WAITING);
             }
             case WAITING -> { // from here on "from" is the car they are now in
@@ -656,7 +666,9 @@ public final class Lifts extends SavedData {
                     ServerPlayer who = server.getPlayerList().getPlayer(id);
                     return who == null || !who.isAlive() || who.level() != from.level();
                 });
-                if (t < 8 || !shaft.waiting.isEmpty() && t < GIVE_UP) return;
+                shaft.patience = shaft.waiting.size() < players(from).size() ? shaft.patience + 1 : 0;
+                if (t < 8 || !shaft.waiting.isEmpty() && t < GIVE_UP && shaft.patience < PATIENCE) return;
+                if (!shaft.waiting.isEmpty()) Halcyon.LOGGER.info("Lift {} goes on after {} without waiting for {}, whose game is still loading", shaft.id, t, shaft.waiting.size());
                 tell(players(from), LiftPayload.Step.LIGHT);
                 Turning.hold(from, false);
                 shaft.go(Phase.ARRIVING);
@@ -680,11 +692,29 @@ public final class Lifts extends SavedData {
                     board(server, shaft, from, who == null || !players(from).isEmpty() ? null : server.getPlayerList().getPlayer(who), false);
                 }
                 if (t == 32 && shaft.at == TOP) shaft.melt.out(server, players(from));
-                if (t > 32 && (door == null || !door.moving())) stop(server, shaft);
+                if (t > 32 && (door == null || !door.moving()) || t > OPENS) stop(server, shaft);
             }
             default -> {}
         }
         if (t % 3 == 0) show(server, shaft);
+    }
+
+    /** Those in the car stay in their seats for another moment, and for whoever is not in it any more, by whatever way, the ride is over: no dark, no hum. */
+    private static void keep(MinecraftServer server, Shaft shaft, Lift car) {
+        Set<UUID> now = new HashSet<>();
+        for (ServerPlayer player : players(car)) {
+            now.add(player.getUUID());
+            Seat seat = Seat.of(player);
+            if (seat != null && seat.locked()) seat.lock(true);
+        }
+        for (UUID id : shaft.riders) {
+            ServerPlayer gone = now.contains(id) ? null : server.getPlayerList().getPlayer(id);
+            if (gone == null) continue;
+            tell(List.of(gone), LiftPayload.Step.STOP);
+            Halcyon.LOGGER.info("Lift {} is left by {} on its way", shaft.id, gone.getScoreboardName());
+        }
+        shaft.riders.clear();
+        shaft.riders.addAll(now);
     }
 
     /** The last way up: when those who have it stand up, and before that, when the lamps come back and there is somebody they had not counted, and for how long. */
@@ -882,6 +912,7 @@ public final class Lifts extends SavedData {
         Lift now = shaft.end(server, shaft.at);
         if (now != null) players(now).forEach(Seat::stand);
         if (now != null) tell(players(now), LiftPayload.Step.STOP);
+        shaft.riders.clear();
         shaft.go(Phase.IDLE);
         for (int stop : new int[] {shaft.left, shaft.to}) {
             Lift end = shaft.end(server, stop);
