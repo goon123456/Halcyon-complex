@@ -951,6 +951,13 @@ final class DevShots {
                     for (var f : me.serverLevel().getEntitiesOfClass(com.halcyon.entity.Flare.class, me.getBoundingBox().inflate(60))) out.append(String.format(" [%.1f away at %.1f %.1f %.1f, %s, moves %.2f, %d ticks left]", f.distanceTo(me), f.getX(), f.getY(), f.getZ(), f.burning() ? "burns" : "out", f.getDeltaMovement().length(), f.end() - f.level().getGameTime()));
                     Halcyon.LOGGER.info("CHECK flares {} hand {} lit {} off {} lit {} carried {}{}", w.length > 1 ? w[1] : "", me.getMainHandItem(), com.halcyon.item.FlareItem.lit(me.getMainHandItem()), me.getOffhandItem(), com.halcyon.item.FlareItem.lit(me.getOffhandItem()), me.getInventory().countItem(com.halcyon.item.FlareItem.item()), out);
                 });
+                case "pain" -> server.execute(() -> { // pain: how numb everybody is, what they are hooked up to and how full it is
+                    for (var p : server.getPlayerList().getPlayers()) {
+                        var at = com.halcyon.infection.Drip.of(p);
+                        Halcyon.LOGGER.info("CHECK pain {} numb {} drip {} bag {} blood {}", p.getScoreboardName(), com.halcyon.infection.Numb.of(p), at == null ? "none" : at.toShortString(), at == null ? "-" : p.level().getBlockState(at).getValues().get(com.halcyon.deco.DripStand.BAG),
+                                p.getVehicle() instanceof com.halcyon.entity.Surgery bed ? String.format("%.2f", bed.vitals()) : "-");
+                    }
+                });
                 case "tooltips" -> { // tooltips: the lines under the name of every item of ours that has some
                     for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
                         if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Halcyon.MODID)) continue;

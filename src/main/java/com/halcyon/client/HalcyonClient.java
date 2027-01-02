@@ -155,7 +155,7 @@ public class HalcyonClient {
         AirdropRenderer.register(modBus);
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) CureRenderer::reload));
         modBus.addListener((RegisterClientReloadListenersEvent e) -> e.registerReloadListener((ResourceManagerReloadListener) Gobbets::reload));
-        modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get(), ModItems.ADRENALINE.get()));
+        modBus.addListener((RegisterClientExtensionsEvent e) -> e.registerItem(CureRenderer.EXTENSIONS, ModItems.CURE.get(), ModItems.ADRENALINE.get(), ModItems.MORPHINE.get()));
         modBus.addListener(HalcyonClient::onShaders);
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("prompt"), PromptHud::draw));
         modBus.addListener((RegisterGuiLayersEvent e) -> e.registerAbove(VanillaGuiLayers.CROSSHAIR, Halcyon.id("annex_end"), Daylight::race));
@@ -288,6 +288,9 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(CureRenderer::onTick);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onHand);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onCamera);
+        NeoForge.EVENT_BUS.addListener(Drips::onTick);
+        NeoForge.EVENT_BUS.addListener(Drips::onCamera);
+        NeoForge.EVENT_BUS.addListener(Drips::onStage);
         NeoForge.EVENT_BUS.addListener(CureRenderer::onPlayer);
         NeoForge.EVENT_BUS.addListener(CureRenderer::afterPlayer);
         NeoForge.EVENT_BUS.addListener(Sickness::onInput);

@@ -3,6 +3,7 @@ package com.halcyon.surgeon;
 import com.halcyon.entity.Fallen;
 import com.halcyon.facility.Trials;
 import com.halcyon.hunt.Burrow;
+import com.halcyon.infection.Numb;
 import com.halcyon.hunt.Clutch;
 import com.halcyon.infection.Fits;
 import com.halcyon.limb.Body;
@@ -55,11 +56,11 @@ public final class Tools {
     }
 
     public static void scream(ServerPlayer who, float volume) {
-        Fallen.voice(who, ModSounds.ENDING_SCREAM.get(), volume, 0.95f + who.getRandom().nextFloat() * 0.12f);
+        Numb.cry(who, ModSounds.ENDING_SCREAM.get(), ModSounds.ENDING_BREATH.get(), volume, 0.95f + who.getRandom().nextFloat() * 0.12f);
     }
 
     public static void groan(ServerPlayer who, float volume) {
-        Fallen.voice(who, ModSounds.ENDING_SQUEEZED.get(), volume, 0.95f + who.getRandom().nextFloat() * 0.15f);
+        Numb.cry(who, ModSounds.ENDING_SQUEEZED.get(), ModSounds.ENDING_BREATH.get(), volume, 0.95f + who.getRandom().nextFloat() * 0.15f);
     }
 
     /** It hurts, and it does not kill. */

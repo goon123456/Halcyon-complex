@@ -15,10 +15,11 @@ def pool(chance, entries, rolls=1): return {"rolls": rolls, "conditions": [{"con
 JUNK = [item("minecraft:"+n, w, 1, m) for n, w, m in (("paper", 5, 4), ("glass_bottle", 4, 2), ("string", 3, 3), ("iron_nugget", 4, 6), ("leather", 2, 2), ("bone", 3, 2), ("rotten_flesh", 3, 2), ("bucket", 1, 1), ("torch", 4, 5), ("iron_ingot", 1, 3), ("redstone", 1, 4), ("coal", 1, 3), ("lead", 1, 1), ("name_tag", 1, 1))]
 FOOD = [item("minecraft:"+n, w, 1, m) for n, w, m in (("bread", 5, 2), ("dried_kelp", 4, 4), ("cookie", 3, 4), ("baked_potato", 3, 2), ("apple", 3, 2), ("honey_bottle", 1, 1), ("cooked_beef", 2, 2), ("cooked_chicken", 2, 2), ("mushroom_stew", 1, 1), ("pumpkin_pie", 1, 2), ("golden_carrot", 1, 2), ("milk_bucket", 1, 1))]
 MEDICINE = [item("solvent", 5), item("trauma_kit", 3), item("cure", 1), item("adrenaline", 1), item("minecraft:milk_bucket", 1), item("minecraft:golden_apple", 1)]
+PAIN = [item("painkillers", 6, 1, 3), item("morphine", 2), item("drip_bag", 2)] # beside the medicine and not in place of it
 # for whoever has no gun yet, or no rounds
 BLUNT = [item("pipe_wrench", 3), item("dive_knife", 2), item("minecraft:iron_axe", 3), item("minecraft:crossbow", 1), item("minecraft:iron_sword", 1), item("pole_spear", 1)]
 LIGHT = [item("flare", 6, 1, 3), item("flashlight", 2), item("radio", 1, 2, 2), item("minecraft:lantern", 1)] # one radio alone is no use
-def table(junk, food, meds, blunt, light, fuse=.015, *more): return [pool(junk, JUNK), pool(food, FOOD), pool(meds, MEDICINE), pool(blunt, BLUNT), pool(light, LIGHT), pool(fuse, [item("fuse", 1)])]+list(more)
+def table(junk, food, meds, blunt, light, fuse=.015, *more): return [pool(junk, JUNK), pool(food, FOOD), pool(meds, MEDICINE), pool(round(meds*.6, 3), PAIN), pool(blunt, BLUNT), pool(light, LIGHT), pool(fuse, [item("fuse", 1)])]+list(more)
 T = {
     "surface": table(.55, .3, .05, .05, .12, .02), "quarters": table(.5, .32, .04, .05, .11), "gardens": table(.5, .4, .06, .04, .09), "research": table(.45, .14, .12, .03, .08, .012, pool(.03, [item("lacquer_sample", 1)])),
     "cells": table(.5, .17, .08, .06, .09, .012, pool(.02, [item("lacquer_sample", 1)])), "works": table(.4, .16, .08, .07, .1), "core": table(.3, .18, .13, .03, .11, .02),
@@ -40,10 +41,10 @@ for k, (name, more) in enumerate([("quarters", None), ("mess", EATS), ("gardens"
 # the case on the floor that is on no panel (lift/Stray). Its prize comes from trade/Gear
 T["vault_wrong_stop"] = [pool(1, [item("cure", 1)]), pool(1, [item("adrenaline", 1), item("trauma_kit", 1)])]
 # a crate out of the sky (facility/Airdrops). Gear adds a gun with rounds for it, armour and the rest. Never keys, cards or fuses
-T["airdrop"] = [pool(1, MEDICINE, 2), pool(1, FOOD, 2), pool(1, [item("flare", 1, 2, 4)]), pool(.4, LIGHT), pool(.25, BLUNT), pool(.12, [item("cure", 1)])]
+T["airdrop"] = [pool(1, MEDICINE, 2), pool(.5, PAIN), pool(1, FOOD, 2), pool(1, [item("flare", 1, 2, 4)]), pool(.4, LIGHT), pool(.25, BLUNT), pool(.12, [item("cure", 1)])]
 # the small ruins above ground (facility/Ruins): few boxes, so that none of them is for nothing
 T["ruin_truck"] = [pool(.85, JUNK, 2), pool(.75, FOOD, 2), pool(.12, MEDICINE), pool(.15, BLUNT), pool(.4, LIGHT)]
-T["ruin_medical"] = [pool(.7, JUNK), pool(.15, FOOD), pool(.7, MEDICINE), pool(.15, LIGHT)]
+T["ruin_medical"] = [pool(.7, JUNK), pool(.15, FOOD), pool(.7, MEDICINE), pool(.6, PAIN), pool(.15, LIGHT)]
 T["ruin_shaft"] = [pool(.6, JUNK), pool(.35, FOOD), pool(.45, MEDICINE), pool(.35, BLUNT), pool(.5, LIGHT), pool(.1, [item("fuse", 1)]), pool(.15, [item("lacquer_sample", 1)])]
 for n, pools in T.items(): put("data/halcyon/loot_table/annex/"+n, {"type": "minecraft:chest", "pools": pools})
 if "loot" in sys.argv: sys.exit() # only the tables: the rest below would undo what was since changed by hand, like the tag annex_walls
