@@ -73,6 +73,11 @@ public final class Down {
         return who instanceof Player p && p.getData(ModAttachments.BLEEDING) > 0;
     }
 
+    /** Down, or asleep: nothing that their hands do counts. */
+    public static boolean out(@Nullable Entity who) {
+        return is(who) || Fallen.asleep(who);
+    }
+
     /** Whom they have hold of, or null. */
     @Nullable
     public static Fallen held(@Nullable Entity by) {
@@ -226,38 +231,39 @@ public final class Down {
     /** Hands that cannot be lifted. */
     @SubscribeEvent
     static void onItem(PlayerInteractEvent.RightClickItem event) {
-        if (!is(event.getEntity()) && !drags(event.getEntity())) return;
+        if (!out(event.getEntity()) && !drags(event.getEntity())) return;
         event.setCanceled(true);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (is(event.getEntity())) event.setCanceled(true);
+        if (out(event.getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onDig(PlayerInteractEvent.LeftClickBlock event) {
-        if (is(event.getEntity())) event.setCanceled(true);
+        if (out(event.getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent
     static void onAttack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
-        if (is(event.getEntity()) || drags(event.getEntity())) event.setCanceled(true);
+        if (out(event.getEntity()) || drags(event.getEntity())) event.setCanceled(true);
     }
 
     @SubscribeEvent
     static void onShoot(com.tacz.guns.api.event.common.GunShootEvent event) {
-        if (is(event.getShooter()) || drags(event.getShooter())) event.setCanceled(true);
+        if (out(event.getShooter()) || drags(event.getShooter())) event.setCanceled(true);
     }
 
     /** Whoever reaches for them may get the person and not what they lie in. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onReach(PlayerInteractEvent.EntityInteract event) {
-        if (is(event.getEntity())) {
+        if (out(event.getEntity())) {
             event.setCanceled(true);
             return;
         }
-        if (!(event.getTarget() instanceof Player p) || !is(p) || !(p.getVehicle() instanceof com.halcyon.entity.Bound b)) return;
+        if (drags(event.getEntity()) && com.halcyon.entity.Surgery.past(event)) return; // whoever is dragged is always in between
+        if (!(event.getTarget() instanceof Player p) || !out(p) || com.halcyon.surgeon.Tools.held(event.getEntity()) || !(p.getVehicle() instanceof com.halcyon.entity.Bound b)) return;
         event.setCanceled(true);
         event.setCancellationResult(b.interact(event.getEntity(), event.getHand()));
     }

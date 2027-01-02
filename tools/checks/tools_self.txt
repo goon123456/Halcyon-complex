@@ -1,0 +1,147 @@
+# What the mad surgeon's tools do to whoever they are used on: walking on one leg, crawling on none, no hands, the wrong limbs, shrunk, and all of it undone.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative
+tp @s 8.5 202 9.5
+wait 60
+fill -12 199 -4 40 206 24 halcyon:annex_concrete hollow
+fill -12 199 -4 40 199 24 halcyon:annex_floor
+fill -11 200 -3 39 205 23 air
+fill 0 200 -3 0 205 23 halcyon:grimy_annex_tiles
+fill 0 200 7 0 202 9 air
+fill 17 200 -3 17 205 23 halcyon:grimy_annex_tiles
+fill 17 200 12 17 202 14 air
+fill 1 204 -3 16 204 23 halcyon:annex_ceiling
+setblock 8 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 13 203 3 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 25 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 32 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 200 8 halcyon:operating_table[facing=north,cell=0]
+setblock 8 200 9 halcyon:operating_table[facing=north,cell=1]
+setblock 6 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 10 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 5 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 11 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 12 203 12 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 5 203 17 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 202 8 light[level=15]
+setblock 6 202 11 light[level=15]
+setblock 10 202 11 light[level=15]
+setblock 10 202 6 light[level=15]
+setblock 7 202 14 light[level=15]
+setblock 6 200 5 halcyon:iv_stand[facing=north,cell=0]
+setblock 6 201 5 halcyon:iv_stand[facing=north,cell=1]
+setblock 11 200 6 halcyon:steel_table[facing=west]
+setblock 11 201 6 halcyon:surgical_tray[facing=west]
+setblock 11 200 7 halcyon:steel_table[facing=west]
+setblock 11 201 7 halcyon:lab_glassware[facing=west]
+gamemode survival
+tp @s 8.5 200 15.2 180 4
+friend 2 2
+view front
+wait 20
+surgeon log
+surgeon off LEG_L
+wait 15
+surgeon log
+shot ts_one_leg
+surgeon off LEG_R
+wait 15
+surgeon log
+shot ts_no_legs
+view first
+wait 5
+shot ts_no_legs_own
+where a
+key forward on
+wait 40
+key forward off
+where b
+halcyon mend
+view front
+wait 15
+surgeon log
+shot ts_mended
+surgeon off ARM_R
+wait 15
+surgeon log
+clear @s
+gun tacz:glock_17
+wait 20
+shot ts_right_gone
+view first
+wait 10
+shot ts_right_gone_own
+surgeon off ARM_L
+wait 15
+surgeon log
+view front
+wait 10
+shot ts_no_arms
+view first
+wait 5
+shot ts_no_arms_own
+surgeon sew ARM_R ARM_R
+surgeon sew ARM_L LEG_L
+surgeon off LEG_L
+surgeon sew LEG_L ARM_R
+clear @s
+wait 15
+surgeon log
+shot ts_sewn_own
+view front
+wait 10
+shot ts_sewn
+halcyon mend
+surgeon dose SHRINK
+wait 20
+surgeon log
+shot ts_small
+halcyon mend
+surgeon trap 200
+wait 20
+surgeon log
+shot ts_trap
+halcyon mend
+view first
+surgeon dose NERVES
+where c
+wait 160
+where d
+surgeon log
+halcyon mend
+surgeon dose SEDATIVE
+wait 20
+shot ts_asleep_own
+view back
+wait 5
+shot ts_asleep
+surgeon log
+wait 500
+surgeon log
+where e
+surgeon dose EGGS
+surgeon dose RAT
+surgeon dose EMETIC
+wait 10
+surgeon log
+halcyon mend
+surgeon off ARM_L
+surgeon off LEG_L
+wait 5
+kill @s
+wait 30
+respawn
+wait 30
+surgeon log
+quit
