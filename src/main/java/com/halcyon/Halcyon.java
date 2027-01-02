@@ -136,6 +136,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onHit);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onPiston);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onBreak);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onMob);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Annex::onExplosion);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Keys::onDrop);
         NeoForge.EVENT_BUS.addListener(com.halcyon.facility.Keys::onClose);

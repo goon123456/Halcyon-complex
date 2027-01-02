@@ -35,6 +35,34 @@ record Site(ServerLevel level, int id, BlockPos corner) implements Annex.Zone {
         return drawn != null && !drawn.isAir() && !drawn.canBeReplaced() && drawn.getBlock() == state.getBlock();
     }
 
+    /**
+     * The doors and the generator house. They are in the same places in every site, so this also holds where the rest is not as it would be drawn today:
+     * in a world made by an older build, or on a map that was moved to a world with another seed.
+     */
+    boolean keeps(BlockPos at, net.minecraft.world.level.block.state.BlockState state) {
+        return keeps(plan(), at, state);
+    }
+
+    boolean keeps(Surface.Plan plan, BlockPos at, net.minecraft.world.level.block.state.BlockState state) {
+        int x = at.getX() - corner.getX(), y = at.getY() - corner.getY(), z = at.getZ() - corner.getZ();
+        net.minecraft.world.level.block.state.BlockState drawn = plan.canvas().at(x, y, z);
+        if (drawn == null || drawn.isAir()) return false;
+        return door(drawn) ? door(state) : Surface.generators(x, y, z);
+    }
+
+    static boolean door(net.minecraft.world.level.block.state.BlockState state) {
+        return state.getBlock() instanceof com.halcyon.deco.SlidingDoor || state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock;
+    }
+
+    /** One that the world made, whether its lift is known yet or not. Null if there is none at that place. */
+    @javax.annotation.Nullable
+    static Site standing(ServerLevel level, BlockPos pos) {
+        var kind = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(com.halcyon.Halcyon.id("annex"));
+        if (kind == null || !level.isLoaded(pos)) return null;
+        for (var piece : level.structureManager().getStructureWithPieceAt(pos, kind).getPieces()) if (piece instanceof SurfaceStructure.Piece one) return new Site(level, -1, one.corner);
+        return null;
+    }
+
     @Override public String key() { return "site/" + id; }
     @Override public int slot() { return 0; }
     @Override public int needed() { return Surface.FUSES; }
