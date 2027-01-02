@@ -1,0 +1,65 @@
+# The operator's floor closes while somebody lies on its table: before the first cut they are out of there with the part they brought, and once they
+# are cut open it waits for the surgeon to be done with them.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+surgery open
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+where floor1
+surgery open
+wait 60
+surgery go
+wait 100
+gamemode survival @s
+effect give @s minecraft:resistance infinite 4 true
+item replace entity @s weapon.mainhand with halcyon:bile_sac
+tp @s 9.6 100 -23.1 90 40
+wait 20
+click
+until HELD 40
+where lying
+surgery close
+wait 300
+where out_before_the_cut
+execute if items entity @s container.* halcyon:bile_sac run say PART KEPT
+tp @s 8.5 100 -4.5
+surgery open
+wait 60
+surgery go
+wait 100
+tp @s 9.6 100 -23.1 90 40
+wait 20
+click
+until HELD 40
+friend 1.6 0.6
+wait 10
+friend operate right
+log
+surgery close
+wait 120
+log
+shot pt_cut
+wait 80
+log
+where still_cut
+wait 60
+log
+until FREE 1400
+log
+where free
+wait 250
+where out_after
+friend off
+wait 20
+quit

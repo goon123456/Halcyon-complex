@@ -110,6 +110,8 @@ public final class Lifts extends SavedData {
         final Purge purge = new Purge(this);
         /** And where it stops now and then although there is no stop. */
         final Stray stray = new Stray(this);
+        /** And the one stop that is only there while an operator keeps it. */
+        final Practice practice = new Practice(this);
 
         // only while it moves. A ride that is cut short by the server stopping ends where the car then was
         Phase phase = Phase.IDLE;
@@ -146,6 +148,7 @@ public final class Lifts extends SavedData {
                 ServerLevel level = server.getLevel(world);
                 return level == null ? null : new Lift(level, top, facing);
             }
+            if (stop == Practice.STOP) return practice.car(server);
             int floor = Stray.is(stop) ? Stray.floor(stop) : stop >= DOWN ? stop - DOWN : stop;
             ServerLevel level = floor < Underground.FLOORS ? server.getLevel(Lift.floor(floor)) : null;
             if (level == null) return null;
@@ -314,7 +317,7 @@ public final class Lifts extends SavedData {
     private static int stop(MinecraftServer server, Shaft shaft, LiftPanelEntity panel) {
         Level level = panel.getLevel();
         int floor = Lift.index(level);
-        for (int stop : level.dimension() == shaft.world ? new int[] {TOP} : floor < 0 ? new int[0] : new int[] {floor, DOWN + floor, Stray.stop(floor)}) {
+        for (int stop : level.dimension() == shaft.world ? new int[] {TOP} : floor == Practice.FLOOR ? new int[] {Practice.STOP} : floor < 0 ? new int[0] : new int[] {floor, DOWN + floor, Stray.stop(floor)}) {
             Lift end = shaft.end(server, stop);
             if (end != null && end.level() == level && (end.panel(true).equals(panel.getBlockPos()) || end.panel(false).equals(panel.getBlockPos()))) return stop;
         }
@@ -324,10 +327,12 @@ public final class Lifts extends SavedData {
     /** Where the car can be sent from one of its stops, the first being where it goes unless told otherwise. */
     private static List<Integer> ways(Shaft shaft, int here) {
         List<Integer> all = new ArrayList<>();
+        if (here == Practice.STOP && shaft.practice.next != NONE) all.add(shaft.practice.next);
         if (Stray.is(here)) { all.add(shaft.stray.next); return all; }
         if (here >= DOWN) { all.add(here - DOWN + 1); return all; }
-        if (here != TOP) all.add(TOP);
-        for (int floor = Math.max(shaft.deepest, 0); floor >= 0; floor--) if (floor != here) all.add(floor);
+        if (here != TOP && !all.contains(TOP)) all.add(TOP);
+        for (int floor = Math.max(shaft.deepest, 0); floor >= 0; floor--) if (floor != here && !all.contains(floor)) all.add(floor);
+        if (here != Practice.STOP && shaft.practice.open()) all.add(Practice.STOP);
         return all;
     }
 
@@ -348,6 +353,7 @@ public final class Lifts extends SavedData {
         if (here == null || stop == TOP && !on(shaft, server)) return false; // moved by some other mod, or no power
         boolean inside = here.panel(true).equals(panel.getBlockPos());
         if (!inside) {
+            if (stop == Practice.STOP && !shaft.practice.open()) return false;
             if (shaft.at == stop) {
                 board(server, shaft, here, player instanceof ServerPlayer p ? p : null, true);
                 return true;
@@ -359,6 +365,7 @@ public final class Lifts extends SavedData {
             shaft.caller = player == null || player.isSecondaryUseActive() ? null : player.getUUID();
             return true;
         }
+        if (stop == Practice.STOP && shaft.practice.clearing()) return false;
         if (shaft.at != stop || waits(shaft, here) || !shaft.boarding.isEmpty()) return false; // somebody is on their way in
         List<Integer> ways = ways(shaft, stop);
         if (player != null && player.isSecondaryUseActive()) {
@@ -371,7 +378,7 @@ public final class Lifts extends SavedData {
         if (shaft.end(server, to) == null) return false;
         if (stop == TOP) {
             long now = now();
-            if (shaft.built && !shaft.melt.running() && week(now) != week(shaft.born) && shaft.under(server, p -> true).isEmpty()) {
+            if (shaft.built && !shaft.melt.running() && week(now) != week(shaft.born) && shaft.under(server, p -> true).isEmpty() && shaft.practice.people(server).isEmpty()) {
                 shaft.epoch++;
                 shaft.built = false;
                 shaft.deepest = -1;
@@ -413,7 +420,8 @@ public final class Lifts extends SavedData {
         ServerLevel level = shaft.end(server, shaft.at).level();
         boolean anyone = !players(shaft.end(server, shaft.at)).isEmpty();
         boolean hunted = shaft.at >= DOWN && Maze.raging(level, shaft.end(server, shaft.at).middle());
-        shaft.to = hunted ? to : shaft.stray.turn(server, to, anyone, strayNext);
+        shaft.to = hunted ? to : shaft.practice.turn(server, to);
+        if (!hunted && shaft.to != Practice.STOP) shaft.to = shaft.stray.turn(server, to, anyone, strayNext);
         shaft.left = shaft.at;
         shaft.caller = null;
         shaft.boarding.forEach(Boarding::stop);
@@ -463,6 +471,7 @@ public final class Lifts extends SavedData {
         long freed = 0;
         int files = 0;
         for (int floor = 0; floor < 32; floor++) {
+            if (floor == Practice.FLOOR) continue; // that one is no part of any layout
             java.nio.file.Path world = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(Lift.floor(floor), root);
             for (String kind : new String[] {"region", "entities", "poi"}) {
                 java.nio.file.Path dir = world.resolve(kind);
@@ -511,6 +520,7 @@ public final class Lifts extends SavedData {
             shaft.purge.tick(server, lifts);
             lifts.tick(server, shaft);
             shaft.stray.tick(server, lifts);
+            shaft.practice.tick(server, lifts);
         }
     }
 
@@ -557,7 +567,7 @@ public final class Lifts extends SavedData {
             if (Stray.is(shaft.to)) shaft.stray.build(to);
             if (shaft.to != TOP) to.room(shaft.id, true);
             else to.car(shaft.id, shaft.dents);
-            if (shaft.to != TOP) shaft.built = true;
+            if (shaft.to != TOP && shaft.to != Practice.STOP) shaft.built = true;
             shaft.ready = true;
             setDirty();
         }
@@ -633,9 +643,10 @@ public final class Lifts extends SavedData {
                 if (shaft.parting != null) shaft.parting.carry(to);
                 if (shaft.fled) Maze.left(from.level(), from.middle());
                 if (shaft.at == TOP) players(to).forEach(Escape::forget); // back down again
+                if (shaft.to == Practice.STOP || shaft.at == Practice.STOP) shaft.practice.moved(server, players(to));
                 shaft.at = shaft.to;
                 if (Stray.is(shaft.at)) shaft.stray.arrived();
-                if (shaft.at != TOP && shaft.at < DOWN) shaft.deepest = Math.max(shaft.deepest, shaft.at);
+                if (shaft.at >= 0 && shaft.at < DOWN) shaft.deepest = Math.max(shaft.deepest, shaft.at);
                 setDirty();
                 shaft.go(Phase.WAITING);
             }
@@ -660,6 +671,7 @@ public final class Lifts extends SavedData {
                 shaft.go(Phase.OPENING);
             }
             case OPENING -> {
+                if (t == 1) shaft.practice.lured = false;
                 if (t == 26) sound(from, ModSounds.LIFT_DING.get(), 1, Stray.is(shaft.at) ? 0.7f : 1);
                 if (t == 32 && door != null) {
                     UUID who = shaft.caller;
@@ -966,7 +978,7 @@ public final class Lifts extends SavedData {
     }
 
     // ---- how deep it is, on all four panels
-    private void show(MinecraftServer server, Shaft shaft) {
+    void show(MinecraftServer server, Shaft shaft) {
         float gone = switch (shaft.phase) { // the first half waits for the far end to load, and must not run out of shaft
             case RIDING -> shaft.time < LEG ? 0.45f * shaft.time / LEG : 0.45f + 0.15f * (1 - (float) Math.exp(-(shaft.time - LEG) / 200f));
             case DARK, WAITING -> 0.6f;
@@ -976,7 +988,7 @@ public final class Lifts extends SavedData {
         };
         boolean moving = shaft.phase != Phase.IDLE && shaft.phase != Phase.CLOSING && shaft.phase != Phase.SHUT;
         boolean nowhere = Stray.is(shaft.at) && (shaft.phase == Phase.IDLE || shaft.phase == Phase.OPENING); // it says nothing at all
-        float was = depth(shaft, shaft.left), will = depth(shaft, shaft.to), depth = nowhere ? -1 : moving ? was + (will - was) * gone : depth(shaft, shaft.at);
+        float was = depth(shaft, shaft.left), will = depth(shaft, shaft.to), depth = nowhere ? -1 : !moving ? depth(shaft, shaft.at) : was == LiftPanelEntity.CROSS || will == LiftPanelEntity.CROSS ? gone < 0.5f ? was : will : was + (will - was) * gone; // there is nothing to count on the way to a cross
         for (int stop : shaft.phase == Phase.IDLE ? new int[] {shaft.at} : new int[] {shaft.left, shaft.to}) {
             Lift end = shaft.end(server, stop);
             if (end == null || !end.loaded()) continue;
@@ -984,7 +996,7 @@ public final class Lifts extends SavedData {
                 if (end.level().getBlockEntity(end.panel(inside)) instanceof LiftPanelEntity panel) {
                     boolean chosen = inside && shaft.phase == Phase.IDLE && shaft.want != NONE; // where it has been told to go next is all it says
                     if (chosen && !nowhere) panel.show(Math.round(depth(shaft, shaft.want)), depth(shaft, shaft.want) > depth ? -1 : 1);
-                    else panel.show(Math.round(depth), !moving || nowhere ? 0 : will > was || will == was && shaft.stray.down ? -1 : 1);
+                    else panel.show(Math.round(depth), !moving || nowhere ? 0 : shaft.to != TOP && (shaft.to == Practice.STOP || was == LiftPanelEntity.CROSS) || will > was || will == was && shaft.stray.down ? -1 : 1);
                 }
         }
     }
@@ -992,6 +1004,10 @@ public final class Lifts extends SavedData {
     /** Which floor a stop is on, as the panels count them: 0 at the surface, 1 for the first floor below. Both cars of a floor say its number. On the way to where there is none, it counts to where it was sent. */
     private static float depth(Shaft shaft, int stop) {
         if (Stray.is(stop)) stop = shaft.stray.next;
+        if (stop == Practice.STOP) {
+            if (!shaft.practice.lured) return LiftPanelEntity.CROSS;
+            stop = shaft.practice.next;
+        }
         return stop == TOP ? 0 : 1 + (stop >= DOWN ? stop - DOWN : stop);
     }
 
@@ -1004,6 +1020,7 @@ public final class Lifts extends SavedData {
             shaft.at = shaft.to = shaft.left = t.contains("At") ? t.getInt("At") : TOP;
             shaft.deepest = t.contains("Deepest") ? t.getInt("Deepest") : -1;
             shaft.built = t.getBoolean("Built");
+            if (shaft.at == Practice.STOP) shaft.at = shaft.to = shaft.left = TOP; // whoever kept it is not here
             shaft.epoch = t.getInt("Epoch");
             shaft.site = t.getBoolean("Site");
             shaft.born = t.contains("Since") ? t.getLong("Since") : now(); // older worlds counted days of the game: theirs stands until the next Sunday
@@ -1016,6 +1033,7 @@ public final class Lifts extends SavedData {
             shaft.melt.load(t);
             shaft.purge.load(t);
             shaft.stray.load(t);
+            shaft.practice.load(t);
             for (long dent : t.getLongArray("Dents")) shaft.dents.add(BlockPos.of(dent));
             lifts.shafts.add(shaft);
         }
@@ -1040,6 +1058,7 @@ public final class Lifts extends SavedData {
             shaft.melt.save(t);
             shaft.purge.save(t);
             shaft.stray.save(t);
+            shaft.practice.save(t);
             t.putLongArray("Dents", shaft.dents.stream().mapToLong(BlockPos::asLong).toArray());
             list.add(t);
         }

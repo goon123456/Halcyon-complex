@@ -210,6 +210,10 @@ public final class Annex extends SavedData {
         for (String needs : door.needs().split("\\+")) {
             if (needs.equals("power")) continue;
             if (needs.startsWith("trial")) return Component.empty(); // nobody opens those: Trials does
+            if (needs.equals("surgeon")) { // on the floor that is an operator's own, see lift/Practice
+                if (!player.hasPermissions(2)) return Component.empty();
+                continue;
+            }
             if (needs.equals("task")) {
                 Place place = place(door.getLevel(), door.getBlockPos());
                 Component missing = place == null ? null : Tasks.missing(place);

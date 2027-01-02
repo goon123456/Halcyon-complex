@@ -1,0 +1,90 @@
+# The operator's own floor: closed there is no way to it, opened the lift has it after all the others. A ride there, its rooms, the study by command,
+# and the end of it: back on the first floor before the lift, with what was held, and what was dropped is before the lift above ground.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+surgery open
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+where floor1
+surgery admit
+surgery open
+wait 60
+tp @s 8.5 100 8.5 -140 2
+wait 20
+key sneak on
+wait 10
+click
+wait 10
+click
+wait 10
+key sneak off
+wait 10
+shot p_00_panel
+click
+wait 540
+where practice
+shot p_01_doors
+hud off
+tp @s 8.5 100 3.5 180 4
+wait 30
+shot p_02_admissions
+tp @s 8.5 100 -4.5 0 4
+wait 10
+shot p_03_admissions_back
+tp @s 27.5 100 -8.5 90 4
+wait 20
+shot p_04_hallway
+tp @s 8.5 100 -12.5 180 12
+wait 20
+shot p_05_theatre
+tp @s 11.5 100 -18.5 145 15
+wait 20
+shot p_06_theatre_above
+tp @s 23.5 100 -16.5 130 8
+wait 20
+shot p_07_watchers
+tp @s 12.5 100 -37.5 120 8
+wait 20
+shot p_08_cells
+tp @s 0.5 100 -42.5 180 8
+wait 20
+where study
+shot p_09_study
+tp @s -1.5 100 -48.5 40 12
+wait 20
+shot p_10_study
+tp @s -11.5 100 -41.5 180 10
+wait 20
+shot p_11_cold
+hud on
+give @s minecraft:diamond 3
+summon item 8.5 100 -20.5 {Item:{id:"minecraft:emerald",count:5}}
+tp @s 8.5 100 -12.5 180 12
+surgery close
+wait 120
+shot p_12_dying
+wait 180
+where back_on_floor1
+shot p_13_back
+execute in halcyon:annex_31 unless entity @e[type=item,distance=0..] run say NOTHING LEFT THERE
+execute in minecraft:overworld if entity @e[type=item,nbt={Item:{id:"minecraft:emerald"}},distance=0..] run say EMERALDS ABOVE
+execute if items entity @s container.* minecraft:diamond run say DIAMONDS KEPT
+surgery go
+wait 20
+tp @s 8.5 100 8.5 -140 2
+wait 30
+click
+wait 540
+where above
+quit

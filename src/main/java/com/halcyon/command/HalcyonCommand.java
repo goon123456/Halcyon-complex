@@ -169,6 +169,11 @@ public final class HalcyonCommand {
         event.getDispatcher().register(Commands.literal("reactor").then(Commands.literal("yes").executes(c -> com.halcyon.facility.Ruin.answer(c.getSource().getPlayerOrException(), true) ? 1 : 0)) // for everybody
                 .then(Commands.literal("no").executes(c -> com.halcyon.facility.Ruin.answer(c.getSource().getPlayerOrException(), false) ? 1 : 0)));
         event.getDispatcher().register(testkit().requires(s -> s.hasPermission(2)));
+        event.getDispatcher().register(Commands.literal("surgery").requires(s -> s.hasPermission(2)) // the floor of whoever plays the surgeon
+                .then(Commands.literal("open").executes(c -> practice(c.getSource(), com.halcyon.lift.Practice::open)))
+                .then(Commands.literal("close").executes(c -> practice(c.getSource(), com.halcyon.lift.Practice::close)))
+                .then(Commands.literal("admit").executes(c -> practice(c.getSource(), com.halcyon.lift.Practice::admit)))
+                .then(Commands.literal("go").executes(c -> practice(c.getSource(), com.halcyon.lift.Practice::go))));
         event.getDispatcher().register(Commands.literal("halcyon").requires(s -> s.hasPermission(2))
                 .then(testkit())
                 .then(Commands.literal("infection").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
@@ -376,6 +381,13 @@ public final class HalcyonCommand {
                             com.halcyon.Halcyon.LOGGER.info("CHECK the next ride strays");
                             return 1;
                         }))));
+    }
+
+    private static int practice(CommandSourceStack source, java.util.function.Function<ServerPlayer, com.halcyon.lift.Practice.Answer> what) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        com.halcyon.lift.Practice.Answer answer = what.apply(source.getPlayerOrException());
+        if (answer.good()) source.sendSuccess(answer::text, false);
+        else source.sendFailure(answer.text());
+        return answer.good() ? 1 : 0;
     }
 
     /** testkit, and then who, if it is not whoever asks. */

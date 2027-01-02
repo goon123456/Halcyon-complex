@@ -46,7 +46,7 @@ final class TrialRooms {
             STORE = new Canvas.Look(ModBlocks.CONCRETE, ModBlocks.STAINED_CONCRETE, ModBlocks.HAZARD_CONCRETE, ModBlocks.FLOOR, ModBlocks.BLOODY_FLOOR, ModBlocks.CEILING, .15f);
 
     /** Cut out of the rock: walls only where there is nothing yet, so that what touches runs into each other. */
-    private static void room(Canvas c, Canvas.Look look, Box b, int high) {
+    static void room(Canvas c, Canvas.Look look, Box b, int high) {
         for (int x = b.x0 - 1; x <= b.x1 + 1; x++) for (int z = b.z0 - 1; z <= b.z1 + 1; z++) for (int y = -1; y <= high; y++) {
             boolean in = x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && y >= 0 && y < high;
             if (in) c.put(x, y, z, Canvas.AIR);
@@ -58,7 +58,7 @@ final class TrialRooms {
     }
 
     /** A blast door by its middle, that somebody has to do something for. */
-    private static void door(Canvas c, int x, int z, Direction facing, String needs) {
+    static void door(Canvas c, int x, int z, Direction facing, String needs) {
         for (int i = -2; i <= 2; i++) for (int y = 0; y <= 3; y++) {
             int px = x + facing.getClockWise().getStepX() * i, pz = z + facing.getClockWise().getStepZ() * i;
             c.put(px, y, pz, Math.abs(i) == 2 || y == 3 ? ModBlocks.PLATING.get().defaultBlockState() : Canvas.AIR);
@@ -71,7 +71,7 @@ final class TrialRooms {
         }
     }
 
-    private static void light(Canvas c, java.util.function.Supplier<? extends Block> lamp, int x, int y, int z, Direction along) {
+    static void light(Canvas c, java.util.function.Supplier<? extends Block> lamp, int x, int y, int z, Direction along) {
         if (c.free(x, y, z)) c.on(lamp, x, y, z, AttachFace.CEILING, along);
     }
 
