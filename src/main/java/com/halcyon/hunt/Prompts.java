@@ -277,7 +277,7 @@ public final class Prompts {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Open o = OPEN.get(player);
         if (o == null) return;
-        if (!player.isAlive() || o.owner.isRemoved() || o.owner instanceof LivingEntity l && !l.isAlive()) {
+        if (!player.isAlive() || o.owner.isRemoved() || o.owner.level() != player.level() || o.owner instanceof LivingEntity l && !l.isAlive()) {
             close(player, o, Outcome.GONE, 0);
         } else if (o.loose != null) {
             float loose = Mth.clamp(o.loose.get(), 0, 1);

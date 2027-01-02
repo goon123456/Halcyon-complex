@@ -548,7 +548,7 @@ public abstract class Swallower extends Prowler {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        return passenger.position();
+        return com.halcyon.hunt.Away.down(this, passenger);
     }
 
     @Override
