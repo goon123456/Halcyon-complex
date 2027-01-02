@@ -207,6 +207,23 @@ def bigModels = file('src/main/resources/assets/halcyon/creature').absolutePath 
 def bigTextures = file('src/main/resources/assets/halcyon/textures/entity').absolutePath + File.separator
 tasks.named('processResources', ProcessResources) {
     exclude { it.file.absolutePath.startsWith(bigTextures) || it.file.absolutePath.startsWith(bigModels) }
+    // The game gives a flat icon thickness in the hand, and then a half see-through pixel at its rim is a grey pane beside it. So every pixel is there or not.
+    inputs.property('hardIconEdges', 1)
+    def icons = new File(destinationDir, 'assets/halcyon/textures/item')
+    doLast {
+        icons.eachFileRecurse { File file ->
+            if (!file.name.endsWith('.png')) return
+            def from = javax.imageio.ImageIO.read(file)
+            def to = new java.awt.image.BufferedImage(from.width, from.height, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            boolean soft = false
+            for (int y = 0; y < from.height; y++) for (int x = 0; x < from.width; x++) {
+                int pixel = from.getRGB(x, y), alpha = pixel >>> 24
+                if (alpha > 0 && alpha < 255) soft = true
+                to.setRGB(x, y, alpha < 112 ? 0 : pixel | (255 << 24))
+            }
+            if (soft) javax.imageio.ImageIO.write(to, 'png', file)
+        }
+    }
 }
 sourceSets.main.resources.srcDir shrinkTextures
 sourceSets.main.resources.srcDir shrinkModels
