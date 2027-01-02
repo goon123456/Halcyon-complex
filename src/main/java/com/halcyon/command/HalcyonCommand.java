@@ -42,6 +42,19 @@ public final class HalcyonCommand {
         return arm;
     }
 
+    private static int tools(CommandSourceStack source, ServerPlayer to) {
+        com.halcyon.surgeon.Tools.give(to);
+        source.sendSuccess(() -> Component.translatable("commands.halcyon.tools", to.getDisplayName()), false);
+        return 1;
+    }
+
+    /** Undoes everything that those tools do. */
+    private static int mend(CommandSourceStack source, Collection<ServerPlayer> players) {
+        players.forEach(com.halcyon.surgeon.Tools::mend);
+        source.sendSuccess(() -> Component.translatable("commands.halcyon.mend", players.size()), false);
+        return players.size();
+    }
+
     private static int arm(CommandSourceStack source, Collection<ServerPlayer> players, boolean take) {
         int n = 0;
         for (ServerPlayer p : players) {
@@ -264,6 +277,10 @@ public final class HalcyonCommand {
                     return 1;
                 }))))
                 .then(arm())
+                .then(Commands.literal("tools").executes(c -> tools(c.getSource(), c.getSource().getPlayerOrException())) // the mad surgeon's
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> tools(c.getSource(), EntityArgument.getPlayer(c, "player")))))
+                .then(Commands.literal("mend").executes(c -> mend(c.getSource(), List.of(c.getSource().getPlayerOrException())))
+                        .then(Commands.argument("players", EntityArgument.players()).executes(c -> mend(c.getSource(), EntityArgument.getPlayers(c, "players")))))
                 .then(pieces())
                 .then(repairs())
                 .then(Commands.literal("blood_type").then(Commands.argument("kind", IntegerArgumentType.integer(0, 7)).executes(c -> { com.halcyon.donor.BloodType.set(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "kind")); return 1; }))) // see donor/BloodType.java

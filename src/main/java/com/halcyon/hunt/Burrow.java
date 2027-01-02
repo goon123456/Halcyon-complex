@@ -52,7 +52,7 @@ public final class Burrow {
         player.setData(ModAttachments.RAT_OUT, player.level().getGameTime() + LENGTH);
     }
 
-    private static void end(Player player) {
+    public static void end(Player player) {
         player.setData(ModAttachments.RAT_OUT, 0L);
     }
 

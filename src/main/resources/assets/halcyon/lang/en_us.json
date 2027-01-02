@@ -971,5 +971,17 @@
   "block.halcyon.fitting_button": "Fitting Button",
   "block.halcyon.fitting_belt": "Fitting Belt",
   "block.halcyon.choir_organ": "Choir Organ",
-  "block.halcyon.choir_head": "Choir Collar"
+  "block.halcyon.choir_head": "Choir Collar",
+  "item.halcyon.limb_saw": "Limb Saw",
+  "item.halcyon.egg_injector": "Syringe of Eggs",
+  "item.halcyon.rat_injector": "Syringe of Rat",
+  "item.halcyon.emetic": "Emetic",
+  "item.halcyon.sedative": "Sedative",
+  "item.halcyon.shrinking_serum": "Shrinking Serum",
+  "item.halcyon.nerve_agent": "Nerve Agent",
+  "item.halcyon.head_trap": "Head Trap",
+  "item.halcyon.leg": "Leg",
+  "item.halcyon.leg.of": "%s's Leg",
+  "commands.halcyon.tools": "Gave %s the surgeon's tools",
+  "commands.halcyon.mend": "Put %s players back together"
 }

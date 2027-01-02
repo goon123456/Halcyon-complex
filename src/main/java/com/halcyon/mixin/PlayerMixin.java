@@ -9,13 +9,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** In a duct there is only one way to be. */
+/** In a duct there is only one way to be, and without legs too. */
 @Mixin(Player.class)
 public class PlayerMixin {
     @Inject(method = "updatePlayerPose", at = @At("HEAD"), cancellable = true)
     private void halcyon$crawl(CallbackInfo ci) {
         Player self = (Player) (Object) this;
-        if (self.getForcedPose() != null || !Crawl.flat(self)) return;
+        if (self.getForcedPose() != null || !Crawl.flat(self) && !com.halcyon.limb.Body.crawls(self)) return;
         self.setPose(Pose.SWIMMING);
         ci.cancel();
     }

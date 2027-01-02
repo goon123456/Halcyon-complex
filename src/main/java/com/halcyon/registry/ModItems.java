@@ -62,6 +62,14 @@ public final class ModItems {
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
     /** What the Surgeon took. Whose it is, is on it. */
     public static final DeferredItem<com.halcyon.limb.ArmItem> ARM = ITEMS.registerItem("arm", com.halcyon.limb.ArmItem::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE));
+    public static final DeferredItem<com.halcyon.limb.ArmItem> LEG = ITEMS.registerItem("leg", com.halcyon.limb.ArmItem::new, new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.RARE));
+    /** What the mad surgeon carries. They are only any good to an operator, see com.halcyon.surgeon. */
+    public static final DeferredItem<com.halcyon.surgeon.LimbSawItem> LIMB_SAW = ITEMS.registerItem("limb_saw", com.halcyon.surgeon.LimbSawItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+    public static final java.util.Map<com.halcyon.surgeon.Dose, DeferredItem<com.halcyon.surgeon.SyringeItem>> SYRINGES = new java.util.EnumMap<>(com.halcyon.surgeon.Dose.class);
+    static {
+        for (com.halcyon.surgeon.Dose d : com.halcyon.surgeon.Dose.values()) SYRINGES.put(d, ITEMS.register(d.id, () -> new com.halcyon.surgeon.SyringeItem(d, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))));
+    }
+    public static final DeferredItem<com.halcyon.surgeon.HeadTrapItem> HEAD_TRAP = ITEMS.registerItem("head_trap", com.halcyon.surgeon.HeadTrapItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
     public static final DeferredItem<DeferredSpawnEggItem> INKHOUND_EGG = ITEMS.register("inkhound_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.INKHOUND, 0x0B0B10, 0x7A1714, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> SEEPER_EGG = ITEMS.register("seeper_spawn_egg",
@@ -175,6 +183,9 @@ public final class ModItems {
         out.accept(ADRENALINE);
         out.accept(TRAUMA_KIT);
         GRAFTS.values().forEach(out::accept);
+        out.accept(LIMB_SAW);
+        SYRINGES.values().forEach(out::accept);
+        out.accept(HEAD_TRAP);
         out.accept(FUSE);
         out.accept(RED_KEYCARD);
         out.accept(BLUE_KEYCARD);

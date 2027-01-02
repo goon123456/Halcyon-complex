@@ -949,6 +949,55 @@ def cocoon(p):   # somebody, head down, from the ceiling. One hand has come thro
     p.blob((.52, .395, .300), (.026, .030, .012), "dark", n=8, m=5)
     for i in range(5): a = g.uniform(0, TAU); h = g.uniform(.4, 1.3); p.tube([(.5+.2*np.cos(a), h, .5+.16*np.sin(a)), (.5+.27*np.cos(a), h-.06, .5+.22*np.sin(a)), (.5+.27*np.cos(a), h-.22, .5+.22*np.sin(a))], [.008, .006, .002], "silk", n=4, cap=False)
 
+# ======== what the mad surgeon carries, see com.halcyon.surgeon
+def limbsaw(p):
+    """For whole limbs: a deep frame of black steel with a thin blade strung across it, point up, its teeth to the north. Held about (.5, .2, .5)."""
+    y0, y1, zb = .44, 1.24, .30; n = 62; Y = np.linspace(y0, y1, n); k = dict(col=(.13,.13,.14), rust=.45)
+    for i in range(n-1):                                                 # the teeth, set to the left and right by turns
+        a, b = Y[i], Y[i+1]; m = (a+b)/2; w = .0035*(1 if i % 2 else -1)
+        for s in (-1, 1):
+            p.grid(np.array([[(.5+s*.003, a, zb+.060), (.5+s*.003, a, zb+.014)], [(.5+s*.003, b, zb+.060), (.5+s*.003, b, zb+.014)]]), "steel", both=True, rust=.5 if .55 < m < 1.1 else .25, col=(.44,.42,.40))
+            p.grid(np.array([[(.5+s*.003, a, zb+.014), (.5+w, m, zb-.006)], [(.5+s*.003, b, zb+.014), (.5+w, m, zb-.006)]]), "steel", both=True, rust=.2, col=(.60,.58,.54))
+    p.tube([(.5, y1-.01, zb+.03), (.5, y1+.035, zb+.05), (.5, y1+.050, zb+.11), (.5, y1+.03, .54), (.5, y1-.05, .60), (.5, .80, .622), (.5, .50, .60), (.5, .425, .545), (.5, .40, .49)], [.011, .014, .016, .017, .018, .018, .018, .018, .020], "steel", n=10, **k)
+    p.tube([(.5, .40, .47), (.5, .425, zb+.06), (.5, .455, zb+.032)], [.018, .014, .011], "steel", n=10, **k)
+    for y in (y0+.016, y1-.014): p.tube([(.474, y, zb+.036), (.526, y, zb+.036)], .0115, "steel", n=8, rust=.1, col=(.44,.32,.13))    # what the blade hangs on
+    p.tube([(.474, y1+.045, zb+.16), (.526, y1+.045, zb+.16)], .016, "steel", n=8, rust=.1, col=(.44,.32,.13)); p.box(.4955, y1+.045, zb+.125, .5045, y1+.085, zb+.195, "steel", rust=.1, col=(.44,.32,.13))   # the wing nut that pulls it tight
+    p.tube([(.5, .405, .485), (.5, .375, .485)], .031, "steel", n=12, rust=.1, col=(.44,.32,.13))
+    w = dict(col=(.075,.030,.016)); p.tube([(.5, .385, .485), (.5, .34, .487), (.5, .28, .494), (.5, .21, .496), (.5, .14, .490), (.5, .085, .472), (.5, .05, .452), (.5, .035, .435)], [.026, .029, .034, .037, .034, .032, .034, .018], "wood", n=12, **w)
+    p.tube([(.5, .36, .455), (.5, .33, .40), (.5, .26, .375), (.5, .18, .385), (.5, .12, .43)], [.010, .010, .010, .010, .010], "steel", n=8, **k)   # over the knuckles
+@prop(256)
+def limb_saw(p): limbsaw(p)
+VIALS = dict(egg_injector=(.52,.42,.20), rat_injector=(.20,.085,.055), emetic=(.34,.44,.05), sedative=(.20,.40,.62), shrinking_serum=(.44,.10,.50), nerve_agent=(.10,.55,.34))
+def syringe(p, col, what):
+    """An old steel syringe with a glass barrel, needle up. Held about (.5, .2, .5), the thumb on the plunger below."""
+    L = lambda pts, m, n=16, **k: p.lathe(pts, m, .5, .5, n, **k); S = dict(rust=.12, col=(.50,.49,.45)); r = .062
+    L([(1.06, .0012), (1.045, .0042), (.80, .0050), (.775, .0052)], "steel", 8, rust=.05, col=(.62,.62,.60))
+    L([(.80, .004), (.795, .012), (.765, .014), (.755, .024), (.735, .026), (.715, .045), (.70, .066), (.675, .070), (.655, .070), (.655, .02)], "steel", **S)
+    for a in range(4):                                                   # the cage round the glass
+        t = a*TAU/4+.4; x, z = .5+.066*np.cos(t), .5+.066*np.sin(t); p.tube([(x, .30, z), (x, .67, z)], .0065, "steel", n=6, **S)
+    low = .47; L([(.655, r-.006), (low, r-.006)], "fluid", col=col); L([(low+.002, r-.007), (low, .01)], "rubber"); L([(low, r-.004), (low-.03, r-.004), (low-.03, .008)], "rubber", col=(.04,.04,.045))
+    for y in (.35, .42, .49, .56, .63): L([(y+.003, r), (y, r)], "steel", 16, rust=0., col=(.10,.10,.10))      # marks on the glass
+    if what == "egg_injector":
+        for i, (x, y, z, q) in enumerate(((.022, .60, .020, .030), (-.024, .575, .012, .028), (.004, .535, -.026, .031), (.020, .505, .018, .026), (-.020, .625, -.016, .024))): p.lathe([(y+q, .002), (y+q*.7, q*.72), (y, q), (y-q*.7, q*.72), (y-q, .002)], "pale", .5+x*1.25, .5+z*1.25, 9)
+    if what == "rat_injector":                                          # it does not quite fit
+        p.tube([(.530, .49, .53), (.515, .54, .545), (.49, .59, .535), (.475, .63, .51)], [.022, .032, .030, .014], "cloth", n=8, col=(.13,.10,.085)); p.tube([(.535, .49, .47), (.49, .50, .45), (.455, .54, .47), (.45, .60, .50), (.47, .64, .53)], .0055, "pale", n=6)
+    L([(.31, .070), (.285, .072), (.27, .070), (.262, .02)], "steel", **S); L([(.31, .02), (.31, .070)], "steel", **S)
+    for s in (-1, 1): p.tube([(.5+s*.060, .285, .5), (.5+s*.115, .290, .5), (.5+s*.150, .262, .5), (.5+s*.145, .215, .5), (.5+s*.108, .200, .5), (.5+s*.078, .222, .5), (.5+s*.072, .262, .5)], .0105, "steel", n=8, **S)     # for two fingers
+    p.tube([(.5, .45, .5), (.5, .07, .5)], .0125, "steel", n=8, **S)
+    t = np.linspace(0, TAU, 15); p.tube([(.5+.050*np.sin(q), .022+.050*np.cos(q), .5) for q in t], .0105, "steel", n=8, cap=False, **S)                          # and the thumb
+def headtrap(p):
+    """What goes round a head: two hinged hoops of iron with teeth on the inside, and the clock at the front of it. Held at the back."""
+    S = dict(rust=.55, col=(.30,.29,.28)); c = np.array((.5, .5, .5)); t = np.linspace(-.5*np.pi-1.45, -.5*np.pi+1.45, 15)
+    for up, tip in ((1, 16), (-1, -16)):
+        M = turn("x", tip, (.5, .5, .76)); ring = [M(c+(.235*np.cos(q), up*.055, .265*np.sin(q)+.04)) for q in t]; ring = [M(np.array((ring[0][0], .5+up*.02, .76)))]+ring+[M(np.array((ring[-1][0], .5+up*.02, .76)))]
+        p.tube(ring, .021, "steel", n=8, **S)
+        for q in t[2:-2]: o = c+(.235*np.cos(q), up*.055, .265*np.sin(q)+.04); i = c+(.165*np.cos(q), up*.010, .185*np.sin(q)+.04); p.tube([M(o), M(i)], [.015, .0008], "steel", n=6, rust=.25, col=(.50,.49,.47))
+    for s in (-1, 1): p.tube([(.5+s*.215, .5, .76), (.5+s*.27, .5, .76)], .038, "steel", n=12, rust=.3, col=(.42,.31,.13)); p.tube([(.5+s*.24, .47+.018*i, .76+.03*np.cos(i*1.6)) for i in range(5)], .008, "steel", n=6, rust=.2)
+    p.tube([(.27, .5, .78), (.5, .5, .86), (.73, .5, .78)], .017, "steel", n=8, **S); p.box(.455, .455, .815, .545, .545, .875, "steel", rust=.3, col=(.42,.31,.13)); p.tube([(.5, .5, .872), (.5, .5, .882)], .016, "dark", n=10)     # the lock, at the back
+    p.tube([(.5, .5, .268), (.5, .5, .232)], .062, "steel", n=18, rust=.2, col=(.42,.31,.13)); p.tube([(.5, .5, .231), (.5, .5, .226)], .050, "pale", n=18); p.box(.497, .5, .221, .503, .540, .225, "dark"); p.box(.5, .497, .221, .527, .503, .225, "dark")
+@prop(256)
+def head_trap(p): headtrap(p)
+for _n, _c in VIALS.items(): PROPS[_n] = ((lambda c, w: lambda p: syringe(p, c, w))(_c, _n), 256, False, {})
 def build(n):
     f, size, cells, k = PROPS[n]; p = Prop(); f(p); count = bake(n, p, size, cells=cells, **k)
     if not os.environ.get("SHEET"): return None
