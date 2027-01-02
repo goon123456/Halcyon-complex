@@ -641,6 +641,11 @@ final class DevShots {
                     for (var e : me.serverLevel().getEntities(me, me.getBoundingBox().inflate(40)))
                         Halcyon.LOGGER.info("CHECK mob {} at {} from me {} {}", e.getType().toShortString(), String.format("%.1f %.1f %.1f", e.getX(), e.getY(), e.getZ()), String.format("%.1f", e.distanceTo(me)), e instanceof net.minecraft.world.entity.LivingEntity l ? String.format("hp %.1f of %.0f slow %s target %s%s", l.getHealth(), l.getMaxHealth(), l.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), l instanceof net.minecraft.world.entity.Mob m ? m.getTarget() : null, l instanceof Butcher b ? " " + b.state() : "") : e instanceof net.minecraft.world.entity.item.ItemEntity i ? i.getItem().toString() : "");
                 });
+                case "over" -> { // over X Y SECONDS: with the scalpel over a friend, the head turns to that place on them
+                    String[] to = w[1].split(" ");
+                    SurgeryView.aim(Float.parseFloat(to[0]), Float.parseFloat(to[1]), Float.parseFloat(to[2]));
+                }
+                case "holds" -> Halcyon.LOGGER.info("CHECK hand {}", SurgeryView.tells());
                 case "operate" -> Operating.auto = w[1]; // operate right|wrong|off: plays the surgery by itself
                 case "track" -> { // track N: a short line about the nearest creature every N ticks, 0 for none
                     tracking = Integer.parseInt(w[1]);
