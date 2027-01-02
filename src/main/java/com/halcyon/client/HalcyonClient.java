@@ -110,6 +110,7 @@ public class HalcyonClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(ModEntities.QUARTERMASTER.get(), QuartermasterRenderer::new));
         modBus.addListener(Lump::onLayers);
         modBus.addListener(DivingGear::onLayers);
+        SurgeonLook.register(modBus);
         modBus.addListener(TurningView::onLayers);
         NeoForge.EVENT_BUS.addListener(TurningView::onTick);
         RushView.register();

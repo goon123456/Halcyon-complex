@@ -170,7 +170,7 @@ final class Armor {
             }
             PoseStack stack = new PoseStack();
             for (RenderLayer layer : ((LayersAccessor) renderer).halcyon$layers()) {
-                if (!(layer instanceof HumanoidArmorLayer || layer instanceof ElytraLayer || layer instanceof DivingGear.Layer || layer.getClass().getName().endsWith("curios.client.render.CuriosLayer"))) continue;
+                if (!(layer instanceof HumanoidArmorLayer || layer instanceof ElytraLayer || layer instanceof DivingGear.Layer || layer instanceof SurgeonLook.Layer || layer.getClass().getName().endsWith("curios.client.render.CuriosLayer"))) continue;
                 stack.pushPose();
                 layer.render(stack, page, 0, who, 0, 0, 1, who.tickCount, 0, 0); // in the dark, so that what has light of its own can be told
                 stack.popPose();
@@ -195,7 +195,7 @@ final class Armor {
             if (p != null) pieces.add(p);
         });
         Set<String> bare = Sleeves.covered(who);
-        boolean enclosed = Diving.suited(who);
+        boolean enclosed = Diving.suited(who) || SurgeonLook.masked(who);
         return pieces.isEmpty() && bare.isEmpty() && !enclosed ? NONE : new Armor(pieces, bare, enclosed);
     }
 
