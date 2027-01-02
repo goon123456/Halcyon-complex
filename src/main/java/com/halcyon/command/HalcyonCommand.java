@@ -42,6 +42,19 @@ public final class HalcyonCommand {
         return arm;
     }
 
+    private static int tools(CommandSourceStack source, ServerPlayer to) {
+        com.halcyon.surgeon.Tools.give(to);
+        source.sendSuccess(() -> Component.translatable("commands.halcyon.tools", to.getDisplayName()), false);
+        return 1;
+    }
+
+    /** Undoes everything that those tools do. */
+    private static int mend(CommandSourceStack source, Collection<ServerPlayer> players) {
+        players.forEach(com.halcyon.surgeon.Tools::mend);
+        source.sendSuccess(() -> Component.translatable("commands.halcyon.mend", players.size()), false);
+        return players.size();
+    }
+
     private static int arm(CommandSourceStack source, Collection<ServerPlayer> players, boolean take) {
         int n = 0;
         for (ServerPlayer p : players) {
@@ -169,6 +182,11 @@ public final class HalcyonCommand {
         event.getDispatcher().register(Commands.literal("reactor").then(Commands.literal("yes").executes(c -> com.halcyon.facility.Ruin.answer(c.getSource().getPlayerOrException(), true) ? 1 : 0)) // for everybody
                 .then(Commands.literal("no").executes(c -> com.halcyon.facility.Ruin.answer(c.getSource().getPlayerOrException(), false) ? 1 : 0)));
         event.getDispatcher().register(testkit().requires(s -> s.hasPermission(2)));
+        event.getDispatcher().register(Commands.literal("surgery").requires(s -> s.hasPermission(2)) // the floor of whoever plays the surgeon
+                .then(Commands.literal("open").executes(c -> practice(c.getSource(), com.halcyon.lift.Practice::open)))
+                .then(Commands.literal("close").executes(c -> practice(c.getSource(), com.halcyon.lift.Practice::close)))
+                .then(Commands.literal("admit").executes(c -> practice(c.getSource(), com.halcyon.lift.Practice::admit)))
+                .then(Commands.literal("go").executes(c -> practice(c.getSource(), com.halcyon.lift.Practice::go))));
         event.getDispatcher().register(Commands.literal("halcyon").requires(s -> s.hasPermission(2))
                 .then(testkit())
                 .then(Commands.literal("infection").then(Commands.argument("percent", IntegerArgumentType.integer(0, 100))
@@ -266,6 +284,10 @@ public final class HalcyonCommand {
                     return 1;
                 }))))
                 .then(arm())
+                .then(Commands.literal("tools").executes(c -> tools(c.getSource(), c.getSource().getPlayerOrException())) // the mad surgeon's
+                        .then(Commands.argument("player", EntityArgument.player()).executes(c -> tools(c.getSource(), EntityArgument.getPlayer(c, "player")))))
+                .then(Commands.literal("mend").executes(c -> mend(c.getSource(), List.of(c.getSource().getPlayerOrException())))
+                        .then(Commands.argument("players", EntityArgument.players()).executes(c -> mend(c.getSource(), EntityArgument.getPlayers(c, "players")))))
                 .then(pieces())
                 .then(repairs())
                 .then(Commands.literal("blood_type").then(Commands.argument("kind", IntegerArgumentType.integer(0, 7)).executes(c -> { com.halcyon.donor.BloodType.set(c.getSource().getPlayerOrException(), IntegerArgumentType.getInteger(c, "kind")); return 1; }))) // see donor/BloodType.java
@@ -376,6 +398,13 @@ public final class HalcyonCommand {
                             com.halcyon.Halcyon.LOGGER.info("CHECK the next ride strays");
                             return 1;
                         }))));
+    }
+
+    private static int practice(CommandSourceStack source, java.util.function.Function<ServerPlayer, com.halcyon.lift.Practice.Answer> what) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        com.halcyon.lift.Practice.Answer answer = what.apply(source.getPlayerOrException());
+        if (answer.good()) source.sendSuccess(answer::text, false);
+        else source.sendFailure(answer.text());
+        return answer.good() ? 1 : 0;
     }
 
     /** testkit, and then who, if it is not whoever asks. */

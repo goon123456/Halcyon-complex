@@ -46,6 +46,13 @@ public class Fallen extends Bound {
     private static final EntityDataAccessor<Integer> HOLDER = SynchedEntityData.defineId(Fallen.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LIFTED = SynchedEntityData.defineId(Fallen.class, EntityDataSerializers.BOOLEAN);
 
+    /** 0: down, and bleeding. 1: only asleep. 2: on a table, strapped down. */
+    private static final EntityDataAccessor<Integer> DRUGGED = SynchedEntityData.defineId(Fallen.class, EntityDataSerializers.INT);
+    /** How long somebody stays strapped down. */
+    private static final int STRAPPED = 20 * 75;
+
+    /** Ticks until they wake up, or are let go. */
+    private int drug;
     private float left = -1;
     private boolean crouched;
     private double fall, trail;
@@ -68,6 +75,7 @@ public class Fallen extends Bound {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(HOLDER, 0);
         builder.define(LIFTED, false);
+        builder.define(DRUGGED, 0);
     }
 
     /** Whoever has hold of them. */
@@ -87,7 +95,7 @@ public class Fallen extends Bound {
     }
 
     @Override public boolean lying() { return true; }
-    @Override protected boolean holds() { return occupant() != null && occupant().isShiftKeyDown(); }
+    @Override protected boolean holds() { return asleep() || occupant() != null && occupant().isShiftKeyDown(); }
     @Override public float maxUpStep() { return 1.1f; }
     @Override protected double getDefaultGravity() { return 0.08; }
 
@@ -99,6 +107,7 @@ public class Fallen extends Bound {
         if (at == null) at = who.position();
         f.moveTo(at.x, at.y, at.z, who.getYRot(), 0);
         f.last = at;
+        if (who.getVehicle() instanceof Bound b) b.letOff();
         who.stopRiding();
         who.serverLevel().addFreshEntity(f);
         who.startRiding(f, true);
@@ -107,6 +116,81 @@ public class Fallen extends Bound {
 
     public static void voice(Entity from, SoundEvent sound, float volume, float pitch) {
         Ending.voice(from, sound, volume, pitch);
+    }
+
+    // ------------------------------------------------------------------ asleep, and not hurt at all: the mad surgeon's, see surgeon/Dose.java
+
+    public boolean asleep() { return entityData.get(DRUGGED) != 0; }
+    public boolean strapped() { return entityData.get(DRUGGED) == 2; }
+
+    public static boolean asleep(@Nullable Entity who) {
+        return who != null && who.getVehicle() instanceof Fallen f && f.asleep();
+    }
+
+    /** Somebody goes down where they stand. Whoever is down already, or in the grip of something, stays as they are. */
+    public static void sedate(ServerPlayer who, int ticks) {
+        if (who.getVehicle() instanceof Fallen f && f.asleep()) {
+            f.drug = Math.max(f.drug, ticks);
+            return;
+        }
+        if (Down.is(who) || who.getVehicle() instanceof LivingEntity || who.getVehicle() instanceof Bound || !Prompts.calm(who)) return;
+        Fallen held = Down.held(who);
+        if (held != null) held.release();
+        com.halcyon.entity.Hideout.leave(who);
+        com.halcyon.infection.Fits.stop(who);
+        who.stopUsingItem();
+        Fallen f = lay(who, null);
+        if (f == null) return;
+        f.drug = ticks;
+        f.entityData.set(DRUGGED, 1);
+        who.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.BLINDNESS, ticks, 0, false, false));
+        voice(who, ModSounds.ENDING_BREATH.get(), 1.4f, 0.9f);
+        f.playSound(ModSounds.GORE_DROP.get(), 0.8f, 0.9f);
+    }
+
+    /** On a table, and wide awake. */
+    void strap(Vec3 at, float yaw) {
+        if (!(occupant() instanceof ServerPlayer on)) return;
+        release();
+        entityData.set(DRUGGED, 2);
+        drug = STRAPPED;
+        noPhysics = true;
+        moveTo(at.x, at.y, at.z, yaw, 0);
+        last = at;
+        on.removeEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
+        playSound(ModSounds.SURGEON_STRAP.get(), 1.2f, 1);
+        com.halcyon.surgeon.Tools.scream(on, 1.8f);
+    }
+
+    /** On their feet again. */
+    public void wake() {
+        if (occupant() instanceof ServerPlayer on) on.removeEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
+        release();
+        entityData.set(DRUGGED, 0);
+        letGo();
+        discard();
+    }
+
+    private void sleep(ServerPlayer on) {
+        if (--drug <= 0) {
+            wake();
+            return;
+        }
+        if (strapped()) {
+            if (drug % 90 == 0) voice(on, ModSounds.ENDING_SQUEEZED.get(), 1.2f, 1.05f);
+            return;
+        }
+        held();
+        if (holder() instanceof ServerPlayer by) {
+            if (lifted()) {
+                setPos(by.position());
+                setYRot(by.yBodyRot + 180);
+            } else pull(by);
+        } else {
+            fall = onGround() ? 0 : Math.max(-2, fall - 0.08);
+            move(MoverType.SELF, new Vec3(0, isInWater() ? 0.05 : fall - 0.04, 0));
+        }
+        if (drug % 80 == 0) voice(on, ModSounds.ENDING_BREATH.get(), 0.6f, 0.8f);
     }
 
     // ------------------------------------------------------------------ taking hold, and letting go
@@ -124,12 +208,12 @@ public class Fallen extends Bound {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (player == occupant() || holder() != null || Down.is(player)) return InteractionResult.PASS;
+        if (player == occupant() || holder() != null || Down.is(player) || asleep(player) || com.halcyon.surgeon.Tools.held(player)) return InteractionResult.PASS;
         if (hand == InteractionHand.MAIN_HAND && level().isClientSide && com.halcyon.infection.AdrenalineItem.ready(player.getMainHandItem()) && !player.isShiftKeyDown()) return InteractionResult.PASS;
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer who) {
             ItemStack with = who.getMainHandItem();
             if (com.halcyon.infection.AdrenalineItem.ready(with) && !who.isShiftKeyDown()) return InteractionResult.PASS; // then the hand does it
-            if (with.is(ModItems.TRAUMA_KIT.get()) && !who.isShiftKeyDown()) here(who, with);
+            if (with.is(ModItems.TRAUMA_KIT.get()) && !who.isShiftKeyDown() && !asleep()) here(who, with);
             else take(who, who.isShiftKeyDown());
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
@@ -144,6 +228,11 @@ public class Fallen extends Bound {
         if (com.halcyon.deco.Crawl.flat(who) || Arms.lost(who)) lift = false; // no room for it, or no arm
         who.stopUsingItem();
         who.setSprinting(false);
+        if (strapped()) { // off the table, and under again
+            entityData.set(DRUGGED, 1);
+            drug = Math.min(drug, 20 * 20);
+            noPhysics = false;
+        }
         entityData.set(LIFTED, lift);
         entityData.set(HOLDER, who.getId());
         by = who.getUUID();
@@ -216,26 +305,27 @@ public class Fallen extends Bound {
             client();
             return;
         }
-        if (!(occupant() instanceof ServerPlayer on) || !on.isAlive() || !Down.is(on)) {
+        if (asleep() && Down.is(occupant())) { // now it is more than sleep
+            entityData.set(DRUGGED, 0);
+            noPhysics = false;
+        }
+        if (!(occupant() instanceof ServerPlayer on) || !on.isAlive() || !Down.is(on) && !asleep()) {
             Player was = occupant();
             release();
             if (was != null) letGo();
             discard();
             return;
         }
-        if (left < 0) left = on.getData(ModAttachments.BLEEDING);
+        if (!asleep() && left < 0) left = on.getData(ModAttachments.BLEEDING);
         if (before != null) {
             if (holder() != null || tickCount > 60) before = null;
             else if (level().getPlayerByUUID(before) instanceof ServerPlayer by && take(by, wasLifted)) before = null;
         }
-        if (entityData.get(HOLDER) != 0) {
-            ServerPlayer by = holder() instanceof ServerPlayer p ? p : null;
-            if (by == null || !fit(by) || by.isShiftKeyDown() && !crouched) release();
-            else {
-                if (!by.isShiftKeyDown()) crouched = false;
-                by.setSprinting(false);
-            }
+        if (asleep()) {
+            sleep(on);
+            return;
         }
+        held();
         float rate = 1;
         if (holder() instanceof ServerPlayer by) {
             if (lifted()) {
@@ -266,6 +356,18 @@ public class Fallen extends Bound {
             return;
         }
         bleed(on);
+    }
+
+    /** Whether whoever has hold of them still has. */
+    private void held() {
+        if (entityData.get(HOLDER) != 0) {
+            ServerPlayer by = holder() instanceof ServerPlayer p ? p : null;
+            if (by == null || !fit(by) || by.isShiftKeyDown() && !crouched) release();
+            else {
+                if (!by.isShiftKeyDown()) crouched = false;
+                by.setSprinting(false);
+            }
+        }
     }
 
     /** Always in front of whoever pulls, who can only turn as fast as the two of them can. */
@@ -368,6 +470,7 @@ public class Fallen extends Bound {
     /** They are never saved with a world, but it is how a lift takes them along. */
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
+        if (asleep()) tag.putInt("Drug", drug);
         if (by == null) return; // the holder may be on the other floor already
         tag.putUUID("Holder", by);
         tag.putBoolean("Lifted", entityData.get(LIFTED));
@@ -375,6 +478,8 @@ public class Fallen extends Bound {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
+        drug = tag.getInt("Drug");
+        entityData.set(DRUGGED, drug > 0 ? 1 : 0);
         if (!tag.hasUUID("Holder")) return;
         before = tag.getUUID("Holder");
         wasLifted = tag.getBoolean("Lifted");

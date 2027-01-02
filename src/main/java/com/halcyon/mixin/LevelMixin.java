@@ -17,4 +17,11 @@ public class LevelMixin {
         Level self = (Level) (Object) this;
         if (Annex.holds(self, pos, self.getBlockState(pos))) cir.setReturnValue(false);
     }
+
+    /** Some mods take a block away without asking anybody. Not for a site's doors and generators. */
+    @Inject(method = "removeBlock", at = @At("HEAD"), cancellable = true)
+    private void halcyon$keeps(BlockPos pos, boolean moving, CallbackInfoReturnable<Boolean> cir) {
+        Level self = (Level) (Object) this;
+        if (!self.isClientSide && Annex.keeps(self, pos, self.getBlockState(pos))) cir.setReturnValue(false);
+    }
 }

@@ -20,6 +20,6 @@ public class CraterMixin {
 
     @ModifyExpressionValue(method = "applyBatch", require = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getDestroySpeed(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))
     private float halcyon$holds(float hard, @Local(ordinal = 0) BlockPos pos, @Local(ordinal = 0) BlockState state) {
-        return hard >= 0 && Annex.holds(levelRef, pos, state) ? Float.MAX_VALUE : hard; // and the blast ends at it
+        return state.getBlock().defaultDestroyTime() >= 0 && Annex.holds(levelRef, pos, state) ? Float.MAX_VALUE : hard; // and the blast ends at it
     }
 }

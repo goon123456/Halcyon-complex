@@ -216,11 +216,13 @@ public class EndingRenderer extends EntityRenderer<Ending> {
 
     /** And this arm is somewhere else. */
     @javax.annotation.Nullable static String missing;
+    /** The same for more than one, see ArmRenderer.lying. */
+    static final java.util.Set<String> without = new java.util.HashSet<>();
     /** Who died without one. By the time they are looked at they may have both again. */
     private static final Map<Ending, String> WITHOUT = new java.util.WeakHashMap<>();
 
     private static boolean gone(String part, boolean headless) {
-        return part.equals(missing) || part.equals("head") && (headless || robbed) || robbed && part.startsWith("arm");
+        return part.equals(missing) || without.contains(part) || part.equals("head") && (headless || robbed) || robbed && part.startsWith("arm");
     }
 
     private static boolean pack() {

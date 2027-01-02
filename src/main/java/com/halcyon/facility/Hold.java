@@ -32,7 +32,7 @@ final class Hold {
     static int start(ServerPlayer player, Site site) {
         ServerLevel level = player.serverLevel();
         Hold hold = new Hold(player, site);
-        for (int[] door : new int[][] {{59, 39}, {60, 39}, {61, 39}, {27, 64}, {93, 64}}) for (int y = 0; y < 3; y++) level.removeBlock(site.corner().offset(door[0], y, door[1]), false); // nothing but itself keeps them in
+        for (int[] door : new int[][] {{59, 39}, {60, 39}, {61, 39}, {27, 64}, {93, 64}}) for (int y = 0; y < 3; y++) level.setBlockAndUpdate(site.corner().offset(door[0], y, door[1]), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()); // nothing but itself keeps them in
         for (var kind : Chase.KINDS) {
             Mob mob = kind.get().create(level);
             if (mob == null) continue;

@@ -158,7 +158,7 @@ public final class SurgeryView {
             hauledYaw = f.getYRot();
         }
         hauled = f != null && f.dragged();
-        if (f == null || mc.isPaused()) return;
+        if (f == null || f.asleep() || mc.isPaused()) return;
         if (--beat > 0) return;
         float left = blood(mc.player);
         beat = 16 + (int) (18 * (1 - left));
@@ -335,6 +335,10 @@ public final class SurgeryView {
     /** Whoever is down sees worse as it runs out of them, a little at every beat, and in the end only the middle. */
     private static void fading(GuiGraphics g, float partial) {
         LocalPlayer me = Minecraft.getInstance().player;
+        if (Fallen.asleep(me)) { // nothing at all, or everything
+            if (!fallen().strapped()) g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xF8000000);
+            return;
+        }
         float low = 1 - blood(me), t = me.tickCount + partial, pulse = 0.5f + 0.5f * Mth.sin(t * 0.09f);
         int w = g.guiWidth(), h = g.guiHeight();
         blur(g, (1.2f + 5 * low * low + (1 + 2 * low) * pulse) * (1 - 0.35f * com.halcyon.infection.Numb.of(me)), partial);

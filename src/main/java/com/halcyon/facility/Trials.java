@@ -71,6 +71,8 @@ public final class Trials {
     private static final ResourceKey<DamageType> UNHINGED = type("unhinged"), TITHED = type("tithed");
 
     /** Ticks: what the clock on a head is set to, how long an arm has to be in a body, and how long nobody has to be there for it all to begin again. */
+    /** On somebody whose head was not locked up on this floor. */
+    private static final String ANYWHERE = "HalcyonHeadTrap";
     private static final int CLOCK = 1500, DIG = 84, DEEP = 100, NOBODY = 200;
     /** What the box wants from each of them, in bites, how much health one is, and how much it always leaves. */
     private static final int BITES = 5;
@@ -323,7 +325,7 @@ public final class Trials {
     private static void clock(ServerPlayer p, @Nullable Annex.Place place) {
         int left = p.getData(ModAttachments.JAW_TRAP);
         if (left == 0 || Taken.of(p) != null) return;
-        if (left > 0 && (place == null || place.finished() || p.isCreative())) { // they are not there any more, whoever got them out
+        if (left > 0 && (p.isCreative() || !p.getPersistentData().getBoolean(ANYWHERE) && (place == null || place.finished()))) { // they are not there any more, whoever got them out
             p.setData(ModAttachments.JAW_TRAP, 0);
             return;
         }
@@ -332,6 +334,7 @@ public final class Trials {
                 p.setData(ModAttachments.JAW_TRAP, -10);
                 p.invulnerableTime = 0;
                 p.hurt(new DamageSource(p.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(UNHINGED)), Float.MAX_VALUE);
+                p.getPersistentData().remove(ANYWHERE);
                 if (p.isAlive()) p.setData(ModAttachments.JAW_TRAP, 0);
             } else p.setData(ModAttachments.JAW_TRAP, left - 1);
             return;
@@ -355,9 +358,21 @@ public final class Trials {
         check(p.getGameProfile().getName() + " was too late");
     }
 
+    /** Round somebody's head, wherever they are. See surgeon/HeadTrapItem.java. */
+    public static void shut(ServerPlayer who, int ticks) {
+        who.getPersistentData().putBoolean(ANYWHERE, true);
+        who.setData(ModAttachments.JAW_TRAP, ticks);
+        sound(who, ModSounds.TRIAL_LOCK.get(), 1.4f);
+    }
+
+    public static void open(ServerPlayer who) {
+        unlock(who);
+    }
+
     /** Somebody has turned a key in it. */
     static void unlock(ServerPlayer who) {
         if (who.getData(ModAttachments.JAW_TRAP) <= 0) return;
+        who.getPersistentData().remove(ANYWHERE);
         who.setData(ModAttachments.JAW_TRAP, 0);
         sound(who, ModSounds.TRIAL_UNLOCK.get(), 1.4f);
         check(who.getGameProfile().getName() + " is out of it");
