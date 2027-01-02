@@ -63,5 +63,9 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Integer>> JAW_TRAP = ATTACHMENTS.register("jaw_trap",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
 
+    /** The lower block of the stand whose needle is in somebody's arm. Everyone near is told. See infection/Drip.java. */
+    public static final Supplier<AttachmentType<Long>> DRIP = ATTACHMENTS.register("drip",
+            () -> AttachmentType.builder(() -> com.halcyon.infection.Drip.NONE).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
+
     private ModAttachments() {}
 }

@@ -90,6 +90,11 @@ model("caul", {"ambientocclusion": False, "render_type": "minecraft:translucent"
 state("caul", {"variants": {"facing=north": rot(H("caul")), "facing=east": rot(H("caul"), 0, 90), "facing=south": rot(H("caul"), 0, 180), "facing=west": rot(H("caul"), 0, 270)}}); item("caul", {"parent": "minecraft:item/generated", "textures": {"layer0": H("caul")}}); NAMES["caul"] = "Caul"
 big("dive_locker", "Diver's Locker", 1.7, (.5, 1, .5), TALL); big("dive_rack", "Diver's Rack", 1.7, (.5, 1, .8), TALL); single("air_station", "Air Filling Point", 1, (.5, .5, .75))
 big("locker", "Locker", 1.7, (.5, 1, .5), TALL, ("door",)); big("server_rack", "Server Rack", 1.7, (.5, 1, .5), TALL); big("iv_stand", "IV Stand", 1.6, (.5, 1, .5), TALL); big("hanging_body_bag", "Hanging Body Bag", 1.6, (.5, 1, .5), TALL); big("gurney", "Gurney", 1.6, (.5, .4, 1), LONG); big("operating_table", "Operating Table", 1.6, (.5, .4, 1), LONG); big("body_bag", "Body Bag", 1.6, (.5, .15, 1), LONG); big("prison_bunk", "Prison Bunk", 1.6, (.5, .35, 1), LONG)
+v = {} # the drip: how much is left in the bag
+for k in range(4):
+    if k: gather(f"iv_stand_bag_{k}", {"main": raw("iv_stand", "0_1_0", kind="cutout"), "fluid": raw("iv_bag", str(k), kind="translucent")})
+    v.update(facing("", "iv_stand_0_0_0", f",cell=0,bag={k}")); v.update(facing("", f"iv_stand_bag_{k}" if k else "iv_stand_0_1_0", f",cell=1,bag={k}"))
+state("iv_stand", {"variants": v})
 inside = [["lacquer"], ["nerves"], []]; v = {}
 for k, more in enumerate(inside):
     gather(f"specimen_tank_{k}", {"main": raw("specimen_tank", "0_0_0", kind="cutout"), **{p: raw("specimen_tank", p, kind=KIND.get(p, "cutout")) for p in more+["fluid", "glass"]}}); v.update(facing("", f"specimen_tank_{k}", f",cell=0,content={k}")); v.update(facing("", "specimen_tank_top", f",cell=1,content={k}"))

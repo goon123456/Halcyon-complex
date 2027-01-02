@@ -58,6 +58,10 @@ public final class ModItems {
     public static final DeferredItem<com.halcyon.donor.BloodBag> BLOOD_BAG = ITEMS.registerItem("blood_bag", com.halcyon.donor.BloodBag::new, new Item.Properties().stacksTo(4));
     /** To patch somebody up without a table, see entity/Fallen.java. */
     public static final DeferredItem<com.halcyon.infection.AdrenalineItem> ADRENALINE = ITEMS.registerItem("adrenaline", com.halcyon.infection.AdrenalineItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+    /** What takes the pain away, see infection/Numb.java. The bag goes on an IV stand. */
+    public static final DeferredItem<com.halcyon.infection.PainkillerItem> PAINKILLERS = ITEMS.registerItem("painkillers", com.halcyon.infection.PainkillerItem::new, new Item.Properties().stacksTo(16));
+    public static final DeferredItem<com.halcyon.infection.MorphineItem> MORPHINE = ITEMS.registerItem("morphine", com.halcyon.infection.MorphineItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> DRIP_BAG = ITEMS.registerSimpleItem("drip_bag", new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> TRAUMA_KIT = ITEMS.registerSimpleItem("trauma_kit", new Item.Properties().stacksTo(4).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<RadioItem> RADIO = ITEMS.registerItem("radio", RadioItem::new, new Item.Properties().stacksTo(1));
     /** What the Surgeon took. Whose it is, is on it. */
@@ -174,6 +178,9 @@ public final class ModItems {
         out.accept(SOLVENT);
         out.accept(ADRENALINE);
         out.accept(TRAUMA_KIT);
+        out.accept(PAINKILLERS);
+        out.accept(MORPHINE);
+        out.accept(DRIP_BAG);
         GRAFTS.values().forEach(out::accept);
         out.accept(FUSE);
         out.accept(RED_KEYCARD);

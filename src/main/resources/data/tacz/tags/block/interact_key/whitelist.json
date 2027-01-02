@@ -144,6 +144,10 @@
     {
       "id": "halcyon:choir_head",
       "required": false
+    },
+    {
+      "id": "halcyon:iv_stand",
+      "required": false
     }
   ]
 }

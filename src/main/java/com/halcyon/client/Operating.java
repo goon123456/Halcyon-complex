@@ -222,12 +222,13 @@ final class Operating {
             jerkFor -= dt;
             if (jerkFor < 0) {
                 jerkFor = 2.2f + 2.6f * random.nextFloat();
-                jerkX = 0.1f * (random.nextFloat() - 0.5f);
-                jerkY = 0.1f * (random.nextFloat() - 0.5f);
+                float jerk = 0.1f * (1 - com.halcyon.infection.Numb.of(net.minecraft.client.Minecraft.getInstance().player));
+                jerkX = jerk * (random.nextFloat() - 0.5f);
+                jerkY = jerk * (random.nextFloat() - 0.5f);
             }
             jerkX *= (float) Math.exp(-dt * 4);
             jerkY *= (float) Math.exp(-dt * 4);
-            float weak = 1 + 0.8f * (1 - on.vitals()), t = clock;
+            float numb = com.halcyon.infection.Numb.of(net.minecraft.client.Minecraft.getInstance().player), weak = (1 + 0.8f * (1 - on.vitals())) * (1 - 0.75f * numb), t = clock;
             float shakeX = 0.013f * weak * (Mth.sin(t * 11.3f) + 0.6f * Mth.sin(t * 17.9f + 1)) + jerkX, shakeY = 0.013f * weak * (Mth.sin(t * 12.7f + 2) + 0.6f * Mth.sin(t * 19.1f)) + jerkY;
             vx += ((toX + shakeX - x) * 70 - vx * 13) * dt;
             vy += ((toY + shakeY - y) * 70 - vy * 13) * dt;

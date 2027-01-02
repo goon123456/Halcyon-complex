@@ -392,6 +392,11 @@ def iv_stand(p):
     p.tube([(.32, 1.86, .5), (.34, 1.80, .5), (.5, 1.82, .5), (.66, 1.80, .5), (.68, 1.86, .5)], .009, "steel", n=5)
     sh = lambda D: (np.abs(D[..., 0])**5+np.abs(D[..., 1])**5+np.abs(D[..., 2])**5)**-.2-1; p.blob((.35, 1.62, .5), (.075, .13, .030), "cloth", n=12, m=8, bump=sh, col=(.25,.018,.015), fold=.002); p.blob((.66, 1.63, .5), (.068, .12, .028), "plastic", n=12, m=8, bump=sh, col=(.52,.56,.52), dirt=.3)
     p.tube([(.35, 1.48, .5), (.35, 1.30, .47), (.43, .95, .40), (.38, .60, .36), (.28, .40, .30), (.24, .22, .27)], .007, "rubber", n=4, col=(.22,.02,.018), gloss=.6); p.box(.45, 1.02, .42, .57, 1.18, .485, "plastic"); p.quad((.56, 1.165, .4185), (.46, 1.165, .4185), (.46, 1.10, .4185), (.56, 1.10, .4185), "picture", im=drawn(100, 64, lambda d: (d.rectangle([0,0,100,64], fill=(6,18,10)), tx(d, (50,34), "ERR", 50, (110,240,140)))), glowing=1, glow=1, noshadow=1)
+@prop(64)
+def iv_bag(p): # what is left in the pale bag on the stand, as three fillings round it. In the stand's upper block
+    sh = lambda D: (np.abs(D[..., 0])**5+np.abs(D[..., 1])**5+np.abs(D[..., 2])**5)**-.2-1
+    for k in (1, 2, 3): h = .245*k/3-.02; p.blob((.66, .508+h/2, .5), (.0725, h/2, .0325), "fluid", n=12, m=8, bump=sh, part=str(k), col=(.93,.60,.13), a=.62, glow=1, noshadow=1)
+    p.box(.655, .49, .495, .665, .50, .505, "rubber")
 @prop(512)
 def waste_drum(p):
     p.lathe([(.90, .001), (.90, .33), (.93, .335), (.93, .36), (.90, .355), (.64, .345), (.62, .365), (.60, .345), (.34, .345), (.32, .365), (.30, .345), (.02, .345), (0, .36)], "drum", n=16); p.tube([(.62, .90, .40), (.62, .925, .40)], .035, "steel", n=8); im = np.asarray(Image.open(path("textures/block/annex_sign0.png")).convert("RGB"))/255.; a = np.linspace(-.52, .52, 6); p.grid([[(.5-.349*np.sin(t), y, .5-.349*np.cos(t)) for t in a[::-1]] for y in (.59, .35)][::1] if 0 else [[(.5+.349*np.sin(np.pi+t), y, .5+.349*np.cos(np.pi+t)) for t in a] for y in (.59, .35)], "picture", im=im, noshadow=1)

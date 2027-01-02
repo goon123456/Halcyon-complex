@@ -185,7 +185,7 @@ public final class ModBlocks {
     public static final DeferredBlock<Pair> OPERATING_TABLE = flat("operating_table", metal(), box(.1, 0, .06, .9, .88, 1), box(.1, 0, 0, .9, .88, .94));
     public static final DeferredBlock<Pair> WARD_BED = block("ward_bed", p -> new com.halcyon.deco.WardBed(p, box(.06, 0, .0, .94, .72, 1), box(.06, 0, 0, .94, .66, 1)), Properties.of().strength(-1, 3600000).noLootTable().noOcclusion().sound(ON_METAL));
     public static final DeferredBlock<Pair> GURNEY = flat("gurney", metal(), box(.1, .5, .06, .9, .8, 1), box(.1, .5, 0, .9, .8, .94));
-    public static final DeferredBlock<Pair> IV_STAND = tall("iv_stand", metal().noCollission(), box(.25, 0, .25, .75, 1, .75), box(.25, 0, .4, .75, .88, .6));
+    public static final DeferredBlock<com.halcyon.deco.DripStand> IV_STAND = block("iv_stand", p -> new com.halcyon.deco.DripStand(p, box(.25, 0, .25, .75, 1, .75), box(.25, 0, .4, .75, .88, .6)), metal().noOcclusion().noCollission());
     public static final DeferredBlock<Prop> WASTE_DRUM = prop("waste_drum", metal(), box(.14, 0, .14, .86, .93, .86));
     public static final DeferredBlock<AnnexSign> ANNEX_SIGN = block("annex_sign", AnnexSign::new, metal().strength(1).noOcclusion().noCollission());
 
