@@ -179,6 +179,8 @@ public final class HalcyonCommand {
                             return percent;
                         })))
                 .then(airdrop())
+                .then(Commands.literal("outfit").executes(c -> outfit(c.getSource(), List.of(c.getSource().getPlayerOrException()))) // the mad surgeon's, see item/SurgeonOutfit.java
+                        .then(Commands.argument("players", EntityArgument.players()).executes(c -> outfit(c.getSource(), EntityArgument.getPlayers(c, "players")))))
                 .then(Commands.literal("turn").executes(c -> turn(c.getSource(), List.of(c.getSource().getPlayerOrException())))
                         .then(Commands.argument("players", EntityArgument.players()).executes(c -> turn(c.getSource(), EntityArgument.getPlayers(c, "players")))))
                 .then(Commands.literal("nest").executes(c -> { // the Brood Mother and her prisoners, round whoever asks
@@ -377,6 +379,20 @@ public final class HalcyonCommand {
     }
 
     /** testkit, and then who, if it is not whoever asks. */
+    private static int outfit(CommandSourceStack source, Collection<ServerPlayer> players) {
+        int done = 0;
+        for (ServerPlayer player : players) {
+            if (!player.isAlive()) {
+                source.sendFailure(Component.translatable("commands.halcyon.dead", player.getDisplayName()));
+                continue;
+            }
+            com.halcyon.item.SurgeonOutfit.wear(player);
+            source.sendSuccess(() -> Component.translatable("commands.halcyon.outfit", player.getDisplayName()), true);
+            done++;
+        }
+        return done;
+    }
+
     private static LiteralArgumentBuilder<CommandSourceStack> testkit() {
         return Commands.literal("testkit").executes(c -> testkit(c.getSource(), List.of(c.getSource().getPlayerOrException())))
                 .then(Commands.argument("players", EntityArgument.players()).executes(c -> testkit(c.getSource(), EntityArgument.getPlayers(c, "players"))));

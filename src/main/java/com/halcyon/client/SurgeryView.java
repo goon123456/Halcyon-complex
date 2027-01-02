@@ -216,7 +216,7 @@ public final class SurgeryView {
         } else if (!Operating.auto.equals("off") && body != null) { // for checks: they look where it goes
             Vector3f to = body.transformPosition(new Vector3f(hand.y * Operating.SIZE, Chest.restY(hand.x), Operating.SKIN));
             look(mc.player, new Vec3(to));
-        }
+        } else if (aimed != null && body != null) look(mc.player, new Vec3(body.transformPosition(aimed.at(now))));
         float yaw = hand.alone ? hand.on.getYRot() : mc.player.getViewYRot(partial), pitch = hand.alone ? 90 - TILT : mc.player.getViewXRot(partial), shake = hand.jolt * hand.jolt;
         float weak = hand.alone ? 1 - 0.7f * hand.on.vitals() : 0;
         Vec3 at = camera.getPosition().lerp(eye(hand), k).add(0, 0.006 * Mth.sin(t * 1.7f), 0);
@@ -230,6 +230,24 @@ public final class SurgeryView {
             hand.toY = Mth.clamp((from.x + way.x * far) / Operating.SIZE, -0.95f, 0.95f);
         }
         if (k > 0.6f) hand.frame(dt);
+    }
+
+    /** For checks: their head turns from one place on whoever lies there to another, like somebody's who moves the mouse. In seconds. */
+    private record Aim(float x0, float y0, float x1, float y1, long from, float takes) {
+        Vector3f at(long now) {
+            float k = Mth.clamp((now - from) / 1000f / takes, 0, 1);
+            return new Vector3f(Mth.lerp(k, y0, y1) * Operating.SIZE, Chest.restY(Mth.lerp(k, x0, x1)), Operating.SKIN);
+        }
+    }
+
+    @Nullable private static Aim aimed;
+
+    static void aim(float x, float y, float takes) {
+        aimed = hand == null ? null : new Aim(hand.toX, hand.toY, x, y, Util.getMillis(), takes);
+    }
+
+    static String tells() {
+        return hand == null ? "nobody" : String.format("at %.2f %.2f wants %.2f %.2f holds %d gone %d down %s vitals %.2f out %s", hand.x, hand.y, hand.toX, hand.toY, hand.holding, hand.gone, hand.down, hand.on.vitals(), hand.on.out(0));
     }
 
     /** For checks: how far the one with the scalpel has got. */

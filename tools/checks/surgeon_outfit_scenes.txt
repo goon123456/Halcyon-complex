@@ -1,0 +1,55 @@
+# Run with -Pfracture. The mad surgeon's outfit over Fracture Point's gear: no mask or backpack comes through it, its gloves are on your own hands, and it stays on in a scene.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+gamerule fallDamage false
+weather clear
+time set 18000
+gamemode creative
+tp @s 8.5 202 9.5
+wait 40
+kill @e[type=!player]
+fill -2 199 -2 18 205 20 halcyon:annex_tiles hollow
+fill -1 199 -1 17 199 19 halcyon:annex_floor
+setblock 8 204 7 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 204 11 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 5 204 9 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 11 204 9 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+tp @s 8.5 200 9.5 0 0
+wait 20
+gamemode survival
+testkit
+halcyon outfit
+wait 20
+item replace entity @s weapon.mainhand with air
+wait 10
+shot sf_first_empty
+hud off
+view front
+wait 10
+shot sf_front
+view back
+wait 10
+shot sf_back
+view first
+item replace entity @s weapon.mainhand with tacz:modern_kinetic_gun[custom_data={GunId:"tacz:ak47",GunFireMode:"AUTO",GunCurrentAmmoCount:3}]
+wait 40
+shot sf_first_gun
+item replace entity @s weapon.mainhand with air
+friend 0 2.2
+friend mortal
+wait 5
+friend wear
+wait 20
+friend down
+look 0 40
+wait 30
+shot sf_down
+halcyon down
+view back
+look 0 30
+wait 40
+shot sf_own_down
+quit
