@@ -10,6 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Which lift a panel belongs to, and what its little window shows. */
 public class LiftPanelEntity extends BlockEntity {
+    /** In place of a number: the stop that is only there while somebody keeps it, see {@link Practice}. */
+    static final int CROSS = 1000;
     private int id = -1, depth, way; // way: -1 going down, 1 going up
     /** It came with a building that the world made, and its lift has yet to be put in. */
     private boolean site;
@@ -33,7 +35,7 @@ public class LiftPanelEntity extends BlockEntity {
     }
 
     public String text() {
-        return id < 0 || depth < 0 ? "" : (way < 0 ? "▼" : way > 0 ? "▲" : "") + depth;
+        return id < 0 || depth < 0 ? "" : (way < 0 ? "▼" : way > 0 ? "▲" : "") + (depth == CROSS ? "+" : depth);
     }
 
     void wire(int id) {

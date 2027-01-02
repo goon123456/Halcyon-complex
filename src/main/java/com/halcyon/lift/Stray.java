@@ -89,7 +89,7 @@ final class Stray {
     // ---- on the way
     /** Where a ride really ends: where it was sent, or here. */
     int turn(MinecraftServer server, int to, boolean anyone, boolean forced) {
-        if (!anyone || is(shaft.at) || shaft.melt.running() || shaft.purge.running()) return to;
+        if (!anyone || is(shaft.at) || to == Practice.STOP || shaft.at == Practice.STOP || shaft.melt.running() || shaft.purge.running()) return to;
         if (layout != shaft.epoch) {
             layout = shaft.epoch;
             used = 0;
@@ -116,7 +116,7 @@ final class Stray {
         return stop >= Lifts.DOWN ? stop - Lifts.DOWN : stop;
     }
 
-    private static Rotation turned(Direction facing) {
+    static Rotation turned(Direction facing) {
         return switch (facing) { case NORTH -> Rotation.CLOCKWISE_180; case WEST -> Rotation.CLOCKWISE_90; case EAST -> Rotation.COUNTERCLOCKWISE_90; default -> Rotation.NONE; };
     }
 

@@ -39,7 +39,8 @@ public final class AnnexGenerator extends FlatLevelSource {
     }
 
     @Nullable
-    private static Underground here(ChunkAccess chunk) {
+    private Underground here(ChunkAccess chunk) {
+        if (floor >= Underground.FLOORS) return null; // there are more of these worlds than floors, see lift/Practice
         int x = chunk.getPos().getMiddleBlockX(), z = chunk.getPos().getMiddleBlockZ(), id = Underground.id(x), epoch = Underground.epoch(z);
         if (id < 0 || epoch < 0 || Math.abs(x - Underground.middleX(id)) > 720 || Math.abs(z - Underground.middleZ(epoch)) > 720) return null;
         return Underground.of(ServerLifecycleHooks.getCurrentServer().getWorldData().worldGenOptions().seed(), id, epoch);
