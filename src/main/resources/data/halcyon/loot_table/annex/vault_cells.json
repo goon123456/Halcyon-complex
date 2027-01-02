@@ -399,6 +399,42 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
+          "chance": 0.18
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:painkillers",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:morphine",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "halcyon:drip_bag",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
           "chance": 0.05
         }
       ],

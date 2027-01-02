@@ -158,7 +158,7 @@ public final class SurgeryView {
             hauledYaw = f.getYRot();
         }
         hauled = f != null && f.dragged();
-        if (f == null || mc.isPaused()) return;
+        if (f == null || f.asleep() || mc.isPaused()) return;
         if (--beat > 0) return;
         float left = blood(mc.player);
         beat = 16 + (int) (18 * (1 - left));
@@ -308,12 +308,14 @@ public final class SurgeryView {
         if (hand != null && hand.alone) soft = 1.5f + 0.7f * Mth.sin(t * 0.045f) + 1.8f * low + 2 * hand.jolt;
         else if (s.cutOpen()) soft = 2.5f + 6 * low + 2.5f * Math.max(0, Mth.sin(t * 0.09f));
         if (hand != null && hand.alone && s.behind()) soft *= 0.55f; // enough to see what beats
+        float numb = com.halcyon.infection.Numb.of(Minecraft.getInstance().player);
+        soft *= 1 - 0.5f * numb;
         if (soft <= 0) return;
         float dt = Minecraft.getInstance().getTimer().getRealtimeDeltaTicks() / 20f;
         if (hand != null) {
             nap -= dt;
             if (nap < 0) { // they are not always there
-                nap = 5.5f + 4 * RandomSource.create().nextFloat();
+                nap = (5.5f + 4 * RandomSource.create().nextFloat()) * (1 + 2 * numb); // it is the pain that does it
                 napping = 1;
             }
         }
@@ -333,9 +335,13 @@ public final class SurgeryView {
     /** Whoever is down sees worse as it runs out of them, a little at every beat, and in the end only the middle. */
     private static void fading(GuiGraphics g, float partial) {
         LocalPlayer me = Minecraft.getInstance().player;
+        if (Fallen.asleep(me)) { // nothing at all, or everything
+            if (!fallen().strapped()) g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xF8000000);
+            return;
+        }
         float low = 1 - blood(me), t = me.tickCount + partial, pulse = 0.5f + 0.5f * Mth.sin(t * 0.09f);
         int w = g.guiWidth(), h = g.guiHeight();
-        blur(g, 1.2f + 5 * low * low + (1 + 2 * low) * pulse, partial);
+        blur(g, (1.2f + 5 * low * low + (1 + 2 * low) * pulse) * (1 - 0.35f * com.halcyon.infection.Numb.of(me)), partial);
         g.fill(0, 0, w, h, (int) (200 * low * low * (0.7f + 0.3f * pulse)) << 24 | 0x080000);
         int deep = (int) (h * (0.16f + 0.30f * low));
         for (int i = 0; i < 24; i++) { // from the edges

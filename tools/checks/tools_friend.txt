@@ -1,0 +1,178 @@
+# The mad surgeon's tools on somebody else, with the real button: a leg and an arm off, sewn on in each other's place, every syringe, the head trap, asleep, dragged to the table, strapped down, cut there.
+wait 60
+gamerule doMobSpawning false
+gamerule fallDamage false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule doImmediateRespawn false
+gamerule naturalRegeneration false
+weather clear
+time set 18000
+gamemode creative
+tp @s 8.5 202 9.5
+wait 60
+fill -12 199 -4 40 206 24 halcyon:annex_concrete hollow
+fill -12 199 -4 40 199 24 halcyon:annex_floor
+fill -11 200 -3 39 205 23 air
+fill 0 200 -3 0 205 23 halcyon:grimy_annex_tiles
+fill 0 200 7 0 202 9 air
+fill 17 200 -3 17 205 23 halcyon:grimy_annex_tiles
+fill 17 200 12 17 202 14 air
+fill 1 204 -3 16 204 23 halcyon:annex_ceiling
+setblock 8 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 13 203 3 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 25 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 32 204 13 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 200 8 halcyon:operating_table[facing=north,cell=0]
+setblock 8 200 9 halcyon:operating_table[facing=north,cell=1]
+setblock 6 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 10 203 8 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 5 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 11 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 203 14 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 4 203 10 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 12 203 12 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 5 203 17 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 202 8 light[level=15]
+setblock 6 202 11 light[level=15]
+setblock 10 202 11 light[level=15]
+setblock 10 202 6 light[level=15]
+setblock 7 202 14 light[level=15]
+setblock 6 200 5 halcyon:iv_stand[facing=north,cell=0]
+setblock 6 201 5 halcyon:iv_stand[facing=north,cell=1]
+setblock 11 200 6 halcyon:steel_table[facing=west]
+setblock 11 201 6 halcyon:surgical_tray[facing=west]
+setblock 11 200 7 halcyon:steel_table[facing=west]
+setblock 11 201 7 halcyon:lab_glassware[facing=west]
+clear @s
+halcyon tools
+friend 0 -2.2
+wait 30
+surgeon log
+shot tf_bag
+slot 0
+tp @s 8.5 200 15.2 180 0
+wait 10
+friend 0 -2
+wait 5
+surgeon face 0
+wait 10
+tp @s 8.5 200 15.2 169 14
+wait 10
+shot tf_before
+key use on
+wait 30
+shot tf_sawing
+wait 50
+key use off
+wait 5
+surgeon log
+shot tf_arm_off
+look 176 40
+wait 5
+key use on
+wait 100
+key use off
+wait 5
+surgeon log
+shot tf_leg_off
+slot 8
+look 169 14
+wait 5
+shot tf_holds
+# the arm where the leg was, and the leg where the arm was
+look 176 40
+wait 3
+surgeon aim
+key use on
+wait 110
+key use off
+wait 5
+item replace entity @s hotbar.8 from entity @s container.9
+item replace entity @s container.9 with air
+look 169 14
+wait 5
+surgeon aim
+key use on
+wait 110
+key use off
+wait 5
+surgeon log
+shot tf_swapped
+item replace entity @s hotbar.8 with air
+# every syringe but the one that makes them sleep, and the head trap
+look 180 8
+slot 1
+key use on
+wait 9
+shot tf_syringe
+wait 12
+key use off
+slot 2
+key use on
+wait 21
+key use off
+slot 3
+key use on
+wait 21
+key use off
+slot 5
+key use on
+wait 21
+key use off
+slot 7
+wait 3
+key use on
+wait 28
+key use off
+wait 5
+surgeon log
+shot tf_trap
+surgeon stranger
+wait 5
+halcyon mend Marlow
+wait 5
+surgeon log
+# asleep by the table, taken hold of, strapped to it
+tp @s 8.5 200 13 180 8
+wait 5
+friend 0 -1.8
+surgeon face 0
+wait 10
+slot 4
+key use on
+wait 21
+key use off
+wait 20
+surgeon log
+look 180 35
+wait 5
+shot tf_asleep
+slot 8
+wait 3
+touch
+wait 10
+shot tf_drag
+surgeon log
+look 180 12
+wait 8
+touch
+wait 15
+surgeon log
+shot tf_strapped
+tp @s 10.4 200 9 98 23
+wait 10
+surgeon aim
+shot tf_strapped_side
+slot 0
+key use on
+wait 100
+key use off
+wait 5
+surgeon log
+shot tf_strapped_cut
+halcyon mend Marlow
+wait 10
+surgeon log
+quit

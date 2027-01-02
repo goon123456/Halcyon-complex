@@ -44,5 +44,9 @@ public final class ModComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> NOTE = COMPONENTS.registerComponentType("note",
             b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** On an injector of morphine that is going into somebody else. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> INTO_OTHER = COMPONENTS.registerComponentType("into_other",
+            b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
     private ModComponents() {}
 }

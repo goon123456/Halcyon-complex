@@ -41,6 +41,9 @@ public final class ModAttachments {
     /** Whether the Surgeon has their other arm. Everyone near is told. Saved with the player, and not kept when they die. See limb/Arms.java. */
     public static final Supplier<AttachmentType<Boolean>> ARM_LOST = ATTACHMENTS.register("arm_lost",
             () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).sync(net.minecraft.network.codec.ByteBufCodecs.BOOL).build());
+    /** Which arms and legs somebody has, and whose they are. Everyone near is told. Not kept when they die. See limb/Body.java. */
+    public static final Supplier<AttachmentType<com.halcyon.limb.Body>> BODY = ATTACHMENTS.register("body",
+            () -> AttachmentType.builder(() -> com.halcyon.limb.Body.WHOLE).serialize(com.halcyon.limb.Body.CODEC).sync(com.halcyon.limb.Body.STREAM).build());
     /** What the Quartermaster owes somebody for scrap. Their own, and dying does not lose it. */
     public static final Supplier<AttachmentType<Integer>> POINTS = ATTACHMENTS.register("points",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).copyOnDeath().build());
@@ -62,6 +65,10 @@ public final class ModAttachments {
     /** Ticks until what is locked round somebody's head springs open. 0 for nobody, and under 0 when it has. Everyone near is told. See facility/Trials.java. */
     public static final Supplier<AttachmentType<Integer>> JAW_TRAP = ATTACHMENTS.register("jaw_trap",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+
+    /** The lower block of the stand whose needle is in somebody's arm. Everyone near is told. See infection/Drip.java. */
+    public static final Supplier<AttachmentType<Long>> DRIP = ATTACHMENTS.register("drip",
+            () -> AttachmentType.builder(() -> com.halcyon.infection.Drip.NONE).sync(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
 
     private ModAttachments() {}
 }

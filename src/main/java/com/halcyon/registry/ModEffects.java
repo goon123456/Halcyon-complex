@@ -14,5 +14,7 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, Venom> VENOM = EFFECTS.register("venom", Venom::new);
     public static final DeferredHolder<MobEffect, Scent> SCENT = EFFECTS.register("scent", Scent::new);
 
+    public static final DeferredHolder<MobEffect, com.halcyon.infection.Numb> NUMB = EFFECTS.register("numb", com.halcyon.infection.Numb::new);
+
     private ModEffects() {}
 }

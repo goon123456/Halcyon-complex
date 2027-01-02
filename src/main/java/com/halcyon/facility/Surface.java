@@ -775,6 +775,9 @@ public final class Surface {
         }
     }
 
+    /** The generator house with all that is in it, its roof and its walls. */
+    static boolean generators(int x, int y, int z) { return x >= 4 && x <= 20 && y >= -1 && y <= 9 && z >= 49 && z <= 63; }
+
     private static boolean generatorHouse(int x, int z) { return x < 22 && z >= 48 && z <= 64; }
 
     static Plan furnish(RandomSource r) {
@@ -874,6 +877,7 @@ public final class Surface {
         if (site == null) return 0;
         if (name.equals("chase")) return Chase.start(player, site);
         if (name.equals("hold")) return Hold.start(player, site);
+        if (name.equals("tamper")) return Tamper.start(player, site);
         Plan plan = site.plan();
         int[] room = PLACES.get(name.replace('_', ' '));
         BlockPos to = room != null ? new BlockPos(room[0], room[1], room[2]) : name.equals("console") ? new BlockPos(17, 0, 51) : name.equals("panel") ? new BlockPos(MID + 3, 1, LIFT.getZ() - 4) : name.equals("find") && which < plan.finds.size() ? plan.finds.get(which).at() : null;

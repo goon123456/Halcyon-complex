@@ -120,7 +120,7 @@ public final class SurfaceStructure extends Structure {
 
     /** All of it, painted chunk by chunk. */
     public static final class Piece extends StructurePiece {
-        private final BlockPos corner;
+        final BlockPos corner;
 
         Piece(BlockPos corner) {
             super(PIECE.get(), 0, new BoundingBox(corner.getX(), corner.getY(), corner.getZ(), corner.getX() + Surface.W - 1, corner.getY() + Surface.H, corner.getZ() + Surface.D - 1));

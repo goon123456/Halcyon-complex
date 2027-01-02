@@ -7,6 +7,7 @@ import com.halcyon.graft.Grafts;
 import com.halcyon.hunt.Clutch;
 import com.halcyon.hunt.Down;
 import com.halcyon.hunt.Prompts;
+import com.halcyon.infection.Numb;
 import com.halcyon.network.GorePayload;
 import com.halcyon.network.SurgeryPayload;
 import com.halcyon.registry.ModAttachments;
@@ -65,6 +66,8 @@ public class Surgery extends Bound {
     /** Ticks from full to empty, and what one slip costs: by a friend, and by themselves. */
     private static final int LASTS = 1500, LASTS_ALONE = 1360;
     private static final float SLIP = 0.11f, SLIP_ALONE = 0.15f;
+    /** How much less a slip costs somebody who feels nothing, because they lie still. */
+    private static final float STILL = 0.4f;
     /** Nobody is quicker than this. */
     private static final int CUT_TICKS = 30, EGG_TICKS = 8, STAPLE_TICKS = 4;
     private static final double REACH = 4.5;
@@ -156,7 +159,7 @@ public class Surgery extends Bound {
         double top = Math.max(0.3, state.getShape(level, event.getPos()).max(Direction.Axis.Y));
         Vec3 middle = Vec3.atBottomCenterOf(at).add(-0.5 * head.getStepX(), top, -0.5 * head.getStepZ());
         Surgery there = level.getEntitiesOfClass(Surgery.class, new net.minecraft.world.phys.AABB(middle, middle).inflate(0.8), s -> s.occupant() != null).stream().findFirst().orElse(null);
-        if (there != null && there.wound() && !player.isShiftKeyDown() && com.halcyon.infection.AdrenalineItem.ready(player.getMainHandItem())) return; // the hand does it
+        if (there != null && injects(there, player)) return; // the hand does it
         if (player.isShiftKeyDown() && (there == null || !there.wound())) return;
         Fallen held = Down.held(player);
         Graft part = there != null || held != null || Clutch.has(player) ? Graft.NONE : Graft.of(player.getMainHandItem());
@@ -169,6 +172,9 @@ public class Surgery extends Bound {
         if (event.getHand() != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer who)) return;
         if (there != null && who.isShiftKeyDown()) there.lift(who);
         else if (there != null) there.takeUp(who);
+        else if (held != null && held.asleep()) {
+            if (com.halcyon.surgeon.Tools.may(who)) held.strap(middle, head.getOpposite().toYRot());
+        }
         else if (held != null) {
             if (tray(level, at)) held.operate(middle, head.getOpposite().toYRot(), Kind.TABLE, null);
             else level.playSound(null, at, ModSounds.GORE_DROP.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1); // nothing here to do it with
@@ -181,6 +187,29 @@ public class Surgery extends Bound {
             s.entityData.set(PART, in ? part.ordinal() : -part.ordinal());
             if (in) who.getMainHandItem().shrink(1); // it lies in the dish
         }
+    }
+
+    /** Somebody is in the way of a table that is looked at. True if it was used all the same. */
+    public static boolean past(PlayerInteractEvent.EntityInteract event) {
+        Player player = event.getEntity();
+        if (!(player.pick(player.blockInteractionRange(), 1, false) instanceof net.minecraft.world.phys.BlockHitResult hit) || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return false;
+        var use = new PlayerInteractEvent.RightClickBlock(player, event.getHand(), hit.getBlockPos(), hit);
+        onUse(use);
+        if (!use.isCanceled()) return false;
+        event.setCanceled(true);
+        event.setCancellationResult(use.getCancellationResult());
+        return true;
+    }
+
+    /** They have an injector in their hand that is for whoever lies there. */
+    private static boolean injects(Surgery on, Player who) {
+        ItemStack with = who.getMainHandItem();
+        return !who.isShiftKeyDown() && com.halcyon.infection.AdrenalineItem.ready(with) && (on.wound() || with.getItem() instanceof com.halcyon.infection.MorphineItem);
+    }
+
+    /** What is done to them hurts, if they feel it. */
+    private static void hurts(ServerPlayer on, boolean scream, float volume, float pitch) {
+        Numb.cry(on, scream ? ModSounds.ENDING_SCREAM.get() : ModSounds.ENDING_SQUEEZED.get(), ModSounds.ENDING_BREATH.get(), volume, pitch);
     }
 
     /** A chestplate, or anything else worn there. */
@@ -213,7 +242,7 @@ public class Surgery extends Bound {
         s.entityData.set(VITALS, Mth.clamp(who.getData(ModAttachments.BLEEDING) / (float) Down.full(), first ? CHANCE : 0.02f, 1));
         who.serverLevel().addFreshEntity(s);
         who.startRiding(s, true);
-        Ending.voice(who, ModSounds.ENDING_SQUEEZED.get(), 1.8f, 1);
+        hurts(who, false, 1.8f, 1);
         if (hands != null) s.takeUp(hands);
     }
 
@@ -244,7 +273,7 @@ public class Surgery extends Bound {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (player == occupant() || wound() && !player.isShiftKeyDown() && com.halcyon.infection.AdrenalineItem.ready(player.getMainHandItem())) return InteractionResult.PASS;
+        if (player == occupant() || injects(this, player)) return InteractionResult.PASS;
         if (player instanceof ServerPlayer who && hand == InteractionHand.MAIN_HAND) {
             if (wound() && who.isShiftKeyDown()) lift(who);
             else takeUp(who);
@@ -315,7 +344,7 @@ public class Surgery extends Bound {
             case CUT -> {
                 if (cut() >= 1 || value <= cut() || value > (tickCount - begun + 6) / (float) CUT_TICKS + 0.05f) return;
                 if (!cutOpen()) {
-                    Ending.voice(on, ModSounds.ENDING_SCREAM.get(), 1.9f, 1.05f);
+                    hurts(on, true, 1.9f, 1.05f);
                     Prompts.cancel(this);
                 }
                 entityData.set(CUT, Math.min(1, value));
@@ -325,7 +354,7 @@ public class Surgery extends Bound {
                 bleed(on, 5);
                 if (cut() >= 1) {
                     playSound(ModSounds.GORE_STRETCH.get(), 1.2f, 1.1f);
-                    Ending.voice(on, ModSounds.ENDING_SQUEEZED.get(), 1.8f, 1);
+                    hurts(on, false, 1.8f, 1);
                 }
             }
             case NICK -> {
@@ -337,7 +366,7 @@ public class Surgery extends Bound {
                 entityData.set(OUT, entityData.get(OUT) | 1 << i);
                 playSound(ModSounds.SURGERY_PULL.get(), 1.3f, 0.95f + random.nextFloat() * 0.1f);
                 bleed(on, 6);
-                if (i % 2 == 0) Ending.voice(on, ModSounds.ENDING_SQUEEZED.get(), 1.7f, 1.05f);
+                if (i % 2 == 0) hurts(on, false, 1.7f, 1.05f);
             }
             case STAPLE -> {
                 if (!ready() || i < 0 || i >= STAPLES || closed(i) || since < STAPLE_TICKS) return;
@@ -352,15 +381,15 @@ public class Surgery extends Bound {
                 entityData.set(CLAMPED, entityData.get(CLAMPED) | 1 << i);
                 playSound(ModSounds.SURGERY_STAPLE.get(), 1.1f, 0.72f + random.nextFloat() * 0.06f);
                 bleed(on, 4);
-                Ending.voice(on, ModSounds.ENDING_SQUEEZED.get(), 1.7f, 1.05f);
+                hurts(on, false, 1.7f, 1.05f);
             }
             case SLIP -> {
                 if (!cutOpen() || tickCount - slipped < 8) return;
                 slipped = tickCount;
                 playSound(ModSounds.SURGERY_SLIP.get(), 1.4f, 0.95f + random.nextFloat() * 0.1f);
-                Ending.voice(on, ModSounds.ENDING_SCREAM.get(), 1.8f, 1.12f);
+                hurts(on, true, 1.8f, 1.12f);
                 bleed(on, 14);
-                lose(on, who == on ? SLIP_ALONE : kind() == Kind.FLOOR ? SLIP_FLOOR : SLIP);
+                lose(on, (who == on ? SLIP_ALONE : kind() == Kind.FLOOR ? SLIP_FLOOR : SLIP) * (1 - STILL * Numb.of(on)));
             }
             case PUT_DOWN -> entityData.set(HANDS, 0);
             default -> {}
