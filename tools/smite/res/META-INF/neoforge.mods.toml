@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All rights reserved"
+[[mods]]
+modId="halcyonsmite"
+version="1.0.0"
+displayName="Halcyon site remover (temporary, server only)"
+description="Finds the above ground facilities of Halcyon in a world and takes the surplus away. Take it out again when done."
+[[dependencies.halcyonsmite]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="SERVER"
+[[dependencies.halcyonsmite]]
+modId="halcyon"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="SERVER"
