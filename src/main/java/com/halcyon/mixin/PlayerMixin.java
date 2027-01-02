@@ -1,6 +1,7 @@
 package com.halcyon.mixin;
 
 import com.halcyon.deco.Crawl;
+import com.halcyon.lift.Seat;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,5 +25,13 @@ public class PlayerMixin {
     @Inject(method = "isStayingOnGroundSurface", at = @At("HEAD"), cancellable = true)
     private void halcyon$noEdge(CallbackInfoReturnable<Boolean> cir) {
         if (Crawl.flat((Player) (Object) this)) cir.setReturnValue(false);
+    }
+
+    /** On a bench it is the bench that says whether and how they get up. */
+    @Inject(method = "wantsToStopRiding", at = @At("RETURN"), cancellable = true)
+    private void halcyon$getUp(CallbackInfoReturnable<Boolean> cir) {
+        if (!cir.getReturnValueZ() || !(((Player) (Object) this).getVehicle() instanceof Seat seat)) return;
+        seat.asked();
+        cir.setReturnValue(false);
     }
 }
