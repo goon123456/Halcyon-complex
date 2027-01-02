@@ -27,6 +27,9 @@ final class Operating {
     static final float[][] LOOSE = {{-0.20f, 0.25f}, {-0.13f, 0.10f}, {-0.13f, -0.09f}, {-0.20f, -0.23f}}, NERVES = {{0.12f, 0.21f}, {0.19f, -0.19f}, {0.42f, 0.17f}, {0.49f, -0.15f}};
     static final float TIED = 0.095f;
 
+    /** How long what is held may drag along something live, and how far into it, before it goes wrong. */
+    private float rubbed;
+
     /** For checks: "right" plays it well, "wrong" does not, and "off" leaves it to whoever plays. */
     static String auto = "off";
 
@@ -92,6 +95,9 @@ final class Operating {
         return x > 0.55f ? Math.max(w, 0.135f) : w;
     }
 
+    /** What the hand has to go through with something in the tweezers. Beside the way to the dish is only skin. */
+    private float room(float x) { return x > 0.55f ? Math.max(wide(x), alone ? 0.20f : 0.27f) : wide(x); }
+
     static float middle(float x) {
         float k = Mth.clamp((x - 0.6f) / 0.3f, 0, 1);
         return Mth.lerp(k, path(x), 0.04f * Mth.sin(3 * x));
@@ -144,13 +150,17 @@ final class Operating {
         down = now;
         if (!now) {
             must = biting = false;
-            if (holding > 0 && on.behind()) for (int i = 0; i < NERVES.length; i++) if (near(x, y, NERVES[i], TIED)) {
+            if (holding > 0 && on.behind()) for (int i = 0; i < NERVES.length; i++) if (near(x, y, NERVES[i], alone ? TIED : TIED * 1.3f)) {
                 if (i == match(on)[holding - 1]) {
                     tell(Act.EGG, gone = holding);
                     told = clock;
                     jolt = 0.3f;
                 } else slip();
                 break;
+            }
+            if (holding == 0 && one() && (on.putsIn() ? x < 0.55f && room(x) > Math.abs(y - middle(x)) : x > DISH - 0.2f)) { // let go of in there, it finds its place
+                tell(Act.EGG, gone = holding);
+                jolt = 0.3f;
             }
             holding = -1; // back in
             pinching = -1;
@@ -181,6 +191,7 @@ final class Operating {
                 if (on.out(i) || i == gone || d > best) continue;
                 best = d;
                 holding = i;
+                rubbed = 0;
             }
             if (holding < 0 && !on.behind()) for (float[] v : VESSELS) if (Mth.square(x - v[0]) + Mth.square(y - v[1]) < VESSEL * VESSEL) slip();
             return;
@@ -261,10 +272,25 @@ final class Operating {
                 must = true;
                 return;
             }
-            boolean hit = x < DISH - 0.1f && wide(x) - Math.abs(y - middle(x)) < (alone ? 0.075f : 0.06f);
-            if (!on.behind()) for (float[] v : VESSELS) hit |= Mth.square(x - v[0]) + Mth.square(y - v[1]) < Mth.square(VESSEL + EGG * 0.56f);
-            if (hit) slip();
+            float into = x < DISH - 0.1f ? (alone ? 0.075f : 0.06f) - room(x) + Math.abs(y - middle(x)) : 0;
+            if (!on.behind()) for (float[] v : VESSELS) into = Math.max(into, VESSEL + EGG * 0.56f - Mth.sqrt(Mth.square(x - v[0]) + Mth.square(y - v[1])));
+            rub(into, dt);
         }
+    }
+
+    /** The first touch makes them twitch. Whoever stays on it, or goes on into it, tears something. */
+    private void rub(float into, float dt) {
+        if (into <= 0) {
+            rubbed = Math.max(0, rubbed - dt);
+            return;
+        }
+        if (rubbed <= 0) {
+            jolt = Math.max(jolt, 0.5f);
+            net.minecraft.world.phys.Vec3 at = on.belly();
+            on.level().playLocalSound(at.x, at.y, at.z, com.halcyon.registry.ModSounds.SURGERY_PULL.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.5f, false);
+        }
+        rubbed += dt;
+        if (rubbed > (alone ? 0.2f : 0.4f) || into > (alone ? 0.07f : 0.12f)) slip();
     }
 
     /** It opens from wherever the blade goes in, both ways, as fast as skin lets it. Beside the line it only scratches, until they are open: then it tears. */
