@@ -24,7 +24,9 @@ public record SurgeryPayload(int table, Act act, float value) implements CustomP
         /** value: which artery does not run any more. Only for somebody who is down. */
         CLAMP,
         /** value: where along the line the open part of it begins. They start wherever they like. */
-        NICK
+        NICK,
+        /** From an operator on the floor that is their own, whoever has the scalpel. value: what becomes of it, 0 whatever the hands make of it, 1 it works, 2 it does not. */
+        RULE
     }
 
     public static final Type<SurgeryPayload> TYPE = new Type<>(Halcyon.id("surgery"));

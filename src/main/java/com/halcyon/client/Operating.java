@@ -77,6 +77,11 @@ final class Operating {
     }
 
     void tick() {
+        if (on.ruled() != Surgery.FREE && on.cut() > cut) { // it opens without them
+            cut = on.cut();
+            lo = Mth.lerp(on.from(), A0, A1);
+            hi = lo + cut * (A1 - A0);
+        }
         if (Minecraft.getInstance().player.tickCount % 3 != 0 || cut <= on.cut() + 0.001f) return;
         if (cut < 1 && (on.cut() <= 0 || from() < on.from() - 0.001f)) tell(Act.NICK, from());
         tell(Act.CUT, cut);

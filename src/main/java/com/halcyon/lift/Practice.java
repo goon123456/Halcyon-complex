@@ -53,7 +53,7 @@ public final class Practice {
     /** There are more worlds for floors than there are floors: this is the last of them. */
     static final int FLOOR = 31;
     /** Goes up if the rooms are drawn in another way and have to be built again. What is in the boxes is lost with that. */
-    private static final int DRAWN = 1;
+    private static final int DRAWN = 2;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("halcyon_practice", Comparator.comparingLong(ChunkPos::toLong));
     private static final int NEAR = 5;
     /** As it ends: how long the lamps take, how long a surgery or a ride may hold it up at most, when everybody is out, and when it is gone. */
@@ -72,6 +72,8 @@ public final class Practice {
     private int time, held;
     @Nullable private UUID host;
     private String name = "";
+    /** The gate has been opened by whoever may, and stays open: until then nobody else leaves. */
+    private boolean out;
     /** The next ride with somebody in it ends here, wherever it was sent. */
     private boolean admits;
     /** That is what the ride under way does, and where it was sent. */
@@ -111,6 +113,94 @@ public final class Practice {
         return level == null ? List.of() : level.getPlayers(p -> p.isAlive() && !p.isSpectator() && Underground.id(p.getX()) == shaft.id);
     }
 
+    public static boolean on(Level level) { return Lift.index(level) == FLOOR; }
+
+    @Nullable
+    private static Practice here(ServerPlayer who) { return on(who.level()) ? under(who) : null; }
+
+    /** Whether they are what is to be killed there: they keep the floor, are on it, and can be hurt. */
+    public static boolean mob(ServerPlayer who) {
+        Practice it = here(who);
+        return it != null && who.getUUID().equals(it.host) && (it.state == State.OPEN || it.state == State.CLOSING) && !who.isCreative() && !who.isSpectator();
+    }
+
+    // ---- the gate
+    /** Nobody rides away from there before the gate has been opened, except operators. */
+    boolean leaves(@Nullable net.minecraft.world.entity.player.Player who) { return out || who != null && who.hasPermissions(2); }
+
+    public static boolean passes(net.minecraft.world.entity.player.Player who) {
+        return who.hasPermissions(2) || who.getInventory().hasAnyMatching(s -> s.is(ModItems.EXIT_KEYCARD));
+    }
+
+    /** Its terminal has been used by somebody who may. A keycard stays in it. */
+    public static void gate(net.minecraft.world.entity.player.Player by, com.halcyon.deco.SlidingDoorEntity gate) {
+        if (!(by instanceof ServerPlayer who) || !(here(who) instanceof Practice it) || it.state != State.OPEN) return;
+        boolean keeps = who.hasPermissions(2);
+        if (it.out && !keeps) return;
+        it.out = !it.out;
+        if (!keeps) {
+            take(who, 1);
+            if (who.server.getPlayerList().getPlayer(it.host) instanceof ServerPlayer host) host.displayClientMessage(say("out", who.getScoreboardName()), true);
+        }
+        gate.set(it.out);
+        Halcyon.LOGGER.info("PRACTICE the gate of lift {} is {} by {}", it.shaft.id, it.out ? "opened" : "shut", who.getScoreboardName());
+    }
+
+    /** Takes keycards off them. */
+    private static int take(ServerPlayer who, int most) {
+        return who.getInventory().clearOrCountMatchingItems(s -> s.is(ModItems.EXIT_KEYCARD), most, who.inventoryMenu.getCraftSlots());
+    }
+
+    /** It lets in whoever comes from the lift, and nobody back out. */
+    private void watch(Lift car) {
+        com.halcyon.deco.SlidingDoorEntity gate = gateOf(car);
+        if (gate == null) return;
+        net.minecraft.world.phys.AABB before = net.minecraft.world.phys.AABB.encapsulatingFullBlocks(real(car, new BlockPos(14, 0, 0)), real(car, new BlockPos(30, 3, PracticeRooms.GATE - 1)));
+        boolean comes = !car.level().getEntitiesOfClass(ServerPlayer.class, before, p -> p.isAlive() && !p.isSpectator()).isEmpty();
+        gate.set(out || comes);
+    }
+
+    @Nullable
+    private static com.halcyon.deco.SlidingDoorEntity gateOf(Lift car) {
+        for (int i = -1; i <= 1; i++) if (car.level().getBlockEntity(real(car, new BlockPos(PracticeRooms.MIDDLE + i, 0, PracticeRooms.GATE))) instanceof com.halcyon.deco.SlidingDoorEntity d) return d;
+        return null;
+    }
+
+    /** The one who keeps it has been killed: what is left is the keycard. They are out of there, and can come back in. */
+    void killed(ServerPlayer who) {
+        ServerLevel level = who.serverLevel();
+        card(level, who.position().add(0, 0.5, 0));
+        com.halcyon.blood.Blood.burst(level, who.position().add(0, 1, 0), new Vec3(0, 0.4, 0), 40, com.halcyon.blood.Blood.Kind.RED);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, who.getX(), who.getY() + 1, who.getZ(), 24, 0.3, 0.6, 0.3, 0.02);
+        level.playSound(null, who.blockPosition(), ModSounds.ENDING_SCREAM.get(), SoundSource.PLAYERS, 2.4f, 0.7f);
+        who.removeAllEffects();
+        who.clearFire();
+        com.halcyon.infection.Infection.set(who, 0);
+        tell(who, LiftPayload.Step.DARK);
+        back(who.server, who);
+        Passage way = new Passage(false);
+        way.time = MOVED;
+        passages.put(who.getUUID(), way);
+        who.sendSystemMessage(say("killed"));
+        Halcyon.LOGGER.info("PRACTICE {} has been killed on the floor of lift {}", who.getScoreboardName(), shaft.id);
+    }
+
+    private static void card(ServerLevel level, Vec3 at) {
+        ItemEntity card = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(ModItems.EXIT_KEYCARD.get()));
+        card.setDefaultPickUpDelay();
+        card.setUnlimitedLifetime();
+        card.setInvulnerable(true);
+        level.addFreshEntity(card);
+    }
+
+    /** Whoever logs off there leaves the keycard to the others. */
+    static void left(ServerPlayer who) {
+        Practice it = here(who);
+        if (it == null) return;
+        int had = take(who, -1);
+        if (had > 0 && it.state == State.OPEN) card(who.serverLevel(), who.position().add(0, 0.5, 0));
+    }
+
     private Canvas canvas() {
         if (canvas == null) canvas = PracticeRooms.draw();
         return canvas;
@@ -124,7 +214,7 @@ public final class Practice {
     // ---- what its keeper says
     /** The one of the lift whose Annex somebody is in, or null above ground. */
     @Nullable
-    private static Practice under(ServerPlayer player) {
+    static Practice under(ServerPlayer player) {
         if (!Lift.below(player.level())) return null;
         Lifts all = Lifts.get(player.server);
         int id = Underground.id(player.getX());
@@ -150,7 +240,7 @@ public final class Practice {
         it.time = 0;
         it.host = by.getUUID();
         it.name = by.getScoreboardName();
-        it.admits = it.lured = false;
+        it.admits = it.lured = it.out = false;
         it.next = Lifts.NONE;
         it.ticket(car, true);
         Halcyon.LOGGER.info("PRACTICE of lift {} is opened by {}", it.shaft.id, it.name);
@@ -235,6 +325,7 @@ public final class Practice {
     private void back(MinecraftServer server, ServerPlayer who) {
         CompoundTag t = who.getPersistentData().getCompound(FROM);
         who.getPersistentData().remove(FROM);
+        take(who, -1);
         ResourceLocation world = ResourceLocation.tryParse(t.getString("World"));
         ServerLevel level = world == null || t.isEmpty() ? null : server.getLevel(ResourceKey.create(Registries.DIMENSION, world));
         Vec3 at = new Vec3(t.getDouble("X"), t.getDouble("Y"), t.getDouble("Z"));
@@ -268,6 +359,7 @@ public final class Practice {
 
     // ---- as time goes by
     void tick(MinecraftServer server, Lifts lifts) {
+        if (host != null && server.getPlayerList().getPlayer(host) instanceof ServerPlayer p && Keeper.dead(p) && on(p.level())) killed(p);
         passages.entrySet().removeIf(e -> !pass(server, e.getKey(), e.getValue()));
         switch (state) {
             case SHUT -> { // whoever left the game in here, or got here in some other way
@@ -290,6 +382,7 @@ public final class Practice {
             case OPEN -> {
                 String why = why(server);
                 if (why != null) end(why);
+                else if (server.getTickCount() % 5 == 0 && car(server) instanceof Lift car && !car.level().players().isEmpty()) watch(car);
             }
             case CLOSING -> closing(server, lifts);
         }
@@ -403,7 +496,10 @@ public final class Practice {
         Lift top = shaft.end(server, Lifts.TOP);
         if (top == null) return;
         List<Entity> all = new ArrayList<>();
-        for (Entity e : level.getAllEntities()) if (Underground.id(e.getX()) == shaft.id && (e instanceof ItemEntity || EntityType.getKey(e.getType()).getNamespace().equals("corpse"))) all.add(e);
+        for (Entity e : level.getAllEntities()) if (Underground.id(e.getX()) == shaft.id && e instanceof ItemEntity i && i.getItem().is(ModItems.EXIT_KEYCARD)) all.add(e);
+        all.forEach(Entity::discard);
+        all.clear();
+        for (Entity e : level.getAllEntities()) if (Underground.id(e.getX()) == shaft.id && !e.isRemoved() && (e instanceof ItemEntity || EntityType.getKey(e.getType()).getNamespace().equals("corpse"))) all.add(e);
         for (Entity e : all) {
             Vec3 to = Vec3.atBottomCenterOf(top.at(level.random.nextInt(3) - 1, 0, 6 + level.random.nextInt(3)));
             e.changeDimension(new DimensionTransition(top.level(), to, Vec3.ZERO, e.getYRot(), e.getXRot(), DimensionTransition.DO_NOTHING));

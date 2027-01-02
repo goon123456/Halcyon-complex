@@ -1,0 +1,78 @@
+# The operator on their own floor, in survival: 5000 health, a surgery that works or fails as they say, and nothing but a keycard when they are killed.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+time set 13000
+gamemode creative @s
+fill -8 199 -6 8 199 24 halcyon:annex_concrete
+tp @s 0.5 200 0.5 0 0
+wait 20
+halcyon lift
+wait 40
+tp @s 0.5 200 17.5 -140 2
+wait 40
+click
+wait 520
+where floor1
+surgery open
+wait 60
+surgery go
+wait 100
+gamemode survival @s
+wait 5
+give @s minecraft:diamond 3
+damage @s 1000 minecraft:generic
+wait 15
+where took_1000
+tp @s 5.5 100 -1.5 0 5
+wait 20
+shot pk_gate
+tp @s 8.5 100 -3.5 0 0
+wait 10
+shot pk_gate_shut
+tp @s 8.5 100 2.5 180 0
+wait 50
+shot pk_gate_lets_in
+item replace entity @s weapon.mainhand with halcyon:bile_sac
+tp @s 9.6 100 -23.1 90 40
+wait 20
+click
+until HELD 40
+friend 1.6 0.6
+wait 10
+friend operate right
+wait 40
+friend operate off
+shot pk_card
+control work
+wait 15
+shot pk_works
+until FREE 400
+log
+where worked
+friend 30 0
+tp @s 9.6 100 -23.1 90 40
+wait 20
+slot 5
+click
+until HELD 40
+control fail
+wait 30
+shot pk_fails
+wait 200
+where killed
+bag
+execute in halcyon:annex_31 if entity @e[type=item,distance=0..,nbt={Item:{id:"halcyon:exit_keycard"}}] run say KEYCARD LIES THERE
+execute in halcyon:annex_31 if entity @e[type=item,distance=0..,nbt={Item:{id:"minecraft:diamond"}}] run say DIAMONDS LIE THERE
+surgery go
+wait 100
+damage @s 4900 minecraft:generic
+wait 15
+where took_4900
+damage @s 200 minecraft:generic
+wait 120
+where killed_again
+friend off
+wait 20
+quit

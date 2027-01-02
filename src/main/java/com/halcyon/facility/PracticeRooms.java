@@ -47,6 +47,9 @@ public final class PracticeRooms {
     /** In the study: the crate with what the surgeon needs, and where they stand when they come by themselves. */
     public static final BlockPos CRATE = new BlockPos(25, 0, 49), OWN = new BlockPos(30, 0, 48);
 
+    /** The gate between the lift and everything else, as the first block of the middle of it, and how far the small room before the lift goes. */
+    public static final int GATE = 3;
+
     private PracticeRooms() {}
 
     public static Canvas draw() {
@@ -82,8 +85,16 @@ public final class PracticeRooms {
 
     /** They were told to take a seat. */
     private static void admissions(Canvas c) {
-        for (int x : new int[] {15, 16, 17}) for (int z : new int[] {3, 7}) c.prop(ModBlocks.LIFT_SEAT, x, 0, z, z == 3 ? SOUTH : NORTH);
-        for (int z = 3; z <= 7; z++) c.prop(ModBlocks.LIFT_SEAT, 30, 0, z, WEST);
+        // the way out is shut behind whoever comes in, see lift/Practice
+        for (int x = 14; x <= 30; x++) {
+            boolean bars = x >= 15 && x <= 18 || x >= 26 && x <= 29;
+            for (int y = 0; y < 4; y++) c.put(x, y, GATE, bars && y < 3 ? ModBlocks.CELL_BARS : ModBlocks.PLATING);
+            c.put(x, -1, GATE, ModBlocks.PLATING);
+        }
+        TrialRooms.door(c, MIDDLE, GATE, NORTH, "exit");
+        c.on(ModBlocks.DOOR_TERMINAL, 25, 1, GATE + 1, AttachFace.WALL, SOUTH);
+        for (int x : new int[] {15, 16, 17}) for (int z : new int[] {5, 8}) c.prop(ModBlocks.LIFT_SEAT, x, 0, z, z == 5 ? SOUTH : NORTH);
+        for (int z = 4; z <= 7; z++) c.prop(ModBlocks.LIFT_SEAT, 30, 0, z, WEST);
         for (int x = 25; x <= 28; x++) c.prop(ModBlocks.STEEL_TABLE, x, 0, 8, NORTH); // the desk, and nobody at it
         c.prop(ModBlocks.LAB_MONITOR, 26, 1, 8, SOUTH);
         c.prop(ModBlocks.SURGICAL_TRAY, 28, 1, 8, NORTH);
@@ -93,12 +104,12 @@ public final class PracticeRooms {
         c.tall(ModBlocks.IV_STAND, 18, 0, 9, NORTH);
         c.sign(2, 20, 2, 9, NORTH);
         c.sign(2, 24, 2, 9, NORTH);
-        light(c, 22, 3, 2, EAST);
-        light(c, 17, 3, 5, EAST);
-        dying(c, 27, 3, 5, EAST);
+        light(c, 22, 3, 1, EAST);
+        light(c, 19, 3, 6, EAST);
+        dying(c, 27, 3, 6, EAST);
         c.grow(ModBlocks.BLOOD_SPLATTER, 24, 20, 8, 1.6);
         c.grow(ModBlocks.BLOOD_SPLATTER, 26, 22, 8, 1.2);
-        c.growIn(ModBlocks.BLOODY_HANDPRINTS, 26, 19, 0, 0, 25, 2, 1); // all of it where they wanted back in
+        c.growIn(ModBlocks.BLOODY_HANDPRINTS, 26, 19, 0, 4, 26, 2, 4); // all of it where they wanted back in
         c.growIn(ModBlocks.SCRATCHED_TALLIES, 30, 14, 0, 2, 17, 2, 8);
     }
 

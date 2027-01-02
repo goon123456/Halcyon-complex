@@ -73,7 +73,9 @@ public class Surgery extends Bound {
     private static final double REACH = 4.5;
     private static final EntityDataAccessor<Float> CUT = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT), FROM = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT), VITALS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> OUT = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), CLOSED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT),
-            HANDS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), KIND = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), PART = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), CLAMPED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT);
+            HANDS = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), KIND = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), PART = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), CLAMPED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT), RULED = SynchedEntityData.defineId(Surgery.class, EntityDataSerializers.INT);
+    /** What an operator can make of it on the floor that is their own, see lift/Practice: nothing, that it works, or that it does not. */
+    public static final int FREE = 0, WORKS = 1, FAILS = 2;
     public static final ResourceKey<DamageType> BLED = ResourceKey.create(Registries.DAMAGE_TYPE, com.halcyon.Halcyon.id("bled_out"));
 
     private int handled, begun, slipped;
@@ -96,6 +98,7 @@ public class Surgery extends Bound {
         builder.define(KIND, 0);
         builder.define(CLAMPED, 0);
         builder.define(PART, 0);
+        builder.define(RULED, FREE);
     }
 
     /** 0 to 1: how far along the line they are open. */
@@ -130,6 +133,7 @@ public class Surgery extends Bound {
     public boolean putsIn() { return entityData.get(PART) > 0; }
     /** The id of whoever has the scalpel. */
     public int hands() { return entityData.get(HANDS); }
+    public int ruled() { return entityData.get(RULED); }
 
     /** 0 to 1: how far it is held apart. */
     public float open(float partial) { return net.minecraft.util.Mth.lerp(partial, clientOpenOld, clientOpen); }
@@ -328,8 +332,80 @@ public class Surgery extends Bound {
 
     public static void onAct(SurgeryPayload act, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer who && who.level().getEntity(act.table()) instanceof Surgery s && Float.isFinite(act.value())) s.act(who, act.act(), act.value());
+            if (!(context.player() instanceof ServerPlayer who) || !(who.level().getEntity(act.table()) instanceof Surgery s) || !Float.isFinite(act.value())) return;
+            if (act.act() == SurgeryPayload.Act.RULE) s.rule(who, (int) act.value());
+            else s.act(who, act.act(), act.value());
         });
+    }
+
+    private void rule(ServerPlayer by, int how) {
+        if (!by.hasPermissions(2) || !com.halcyon.lift.Practice.on(level()) || how < FREE || how > FAILS || occupant() == null) return;
+        entityData.set(RULED, how);
+        com.halcyon.Halcyon.LOGGER.info("PRACTICE {} makes the surgery on {} {}", by.getScoreboardName(), occupant().getScoreboardName(), how == WORKS ? "work" : how == FAILS ? "fail" : "free again");
+    }
+
+    /** It goes on by itself, towards what has been made of it, whatever the hands do. */
+    private void ruled(ServerPlayer on) {
+        boolean works = ruled() == WORKS;
+        if (cut() < 1 && (works || cut() < 0.35f)) {
+            if (tickCount % 3 != 0) return;
+            if (!cutOpen()) {
+                hurts(on, true, 1.9f, 1.05f);
+                Prompts.cancel(this);
+            }
+            entityData.set(CUT, Math.min(1, cut() + 0.1f));
+            playSound(ModSounds.SURGERY_CUT.get(), 1, 0.95f + random.nextFloat() * 0.1f);
+            bleed(on, 5);
+            if (cut() >= 1) playSound(ModSounds.GORE_STRETCH.get(), 1.2f, 1.1f);
+            return;
+        }
+        if (!works) {
+            slip(on, false);
+            return;
+        }
+        if (tickCount - handled < 9) return;
+        handled = tickCount;
+        for (int i = 0; wound() && i < 2; i++) if (!clamped(i)) {
+            clamp(on, i);
+            return;
+        }
+        for (int i = 0; i < steps(); i++) if (!out(i) && !early(i)) {
+            pull(on, i);
+            return;
+        }
+        for (int i = 0; i < STAPLES; i++) if (!closed(i)) {
+            staple(on, on, i);
+            return;
+        }
+    }
+
+    private void pull(ServerPlayer on, int i) {
+        entityData.set(OUT, entityData.get(OUT) | 1 << i);
+        playSound(ModSounds.SURGERY_PULL.get(), 1.3f, 0.95f + random.nextFloat() * 0.1f);
+        bleed(on, 6);
+        if (i % 2 == 0) hurts(on, false, 1.7f, 1.05f);
+    }
+
+    private void staple(ServerPlayer on, ServerPlayer by, int i) {
+        entityData.set(CLOSED, entityData.get(CLOSED) | 1 << i);
+        playSound(ModSounds.SURGERY_STAPLE.get(), 1.2f, 0.95f + random.nextFloat() * 0.1f);
+        if (entityData.get(CLOSED) == (1 << STAPLES) - 1) saved(on, by);
+    }
+
+    private void clamp(ServerPlayer on, int i) {
+        entityData.set(CLAMPED, entityData.get(CLAMPED) | 1 << i);
+        playSound(ModSounds.SURGERY_STAPLE.get(), 1.1f, 0.72f + random.nextFloat() * 0.06f);
+        bleed(on, 4);
+        hurts(on, false, 1.7f, 1.05f);
+    }
+
+    private void slip(ServerPlayer on, boolean alone) {
+        if (tickCount - slipped < (ruled() == FAILS ? 12 : 8)) return;
+        slipped = tickCount;
+        playSound(ModSounds.SURGERY_SLIP.get(), 1.4f, 0.95f + random.nextFloat() * 0.1f);
+        hurts(on, true, 1.8f, 1.12f);
+        bleed(on, 14);
+        lose(on, ruled() == FAILS ? SLIP_ALONE : (alone ? SLIP_ALONE : kind() == Kind.FLOOR ? SLIP_FLOOR : SLIP) * (1 - STILL * Numb.of(on)));
     }
 
     private void act(ServerPlayer who, SurgeryPayload.Act act, float value) {
@@ -363,33 +439,21 @@ public class Surgery extends Bound {
             case EGG -> {
                 if (cut() < 1 || i < 0 || i >= steps() || out(i) || early(i) || since < EGG_TICKS) return;
                 handled = tickCount;
-                entityData.set(OUT, entityData.get(OUT) | 1 << i);
-                playSound(ModSounds.SURGERY_PULL.get(), 1.3f, 0.95f + random.nextFloat() * 0.1f);
-                bleed(on, 6);
-                if (i % 2 == 0) hurts(on, false, 1.7f, 1.05f);
+                pull(on, i);
             }
             case STAPLE -> {
                 if (!ready() || i < 0 || i >= STAPLES || closed(i) || since < STAPLE_TICKS) return;
                 handled = tickCount;
-                entityData.set(CLOSED, entityData.get(CLOSED) | 1 << i);
-                playSound(ModSounds.SURGERY_STAPLE.get(), 1.2f, 0.95f + random.nextFloat() * 0.1f);
-                if (entityData.get(CLOSED) == (1 << STAPLES) - 1) saved(on, who);
+                if (ruled() == FAILS) slip(on, who == on);
+                else staple(on, who, i);
             }
             case CLAMP -> {
                 if (!wound() || i < 0 || i > 1 || clamped(i) || since < CLAMP_TICKS) return;
                 handled = tickCount;
-                entityData.set(CLAMPED, entityData.get(CLAMPED) | 1 << i);
-                playSound(ModSounds.SURGERY_STAPLE.get(), 1.1f, 0.72f + random.nextFloat() * 0.06f);
-                bleed(on, 4);
-                hurts(on, false, 1.7f, 1.05f);
+                clamp(on, i);
             }
             case SLIP -> {
-                if (!cutOpen() || tickCount - slipped < 8) return;
-                slipped = tickCount;
-                playSound(ModSounds.SURGERY_SLIP.get(), 1.4f, 0.95f + random.nextFloat() * 0.1f);
-                hurts(on, true, 1.8f, 1.12f);
-                bleed(on, 14);
-                lose(on, (who == on ? SLIP_ALONE : kind() == Kind.FLOOR ? SLIP_FLOOR : SLIP) * (1 - STILL * Numb.of(on)));
+                if (cutOpen() && ruled() != WORKS) slip(on, who == on);
             }
             case PUT_DOWN -> entityData.set(HANDS, 0);
             default -> {}
@@ -402,6 +466,7 @@ public class Surgery extends Bound {
     }
 
     private void lose(ServerPlayer on, float by) {
+        if (ruled() == WORKS) return;
         entityData.set(VITALS, Math.max(0, vitals() - by));
         if (vitals() > 0) return;
         if (kind() != Kind.FLOOR) playSound(ModSounds.SURGERY_FLAT.get(), 1.6f, 1);
@@ -478,6 +543,10 @@ public class Surgery extends Bound {
             on.getInventory().placeItemBackInInventory(worn);
         }
         if (hands() != 0 && !(level().getEntity(hands()) instanceof ServerPlayer p && can(p))) putDown();
+        if (ruled() != FREE) {
+            ruled(on);
+            if (isRemoved() || occupant() != on) return;
+        }
         if (!cutOpen()) return;
         if (wound()) {
             waits(on);

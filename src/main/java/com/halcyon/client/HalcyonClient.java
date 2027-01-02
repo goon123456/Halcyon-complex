@@ -310,6 +310,7 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(Vents::onMove);
         NeoForge.EVENT_BUS.addListener(Vents::onTick);
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(FLASHLIGHT));
+        Control.register(modBus);
         modBus.addListener((RegisterKeyMappingsEvent e) -> e.register(RADIO));
         modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() -> ItemProperties.register(ModItems.RADIO.get(), Halcyon.id("channel"), (stack, level, by, seed) -> RadioItem.on(stack) ? RadioItem.channel(stack) / 10f : 0)));
         NeoForge.EVENT_BUS.addListener(RadioKey::onTick);

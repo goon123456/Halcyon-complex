@@ -646,6 +646,7 @@ final class DevShots {
                     SurgeryView.aim(Float.parseFloat(to[0]), Float.parseFloat(to[1]), Float.parseFloat(to[2]));
                 }
                 case "holds" -> Halcyon.LOGGER.info("CHECK hand {}", SurgeryView.tells());
+                case "control" -> Control.rule(w[1]); // control work|fail|none: what an operator makes of the nearest surgery on their floor
                 case "operate" -> Operating.auto = w[1]; // operate right|wrong|off: plays the surgery by itself
                 case "track" -> { // track N: a short line about the nearest creature every N ticks, 0 for none
                     tracking = Integer.parseInt(w[1]);
