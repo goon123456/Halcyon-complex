@@ -141,6 +141,12 @@ public final class ModItems {
     public static final DeferredItem<DeferredSpawnEggItem> QUARTERMASTER_EGG = ITEMS.register("quartermaster_spawn_egg",
             () -> new DeferredSpawnEggItem(ModEntities.QUARTERMASTER, 0xC9A27C, 0x4A5648, new Item.Properties()));
 
+    /** For whoever runs the server, see item/SurgeonOutfit.java. */
+    public static final DeferredItem<com.halcyon.item.SurgeonOutfit.Piece> SURGEON_MASK = ITEMS.registerItem("surgeon_mask", p -> new com.halcyon.item.SurgeonOutfit.Piece(net.minecraft.world.item.ArmorItem.Type.HELMET, p));
+    public static final DeferredItem<com.halcyon.item.SurgeonOutfit.Piece> SURGEON_APRON = ITEMS.registerItem("surgeon_apron", p -> new com.halcyon.item.SurgeonOutfit.Piece(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, p));
+    public static final DeferredItem<com.halcyon.item.SurgeonOutfit.Piece> SURGEON_SCRUBS = ITEMS.registerItem("surgeon_scrubs", p -> new com.halcyon.item.SurgeonOutfit.Piece(net.minecraft.world.item.ArmorItem.Type.LEGGINGS, p));
+    public static final DeferredItem<com.halcyon.item.SurgeonOutfit.Piece> SURGEON_BOOTS = ITEMS.registerItem("surgeon_boots", p -> new com.halcyon.item.SurgeonOutfit.Piece(net.minecraft.world.item.ArmorItem.Type.BOOTS, p));
+
     /** A piece of paper to take off a wall, read and pin up again. */
     public static final DeferredItem<com.halcyon.lore.NoteItem> NOTE = ITEMS.registerItem("note", com.halcyon.lore.NoteItem::new, new Item.Properties().stacksTo(1));
 
@@ -164,6 +170,10 @@ public final class ModItems {
         out.accept(RADIO);
         out.accept(DIVING_SUIT);
         out.accept(AIR_TANK);
+        out.accept(SURGEON_MASK);
+        out.accept(SURGEON_APRON);
+        out.accept(SURGEON_SCRUBS);
+        out.accept(SURGEON_BOOTS);
         out.accept(BONE_SAW);
         out.accept(DIVE_KNIFE);
         out.accept(POLE_SPEAR);

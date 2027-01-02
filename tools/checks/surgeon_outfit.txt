@@ -1,0 +1,72 @@
+# The mad surgeon's outfit: put on with the command, looked at from all sides, standing, walking, sneaking and sitting, in the hand and in the pockets.
+wait 60
+gamerule doMobSpawning false
+gamerule sendCommandFeedback false
+gamerule doDaylightCycle false
+gamerule naturalRegeneration false
+gamerule fallDamage false
+weather clear
+time set 18000
+gamemode creative
+tp @s 8.5 202 9.5
+wait 40
+kill @e[type=!player]
+fill -2 199 -2 18 205 20 halcyon:annex_tiles hollow
+fill -1 199 -1 17 199 19 halcyon:annex_floor
+setblock 8 204 7 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 8 204 11 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 5 204 9 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 11 204 9 halcyon:fluorescent_light[face=ceiling,facing=north,lit=true]
+setblock 11 200 6 halcyon:steel_table[facing=west]
+setblock 11 201 6 halcyon:surgical_tray[facing=west]
+tp @s 8.5 200 9.5 0 0
+wait 20
+gamemode survival
+item replace entity @s armor.head with iron_helmet
+tp @s 8.5 200 9.5 0 0
+halcyon outfit
+wait 20
+execute if items entity @s armor.head halcyon:surgeon_mask if items entity @s armor.chest halcyon:surgeon_apron if items entity @s armor.legs halcyon:surgeon_scrubs if items entity @s armor.feet halcyon:surgeon_boots run say PASS all four are on
+execute if items entity @s container.* iron_helmet run say PASS the helmet went into the pockets
+log
+shot so_first
+clear @s iron_helmet
+hud off
+view front
+wait 10
+shot so_front
+look 35 10
+wait 5
+shot so_front_turned
+view back
+look 0 5
+wait 10
+shot so_back
+view front
+look 0 0
+key forward on
+wait 9
+shot so_walk_1
+wait 4
+shot so_walk_2
+key forward off
+tp @s 8.5 200 9.5 0 0
+key sneak on
+wait 12
+shot so_sneak
+key sneak off
+view first
+hud on
+friend 0 2.4
+wait 5
+friend wear
+wait 20
+shot so_friend
+give @s halcyon:surgeon_mask
+give @s halcyon:surgeon_apron
+give @s halcyon:surgeon_scrubs
+give @s halcyon:surgeon_boots
+inventory
+wait 20
+shot so_inventory
+quit

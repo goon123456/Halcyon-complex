@@ -41,16 +41,18 @@ final class DivingGear {
     private static final java.util.Map<Object, java.util.List<RenderLayer<?, ?>>> COVERED = new java.util.IdentityHashMap<>();
 
     /**
+     * SurgeonLook's face goes over the head the same way, and there the armor stays.
      * The suit is one piece over the whole body, so nothing else that is worn shows while it is on: no helmet, boots or leggings, and nothing
      * from the slots other mods add (masks, headsets, backpacks), all of which stuck out through the helmet and the set on the back. The
      * wearer's own head would stick out of the helmet at its corners as well, so it is drawn at no size.
      */
     static void onBefore(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) {
         uncover(event.getRenderer());
-        if (!Diving.suited(event.getEntity())) return;
+        boolean suited = Diving.suited(event.getEntity());
+        if (!suited && !SurgeonLook.masked(event.getEntity())) return;
         size(event.getRenderer().getModel(), 0.001f);
         java.util.List<RenderLayer<?, ?>> layers = ((com.halcyon.mixin.LayersAccessor) event.getRenderer()).halcyon$layers(), off = new java.util.ArrayList<>();
-        for (RenderLayer<?, ?> layer : layers) if (covered(layer)) off.add(layer);
+        for (RenderLayer<?, ?> layer : layers) if (suited ? covered(layer) : layer instanceof net.minecraft.client.renderer.entity.layers.CustomHeadLayer || others(layer)) off.add(layer);
         if (off.isEmpty()) return;
         COVERED.put(event.getRenderer(), new java.util.ArrayList<>(layers));
         layers.removeAll(off);
@@ -72,7 +74,12 @@ final class DivingGear {
     private static boolean covered(RenderLayer<?, ?> layer) {
         return layer instanceof net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer || layer instanceof net.minecraft.client.renderer.entity.layers.CustomHeadLayer
                 || layer instanceof net.minecraft.client.renderer.entity.layers.CapeLayer || layer instanceof net.minecraft.client.renderer.entity.layers.ElytraLayer
-                || layer.getClass().getName().startsWith("top.theillusivec4.curios.");
+                || others(layer);
+    }
+
+    /** Masks, headsets, backpacks. */
+    private static boolean others(RenderLayer<?, ?> layer) {
+        return layer.getClass().getName().startsWith("top.theillusivec4.curios.");
     }
 
     private static void size(PlayerModel<?> model, float s) {
