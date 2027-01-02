@@ -96,7 +96,8 @@ public class TerminalEntity extends BlockEntity {
                 return;
             }
         }
-        door.set(!door.opening());
+        if (door.needs().equals("exit")) com.halcyon.lift.Practice.gate(player, door);
+        else door.set(!door.opening());
         beep(true, 1);
         show();
     }

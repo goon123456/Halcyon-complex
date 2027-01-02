@@ -23,7 +23,8 @@ public final class ModItems {
     public static final DeferredItem<FlashlightItem> FLASHLIGHT = ITEMS.registerItem("flashlight", FlashlightItem::new, new Item.Properties().stacksTo(1));
     /** What the floors of the Annex run on, and what opens its locked doors. */
     public static final DeferredItem<Item> FUSE = ITEMS.registerSimpleItem("fuse", new Item.Properties().stacksTo(8)), RED_KEYCARD = ITEMS.registerSimpleItem("red_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)),
-            BLUE_KEYCARD = ITEMS.registerSimpleItem("blue_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)), BLACK_KEYCARD = ITEMS.registerSimpleItem("black_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+            BLUE_KEYCARD = ITEMS.registerSimpleItem("blue_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)), BLACK_KEYCARD = ITEMS.registerSimpleItem("black_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.RARE)),
+            EXIT_KEYCARD = ITEMS.registerSimpleItem("exit_keycard", new Item.Properties().stacksTo(1).rarity(Rarity.RARE)); // what the surgeon leaves, see lift/Keeper
     public static final DeferredItem<Item> ID_TAG = ITEMS.registerSimpleItem("id_tag", new Item.Properties().stacksTo(1)), TISSUE_SAMPLE = ITEMS.registerSimpleItem("tissue_sample", new Item.Properties().stacksTo(1)),
             REACTOR_KEY = ITEMS.registerSimpleItem("reactor_key", new Item.Properties().stacksTo(2).rarity(Rarity.RARE));
     public static final DeferredItem<FlareItem> FLARE = ITEMS.registerItem("flare", FlareItem::new, new Item.Properties().stacksTo(16));
@@ -207,6 +208,7 @@ public final class ModItems {
         out.accept(RED_KEYCARD);
         out.accept(BLUE_KEYCARD);
         out.accept(BLACK_KEYCARD);
+        out.accept(EXIT_KEYCARD);
         out.accept(ID_TAG);
         out.accept(TISSUE_SAMPLE);
         out.accept(REACTOR_KEY);

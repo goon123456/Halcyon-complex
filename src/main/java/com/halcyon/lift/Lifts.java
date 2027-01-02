@@ -367,13 +367,14 @@ public final class Lifts extends SavedData {
                 return true;
             }
             if (Stray.is(stop)) return false; // it was never there
+            if (shaft.at == Practice.STOP && shaft.sat > 0 && !shaft.practice.leaves(null)) return false; // nobody is called out of there
             if (shaft.sat > 0 && shaft.sat < SITS && com.halcyon.Config.SHARED_ANNEX.get()) return false; // not from under those who are in it
             shaft.want = NONE;
             send(server, shaft, stop); // called
             shaft.caller = inside || player == null || player.isSecondaryUseActive() ? null : player.getUUID();
             return true;
         }
-        if (stop == Practice.STOP && shaft.practice.clearing()) return false;
+        if (stop == Practice.STOP && (shaft.practice.clearing() || !shaft.practice.leaves(player))) return false;
         if (Stray.is(stop) && shaft.at != stop || waits(shaft, here) || !shaft.boarding.isEmpty()) return false; // somebody is on their way in
         List<Integer> ways = ways(shaft, stop);
         if (player != null && player.isSecondaryUseActive()) {

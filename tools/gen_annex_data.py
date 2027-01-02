@@ -79,7 +79,7 @@ def card(colour, dark):
         for y, x in ((136, 208), (150, 188), (164, 200)): d.rectangle((104, y, x, y+7), fill=(90, 90, 88))
         for x, y, r in ((190, 176, 16), (204, 160, 8), (170, 186, 7)): d.ellipse((x-r, y-r, x+r, y+r), fill=(96, 14, 12))
     return f
-paint("red_keycard", card((176, 30, 26), (110, 16, 14))); paint("blue_keycard", card((38, 84, 168), (20, 46, 100))); paint("black_keycard", card((26, 24, 28), (120, 92, 30)))
+paint("red_keycard", card((176, 30, 26), (110, 16, 14))); paint("blue_keycard", card((38, 84, 168), (20, 46, 100))); paint("black_keycard", card((26, 24, 28), (120, 92, 30))); paint("exit_keycard", card((30, 120, 70), (16, 70, 40)))
 def fuse(d):
     d.rounded_rectangle((96, 34, 160, 222), 10, fill=(24, 22, 20)); d.rectangle((102, 74, 154, 182), fill=(206, 196, 170)); d.rectangle((102, 74, 116, 182), fill=(236, 228, 206)); d.rectangle((142, 74, 154, 182), fill=(150, 140, 118))
     for y in (40, 182): d.rectangle((102, y, 154, y+34), fill=(168, 124, 62)); d.rectangle((102, y, 116, y+34), fill=(222, 180, 104)); d.rectangle((142, y, 154, y+34), fill=(104, 74, 34))

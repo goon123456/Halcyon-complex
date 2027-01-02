@@ -107,7 +107,7 @@ public final class Down {
     }
 
     private static boolean can(ServerPlayer who) {
-        return Config.REVIVING.get() && !is(who) && !Infection.immune(who) && !com.halcyon.lift.Escape.watching(who) && !(who.getVehicle() instanceof LivingEntity) && hope(who, NEAR);
+        return Config.REVIVING.get() && !com.halcyon.lift.Practice.mob(who) && !is(who) && !Infection.immune(who) && !com.halcyon.lift.Escape.watching(who) && !(who.getVehicle() instanceof LivingEntity) && hope(who, NEAR);
     }
 
     public static void go(ServerPlayer who) {
@@ -168,6 +168,7 @@ public final class Down {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     static void onDeath(LivingDeathEvent event) {
+        if (com.halcyon.lift.Keeper.dies(event)) return;
         if (!(event.getEntity() instanceof ServerPlayer who) || certain(event.getSource()) || !can(who)) return;
         event.setCanceled(true);
         go(who, event.getSource().getEntity());
