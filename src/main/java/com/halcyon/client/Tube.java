@@ -13,6 +13,8 @@ final class Tube {
     final Vector3f[] line;
     final float[] thick;
     final int[] light;
+    /** For a render type of Minecraft's own, which wants four corners and not three. */
+    boolean quads;
     private final Vector3f[] at, out;
 
     Tube(int rings, int sides) {
@@ -59,8 +61,10 @@ final class Tube {
             corner(v, pose, i, k, k, far, colour);
             corner(v, pose, i, n, k + 1, far, colour);
             corner(v, pose, i + 1, n, k + 1, far, colour);
-            corner(v, pose, i, k, k, far, colour);
-            corner(v, pose, i + 1, n, k + 1, far, colour);
+            if (!quads) {
+                corner(v, pose, i, k, k, far, colour);
+                corner(v, pose, i + 1, n, k + 1, far, colour);
+            }
             corner(v, pose, i + 1, k, k, far, colour);
         }
     }

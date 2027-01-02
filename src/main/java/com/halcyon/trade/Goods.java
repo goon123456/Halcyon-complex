@@ -143,6 +143,11 @@ public final class Goods {
 
         all.add(new Offer(new ItemStack(ModItems.SOLVENT.get()), 70, 1 + random.nextInt(2)));
         if (random.nextFloat() < 0.6f) all.add(new Offer(new ItemStack(ModItems.TRAUMA_KIT.get()), 85, 1 + random.nextInt(2)));
+        all.add(switch (random.nextInt(4)) { // one thing for the pain
+            case 0 -> new Offer(new ItemStack(ModItems.MORPHINE.get()), 80, 1);
+            case 1 -> new Offer(new ItemStack(ModItems.DRIP_BAG.get()), 60, 2);
+            default -> new Offer(new ItemStack(ModItems.PAINKILLERS.get(), 2), 25, 3);
+        });
         if (random.nextFloat() < 0.4f) all.add(new Offer(new ItemStack(ModItems.ADRENALINE.get()), 170, 1));
         if (random.nextFloat() < 0.35f + 0.25f * depth) all.add(new Offer(new ItemStack(ModItems.CURE.get()), 240, 1));
         if (random.nextFloat() < 0.35f) all.add(new Offer(new ItemStack(Items.MILK_BUCKET), 25, 1)); // for venom

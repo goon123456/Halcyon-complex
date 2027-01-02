@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "halcyon:block/iv_stand"
+  },
+  "children": {
+    "main": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/iv_stand_0_1_0.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/iv_stand",
+        "particle": "halcyon:block/iv_stand"
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "fluid": {
+      "loader": "neoforge:obj",
+      "model": "halcyon:models/block/iv_bag_2.obj",
+      "ambientocclusion": false,
+      "textures": {
+        "skin": "halcyon:block/iv_bag",
+        "particle": "halcyon:block/iv_bag"
+      },
+      "render_type": "minecraft:translucent"
+    }
+  }
+}

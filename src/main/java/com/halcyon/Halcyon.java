@@ -186,6 +186,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Bound::onHurt);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, com.halcyon.entity.Bound::onLogout); // before how long the eggs have left is written down
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Surgery::onUse);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.infection.Drip::onTick);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, com.halcyon.graft.Grafts::onDeath);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, com.halcyon.graft.Grafts::onDrops);
         NeoForge.EVENT_BUS.addListener(com.halcyon.graft.Grafts::onClone);

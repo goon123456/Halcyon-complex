@@ -4,6 +4,7 @@ import com.halcyon.Halcyon;
 import com.halcyon.entity.Bound;
 import com.halcyon.infection.AdrenalineItem;
 import com.halcyon.infection.CureItem;
+import com.halcyon.infection.MorphineItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.io.IOException;
@@ -48,9 +49,11 @@ import org.joml.Vector3f;
 public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
     private static final ResourceLocation TEXTURE = Halcyon.id("textures/entity/cure.png"), VEINS = Halcyon.id("textures/entity/lacquer_veins.png");
     private static final RenderType FLESH = InkhoundRenderer.Types.flesh("cure"), PACK = InkhoundRenderer.Types.pack("cure", TEXTURE),
-            RED = InkhoundRenderer.Types.flesh("adrenaline"), RED_PACK = InkhoundRenderer.Types.pack("adrenaline", Halcyon.id("textures/entity/adrenaline.png"));
-    /** Which of the two is being drawn. */
-    private static boolean red;
+            RED = InkhoundRenderer.Types.flesh("adrenaline"), RED_PACK = InkhoundRenderer.Types.pack("adrenaline", Halcyon.id("textures/entity/adrenaline.png")),
+            VIOLET = InkhoundRenderer.Types.flesh("morphine"), VIOLET_PACK = InkhoundRenderer.Types.pack("morphine", Halcyon.id("textures/entity/morphine.png"));
+    /** Which of them is being drawn, and whether it goes into somebody else. */
+    private static net.minecraft.world.item.Item what;
+    private static boolean over;
     /** How long the injector is in the hands. */
     private static final float LENGTH = 0.60f;
     private static HoundMesh mesh;
@@ -77,7 +80,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             throw new UncheckedIOException(e);
         }
         pose = new HoundPose(mesh);
-        for (String name : new String[] {"cure", "adrenaline"}) for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/" + name + map), Halcyon.id("textures/entity/" + name + map + ".png"));
+        for (String name : new String[] {"cure", "adrenaline", "morphine"}) for (String map : new String[] {"", "_n", "_s"}) HdTexture.register(Halcyon.id("hd/" + name + map), Halcyon.id("textures/entity/" + name + map + ".png"));
     }
 
     // ------------------------------------------------------------------ the thing itself
@@ -115,7 +118,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     private static RenderType type() {
-        return ShaderPacks.active() || InkhoundRenderer.fleshShader == null ? red ? RED_PACK : PACK : red ? RED : FLESH;
+        return ShaderPacks.active() || InkhoundRenderer.fleshShader == null ? what instanceof MorphineItem ? VIOLET_PACK : what instanceof AdrenalineItem ? RED_PACK : PACK : what instanceof MorphineItem ? VIOLET : what instanceof AdrenalineItem ? RED : FLESH;
     }
 
     static float ramp(float t, float a, float b) {
@@ -128,7 +131,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
         boolean inHand = context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
         float t = inHand && seen != null && seen.getUseItem() == stack ? CureItem.progress(seen, seenPartial) : -1;
         boolean spent = CureItem.spent(stack);
-        red = stack.getItem() instanceof AdrenalineItem;
+        what = stack.getItem();
         poses.pushPose();
         poses.translate(0.5f, 0.5f, 0.5f);
         draw(poses, buffers, light, t, spent, !spent && t < CureItem.UNCAP);
@@ -223,7 +226,12 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     /** Where the skin of their chest is, from the middle of what they lie in: up, and towards their feet. */
-    private static final float SKIN = 0.27f, ALONG = -0.29f;
+    private static final float SKIN = 0.27f;
+
+    /** The breastbone, or for morphine the thigh on whichever side they kneel. */
+    private static float along(LivingEntity who) {
+        return who.getUseItem().getItem() instanceof MorphineItem ? 0.24f : -0.29f;
+    }
     /** Where their chest was when it went in, because afterwards they get up. */
     @Nullable private static Vec3 into;
     /** On which side of them they kneel, or 0 before that is known, and which way they look from there. */
@@ -239,7 +247,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
         }
         Bound on = AdrenalineItem.target(me);
         if (on != null && t < CureItem.DRAINED) {
-            into = on.out(0, SKIN, ALONG);
+            float along = along(me);
             if (side == 0) {
                 fromYaw = me.getYRot();
                 fromPitch = me.getXRot();
@@ -248,6 +256,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
                 if (spot(me, on, side) == null && spot(me, on, -side) != null) side = -side;
             }
             across = (float) Mth.wrapDegrees(on.getYRot() + 90 * side);
+            into = on.out(along > 0 ? 0.12 * side : 0, SKIN, along);
             Vec3 to = spot(me, on, side);
             if (to != null && t < CureItem.STAB) me.move(net.minecraft.world.entity.MoverType.SELF, to.subtract(me.position()).multiply(1, 0, 1).scale(t < 10 ? 0.35 : 1));
         }
@@ -261,7 +270,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
     @Nullable
     private static Vec3 spot(LocalPlayer me, Bound on, int side) {
         for (double far = 0.66; far < 1.1; far += 0.06) {
-            Vec3 at = on.out(far * side, 0, ALONG);
+            Vec3 at = on.out(far * side, 0, along(me));
             at = new Vec3(at.x, me.getY(), at.z);
             if (me.level().noCollision(me, me.getBoundingBox().move(at.subtract(me.position())).deflate(0.01))) return at;
         }
@@ -293,7 +302,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
         if (mc.isPaused()) return;
         beside(mc.player, CureItem.progress(mc.player, 1));
         for (var p : mc.player.clientLevel.players()) if (AdrenalineItem.uses(p) && AdrenalineItem.target(p) instanceof Bound on) { // straight across them, whichever way the head is turned
-            Vec3 way = on.out(0, 0, ALONG).subtract(p.position());
+            Vec3 way = on.out(0, 0, along(p)).subtract(p.position());
             if (way.horizontalDistance() > 0.2) p.yBodyRot = Mth.approachDegrees(p.yBodyRot, (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90, 30);
         }
         rushAge++;
@@ -303,7 +312,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
         down = com.halcyon.hunt.Down.is(mc.player);
         if (was && !down && mc.player.isAlive() && mc.player.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED)) rushAge = 0; // somebody has put it into them
         if (t >= 0) {
-            if (!AdrenalineItem.uses(mc.player) && last < CureItem.DRAINED && t >= CureItem.DRAINED) rushAge = 0;
+            if (!(mc.player.getUseItem().getItem() instanceof AdrenalineItem) && last < CureItem.DRAINED && t >= CureItem.DRAINED) rushAge = 0;
             last = t;
             since = sinceOld = 0;
         } else since++;
@@ -420,15 +429,16 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
         poses.translate(0, -0.7f * event.getEquipProgress(), 0);
         float swing = Mth.sin(Mth.sqrt(event.getSwingProgress()) * Mth.PI);
         Place now;
-        red = stack.getItem() instanceof AdrenalineItem;
-        if (t >= 0) now = red ? stab(t) : place(t);
+        what = stack.getItem();
+        if (t >= 0) over = AdrenalineItem.uses(player);
+        if (t >= 0) now = over ? stab(t) : place(t);
         else { // back to only holding it, from wherever it was when they let go
             float back = Mth.lerp(partial, sinceOld, since);
-            now = back < 9 && last >= 0 ? (red ? stab(last) : place(last)).towards(IDLE, ramp(back, 0, 9)) : IDLE;
+            now = back < 9 && last >= 0 ? (over ? stab(last) : place(last)).towards(IDLE, ramp(back, 0, 9)) : IDLE;
             now = new Place(new Vector3f(now.at).add(-0.10f * swing, 0.03f * swing, -0.10f * swing), now.turn);
         }
         boolean one = com.halcyon.limb.Arms.lost(player); // then it goes in further down, where it cannot be seen, and the cap comes off between their teeth
-        if (one && t >= 0 && !red) now = new Place(new Vector3f(now.at).add(-0.10f * ramp(t, 18, 26), -0.34f * ramp(t, 18, 26) * (1 - ramp(t, CureItem.PULL, CureItem.LENGTH)), 0), now.turn);
+        if (one && t >= 0 && !over) now = new Place(new Vector3f(now.at).add(-0.10f * ramp(t, 18, 26), -0.34f * ramp(t, 18, 26) * (1 - ramp(t, CureItem.PULL, CureItem.LENGTH)), 0), now.turn);
         Hands hands = new Hands(player, poses, event.getMultiBufferSource(), event.getPackedLight(), right);
         hands.injector(now, t, spent, !spent && t < CureItem.UNCAP);
         hands.fist(true, now, 0.235f, new Vector3f(now.at).add(0.62f, -0.42f, 0.34f));
@@ -437,7 +447,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     private static void free(Hands hands, Place injector, float t, float partial) {
-        if (red && t >= 17) { // the other hand comes back to it
+        if (over && t >= 17) { // the other hand comes back to it
             float to = ramp(t, 17, 23) * (1 - ramp(t, CureItem.PULL + 2, CureItem.LENGTH - 2));
             Place low = new Place(new Vector3f(injector.at).add(-0.45f * (1 - to), -0.75f * (1 - to), 0), injector.turn);
             hands.fist(false, low, 0.44f, new Vector3f(low.at).add(-0.66f, -0.40f, 0.36f));
@@ -449,7 +459,7 @@ public final class CureRenderer extends BlockEntityWithoutLevelRenderer {
             if (t < 9) fist = new Vector3f(FREE[0][1], FREE[0][2], FREE[0][3]).lerp(cap, ramp(t, 3, 9));
             else if (t < CureItem.UNCAP) fist = cap;
             else {
-                Place then = red ? stab(CureItem.UNCAP) : place(CureItem.UNCAP);
+                Place then = over ? stab(CureItem.UNCAP) : place(CureItem.UNCAP);
                 Vector3f from = then.up().mul(0.43f * LENGTH).add(then.at);
                 fist = t < 16 ? from.lerp(new Vector3f(FREE[3][1], FREE[3][2], FREE[3][3]), ramp(t, CureItem.UNCAP, 16)) : fist;
             }
