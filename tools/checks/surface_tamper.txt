@@ -1,0 +1,28 @@
+# Every door and all of the generator house of a facility above ground, put there by command (so it is not in the world's own record), gone at in each way a block can be lost.
+# All lines must say 0 lost. Loose with another seed may be a few pieces of rubbish, which lie elsewhere then. Then the console still has to take its two fuses by hand: the log says so, and its picture shows it lit.
+wait 60
+gamerule doMobSpawning false
+halcyon surface
+wait 200
+gamemode survival @s
+effect give @s resistance 1000 4 true
+effect give @s night_vision 1000 0 true
+halcyon surface go tamper 0
+wait 60
+give @s halcyon:fuse 2
+halcyon surface go console 0
+wait 60
+click
+wait 20
+click
+wait 60
+shot t_console
+halcyon surface go guard_post 0
+wait 40
+look -14 15
+wait 10
+shot t_door
+click
+wait 20
+shot t_door_used
+quit

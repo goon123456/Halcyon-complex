@@ -389,7 +389,25 @@ public final class Annex extends SavedData {
         if (below(level, state)) return true;
         if (state.isAir() || !(level instanceof ServerLevel server) || Lift.below(level)) return false;
         com.halcyon.lift.Lifts lifts = com.halcyon.lift.Lifts.get(server.getServer());
-        return state.is(PART) && lifts.around(level, pos) || zone(level, pos) instanceof Site site && site.made(pos, state);
+        return state.is(PART) && lifts.around(level, pos) || site(server, pos, state) instanceof Site site && (site.made(pos, state) || site.keeps(pos, state));
+    }
+
+    /** Whether it is one of the doors above ground, the lift's too, or part of the generator house: those do not go in any way, not even if some other mod just takes them away. */
+    public static boolean keeps(Level level, BlockPos pos, BlockState state) {
+        return state.is(PART) && level instanceof ServerLevel server && server.getServer().isSameThread() && !Lift.below(level)
+                && (Site.door(state) && com.halcyon.lift.Lifts.get(server.getServer()).around(level, pos) || site(server, pos, state) instanceof Site site && site.keeps(pos, state));
+    }
+
+    /** For those who ask how hard a block is and nothing else, such as Create's drills and whatever moves buildings. */
+    public static boolean unbreakable(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
+        return level instanceof ServerLevel server && server.getServer().isSameThread() && holds(server, pos, state);
+    }
+
+    /** The site a block may belong to. Until its lift has been found, which takes somebody to come near it, the world itself knows where one stands. */
+    @Nullable
+    private static Site site(ServerLevel level, BlockPos pos, BlockState state) {
+        if (zone(level, pos) instanceof Site site) return site;
+        return state.is(PART) && level.getServer().isSameThread() ? Site.standing(level, pos) : null;
     }
 
     /** What the server last said would not come loose, for a player's own game. */
@@ -418,6 +436,11 @@ public final class Annex extends SavedData {
 
     public static void onExplosion(ExplosionEvent.Detonate event) {
         event.getAffectedBlocks().removeIf(at -> holds(event.getLevel(), at, event.getLevel().getBlockState(at)));
+    }
+
+    /** Zombies beat doors down, and a few others take blocks with them. */
+    public static void onMob(net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent event) {
+        if (holds(event.getEntity().level(), event.getPos(), event.getState())) event.setCanceled(true);
     }
 
     public static void onPiston(net.neoforged.neoforge.event.level.PistonEvent.Pre event) {
