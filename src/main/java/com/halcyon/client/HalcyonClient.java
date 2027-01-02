@@ -172,6 +172,9 @@ public class HalcyonClient {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Donors::afterPlayer);
         Puzzles.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (net.neoforged.neoforge.client.event.RenderHandEvent e) -> Puzzles.onHand(e));
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (net.neoforged.neoforge.client.event.RenderHandEvent e) -> {
+            if (com.halcyon.limb.Arms.none(net.minecraft.client.Minecraft.getInstance().player)) e.setCanceled(true);
+        });
         Machines.register(modBus);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, Machines::onUse);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Machines::onTick);

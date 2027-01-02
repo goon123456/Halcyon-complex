@@ -166,6 +166,7 @@ public class Halcyon {
         NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onSwap);
         NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onDig);
         NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onTick);
+        NeoForge.EVENT_BUS.addListener(com.halcyon.limb.Arms::onStrike);
         NeoForge.EVENT_BUS.addListener(Swallower::onMount);
         NeoForge.EVENT_BUS.addListener(Swallower::onHurt);
         NeoForge.EVENT_BUS.addListener(com.halcyon.entity.Hollow::onMount);

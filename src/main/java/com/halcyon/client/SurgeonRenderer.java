@@ -77,6 +77,22 @@ public class SurgeonRenderer extends ButcherRenderer<Surgeon> {
         }
     }
 
+    /** Over somebody who lies on a table with their feet to the south and their waist in the middle: chest, belly, thighs and shins. */
+    static void straps(PoseStack.Pose at, MultiBufferSource buffers, int light, float age) {
+        VertexConsumer out = buffers.getBuffer(STRAP);
+        PoseStack turned = new PoseStack();
+        turned.last().pose().set(at.pose());
+        turned.last().normal().set(at.normal());
+        turned.mulPose(com.mojang.math.Axis.YP.rotationDegrees(90)); // a band goes across
+        float[] along = {-0.46f, -0.08f, 0.30f, 0.62f};
+        for (int i = 0; i < along.length; i++) {
+            float half = i < 2 ? 0.45f : 0.28f, top = 0.285f + 0.006f * Mth.sin(age * 0.9f + i);
+            band(turned.last(), out, light, -along[i], -half - 0.03f, 0, -half, top);
+            band(turned.last(), out, light, -along[i], -half, top, half, top);
+            band(turned.last(), out, light, -along[i], half, top, half + 0.03f, 0);
+        }
+    }
+
     private static void band(PoseStack.Pose at, VertexConsumer out, int light, float x, float z0, float y0, float z1, float y1) {
         float dy = y1 - y0, dz = z1 - z0, n = Mth.sqrt(dy * dy + dz * dz), w = 0.045f;
         for (int i = 0; i < 4; i++) {

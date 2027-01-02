@@ -37,6 +37,8 @@
     "GunRendererMixin",
     "ItemInHandRendererMixin",
     "LeftHandRenderMixin",
+    "PlayerRendererMixin",
+    "ItemInHandLayerMixin",
     "FtbMapMixin",
     "JourneyMapMixin",
     "MapRadarMixin",

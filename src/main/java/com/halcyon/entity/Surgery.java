@@ -172,6 +172,9 @@ public class Surgery extends Bound {
         if (event.getHand() != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer who)) return;
         if (there != null && who.isShiftKeyDown()) there.lift(who);
         else if (there != null) there.takeUp(who);
+        else if (held != null && held.asleep()) {
+            if (com.halcyon.surgeon.Tools.may(who)) held.strap(middle, head.getOpposite().toYRot());
+        }
         else if (held != null) {
             if (tray(level, at)) held.operate(middle, head.getOpposite().toYRot(), Kind.TABLE, null);
             else level.playSound(null, at, ModSounds.GORE_DROP.get(), net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1); // nothing here to do it with
@@ -184,6 +187,18 @@ public class Surgery extends Bound {
             s.entityData.set(PART, in ? part.ordinal() : -part.ordinal());
             if (in) who.getMainHandItem().shrink(1); // it lies in the dish
         }
+    }
+
+    /** Somebody is in the way of a table that is looked at. True if it was used all the same. */
+    public static boolean past(PlayerInteractEvent.EntityInteract event) {
+        Player player = event.getEntity();
+        if (!(player.pick(player.blockInteractionRange(), 1, false) instanceof net.minecraft.world.phys.BlockHitResult hit) || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return false;
+        var use = new PlayerInteractEvent.RightClickBlock(player, event.getHand(), hit.getBlockPos(), hit);
+        onUse(use);
+        if (!use.isCanceled()) return false;
+        event.setCanceled(true);
+        event.setCancellationResult(use.getCancellationResult());
+        return true;
     }
 
     /** They have an injector in their hand that is for whoever lies there. */

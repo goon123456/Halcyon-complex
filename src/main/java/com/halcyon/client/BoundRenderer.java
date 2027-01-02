@@ -85,10 +85,10 @@ public class BoundRenderer extends EntityRenderer<Bound> {
         } else stack.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(partial, b.yRotO, b.getYRot())));
         float t = b.tickCount + partial, grown = Clutch.grown(p, partial), k = Clutch.has(p) && !(b instanceof Surgery) ? 0.30f + 0.25f * grown : 0; // flat on a table, so that there is only them to cut into
         Surgery s = b instanceof Surgery x ? x : null;
-        float hurt = s == null ? 0.25f : s.cutOpen() ? 1 : 0.35f, still = s == null ? 1 : s.cutOpen() ? 0.35f + 0.65f * s.vitals() : 0.6f;
+        float hurt = fallen != null && fallen.asleep() ? fallen.strapped() ? 0.8f : 0.04f : s == null ? 0.25f : s.cutOpen() ? 1 : 0.35f, still = s == null ? 1 : s.cutOpen() ? 0.35f + 0.65f * s.vitals() : 0.6f;
         boolean dragged = fallen != null && fallen.dragged();
         if (slung) slung(t, holder.walkAnimation.position(partial), holder.walkAnimation.speed(partial));
-        else pose(t, hurt * still, s != null && s.kind() != Surgery.Kind.FLOOR, holder != null);
+        else pose(t, hurt * still, s != null && s.kind() != Surgery.Kind.FLOOR || fallen != null && fallen.strapped(), holder != null);
         Operating hand = SurgeryView.at(s);
         if (dragged && holder == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson()) Holding.arms((net.minecraft.client.player.LocalPlayer) holder, b, body, partial, stack, buffers, light);
         float open = s == null ? 0 : s.open(partial);
@@ -100,9 +100,12 @@ public class BoundRenderer extends EntityRenderer<Bound> {
             stack.translate(0, -0.135f, 0);
             if (hand != null && hand.alone) own = false; // it is a mirror that they look into
         }
-        EndingRenderer.patient(p.getSkin(), Armor.of(p), body, (x, y, z) -> behind ? Chest.gone(open, -x, y, -z) : Chest.gone(open, x, y, z), stack.last(), buffers, light, own, (rest, v) -> LastMoments.Scene.bulge(body, rest, v, k, 0, t));
+        int lit = light;
+        boolean hidden = own;
+        ArmRenderer.lying(p, body, () -> EndingRenderer.patient(p.getSkin(), Armor.of(p), body, (x, y, z) -> behind ? Chest.gone(open, -x, y, -z) : Chest.gone(open, x, y, z), stack.last(), buffers, lit, hidden, (rest, v) -> LastMoments.Scene.bulge(body, rest, v, k, 0, t)), stack.last(), buffers, light);
         Chest chest = s == null ? null : new Chest(body, stack.last(), buffers, light, t, behind);
-        if (fallen != null) new Chest(body, stack.last(), buffers, light, t, false).gashes(0);
+        if (fallen != null && fallen.strapped()) SurgeonRenderer.straps(stack.last(), buffers, light, t);
+        if (fallen != null && !fallen.asleep()) new Chest(body, stack.last(), buffers, light, t, false).gashes(0);
         stack.popPose();
         if (s != null) {
             chest.draw(s, hand, partial, clutch, pack() ? WET_PACK : WET);

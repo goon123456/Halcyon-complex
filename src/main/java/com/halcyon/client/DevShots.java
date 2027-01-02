@@ -766,6 +766,40 @@ final class DevShots {
                     String[] at = w[1].split(" ");
                     com.halcyon.entity.Surgeon.keep(server.getPlayerList().getPlayers().get(0).serverLevel(), new net.minecraft.core.BlockPos(Integer.parseInt(at[0]), Integer.parseInt(at[1]), Integer.parseInt(at[2])), net.minecraft.core.Direction.NORTH);
                 });
+                case "surgeon" -> server.execute(() -> { // surgeon off LIMB | sew WHERE WHAT | dose WHICH | trap: what the mad surgeon does to people, to the first player. What is sewn on is the friend's. "surgeon log": how the two of them are
+                    String[] how = w[1].split(" ");
+                    var me = server.getPlayerList().getPlayers().get(0);
+                    switch (how[0]) {
+                        case "off" -> com.halcyon.surgeon.LimbSawItem.off(me, me, com.halcyon.limb.Limb.valueOf(how[1]));
+                        case "sew" -> {
+                            var what = com.halcyon.limb.Limb.valueOf(how[2]);
+                            com.halcyon.limb.Body.sew(me, com.halcyon.limb.Limb.valueOf(how[1]), new com.halcyon.limb.Arms.Owner(friend.getUUID(), "Marlow", what.right(), what.leg()));
+                        }
+                        case "dose" -> com.halcyon.surgeon.Dose.valueOf(how[1]).into(me);
+                        case "trap" -> com.halcyon.facility.Trials.shut(me, Integer.parseInt(how[1]));
+                        case "face" -> { // surgeon face YAW: the friend turns that way, all of them, and wherever it is known. They do not tick, so their body would stay as it was
+                            float yaw = Float.parseFloat(how[1]);
+                            friend.setYRot(yaw);
+                            friend.setYHeadRot(yaw);
+                            friend.setYBodyRot(yaw);
+                            me.serverLevel().getChunkSource().broadcast(friend, new net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket(friend));
+                            me.serverLevel().getChunkSource().broadcast(friend, new net.minecraft.network.protocol.game.ClientboundRotateHeadPacket(friend, (byte) (yaw * 256 / 360)));
+                        }
+                        case "stranger" -> { // surgeon stranger: the friend, who is no operator, tries all of them on the first player
+                            for (var x : me.getInventory().items) if (x.getItem() instanceof com.halcyon.surgeon.SyringeItem || x.getItem() instanceof com.halcyon.surgeon.LimbSawItem || x.getItem() instanceof com.halcyon.surgeon.HeadTrapItem) {
+                                friend.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, x.copy());
+                                Halcyon.LOGGER.info("CHECK stranger {} {} looks at {}", x.getHoverName().getString(), x.getItem().use(friend.level(), friend, net.minecraft.world.InteractionHand.MAIN_HAND).getResult(), com.halcyon.surgeon.Aim.whom(friend));
+                            }
+                        }
+                        case "aim" -> Halcyon.LOGGER.info("CHECK aim {} {}", com.halcyon.surgeon.Aim.at(me, false), com.halcyon.surgeon.Aim.at(me, true));
+                        default -> {
+                            for (var p : friend == null ? List.of(me) : List.of(me, friend)) Halcyon.LOGGER.info("CHECK body {} {} lost {} none {} main {} off hand {} speed {} scale {} eggs {} rat {} trap {} fit {} pose {} in {} hp {} carries {}", p.getGameProfile().getName(), com.halcyon.limb.Body.of(p).slots(),
+                                    com.halcyon.limb.Arms.lost(p), com.halcyon.limb.Arms.none(p), p.getMainArm(), p.getOffhandItem(), p.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED), p.getScale(), com.halcyon.hunt.Clutch.has(p), com.halcyon.hunt.Burrow.has(p),
+                                    p.getData(com.halcyon.registry.ModAttachments.JAW_TRAP), com.halcyon.infection.Fits.fit(p), p.getPose(), p.getVehicle() instanceof com.halcyon.entity.Fallen f ? f.strapped() ? "strapped" : f.asleep() ? "asleep" : "down" : p.getVehicle(), p.getHealth(),
+                                    p.getInventory().items.stream().filter(x -> !x.isEmpty()).map(x -> x.getHoverName().getString()).toList());
+                        }
+                    }
+                });
                 case "friend" -> server.execute(() -> friend(server, w[1])); // friend DX DZ: a second player, that far from the first. "friend say TEXT", "friend off"
                 case "touch" -> { // a real right click on whatever is under the crosshair, creatures too
                     Halcyon.LOGGER.info("CHECK touch {}", mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? e.getEntity().getClass().getSimpleName() : mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b ? mc.level.getBlockState(b.getBlockPos()).toString() : "nothing");

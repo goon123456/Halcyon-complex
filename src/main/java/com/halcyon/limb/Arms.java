@@ -31,32 +31,37 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * nothing that takes two hands works, and digging is slow. Dying gives it back.
  */
 public final class Arms {
-    /** Somebody's arm: whose it is, and which. */
-    public record Owner(UUID id, String name, boolean right) {
+    /** Somebody's arm or leg: whose it is, and which. */
+    public record Owner(UUID id, String name, boolean right, boolean leg) {
+        public Owner(UUID id, String name, boolean right) {
+            this(id, name, right, false);
+        }
+
         public CompoundTag save() {
             CompoundTag tag = new CompoundTag();
             tag.putUUID("Id", id);
             tag.putString("Name", name);
             tag.putBoolean("Right", right);
+            if (leg) tag.putBoolean("Leg", true);
             return tag;
         }
 
         public static Owner load(CompoundTag tag) {
-            return new Owner(tag.hasUUID("Id") ? tag.getUUID("Id") : new UUID(0, 0), tag.getString("Name"), tag.getBoolean("Right"));
+            return new Owner(tag.hasUUID("Id") ? tag.getUUID("Id") : new UUID(0, 0), tag.getString("Name"), tag.getBoolean("Right"), tag.getBoolean("Leg"));
         }
 
         public ItemStack item() {
-            ItemStack stack = new ItemStack(ModItems.ARM.get());
+            ItemStack stack = new ItemStack(leg ? ModItems.LEG.get() : ModItems.ARM.get());
             stack.set(DataComponents.PROFILE, new ResolvableProfile(new GameProfile(id, name.isEmpty() ? "?" : name)));
             stack.set(ModComponents.RIGHT, right);
             return stack;
         }
 
-        /** Whose arm this is, or null for one that nobody misses. */
+        /** Whose this is, or null for one that nobody misses. */
         @Nullable
         public static Owner of(ItemStack stack) {
             ResolvableProfile p = stack.get(DataComponents.PROFILE);
-            return p == null || p.id().isEmpty() ? null : new Owner(p.id().get(), p.name().orElse(""), stack.getOrDefault(ModComponents.RIGHT, false));
+            return p == null || p.id().isEmpty() ? null : new Owner(p.id().get(), p.name().orElse(""), stack.getOrDefault(ModComponents.RIGHT, false), stack.is(ModItems.LEG.get()));
         }
     }
 
@@ -71,18 +76,25 @@ public final class Arms {
         return who.getMainArm().getOpposite();
     }
 
-    /** Off it comes. Whatever it held goes to the other things they carry, or on the floor. */
+    /** Neither of them is any good. */
+    public static boolean none(@Nullable LivingEntity who) {
+        if (!lost(who)) return false;
+        Body body = Body.of(who);
+        return !body.works(Limb.ARM_L) && !body.works(Limb.ARM_R);
+    }
+
+    /** Off comes the one that does not hold the gun. Whatever it held goes to the other things they carry, or on the floor. */
     public static Owner take(Player p) {
-        p.setData(ModAttachments.ARM_LOST, true);
-        empty(p);
-        return new Owner(p.getUUID(), p.getGameProfile().getName(), side(p) == HumanoidArm.RIGHT);
+        return Body.take(p, Limb.arm(side(p) == HumanoidArm.RIGHT));
     }
 
+    /** They have both of their own again. */
     public static void give(Player p) {
-        p.setData(ModAttachments.ARM_LOST, false);
+        Body.heal(p, Limb.ARM_L);
+        Body.heal(p, Limb.ARM_R);
     }
 
-    private static void empty(Player p) {
+    static void empty(Player p) {
         ItemStack held = p.getOffhandItem();
         if (held.isEmpty()) return;
         p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
@@ -114,19 +126,19 @@ public final class Arms {
     }
 
     public static void onShoot(GunShootEvent event) {
-        if (!single(event.getShooter()) || !needsTwo(event.getGunItemStack())) return;
+        if (!single(event.getShooter()) || !needsTwo(event.getGunItemStack()) && !none(event.getShooter())) return;
         event.setCanceled(true);
         tell(event.getShooter());
     }
 
     public static void onReload(GunReloadEvent event) {
-        if (!single(event.getEntity()) || !needsTwo(event.getGunItemStack())) return;
+        if (!single(event.getEntity()) || !needsTwo(event.getGunItemStack()) && !none(event.getEntity())) return;
         event.setCanceled(true);
         tell(event.getEntity());
     }
 
     public static void onUse(PlayerInteractEvent.RightClickItem event) {
-        if (!single(event.getEntity()) || event.getHand() == InteractionHand.MAIN_HAND && !needsTwo(event.getItemStack())) return;
+        if (!single(event.getEntity()) || event.getHand() == InteractionHand.MAIN_HAND && !needsTwo(event.getItemStack()) && !none(event.getEntity())) return;
         if (IGun.getIGunOrNull(event.getItemStack()) != null) return; // that is only aiming
         event.setCanceled(true);
         tell(event.getEntity());
@@ -137,10 +149,17 @@ public final class Arms {
     }
 
     public static void onDig(PlayerEvent.BreakSpeed event) {
-        if (single(event.getEntity())) event.setNewSpeed(event.getNewSpeed() * 0.6f);
+        if (single(event.getEntity())) event.setNewSpeed(event.getNewSpeed() * (none(event.getEntity()) ? 0.12f : 0.6f)); // with their teeth
     }
 
     public static void onTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer p && lost(p)) empty(p);
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        if (lost(p)) empty(p);
+        Body.tick(p);
+    }
+
+    /** There is nothing to strike with. */
+    public static void onStrike(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
+        if (none(event.getEntity())) event.setCanceled(true);
     }
 }
