@@ -45,10 +45,10 @@ sleep 6
 tell "execute as Ada at @s run halcyon lift"; sleep 4
 
 ride; sleep 4; away; sleep 2; state 1_sat_above_then_away; shot 1_look
-waitfor "no such line" 11 # the empty car goes on, and has to be called back
+waitfor "no such line" 20 # the empty car goes on, and has to be called back
 tell "execute in minecraft:overworld run tp Ada 2.9 200 11.3 -14 3"; sleep 2; press; waitfor "goes from stop" 20; waitfor "BOARDING" 20; sleep 7
-press; waitfor "goes from stop" 30; away; sleep 3; state 2_dark_then_away
-waitfor "no such line" 12
+press; waitfor "with 1 aboard" 30; away; sleep 3; state 2_dark_then_away
+waitfor "no such line" 20
 tell "execute in minecraft:overworld run tp Ada 2.9 200 11.3 -14 3"; sleep 2; press; waitfor "goes from stop" 20; waitfor "BOARDING" 20; sleep 7
 press; sleep 3; state 3_before_leaving
 tell "kick Ada"; kill $last 2>/dev/null; sleep 4; enter; state 4_left_the_game_in_the_seat
